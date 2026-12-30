@@ -37,7 +37,7 @@ const H = { cible: 'h1', camp: 'groupe' } as const;
 const prothese = (over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(PROTHESE, idsDeTest, undefined, undefined, CATALOGUE)!, equipped: true, ...over });
 
 describe('l’achat d’un Sort (LDB 46 l.14-20)', () => {
-  /** MUTATION : `depenserPx` n'émet plus son fait `px` (`partyFlow.ts`) — rouge. */
+  /** MUTATION : `depenserPx` n'émet plus son fait `px` (`progressionDuHeros.ts`) — rouge. */
   it('C12 — `acheterLeSort(S)`, 100 PX : `[E(px −100, sous le Sort), E(acquis sort)]`', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
     const h = heros({ talents: [{ talentId: TALENT_ARCANE, times: 1 }] });
@@ -65,7 +65,7 @@ describe('l’entraînement d’une prothèse (LDB 73 l.19, l.23)', () => {
     ]);
   });
 
-  /** MUTATION : `depenserPx` émet son fait `px` à écart nul (`partyFlow.ts`) — rouge. */
+  /** MUTATION : `depenserPx` émet son fait `px` à écart nul (`progressionDuHeros.ts`) — rouge. */
   it('C21 — la prothèse déjà entraînée : aucune entrée, le refus posé', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
     const objet = prothese({ prosthesisTrained: true });

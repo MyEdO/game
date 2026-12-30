@@ -12,22 +12,19 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import {
-  tableStepDef,
-  fenetreDesParticipants,
-} from './cascade';
+import { tableStepDef } from './tableDEtape';
+import { fenetreDesParticipants } from './piloteDeCascade';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { verserEnBourse } from './bourse.testkit';
 import { campaignStart, fromDate, joursParSemaine, MINUTES_PER_DAY, toDate } from '../engine/clock';
-import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { currentSeason, type Weather } from '../engine/travelStages';
-import { devisDeTrajet, type TravelRecapDay } from './travelFlow';
+import { devisDeTrajet, type TravelRecapDay } from './devisDeTrajet';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { bibliothequeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -64,16 +61,17 @@ import {
 import { applyOps } from '../engine/ops';
 import { entreeDeRefus } from '../engine/journal';
 import { itemLabel } from '../engine/items/don';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { conditionCtxDe } from './bourseFlow';
 import { previsualiserLeTest } from './effets/branches';
 import { refusDOpDuMonde } from './opsDuMonde';
-import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

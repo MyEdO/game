@@ -5,7 +5,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { rollTableStep } from './cascade';
+import { rollTableStep } from './tableDEtape';
 import { naturalRollForTableRow } from './naturelsDeTable';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import { etapeDeRencontre, TABLES as RENCONTRES } from './rencontresDeVoyage';

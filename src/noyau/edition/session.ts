@@ -20,7 +20,7 @@ import type {
   WallSecret,
   WallSeg,
 } from '../monde/scene';
-import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/scene';
+import { type ReliefDefaults, type SceneRoofDefaults } from '../../data/schemas/defs-scenes/architecture';
 import { type IntentionDObjet } from '../../engine/items/rangement';
 import { type GesteDeTirage } from '../generateur';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
@@ -35,10 +35,6 @@ import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { type Pt } from '../sceneEdit/toitures';
 import {
   DOCUMENTS,
-  FORMULAIRES,
-  accesDe,
-  porteurDeLaPortee,
-  porteurDuProjet,
   type CadreDuPorteur,
   type DonneeDuPorteur,
   type ProjetDEdition,
@@ -48,6 +44,7 @@ import {
   type Tool,
   type DocumentDuProjet,
 } from '../sceneEditLecture';
+import { FORMULAIRES, accesDe, porteurDeLaPortee, porteurDuProjet } from '../porteursDuProjet';
 import { type EcritureDeValeur, type Segment } from './formulaire';
 import { planStairFlight, type StairFlightPlan } from '../stairFlight';
 import { sceneEnJeu } from '../lisiere';

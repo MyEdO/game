@@ -13,23 +13,19 @@ import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import {
-  casesAtteignables,
-  cleDeLaCase,
-  plateauEnVue,
-  PROJECTION_SANS_BORNE,
-  projeter,
-  terrainEnVue,
-  type TerrainEnVue,
-} from '../../src/hote/projection';
+import { casesAtteignables, projeter, terrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, plateauEnVue } from '../../src/hote/figurinesEnVue';
+import { PROJECTION_SANS_BORNE, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
 import { edgeKey } from '../../src/noyau/monde/facades';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
-import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
+import { ouvrirLeCombat } from './ecranDeCombat';
+import { poserLePas } from './animationDuCoup';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
+import { dessinerLePlateau, placeDuPion } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
 import { VIE_DE_LA_PAGE } from './page';
 

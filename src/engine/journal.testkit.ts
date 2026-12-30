@@ -4,7 +4,7 @@ import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
-import type { ToucheDuCoup } from './combat';
+import type { ToucheDuCoup } from './modeDeCombat';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';

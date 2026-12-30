@@ -1,6 +1,6 @@
 /** Le texte que l'éditeur enregistre et l'essai d'une scène. */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
+import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../documentDeProjet';
 import { refusDeLaPorteDuProjet, type GesteDePorte } from '../persistance/refusDeLaPorte';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { type Catalogue } from '../../data/schemas/catalogue/catalogue';

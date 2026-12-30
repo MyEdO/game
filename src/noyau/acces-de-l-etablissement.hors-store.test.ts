@@ -7,13 +7,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
-import { refusDuRepos } from './restFlow';
+import { refusDuRepos } from './ouvertureDuRepos';
 import { refusDeLaBoutique } from './merchantFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MEMBRE = 'membre-du-club';
 const REFUS = { motif: 'accesReserve', texte: 'Le portier ne laisse entrer que les membres du club.' };

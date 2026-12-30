@@ -1,11 +1,11 @@
 import { degreDuCiel, severiteDExposition, temperatureDuCiel } from '../../engine/ciel';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, Difficulty, ShipPoste, ItemInstance } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import { enJet } from '../../engine/combat';
+import { enJet } from '../../engine/toucheResolue';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';

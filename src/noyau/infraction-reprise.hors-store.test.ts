@@ -19,11 +19,10 @@ import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { actionDePlusOfferte, actionPrise } from './endTurnGuard';
 import { faitsDuSort } from './infraction';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
@@ -82,6 +81,7 @@ import {
   VIDE,
   vif,
 } from './infraction.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBanc();
 

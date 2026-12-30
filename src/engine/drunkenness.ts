@@ -2,11 +2,12 @@
 import type { ActiveEffect, CharKey, Combatant, ModLine } from './types';
 import type { Duration } from './duration';
 import type { Flow } from './flowCore';
-import { reecrireFlow, reecrireLesOps } from './flowCore';
+import { reecrireFlow, reecrireLesOps } from './marcheDuFlux';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
 import { findTableEntry, tableOuverte } from './tables';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { debutDEffet, finDEffet, poserLEtat, removeActiveEffects } from './conditions';
+import { debutDEffet, finDEffet, removeActiveEffects } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/sante/drunkenness';

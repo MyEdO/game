@@ -11,7 +11,6 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
 import { niveauDe, refusDeDevelopper } from './developpement';
 import { fixtureText } from '../i18n/fixtureText';
@@ -31,6 +30,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 const BOIS = 'bois-de-test';
 const SORTE = 'relais-de-test';

@@ -10,11 +10,18 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDuBanc } from '../banc.testkit';
 import {
-  avecLeJetDuTalent, buildHero, newDraft, refusDuBrouillon, speciesTalentChoiceEntries, speciesTalentRandomDrawn, speciesTalentsAcquis, tiragesDeTalentAFaire, tiragesSansUtilisation, validateStep,
-  withCareer, withSpecies, type CreatorDraft,
+  avecLeJetDuTalent,
+  speciesTalentChoiceEntries,
+  speciesTalentRandomDrawn,
+  speciesTalentsAcquis,
+  tiragesDeTalentAFaire,
+  tiragesSansUtilisation,
 } from './brouillon';
+import { buildHero, refusDuBrouillon, validateStep } from './choixDuBrouillon';
+import { newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, refusDeLaPage, rubriquesDeLaPage, type RubriqueDeCreation } from './vueDeLaCreation';
+import { apresLeGeste, type RubriqueDeCreation } from './pagesDeLaCreation';
+import { refusDeLaPage, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const HUMAIN = 'humains-reiklander';
 const DON = 'psychometrie';

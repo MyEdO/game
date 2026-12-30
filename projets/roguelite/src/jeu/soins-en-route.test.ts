@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { HEAL_SKILL } from '../../../../src/noyau';
 import { soignerUnCompagnon } from '../noyau';
 import {
@@ -23,6 +23,7 @@ import type { Coeur } from '../noyau';
 import { blessures, enRoute, recit } from './salles.testkit';
 import { duProfil } from './groupe.testkit';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 const MEDECIN = PROFILS.find((p) => p.id === 'medecin')!;
 const du = (e: PartieDuRoguelite, id: string, n = 0): Heros => herosDuGroupe(e).filter(duProfil(e, id))[n];

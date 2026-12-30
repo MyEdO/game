@@ -7,10 +7,10 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { stacks, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -18,6 +18,7 @@ import { initialNet } from './etat';
 import { withActingSeat } from './netOwnership';
 import { etapeDuGenre } from './cargaison.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Les fixtures du catalogue : un État retiré par un Test d'Athlétisme, un État retiré par un Test opposé de Force contre
  *  sa source, l'action qui retire chacun, et un trait qui permet d'entrer en Frénésie. */

@@ -4,7 +4,9 @@
  * DSLF 079 l.45-61 ; ISS 12 l.9 ; CRB 072 l.35
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { tenuSansDefense, hasCondition, stacks } from '../engine/conditions';
+import { tenuSansDefense } from '../engine/porteeDUnTest';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveMovement } from '../engine/encumbrance';
 import { elanFixe } from '../engine/elan.testkit';
 import { apercoit } from '../engine/perception';

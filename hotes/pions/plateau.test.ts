@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, describe, expect, it } from 'vitest';
-import { terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import { terrainEnVue } from '../../src/hote/projection';
+import { type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { lumiereDeLaScene, solDuTerrain, terrainDuPourtour } from '../../src/noyau/index';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau } from './plateau';

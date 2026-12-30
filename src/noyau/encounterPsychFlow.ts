@@ -49,7 +49,7 @@ import {
   isAfflictionActive,
   vise,
 } from '../engine/psychology';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { nomDe } from '../engine/nom';
 import { entreeDeGeste } from '../engine/journal';
 import { garanti } from '../lib/garanti';

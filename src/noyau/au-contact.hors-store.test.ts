@@ -10,11 +10,11 @@ import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage, setContact, areInContact } from '../engine/engagement';
 import type { Combatant, Weapon } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import { firedWeapon } from './combat/arme';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const catalogueAuContact = (actif: boolean) => catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': actif } });
 const CAT = catalogueAuContact(true);

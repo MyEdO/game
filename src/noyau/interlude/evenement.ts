@@ -10,7 +10,7 @@ import { fromBrass } from '../../engine/money';
 import { debitBourse, conditionCtxDe } from '../bourseFlow';
 import { effetActif } from '../../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../../engine/effetsActifs';
-import { sansRabaisDIntermede } from '../merchantFlow';
+import { sansRabaisDIntermede } from '../etalDuMarchand';
 import { accueilliAuLieu, rangeeEnGeole, evenementDuJet, libelleDuModificateur } from '../verdictsDInterlude/tirage';
 import { pertesDArgentDuTirage, activitesDeLaPeriode, activitesNettes, verificationDeFaillite } from '../verdictsDInterlude/cloture';
 import type { EvenementSubi } from '../verdictsDInterlude/tirage';
@@ -26,7 +26,8 @@ import { echoppesAchetables, offresDInterlude, refusDeLaPrise } from '../lieuFlo
 import { libelleDAction } from '../monde/usable';
 import { offresDeCommerceDeScene } from '../interactionsDExploration';
 import { entreeDeDonnee } from '../../engine/journal';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { etapeDuDeBancaire } from './banque';
 import { INTERLUDE_PURPOSE } from './budget';
 import type { InterludeState } from './etat';

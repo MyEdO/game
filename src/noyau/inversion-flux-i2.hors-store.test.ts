@@ -11,7 +11,6 @@ import { cascadeDeTest } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
-import { emptyScene } from './monde/scene';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
@@ -28,6 +27,7 @@ import type { PendingCascade } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({

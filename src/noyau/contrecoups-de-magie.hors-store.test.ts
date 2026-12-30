@@ -14,7 +14,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { castNearCorruption } from './combat/finDeCombat';
+import { castNearCorruption } from './combat/contagionsDeFin';
 import { checkFocusInterruption } from './combat/focalisation';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';

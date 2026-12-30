@@ -4,10 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { apportsDeLaFiche, modulationDeLaFiche } from './apportsDeLaFiche';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { cransPassifs } from './conditions';
+import { cransPassifs } from './porteeDUnTest';
 import { spellOps } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';

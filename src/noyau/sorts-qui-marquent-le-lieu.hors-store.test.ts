@@ -7,7 +7,7 @@ import { draineCascade } from './cascade.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { fireTurnStartTriggers } from './combat/turnHooks';
 import { lesDesA } from './battleRng.testkit';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { leFeuBrule, poserLesFeux, tileAt, type Scene } from './monde/scene';
@@ -17,7 +17,7 @@ import { E, jouerLeGeste, lancer, passerLeRound, RATE, REUSSIT, scene, zones, ty
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { accorderLesSols } from './combat/coup';
 import { structureCombatant } from '../engine/structures';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +26,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });
 /** Le lanceur au Bonus de Force Mentale `bfm`. */

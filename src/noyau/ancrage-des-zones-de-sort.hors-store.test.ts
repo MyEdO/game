@@ -8,9 +8,8 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveRoundBoundary } from './combat/passageDuTour';
 import { zoneSousLeCurseur } from './combat/poseDuSort';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
@@ -19,6 +18,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;

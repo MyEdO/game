@@ -11,7 +11,7 @@ import { armourPhysiqueAt } from '../engine/armourBypass';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
-import { rangeBandId } from '../engine/combat';
+import { rangeBandId } from '../engine/modificateursDAttaque';
 import { tirerLaFourchette, traitsDuPorteur, type TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, spawnEnemy } from '../noyau/monde/spawn';
 import { findCreatureById } from './index';

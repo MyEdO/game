@@ -3,20 +3,12 @@ import type { Get } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import type { SubstitutionJetee, ModLine, DifficultyShown, DefenseMode, LignesDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/combat';
-import {
-  combatValue,
-  attackModifiers,
-  defenseTargetMods,
-  defenseValue,
-  defenseValueModParts,
-  DEFENSE_LABEL,
-  defaultParryWeapon,
-  defenseTestOf,
-  advantageModLine,
-  jetDAttaque,
-  rangeBandId,
-} from '../../engine/combat';
+import type { SubstitutionJetee, DefenseMode, LignesDeDefense, ModeDeDefenseArmee, DerivationDeTouche } from '../../engine/modeDeCombat';
+import type { ModLine } from '../../engine/combat';
+import type { DifficultyShown } from '../../engine/modificateursDAttaque';
+import { combatValue, defenseValue, defenseValueModParts, defaultParryWeapon, defenseTestOf } from '../../engine/modeDeCombat';
+import { attackModifiers, defenseTargetMods, DEFENSE_LABEL, advantageModLine, rangeBandId } from '../../engine/modificateursDAttaque';
+import { jetDAttaque } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import {
@@ -24,21 +16,22 @@ import {
   castingValue,
   castPenaltyLine,
   sujetDIncantation,
-  knowsCastingSkill,
-  lignesDuTestDeMagie,
   castInfoIsPrayer,
   estUneRune,
   testDuLancement,
   etatsDuLancement,
-} from '../../engine/magic';
-import type { SpellLike } from '../../engine/magic';
+} from '../../engine/canauxDeMagie';
+import { knowsCastingSkill } from '../../engine/magic';
+import { lignesDuTestDeMagie } from '../../engine/testDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { CibleMesuree } from '../../engine/tests';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { auContactDeLaSerie } from '../monde/combatants';
 import { campOf } from '../../engine/relations';
 import { porteeDeTir } from '../../engine/items/munitions';
-import { isOutOfAction, drDesEffets } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { drDesEffets } from '../../engine/porteeDUnTest';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';

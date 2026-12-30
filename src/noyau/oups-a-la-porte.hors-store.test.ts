@@ -34,7 +34,7 @@ import { stepInteraction } from './interactionDEtape';
 import { jouerLaMaladresse } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from '../engine/oups.testkit';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';

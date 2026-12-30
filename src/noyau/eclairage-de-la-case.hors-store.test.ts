@@ -18,7 +18,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
-import { attackModifiers, type RollBreakdown } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

@@ -2,7 +2,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { resolveCritique } from './critical';
 import { lancerDuTableau } from './critical.testkit';
-import { fireCritTriggers, poserLesSequelles, stampCriticalEscalation } from './trauma';
+import { fireCritTriggers, poserLesSequelles } from './trauma';
+import { stampCriticalEscalation } from './evolutionDesTraumas';
 import { spellOps, type FlowTestNode } from './flowCore';
 import { faitsDe } from './faits';
 import { applyOps } from './ops';

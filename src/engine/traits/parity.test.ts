@@ -58,7 +58,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
-  ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/finDeCombat.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
+  ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops/maladies.ts), moissonnée par `applyAttackResult` (combat/toucheDuCoup.ts) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combat/contagionsDeFin.ts) ; cf. `noyau/contagieux.hors-store.test.ts`'],
   ['absorption', 'engloutissement de fin de Round MÉCANISÉ 100% data-driven (`absorption.effects` : onRoundEnd Empêtré×BF + Empoigné + Digéré ; digestion drain BF ignore PA/BE + créature guérit ; redirection onWoundLoss ; un/Round ; purge à la mort) — dispatché par `fireTriggers`, cf. `absorption.test.ts` (EDO 82 l.53)'],
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
@@ -270,7 +270,7 @@ const DISPATCH = new Set<string>([
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops/fiche.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
   'pisteur',
-  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/conditions.ts`).
+  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/porteeDUnTest.ts`).
   'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
@@ -307,7 +307,7 @@ const DISPATCH = new Set<string>([
   // `engine/possession.ts`), `bonusWoundsBFM` (`blessuresDesBonus`, `engine/characteristics.ts`).
   'familier-lie',
   // Familier créé (VDM 83 l.15, l.155-159, l.189-195) : capabilities `etatsDeSourceMagique` (`etatReserveALaMagie`,
-  // `engine/conditions.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops/sansObjet.ts` ;
+  // `engine/poseDesEtats.ts` ; `contractionSansObjet`, `engine/disease.ts`), `soinMagiqueSeul` (`opSansObjet`, `engine/ops/sansObjet.ts` ;
   // `besoinDuMode`, `engine/healing.ts`), `sansSubsistance` (`soinsDesBetes`, `noyau/entretien/journee.ts`),
   // `lienAuMaitre` (`estLieeAuMaitre`, `engine/possession.ts`).
   'familier-cree',

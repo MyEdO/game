@@ -13,9 +13,9 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { emplacementsDuGroupe, refusDAttribuerLeHeros, siegeDe, siegesOfferts } from './sieges';
-import { refusDAffecterAuPatron } from './partyFlow';
 import { intentAllowedFor, seatSlotsRemaining, siegesRequis } from './netOwnership';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { initialNet } from './etat';
 import { t } from '../i18n';
 import { applyEffects, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './effets/effets';
@@ -36,19 +36,22 @@ import type { EffectOp } from '../engine/flowCore';
 import type { Formula } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../engine/ops';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { draineCascade, draineEtapes, naitreDOffice } from './cascade.testkit';
 import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude/tirage';
-import { COND, retirerLEtat } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { constaterDeces } from '../engine/fortune';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './jetDeGroupe';
 import { capterLeJournal } from '../hote/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { COND } from '../engine/etatsNommes';
+import { refusDAffecterAuPatron } from './affectationAuPatron';
 
 /** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */

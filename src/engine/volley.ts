@@ -6,7 +6,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lignesDuService } from './combat';
+import { lignesDuService } from './modificateursDAttaque';
 import { issueAgregee, type TestResult } from './tests';
 import { attackDRAdjust } from './qualities/dispatch';
 import { auService, mannedPosteWeapon } from './items/postes';

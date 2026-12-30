@@ -2,7 +2,9 @@
  * Sorts des Vents de Magie joués de l'incantation à leur effet : Ghyran, Azyr, Ulgu, Shyish. VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 09 ; #6255
  */
 import { describe, expect, it } from 'vitest';
-import { absentDuMonde, COND, conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, stacks, tenuSansDefense } from '../engine/conditions';
+import { absentDuMonde } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { conditionGating, drDesEffets, issuesDuTest, jetteDeuxFois, tenuSansDefense } from '../engine/porteeDUnTest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
@@ -35,6 +37,7 @@ import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincant
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 type Combat = ReturnType<typeof auCombat>;
 const RATE = 96;

@@ -4,8 +4,9 @@
  * MyEdO/game#5215
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { IssueDuCamp, IssuesDesCamps } from '../engine/combat';
-import { absentDuMonde, isOutOfAction, partiDebout, reviendraDansLaRencontre } from '../engine/conditions';
+import type { IssueDuCamp, IssuesDesCamps } from '../engine/toucheResolue';
+import { absentDuMonde, partiDebout, reviendraDansLaRencontre } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { chebyshev } from '../engine/grid';
 import { bandeDe, CAMPS_ADVERSES, campOf, type Camp, type CampDeLaRencontre } from '../engine/relations';
 import { itemLabel } from '../engine/items/don';
@@ -16,7 +17,8 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { blocDuCamp, blocsAdverses, blocsDe, campsDuBloc, campsPresents } from './blocs';
 import { herosPlaces } from './compagnies';
-import type { BattleState, Jeu, ReserveDeScenario, ScenarioEnBataille } from './etat';
+import type { BattleState, ReserveDeScenario, ScenarioEnBataille } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { inRect } from './monde/combatGeometry';
 import { sansTourPropre } from './mount';
@@ -24,7 +26,8 @@ import { pointDeCase, type Pt } from './monde/path';
 import { sceneZoneTiles } from './monde/zones';
 import { structureIsDown, type EncounterDef, type Scene, type VictoryCondition } from './monde/scene';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, walkFlow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { walkFlow } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 
 /** La fin que donne au groupe la victoire du bloc `gagnant`. */

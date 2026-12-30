@@ -9,17 +9,9 @@ import { inBattleId } from './monde/combatants';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { toucheSauvee, hitModifiers } from './combat/hitModifiers';
 import { createHero } from '../engine/character';
-import {
-  rederivePassiveAttack,
-  coupAuJet,
-  compteDuCoup,
-  woundsAtCritLocation,
-  apresDeviations,
-  coupAApplique,
-  coupApplique,
-  localisationATirer,
-  type AttackResult,
-} from '../engine/combat';
+import { woundsAtCritLocation, localisationATirer } from '../engine/combat';
+import { coupAuJet, compteDuCoup, apresDeviations, coupAApplique, coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { reverseRoll } from '../engine/tests';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armureUtilisable } from '../engine/pieceDArmure';
@@ -38,6 +30,7 @@ import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

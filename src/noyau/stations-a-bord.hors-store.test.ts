@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest, tombeDeTest } from '../engine/combattantDeTest.testkit';
-import { isOutOfAction, poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { carryOverState } from '../engine/persistence';
@@ -18,7 +18,8 @@ import { testScenarios } from '../scenes/test-scenarios/index';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { applyEffects } from './effets/effets';
 import { reculPerturbant, displaceSmaller } from './combatPlacement';
 import { attackEnv } from './combat/environnement';

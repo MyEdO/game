@@ -3,7 +3,7 @@
  * (la relâche au port, le conseil de bord et sa paie, la fuite de vapeur) (`../../voyage.md`, sections `voyage-en-mer`,
  * `mer-*`). Tests d'équipage : MDG 72 l.6-28, MDG 73 l.7-11 ; vent : MDG 63 l.112-123 ; progression : MDG 78 l.77 ; relâche :
  * MDG 79 l.164, MDG 74 l.29-71 ; conseil de bord : MDG 74 l.9-48 ; fuite de vapeur : MDG 56 l.128-134 ;
- * `src/noyau/voyageEnMer/`, `PendingCouncil`, `resolveVesselWeek`, `tickCampaignVesselWeek` (`src/noyau/shipCrew.ts`) ;
+ * `src/noyau/voyageEnMer/`, `PendingCouncil`, `resolveVesselWeek`, `tickCampaignVesselWeek` (`src/noyau/conseilDeBord.ts`) ;
  * cadence : `voyageEnVue` (`src/noyau/voyageEnVue.ts`).
  */
 import type { Element, Entite } from '../../../../../../src/hote/elements.ts';

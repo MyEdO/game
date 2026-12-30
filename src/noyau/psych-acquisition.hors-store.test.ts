@@ -1,11 +1,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { seedBattleRng } from './battleRng';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import type { Combatant, TerreurSubie } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { sceneFearSources } from './encounterPsychFlow';
@@ -27,6 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { nomDe } from '../engine/nom';
 import { redigerLEntree } from '../hote/journal';
 import { lesDesA } from './battleRng.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

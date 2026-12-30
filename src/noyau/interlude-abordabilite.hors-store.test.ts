@@ -12,15 +12,17 @@ import { debitBourse } from './bourseFlow';
 import { SOURCE_DE_TEST } from './bourse.testkit';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
+import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import { fromBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
-import { conditionCtx, evalCondition } from '../engine/flowCore';
+import { conditionCtx } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { tomberLesDes } from './cascade.testkit';
 import { horsComposition, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';

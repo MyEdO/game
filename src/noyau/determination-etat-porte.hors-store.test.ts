@@ -10,11 +10,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';

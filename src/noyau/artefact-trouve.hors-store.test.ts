@@ -13,7 +13,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { applyEffects } from './effets/effets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TIRER: Effect = { type: 'ops', on: 'heros', heroId: 'a', ops: [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }] };
 

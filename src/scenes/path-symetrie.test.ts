@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { relaisAEtage, VOLEES_DU_RELAIS } from './fixtures/plans.testkit';
-import { emptyScene, isWalkable, type Scene, type WallSeg } from '../noyau/monde/scene';
+import { isWalkable, type Scene, type WallSeg } from '../noyau/monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { reachable, tileKey, walkNeighbors, type MoveEnv, type Pt } from '../noyau/monde/path';
 import { plancherGrimpable } from '../noyau/monde/escalade.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

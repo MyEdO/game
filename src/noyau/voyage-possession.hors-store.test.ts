@@ -19,16 +19,14 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene } from './monde/scene';
 import { avanceJusquAuGenre } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { runSeaDay } from './voyageEnMer/journee';
 import { buildStageSteps, etapeDeLEpreuve } from './travelPostes';
 import { startCascade } from './cascade';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -45,6 +43,9 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.

@@ -18,7 +18,7 @@ import { setEngaged } from '../engine/engagement';
 import { elanDe, poserLElan } from '../engine/elan';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';

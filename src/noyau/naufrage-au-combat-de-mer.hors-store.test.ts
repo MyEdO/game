@@ -13,10 +13,9 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { WorldMap } from './worldMap';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { resolveAttack } from './combat/resolution';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
@@ -24,6 +23,7 @@ import { lesDesA } from './battleRng.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { garanti } from '../lib/garanti';
 import { banc, freshState, get, set, poserLeBancDeMer, poserLesEvenementsDeBord } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 

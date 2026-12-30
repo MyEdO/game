@@ -1,4 +1,3 @@
-import { emptyScene } from '../monde/scene';
 import type { Scene } from '../monde/scene';
 import { nextEntityId } from '../../lib/entityId';
 import { idsDesAutresScenes } from '../monde/idsDEntites';
@@ -12,6 +11,7 @@ import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { reecritSites } from './racine';
 import { sansDesignationDuNavire } from './entites';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Les scènes d'un projet autour de la scène éditée : l'ordre du document, la première est l'entrée. */
 export type ProjectScenes = { avant: Scene[]; scene: Scene; apres: Scene[] };

@@ -3,7 +3,7 @@
  *  MyEdO/game#7489 */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
-import { emptyScene, type SceneEntity } from '../noyau/monde/scene';
+import { type SceneEntity } from '../noyau/monde/scene';
 import { editer, entiteDeLaSelection, ouvrirLEdition, projetEdite, sceneEditee, type GesteDEdition, type SessionDEdition } from '../noyau/index';
 import { refusDuTirage } from '../noyau/edition/tirages';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -27,6 +27,7 @@ import type { PlaceService } from '../noyau/worldMap';
 import type { Formulaire } from './elements';
 import { jouerDansLEdition } from './editeur/gestes';
 import { zonesDeLEditeur } from './editeur/vues';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Le livre du générateur et ses générateurs, ses espèces d'une race qui a un plan de bestiaire. */
 const LIVRE = {

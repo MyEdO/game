@@ -10,7 +10,7 @@ import { garanti } from '../lib/garanti';
 import { difficultyFromModifier } from './tests';
 import type { Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
-import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
+import { auQuantificateur, evalCondition, type ActorView } from './conditionsDuFlux';
 
 /** ADE II 29 l.202-213 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;

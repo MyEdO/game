@@ -5,12 +5,11 @@ import { cheminLisible, DEFS_DE_DOCUMENT, lieuDe, validateDocument } from '../va
 import { sceneSchema, restPlacesSchema } from '../defs-scenes/scene';
 import { proseNommee, declarationProseNommee } from './prose';
 import { mesurerCheminsNommes } from '../../../../scripts/guards/lib/cheminsNommes.mts';
-import { emptyScene } from '../../../noyau/monde/scene';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
-import { parseProject, ProjetRefuse } from '../../../noyau/worldMap';
+import { parseProject, ProjetRefuse } from '../../../noyau/documentDeProjet';
 import { validateScene } from '../../../noyau/validateScene';
 import { refusDeLaPorteDuProjet } from '../../../noyau/persistance/refusDeLaPorte';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { listeCle } from './collection-cle';
 import { document } from './document';
 import { defDe, ouverts } from './descente';
@@ -24,6 +23,7 @@ import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
+import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 

@@ -11,9 +11,9 @@
 import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { TestDeSoin } from '../engine/healing';
-import type { ModeDeDefenseArmee } from '../engine/combat';
+import type { ModeDeDefenseArmee } from '../engine/modeDeCombat';
 import type { OvercastAxis } from '../engine/overcast';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import type { FlowKey } from './flowVerbs';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -52,7 +52,7 @@ import { inBattleId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
-import { chansonsDuChanteur } from './shipCrew';
+import { chansonsDuChanteur } from './conseilDeBord';
 import { soinDeLEtape } from './acteDeSoin';
 
 /** Le verbe qui règle un jet (`ActionsDuNoyau.jetRegler`). */

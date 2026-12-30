@@ -18,8 +18,8 @@ import type { RosterEntry } from '../persistance/roster';
 import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDOrigine, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
+import { designationDeCompetence } from '../progressionDuHeros';
 import {
-  designationDeCompetence,
   partieEnCours,
   refusDEntree,
   refusDeComposerLeHeros,
@@ -28,12 +28,14 @@ import {
   type EtatDeLEntree,
   type OptionsDeCreationDeCompagnie,
   type OptionsDeRecrutement,
-} from '../partyFlow';
+} from '../compositionDuGroupe';
 import { refusDeLaCompagnie } from '../besoinsDeCompagnie';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { contratDe, francTireur } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
-import { buildHero, draftLevel, ilManqueUnDe, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
+import { buildHero, refusDuBrouillon } from './choixDuBrouillon';
+import { draftLevel, type CreatorDraft } from './tiragesDuBrouillon';
+import { ilManqueUnDe, richesseDeDepart } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { pretire } from '../../data/pregens';
 import { possessionsAuxDes } from '../../data/schemas/grammaire/ficheDeHeros';
@@ -61,12 +63,13 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 import { sourceAuxFaces, sourceDeLaGraine, type JetDeSource } from '../rollSeam';
 import type { FacesDeNaissance, SourceDeDes } from '../../engine/dice';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
-import { tirerLePlan, type GesteDuBrouillon } from './vueDeLaCreation';
+import { tirerLePlan } from './vueDeLaCreation';
+import { type GesteDuBrouillon } from './pagesDeLaCreation';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
 export type InitialisationDuRecrute = {

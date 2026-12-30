@@ -16,10 +16,11 @@ import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
 import { lumiereDeLaScene } from './lumiereDeLaScene';
 import { computeStateVisible } from './visionState';
 import { computeVisible } from './monde/vision';
-import { coupApplique, type AttackResult } from '../engine/combat';
+import { coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { casesDuDecor } from './monde/decorIndex';
 import { METRES_PER_LEVEL } from './monde/relief';
@@ -30,6 +31,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {

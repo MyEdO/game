@@ -11,7 +11,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import vehiculesJson from '../data/vehicles.json';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyOps } from '../engine/ops';
 import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { loadedAmmo, weaponWithAmmo } from '../engine/items/munitions';
@@ -24,7 +24,7 @@ import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testki
 import { codexLookupById } from './codex/registry';
 import type { CodexRow } from './codex/fiche';
 import { atteintsDuCoup } from './combat/critique';
-import { refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
+import { refusDeLaManoeuvre, refusDeLaPiece } from './effetsDeManoeuvre';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, tourDe, type Mise, type Station } from './enginQuiEperonne.testkit';
 import type { SceneEntity } from './monde/scene';

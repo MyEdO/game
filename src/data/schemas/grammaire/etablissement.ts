@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { champsDeSourceNeuve, sourceNeuveSchema } from './mecanique/tests';
-import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { prixSchema, soutienSchema } from './mecanique/valeursDOp';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { conditionCondCtxSchema } from './campagne';
@@ -23,6 +23,7 @@ import { ref, refs, refTypee } from './ref';
 import { affinerAvecCatalogues } from './raffinement';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { graviteSchema } from './justice';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Ce que vaut au groupe un séjour d'interlude au lieu d'un établissement bâti en fonction : une rangée sans
  *  conséquence, ses `ops` jouées par `jouerLaRangee` à l'ouverture de l'interlude quand `when` est vrai au lieu

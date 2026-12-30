@@ -8,7 +8,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { buildAiInput } from './combat/vueIA';
 import { chooseEnemyAction } from './monde/ai';
 import { testScene } from '../scenes/test-fixture';

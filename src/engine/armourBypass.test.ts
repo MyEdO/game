@@ -23,7 +23,7 @@ import { applyOps } from './ops';
 import { woundsFromHit } from './woundsCalc';
 import { domainMissileMods } from './domainAttributes';
 import { effectiveArmourAt, bonus } from './characteristics';
-import { armourCastDRPenalty } from './magic';
+import { armourCastDRPenalty } from './canauxDeMagie';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { poserLInventaire } from './items/pose';
 

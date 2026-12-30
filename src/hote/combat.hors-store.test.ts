@@ -16,7 +16,8 @@ import {
 } from './combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
-import { plateauEnVue, terrainEnVue } from './projection';
+import { plateauEnVue } from './figurinesEnVue';
+import { terrainEnVue } from './projection';
 import { catalogueDeLaPartie } from './contenu';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from './jouerLeJeu';

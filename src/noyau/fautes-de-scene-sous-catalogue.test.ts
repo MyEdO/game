@@ -24,13 +24,14 @@ import { NAVIRE, navire, navireDuLivreDeTest } from './navireDuLivreDeTest.testk
 import { ouvrirLEdition } from './edition/session';
 import { editer } from './edition/gestes';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { validateScene } from './validateScene';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CustomStatblock } from '../engine/statblock';
 import { inspecteurDeLaSession } from '../hote/editeur/scene';
 import { dotationsDuPnj, emplacementsDeDotation } from '../engine/trappingChoices';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PIECE = 'piece-du-livre-de-test';
 const BOULET = 'boulet-du-livre-de-test';

@@ -1,5 +1,5 @@
-import type { CombattantProjete } from '../../src/hote/projection';
-import type { Point } from '../kit/effets';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
+import type { Point } from '../kit/encre';
 import { teteDeLaFigurine } from './figures';
 import { PIED_DU_PION } from './plateau';
 

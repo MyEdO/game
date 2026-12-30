@@ -14,7 +14,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { jouerLInfluence } from './combat/coup';
 import { openAttackCascade } from './combat/attaque';

@@ -174,7 +174,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: 3 }))!,
   },
   {
-    site: 'hote/journal.ts — texteDeDonnee, nature evenementDuHeros',
+    site: 'hote/recitDuCoup.ts — texteDeDonnee, nature evenementDuHeros',
     avant: `${HEROS3} — Événement : Un vieil ami.`,
     apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },
@@ -196,7 +196,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } }))!,
   },
   {
-    site: 'hote/journal.ts — texteDeLEstimation (le séparateur est de la typographie, pas du code)',
+    site: 'hote/recitDuCoup.ts — texteDeLEstimation (le séparateur est de la typographie, pas du code)',
     avant: `${'2 CO'} – ${'3 CO'}`,
     apres: t('mf.fourchetteDEstimation', { min: '2 CO', max: '3 CO' }),
   },

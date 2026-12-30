@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { changerLesZones } from './effets/echeances';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -16,7 +16,6 @@ import { crochetDeLaFrayeur } from './combat/crochets';
 import { effectiveSpellOf } from './combat/surincantation';
 import { fearedSourcesTowards } from './combat/deplacement';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { sourcePsyAuCombat } from './monde/porteurs';
 import { discTiles } from './monde/zones';
 import { sortDeTest } from './sortDeTest.testkit';
@@ -38,6 +37,7 @@ import { idDEtiquetteDeSort } from '../lib/entityId';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, EffectSource } from '../engine/types';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 51 l.136 */

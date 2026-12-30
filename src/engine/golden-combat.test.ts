@@ -3,7 +3,7 @@ import { ELAN_NUL } from './elan';
 import { describe, it, expect } from 'vitest';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { makeRNG } from './dice';
-import { resolveMelee, resolveRanged } from './combat';
+import { resolveMelee, resolveRanged } from './toucheResolue';
 import type { Characteristics, Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { desDe } from './dice.testkit';

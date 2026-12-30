@@ -15,7 +15,6 @@ import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
 import { mainLibrePour } from '../engine/items/reception';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
@@ -28,7 +27,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { scatter } from '../engine/scatter';
 import { chebyshev } from '../engine/grid';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { glisseDeLaMain } from './combat/attaque';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { draineCascade } from './cascade.testkit';
@@ -36,6 +36,7 @@ import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TALENT = 'desarmer-de-la-fixture';
 const LAME = 'lame-de-la-fixture';
@@ -350,7 +351,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
     })));
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startDesarmer` (`noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `startDesarmer` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
     duel();
     const { battle } = banc.getState();

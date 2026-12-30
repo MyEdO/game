@@ -12,7 +12,7 @@ import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { setCadence } from '../../engine/cadence';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { initialNet } from '../etat';

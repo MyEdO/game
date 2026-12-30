@@ -15,12 +15,12 @@ import { t } from '../i18n';
 import { buildAdvancementView, creerPartie, etatInitialDuJeu, porteurParId, type Jeu } from '../noyau/index';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { initialNet } from '../noyau/etat';
-import { emptyScene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { choixOuFormulaire, elementsDesZones, zonesDeLEtat } from './ecran.testkit';
 import type { Bouton, Element, Entite, FicheOuverte, Formulaire, Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 const UID = 'pos-familier';

@@ -8,8 +8,8 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { spyApplier } from './cascade.testkit';
-import { rollBatchParticipant, startCascade } from './cascade';
-import { emptyScene } from './monde/scene';
+import { rollBatchParticipant } from './jetDeLEtape';
+import { startCascade } from './cascade';
 import { bandRowOfStep } from './bandes';
 import { monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -17,12 +17,13 @@ import { jetsEnVue } from './jetsEnVue';
 import { combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { jeterLAttaque, resolveMelee } from '../engine/combat';
+import { jeterLAttaque } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { resolveCasting } from '../engine/magic';
+import { resolveCasting } from '../engine/testDeMagie';
 import {
   drDuCritiqueDeNavire,
   propulsionAvarieeDuNavire,
@@ -37,6 +38,7 @@ import type { CascadeRoll } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import { d100 } from '../engine/dice';
 import { manoeuvreEnCours, jeterLeRole, rangeeDe, rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const KIND = cleDeFixture('dr-du-porteur-a-la-porte');
 let banc: Banc;

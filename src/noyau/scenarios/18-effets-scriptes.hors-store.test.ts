@@ -4,7 +4,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { verserEnBourse } from '../../noyau/bourse.testkit';
 import { runFlow } from '../effets/effets';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { hasTalent } from '../../engine/magic';
+import { hasTalent } from '../../engine/canauxDeMagie';
 import type { SkillInstance } from '../../engine/types';
 import { scenario } from '../../scenes/test-scenarios/18-effets-scriptes';
 import { draineCascade } from '../../noyau/cascade.testkit';

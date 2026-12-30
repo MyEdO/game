@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, talents } from '../data';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/personnages/talents';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 import { buildActorView } from './actorView';

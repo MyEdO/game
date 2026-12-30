@@ -15,7 +15,7 @@ import {
   quandDuMonde,
   resteDuTrajet,
   teintesDesFactions,
-} from '../../src/hote/projection';
+} from '../../src/hote/formesDeLaProjection';
 import { pointeDeFleche } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 

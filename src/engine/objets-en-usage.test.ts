@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty } from './conditions';
+import { combatTestPenalty } from './porteeDUnTest';
 import { sujetDeContraction } from './disease';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';

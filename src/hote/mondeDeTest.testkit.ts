@@ -2,7 +2,7 @@
  *  affichages de la carte. */
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE, idDeLieuSchema } from '../noyau';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Projection } from './projection';
+import type { Projection } from './formesDeLaProjection';
 
 type MondeAMontrer = NonNullable<Projection['monde']>;
 type Lieu = MondeAMontrer['lieux'][number];

@@ -10,80 +10,25 @@
  * jumeaux `z.enum` muets, qui rendaient un `select` anonyme sans jamais paraître au stock.
  */
 import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
-import { OP_DEFS } from './mecanique/opsRecursives';
-import { descendre, noeudsAuChemin } from './descente';
-import { valeursDe } from './meta';
-import { IDS_PAR_ESPACE } from '../../_ids.generated';
+import { noeudsAuChemin } from './descente';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
 import { schema as schemaActivites } from '../defs/regles/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
 import { capaciteDObjetSchema } from './valeurs/armes';
-import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
-
-/** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
- *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
-const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
-
-/** Les IDs des registres d’actions (#4056) gardent l’ordre de leurs options dans le schéma. */
-const VOCABULAIRES_DES_REGISTRES_D_ACTIONS: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE].map((ids) => ids.join('|')),
-);
-
-/** Les résolveurs d’Activité sont des IDs de registre dont l’ordre diffère entre moteur et schéma. */
-const cleDesResolveurs = (ids: readonly string[]): string => ids.slice().sort().join('|');
-const REGISTRE_DES_RESOLVEURS = cleDesResolveurs(ACTIVITY_RESOLVERS);
-
-/**
- * Un vocabulaire d'IDS ne se nomme JAMAIS : ses options sont les ids d'un dataset, dont le nom FR est
- * déjà porté par l'entrée référencée — le redéclarer en ferait une SECONDE vérité. Il se DÉRIVE (jamais
- * une liste tenue à la main) : toutes ses options sont des ids authorés (`IDS_PAR_ESPACE`,
- * émis par `npm run gen`), là où un vocabulaire de mots (`action`, `free`,
- * `charge`) n'en est aucun.
- */
-const estVocabulaireDIds = (options: readonly string[]): boolean => options.every((o) => IDS_CONNUS.has(o));
-
-/**
- * Compte de NŒUDS distincts (par identité) qui portent un vocabulaire : combien le NOMMENT, combien
- * restent MUETS. L'agrégation par OU d'origine BLANCHISSAIT les jumeaux : un seul nœud nommé suffisait
- * à déclarer le vocabulaire couvert, pendant que ses jumeaux `z.enum` rendaient un `select` ANONYME
- * qu'aucun stock ne suivait (mesuré #1694 : `physique|mentale`, 1 nommé pour 2 muets).
- */
-type CompteDeNoeuds = { nommes: number; muets: number };
-
-/** Vocabulaires ATTEINTS depuis des schémas donnés : clé = les options dans leur ordre. Jouable sur une
- *  COPIE du registre (contrôle positif), jamais seulement sur `DEFS_DE_DOCUMENT`. */
-function vocabulairesDe(schemas: readonly unknown[]): Map<string, CompteDeNoeuds> {
-  const vus = new Map<string, CompteDeNoeuds>();
-  descendre(schemas, ({ noeud, def }) => {
-    if (def.type !== 'enum') return;
-    const cle = Object.values(def.entries as Record<string, string>).join('|');
-    const compte = vus.get(cle) ?? { nommes: 0, muets: 0 };
-    if (valeursDe(noeud) !== undefined) compte.nommes += 1;
-    else compte.muets += 1;
-    vus.set(cle, compte);
-    return 'elaguer';
-  });
-  return vus;
-}
-
-/** Le registre des documents ET les payloads d'`OP_DEFS` : un payload d'op est lu par un raffinement de
- *  `gameOpSchema` (`grammaire/descente.ts › enfantsDe`), que la descente d'un document ne traverse pas. */
-const vocabulairesDuRegistre = (): Map<string, CompteDeNoeuds> =>
-  vocabulairesDe([...DEFS_DE_DOCUMENT.map((d) => d.schema), ...Object.values(OP_DEFS)]);
-
-/** Les vocabulaires qu'un `enumNomme` nomme DÉJÀ et qui gardent un jumeau MUET — doctrine
- *  « un enum = une const nommée au module qui le porte » (#1694). */
-const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
-  [...vocabulaires]
-    .filter(([, c]) => c.nommes >= 1 && c.muets > 0)
-    .map(([cle, c]) => `${cle} (${c.nommes} nommé(s), ${c.muets} muet(s))`)
-    .sort();
+import {
+  cleDesResolveurs,
+  estVocabulaireDIds,
+  jumeauxMuets,
+  REGISTRE_DES_RESOLVEURS,
+  VOCABULAIRES_DES_REGISTRES_D_ACTIONS,
+  vocabulairesDe,
+  vocabulairesDuRegistre,
+} from '../../../vocabulairesDeChamp.testkit';
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
@@ -1014,77 +959,5 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
       z.object({ jumeau: z.enum(['physique', 'mentale']) }),
     ];
     expect(jumeauxMuets(vocabulairesDe(copie))).toEqual(['physique|mentale (1 nommé(s), 1 muet(s))']);
-  });
-});
-
-export type Fichier = { readonly chemin: string; readonly source: string };
-
-const sourcesDeSrc = (): Fichier[] =>
-  readCorpus(['src']).map(({ rel, text }) => ({ chemin: rel, source: text }));
-
-const RX_DECLARATION_NOMMEE = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)[^=\n]*=\s*enumNomme\s*\(/g;
-/** Récepteur nommé, éventuellement CLONÉ en chemin (`X.describe(…).extract(…)`) — c'est justement le
- *  clone qui échappe au refus posé sur l'instance. */
-const RX_SELECTION =
-  /([A-Za-z_$][\w$]*)((?:\s*\.\s*[A-Za-z_$][\w$]*\s*\([^()]*\))*)\s*\.\s*(extract|exclude)\s*\(/g;
-const RX_SELECTION_INLINE = /enumNomme\s*\(\s*\{[^{}]*\}\s*\)\s*\.\s*(extract|exclude)\s*\(/g;
-
-/**
- * GARDE STRUCTURELLE (#1694) : `.extract(`/`.exclude(` posé sur un enum NOMMÉ. Le refus posé par
- * `enumNomme` sur l'instance ne survit pas à un clone (`.describe(…)`, `.meta(…)` rendent un nœud
- * neuf dont les méthodes zod sont intactes) — un sous-enum naîtrait alors SANS libellés, en silence.
- * Le récepteur se reconnaît par sa DÉCLARATION `const X = enumNomme(` où qu'elle vive dans `src/**`
- * (les deux sélections réelles, `defs/objets/disponibilite.ts` et `grammaire/valeurs/enums.ts`, portent sur
- * `availabilitySchema`/`difficultySchema`, deux `z.enum` NUS : elles restent légitimes).
- * Fonction PURE des sources — jouable sur une COPIE (contrôle positif).
- */
-export function selectionsSurEnumNomme(fichiers: readonly Fichier[]): string[] {
-  const nommes = new Set<string>();
-  for (const { source } of fichiers) {
-    RX_DECLARATION_NOMMEE.lastIndex = 0;
-    let d: RegExpExecArray | null;
-    while ((d = RX_DECLARATION_NOMMEE.exec(source))) nommes.add(d[1]);
-  }
-  const fautes: string[] = [];
-  for (const { chemin, source } of fichiers) {
-    for (const rx of [RX_SELECTION, RX_SELECTION_INLINE]) {
-      rx.lastIndex = 0;
-      let m: RegExpExecArray | null;
-      while ((m = rx.exec(source))) {
-        const inline = rx === RX_SELECTION_INLINE;
-        if (!inline && !nommes.has(m[1])) continue;
-        const ligne = source.slice(0, m.index).split('\n').length;
-        fautes.push(`${chemin}:${ligne} .${inline ? m[1] : m[3]}()`);
-      }
-    }
-  }
-  return fautes.sort();
-}
-
-describe('un sous-univers se déclare par son propre enumNomme, jamais par .extract/.exclude', () => {
-  it('aucune sélection posée sur un enum NOMMÉ dans src/**', () => {
-    expect(
-      selectionsSurEnumNomme(sourcesDeSrc()),
-      'zod rend un sous-enum SANS les libellés du parent : déclarer le sous-univers par son propre enumNomme',
-    ).toEqual([]);
-  });
-
-  it('contrôle positif : une sélection injectée dans une COPIE de source est VUE', () => {
-    const copie: Fichier[] = [
-      { chemin: 'a.ts', source: "export const nature = enumNomme({ physique: 'Physique', mentale: 'Mentale' });\n" },
-      { chemin: 'b.ts', source: 'const sous = nature.extract([\n  ‘physique’,\n]);\n' },
-      { chemin: 'c.ts', source: "const direct = enumNomme({ a: 'A', b: 'B' }).exclude(['b']);\n" },
-      { chemin: 'd.ts', source: "const clone = nature.describe('x').extract(['physique']);\n" },
-    ];
-    expect(selectionsSurEnumNomme(copie)).toEqual([
-      'b.ts:1 .extract()',
-      'c.ts:1 .exclude()',
-      'd.ts:1 .extract()',
-    ]);
-  });
-
-  it('une sélection sur un enum NU (jamais nommé) reste légitime', () => {
-    const copie: Fichier[] = [{ chemin: 'a.ts', source: "const s = nuSchema.extract(['a']);\n" }];
-    expect(selectionsSurEnumNomme(copie)).toEqual([]);
   });
 });

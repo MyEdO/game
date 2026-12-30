@@ -7,7 +7,8 @@
  */
 import { gacherLaVisee } from './visee';
 import { estIncessible } from '../engine/gages';
-import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

@@ -4,7 +4,7 @@ import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cib
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
- * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
+ * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/equipageDEtape.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
@@ -21,7 +21,6 @@ import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
 import { statutDesGainsSchema } from '../../grammaire/valeurs/recolte';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { prixDActiviteSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
 import { conditionAuxKinds } from '../../grammaire/mecanique/conditions';
@@ -37,6 +36,7 @@ import { voieDeGroupeSchema } from '../../grammaire/dressage';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */

@@ -3,7 +3,7 @@
  *  DSLF 024 l.11 ; ADE3 34 l.47 ; RM 48 l.67, l.83 ; LDB 49 l.20 ; ADE3 64 l.21 ; LDB 43 l.50 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { applyOps } from '../engine/ops';
@@ -18,7 +18,7 @@ import { avecLaPosition } from './compagnies';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
 import { facteurDuPrixDesAliments, jouerLOpDIntermede } from './opsDIntermede';
-import { barterQuote, devisDeTroc, type MerchantState } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { troquer } from './marchand.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -43,6 +43,7 @@ import { AVAILABILITIES, sourceDeRangee, type ItemInstance } from '../engine/typ
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { barterQuote, devisDeTroc } from './troc';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };

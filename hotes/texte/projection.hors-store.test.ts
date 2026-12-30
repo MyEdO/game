@@ -28,13 +28,13 @@ import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 import type { Geste } from '../../src/hote/geste';
 import { casesAtteignables, projeter as projeterLaPartie } from '../../src/hote/projection';
 import { BORNES, borner, ligneDeCombattant, pageDeLaCarte, projeter, rendreLaCarte, rendreLaVue, rendreLeJournal, rendreLesCases } from './vue';
-import { etatInitialDuJeu } from '../../src/noyau/etat';
 import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { fixtureText } from '../../src/i18n/fixtureText';
 import { attaqueEnCours } from '../../src/noyau/combat/attaqueEnCours';
+import { etatInitialDuJeu } from '../../src/noyau/etatInitial';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 

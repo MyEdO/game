@@ -6,7 +6,7 @@ import { poserLeRecul, reveillerAuContact } from './coup';
 import { corpsQuiRecule } from '../mount';
 import { decorVise, sansLeDecor } from '../monde/decorVise';
 import { estSuspendu, inBattleId } from '../monde/combatants';
-import { COND, isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { footprintN, footprintsOverlap, porteParLaScene } from '../monde/footprint';
 import { pousserLeDecor, quiRetientLeDecor, sensDuCourant, sensDuPlusProche } from './crochets';
 import { runCombatFlow } from './triggeredTest';
@@ -27,6 +27,7 @@ import { journaliser } from '../combatLog';
 import { applyOps } from '../../engine/ops';
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { openWaterExposure } from '../effets/exposition';
+import { COND } from '../../engine/etatsNommes';
 
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est

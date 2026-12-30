@@ -5,12 +5,12 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { boutonsDuVerbe, zonesDeLEtat } from '../hote/ecran.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -20,7 +20,7 @@ import { buildAiInput } from './combat/vueIA';
 import { castTargetSightBlocked } from './combat/deplacement';
 import { firedAttackBlock } from './combat/environnement';
 import { previewAttack } from './combat/apercu';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { buildScene } from './mapSpec';

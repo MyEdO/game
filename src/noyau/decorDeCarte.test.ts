@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS, SEMIS_DES_MOTIFS } from '../data/schemas/motifs';
 import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, traceDansLaMer, type ZoneSemee } from './decorDeCarte';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-import { CADRE } from './worldMap';
+import { CADRE } from './routesDuPlan';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Le catalogue d'une carte sans région tenue. */

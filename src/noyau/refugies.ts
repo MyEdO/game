@@ -15,7 +15,8 @@ import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier } from './garde';
 import { constaterAuLieu } from './humeurDesLieux';
 import { paysDuLieu } from './paysDuLieu';
-import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
+import { lieuxParDistance } from './routesDuPlan';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 

@@ -10,7 +10,6 @@ import { acheterAuMarche, auPortDeTest, deDuMarchandeur, etapeCourante, NAVIRE_D
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -27,6 +26,7 @@ import type { MapPlace, WorldMap } from './worldMap';
 import { marcheEnVue } from './marcheEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CONVOI = 'convoi-1';
 const [A, B] = [lieuDeTest('A'), lieuDeTest('B')];

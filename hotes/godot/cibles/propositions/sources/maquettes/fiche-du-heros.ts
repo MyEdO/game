@@ -3,7 +3,7 @@
  * la fiche jugée (`../../../maquettes/fiche-du-heros.jpg`), en zones de la fiche que le kit monte (`GABARITS.fiche`,
  * `hotes/kit/fiche.ts`) : les panoplies et la ligne pressée, dont les gestes sont ceux de
  * `src/noyau/gestesDeLObjet.ts` ; panoplies `creerLaPanoplie`, `supprimerLaPanoplie`, `garnirLaPanoplie`
- * (`src/noyau/partyFlow.ts`, LDB 14 l.136), composant `acheterLaComposante` (LDB 46 l.110-116), prothèse
+ * (`src/noyau/progressionDuHeros.ts`, LDB 14 l.136), composant `acheterLaComposante` (LDB 46 l.110-116), prothèse
  * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur `src/noyau/favorFlow.ts` (LDB 23 l.139-149).
  */
 import type { Bouton, Element, Entite, Icone, Puce } from '../../../../../../src/hote/elements.ts';

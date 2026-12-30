@@ -13,7 +13,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { noyauDe } from '../noyau/banc.testkit';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from '../noyau/etat';
+import { initialNet, type EtatDeJeu, type Jeu } from '../noyau/etat';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { snapshotChapitre, termeDUneBande } from '../noyau/chapitreRecap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
@@ -38,7 +38,8 @@ import {
 import { checkPartyWiped } from '../noyau/partyWipe';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bandesDesJoueurs, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
-import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
+import { lireSave, snapshotSave } from '../noyau/persistance/save';
+import { type SaveGame } from '../noyau/persistance/formeDeLaSave';
 import { quitterLaPartie, vuDeLaBande } from '../noyau/bandesDeJoueurs';
 import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
 import { memoireDuGroupe, partDeLaCle } from '../noyau/partDesCles';
@@ -79,6 +80,7 @@ import {
   tourDeTenue,
   tuer,
 } from '../bandesEnLigne.testkit';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
 
 poserLeBanc();
 

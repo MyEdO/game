@@ -29,7 +29,8 @@ import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
 import type { SautDeLaScene } from '../jumpMove';
-import { castInfoIsPrayer, type FormeDeZdE } from '../../../engine/magic';
+import { castInfoIsPrayer } from '../../../engine/canauxDeMagie';
+import { type FormeDeZdE } from '../../../engine/magic';
 import { abordsDeLaPorte, casesDeLaZdE, type BattleZone, type PorteMagique, type PoseDeZone } from '../zones';
 import type { Approche, EnemyTurnInput, EnemyAction, CastableSpell } from './contrat';
 

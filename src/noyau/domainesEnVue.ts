@@ -26,7 +26,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { libelleDAction } from './monde/usable';
 import { estLeMJ } from './sieges';
 import { nomEnVue } from './visionDuGroupe';
-import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, visiblePlaces, type PlaceService } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, placeServices, richesseDuLieu, serviceIcon, tailleDuLieu, type PlaceService } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 
 type Etat = Jeu & Partial<CatalogueDeLaPartie>;
 

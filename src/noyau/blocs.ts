@@ -3,13 +3,13 @@
  * l'ordre de `CAMPS_ADVERSES` ; `neutre` est toujours seul. `BattleState.camps` en est la vérité ; `projeterLesBlocs` la pose
  * sur les combattants, où `campOf` la lit. MyEdO/game#5210 ; MyEdO/game#5275
  */
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { adverseAuGroupe, bandeDe, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre } from '../engine/relations';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { IssueDuCamp } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/toucheResolue';
 import type { CampDesigne } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { inBattleId } from './monde/combatants';
 import type { EncounterDef } from './monde/scene';
 import type { PertesDuMembre } from './pendings/echeances';

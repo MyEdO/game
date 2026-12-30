@@ -3,20 +3,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { RNG } from './dice';
 import type { WindContext } from './domainAttributes';
-import {
-  auVentDuLieu,
-  critiqueEtMaladresseDeFocalisation,
-  focalisationTestee,
-  focalisationValue,
-  focusDROf,
-  type FocusResult,
-  type SpellLike,
-  castingCharKey,
-} from './magic';
+import { auVentDuLieu, focalisationTestee } from './magic';
+import { critiqueEtMaladresseDeFocalisation, focusDROf, type FocusResult } from './testDeMagie';
+import { focalisationValue, type SpellLike, castingCharKey } from './canauxDeMagie';
 import type { MagicEnvironment } from './magicEnvironment';
 import { getTestPolicy } from './testPolicy';
 import { cibleMesuree, rollTest } from './tests';
-import { drDesEffets } from './conditions';
+import { drDesEffets } from './porteeDUnTest';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Difficulty } from './types';
 
 /** Un Round de Test étendu de Focalisation (FM + spécialisation PAR VENT — le

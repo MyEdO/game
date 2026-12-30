@@ -11,7 +11,7 @@ import { jouerUnReglage, zonesDesReglages } from './reglages';
 import { ENTREES_DU_BANC, JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.testkit';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { rosterDeTest } from '../engine/idsDeTest.testkit';
-import { newDraft } from '../noyau/creation/brouillon';
+import { newDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { refusDOuvrirLaCreation } from '../noyau/creation/creationEnCours';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { engagement, refusDEngagement, verdictDEngagement, type HerosEngage } from '../noyau/creation/engagement';

@@ -37,12 +37,11 @@ import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { COND } from '../engine/conditions';
 import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { engage } from '../noyau/creation/engagement.testkit';
-import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
@@ -73,6 +72,7 @@ import { coeurDeLaPartie, livreAugmente, type Catalogue } from '../data/schemas/
 import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { reniementAPoser } from '../noyau/corruptionDue.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */

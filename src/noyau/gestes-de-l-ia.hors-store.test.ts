@@ -21,7 +21,8 @@ import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { COND, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { echelleDe } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
@@ -30,7 +31,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { setCadence } from '../engine/cadence';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import { BANDAGES } from '../engine/healing';
@@ -52,6 +53,7 @@ import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catal
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;

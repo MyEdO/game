@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { nommerChamps, metaDesChamps } from './meta';
 import { dotationDeGabaritSchema, possessionDeCreatureSchema, trappingRefSchema } from './reference';
 import { flowTestSchema } from './mecanique/tests';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { NATURES_D_INFLUENCE } from './valeurs/enums';
 import { bornesSchema, ecartDeCoPresenceDesBornes, plageOuverteSchema, plageSchema } from './valeurs/plages';
 import { ecartsDeCouverture } from './ecarts-de-couverture';

@@ -12,7 +12,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { runFlow } from './effets/effets';
-import { meilleureOption, spellActionValue } from './monde/aiSpellValue';
+import { meilleureOption, spellActionValue } from './monde/valeurDUneManoeuvre';
 import type { NoeudDeChoix, OptionDuNoeud } from './noeudDeChoix';
 
 const poser = (id: string, cible: object = { on: 'target' }): Flow => ({ kind: 'effet', effet: { type: 'ops', ...cible, ops: [{ op: 'condition', id: { id }, value: 1 }] } } as Flow);

@@ -1,7 +1,7 @@
 /** Ce que la fenêtre d'un flux offre ou ferme sur un slot. */
 import type { JetARejeter, JeuLu, PendingBase, RollFlowSpec } from './contrat';
 import type { Jeu } from '../etat';
-import type { FermetureDuJet } from '../../engine/journal';
+import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
 import { annulationLevee, pendingOf, slotDe, slotLu } from './slot';
 import type { Get } from '../flowTypes';
 import type { Combatant, ReverseQuery } from '../../engine/types';
@@ -55,7 +55,7 @@ import { chanceInterdite } from '../../engine/skills';
 import { chanceDisponible } from '../reserveCommune';
 import { acteursEnJeu } from '../monde/combatants';
 import { levierSansMalus, subitUnMalus } from '../usagesDeSeanceDuJet';
-import { modificateurAuChoix } from '../../engine/conditions';
+import { modificateurAuChoix } from '../../engine/porteeDUnTest';
 import { type SourceDUsage, changeLIssue, issuesOffertes } from '../../engine/issueDeSeance';
 import { tableTotale } from '../../lib/tableTotale';
 import { VERBES_DE_JET } from '../flowVerbs';

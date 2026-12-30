@@ -14,7 +14,7 @@ import {
   type EntreesDeLEntete,
   type JeuOuvert,
 } from '../../src/hote/partie';
-import { apparenceDuCombattant } from '../../src/hote/projection';
+import { apparenceDuCombattant } from '../../src/hote/figurinesEnVue';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';

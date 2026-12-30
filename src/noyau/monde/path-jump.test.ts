@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { pathTo } from './path';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Saut au pathfinding (LDB 15 l.76 : on saute librement de Mouvement/3 m ; au-delà, Test

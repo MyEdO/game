@@ -2,7 +2,7 @@
  *  refusés par leur verdict (`refusDAttribuer*`, `refusDuSiegeMJ`) ; les sièges de la table et les emplacements du groupe
  *  (#3059 F10) ; les attributions de siège offertes à l'hôte (#3009). */
 import { describe, expect, it } from 'vitest';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu, type NetState } from './etat';
+import { initialNet, type EtatDeJeu, type NetState } from './etat';
 import {
   attribuerLaCompagnie, attribuerLEmplacement, attribuerLeHeros, emplacementsDuGroupe, fermerLeSiege, poserLeSiegeMJ, rangDAjout,
   rattacherLeParticipant, refusDAttribuerLaCompagnie, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ, siegeDeLaCompagnie, siegeDuHeros,
@@ -15,13 +15,14 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { composerLeJeu } from '../hote/catalogue';
 import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { inscrireLeNouveauParticipant, participantDuSiege } from './participantsDeCampagne';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** L'hôte d'une room à deux invités, aucun héros attribué. */
 const hoteADeuxInvites = (): NetState => ({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });

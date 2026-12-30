@@ -16,7 +16,7 @@ import { projetSchema } from '../defs-scenes/projet';
 import { sceneSchema } from '../defs-scenes/scene';
 import { routePerilSchema } from '../defs-scenes/worldmap';
 import { validateDocument, cheminLisible } from '../validate';
-import { parseProject, ProjetRefuse } from '../../../noyau/worldMap';
+import { parseProject, ProjetRefuse } from '../../../noyau/documentDeProjet';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import {
   collectionDe,

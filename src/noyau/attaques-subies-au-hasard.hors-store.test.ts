@@ -14,10 +14,11 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { testScene } from '../scenes/test-fixture';
-import { applyZeroWounds, COND, inDeathCondition, limiteDeCritiques, poserLEtat } from '../engine/conditions';
+import { applyZeroWounds, inDeathCondition } from '../engine/conditions';
+import { limiteDeCritiques, poserLEtat } from '../engine/poseDesEtats';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
-import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import type { Combatant } from '../engine/types';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
@@ -34,6 +35,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { composerLeJeu } from '../hote/catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { attaques, etatTouche, op, rats } from './attaquesSubies.testkit';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => {
   vi.restoreAllMocks();

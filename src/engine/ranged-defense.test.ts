@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { rangedDefenseModes, bestRangedDefense, resolveRanged } from './combat';
+import { rangedDefenseModes, bestRangedDefense, resolveRanged } from './toucheResolue';
 import { makeRNG } from './dice';
 import { qualiteDeFixture } from './bouclierDuCrb.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

@@ -12,13 +12,11 @@ import {
   debutDEffet,
   poseDeterminationCanceller,
   raisonRefusDetermination,
-  raisonVerrouEtat,
   removeActiveEffects,
-  retirerLEtat,
-  soinDeDetermination,
-  stacks,
   syncDerivedConditions,
 } from '../../engine/conditions';
+import { raisonVerrouEtat, retirerLEtat, soinDeDetermination } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
 import { applyHealWounds } from '../../engine/healing';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import { effetsAgissants, suspendSource } from '../../engine/suspension';

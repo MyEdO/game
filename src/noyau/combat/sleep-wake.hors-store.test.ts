@@ -3,12 +3,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
-import { COND, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { isMagicallyAsleep } from '../../engine/conditions';
+import { retirerLEtat } from '../../engine/poseDesEtats';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { faitsDe, type Applique } from '../../engine/faits';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { COND } from '../../engine/etatsNommes';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
 const sommeil = (sursaute: boolean): Partial<Combatant> => ({

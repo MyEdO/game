@@ -26,7 +26,8 @@ import {
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { OP_DEFS, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';

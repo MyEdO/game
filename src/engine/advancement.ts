@@ -35,7 +35,7 @@ import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';

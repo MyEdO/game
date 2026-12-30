@@ -4,9 +4,9 @@ import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const CULTE = etablissementDeTest('culte');
 

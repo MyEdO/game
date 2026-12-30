@@ -5,8 +5,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { exploreStepDest } from './exploreNav';
-import { emptyScene } from './scene';
 import type { Pt } from './path';
+import { emptyScene } from './sceneNeuve';
 
 const scene = () => emptyScene('scene-pas', 5, 5);
 /** L'alignement d'un voisin sur le vecteur unitaire (dx, dy). */

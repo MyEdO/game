@@ -7,7 +7,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/personnages/talents';
-import { learnOptionOf } from '../engine/activities';
+import { learnOptionOf } from '../engine/apprentissage';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { talentsAjoutesALaCarriere } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';

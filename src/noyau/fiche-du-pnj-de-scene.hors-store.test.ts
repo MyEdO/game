@@ -12,7 +12,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -33,7 +33,7 @@ import { refusNePeutTenter } from '../engine/skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { HEAL_SKILL } from '../engine/healing';
 import { applyOps } from '../engine/ops';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { bonus } from '../engine/characteristics';
 import { alcoholFailures } from '../engine/drunkenness';
 import { raisonDeModeDeSoin, resolveWoundsHeal } from '../engine/healing';
@@ -46,6 +46,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EncounterMember, Scene } from './monde/scene';
 import { texteRedige } from '../hote/journal.testkit';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

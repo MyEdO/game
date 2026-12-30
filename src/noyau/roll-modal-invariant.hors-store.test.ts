@@ -40,7 +40,8 @@ import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items/arme';
 import { seedBattleRng } from './battleRng';
-import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 
 import { testScene } from '../scenes/test-fixture';
 import { jeterLeD100 } from './battleRng.testkit';
@@ -48,6 +49,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaquePosee } from './attaque.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,14 +77,14 @@ function stripComments(src: string): string {
     .map((l) => { const i = l.indexOf('//'); return i >= 0 ? l.slice(0, i) : l; })
     .join('\n');
 }
-const readCode = (f: string) => stripComments(readFileSync(join(DOSSIER, f), 'utf8'));
+const readCode = (...fichiers: string[]) => fichiers.map((f) => stripComments(readFileSync(join(DOSSIER, f), 'utf8'))).join('\n');
 const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => stripComments(text)).join('\n');
 const SRC: Record<string, string> = {
   get combat() { return codeDuCombat(); },
-  combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
+  combatManeuvers: readCode('../noyau/combatManeuvers.ts', '../noyau/effetsDeManoeuvre.ts', '../noyau/battement.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
-  testDeclenche: readCode('../noyau/combat/triggeredTest.ts'),
-  triggeredEffects: readCode('../noyau/triggeredEffects.ts'),
+  testDeclenche: readCode('../noyau/combat/triggeredTest.ts', '../noyau/combat/jetDuTestDeclenche.ts', '../noyau/combat/choixDuFlux.ts', '../noyau/combat/testsSubis.ts'),
+  triggeredEffects: readCode('../noyau/triggeredEffects.ts', '../noyau/declenchement.ts'),
 };
 
 /** Corps `{ … }` équilibré d'une fonction nommée (déclaration `function`/`export function`). */

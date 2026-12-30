@@ -4,12 +4,14 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { advanceTurn } from './passageDuTour';
 import { seedBattleRng } from '../battleRng';
 import { isImportantEvent } from '../combatLog';
-import { hasCondition, COND, poserLEtat } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { bonus, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
-import { emptyScene } from '../monde/scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import { COND } from '../../engine/etatsNommes';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: false }); });

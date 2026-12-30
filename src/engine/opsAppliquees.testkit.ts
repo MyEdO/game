@@ -8,7 +8,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
-import { deitySkills, priestCult } from './magic';
+import { deitySkills, priestCult } from './canauxDeMagie';
 import { cibleDeRef } from './psych/ciblage';
 import type { Applique, DureeDuFait, ObjetTenu, OpAppliquee } from './faits';
 import type { Designe } from './journal';

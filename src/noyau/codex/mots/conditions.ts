@@ -5,15 +5,8 @@ import { pluriel, t } from '../../../i18n';
 import { type Catalogue, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../../lib/garanti';
 import { groupesLabel, refLabel } from '../../../data/schemas/catalogue/libelles';
-import {
-  type ActorRef,
-  type CompareOp,
-  type CompareSubject,
-  type Condition,
-  type NoeudDeRepartition,
-  type PartySelector,
-  designeLArgument,
-} from '../../../engine/flowCore';
+import { type ActorRef, type CompareOp, type CompareSubject, type PartySelector, designeLArgument } from '../../../engine/conditionsDuFlux';
+import { type Condition, type NoeudDeRepartition } from '../../../engine/flowCore';
 import { type EcartDeStatut, capaciteDeCombatSchema, domaineDuChaosSchema } from '../../../data/schemas/grammaire/mecanique/conditions';
 import {
   effetDesigne,

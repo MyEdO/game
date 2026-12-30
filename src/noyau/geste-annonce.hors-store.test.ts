@@ -38,7 +38,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { setGrapple } from '../engine/grapple';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { entiteDeLaLigne } from './combatLog';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Weapon } from '../engine/types';
 import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { surLOccupant } from './monde/zones.testkit';

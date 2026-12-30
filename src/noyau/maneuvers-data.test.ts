@@ -8,7 +8,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { breathTypes, maneuvers, findManeuverById, findConditionById, combatStakeRef, resolveStake, type BreathTypeData } from '../data';
 import { libelleDeDifficulte } from '../engine/types';
 import { souffleDuType } from '../engine/creatureAttacks';

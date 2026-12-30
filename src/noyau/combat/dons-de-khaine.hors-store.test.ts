@@ -5,14 +5,15 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
-import { resolveMelee } from '../../engine/combat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
-import { drDesEffets, drPassifs, isOutOfAction } from '../../engine/conditions';
-import { evaluateMissile } from '../../engine/magic';
+import { drDesEffets, drPassifs } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { evaluateMissile } from '../../engine/testDeMagie';
 import { drFixe } from '../../engine/tests.testkit';
 import type { SpellData } from '../../data';
 import { resolveQualities } from '../../engine/qualities/dispatch';
@@ -29,14 +30,14 @@ import { applyCast } from './resolutionDuSort';
 import { jouerLaManoeuvre } from './passive';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
-import type { BattleState } from '../etat';
-import { emptyScene } from '../monde/scene';
+import type { BattleState } from '../etatDeBataille';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
 import { poserLInventaire } from '../../engine/items/pose';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */

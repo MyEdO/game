@@ -2,16 +2,10 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { makeRNG } from '../engine/dice';
-import {
-  startCascade,
-  rollTableStep,
-  runCascadeImmediate,
-  stepReady,
-  tableStepDef,
-  tableStepIds,
-  tableSpec,
-  type TableStepDef,
-} from './cascade';
+import { startCascade } from './cascade';
+import { rollTableStep, tableStepDef, tableStepIds, tableSpec, type TableStepDef } from './tableDEtape';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { stepReady } from './jetDeLEtape';
 import { tableStepNaturalRange, naturalRollForTableRow } from './naturelsDeTable';
 import { stepInteraction } from './interactionDEtape';
 import { spyApplier } from './cascade.testkit';

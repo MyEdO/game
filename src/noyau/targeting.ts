@@ -6,13 +6,14 @@
  * courant ; les corps d'affordance/candidats vivent dans `targetingModes.ts` (source unique).
  */
 import { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { EN_DECA_M } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { selectedAttackOption } from './combatManeuvers';
-import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
+import { currentTargetingMode, teleporteDe, type TilePreview } from './targetingModes';
+import { type HoverTargeting } from './apercusDuCiblage';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { canPreemptRanged } from '../engine/combatFeatures/dispatch';

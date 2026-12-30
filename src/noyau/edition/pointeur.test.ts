@@ -4,11 +4,12 @@
  */
 import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
-import { emptyScene, tileAt, type Scene } from '../monde/scene';
+import { tileAt, type Scene } from '../monde/scene';
 import { setEdgeWall } from '../sceneEdit/murs';
 import type { Layers, Tool } from '../sceneEditLecture';
 import { appuyer, areteVisee, glisser, planDuPointeur, relacher, saisirLaPoignee, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const TOUT: Layers = { triggers: true, spawns: true, roofs: true, entries: true, rest: true, zones: true };
 const ctx = (tool: Tool, plus: Partial<ContexteDuPointeur> = {}): ContexteDuPointeur => ({

@@ -1,7 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { brouillonAuxJets } from './remplir.testkit';
-import { newDraft, validateStep, stepIds, refusDuSousEcran, buildHero, type CreatorDraft } from './brouillon';
+import { newDraft, type CreatorDraft } from './tiragesDuBrouillon';
+import { validateStep, stepIds, refusDuSousEcran, buildHero } from './choixDuBrouillon';
 
 /** Brouillon complet d'un Prêtre (Niveau 1 : « Béni (Au choix) »), valide à toutes les étapes. */
 function pretreComplet(): CreatorDraft {

@@ -3,7 +3,7 @@
  * modificateurs de DR compris (#6791). CRB 021 l.5 ; CRB 024 l.50-54 ; CRB 042 l.93
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COND, poserLEtat } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { cibleDuJetDeCombat, cibleDuTest } from '../../../../src/engine/tests';
 import { creerPartie, etatInitialDuJeu, gesteDeSoins, testValue, type Catalogue, type Combatant, type Intention } from '../../../../src/noyau';
 import { imposerLesD100 } from '../../../../src/noyau/battleRng.testkit';
@@ -15,6 +15,7 @@ import { duProfil } from './groupe.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { devant } from './salles.testkit';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

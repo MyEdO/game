@@ -11,11 +11,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { reposEnVue } from './reposEnVue';
 import { routeLieu } from './lieuDuRepos';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/items/inventaire';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { resetRule, rule, setRule } from '../engine/policy';
 import { fixtureText } from '../i18n/fixtureText';
@@ -23,6 +22,7 @@ import type { Combatant } from '../engine/types';
 import type { EtatDeJeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un héros sans ration, nommé `label`. */
 function heros(label: string, seed: number): Combatant {

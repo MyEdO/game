@@ -4,7 +4,7 @@ import { porteTentee, setDoorRevealed, setDoorTentee } from './monde/gestesDePor
 import { buildScene, type WallSpec } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { brancherLeCatalogue } from '../engine/policy';

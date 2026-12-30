@@ -5,7 +5,7 @@ import type { Compagnie, Jeu, NetState, EtatObserve } from './etat';
 import type { Intention } from './partie';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeCompagnie } from './designations';
@@ -37,7 +37,7 @@ import {
 } from './participantsDeCampagne';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /**

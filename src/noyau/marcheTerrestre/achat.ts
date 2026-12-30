@@ -34,10 +34,11 @@ import { bulkCarriers, faitsDeCargaison, persistCarriersCargo, vueDuMarche } fro
 import type { IdDePorteurDeCargaison } from '../designations';
 import { refuserGeste } from '../refusVisible';
 import type { Jeu } from '../etat';
-import { remiseMaximaleDeMarchandage } from '../merchantFlow';
+import { remiseMaximaleDeMarchandage } from '../etalDuMarchand';
 import { dayIndex } from '../../engine/clock';
 import type { Get, Set } from '../flowTypes';
-import { entreeDeRefus, type RaisonDuRefus, type SourceDuFait } from '../../engine/journal';
+import { entreeDeRefus, type SourceDuFait } from '../../engine/journal';
+import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { enjeuDuMarchandage, type LandMarketState, type LandOffer, log, opposantDeRencontre, prixDuLotDeCargaison, statutDeContrebande } from './etat';
 import { LAND_BUY_BARGAIN_KIND, LAND_BUY_CHOICE_KIND } from './genres';

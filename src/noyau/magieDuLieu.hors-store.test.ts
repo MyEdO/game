@@ -8,11 +8,12 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { magieDuLieu } from './magieDuLieu';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

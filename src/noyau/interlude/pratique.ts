@@ -22,7 +22,7 @@ import { attendusEnCommun } from '../verdictsDInterlude/ouverture';
 import { activiteALaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import { composantsACommander, activityById, activityRolls } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import { campOf } from '../../engine/relations';
 import { franchirLaPorte } from '../infraction';

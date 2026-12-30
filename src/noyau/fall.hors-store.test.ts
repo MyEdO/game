@@ -7,13 +7,14 @@ import { createHero } from '../engine/character';
 import { bonus, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
-import { emptyScene, isWalkable, type Scene } from './monde/scene';
+import { isWalkable, type Scene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { validateScene } from './validateScene';
 import { flowFromEffects } from './monde/flow';
 import { draineCascade } from './cascade.testkit';
 import { t } from '../i18n';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

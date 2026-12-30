@@ -9,7 +9,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyMiscast } from './combat/contrecoupDuSort';
 import { applyCriticalToTarget } from './combat/critique';
@@ -21,16 +21,16 @@ import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { faitsDeLEtape, jetsEnVue } from './jetsEnVue';
 import { pushDisplay } from './rollSeam';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 
 let banc: Banc;

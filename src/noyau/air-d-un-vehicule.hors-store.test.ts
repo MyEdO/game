@@ -22,9 +22,9 @@ import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { poserLAltitude } from './monde/shipPostes';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -33,6 +33,7 @@ import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyag
 import { continuerLeTempsEnMer } from './voyageEnMer/journee';
 import { persistHullWounds } from './voyageEnMer/coque';
 import type { MapRoute, WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const [NAUTILE, NEF, CLOCHE, OXYGENE] = ['nautile-de-test', 'nef-sans-reserve-de-test', 'cloche-de-test', 'oxygene-de-test'];
 /** La profondeur sûre de chaque coque de fixture, en pieds. */

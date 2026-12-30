@@ -1,6 +1,7 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState, ShootingStanceKey } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue } from '../pendings/attaque';
 import type { PendingBladeTrap } from '../pendings/incident';
@@ -8,17 +9,9 @@ import type { DefenseDue } from '../pendings/defense';
 import type { SuiteDeCoup } from '../pendings/coup';
 import type { Combatant, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import {
-  DEFENSE_LABEL,
-  bestRangedDefense,
-  composeAttack,
-  crowdMod,
-  defenseTargetMods,
-  frozenDifficulty,
-  hydrateAttackTR,
-  rangedDefenseModes,
-} from '../../engine/combat';
-import type { AttackResult, RollBreakdown, LignesDeDefense } from '../../engine/combat';
+import { DEFENSE_LABEL, composeAttack, crowdMod, defenseTargetMods, frozenDifficulty, hydrateAttackTR } from '../../engine/modificateursDAttaque';
+import { bestRangedDefense, rangedDefenseModes } from '../../engine/toucheResolue';
+import type { AttackResult, RollBreakdown, LignesDeDefense } from '../../engine/modeDeCombat';
 import { reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { bouclierDuBinomeEnJeu } from './surnombre';
@@ -35,7 +28,8 @@ import { choisitSaPostureDeTir } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { objetTenu } from '../../engine/items/gabarit';
 import { mainLibrePour } from '../../engine/items/reception';
-import { isOutOfAction, cannotDefend } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { cannotDefend } from '../../engine/porteeDUnTest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -59,7 +53,7 @@ import { idDansLaSequence, monoStep, openSequence, pushChoice } from '../rollSea
 import type { ChoiceSpec } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { recapDe } from '../recapLine';
 import { faitsDeLaSaisie } from './crochets';
 import { suspendreLeCritique, instantaneAvantLeCoup } from './critique';
@@ -69,7 +63,8 @@ import type { resolveAttack } from './resolution';
 import { crowdEligible, engagesDuTirDansLaMelee, attackWeaponOf } from './arme';
 import { ligneDeDefense } from './apercu';
 import { defenseSubOf, etapeDeLaDefense, parryWeaponOf, testeDeLaDefense } from './oppositionDuCoup';
-import { etapeEnAttente, reposerLaCourante } from '../cascade';
+import { etapeEnAttente } from '../sequenceOuverte';
+import { reposerLaCourante } from '../jetDeLEtape';
 
 /**
  * UN COUP EST-IL EN COURS ? (#1852) — l'attaque ou la défense qu'une étape joue (`etapeEnAttente`), lue par la couture des

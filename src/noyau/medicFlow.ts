@@ -20,7 +20,8 @@ import { estJete, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from
 import { extendedTestStep } from '../engine/paliersDeTest';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
-import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat, releaseConditionLocks } from '../engine/poseDesEtats';
 import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { avecLesDus } from './maladiesALaPorte';
@@ -44,25 +45,14 @@ import {
   libelleDeLActe,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import {
-  extractionDe,
-  removeSurgicalTrauma,
-  recoverDisabledLimb,
-  receiveMedicalAid,
-  treatTrauma,
-  MARQUE_DE_CONVALESCENCE,
-} from '../engine/trauma';
+import { extractionDe, removeSurgicalTrauma, recoverDisabledLimb, treatTrauma, MARQUE_DE_CONVALESCENCE } from '../engine/trauma';
+import { receiveMedicalAid } from '../engine/evolutionDesTraumas';
 import { t } from '../i18n';
 import { payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
-import {
-  passerLeTestSansObjet,
-  passerLEtapeCourante,
-  purposeDeLaCascadeEnCours,
-  reprendreLaPile,
-  suspendActiveCascade,
-  runCascadeImmediate,
-} from './cascade';
+import { passerLeTestSansObjet, passerLEtapeCourante, reprendreLaPile, runCascadeImmediate } from './piloteDeCascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { suspendActiveCascade } from './cascade';
 import { avecLesSoigneursDuRound, infirmerieDuRound, roundOuvertAuxSoins, testDeSortie } from './sortieDeLEtat';
 import type { ChoixNomme } from './reglages';
 import { libelleDuParametre } from './libelles';
@@ -70,7 +60,7 @@ import { bus, EVT } from './bus';
 import { entiteDAction, prolonger } from './combatLog';
 import { bandesDesJoueurs, tenantPresent, tenuParUnHumain } from './sieges';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { perdreDesBlessures } from './combat/critiquesDuCoup';
@@ -121,6 +111,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
+import { COND } from '../engine/etatsNommes';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un

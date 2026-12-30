@@ -8,7 +8,6 @@ import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import type { Combatant } from '../../src/engine/types';
-import { COND } from '../../src/engine/conditions';
 import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
@@ -42,6 +41,7 @@ import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-v
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import { type ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import { projeter } from '../../src/hote/projection';
+import { COND } from '../../src/engine/etatsNommes';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {

@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { Difficulty } from '../engine/types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,10 +22,10 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { joursParSemaine } from '../engine/clock';
 import { avecLaPosition } from './compagnies';
 import { activitesDuSite, refusDeFouillerLeSite, siteEnVue, visiterLeSite } from './sites';
-import { COND } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { premierTour } from './tourDeCampagne/reglage';
 import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
 const RUINEE = 'site-fixture-ruinee';

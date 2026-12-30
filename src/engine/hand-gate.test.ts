@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, Main } from './types';
 import { applyOps } from './ops';
 import { attackHandGate } from './combat';
-import { poserLEtat, retirerLEtat } from './conditions';
+import { poserLEtat, retirerLEtat } from './poseDesEtats';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 function hero(p: Partial<Combatant> = {}): Combatant {

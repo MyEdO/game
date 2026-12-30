@@ -4,11 +4,12 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
-import { activitesDeVoyage, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage } from '../engine/activities';
+import { refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
 import { garanti } from '../lib/garanti';
@@ -24,7 +25,7 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres, type CorpsDesChoix } from './choixDesFenetres';
 import { voiesDuTestDeFlux } from './effets/testDuFlux';
 import { avecLaCompagnie, avecLaPosition, compagnieParId, type VoyageursDuTrajet } from './compagnies';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { besoinsDuConvoi, cargaisonDe, donsDeLaCargaison } from './convoi';
 import type { IdDActivite, IdDeModeDeVoyage, IdDePreparatif, IdDeRoute } from './designations';
 import type { Jeu } from './etat';
@@ -62,20 +63,12 @@ import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { type OrdreDeCampagne } from './tourDeCampagne/etat';
-import { devisDeTrajet, refusDeDepart, type OptionsDeDepart } from './travelFlow';
+import { devisDeTrajet, type OptionsDeDepart } from './devisDeTrajet';
+import { refusDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
-import {
-  lieuDuGroupe,
-  otherEnd,
-  placeById,
-  profilDeVoyageDeLaRoute,
-  routesCliquables,
-  type MapRoute,
-  lignee,
-  regionDe,
-  savoirsDesRegions,
-} from './worldMap';
+import { lieuDuGroupe, placeById, profilDeVoyageDeLaRoute, type MapRoute, lignee, regionDe, savoirsDesRegions } from './worldMap';
+import { otherEnd, routesCliquables } from './routesDuPlan';
 import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :

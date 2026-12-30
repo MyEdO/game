@@ -13,7 +13,6 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
-import { emptyScene } from './monde/scene';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { deDeCombat } from './ouvertureDuTour.testkit';
@@ -23,6 +22,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { codexLookupById } from './codex/registry';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

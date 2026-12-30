@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { createHero } from '../engine/character';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
@@ -24,7 +24,7 @@ import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, snapshotSave } from './persistance/save';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { poserLesBlessures } from '../engine/characteristics';
 
 type Ciblage = TriggeredEffect['on'];

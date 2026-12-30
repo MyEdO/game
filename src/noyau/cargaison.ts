@@ -6,7 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';

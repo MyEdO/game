@@ -5,7 +5,7 @@
  * (`difficulty.combinee`, `LDB 14 l.89-94`). Jamais le cran VOISIN, jamais la Difficulté déclarée seule quand
  * `combined` est posé.
  *
- * Le moteur et l'état transportent la DONNÉE (`difficulty` + `difficultyCombined`, `engine/combat.ts`
+ * Le moteur et l'état transportent la DONNÉE (`difficulty` + `difficultyCombined`, `engine/modificateursDAttaque.ts`
  * `DifficultyShown`) ; ce module la met en mots par `t()`, et il est la seule maison du mot hors du catalogue
  * i18n (garde `noyau/roll-line-combat.hors-store.test.ts`).
  */
@@ -16,7 +16,7 @@ import {
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
-import type { DifficultyShown } from '../engine/combat';
+import type { DifficultyShown } from '../engine/modificateursDAttaque';
 import { t } from '../i18n';
 
 export function difficultyText(difficulty: Difficulty, combined?: number): string {

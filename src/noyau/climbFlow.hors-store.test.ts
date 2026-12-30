@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { type WallClimb } from './monde/escalade';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
@@ -12,6 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });

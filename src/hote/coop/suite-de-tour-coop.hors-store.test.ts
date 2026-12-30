@@ -18,7 +18,8 @@ import { horlogeVirtuelle } from '../../noyau/horlogeVirtuelle';
 import { cadence, resetCadence, setCadence, type Cadence } from '../../engine/cadence';
 import { gesteDuVerbe, SANS_PISTE } from '../geste';
 import { tenueDesJetons } from '../partie';
-import { etatInitialDuJeu, initialNet, type BattleState, type NetState, type TourEnCours } from '../../noyau/etat';
+import { initialNet, type NetState } from '../../noyau/etat';
+import { type BattleState, type TourEnCours } from '../../noyau/etatDeBataille';
 import { creerActionsDuReseau } from '../../noyau/reseau';
 import type { Set } from '../../noyau/flowTypes';
 import { PSY } from '../../engine/psychology';
@@ -27,10 +28,11 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { humanizeRefus } from '../../noyau/codex/refus';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { attaqueEnCours } from '../../noyau/combat/attaqueEnCours';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 afterEach(resetCadence);
 

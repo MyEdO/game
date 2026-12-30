@@ -7,7 +7,7 @@
  * ABSOLUE : aucun stock, aucune exemption — la garde NOMME ses sites.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject } from '../../../noyau/worldMap';
+import { parseProject } from '../../../noyau/documentDeProjet';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import { declaresNonProduits, lusSansProducteur } from './lectureEtProduction.testkit';
 import type { PaquetASites } from './sites-de-paquet';

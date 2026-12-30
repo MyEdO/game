@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { catalogEntryOf } from '../engine/articles';
@@ -8,6 +7,7 @@ import { toBrass } from '../engine/money';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

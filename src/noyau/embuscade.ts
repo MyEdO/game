@@ -34,7 +34,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { partagerLeGain } from './bourseFlow';
-import { issueOpposee } from './cascade';
+import { issueOpposee } from './jetDeLEtape';
 import { faitsDeCargaison } from './carriers';
 import { applyEffects } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';

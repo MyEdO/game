@@ -32,7 +32,7 @@ import {
 } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
 import { figurant, foule } from './figurants';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 type Lieu = NonNullable<ReturnType<typeof lieuTenuEnVue>>;

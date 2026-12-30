@@ -6,10 +6,11 @@
  * EDOC 052 l.35 ; MDG 63 l.3-87 ; ADE II 29 l.208
  */
 import { cielPose, cielPoseEnMer, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
-import type { BattleState, Jeu, EtatObserve } from './etat';
-import type { TravelRecapDay } from './travelFlow';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu, EtatObserve } from './etat';
+import type { TravelRecapDay } from './devisDeTrajet';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
-import { abriTrouve } from '../engine/activities';
+import { abriTrouve } from '../engine/equipageDEtape';
 import type { Combatant } from '../engine/types';
 import { vapeursPercees } from '../engine/perception';
 import { catalogueDu } from '../engine/catalogueDu';

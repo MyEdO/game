@@ -12,9 +12,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };

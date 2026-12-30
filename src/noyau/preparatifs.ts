@@ -5,10 +5,12 @@
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
 import { degreDuCiel } from '../engine/ciel';
-import { activitesDeVoyage, refusCandidatActivite } from '../engine/activities';
+import { activitesDeVoyage } from '../engine/activities';
+import { refusCandidatActivite } from '../engine/equipageDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
 import { catalogueDu } from '../engine/catalogueDu';
-import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
+import { objetsQuiCouvrent } from '../engine/conditionsDuFlux';
+import { walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
 import { unitesDuTrapping } from '../engine/items/inventaire';
 import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';

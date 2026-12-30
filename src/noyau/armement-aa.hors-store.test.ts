@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { findTrappingById, findWeaponGroupById, trappingsEffectifs, trappingsInstanciables } from '../data';
 import { resetRule, setRule } from '../engine/policy';
 import { codexLookupById } from './codex/registry';
-import { prixDeLigne, type MerchantState } from './merchantFlow';
+import { prixDeLigne, type MerchantState } from './etalDuMarchand';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const REGLE = 'combat-aa-armement';

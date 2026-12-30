@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { findSpellById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -10,7 +10,7 @@ import { garanti } from '../lib/garanti';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { lesDesA } from './battleRng.testkit';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';

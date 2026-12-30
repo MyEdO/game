@@ -4,7 +4,8 @@
  * route ; et sa charge répartie entre les sacs. Le joueur, l'IA et ceux qui guettent la route la lisent d'ici.
  */
 import { hasSkillAdvance } from '../engine/skills';
-import { activitiesFor, type ActivityDef } from '../engine/activities';
+import { activitiesFor } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
@@ -23,7 +24,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objectifsEnCours } from './partyFlow';
 import type { DonDeSac } from './partageDesSacs';
 import { donsDesTropCharges } from './repartitionDeLaCharge';
-import { effectifNominal, nombreDInscrits } from './shipCrew';
+import { effectifNominal } from './shipCrew';
+import { nombreDInscrits } from './conseilDeBord';
 
 /** Une livraison : `nombre` unités de l'objet `objet` à porter au lieu `vers`. */
 export interface Livraison { objet: string; nombre: number; vers: IdDeLieu }

@@ -6,28 +6,18 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource, type Weapon } from '../../engine/types';
 import { forceDuPorteur } from '../../engine/characteristics';
+import { attackTestOf, combatValue, combatBaseValue, defaultParryWeapon, defenseBaseValue, defenseValue, ESQUIVE } from '../../engine/modeDeCombat';
+import { jetDAttaque, woundsFromHit, partDeTailleDuCoup } from '../../engine/combat';
 import {
-  attackTestOf,
-  jetDAttaque,
   circonstancesDe,
-  combatValue,
   attackModifiers,
   combineMods,
   psychDRAdjust,
-  woundsFromHit,
   type AttackModOpts,
-  partDeTailleDuCoup,
-  combatBaseValue,
-  defaultParryWeapon,
-  defenseBaseValue,
   defenseTargetMods,
-  defenseValue,
-  ESQUIVE,
-  esquiveSeule,
   isHelplessTarget,
-  armeALaBandeDuTir,
-  belowMinRangeBand,
-} from '../../engine/combat';
+} from '../../engine/modificateursDAttaque';
+import { esquiveSeule, armeALaBandeDuTir, belowMinRangeBand } from '../../engine/toucheResolue';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { loadRegister } from '../../engine/weaponLoad';
 import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';

@@ -6,22 +6,15 @@ import { garanti } from '../../lib/garanti';
 import type { CastResult } from '../../engine/magic';
 import {
   castAfterCrit,
-  castInfo,
-  castInfoIsPrayer,
   castTestDRModsInconditionnels,
   castTestTarget,
-  castingCharKey,
-  castingNumberOf,
   cibleDuLancement,
-  estUneRune,
   incantationCritique,
-  malepierreDR,
-  malepierreReserveOf,
   rederiveCastSL,
-  reserveAuDr,
-  testDuLancement,
   withCastTestDRMods,
-} from '../../engine/magic';
+} from '../../engine/testDeMagie';
+import { castInfo, castInfoIsPrayer, castingCharKey, estUneRune, testDuLancement } from '../../engine/canauxDeMagie';
+import { castingNumberOf, malepierreDR, malepierreReserveOf, reserveAuDr } from '../../engine/magic';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Combatant } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -46,7 +39,7 @@ import { jeterAuDe } from '../rollSeam';
 import { journaliser } from '../combatLog';
 import { malusDeLaLigne } from '../ligneDeJet';
 import { paresseux } from '../../lib/paresseux';
-import { passerLEtapeCourante } from '../cascade';
+import { passerLEtapeCourante } from '../piloteDeCascade';
 import { payerLUsage } from '../consumableFlow';
 import { poseDeLaZone } from '../targetingHolder';
 import { previewCast } from './apercu';

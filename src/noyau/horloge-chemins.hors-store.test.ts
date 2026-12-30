@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { seedBattleRng } from './battleRng';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -28,6 +28,7 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

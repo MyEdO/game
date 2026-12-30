@@ -5,7 +5,7 @@
  */
 import { ficheDEntite, sourceDeLaGraine, type Livre, type RecrueDuProfil, type SceneEntity } from '../noyau';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { apparenceDuCombattant } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
 
 /** Ce que le guide dit devant `cible`, le sélecteur de ce qu'il montre, la première fois qu'il est à l'écran ; un passage entre `**` ressort.
  *  `serie` : la suite de bulles où elle tient son rang ; `quand` : pendant le `Prologue` seulement, ou jamais pendant lui. */

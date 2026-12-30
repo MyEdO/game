@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { giveTrappingSchema } from '../defs-scenes/variantesDEffet';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { apparencesAdmissiblesDObjet } from '../../apparencesObjets';
 import { entityAppearanceSchema } from './valeurs/apparence';
 import { sceneSchema } from '../defs-scenes/scene';
-import { emptyScene } from '../../../noyau/monde/scene';
 import { validateDataset } from '../validate';
 import spells from '../../spells.json';
 import presets from '../../presets-de-personnage.json';
 import creatures from '../../creatures.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
+import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
 const scene = (apparences: Record<string, string>) => ({
   ...emptyScene('scene-test', 2, 2),

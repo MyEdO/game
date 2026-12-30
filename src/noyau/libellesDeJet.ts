@@ -13,7 +13,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { clampTarget, cibleDuTest, type CeQueTeste, type CibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { cibleDuTesteur } from '../engine/conditions';
+import { cibleDuTesteur } from '../engine/porteeDUnTest';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { RollRequest } from './jetMonte';
 

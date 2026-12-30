@@ -28,9 +28,9 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const chars = (F = 30, E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,

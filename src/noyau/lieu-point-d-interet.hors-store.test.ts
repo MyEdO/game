@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
@@ -17,6 +17,7 @@ import { DESIGNATIONS } from './designations';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** La sorte d'établissement de la suite. */
 const SORTE = 'sorte-de-test';

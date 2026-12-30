@@ -5,7 +5,8 @@
  * est périodique : `dureeMs` est sa période, `peindre(ctx, ms)` peint la même image à `ms` et à `ms + dureeMs`. Les noms
  * de `MARQUES` sont ceux des visuels de marque du noyau (`src/data/schemas/grammaire/marque.ts`, `marqueVisuel`).
  */
-import { calqueDEffets, type CalqueDEffets, type Dessin, type Encre, type Point } from './effets';
+import { calqueDEffets, type CalqueDEffets } from './effets';
+import { type Dessin, type Encre, type Point } from './encre';
 import { bosses, cloche, ENCRE, etoile, fenetre, flamme, hachures, hasard, LUMIERE, melange, pinceau, polygone, sortie, tache, volute } from './peinture';
 
 /** La hauteur, au-dessus de la tête, du bas de la pile des noms, à l'échelle 1. */

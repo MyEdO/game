@@ -1,12 +1,12 @@
 /**
  * LES FAITS DU LIEU où se tient un corps, que lisent les Conditions du lieu et de l'arène (`FaitsDuLieu`,
- * `src/engine/flowCore.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
+ * `src/engine/conditionsDuFlux.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
  */
-import type { EtatDuVent } from './shipCrew';
-import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
+import type { EtatDuVent } from './conseilDeBord';
+import type { FaitsDuLieu, ConditionCtx } from '../engine/conditionsDuFlux';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isEngaged } from '../engine/engagement';
 import { valeurSansTirage } from '../engine/formule';
 import { distanceEntre } from '../engine/grid';

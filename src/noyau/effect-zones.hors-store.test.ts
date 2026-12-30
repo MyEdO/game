@@ -21,7 +21,7 @@ import {
   type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { spellEffectOps } from '../engine/flowCore';

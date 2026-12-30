@@ -11,7 +11,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import { designeDuSujet, type RollLineCombat, type RollLineSpec } from './ligneDeJet';
 import type { ModLine } from '../engine/combat';
-import { type RaisonDuRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { sansCibleMesuree, cibleDe, cibleMesuree, type CibleMesuree } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';

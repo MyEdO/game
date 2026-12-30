@@ -1,6 +1,6 @@
 /** Le banc du véhicule attelé : la voiture, ses bêtes, son conducteur. */
 import { beforeEach, expect } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';

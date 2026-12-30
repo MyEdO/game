@@ -4,12 +4,13 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
-import { emptyScene, heightAt, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { aiApproachPlan } from '../combat/deplacement';
 import { tileKey, type Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * IA de mêlée z-aware (relief unifié) : un ennemi au SOL (h = 0 m) ne « frappe » PAS un héros perché

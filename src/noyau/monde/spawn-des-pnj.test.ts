@@ -9,7 +9,8 @@ import { careerLabelFor, refLabel } from '../../data/schemas/catalogue/libelles'
 import { porteeDuCombattant } from '../apparence/combattant';
 import { bonus, caracDeProfil } from '../../engine/characteristics';
 import { CHAR_KEYS, type CharKey, type Combatant } from '../../engine/types';
-import { knowsCastingSkill, castingValue, incantationArcane } from '../../engine/magic';
+import { knowsCastingSkill } from '../../engine/magic';
+import { castingValue, incantationArcane } from '../../engine/canauxDeMagie';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 import { deFixe } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -20,7 +21,7 @@ import { actorStatus } from '../../engine/social';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
-import { emptyScene, type SceneEntity } from './scene';
+import { type SceneEntity } from './scene';
 import { poserUneTroupe } from '../sceneEdit/copies';
 import { bourseOf } from '../../engine/bourse';
 import { toBrass } from '../../engine/money';
@@ -38,6 +39,7 @@ import { sourceAuxFaces, sourceDeLaGraine } from '../rollSeam';
 import { cleDeDe } from '../../engine/faitsDOp';
 import { opsAuxDes } from '../../engine/opsAuxDes.testkit';
 import { cat, documents } from './spawn.testkit';
+import { emptyScene } from './sceneNeuve';
 
 describe('PNJ de campagne — compétences/talents/sorts de la donnée (Eusapia Balacañon, MSR Compagnon p.48)', () => {
   const at = { x: 0, y: 0 };

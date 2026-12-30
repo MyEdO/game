@@ -4,7 +4,8 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { conditionLockCtx } from '../engine/actorView';
 import { daysPerYear, fromDate, MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';

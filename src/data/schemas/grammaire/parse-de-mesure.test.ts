@@ -15,7 +15,7 @@ import { idsDe } from '../catalogue/ids';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { INSTANCIABLE_PAR_ID } from './sousListes';
 import { famillesConstruites } from './mecanique/familles';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { refDEtatSchema } from './mecanique/valeursDOp';
 import { OBJETS_DU_PROJET } from './valeurs/objets';
 import { ouReserve } from './valeurs/plages';

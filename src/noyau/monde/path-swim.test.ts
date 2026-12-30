@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { reachable, pathTo } from './path';
 import { moveEnv } from './combatGeometry';
 import type { Scene } from './scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 

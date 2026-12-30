@@ -23,7 +23,7 @@ import {
 } from '../types';
 import { type Applique, type FaitDAvantage, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
-import type { DerivationDeTouche } from '../combat';
+import type { DerivationDeTouche } from '../modeDeCombat';
 import type { JetPourToucher } from '../items/armure';
 import type { IssueDeTest } from '../issueDeTest';
 import type { ChaosAlign, ExposureLevel, SuiteDeCorruption } from '../corruption';
@@ -38,7 +38,9 @@ import type { NomDIndividu } from '../psych/ciblage';
 import type { ChoixDOp, OpAChoix } from '../opAChoix';
 import type { MatiereDObjet } from '../../data/schemas/grammaire/valeurs/armure';
 import type { CibleEnVue, PsychAffliction } from '../psychology';
-import { type ActorView, type Flow, type FlowTestNode, type TriggeredEffect, reecrireFlow, reecrireLesOps } from '../flowCore';
+import { type ActorView } from '../conditionsDuFlux';
+import { type Flow, type FlowTestNode, type TriggeredEffect } from '../flowCore';
+import { reecrireFlow, reecrireLesOps } from '../marcheDuFlux';
 import type { OuvreurDeTemps } from '../disease';
 import type { Formula } from './formules';
 import { MINUTES_PER_DAY, minutesJusquALAube, minutesParSemaine } from '../clock';
@@ -54,7 +56,7 @@ import { t } from '../../i18n';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { CodexTarget } from '../ruleRefs';
 import { dosageDe } from '../size';
-import { sourceDeLEtat } from '../conditions';
+import { sourceDeLEtat } from '../poseDesEtats';
 import { TIME_COST } from '../timeCost';
 
 /** Les Types des Dégâts que l'op `o` fait perdre sous `ctx` : celui qu'elle nomme, ceux de son Sort, celui de l'État qui la

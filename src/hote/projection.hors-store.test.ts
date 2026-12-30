@@ -3,18 +3,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import {
-  apparenceDuCombattant,
-  champDuClic,
-  clicDuCombattant,
-  entitesConnues,
-  occupantsEnVue,
-  projeter,
-  PROJECTION_SANS_BORNE,
-  terrainEnVue,
-  type EtatPourLaProjection,
-} from './projection';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { apparenceDuCombattant, entitesConnues } from './figurinesEnVue';
+import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, terrainEnVue } from './projection';
+import { PROJECTION_SANS_BORNE, type EtatPourLaProjection } from './formesDeLaProjection';
+import { type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
@@ -26,7 +18,7 @@ import { createHero } from '../engine/character';
 import { applyOps } from '../engine/ops';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { testValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { donnerUnTourNeuf, heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
@@ -53,6 +45,8 @@ import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 import { avecLaPosition } from '../noyau/compagnies';
 import { corruptionDue } from '../noyau/corruptionDue.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

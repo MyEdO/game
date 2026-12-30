@@ -9,7 +9,7 @@ import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { engagerLUsage } from '../usagesDeSeanceDuJet';
-import { aggregateBatchRolls } from '../cascade';
+import { aggregateBatchRolls } from '../jetDeLEtape';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import {
@@ -29,7 +29,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
 import { fromBrass } from '../../engine/money';
 import { lieuDuHeros } from '../worldMap';
-import { reecrireFlow } from '../../engine/flowCore';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 import { recevoirLesObjets } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
 import type { IdDeTalent } from '../designations';
@@ -65,7 +65,8 @@ import {
   activityById,
   matchOutcomes,
 } from '../../engine/activities';
-import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
+import type { ComposantEssentiel } from '../../engine/activities';
+import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import {
   drDeLaGamme,
   coteDeLOuvrage,

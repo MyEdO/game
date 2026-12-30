@@ -7,7 +7,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { availabilitySearchBonus } from '../engine/disponibilite';
 import type { Combatant } from '../engine/types';
@@ -18,6 +17,7 @@ import { testeurPrevu } from './jetDeGroupe';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreeDeCompte } from '../engine/journal';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le marchand de la suite : un groupe d'objets de fixture, que seuls ses biens portent, limités ou rares pour que la Disponibilité se tire. */
 const GROUPE = 'groupe-de-la-recherche';

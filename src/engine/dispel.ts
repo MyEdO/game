@@ -13,7 +13,8 @@
 import type { ActiveEffect, Combatant, ConditionInstance } from './types';
 import type { Applique } from './faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { finDEffet, isConditionLocked, isOutOfAction, removeActiveEffects, retirerLesPions } from './conditions';
+import { finDEffet, removeActiveEffects } from './conditions';
+import { isConditionLocked, isOutOfAction, retirerLesPions } from './poseDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isPrayerFamily } from './combatFeatures/types';

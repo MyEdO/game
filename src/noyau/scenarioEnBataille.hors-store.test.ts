@@ -4,7 +4,8 @@
  * bataille jouée à la graine.
  */
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -20,6 +21,7 @@ import { pursuitOf } from './pursuitFlow';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { ObjetTire, PoseDuScenario } from './scenariosDeBataille';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const cat = catalogueDuProcessus();
 const [ECLAT, COFFRE, JOYAU] = ['malepierre-brute', 'coffre', 'joyau'];

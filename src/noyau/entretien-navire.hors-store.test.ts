@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { schema as schemaActivites } from '../data/schemas/defs/regles/activities';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import {
   noteDuCritiqueDeNavire,
 } from '../engine/shipCritical';
@@ -18,7 +18,6 @@ import { campOf } from '../engine/relations';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
-import { emptyScene } from './monde/scene';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { mDeCroisiere } from './voyageEnMer/croisiere';
 import { voyageShip } from './voyageEnMer/coque';
@@ -27,13 +26,14 @@ import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';

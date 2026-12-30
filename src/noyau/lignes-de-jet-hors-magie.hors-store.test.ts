@@ -16,17 +16,16 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './rompreLeContact';
 import { prendreLaVoie } from './rompreLeContact.testkit';
-import { evaluerLObjet } from './merchantFlow';
+import { evaluerLObjet } from './inspectionDeLEtal';
 import { applyEffects } from './effets/effets';
 import { rollLine } from './ligneDeJet';
 import { etapeDeFrenesie } from './combat/etapes';
 import { retenuParLaPeur } from './combat/deplacement';
 import { jetsEnVue } from './jetsEnVue';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import type { RegleATest, TestDe } from '../engine/ruleRefs';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { cibleMesuree } from '../engine/tests';
 import { catalogueDu } from '../engine/catalogueDu';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -37,6 +36,8 @@ import type { Jeu } from './etat';
 import { poserFicheDeTest, restaurerFiche } from '../engine/ficheDeTest.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 afterEach(() => { restaurerFiche(); });
 

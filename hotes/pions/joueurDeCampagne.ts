@@ -17,7 +17,7 @@ import { suivreLeGuide } from './guide';
 import { finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { figurantDId } from '../../src/hote/figurants';
-import { combattantDeLEcran } from '../../src/hote/projection';
+import { combattantDeLEcran } from '../../src/hote/figurinesEnVue';
 import { monterLaGestion } from './pageDeGestion';
 import { monterLeVoile } from './voile';
 import { monterLEcranDeScene } from './ecranDeScene';

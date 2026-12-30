@@ -9,7 +9,7 @@ import { firedWeapon } from './combat/arme';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
-import { tirInterdit } from '../engine/combat';
+import { tirInterdit } from '../engine/modeDeCombat';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';

@@ -9,7 +9,8 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 import { pnjsEnVue } from './visionDuGroupe';
 import { ciblesDesignables } from './cibleDesignee';
 import { natureDeCibleSchema } from '../data/schemas/grammaire/cibleDesignee';
-import { objectifsDeLaPartie, type Jeu } from './etat';
+import { objectifsDeLaPartie } from './etatDeBataille';
+import { type Jeu } from './etat';
 import type { ActionId } from '../data';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -37,12 +38,7 @@ import { rangeesDesSites } from '../data/schemas/catalogue/sites';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/combat/actions';
-import {
-  cleDEntrainement,
-  entrainementOptions,
-  cleDuTalentAApprendre,
-  specsAApprendre,
-} from '../engine/activities';
+import { cleDEntrainement, entrainementOptions, cleDuTalentAApprendre, specsAApprendre } from '../engine/apprentissage';
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
@@ -57,11 +53,12 @@ import { stepPrecision } from './libellesDeJet';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
-import { creneauxDuHeros } from './partyFlow';
+import { creneauxDuHeros } from './progressionDuHeros';
 import { combattantsAPlacer } from './deploiement';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
-import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
+import { BENCHED } from './shipCrew';
+import { chansonsDuChanteur, choixDePaieOuverts } from './conseilDeBord';
 import { creaturesADepecer, entityPickables } from './effets/butin';
 import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
@@ -91,7 +88,7 @@ import {
   formesEnAttente,
   domainesEnAttente,
 } from './reglagesDIncantation';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { postesAArmer } from './echangeDePiece';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -101,7 +98,7 @@ import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
-import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
+import { libelleDeLaRepartition, lignesDAchat } from './etalDuMarchand';
 import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
@@ -111,7 +108,8 @@ import { findCargoById } from '../engine/cargo';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lesDeliberations, lesIssues, lesCaptifs, lesChefsEnJeu, lesSieges, lesVoix } from './designationsDesVilles';
-import { battleSceneById, postesDeBataille } from './massBattleFlow';
+import { battleSceneById } from './chocDeBataille';
+import { postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import { attaqueEnCours } from './combat/attaqueEnCours';
@@ -176,7 +174,7 @@ export type IdDeCombattantPromouvable = string;
 export type IdDeCombattantAPlacer = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
-/** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
+/** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `conseilDeBord.ts`). */
 export type IdDeChanson = string;
 /** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.319 ; LDB 48 l.23 */
 export type IdDeFormeConjuree = string;
@@ -190,7 +188,7 @@ export type IdDeDomaineDuLancement = string;
 export type IdDeCapDePoussee = string;
 /** Une option de Surincantation offerte au sort en attente, par sa clé (`CleDOption`). LDB 47 l.17 */
 export type IdDOptionDeSurincantation = string;
-/** Un choix de paie que le choix `conseil.paie` accepte (`choixDePaieOuverts`, `shipCrew.ts`). */
+/** Un choix de paie que le choix `conseil.paie` accepte (`choixDePaieOuverts`, `conseilDeBord.ts`). */
 export type IdDeChoixDePaie = string;
 /** Une créature que le choix `victoire.depecer` accepte (`creaturesADepecer`, `effets/butin.ts`). */
 export type IdDeCreatureADepecer = string;
@@ -336,7 +334,7 @@ export type IdDeCarriere = string;
 export type IdDeNiveau = string;
 /** Un plan de carrière du catalogue (`plans-de-carriere.json`). MyEdO/game#5849 */
 export type IdDePlanDeCarriere = string;
-/** Un emplacement de carrière d'un porteur d'avancement (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
+/** Un emplacement de carrière d'un porteur d'avancement (`creneauxDuHeros`, `progressionDuHeros.ts`), par sa clé. */
 export type IdDeCreneau = string;
 /** Une Compétence ou un Talent du catalogue (`skills.json`, `talents.json`) : l'option d'un emplacement. */
 export type IdDeCompetenceOuDeTalent = string;
@@ -398,7 +396,7 @@ export type IdDeRangee = string;
 export type IdDeCompetence = string;
 /** Une Manœuvre du catalogue (`maneuvers.json`). LDB 85 */
 export type IdDeManoeuvre = string;
-/** Une attaque que le combattant actif peut armer (`availableAttacks`, `combatManeuvers.ts`), par son `id`. */
+/** Une attaque que le combattant actif peut armer (`availableAttacks`, `effetsDeManoeuvre.ts`), par son `id`. */
 export type IdDAttaque = string;
 /** Ce que le combattant actif peut ranger dans un emplacement rapide (`garnituresDe`, `emplacementsRapides.ts`), par la clé de
  *  son entrée. */

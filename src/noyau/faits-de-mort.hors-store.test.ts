@@ -8,12 +8,13 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { faitsDuJournal } from './combatLog.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { faitsDe, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const mortDe = (c: Combatant, cause: CauseDuDeces['genre']) => ({ genre: 'mort', cible: c.id, camp: campOf(c), cause, valeur: -1 });
 

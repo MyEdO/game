@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { piecesDuGroupe, piecesDeToitDeLaScene, tronconsDeLArete, type PieceDeToitPosee, type PanDuGroupe } from './piecesDeToit';
 import { DEMI_LARGEUR_DE_POSE_M } from '../../data/schemas/piecesDArete';
-import { emptyScene, type BuildingMass, type Scene } from './scene';
+import { type BuildingMass, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reculAuNoeud } from '../../geometry/contour';
 import type { Pt } from './path';
@@ -11,6 +11,7 @@ import { toitsLeves } from './volume/volume';
 import { roofMaterial } from './volume/matieres';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Les faîtières (#4471) : un faîte par segment SAILLANT HORIZONTAL que portent deux pans d'un groupe de nappes, servi une

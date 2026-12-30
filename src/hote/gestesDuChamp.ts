@@ -2,7 +2,8 @@
  * LES GESTES DU CHAMP (MyEdO/game#7930, #5217) : ce que le mobile du tour peut jouer d'une porte ou d'une arête de la grille, à offrir au clic là où il se tient.
  */
 import { catalogueDu, gestesDuMobileDuTour, humanizeRefus, reperesDuReleve, type GesteDuNoyau, type Pt } from '../noyau/index';
-import { laCarteAttend, type EtatPourLaProjection } from './projection';
+import { laCarteAttend } from './projection';
+import { type EtatPourLaProjection } from './formesDeLaProjection';
 
 /** Une porte du bâti que le mobile du tour touche : son geste (`gestesDuMobileDuTour`), le milieu de sa baie au repère de la
  *  scène, sa largeur, et l'angle de son mur au plan (radians). */

@@ -4,7 +4,7 @@
  * d'affichage, et la campagne lancée d'une entrée. La procédure sur les ports d'un hôte : `hote/bibliotheque.ts`.
  */
 import { z } from 'zod';
-import { parseProject, refusDeForme, ProjetRefuse, type ProjectDoc } from '../worldMap';
+import { parseProject, refusDeForme, ProjetRefuse, type ProjectDoc } from '../documentDeProjet';
 import type { EtatDeJeu } from '../etat';
 import { validateDocument, rapportDeFautes } from '../../data/schemas/validate';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

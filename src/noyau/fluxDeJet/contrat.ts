@@ -20,7 +20,7 @@ import type { MenaceId } from '../../engine/menace';
 import type { DiceSpec } from '../../engine/dice';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { CascadeStep, PendingCascade } from '../pendings/cascade';
-import type { FermetureDuJet, RaisonDuRefus } from '../../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { TestOutcome } from '../../engine/testOutcome';
 import type { IssueDuDe } from '../../engine/reverseToken';
 import type { TestPolicy } from '../../engine/testPolicy';

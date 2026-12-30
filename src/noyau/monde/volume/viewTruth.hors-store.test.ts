@@ -5,7 +5,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { viewedBuilder, type Viewed } from './viewTruth';
-import { emptyScene, type Scene } from '../scene';
+import { type Scene } from '../scene';
+import { emptyScene } from '../sceneNeuve';
 
 type El = { id: string; vrai: boolean };
 const entree = (id: string, rule: Viewed<El, boolean>['rule']): Viewed<El, boolean> => ({ off: { id, vrai: false }, rule });

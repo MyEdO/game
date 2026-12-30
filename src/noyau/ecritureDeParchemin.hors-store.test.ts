@@ -8,7 +8,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

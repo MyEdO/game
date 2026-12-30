@@ -13,7 +13,7 @@ import { ACTIONS_INVITEES, type ActionDeClasse } from './classesDesActions';
 import { refusDeLIntention, refusDuSiege } from './intentionsDeSiege';
 import { intentAllowedFor, refusDeDecisionDeGroupe, ROUTES } from './netOwnership';
 import { siegeDe } from './sieges';
-import { resoutLaRangeeIci } from './cascade';
+import { resoutLaRangeeIci } from './piloteDeCascade';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { etatAttable, ALDO, BRUNA } from './taverneAttablee.testkit';

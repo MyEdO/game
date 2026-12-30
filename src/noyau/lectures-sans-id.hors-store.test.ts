@@ -10,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { mutationById } from '../data/mutations';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { apercuDuHeros } from './creation/brouillon';
+import { apercuDuHeros } from './creation/choixDuBrouillon';
 import { brouillonComplet } from './creation/engagement.testkit';
 import { rubriquesDeLaPage } from './creation/vueDeLaCreation';
 import { pickAttackWeaponList } from './mount';

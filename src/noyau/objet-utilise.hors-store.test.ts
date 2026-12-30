@@ -3,8 +3,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition } from '../engine/conditions';
-import type { AttackResult } from '../engine/combat';
+import { hasCondition } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { revelerLObjet } from '../engine/items/connaissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -23,10 +23,11 @@ import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { RECHARGE_KIND, ouvrirLaRecharge } from './combat/etapes';
 import { applyMiscast } from './combat/contrecoupDuSort';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 const OUTIL = 'talisman-de-test';
 const outil = {

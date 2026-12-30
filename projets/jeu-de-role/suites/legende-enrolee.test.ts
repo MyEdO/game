@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { enroles, legendesPourNom } from '../../../src/scenes/legendeEnrolee.testkit';
 
 const EXEMPTES = new Map<string, string>([

@@ -8,7 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { availableAttacks } from '../combatManeuvers';
+import { availableAttacks } from '../effetsDeManoeuvre';
 import { commitPlacedZone } from '../combat/lancement';
 import { runEnemyAI } from '../combat/tourDeLIA';
 import { lancerLeScenario } from '../lancementDeScenario';

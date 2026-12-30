@@ -1,11 +1,14 @@
 /** La clôture de la cascade : l'étape validée, la suite de la séquence, et les tables du jeu que ces étapes déclarent. */
 import type { Get, Set } from '../flowTypes';
-import { advanceCascade, confierLaBorne, finalizeCascade, parqueeHorsDeSaScene, reprendreLaPile, reprendreLePilote } from '../cascade';
+import { advanceCascade, finalizeCascade, reprendreLaPile, reprendreLePilote } from '../piloteDeCascade';
+import { confierLaBorne } from '../sequenceOuverte';
+import { parqueeHorsDeSaScene } from '../cascade';
 import { gesteOuvert } from '../effets/gesteHorsCascade';
 import { confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { checkPartyWiped } from '../partyWipe';
-import { continueRestNights } from '../restFlow';
-import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from '../riverVoyageFlow';
+import { continueRestNights } from '../ouvertureDuRepos';
+import { continueRiverDayAfterCascade } from '../riverVoyageFlow';
+import { continueRiverDayAfterExposure } from '../perilsDuFleuve';
 import { continueAirDayAfterCascade, continueAirDayAfterHealth } from '../altitudeDuVol';
 import {
   continueSeaDayAfterCascade,
@@ -21,7 +24,8 @@ import { closeSequenceRound } from '../sequenceCore';
 import { continueSeaActivitiesAfterCascade } from '../seaActivities';
 import { reprendreLOuverture } from './ouverture';
 import { enterRoundStartPause, franchirLeTour, jouerLaFinDuRound, reprendreLaRelance, resumeSuspendedAI } from './passageDuTour';
-import { checkBattleOver, finishCombatEnd } from './finDeCombat';
+import { checkBattleOver } from './finDeCombat';
+import { finishCombatEnd } from './victoire';
 import { resumeManeuverDefense } from './suiteDuCoup';
 import { resoudreLeCoup } from './coupAuJet';
 import { confierLaSuiteDeLEtape } from './attaque';

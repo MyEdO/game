@@ -4,12 +4,15 @@ import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts } from './skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { volatileCharLines } from './characteristics';
-import { activeCharTestDRParts, COND, drDesEffets, passivePartLine, poserLEtat } from './conditions';
+import { activeCharTestDRParts, drDesEffets } from './porteeDUnTest';
+import { passivePartLine } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { talentPassiveMods } from './talentEffects';
 import { etats, findMutationById, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
 import type { Combatant, CharKey, SkillInstance } from './types';
 import { refDeRegle } from './reglesChiffrees';
 import { t } from '../i18n';
+import { COND } from './etatsNommes';
 
 /**
  * GARDE DE CLÔTURE du décomposeur de `testValue` (#1153). L'écran n'a le droit d'annoncer une base NUE

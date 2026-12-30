@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { rangeBandId } from '../engine/combat';
+import { rangeBandId } from '../engine/modificateursDAttaque';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { chargeAdvantage, reachTiles, setEngaged } from '../engine/engagement';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
@@ -29,7 +29,7 @@ import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { rectJouable, type Scene } from './monde/scene';
 import { mountMovement } from './mount';
 import { mettreAuContactDeLaProie } from './poursuiteDuCombat';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 const M_PAR_UNITE = 2;
 const LIBRE = echelleDe({ metresPerTile: M_PAR_UNITE, deplacement: 'libre' });

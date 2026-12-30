@@ -18,12 +18,14 @@ import {
   applyRecoveryDay,
   nuitDuDormeur,
 } from '../engine/rest';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { contractDisease } from '../engine/disease';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';

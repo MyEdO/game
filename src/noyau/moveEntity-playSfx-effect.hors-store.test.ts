@@ -4,10 +4,10 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { bus, EVT } from './bus';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {

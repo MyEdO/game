@@ -12,7 +12,7 @@ import { isVehicle } from '../engine/coque';
 import { afflictionsDe, isPsychAfflictionActive } from '../engine/psychology';
 import type { CATEGORY_BY_SOURCE_KIND, Combatant, EffectSource } from '../engine/types';
 import { renduDuSort } from './effetsDeLAppel';
-import type { BattleState, ShootingStance } from './etat';
+import type { BattleState, ShootingStance } from './etatDeBataille';
 import { aAgiCeRound } from './monde/combatants';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 

@@ -21,7 +21,7 @@ import { garanti } from '../lib/garanti';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';

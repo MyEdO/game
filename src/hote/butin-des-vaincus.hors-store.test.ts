@@ -13,7 +13,7 @@ import { jouerLaRencontre } from './rencontre';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { buildScene } from '../noyau/mapSpec';
 import type { Combatant, FlowDeScene, ItemInstance, Jeu, Scene } from '../noyau/index';
-import type { BattleState } from '../noyau/etat';
+import type { BattleState } from '../noyau/etatDeBataille';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/persistance/save';
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie } from '../noyau/compagnies';
@@ -23,7 +23,7 @@ import { butinDesVaincus, gearFromEffects, vaincusADepouiller, verserLesBourses 
 import { EFFECT_HANDLERS } from '../noyau/effets/effets';
 import { previsualiserLeTest } from '../noyau/effets/branches';
 import { corruptionTarget } from '../noyau/corruptionFlow';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';

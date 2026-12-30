@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { offresRenommees } from './monde/usable';
-import { emptyScene, isDescriptiveZone, layerTiles, type Scene } from './monde/scene';
+import { isDescriptiveZone, layerTiles, type Scene } from './monde/scene';
 import { isRoomZone } from './monde/rooms';
 import { EFFECT_ZONE_SEEDS } from './sceneEditLecture';
 // `putLayer` : appelant unique `noyau/mapSpec.ts` (`buildScene`), sans porte d'écran (#855).
@@ -35,6 +35,7 @@ import type { ActionAuthoree, SceneEntity } from './monde/scene';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

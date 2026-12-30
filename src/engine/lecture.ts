@@ -5,8 +5,8 @@
  */
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
-import { avecLArgument } from './flowCore';
-import type { RaisonDuRefus } from './journal';
+import { avecLArgument } from './marcheDuFlux';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs/objets';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -21,7 +21,7 @@ import { ficheDObjetPorte } from './items/naissance';
 import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { hasTalent } from './magic';
+import { hasTalent } from './canauxDeMagie';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
 import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';

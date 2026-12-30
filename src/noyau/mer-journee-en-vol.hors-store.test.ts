@@ -14,7 +14,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
@@ -24,7 +24,8 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { runCascadeImmediate, startCascade } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { startCascade } from './cascade';
 import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes, type PoseDe, type ChoisitCle, jouerLInitiative } from './cascade.testkit';
 import { buildBand } from './bandes';
@@ -53,6 +54,7 @@ import {
   poserLesEvenementsDeBord,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 

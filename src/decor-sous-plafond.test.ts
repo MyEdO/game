@@ -3,15 +3,16 @@ import { describe, it, expect } from 'vitest';
 import { findPropById, props } from './data';
 import { setDataset } from './data/overrides';
 import type { PropPrimitive } from './data/schemas/props.types';
-import { emptyScene, heightAt, type Scene, type SceneEntity } from './noyau/monde/scene';
+import { heightAt, type Scene, type SceneEntity } from './noyau/monde/scene';
 import { sceneMetresPerTile } from './geometry/grid';
 import { propFootTiles } from './noyau/monde/footprint';
-import { parseProject } from './noyau/worldMap';
+import { parseProject } from './noyau/documentDeProjet';
 import { fieldHeightAt, resolveNappes } from './noyau/monde/volume/toits';
 import { SCENARIOS } from './scenes/test-scenarios/_registry.generated';
 import paquetDeTest from './scenes/fixtures/paquet-de-test.json';
 import { decorsQuiTraversent } from './noyau/monde/decorSousPlafond.testkit';
 import { catalogueDuBanc } from './noyau/banc.testkit';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

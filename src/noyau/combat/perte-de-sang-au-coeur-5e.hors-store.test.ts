@@ -14,9 +14,9 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
 import { checkBattleOver } from './finDeCombat';
-import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const source = { book: 'core-rulebook-5e', page: 185 };
 const etat = { type: 'etats', marqueCouleur: '#779966', source } as const;

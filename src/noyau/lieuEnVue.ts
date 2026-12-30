@@ -15,16 +15,15 @@ import {
   cadreDe,
   designeLeLieu,
   lieuDuGroupe,
-  otherEnd,
   placeById,
   placeServices,
-  routesCliquables,
   serviceIcon,
   type MapPlace,
   type PlaceService,
   type ResolvedPlaceService,
   routeEnMer,
 } from './worldMap';
+import { otherEnd, routesCliquables } from './routesDuPlan';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
@@ -36,7 +35,8 @@ import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
 import { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
 import { expeditionsDepuis, type ExpeditionEnVue } from './preparerLeDepart';
-import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
+import { ECRAN_DU_PLAN_DU_LIEU, type PlanMisEnPage } from './miseEnPageDuPlan';
+import { planDepuis, trajetsDepuis, type TrajetEnVue } from './carteEnVue';
 import { chantierEnVue } from './voyageEnMer/reparationPermanente';
 import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
@@ -65,7 +65,7 @@ import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
 import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
 import { libelleDuChoix } from './libelles';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur

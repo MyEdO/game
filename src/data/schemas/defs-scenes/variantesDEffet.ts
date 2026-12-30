@@ -35,7 +35,6 @@ import {
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
 } from '../grammaire/mecanique/valeursDOp';
-import { executeesDe } from '../grammaire/mecanique/opsRecursives';
 import { idDActeur, idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
 import { affinerAvecCatalogues, raffinementDeCatalogue } from '../grammaire/raffinement';
 import { entreeDe } from '../catalogue/catalogue';
@@ -58,6 +57,7 @@ import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
 import type { ActeDuCorps } from '../../../engine/healing';
+import { executeesDe } from '../grammaire/mecanique/opsPorteuses';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 

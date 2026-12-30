@@ -10,7 +10,8 @@ import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 import {
   acquisDuBrouillon,
   apresLeGeste,
@@ -21,34 +22,36 @@ import {
   type PageDeCreation,
 } from '../noyau/index';
 import { compteEnLettres, enTete, t } from '../i18n';
+import { apercuDuHeros } from '../noyau/creation/choixDuBrouillon';
 import {
-  apercuDuHeros,
   draftLevel,
   draftSpecies,
-  desDesDotations,
-  draftWealth,
   especesOffertes,
   languesDEspece,
   newDraft,
-  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
+  quotasDEspece,
+  avecLeSecondLancer,
+  withCareer,
+  withSpecies,
+  withVariante,
+  type CreatorDraft,
+} from '../noyau/creation/tiragesDuBrouillon';
+import {
+  desDesDotations,
+  draftWealth,
+  choixDeSortsDuBrouillon,
   avecLeJetDuSigne,
   speciesSkillRefs,
-  quotasDEspece,
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
   tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
   withSortChoisi,
-  avecLeSecondLancer,
-  withCareer,
   withCareerTalent,
   withCharMode,
-  withSpecies,
-  withVariante,
   xpTotal,
-  type CreatorDraft,
   caracteristiquesARelancer,
 } from '../noyau/creation/brouillon';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from './elements';

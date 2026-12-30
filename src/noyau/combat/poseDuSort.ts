@@ -2,7 +2,8 @@
 import { detruireLesHordes } from './vortex';
 import { spellIsOffensive, sortDansSaZone } from '../../engine/polariteDesOps';
 import { maxBy } from '../../engine/pick';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { SortJoue } from '../pendings/coup';
@@ -18,7 +19,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { entreeDeDeplacement, casesDeLaZdE, casesCouvrent, milieuDeLaZone, surLaCarte } from '../monde/zones';
 import type { BattleZone, PoseDeZone, PartDeZone } from '../monde/zones';
 import { lancerDe } from '../../engine/dispel';

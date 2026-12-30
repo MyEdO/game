@@ -12,7 +12,7 @@ import { ARTICLE, DECLARES, ETAL, ouvrirLeBancDuPlan } from './delegationDuPlan.
 import { bus, EVT } from './bus';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
 import { planDe } from './monde/planDuNiveau';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bourseOf } from '../engine/bourse';

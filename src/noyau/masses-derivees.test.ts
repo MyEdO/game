@@ -1,7 +1,7 @@
 /** Les masses d'architecture dérivées : un corps, un toit. MyEdO/game#930, #947 */
 import { describe, it, expect } from 'vitest';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
-import { emptyScene, type ArchitectureBody, type BuildingMass, type Scene } from './monde/scene';
+import { type ArchitectureBody, type BuildingMass, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { METRES_PER_LEVEL } from './monde/relief';
@@ -23,6 +23,7 @@ import { perimeterWallSegs } from './sceneEdit.testkit';
 import { stairFlightCells } from './planDefects';
 import { relaisAEtage } from '../scenes/fixtures/plans.testkit';
 import { CAT } from './corpsDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Toiture DÉRIVÉE du plan (#829, #930) — UN corps de bâtiment reçoit UN toit. La portée de charpente

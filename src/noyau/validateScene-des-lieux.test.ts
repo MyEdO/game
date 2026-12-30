@@ -6,7 +6,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { enjeuParleSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { emptyScene, startOf, type Scene } from './monde/scene';
+import { startOf, type Scene } from './monde/scene';
 import * as zones from './monde/zones';
 import { scenePlanDefects } from './planDefects';
 import { unreachableDescriptiveZones } from './mapQC';
@@ -25,6 +25,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { base, CAT, msgs, source } from './validateScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 describe('validateScene — POI de plan (#345 phase 5)', () => {
   // `services` : le lieu doit RÉSOUDRE (`placeServices`) la cible d'un POI de service (#360 — un POI

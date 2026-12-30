@@ -27,7 +27,7 @@ import { testScene } from '../../src/scenes/test-fixture';
 import { jeterLAttaque } from '../../src/engine/combat';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { campDuJet } from '../../src/engine/journal';
-import { castTestOf } from '../../src/engine/magic';
+import { castTestOf } from '../../src/engine/testDeMagie';
 import { cibleDuTest, evaluateTest, forcedTR, jeterLeDe, jetPose } from '../../src/engine/tests';
 import type { Combatant } from '../../src/engine/types';
 import { tableTotale } from '../../src/lib/tableTotale';

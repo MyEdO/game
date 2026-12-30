@@ -5,7 +5,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { initialNet } from './etat';
 import { advanceTurn } from './combat/passageDuTour';

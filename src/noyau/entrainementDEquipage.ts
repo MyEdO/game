@@ -3,10 +3,12 @@
  * apprennent vit sur le navire (`CampaignVessel.formation`) et chacun le porte dès qu'il naît (`membreDuBord`).
  * MDG 80 l.31-37
  */
-import { activityById, type ActivityDef } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import type { Applique } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeGeste, entreeDeRefus, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeGeste, entreeDeRefus, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { formatMoney, fromBrass, priceToMoney, toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import type { Combatant, SkillInstance } from '../engine/types';

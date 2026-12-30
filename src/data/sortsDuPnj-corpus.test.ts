@@ -11,7 +11,7 @@ import { choixDuTrait } from '../engine/traitOctroye';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/regles/tables';
-import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
 import { traitLisible } from '../engine/traits/dispatch';
 import { parserSousCatalogue } from './schemas/catalogue/references';

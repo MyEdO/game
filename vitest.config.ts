@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { BaseSequencer, type TestSpecification } from 'vitest/node';
@@ -38,6 +38,15 @@ class LourdsDAbord extends BaseSequencer {
 
 export default defineConfig({
   plugins: [
+    {
+      // L'écran de combat chargé sous `?page=N` est celui d'une autre page : les modules qui tiennent son état le sont aussi.
+      name: 'une-page-par-ecran-de-combat',
+      enforce: 'pre',
+      resolveId(source: string, importateur?: string) {
+        const page = importateur?.match(/\?page=\w+$/)?.[0];
+        return page && /^\.\/(?:cadreDuCombat|figurinesDuCombat|animationDuCoup)$/.test(source) ? `${resolve(dirname(importateur!), source)}.ts${page}` : undefined;
+      },
+    },
     {
       name: 'registry-gen',
       buildStart() {

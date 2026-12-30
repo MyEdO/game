@@ -8,7 +8,8 @@ import { detailDuFacteur, faitDuDeplacement } from '../engine/faitsDeJauge';
 import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tomberAuRecalcul, type Jauge, type RecalculDeJauge } from '../engine/jauges';
 import type { UpkeepDeferTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { ouvrirAuSlotLibre, pushStep } from './cascade';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { pushStep } from './cascade';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
 import { direLHumeur, ecrireLaJauge } from './humeurDesLieux';
@@ -17,7 +18,7 @@ import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
 import { type CascadeStepMeta } from './pendings/etape';
 import { dieStep } from './etapesSansTest';
 import { stepPrecision } from './libellesDeJet';
-import { noterAuConseil } from './shipCrew';
+import { noterAuConseil } from './conseilDeBord';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

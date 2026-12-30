@@ -1,23 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { faitsDe } from './faits';
+import { traumaById, dechirureFractureFicheId, consolidateAmputations, applyFractureEnd } from './evolutionDesTraumas';
 import {
-  traumaById,
-  dechirureFractureFicheId,
   echelleDeMouvement,
   traumaCharPenalties,
-  consolidateAmputations,
   treatTrauma,
   hasTreatableTrauma,
   passiveTestMod,
   avecSequelles,
-  applyFractureEnd,
   type SequelleNeuve,
   skillModSum,
 } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
-import { defenseValue } from './combat';
+import { defenseValue } from './modeDeCombat';
 import type { Combatant, ItemInstance, Trauma, HitLocation } from './types';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

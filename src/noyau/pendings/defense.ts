@@ -1,6 +1,7 @@
 import type { HitLocation, Weapon, LigneDeModificateur } from '../../engine/types';
 import type { TestResult } from '../../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, LignesDeDefense, NouvelleLocalisation, AttackOptions } from '../../engine/combat';
+import type { AttackComposition } from '../../engine/modificateursDAttaque';
+import type { AttackResult, DefenseMode, LignesDeDefense, NouvelleLocalisation, AttackOptions } from '../../engine/modeDeCombat';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeDefense } from './coup';

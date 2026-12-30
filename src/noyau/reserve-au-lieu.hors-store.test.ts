@@ -6,110 +6,77 @@
  * sauvée avec la partie ; le verbe refuse un logement qu'il ne saurait servir, et la sauvegarde garde le logement.
  */
 import { fixtureText } from '../i18n/fixtureText';
-import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe } from '../engine/journal.testkit';
 import { attacherLaMutation } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { isRation } from '../engine/items/inventaire';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { deDeLaPartie, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, rationsRecues } from './banc.testkit';
+import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, type Banc, rationsRecues } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { draineCascade, draineEtapes, exposesAuRisque, risquesDeContagion, jeteursDe } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import type { Scene, SceneEntity } from './monde/scene';
-import { avecLaCompagnie, avecLaPosition, membreParId, placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
+import { avecLaPosition, membreParId, placeDuHeros, reserveDuGroupe, reserveDuHeros } from './compagnies';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { premierTour } from './tourDeCampagne/reglage';
-import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { IdDeCompagnie } from './designations';
 import { hasCondition } from '../engine/conditions';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, noteDuJour, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
-import { niveauDe } from './developpement';
-import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
+import { installerLeReserviste, noteDuJour, serviceDuLieu } from './lieuDeLaReserve';
 import { surfaceTientLaMain } from './modalArbiter';
 import { creerPartie } from './partie';
-import type { Jeu } from './etat';
-import { DESIGNATIONS } from './designations';
-import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap } from './worldMap';
+import type { WorldMap } from './worldMap';
 import { makeRNG } from '../engine/dice';
-import { poserBattleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
 import type { ContagionSpec } from './contagion';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
+import {
+  a,
+  AUTRE_LIEU,
+  bancALaReserve,
+  bancAuLieu,
+  blesse,
+  campe,
+  campeur,
+  campeurA,
+  campsDe,
+  carteDeTest,
+  CASERNE,
+  CATALOGUE,
+  compagnieDeLIA,
+  couchage,
+  etablissement,
+  hero,
+  herosDe,
+  LIEU,
+  membre,
+  placeDeTest,
+  qualiteServie,
+  ration,
+  rations,
+  recharger,
+  recuperationsDe,
+  testeursDuCamp,
+  testsDuCamp,
+} from './reserveAuLieu.testkit';
 
-const SOURCE = { book: 'livre-de-base', page: 302 };
 const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence' as const }];
-
-/** Les sortes d'établissement de la suite : un hébergement, et une échoppe qui ne loge personne. */
-const HEBERGEMENT = 'hebergement-de-test';
-const ECHOPPE = 'echoppe-de-test';
-const CASERNE = 'caserne-de-test';
-/** Un hébergement dont le niveau 1 sert une grande chambre. */
-const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
-/** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
- *  conséquence. */
-function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDifficile'): NonNullable<LivreDeTest['maladies.json']>[number] {
-  return {
-    id, type: 'maladies', label: id, contractDifficulty: 'intermediaire',
-    incubation: { dice: { n: 0, sides: 0 }, unite: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unite: 'days' },
-    symptoms: [{ symptom: 'fievre' }],
-    dailyTest: {
-      symptom: 'fievre',
-      test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
-    },
-    source: SOURCE,
-  };
-}
-const CATALOGUE = catalogueAvec({
-  'lieux-services.json': [
-    { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
-    {
-      id: HEBERGEMENT_A_NIVEAUX, type: 'lieux-services', label: 'Hébergement à niveaux de test', hebergement: true,
-      niveaux: [{ price: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { qualiteDuRepos: 'grande' } }, source: SOURCE }],
-    },
-    { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
-    { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
-  ],
-  'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
-});
 const ENTREES = { ...ENTREES_DU_BANC, catalogue: CATALOGUE };
-const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
-
-/** Un héros à 40 d'Endurance (Bonus 4) et trois rations au sac. */
-const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, label: id, camp: 'groupe',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
-    wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
-    weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    items: ['r1', 'r2', 'r3'].map((uid) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 })),
-    ...p,
-  }) as Combatant);
 
 const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!], ...p });
-/** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.294 */
-const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
-const rations = (h: Combatant) => (h.items ?? []).filter((i) => isRation(i)).length;
 
 /** Une sœur de la scène à Guérison, qui veille les malades. */
 const SOEUR: SceneEntity = {
@@ -123,61 +90,8 @@ function sceneDeTest(id: string, entites: SceneEntity[] = []): Scene {
   return registerScene({ ...base, entities: [...base.entities, ...entites] });
 }
 
-const couchage = (id: 'commune' | 'chambre' | 'repas', brass = 0, risque?: CouchageDAuberge['risque']) =>
-  ({ id, price: { brass }, ...(risque ? { risque } : {}), source: SOURCE });
-
-/** Le lieu de la carte de la suite, et la place où il mène. */
-const LIEU = lieuDeTest('lieu-de-test');
-const AUTRE_LIEU = lieuDeTest('autre-lieu');
-/** Le logement à l'établissement `id` du lieu de la suite. */
-const a = (id: string, lieu = LIEU): Required<RefDeLieu> => ({ lieu, etablissement: etablissementDeTest(id) });
-
-/** Un établissement `id`, nommé par son id, de sorte `kind`, au repos `rest`, dont la scène est `scene`. */
-function etablissement(id: string, rest?: ReposDAuberge, scene?: string, kind = HEBERGEMENT): PlaceService {
-  return { id: etablissementDeTest(id), kind: sorte(kind), label: id, ...(rest ? { rest } : {}), ...(scene ? { scene: { id: scene } } : {}) };
-}
-
-const placeDeTest = (id: MapPlace['id'], services: PlaceService[]): MapPlace =>
-  ({ id, label: id, pos: { x: 50, y: 50 }, scene: { id: `place-${id}` }, services });
-
-/** Les établissements de la suite : le relais (chambre et repas offerts, la sœur veille à sa scène), la chambre, le
- *  village (repas sans couchage), le logis (salle commune), l'auberge payante, l'asile (salle commune à risque), l'échoppe. */
-const RELAIS = etablissement('relais', { qualiteDuRepos: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, 'scene-du-relais');
-const ETABLISSEMENTS: PlaceService[] = [
-  RELAIS,
-  etablissement('chambre', { couchages: [couchage('chambre')] }),
-  etablissement('village', { couchages: [couchage('repas')] }),
-  etablissement('logis', { couchages: [couchage('commune')] }, 'scene-du-logis'),
-  etablissement('annexe', { couchages: [couchage('commune')] }),
-  etablissement('auberge-payante', { couchages: [couchage('repas', 2)] }),
-  etablissement('echoppe', undefined, undefined, ECHOPPE),
-];
-
-/** La carte de la suite : son lieu et ses établissements, et un autre lieu sans établissement. */
-const carteDeTest = (services: PlaceService[] = ETABLISSEMENTS): WorldMap => ({
-  id: 'carte-de-test', label: 'Carte de test', routes: [], places: [placeDeTest(LIEU, services), placeDeTest(AUTRE_LIEU, [])],
-});
-
 /** La scène du relais, où veille la sœur. */
 const sceneDuRelais = () => sceneDeTest('scene-du-relais', [SOEUR]);
-
-/** Un banc d'un jeu qui tient une réserve, sur la carte `carte`, dont le groupe engagé est `party`, la compagnie du
- *  groupe tenant en réserve `reserve`, à la minute 0. */
-function bancALaReserve(party: Combatant[], reserve: Combatant[], carte = carteDeTest()): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-  const [c] = banc.getState().compagnies;
-  banc.setState({
-    party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carte,
-    compagnies: [{ ...c, reserve: reserve.map((heros) => ({ heros, lieu: null })) }],
-  });
-  return banc;
-}
-
-/** Recharge la sauvegarde du banc sur le banc, sous le catalogue de la suite. */
-function recharger(banc: Banc): void {
-  chargerSurLeBanc(banc, sauverLeBanc(banc));
-  banc.recomposer(CATALOGUE);
-}
 
 function partieAvecUnCandidat(reserve: Combatant[], candidat: Combatant) {
   const banc = bancALaReserve([hero('temoin')], reserve);
@@ -186,16 +100,10 @@ function partieAvecUnCandidat(reserve: Combatant[], candidat: Combatant) {
   banc.setState({ compagnies: [groupe, { ...candidats, reserve: [{ heros: candidat, lieu: null }] }] });
   return creerPartie(banc.getState(), { ...ENTREES, cadence: 'manuel' });
 }
-
-const membre = (banc: Banc, id: string) => reserveDuGroupe(banc.getState()).find((m) => m.heros.id === id)!;
 const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
 const dernier = (banc: Banc) => banc.getState().refus?.raison;
-const qualiteServie = (s: Jeu, id: string) => {
-  const m = reserveDuHeros(s, id)!.membre;
-  return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
-};
 
 describe('le logement de la réserve', () => {
   it('trois membres au relais : le premier mange le repas offert, le malade est veillé par la sœur de la scène du relais, le blessé récupère la nuit ; le témoin engagé suit le même entretien qu’en l’absence de réserve', () => {
@@ -627,184 +535,6 @@ describe('le logement de la réserve', () => {
     expect(banc.getState().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(true);
   });
 });
-
-describe('les candidats du logement désignés par la carte de l’état', () => {
-  it('le verbe désigne ses lieux et ses établissements, nommés', () => {
-    const s = bancALaReserve([hero('temoin')], []).getState();
-    expect(DESIGNATIONS.IdDeLieu.lire(s)).toEqual([LIEU, AUTRE_LIEU]);
-    expect(DESIGNATIONS.IdDEtablissement.lire(s)).toEqual(ETABLISSEMENTS.map((e) => e.id));
-    expect(DESIGNATIONS.IdDEtablissement.nom(s)('relais')).toBe('relais');
-  });
-});
-
-describe('le niveau qui change le repos d’un établissement de la carte de l’état', () => {
-  const GRAND_RELAIS = etablissement('grand-relais', { qualiteDuRepos: 'normale', couchages: [couchage('chambre'), couchage('repas')] }, undefined, HEBERGEMENT_A_NIVEAUX);
-  const carte = () => carteDeTest([...ETABLISSEMENTS, GRAND_RELAIS]);
-  const developper = { kind: 'effet', effet: { type: 'developper', target: { lieu: { id: LIEU }, etablissement: { id: GRAND_RELAIS.id } } } } as const;
-
-  it('sert la qualité du niveau atteint au membre qui y loge, et la carte rechargée la garde', () => {
-    const banc = bancALaReserve([hero('temoin')], [hero('membre')], carte());
-    banc.getState().installerLeMembre('membre', a('grand-relais'));
-    expect(qualiteServie(banc.getState(), 'membre')).toBe('normale');
-    runFlow(banc.getState, banc.setState, developper);
-    expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
-    recharger(banc);
-    expect(qualiteServie(banc.getState(), 'membre')).toBe('grande');
-  });
-
-  it('refuse la montée tant que la borne d’un séjour passé au même établissement reste due', () => {
-    const banc = bancALaReserve([hero('temoin')], [blesse('blesse')], carte());
-    banc.getState().installerLeMembre('blesse', a('grand-relais'));
-    banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
-    banc.getState().installerLeMembre('blesse', a('village'));
-    expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
-    const etapesDues = { motif: 'jetFerme', fermeture: 'etapesDues' };
-    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toEqual(etapesDues);
-    expect([refusDesSejoursDus(banc.getState(), a('grand-relais')), refusDesSejoursDus(banc.getState(), a('village'))]).toEqual([etapesDues, null]);
-    runFlow(banc.getState, banc.setState, developper);
-    expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
-  });
-});
-
-/** Un profil de pilotage dont la période passe la suite : la compagnie de l'IA ne recrute ni ne bouge. */
-const PILOTE: ProfilDeCompagnie = { effectif: 1, recrues: [], periode: 10_000_000, recompense: { bareme: 'seance/bonne' } };
-
-/** Le banc de `bancALaReserve` sous le catalogue `catalogue`, la compagnie du groupe posée au lieu de la suite
- *  (`avecLaPosition`), qui tient en réserve `reserve`. */
-function bancAuLieu(party: Combatant[], reserve: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
-  const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { pilote: PILOTE } } });
-  const [c] = banc.getState().compagnies;
-  banc.setState({
-    party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carteDeTest(),
-    compagnies: [{ ...c, reserve: reserve.map((heros) => ({ heros, lieu: null })) }],
-  });
-  banc.setState(avecLaPosition(banc.getState(), { lieu: LIEU }));
-  return banc;
-}
-
-/** Crée au lieu du groupe une compagnie tenue par l'IA (`creerLaCompagnie` sous le profil `pilote`), qui tient en réserve
- *  `membres`, sans logement ; rend son id. */
-function compagnieDeLIA(banc: Banc, membres: Combatant[]): IdDeCompagnie {
-  banc.getState().creerLaCompagnie('Bande de l’IA', 'pilote');
-  const { id } = banc.getState().compagnies[banc.getState().compagnies.length - 1];
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, reserve: membres.map((heros) => ({ heros, lieu: null })) })) }));
-  return id;
-}
-
-const herosDe = (banc: Banc, id: string) => reserveDuHeros(banc.getState(), id)!.membre.heros;
-const recuperationsDe = (banc: Banc, id: string) =>
-  banc.getState().pendingCascade?.participants.filter((s) => s.kind === 'recuperation' && s.actorId === id).length ?? 0;
-const saigne = (id: string) => hero(id, { wounds: blessuresDeBase(12, 0), fate: 0, conditions: [{ id: 'hemorragique', value: 1 }, { id: 'inconscient', value: 1 }] });
-const ration = (uid: string) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
-/** Un campeur sans ration, à Survie en extérieur (Intelligence 30, 40 Augmentations). */
-const campeur = (id: string, p: Partial<Combatant> = {}) => hero(id, { items: [], skills: [{ id: 'survie-en-exterieur', advances: 40, characteristic: 'intelligence' }], ...p });
-/** Les Tests de Survie en extérieur du journal du banc (le Test du camp) : leur réussite. */
-const campsDe = (banc: Banc) => banc.getState().journal.flatMap((e) =>
-  (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'survie-en-exterieur' ? [e.reussi] : []));
-describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-campagne § 3.15)', () => {
-  it('le membre sans logement d’une compagnie de l’IA posée dort où elle se tient : son Test de récupération se joue d’office, sans fenêtre, et il regagne des Blessures', () => {
-    const banc = bancAuLieu([hero('temoin')], []);
-    compagnieDeLIA(banc, [blesse('blesse')]);
-    banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
-    expect(recuperationsDe(banc, 'blesse'), 'aucune fenêtre ouverte pour le membre de l’IA').toBe(0);
-    expect(herosDe(banc, 'blesse').wounds.current).toBeGreaterThanOrEqual(3 + 4);
-  });
-
-  it('le membre sans logement de la compagnie du groupe posée, mis en réserve, dort aussi : son Test de récupération est une étape, et il regagne des Blessures', () => {
-    const banc = bancAuLieu([hero('temoin'), blesse('blesse')], []);
-    banc.getState().mettreEnReserve('blesse');
-    expect(reserveDuGroupe(banc.getState()).map((m) => [m.heros.id, m.lieu])).toEqual([['blesse', null]]);
-    banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
-    expect(recuperationsDe(banc, 'blesse')).toBeGreaterThan(0);
-    draineCascade(banc.getState);
-    expect(herosDe(banc, 'blesse').wounds.current).toBeGreaterThanOrEqual(3 + 4);
-  });
-
-  it('le membre d’une compagnie de l’IA en route (un trajet du tour, sans position) dort et saigne aussi', () => {
-    const banc = bancAuLieu([hero('temoin')], []);
-    const id = compagnieDeLIA(banc, [blesse('blesse'), saigne('saigne')]);
-    banc.setState((s) => ({
-      compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, position: null })),
-      tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: AUTRE_LIEU }, depart: 0, heures: 8, H: 8, arrivee: 10 * MINUTES_PER_DAY, aConfronterDepuis: 0, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 } } },
-    }));
-    banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
-    expect(herosDe(banc, 'blesse').wounds.current).toBeGreaterThanOrEqual(3 + 4);
-    const h = herosDe(banc, 'saigne');
-    expect(!!h.dead || !hasCondition(h, 'hemorragique'), 'le saignement s’est joué : coagulé ou mort').toBe(true);
-  });
-
-  it('le membre Hémorragique et Inconscient d’une compagnie de l’IA joue les Rounds écoulés hors combat : il coagule ou meurt selon les dés', () => {
-    const banc = bancAuLieu([hero('temoin')], []);
-    compagnieDeLIA(banc, [saigne('saigne')]);
-    banc.getState().avancerLeTemps(60);
-    const h = herosDe(banc, 'saigne');
-    expect(!!h.dead || !hasCondition(h, 'hemorragique')).toBe(true);
-  });
-
-  it('le membre sans logement de la compagnie du groupe posée mange au minuit la ration de son sac, et celle de son camp lui reste (plan § 3.17, MyEdO/game#5859)', () => {
-    const banc = bancAuLieu([hero('temoin')], [hero('du-groupe', { items: [ration('g1')] })]);
-    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
-    draineCascade(banc.getState, 60, () => 1);
-    const membre = herosDe(banc, 'du-groupe');
-    expect([rations(membre), membre.hunger?.days ?? 0], 'rations, jours de Faim').toEqual([1, 0]);
-    expect(rationsRecues(banc.getState().journal)).toEqual([['du-groupe', 1]]);
-  });
-  it('le membre logé d’une compagnie posée garde la nuit de son logement : une seule nuit par aube sous un toit, aucune sans toit', () => {
-    const banc = bancAuLieu([hero('temoin')], [blesse('blesse'), blesse('au-village')]);
-    banc.getState().installerLeMembre('blesse', a('chambre'));
-    banc.getState().installerLeMembre('au-village', a('village'));
-    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    expect([recuperationsDe(banc, 'blesse'), recuperationsDe(banc, 'au-village')]).toEqual([1, 0]);
-  });
-
-  it.each([
-    ['sans logement', undefined],
-    ['logé à la chambre', a('chambre')],
-  ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
-    const banc = bancAuLieu([], []);
-    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] })]);
-    if (logement) {
-      installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
-      expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
-    }
-    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
-    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'groupe', id: 'infection-mineure', issue: 'declaree', valeur: 1 });
-    expect(surfaceTientLaMain(banc.getState())).toBe(false);
-  });
-});
-
-/** Un campeur sans ration ni Augmentation, d'Intelligence `intelligence` : sa valeur de Survie en extérieur. */
-const campeurA = (id: string, intelligence: number, p: Partial<Combatant> = {}) =>
-  hero(id, { items: [], characteristics: { ...hero('x').characteristics, intelligence }, ...p });
-/** Les Tests de Survie en extérieur (`camp`) et de Résistance Intermédiaire (`resistance`) du journal du banc, dans leur
- *  ordre : le genre, le testeur et la cible. */
-const testsDuCamp = (banc: Banc) => banc.getState().journal.flatMap((e): [genre: 'camp' | 'resistance', nom: string | null, cible: number][] => {
-  if (e.sorte !== 'jet' || !('teste' in e.camp.sujet)) return [];
-  const { teste, difficulte } = e.camp.sujet;
-  if (teste.skill?.id === 'survie-en-exterieur') return [['camp', e.camp.nom, e.camp.cible]];
-  return teste.skill?.id === 'resistance' && difficulte === 'intermediaire' ? [['resistance', e.camp.nom, e.camp.cible]] : [];
-});
-/** `testsDuCamp`, sans la cible. */
-const testeursDuCamp = (banc: Banc) => testsDuCamp(banc).map(([genre, nom]) => [genre, nom]);
-/** Le dé de la partie, posé le temps de `corps` : chaque d100 rend la face suivante de `d100`, et lève au-delà ; tout
- *  autre dé rend sa borne basse. */
-function sousLesDes<T>(d100: readonly number[], corps: () => T): T {
-  const suite = desEnSuite(d100);
-  poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? suite.int(min, max) : min))));
-  try { return corps(); } finally { seedBattleRng(1); }
-}
-/** Joue et draine la première aube et le minuit suivant de la compagnie de l'IA aux membres `membres`, sous les d100 `d100` et le
- *  catalogue `catalogue`. */
-function campe(membres: Combatant[], d100: readonly number[], catalogue?: Catalogue): Banc {
-  const banc = bancAuLieu([hero('temoin')], [], catalogue);
-  compagnieDeLIA(banc, membres);
-  sousLesDes(d100, () => {
-    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
-    draineCascade(banc.getState);
-  });
-  return banc;
-}
 
 describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne § 3.17, LDB 09 l.552, MyEdO/game#6112, MyEdO/game#5859)', () => {
   it('chaque campeur debout non pourvu fait son Test, du meilleur au moins bon ; un succès à DR d pourvoit son testeur et d campeurs, qui ne testent pas', () => {

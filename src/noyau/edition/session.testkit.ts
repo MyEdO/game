@@ -1,12 +1,13 @@
 /** Les sessions d'édition des essais. */
 import type { SourceDeLEdition } from './adresseDeProse';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
 import { ouvrirLEdition, type SessionDEdition } from './session';
 import { type CadreDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 export const CAT = catalogueDuBanc();
 

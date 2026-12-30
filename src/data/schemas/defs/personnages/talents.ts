@@ -14,7 +14,7 @@ import { document } from '../../grammaire/document';
 import { armeDuTestSchema, chefDeGuerreSchema, controlerLeTestVise, META_DU_TEST_VISE, champsDuTestVise } from '../../grammaire/mecanique/tests';
 import { conditionDe } from '../../grammaire/mecanique/conditions';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { champsDAura } from '../../grammaire/mecanique/valeursDOp';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';

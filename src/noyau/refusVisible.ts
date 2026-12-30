@@ -18,7 +18,7 @@
  *    l'éteint (`eteindreRefus`) ou le compare (hôtes) ; son `nonce`, dérivé du refus affiché, ne sert qu'à la clé
  *    d'affichage qui ré-anime la bannière.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
 

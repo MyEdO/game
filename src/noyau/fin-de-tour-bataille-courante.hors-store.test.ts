@@ -7,7 +7,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { etatDeTourNeuf } from './combat/tour';
 import { traverseeGardee } from './monde/zones.testkit';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ARRIVEE = { x: 7, y: 5 };
 const EFFET = 'Rafale de la fixture';

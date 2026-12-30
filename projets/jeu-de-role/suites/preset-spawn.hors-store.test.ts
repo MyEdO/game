@@ -6,7 +6,7 @@ import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { caracDeProfil } from '../../../src/engine/characteristics';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';

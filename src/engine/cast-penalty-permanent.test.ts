@@ -8,7 +8,7 @@
  * les Traits dans `passiveCastPenalties`).
  */
 import { describe, it, expect } from 'vitest';
-import { castBlockedBy, castPenaltyMod } from './magic';
+import { castBlockedBy, castPenaltyMod } from './canauxDeMagie';
 import type { Combatant } from './types';
 import type { Mutation } from './corruption';
 

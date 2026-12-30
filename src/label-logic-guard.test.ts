@@ -21,6 +21,7 @@ import {
   scanLabelLogicCorpus,
 } from '../scripts/guards/lib/labelLogic.mjs';
 import { scanLabelLiteralCompare, scanCallResultLiteralCompare } from '../scripts/guards/lib/litterauxDeLabel.mjs';
+import { COUTURE_DES_LIBELLES } from '../scripts/guards/lib/facesDAffichage.mjs';
 import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
@@ -43,7 +44,7 @@ import { parserSousCatalogue } from './data/schemas/catalogue/references';
  * fichier (`scanLabelLogicFichier`, TOUS les volets), appelée ici sur le corpus entier et par le hook
  * au stylo sur le fichier écrit. Le dossier d'un site ne décide RIEN ; son statut est l'un de deux :
  *  - COUTURE légitime, au site (`RATCHET_EXCEPTIONS`) — la couture de chargement et de saisie de
- *    `src/data/index.ts` et le parseur de saisie de l'éditeur, chacune jugée par sa DÉCLARATION
+ *    `src/data/recherche.ts` et le parseur de saisie de l'éditeur, chacune jugée par sa DÉCLARATION
  *    (« coutures légitimes » ci-dessous) ;
  *  - NU : la faute.
  * Les volets (formes détectées) sont décrits et contre-éprouvés un par un plus bas.
@@ -151,15 +152,15 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
 
   it('l’index, la façade de saisie et la grammaire pure portent les coutures', () => {
     const fichiers = new Set(Object.keys(RATCHET_EXCEPTIONS).map((k) => k.split('#')[0]));
-    expect([...fichiers].sort()).toEqual(['data/index.ts', 'data/refFormatLivre.ts', 'data/schemas/catalogue/refFormatLivre.ts']);
+    expect([...fichiers].sort()).toEqual(['data/recherche.ts', 'data/refFormatLivre.ts', 'data/schemas/catalogue/refFormatLivre.ts']);
   });
 
-  it('`data/index.ts` : chaque site est DANS un résolveur par libellé de #909, ou dans un index lu par lui SEUL', () => {
-    const texte = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
-    const sf = ast({ rel: 'src/data/index.ts', text: texte })!;
+  it('`data/recherche.ts` : chaque site est DANS un résolveur par libellé de #909, ou dans un index lu par lui SEUL', () => {
+    const texte = readFileSync(join(ROOT, 'src/data/recherche.ts'), 'utf8');
+    const sf = ast({ rel: 'src/data/recherche.ts', text: texte })!;
     const resolveurs = collectLabelEntityResolvers(texte);
-    const sites = coutures('data/index.ts');
-    expect(sites.length, 'aucune couture `data/index.ts` : le volet est devenu muet').toBeGreaterThan(0);
+    const sites = coutures('data/recherche.ts');
+    expect(sites.length, 'aucune couture `data/recherche.ts` : le volet est devenu muet').toBeGreaterThan(0);
     for (const cle of sites) {
       const decl = cle.split('#')[1];
       const lecteurs = new Set(texte.split('\n').flatMap((l, i) =>
@@ -169,10 +170,10 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     }
   });
 
-  it('`qualityIdByLabel` : le site (c) de `data/index.ts` est la déclaration du résolveur libellé→id', () => {
-    const texte = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
-    const sf = ast({ rel: 'src/data/index.ts', text: texte })!;
-    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/index.ts' && s.declaration === 'qualityIdByLabel');
+  it('`qualityIdByLabel` : le site (c) de `data/recherche.ts` est la déclaration du résolveur libellé→id', () => {
+    const texte = readFileSync(join(ROOT, 'src/data/recherche.ts'), 'utf8');
+    const sf = ast({ rel: 'src/data/recherche.ts', text: texte })!;
+    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/recherche.ts' && s.declaration === 'qualityIdByLabel');
     expect(site?.statut).toBe('couture');
     expect(declarationQuiPorte(sf, site!.line)).toBe('qualityIdByLabel');
     expect(collectLabelEntityResolvers(texte).has('qualityIdByLabel')).toBe(true);
@@ -766,7 +767,7 @@ describe('garde-fou « logique par LIBELLÉ hors du champ label » (#142 LOT 7)'
 /**
  * Troisième volet (#1694 B3) : le sujet comparé à un libellé n'est pas toujours un CHAMP.
  * `rangeBandName(distanceTiles, rangeM, metresPerTile) === 'Bout portant'` décidait l'Esquive contre
- * un tir (`engine/combat.ts`, LDB 14 l.40) sur le TEXTE FR d'une bande de portée, alors que la même
+ * un tir (`engine/toucheResolue.ts`, LDB 14 l.40) sur le TEXTE FR d'une bande de portée, alors que la même
  * couture expose `rangeBandId(...) === 'bout-portant'`. Les deux volets ci-dessus étaient AVEUGLES à
  * cette forme — mesuré : sur la ligne isolée, `scanLabelLogic` et `scanLabelLiteralCompare` rendent
  * `[]`. Critère STRUCTUREL : égalité dont un côté est un APPEL et l'autre un littéral de FORME libellé.
@@ -840,15 +841,15 @@ describe('garde-fou « index keyé par un LIBELLÉ, construit dans le moteur » 
 
 /**
  * Troisième volet (#909) : la comparaison `.label === label` d'un résolveur (`findCreature`,
- * `findSpell`…) vit DANS `src/data/index.ts`, seul fichier où la doctrine la tolère — les deux
+ * `findSpell`…) vit DANS la couture (`COUTURE_DES_LIBELLES`), seuls fichiers où la doctrine la tolère — les deux
  * premiers volets ne voient QUE cette comparaison textuelle, pas le fait d'INVOQUER un tel
  * résolveur hors de la couture. Reconnaissance : voir l’en-tête de `scanLabelResolverCalls`
  * (`labelLogic.mjs`) ; ses appels hors couture sont des fautes.
  */
 describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)', () => {
-  const RESOLVER_NAMES = collectLabelEntityResolvers(readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8'));
+  const RESOLVER_NAMES = new Set(COUTURE_DES_LIBELLES.flatMap((rel) => [...collectLabelEntityResolvers(readFileSync(join(ROOT, rel), 'utf8'))]));
 
-  it('src/data/index.ts porte au moins un résolveur reconnu', () => {
+  it('la couture porte au moins un résolveur reconnu', () => {
     expect(RESOLVER_NAMES.size, 'aucun résolveur reconnu : le volet est devenu muet').toBeGreaterThan(0);
   });
 

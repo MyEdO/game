@@ -5,7 +5,7 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { poserLInventaire } from '../engine/items/pose';
 

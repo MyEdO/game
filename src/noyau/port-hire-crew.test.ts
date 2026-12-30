@@ -9,11 +9,12 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
-import { etatInitialDuJeu, initialNet } from './etat';
+import { initialNet } from './etat';
 import { avecLaPosition } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 /**
  * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 77 l.11-20).

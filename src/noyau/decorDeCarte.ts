@@ -19,7 +19,8 @@ import { cerne } from '../data/schemas/motifs/formes';
 import { croisement, dansLeContour, enveloppeConvexe } from '../geometry/contour';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
-import { CADRE, RAYON_DU_LIEU, auCadre, dansLaRegion, distancesDepuis, lignee, type MapPlace, type Region, type WorldMap } from './worldMap';
+import { CADRE, RAYON_DU_LIEU, auCadre, distancesDepuis } from './routesDuPlan';
+import { dansLaRegion, lignee, type MapPlace, type Region, type WorldMap } from './worldMap';
 
 /** Une pose du décor sur le plan : sa position dans le cadre (0..1 sur chaque axe), son symbole (clé `<motif>/<n>` de
  *  `DESSINS_DES_MOTIFS`), son échelle (en largeurs de symbole, `LARGEUR_DU_SYMBOLE`) et si elle se dessine en miroir. */

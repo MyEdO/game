@@ -2,13 +2,14 @@
  * PRENDRE, GARDER ET RENDRE DES PRISONNIERS DE GUERRE (MyEdO/game#7707) : les vaincus laissés à terre pris par qui l'emporte, leur garde et
  * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 29 l.15
  */
-import type { CaptifARegler, Compagnie, Jeu } from './etat';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
+import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/raisonsDuRefus';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, minutesParSemaine } from '../engine/clock';

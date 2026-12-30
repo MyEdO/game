@@ -6,13 +6,14 @@
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { conditionGating, poserLEtat } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refusDeCharge, refusDeCourse, refusRampe } from './refusDuTour';
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';

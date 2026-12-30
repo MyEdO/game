@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { castingValue, incantationArcane } from '../engine/magic';
+import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
 import { findSpellById } from '../data';
 import { previewCast } from './combat/apercu';
 import { testScene } from '../scenes/test-fixture';

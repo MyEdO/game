@@ -21,7 +21,7 @@ import { t } from '../i18n';
 import { zonesDeLaPartie } from './groupe';
 import { gesteDuVerbe, jouerLAppel, SANS_PISTE } from './geste';
 import type { Appel, Bouton, Portrait, Puce } from './elements';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { actorStatus } from '../engine/social';
 

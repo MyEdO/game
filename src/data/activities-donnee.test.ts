@@ -7,7 +7,8 @@
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
 import { describe, it, expect } from 'vitest';
-import { activitiesFor, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
+import { activitiesFor, type ActivityContext } from '../engine/activities';
+import { STAGE_OUTCOME_AGG, type ActivityDef } from '../engine/equipageDEtape';
 import { walkFlow } from '../engine/flowCore';
 import type { SLTier } from '../engine/tests';
 import {

@@ -28,7 +28,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from './monde/roomPortals';
 import { basculerLaPorteBatie, setDoorOpen } from './monde/gestesDePorte';
 import {
-  emptyScene,
   FABRIQUES_DE_CLE_D_ARETE,
   structureIsDown,
   verrouKey,
@@ -44,6 +43,7 @@ import {
 import { jeterAuRound, jouerLeRound, testEtendu } from './testEtendu.testkit';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SERRURE: Verrou = { genre: 'serrure', qualite: 'securisee', cle: { id: 'clef' } };
 const PORTE = (verrous: Verrou[]): WallSeg => ({ x: 1, y: 1, side: 'N', door: true, closed: true, verrous });

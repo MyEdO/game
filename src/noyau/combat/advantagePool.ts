@@ -6,7 +6,8 @@
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
+import { rateSurLocalisationAbsente } from '../../engine/toucheResolue';
+import { type AttackResult } from '../../engine/modeDeCombat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
@@ -17,14 +18,15 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { ActionId } from './arme';
 import { journaliser } from '../combatLog';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
   direLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { estDistrait } from '../../engine/effetsActifs';
 import {
   groupAdvantage, reserveOuVerse, reserveDuCombattant, effectifsParReserve, addToPool, mirrorPools, dominationTransfer,

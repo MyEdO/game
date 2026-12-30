@@ -3,7 +3,7 @@
  * EER 014 l.85-93 ; #7421
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';

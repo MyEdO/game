@@ -2,7 +2,7 @@
  * Les outils de peinture du kit (#5784, #5808) : l'encre, la tache, le coup de pinceau, le lavis et la gerbe tirée d'une
  * graine, que peignent les effets (`effets.ts`) et les marques des États (`etats.ts`). Ils ne rendent aucune pièce.
  */
-import type { Point } from './effets';
+import type { Point } from './encre';
 
 /** L'encre des contours, sépia presque noire. */
 export const ENCRE = '#1b120a';

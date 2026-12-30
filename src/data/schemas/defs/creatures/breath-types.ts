@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { idDe, ref } from '../../grammaire/ref';
-import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { armourBypassSchema } from '../../grammaire/mecanique/valeursDOp';
 

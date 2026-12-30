@@ -1,11 +1,11 @@
 /**
- * FAMILLES MÉCANIQUES (`mecaniqueDe`, `grammaire/mecanique/opsRecursives.ts`) — le régime d'un champ à choix est un
+ * FAMILLES MÉCANIQUES (`mecaniqueDe`, `grammaire/mecanique/declarationsRecursives.ts`) — le régime d'un champ à choix est un
  * paramètre de la grammaire, et sa PORTÉE est la racine du porteur (train 2a ; #1897, verdict
  * 2e-f1 : « `choix` s'ouvre sur opt-in, en une ligne, aux seuls porteurs d'EMPLACEMENT »).
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, gameOpSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, gameOpSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
 import { conditionSchema } from './mecanique/conditions';
 import { OPS_NON_TYPEES } from './mecanique/regimes';
 import { versDisque } from './prose';

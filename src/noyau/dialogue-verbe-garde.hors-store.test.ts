@@ -22,13 +22,14 @@ import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
-import { emptyScene, type Dialogue } from './monde/scene';
+import { type Dialogue } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { avecLaPosition } from './compagnies';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { flowFromEffects } from './monde/flow';
 import type { Jeu } from './etat';
 import { testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const hero = (brass = 0): Combatant =>
   withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), { gold: 0, silver: 0, brass }, idsDeTest);

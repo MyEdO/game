@@ -10,7 +10,7 @@ import { contractDisease, contractDiseaseOnce, aggravateDiseaseSymptom, diseaseD
 import { applyOps } from './ops';
 import { syncDerivedConditions } from './conditions';
 import { spellOps } from './flowCore';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

@@ -31,7 +31,7 @@ import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { lireSave, snapshotSave } from './persistance/save';
 import { compagnieParId, compagnieQuiTientLeNoeud, effectifDeLaCompagnie } from './compagnies';
-import { contrepartieDeLEtal } from './merchantFlow';
+import { contrepartieDeLEtal } from './etalDuMarchand';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import { CONQUERANTS, REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { COMPTOIR, RANGEES, carteAuSite } from './sites.testkit';

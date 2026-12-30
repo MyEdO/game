@@ -17,7 +17,7 @@ import { ouEnChemin, terrainDuSite, tronconsDeLaRoute, vitesseDuTerrain } from '
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { lireLePorteur } from './soldeDuJet';
 import { carteEcrite, type WorldMap } from './worldMap';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 
 const VIDE = catalogueDeTest({});
 const milieu = (id: string) => idDeFixtureSousCatalogue('milieu', id, undefined, VIDE);

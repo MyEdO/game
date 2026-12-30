@@ -4,7 +4,6 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { t } from '../i18n';
 import { jouerLaSemaine } from './semaineEnMer.testkit';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -36,11 +35,13 @@ import { escaleEnVue } from './escaleEnVue';
 import { escale } from '../hote/escale';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
 import { fenetreADessiner } from '../hote/gestes';
-import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { projeter } from '../hote/projection';
+import { PROJECTION_SANS_BORNE } from '../hote/formesDeLaProjection';
 import type { Element, Entite } from '../hote/elements';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.

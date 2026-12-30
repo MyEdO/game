@@ -8,7 +8,6 @@ import { heurterLePeril, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { buildOverspeedSteps } from './voyageEnMer/allure';
 import { modificateurDeDifficulte } from '../engine/types';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
@@ -24,7 +23,8 @@ import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engin
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
 import { overspeedRow } from '../engine/seaNavigation';
-import { hasCondition, sourceDeLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { sourceDeLEtat } from '../engine/poseDesEtats';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { GenreDeCascade } from './tablesPosees';
 import { ligneDe } from '../engine/modLine.testkit';
@@ -46,6 +46,7 @@ import {
   equipage,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 

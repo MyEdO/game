@@ -1,6 +1,6 @@
 /** Le placement des siens avant le premier tour d'une bataille à scénario. MyEdO/game#7875 */
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { applyOps } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -10,6 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { casesDuDeploiement, combattantsAPlacer, refusDePlacer } from './deploiement';
 import type { IdDeCombattantAPlacer } from './designations';
 import { buildScene } from './mapSpec';
+import { COND } from '../engine/etatsNommes';
 
 const GROUPE = ['b1', 'b2'];
 const ADVERSES = ['c1', 'c2'];

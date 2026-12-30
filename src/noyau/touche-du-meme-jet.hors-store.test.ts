@@ -11,7 +11,7 @@ import { applyOups } from './combat/oups';
 import { frapper } from './coupHorsBataille.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { resolveWeaponArea, type AreaHit } from './combatArea';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';

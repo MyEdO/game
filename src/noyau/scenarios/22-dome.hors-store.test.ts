@@ -11,7 +11,7 @@ import type { CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { texteRedige } from '../../hote/journal.testkit';
 import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annonceDuCoupSurUnAllie } from '../../../../hotes/pions/ecranDeCombat';
+import { annonceDuCoupSurUnAllie } from '../../../../hotes/pions/cadreDuCombat';
 import { combattreEnAuto, JEU_DU_ROGUELITE, redigerLEntree, type Coup, type IssueDuCombat } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';

@@ -281,7 +281,7 @@ export function unloadCargo(c: CargoCarrier, cargoId: string, enc: number): { ca
 /** Deux porteurs sont-ils CO-LOCALISÉS (décision 5) ? L'un est embarqué sur l'autre, ou ils partagent le
  *  MÊME lieu : avec la même compagnie, au même Lieu, embarqués sur le même hôte. Un porteur n'est jamais
  *  co-localisé avec lui-même, ni un porteur qui n'est nulle part. Verdict UNIQUE du transfert d'objet
- *  (`noyau/partyFlow.ts`) et de cargaison (`transferCargo`). PUR. */
+ *  (`noyau/compositionDuGroupe.ts`) et de cargaison (`transferCargo`). PUR. */
 export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boolean {
   const la = a.location;
   const lb = b.location;

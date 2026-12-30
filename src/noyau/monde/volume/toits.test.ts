@@ -8,7 +8,7 @@ import type { Face } from './types';
 import { WALL_H_M } from '../iso';
 import { roofMaterial } from './matieres';
 import { MISSING_ID, MISSING_TONE } from './missing';
-import { emptyScene, type BuildingMass, type Scene } from '../scene';
+import { type BuildingMass, type Scene } from '../scene';
 import { addLayer, fillTerrainRect, paintTiles } from '../../sceneEdit/terrain';
 import { effectiveArchitecture, rederiveRoofMasses } from '../../sceneEdit/toitures';
 import { sceneMetresPerTile } from '../../../geometry/grid';
@@ -16,6 +16,7 @@ import { encloseRect, perimeterWallSegs } from '../../sceneEdit.testkit';
 import { relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { piecesDeToitDeLaScene } from '../piecesDeToit';
 import { CAT, coter, isPlanar, rect, S, sharedEdges } from './toits.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 /** Forme HIP par défaut des tests de pavage bruts — reproduit le pavage « sans shape »
  *  (distance de Tchebychev au bord × `S`, la même formule pour toute forme y compris un L). */

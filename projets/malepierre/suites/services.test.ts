@@ -15,7 +15,7 @@ import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
-import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
+import { ficheDeLArticle } from '../../../src/noyau/etalDuMarchand';
 import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude/offre';
 import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { validateScene } from '../../../src/noyau/validateScene';

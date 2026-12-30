@@ -2,7 +2,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
@@ -14,17 +14,17 @@ import { jete, drFixe } from '../../engine/tests.testkit';
 import { testValue, skillBaseValue } from '../../engine/skills';
 import {
   frozenOpposedBatchStep,
-  resolveFlowTest,
   type TestAEnjeu,
   rollFrozenOpposedAttacker,
   simpleTriggeredTestStep,
   simpleBatchTestStep,
   withDerivedStake,
-} from './triggeredTest';
+} from './jetDuTestDeclenche';
+import { resolveFlowTest } from './triggeredTest';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { combatConditionCtx } from './flowEval';
 import { resolveRecoverTest } from './recover';
-import { rollBatchParticipant } from '../cascade';
+import { rollBatchParticipant } from '../jetDeLEtape';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';

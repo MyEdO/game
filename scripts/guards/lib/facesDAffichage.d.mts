@@ -11,4 +11,5 @@ export interface FaceFinding {
 export function collectFacesDAffichage(fichiers: readonly Pick<CorpusFile, 'rel' | 'text'>[]): Map<string, string>;
 export function scanFaceDAffichageIdentite(relPath: string, contenu: string, faces: ReadonlyMap<string, string>): FaceFinding[];
 export function scanFaceDeDonneeString(relPath: string, contenu: string): FaceFinding[];
+export const COUTURE_DES_LIBELLES: readonly string[];
 export function scanLiantsLitterauxDesFaces(relPath: string, contenu: string): FaceFinding[];

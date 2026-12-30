@@ -19,7 +19,6 @@ import type {
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
-import { COND } from './conditions';
 import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
@@ -36,12 +35,13 @@ import type { TraitsDesignes } from './statEntry';
 import { traitCapability } from './traits/dispatch';
 import { contributionPsy, sansLeTraitPsy } from './grantedTraits';
 import type { PsychTrait } from './psychology';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { COND } from './etatsNommes';
 
 export type PossessionLocation =
   | { kind: 'avec-son-proprietaire' }

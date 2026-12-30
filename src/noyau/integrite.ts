@@ -5,12 +5,8 @@
  * chacun peut fuir au prix d'un Point de Destin avant la chute, puis le Test commun de dégagement, dont l'échec étouffe
  * les ensevelis. LSS 38 l.80-118 ; LSS 35 l.65
  */
-import {
-  COND,
-  isOutOfAction,
-  regleDeLaPose,
-  sortirDeLaRencontre,
-} from '../engine/conditions';
+import { isOutOfAction, regleDeLaPose } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { constaterDeces } from '../engine/fortune';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -35,12 +31,15 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { pushStep, type TableStepDef } from './cascade';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { attackerFumbled } from './combat/focalisation';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CombatHook } from './combatHooks';
 import { drainPendingLog } from './effets/journal';
-import { ancreDuDeclencheur, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
+import { ancreDuDeclencheur } from './combat/jetDuTestDeclenche';
+import { bandeTriggeredTest } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { journaliser } from './combatLog';
 import type { VoyageursDuTrajet } from './compagnies';
@@ -59,6 +58,7 @@ import { offreDesOptions, ouiOuNon } from './noeudDeChoix';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
+import { COND } from '../engine/etatsNommes';
 
 /** Le lieu fragile où se tient `auteur` : sa règle, et l'Étape qui le porte, ou la scène (`undefined`). */
 interface LieuFragile { lieu: IntegriteDuLieu; integrite: Integrite; etape?: VoyageursDuTrajet }

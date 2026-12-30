@@ -25,7 +25,7 @@ import { testScene } from '../scenes/test-fixture';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Mutation } from '../engine/corruption';
 import type { Weapon, Combatant, ArmourPoints, HitLocation } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

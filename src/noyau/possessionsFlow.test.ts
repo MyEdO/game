@@ -19,8 +19,9 @@ import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTr
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
-import { renvoyerLeHeros } from './partyFlow';
+import { initialNet, type SerieSubie } from './etat';
+import { type BattleState } from './etatDeBataille';
+import { renvoyerLeHeros } from './compositionDuGroupe';
 import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -34,6 +35,7 @@ import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const initial = etatInitialDuJeu();
 

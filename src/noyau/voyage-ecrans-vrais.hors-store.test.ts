@@ -7,7 +7,7 @@ import { regle } from '../data/schemas/catalogue/catalogue';
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart } from '../engine/clock';
@@ -20,7 +20,7 @@ import { expositionDeLaNuit } from './combat/meteo';
 import { modificateursDeVisibiliteDuTir } from './combat/environnement';
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { lignesDeVisibilite } from '../engine/ciel';
-import { tableSpec, tableStepDef } from './cascade';
+import { tableSpec, tableStepDef } from './tableDEtape';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { verserEnBourse } from './bourse.testkit';
 import { sceneLieu } from './lieuDuRepos';
@@ -37,6 +37,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { PERIPETIE_ATTAQUE, avecLesTablesDuJour, rangeeDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {

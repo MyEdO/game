@@ -1,7 +1,7 @@
 /**
  * DEVANT LES PIONS (#5217) : ce qui se dresse devant une figurine repasse sur elle à demi, sans couvrir sa jauge.
  */
-import type { CombattantProjete } from '../../src/hote/projection';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { poserLeDessin } from '../kit/pose';
 import { CADRE, empriseDeLaFigurine, hauteurDeLaFigurine } from './figures';
 import { auxIdsPropres, type SolDuCombat } from './plateau';

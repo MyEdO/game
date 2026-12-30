@@ -2,11 +2,11 @@
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps, seJoueAuxRoundsDeCombat } from '../engine/flowCore';
+import { flowHasTest, flowPorteUneOp, spellOps, seJoueAuxRoundsDeCombat } from '../engine/flowCore';
+import { flowLitLaCondition } from '../engine/marcheDuFlux';
 import {
   endOfRound,
   tickDeath,
-  hemorragieImmediate,
   inDeathCondition,
   echuAHorloge,
   pendingPlusExtensions,
@@ -14,14 +14,11 @@ import {
   spellDurationPlusSource,
   saigneAuRound,
   inconscientAuSeuil,
-  limiteDeCritiques,
-  isOutOfAction,
-  pionsQuiBlessent,
-  raisonVerrouEtat,
 } from '../engine/conditions';
+import { hemorragieImmediate, limiteDeCritiques, isOutOfAction, pionsQuiBlessent, raisonVerrouEtat } from '../engine/poseDesEtats';
 import { isPersistentCondition } from '../engine/persistence';
 import { suffocationAuRound } from '../engine/suffocation';
-import { escaladeEnCours } from '../engine/trauma';
+import { escaladeEnCours } from '../engine/evolutionDesTraumas';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { testDePerteDeSang } from './combat/turnHooks';
 import { etapeDAgonie, finDuRoundDAgonie } from './combat/agonie';
@@ -39,7 +36,8 @@ import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { MAIN_RENDUE, type SignalDeSuite } from './effets/marche';
-import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
+import { sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import {
   minuteVecue,
   porteurParId,
@@ -48,7 +46,7 @@ import {
 } from './monde/combatants';
 import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
-import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/testsSubis';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
 import { reserveSoumiseALEntretien } from './compagnies';

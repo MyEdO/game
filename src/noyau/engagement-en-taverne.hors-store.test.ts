@@ -38,9 +38,9 @@ import { initialNet } from './etat';
 import { decidingSeat } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { lieuEnVue } from './lieuEnVue';
-import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { carteEcrite } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const VIDE = catalogueDeTest({});
 const tableId = (id: string) => idDeFixtureSousCatalogue('table', id, undefined, VIDE);

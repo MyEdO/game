@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { ManeuverDef } from '../data';
 import type { Cadence } from '../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Flow } from '../engine/flowCore';
 import { setGrapple } from '../engine/grapple';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -26,12 +26,12 @@ import { openRoundEndCascade } from './combat/passageDuTour';
 import { poursuivreLesFrappes } from './combat/gratuites';
 import { startGrapple } from './combat/incantation';
 import { runCombatHooks } from './combatHooks';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import type { CascadeStep } from './pendings/cascade';
 import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { emptyScene } from './monde/sceneNeuve';
 
 interface Champ { banc: Banc; h: Combatant; a: Combatant; b: Combatant }
 interface Cas { nom: string; kind: string; heros?: Partial<Combatant>; jouer: (c: Champ) => void }

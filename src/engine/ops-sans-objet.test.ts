@@ -19,7 +19,7 @@ import { recomputeLoadout } from './items/armesDuPorteur';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
-import { poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { LIVRE_DE_CREATION } from './creationDeTest.testkit';
 import { MINUTES_PER_DAY } from './clock';
 import { ciblePsy } from './psych/ciblage';

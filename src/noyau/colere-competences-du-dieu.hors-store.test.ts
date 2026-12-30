@@ -17,7 +17,7 @@ import { resetDesFixes } from '../engine/fixedDie';
 import type { EntreeDuJournal } from '../engine/journal';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { priestCult } from '../engine/magic';
+import { priestCult } from '../engine/canauxDeMagie';
 import { testValue } from '../engine/skills';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { desEnSuite } from '../engine/dice.testkit';

@@ -2,7 +2,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { designeLeLieu } from '../worldMap';
 import type { WorldMap, MapRoute } from '../worldMap';
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { varierLaJaugeDuNavire } from '../shipCrew';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

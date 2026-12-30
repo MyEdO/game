@@ -33,7 +33,8 @@ import { chefDe } from './deroute';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
-import { optionsDeTroc, sellRefusal, type MerchantState } from './merchantFlow';
+import { sellRefusal } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
@@ -47,6 +48,7 @@ import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { D, E, carte, ENTREES, jeu, jouerLesOps, poserSous, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { optionsDeTroc } from './troc';
 
 const EMPLOYEUR = 'employeur';
 const RECRUTEUR = etablissementDeTest('recruteur');

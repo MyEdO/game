@@ -12,7 +12,7 @@ import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { noyauDe } from './banc.testkit';
-import { newDraft } from './creation/brouillon';
+import { newDraft } from './creation/tiragesDuBrouillon';
 import { engage } from './creation/engagement.testkit';
 import { porteurParId } from './monde/combatants';
 import { RANGEES, carteAuSite } from './sites.testkit';

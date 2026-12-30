@@ -9,7 +9,7 @@
  * ne fait qu'exposer l'identité assignable, jamais la mécanique de résolution. PUR.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { Combatant } from '../engine/types';
 import type { CrewRoleData, StationData } from '../data';
 import { BENCHED } from './shipCrew';

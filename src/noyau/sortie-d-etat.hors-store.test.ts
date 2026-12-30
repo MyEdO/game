@@ -11,16 +11,9 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import {
-  poserLEtat,
-  stacks,
-  releaseConditionLocks,
-  tickDurations,
-  removeActiveEffects,
-  purgerLesEtats,
-  retirerLEtat,
-  projeterLesEtats,
-} from '../engine/conditions';
+import { poserLEtat, releaseConditionLocks, retirerLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { tickDurations, removeActiveEffects, purgerLesEtats, projeterLesEtats } from '../engine/conditions';
 import { applyHealWounds } from '../engine/healing';
 import { applyOps } from '../engine/ops';
 import { carryOverState } from '../engine/persistence';

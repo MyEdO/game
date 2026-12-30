@@ -2,19 +2,9 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon } from '../../engine/types';
-import {
-  type AttackResult,
-  attackTestOf,
-  coupAApplique,
-  coupApplique,
-  coupSansDefense,
-  degatsAuDR,
-  jetPourToucherDe,
-  jugerLaLocalisation,
-  localisationsAbsentes,
-  rateSurLocalisationAbsente,
-  toucheATrancher,
-} from '../../engine/combat';
+import { type AttackResult, attackTestOf } from '../../engine/modeDeCombat';
+import { coupAApplique, coupApplique, coupSansDefense, degatsAuDR, rateSurLocalisationAbsente } from '../../engine/toucheResolue';
+import { jetPourToucherDe, jugerLaLocalisation, localisationsAbsentes, toucheATrancher } from '../../engine/combat';
 import {
   type ApplicationDuCoup,
   delierLeHorsDeCombat,
@@ -40,21 +30,18 @@ import { jouerLApresCoup } from './apresLeCoup';
 import { type EntreeDuCoup, type EntreeDuJournal, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import { jeuDeCritique } from '../../engine/critical';
 import { ECHEC_SANS_JET, isDoubleRoll } from '../../engine/tests';
-import { COND, auteursDeSaVulnerabilite, isOutOfAction, poserLEtat, retirerLEtat, viderLesBlessures } from '../../engine/conditions';
+import { auteursDeSaVulnerabilite, viderLesBlessures } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { type ApplicationDesCritiques, entamerLArmure, opposantDuCoup, planifierLesCritiques, pousserLaNouvelleLocalisation } from './deroulementDesCritiques';
 import {
-  type ApplicationDesCritiques,
   acquerirLesEtapesDuCoup,
-  entamerLArmure,
   exploser,
   finalizeHeroDeath,
   gagnerParLesDeuxArmes,
   instantaneAvantLeCoup,
   jouerLAvantageDuCoup,
   marquerLeCoup,
-  opposantDuCoup,
   plaieSurDegats,
-  planifierLesCritiques,
-  pousserLaNouvelleLocalisation,
   pousserLeTestDAmorti,
   releverLesEtapesDuCoup,
   viseeDuCoup,
@@ -73,13 +60,15 @@ import { isInanimate } from '../../engine/structures';
 import { engage, markAttacked } from '../../engine/engagement';
 import { gacherLaVisee } from '../visee';
 import { type Applique, entreeDeFait } from '../../engine/faits';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
 import { EVT, bus } from '../bus';
 import { compterLaSurchauffe, creatureAttackKind, servirLeTir } from './gratuites';
 import { markActed } from './tourPilote';
 import { attackerFumbled, checkFocusInterruption, emettreLaTouche, encaisserLAire, issuesDuCoup } from './focalisation';
-import { faitsDeLArmeAdverse, jouerLAgression, jouerLIssueDuTest, jouerLeDelit } from '../triggeredEffects';
+import { faitsDeLArmeAdverse } from '../triggeredEffects';
+import { jouerLAgression, jouerLIssueDuTest, jouerLeDelit } from '../declenchement';
 import { checkBattleOver } from './finDeCombat';
 import { incidentDuCoup } from './passive';
 import { laisserTomber } from '../../engine/items/lacher';
@@ -93,7 +82,8 @@ import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
 import { setReloadProgress } from '../../engine/items/munitions';
-import { bestDefenseMode, refusDeLaPiece } from '../combatManeuvers';
+import { bestDefenseMode } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { horsDuTirEnSelle, mountOf } from '../mount';
 import { emitCombatEvent } from '../combatEvents';
 import { inBattleId } from '../monde/combatants';
@@ -115,6 +105,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { SouffleAuPoint } from '../pendings/cloture';
 import { distanceDeCombat } from '../monde/lineOfSight';
+import { COND } from '../../engine/etatsNommes';
 
 
 /**

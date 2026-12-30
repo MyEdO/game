@@ -4,7 +4,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type EntreesDuBanc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { pontDOuverture } from './pontDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';

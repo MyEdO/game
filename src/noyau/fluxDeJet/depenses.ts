@@ -21,7 +21,7 @@ import { acteursEnJeu, porteurParId } from '../monde/combatants';
 import { consommerLaRelance, relanceVautApres } from '../../engine/activeFlags';
 import { journaliser } from '../combatLog';
 import { finDEffet } from '../../engine/conditions';
-import { payerLaRelance } from '../combat/triggeredTest';
+import { payerLaRelance } from '../combat/testsSubis';
 import { corrompreParLaChance, depenserLaChance, payerLePacte } from '../corruptionFlow';
 import { payeurDeLaRelance, relanceDOffice } from '../relanceImposee';
 import { effectivelyHostile } from '../../engine/relations';

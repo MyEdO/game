@@ -2,7 +2,7 @@
  *  par les gestes du noyau, sur la donnée du catalogue. DPG 33 l.45-60 ; DPG 34 l.167 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { resolveMelee, resolveRanged } from '../engine/combat';
+import { resolveMelee, resolveRanged } from '../engine/toucheResolue';
 import { objetChargeDe } from '../engine/consumables';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -17,7 +17,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, HitLocation, ItemInstance, QualityInstance } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { ditParLeGeste, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { poserBattleRng } from './battleRng';
@@ -25,13 +25,14 @@ import { draineEtapes } from './cascade.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { activeCombatant } from './combat/arme';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Possession } from '../engine/possession';
 import { payerLaCharge } from './consumableFlow';
 import { ficheDuPorteur } from './ficheDuPorteur';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const [DECOUPE, TRANCHANT, FER, CHANCE, BRAVOURE, PRECISION, RUPTURE] = ['rune-de-decoupe', 'rune-de-tranchant', 'rune-de-fer', 'rune-de-chance', 'rune-de-bravoure', 'rune-de-precision', 'rune-de-rupture-des-sorts'];

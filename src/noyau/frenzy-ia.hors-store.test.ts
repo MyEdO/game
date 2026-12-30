@@ -10,7 +10,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction } from './monde/ai';
 import { EnemyTurnInput } from './monde/ai/contrat';
-import { emptyScene } from './monde/scene';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiAvailableFreeAttack } from './combat/attaque';
 import { buildAiInput } from './combat/vueIA';
@@ -30,6 +29,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });

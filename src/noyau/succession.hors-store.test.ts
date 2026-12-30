@@ -10,7 +10,8 @@ import { initialNet } from './etat';
 import { ecrireActeur } from './monde/combatants';
 import { withActingSeat } from './netOwnership';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { lireSave, type SaveGame } from './persistance/save';
+import { lireSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 
 /** CRB 021 l.203 */
 describe('succession de Destinée', () => {

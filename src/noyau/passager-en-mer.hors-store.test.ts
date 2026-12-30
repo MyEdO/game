@@ -14,10 +14,11 @@ import { draineCascade } from './cascade.testkit';
 import { trajetsDepuis } from './carteEnVue';
 import { bourseDeLaCompagnie, } from './bourseFlow';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { recitEnVue } from './recitEnVue';
 import { refusDeDepart } from './travelFlow';
 import { lieuDuGroupe, placeById, type MapRoute, type WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MARCHAND = 'knarr';
 const MILLES = 100;

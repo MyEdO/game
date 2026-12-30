@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ditParLAppel, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { meneurDuMonde } from './monde/combatants';
 import { sceneLightSources } from './visionState';
 import { gestesDExploration } from './gestesDExploration';
@@ -23,6 +23,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { composerLeJeu } from '../hote/catalogue';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 

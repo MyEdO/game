@@ -1,10 +1,13 @@
 /** Se remettre et jouer un geste offert : leurs refus, leurs offres et leurs corps. */
-import type { BattleState, Jeu } from '../../etat';
+import type { BattleState } from '../../etatDeBataille';
+import type { Jeu } from '../../etat';
 import type { CatalogueDeLaPartie } from '../../machinerieDuNoyau';
 import type { Combatant } from '../../../engine/types';
 import { type EntreeDuDataset, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import { type ContexteDOffre, actionGate } from '../../actionRegistry';
-import { type RaisonDuRefus, entreeDeGeste } from '../../../engine/journal';
+import { type ContexteDOffre } from '../../gestesOfferts';
+import { actionGate } from '../../actionRegistry';
+import { type RaisonDuRefus } from '../../../engine/raisonsDuRefus';
+import { entreeDeGeste } from '../../../engine/journal';
 import { refusDuTourDe } from './porte';
 import { nomDe } from '../../../engine/nom';
 import { catalogueDu } from '../../../engine/catalogueDu';

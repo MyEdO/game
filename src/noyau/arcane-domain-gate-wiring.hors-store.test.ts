@@ -1,6 +1,6 @@
 /**
  * Câblage du noyau — `arcaneDomainGate` (`src/engine/careerSlots.ts`) sur le chemin RÉEL d'achat
- * (`banc.getState().acheterLeTalent`, `partyFlow.ts`). La suite pure `careerSlots.test.ts` verrouille
+ * (`banc.getState().acheterLeTalent`, `progressionDuHeros.ts`). La suite pure `careerSlots.test.ts` verrouille
  * le gate en isolation ; celle-ci verrouille qu'il est bien BRANCHÉ dans le noyau.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

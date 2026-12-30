@@ -5,9 +5,11 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_MONDE } from '../../../src/noyau/miseEnPageDuPlan';
+import { planDepuis } from '../../../src/noyau/carteEnVue';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
-import { parseProject, type WorldMap } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
+import { type WorldMap } from '../../../src/noyau/worldMap';
 
 /** Les fautes (`fautesDuPlan`) du plan de chaque cadre de `carte` (le monde, chaque ville à plan), mis en page à l'écran
  *  de la carte du monde sur un banc qui porte la carte, vu de nulle part, chacune dite avec son cadre. */

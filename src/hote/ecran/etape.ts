@@ -21,18 +21,8 @@ import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { libelleDeLaSource } from '../desAuJournal';
-import {
-  RESERVES,
-  libelleDeLObjetPossede,
-  libelleDuTraumatisme,
-  texteAuSiege,
-  seLitAuSiege,
-  redigerSansRattache,
-  texteDeDuree,
-  texteDeLEstimation,
-  texteDesQualites,
-  tonDeLEntree,
-} from '../journal';
+import { RESERVES, libelleDeLObjetPossede, texteAuSiege, seLitAuSiege, redigerSansRattache } from '../journal';
+import { libelleDuTraumatisme, texteDeDuree, texteDeLEstimation, texteDesQualites, tonDeLEntree } from '../recitDuCoup';
 import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';

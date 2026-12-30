@@ -18,7 +18,8 @@ import {
   possessionsDesBetesTouchees,
 } from '../monde/combatants';
 import { regle } from '../../data/schemas/catalogue/catalogue';
-import type { FicheDePnjGardee, Jeu } from '../etat';
+import type { FicheDePnjGardee } from '../etatDesCompagnies';
+import type { Jeu } from '../etat';
 import { incubationPendantLeVoyage } from '../expositionAMaladie';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { avecLesDus } from '../maladiesALaPorte';
@@ -26,7 +27,8 @@ import { tempsSuspendu } from '../../engine/suspension';
 import { vivreLesMaladiesDeLaFiche } from '../../engine/rest';
 import { avancerLesMaladies } from '../../engine/cycleDesMaladies';
 import { tempsALEntretien } from '../../engine/disease';
-import { engagerLesRecueillis, porteursABord } from '../shipCrew';
+import { engagerLesRecueillis } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import { accosteEnToutLieu } from '../worldMap';
 import { lotPerime, noterLeRepas } from '../../engine/provisions';
@@ -35,13 +37,11 @@ import { herosPlaces, reserveSoumiseALEntretien } from '../compagnies';
 import { fichesGardees } from '../monde/sceneNpc';
 import { coquesHorsBataille } from '../clockHooks';
 import { persistHullWounds } from '../voyageEnMer/coque';
+import { differerReveilDuDormeur, echoirPionsLies, pionLieEchu } from '../../engine/poseDesEtats';
 import {
-  differerReveilDuDormeur,
   echoirLesEffets,
-  echoirPionsLies,
   echuAHorloge,
   finDEffet,
-  pionLieEchu,
   purgerLesEtats,
   removeActiveEffects,
   suivreLaSuspension,
@@ -53,7 +53,7 @@ import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
 import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
-import { jouerLesFinsDEffet } from '../combat/triggeredTest';
+import { jouerLesFinsDEffet } from '../combat/testsSubis';
 import { reunirLesBourses } from '../../engine/bourse';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { prisesEntieres, retirerLesUnites } from '../../engine/items/inventaire';

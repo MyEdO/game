@@ -39,9 +39,10 @@ import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
 import { type ZonesDeLEcran } from './ecran/zones';
 import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
-import { reservesDuPorteur } from './fiche';
+import { reservesDuPorteur } from './enTeteDeLaFiche';
 import type { FenetreADessiner } from './gestes';
-import { consigneDeLaCarte, type Projection } from './projection';
+import { consigneDeLaCarte } from './projection';
+import { type Projection } from './formesDeLaProjection';
 import { enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
 

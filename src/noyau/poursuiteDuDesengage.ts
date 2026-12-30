@@ -6,7 +6,8 @@
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { isActionLocked, isOutOfAction } from '../engine/conditions';
+import { isActionLocked } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { poursuitQuiSeDesengage } from '../engine/combatFeatures/dispatch';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';

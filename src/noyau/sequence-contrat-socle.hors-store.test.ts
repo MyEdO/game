@@ -2,17 +2,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { openSequence, monoStep, choiceStep } from './rollSeam';
 import { displayStep } from './etapesSansTest';
-import {
-  startCascade,
-  pushStep,
-  advanceCascade,
-  resolveRemainingCascade,
-  runCascadeImmediate,
-  resumeSuspendedCascade,
-  suspendActiveCascade,
-  setClotureDeCascade,
-  passerLEtapeCourante,
-} from './cascade';
+import { startCascade, pushStep, suspendActiveCascade } from './cascade';
+import { advanceCascade, resolveRemainingCascade, runCascadeImmediate, resumeSuspendedCascade, passerLEtapeCourante } from './piloteDeCascade';
+import { setClotureDeCascade } from './tableDEtape';
 import { pushReveal } from './effets/journal';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

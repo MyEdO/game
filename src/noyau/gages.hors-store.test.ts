@@ -10,7 +10,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
-import { refusDeTransfererLeReserviste, renvoyerLesHeros, type OptionsDeRecrutement } from './partyFlow';
+import { refusDeTransfererLeReserviste, renvoyerLesHeros, type OptionsDeRecrutement } from './compositionDuGroupe';
 import { engage, metierDeLEngage } from './creation/engagement.testkit';
 import { candidatsOfferts, carriereDeLEngagement, placesOffertes } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';

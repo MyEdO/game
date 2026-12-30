@@ -1,13 +1,16 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { fireConditionEffects } from './triggeredEffects';
-import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { fireConditionEffects } from './declenchement';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { slugId } from '../data/schemas/slug';
 import type { Characteristics, Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { emptyArmour } from '../engine/items/charge';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combattantDeTest({
   id: 'x', label: 'X', camp: 'ennemis', characteristics: { endurance: 40, ...characteristics }, armour: { corps: 5 } as Combatant['armour'],

@@ -6,7 +6,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conditionalDamageNote } from '../engine/weaponStats';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';

@@ -15,7 +15,7 @@ import { marqueDuDeclencheur } from '../monde/decouvertePorteSecrete';
 import { buildEncounter, type AuthoredEnemy } from '../monde/encounterAuthoring';
 import type { EncounterDef, Scene, Trigger } from '../monde/scene';
 import { testScene } from '../../scenes/test-fixture';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import type { Combatant } from '../../engine/types';
 import type { FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import { checkBattleOver } from './finDeCombat';

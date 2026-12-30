@@ -6,23 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
-import { emptyScene, type Scene } from './monde/scene';
-import {
-  couchagesDeLAubergeDeScene,
-  couchagesDuType,
-  routesFrom,
-  type MapPlace,
-  type CouchageDAuberge,
-  type PlaceService,
-  type MapRoute,
-  type WorldMap,
-} from './worldMap';
+import { type Scene } from './monde/scene';
+import { couchagesDeLAubergeDeScene, couchagesDuType, type MapPlace, type CouchageDAuberge, type PlaceService, type MapRoute, type WorldMap } from './worldMap';
+import { routesFrom } from './routesDuPlan';
 import {
   BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
   siegeNeuf, siegeRenomme,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;

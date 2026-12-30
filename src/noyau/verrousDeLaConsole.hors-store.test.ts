@@ -11,8 +11,9 @@ import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
-import { ACTION_GATES } from './actionRegistry';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { ACTION_GATES } from './gestesOfferts';
 import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
@@ -21,7 +22,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { composerLeJeu } from '../hote/catalogue';
 import { catalogueDuBanc } from './banc.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { isDeepStrictEqual } from 'node:util';
 
 const CAT = catalogueDuBanc();

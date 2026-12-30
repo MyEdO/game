@@ -16,7 +16,7 @@ import { marquesDuCombattant } from './marquesDesEtats';
 import { humanizeOp } from './codex/humanize';
 import { mountMovement, movementRemaining } from './mount';
 import { seedBattleRng } from './battleRng';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -24,6 +24,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(7); });

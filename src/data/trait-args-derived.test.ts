@@ -31,7 +31,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { traits, creatures, type TraitData } from './index';
 import { testScenarios } from '../scenes/test-scenarios';
-import { parseProject } from '../noyau/worldMap';
+import { parseProject } from '../noyau/documentDeProjet';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import type { Scene } from '../noyau/monde/scene';
 import { fileURLToPath } from 'node:url';

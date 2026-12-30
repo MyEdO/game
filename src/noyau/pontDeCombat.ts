@@ -4,7 +4,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 

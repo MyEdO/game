@@ -13,7 +13,7 @@ import {
 } from './combattantsDeLEtat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passiveMods } from '../engine/trauma';
@@ -23,7 +23,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
+import type { EtatDeJeu, EtatObserve } from './etat';
+import type { PorteurDObjectif } from './etatDeBataille';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {

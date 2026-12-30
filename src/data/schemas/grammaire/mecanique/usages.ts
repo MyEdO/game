@@ -10,11 +10,13 @@ import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { idDe, ref, refs, specDe } from '../ref';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { conditionSurLaVue, conditionDeLectureSchema } from './conditions';
-import { executeesDe, opDeContrecoupSchema, gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './opsRecursives';
+import { gameOpSchema, mecaniqueDe, flowSchema, FERMEE } from './declarationsRecursives';
+import { opDeContrecoupSchema } from './opsRecursives';
 import type { FlowAuteur, FlowDeConsommableAuteur, FlowDeManoeuvreAuteur, SchemaDEffetDeclencheHorsSourcesAuteur } from './typesDesOps';
 import { noeudTestFixe, luSansStore, porteurDeTestFixe, testFixeSchema } from './tests';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
+import { executeesDe } from './opsPorteuses';
 
 /** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
 export const dureeDeRangeeSchema = nommerChamps(z.strictObject({

@@ -13,7 +13,7 @@ import { counterspellCandidates } from '../combat/contreSort';
 import { previewAttack } from '../combat/apercu';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { fenetreDAttaque } from '../fenetreDAttaque';
-import { rangeBandId } from '../../engine/combat';
+import { rangeBandId } from '../../engine/modificateursDAttaque';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { effectiveChar } from '../../engine/characteristics';
 import { findSpellById } from '../../data';

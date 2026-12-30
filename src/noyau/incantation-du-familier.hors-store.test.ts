@@ -25,7 +25,7 @@ import { castSpell } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { PASSE } from './laissezPasser.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { gesteDIncantation } from './combat/gestes/magie';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { DESIGNATIONS } from './designations';

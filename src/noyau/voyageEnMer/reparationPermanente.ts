@@ -33,7 +33,7 @@ import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 import type { GenreDEtape } from '../tablesPosees';
 import { entreeDeRefus } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PorteurDeReparation } from './reparationDuGroupe';
 import { etapeDeReparation, CONSTRUCTION_DE_BATEAUX, voiesDuConstructeur, reparateurParmi, reparateurs, refusDuReparateur } from './reparationDuGroupe';
 import { blessuresDeCoqueARestaurer } from './croisiere';

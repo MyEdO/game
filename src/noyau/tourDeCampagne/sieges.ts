@@ -1,7 +1,7 @@
 import type { Compagnie, Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import type { IdDeCompagnie } from '../designations';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { bandeSortie, compagnieParId, compagnieTenante, effectifDeLaCompagnie } from '../compagnies';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from '../sieges';
 import { surfaceTientLaMain } from '../modalArbiter';

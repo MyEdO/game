@@ -1,7 +1,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { auxDes } from '../engine/maladie.testkit';
-import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { setConditionGainedHook, stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
 import { applyOps } from '../engine/ops';

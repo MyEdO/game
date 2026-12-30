@@ -10,7 +10,6 @@ import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/c
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { MOIS_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
 import { creerPartie, type Partie } from './partie';
 import type { ResultatDeLAppel } from './partie/appels';
@@ -20,6 +19,7 @@ import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { EtatDeJeu } from './etat';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDeTest({
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],

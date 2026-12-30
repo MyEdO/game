@@ -5,7 +5,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';
 import { autresCarrieres, buildAdvancementView, changementVers, type CareerTarget } from './monde/advancement';
 import { exigenceDuNiveau, niveauSuivant, planDuNiveau } from './monde/planDuNiveau';
-import { emptyScene } from './monde/scene';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { activiteDuChangement } from './verdictsDInterlude/accueil';
 import { alternatifDeTest, lignesDeTest, niveauxDeTest } from '../data/carriereDeTest.testkit';
@@ -16,6 +15,7 @@ import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combatta
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { etude, suite, autre, variante, livre } = lignesDeTest();
 /** La seconde carrière avancée et le second alternatif : de la donnée seule. */

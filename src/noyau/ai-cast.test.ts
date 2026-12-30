@@ -4,9 +4,10 @@ import { aiOvercastPlan } from './combat/incantation';
 import { overcastTargetCandidates } from './combat/ciblesDeSurincantation';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput, CastableSpell } from './monde/ai/contrat';
-import { opValue, spellActionValue, type SpellPlacement } from './monde/aiSpellValue';
+import { opValue } from './monde/aiSpellValue';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
+import { type SpellPlacement } from './monde/pesees';
 import { creatureToCombatant } from './monde/spawn';
-import { emptyScene } from './monde/scene';
 import { chebyshev } from '../engine/grid';
 import { findCreatureById, type SpellData, findSpellById } from '../data';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
@@ -16,11 +17,12 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * IA — ÉVALUATEUR DE SORT op-driven (remplace `aiBestMissile`/`aiFocusPlan`/`aiAreaSpell`, supprimés).
  * Aucun planner par-catégorie : la valeur d'un sort = Σ valeur de ses `GameOp` (`opValue`/
- * `spellActionValue`, src/noyau/monde/aiSpellValue.ts) × fiabilité × opposition. `chooseEnemyAction` reçoit
+ * `spellActionValue`, src/noyau/monde/valeurDUneManoeuvre.ts) × fiabilité × opposition. `chooseEnemyAction` reçoit
  * `spells: CastableSpell[]` et en dérive des décisions `cast`/`castArea`/`focus`. `aiOvercastPlan` : Surincantation
  * du lanceur conduit par le moteur (LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13).
  */

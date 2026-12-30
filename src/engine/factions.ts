@@ -14,7 +14,7 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { francTireur } from './gages';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Combatant } from './types';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';

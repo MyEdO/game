@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { dessinerLesCompagnies, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { MINUTES_PER_DAY } from '../../src/engine/clock';
-import { piedsDesPions, pointDeLEndroit, quandDuMonde } from '../../src/hote/projection';
+import { piedsDesPions, pointDeLEndroit, quandDuMonde } from '../../src/hote/formesDeLaProjection';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;

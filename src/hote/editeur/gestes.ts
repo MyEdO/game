@@ -24,7 +24,7 @@ import { refusDeValeurDit, valeurDuFormulaire } from '../formulaire';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import { ErreurDeGeste, valider } from '../partie';
 import { terrainDeLaScene } from '../projection';
-import type { TerrainEnVue } from '../projection';
+import type { TerrainEnVue } from '../formesDeLaProjection';
 import type { SurcoucheDeLEdition, ZoneDeLEdition, ZonesDeLEditeur } from './zones';
 import { zonesLues, ouvragesLus } from './zonesDeScene';
 import { reperes, contourDeLaZoneJouable, zonesDeLEditeur } from './vues';

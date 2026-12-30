@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { statblockToCombatant } from './monde/spawn';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { Weapon } from '../engine/types';

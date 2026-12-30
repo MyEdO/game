@@ -14,7 +14,7 @@ import { nomDeSource } from '../../engine/faits';
 import { modificateursDeStatut, seMesureAuStatut, augmentationsDe } from '../../engine/skills';
 import { identitesDEmprunt } from '../../engine/social';
 import { ouvrirLeNombreDAttaquesSubies } from '../combat/attaque';
-import { ouvrirLesContagions } from '../combat/finDeCombat';
+import { ouvrirLesContagions } from '../combat/contagionsDeFin';
 import { regionsDe } from '../worldMap';
 import { activityById } from '../../engine/activities';
 import type { Besoin } from '../../engine/provisions';

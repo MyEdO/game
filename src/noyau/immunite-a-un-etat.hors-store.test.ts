@@ -11,10 +11,13 @@ import { humanizeOp } from './codex/humanize';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat, projeterLesEtats, removeActiveEffects, stacks, syncDerivedConditions } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition, projeterLesEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
@@ -25,6 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -87,7 +91,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   }
 
-  /** MUTATION : retirer les objets possédés d'`immuniseALEtat` (`engine/conditions.ts`) — la relique au sac ne protège plus. */
+  /** MUTATION : retirer les objets possédés d'`immuniseALEtat` (`engine/poseDesEtats.ts`) — la relique au sac ne protège plus. */
   it('le Projectile blesse le porteur de la relique sans l’enflammer, et enflamme qui ne l’a pas', () => {
     const avec = projeterSur([porte(RELIQUE.id)]);
     const sans = projeterSur([]);
@@ -97,7 +101,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
 });
 
 describe('la porte de pose refuse l’État et le dit', () => {
-  /** MUTATION : retirer la garde de `poserLEtat` (`engine/conditions.ts`) — l'État se pose. */
+  /** MUTATION : retirer la garde de `poserLEtat` (`engine/poseDesEtats.ts`) — l'État se pose. */
   it('`poserLEtat` ne pose rien et rend la raison ; un autre État se pose', () => {
     const c = porteur([porte(RELIQUE.id)]);
     expect(poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null })).toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: REFUS }]);
@@ -132,7 +136,7 @@ describe('la porte de pose refuse l’État et le dit', () => {
 });
 
 describe('tout porteur de passifs porte l’immunité, à tout État du catalogue', () => {
-  /** MUTATION : retirer les Traits d'`immuniseALEtat` (`engine/conditions.ts`) — le Trait inhérent ne protège plus. */
+  /** MUTATION : retirer les Traits d'`immuniseALEtat` (`engine/poseDesEtats.ts`) — le Trait inhérent ne protège plus. */
   it.each<[string, Partial<Combatant>]>([
     ['un Trait inhérent', { traits: [{ id: TRAIT.id }] }],
     ['un Talent', { talents: [{ talentId: TALENT.id, times: 1 }] }],

@@ -17,7 +17,7 @@ import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type C
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
 import { VERBE_DE_SORTIE } from './sortieDeFenetre';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
   | 'R' | 'S' | 'T' | 'U' | 'V' | 'W' | 'X' | 'Y' | 'Z';

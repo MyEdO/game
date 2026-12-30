@@ -19,7 +19,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { exposureWaveBand, nightBands, splitBandRows } from './nightBands';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -29,7 +28,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { checkBattleOver } from './combat/finDeCombat';
 import { applyEffects } from './effets/effets';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
@@ -45,6 +44,7 @@ import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -331,7 +331,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
     const genres = EXPOSURE_BAND_KINDS.join('|');
     const corpus = readCorpus(['src']);
     expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
-      .toEqual(['src/noyau/effets/effets.ts', 'src/noyau/restFlow.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
+      .toEqual(['src/noyau/camp.ts', 'src/noyau/effets/effetsDuCorps.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
     expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
       .toEqual([]);
   });

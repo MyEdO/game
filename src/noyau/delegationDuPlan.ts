@@ -5,7 +5,7 @@
  * avant lui, un par étape de monde, la face de la graine d'avance (`leverLeDeDuPlan`, #7589). Module feuille sous `fabriquesDuNoyau` : il compose le plan
  * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `achatsALEtal`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -19,13 +19,14 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { gabaritDObjet } from '../engine/items/gabarit';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { tientSaBourse } from './lieutenants';
-import { jouerPourLIA, runCascadeImmediate } from './cascade';
+import { jouerPourLIA, runCascadeImmediate } from './piloteDeCascade';
 import { confierLaSuite } from './effets/suites';
 import { dieStep } from './etapesSansTest';
 import { idDansLaSequence, type JetDeSource } from './rollSeam';
 import { stepDetail } from './libellesDeJet';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
-import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
+import { lignesDuLieu, selectionDuLieu } from './merchantFlow';
+import { type LigneDAchat } from './etalDuMarchand';
 import { tenirSiMieux, porterSiPossible } from './affairesDesMorts';
 import { auxEtalsDuLieu, enStock, faireReparer, fermerLEtal, payerALEtal } from './achatsALEtal';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';

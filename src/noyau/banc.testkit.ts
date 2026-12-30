@@ -20,24 +20,27 @@ import { campaignStart } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
 import { DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { effacerLesSurcharges } from '../engine/policy';
-import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
+import { type EtatDeJeu, type Jeu } from './etat';
 import { horlogeVirtuelle } from './horlogeVirtuelle';
 import { ouvrirLeProprietaire, type Ecrit } from './proprietaireDuJeu';
 import type { EntreesDeLaPartie, Partie } from './partie';
 import type { ResultatDeLAppel } from './partie/appels';
 import type { Jeton } from './plateforme';
-import { gesteDeLOffre, offreDeId, type ContexteDOffre } from './actionRegistry';
+import { gesteDeLOffre, offreDeId } from './verbesDeLaBarre';
+import { type ContexteDOffre } from './gestesOfferts';
 import { garanti } from '../lib/garanti';
 import type { DocumentDAuteur } from './campagne';
 import type { CandidatDuTest } from './pendings/test';
 import { candidatsDeLEtape } from './jetDeGroupe';
 import { nomDuSiege, worldSeat } from './sieges';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
 import { avecActivite } from '../engine/activiteMer.testkit';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
  *  partie, au groupe de `TAILLE_DU_GROUPE_DE_TEST` (la barre de l'actif n'est ouverte que là, `etatDeLaBarre`), et les entrées de D8 (`EntreesDeLaPartie`), par

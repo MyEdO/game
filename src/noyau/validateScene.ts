@@ -14,7 +14,8 @@ import {
 } from './validateScene/recit';
 import { sceneValidee, type SceneValidee } from './validateScene/scene';
 import { fautesDeFormeDuProjet, signalerLeSchema } from './validateScene/schema';
-import { PROJET_AUTRE_FORMAT, ProjetRefuse, type WorldMap } from './worldMap';
+import { PROJET_AUTRE_FORMAT, ProjetRefuse } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 
 /** Cible architecturale d'un avertissement (clic → sélection par ids stables), `null` hors architecture. */
 export function architectureSelectionForWarning(warning: Warning): ArchitectureWarningRef | null {

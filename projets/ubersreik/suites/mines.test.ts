@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { mineDuMonde } from '../../../src/noyau/mine.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import projet from '../ubersreik-projet.json';
 
 it.each([

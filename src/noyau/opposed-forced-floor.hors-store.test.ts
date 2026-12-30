@@ -5,7 +5,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testValue } from '../engine/skills';
 import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
-import { ouvrirMarchandage } from './merchantFlow';
+import { ouvrirMarchandage } from './inspectionDeLEtal';
 import { etapeCourante } from './cargaison.testkit';
 import type { SkillInstance } from '../engine/types';
 

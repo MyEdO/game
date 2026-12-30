@@ -1,9 +1,8 @@
 /** La création et la fiche d'un brouillon dans une carrière à cinq niveaux et dans une carrière qui en prolonge une autre.
  *  LDB 05 l.208 ; LDB 07 l.124, l.144 ; #7492 */
 import { describe, expect, it } from 'vitest';
-import {
-  buildHero, carrieresOffertes, especesQuiOffrent, newDraft, validateStep, withCareer, withIgnoreRestrictions, withSpecies, type CreatorDraft,
-} from './brouillon';
+import { buildHero, validateStep } from './choixDuBrouillon';
+import { carrieresOffertes, especesQuiOffrent, newDraft, withCareer, withIgnoreRestrictions, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { porterAuNiveau } from '../monde/planDuNiveau';

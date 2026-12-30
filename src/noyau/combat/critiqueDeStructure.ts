@@ -16,7 +16,7 @@ import { garanti } from '../../lib/garanti';
 import { clearEngagementOf } from '../../engine/engagement';
 import { applyOps } from '../../engine/ops';
 import { formuleDuCtx, type OpsCtx } from '../../engine/ops/contexte';
-import { reecrireLesOps } from '../../engine/flowCore';
+import { reecrireLesOps } from '../../engine/marcheDuFlux';
 import { poserEnjeu } from '../../engine/enjeuDuTest';
 import { jeuDeCritique, severiteDuPorteur } from '../../engine/critical';
 import { isEngin, isInanimate } from '../../engine/structures';

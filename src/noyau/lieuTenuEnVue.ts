@@ -11,7 +11,7 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { IdDeChef } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { MapPlace } from './worldMap';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';

@@ -15,13 +15,15 @@ import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { findTrappingById } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
-import { stacks, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { outiller, pratiquer, expertDeTest, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 

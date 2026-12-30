@@ -1,16 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  raisonVerrouDe,
-  deDAgonie,
-  hemorragieImmediate,
-  lireLeDeDAgonie,
-  loseWounds,
-  applyZeroWounds,
-  hasCondition,
-  retirerLEtat,
-  projeterLesEtats,
-} from './conditions';
+import { raisonVerrouDe, hemorragieImmediate, retirerLEtat } from './poseDesEtats';
+import { deDAgonie, lireLeDeDAgonie, loseWounds, applyZeroWounds, hasCondition, projeterLesEtats } from './conditions';
 import { applyOps } from './ops';
 import { applyHealWounds } from './healing';
 import type { Combatant } from './types';

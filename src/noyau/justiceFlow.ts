@@ -6,7 +6,8 @@
  */
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Compagnie, Detenu, Jeu, Peine } from './etat';
+import type { Compagnie, Jeu } from './etat';
+import type { Detenu, Peine } from './etatDesCompagnies';
 import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -25,7 +26,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { jouerLeDelit } from './triggeredEffects';
+import { jouerLeDelit } from './declenchement';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -46,11 +47,8 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
 import { payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import {
-  designeLeLieu,
-  placeById,
-  lieuxParDistance,
-} from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
+import { lieuxParDistance } from './routesDuPlan';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */

@@ -2,7 +2,8 @@
  * LES CAPTIFS DE GUERRE, LUS (MyEdO/game#7707) : ceux que tient la partie, en fiche (`Detenu.captif`) ou en nombre à un lieu
  * (`EtatDesPostes.prisonniers`), qui les garde, qui les nourrit et touche leur rançon, et ce qu'ils valent.
  */
-import type { CaptifARegler, Compagnie, Detenu, EtatDesPostes, Jeu, LotDePrisonniers } from './etat';
+import type { CaptifARegler, Detenu, LotDePrisonniers } from './etatDesCompagnies';
+import type { Compagnie, EtatDesPostes, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

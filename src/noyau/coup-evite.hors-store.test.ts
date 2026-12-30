@@ -16,12 +16,14 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { createHero } from '../engine/character';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

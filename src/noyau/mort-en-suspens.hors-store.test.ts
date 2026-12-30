@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, isOutOfAction, reconcilierLesBlessures } from '../engine/conditions';
+import { hasCondition, reconcilierLesBlessures } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { applyOps } from '../engine/ops';
 import { appliquerLeTestDePrivation } from '../engine/provisions';
 import type { Combatant } from '../engine/types';
@@ -19,6 +20,7 @@ import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCo
 import { checkPartyWiped } from './partyWipe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const catalogue5e = (docs: Record<string, unknown> = {}) => composer({ ...base, ...docs } as never, { coeur: '5e', regles: {} });

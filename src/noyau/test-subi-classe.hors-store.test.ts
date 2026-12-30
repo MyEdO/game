@@ -17,7 +17,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { routeTriggeredTest, bandeTriggeredTest, jouerLesFinsDEffet } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { avecLaCible } from './cibleDesignee';
 import type { PorteurDuFlow } from './pendings/dialogue';
@@ -45,14 +46,8 @@ import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '.
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import {
-  EMPTY_FLOW,
-  isFlowNode,
-  reecrireFlow,
-  walkFlow,
-  type Condition,
-  opsRetenues,
-} from '../engine/flowCore';
+import { EMPTY_FLOW, isFlowNode, walkFlow, type Condition, opsRetenues } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';

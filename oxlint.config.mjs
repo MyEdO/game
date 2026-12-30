@@ -14,7 +14,7 @@ const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
 const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
-  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
+  'animationDuCoup', 'ecranDeCombat', 'figurinesDuCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'galerie', 'galerieDesDecors', 'immersion', 'mainDuJoueur', 'page',
   'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 
@@ -114,7 +114,7 @@ const VERROU_REFUS_EN_PHRASE = [
   `TSTypeAliasDeclaration > TSUnionType:has(> TSTypeReference[typeName.name="RaisonDuRefus"]) > ${PHRASE}`,
 ].map((selector) => ({
   selector,
-  message: 'Refus porté en phrase (#6853) : le champ `refus`, `raison` ou `reason`, ou l’alias d’une raison, se type `RaisonDuRefus` (`src/engine/journal.ts`), que l’hôte rédige au bord.',
+  message: 'Refus porté en phrase (#6853) : le champ `refus`, `raison` ou `reason`, ou l’alias d’une raison, se type `RaisonDuRefus` (`src/engine/raisonsDuRefus.ts`), que l’hôte rédige au bord.',
 }));
 // #1897, #4929 — les pilotes Node d'un navigateur : le champ `localStorage` d'un `storageState` Playwright n'est pas le stockage web d'un hôte.
 const PILOTES_DE_NAVIGATEUR = ['projets/*/recette/**'];
@@ -289,7 +289,7 @@ const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe qu
 const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/jetDeGroupe.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou, pour un camp sans siège (`campSansSiege`), se prend par `testeurDOffice` ; une prévision passe par `testeurPrevu`.';
 // #1474
 const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
-const PORTE_DU_JET = ['rollSeam', 'etapesSansTest', 'etapesATable', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
+const PORTE_DU_JET = ['rollSeam', 'etapesSansTest', 'etapesATable', 'testSansFenetre', 'cascade', 'jetDeLEtape', 'tableDEtape', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'combat/jetDuTestDeclenche', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index', 'vocabulaireDesRegles'].map((nom) => `src/noyau/${nom}.ts`);
 const GESTES_DU_JET = ['rollTest', 'opposedTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn', 'makeRNG', 'fluxDerive', 'fluxDeCreation', 'battleRng', 'createHero', 'tirerLaFourchette', 'modificateurDeDifficulte'];
 const MODULES_DU_JET = '(^|/)(dice|tests|battleRng|character|statEntry|types|noyau|index)$';
 const SCELLEURS = ['rollFlowSpecs', 'combat/jetDAttaque', 'combat/jetDIncantation'].map((nom) => `src/noyau/${nom}.ts`);
@@ -720,19 +720,19 @@ const BLOCS_LINT = [
     // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
     files: ['src/noyau/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/champsDuPersonnage.ts', 'src/noyau/champsDuLieu.ts', 'src/noyau/porteursDuProjet.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
     rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
   },
   {
     // #6853 — hors du banc : les gestes de l'éditeur et du Codex, qui parlent à l'auteur ; la justification d'un champ non reporté.
     files: ['src/noyau/**', 'src/engine/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/edition/**', 'src/noyau/codex/editFields.ts', 'src/noyau/codex/session.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/stairFlight.ts', 'src/engine/persistence.ts'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/champsDuPersonnage.ts', 'src/noyau/champsDuLieu.ts', 'src/noyau/porteursDuProjet.ts', 'src/noyau/stairFlight.ts', 'src/engine/persistence.ts'],
     rules: { 'murs/refus-en-phrase': ['error', ...VERROU_REFUS_EN_PHRASE] },
   },
   {
     // #328
-    files: ['src/noyau/cascade.ts', 'src/noyau/pendings/**'],
+    files: ['src/noyau/{cascade,jetDeLEtape,piloteDeCascade,sequenceOuverte,tableDEtape}.ts', 'src/noyau/pendings/**'],
     rules: {
       'murs/quarantaine': ['error', {
         cibles: ['**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*', '**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*/**'],

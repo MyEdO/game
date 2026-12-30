@@ -3,7 +3,6 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { doorAt, porteNonSecrete, setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import {
   doorKey,
-  emptyScene,
   porteAuteur,
   porteEnJeu,
   porteMasquee,
@@ -26,6 +25,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

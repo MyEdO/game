@@ -21,7 +21,8 @@
  * s'accordent.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { PendingCascade } from './pendings/cascade';

@@ -5,8 +5,10 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
@@ -19,7 +21,8 @@ import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { applyCast } from './combat/resolutionDuSort';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { checkBattleOver, cloreLeCombatQuitte } from './combat/finDeCombat';
+import { checkBattleOver } from './combat/finDeCombat';
+import { cloreLeCombatQuitte } from './combat/victoire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';

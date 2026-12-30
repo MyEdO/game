@@ -9,10 +9,10 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { activityById, cleDuTalentAApprendre, craftCatalog, learnableTalents } from '../engine/activities';
+import { activityById, craftCatalog } from '../engine/activities';
+import { cleDuTalentAApprendre, learnableTalents } from '../engine/apprentissage';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
 import { soutienMod, testValue } from '../engine/skills';
@@ -23,14 +23,15 @@ import { battlePrepEntries, refusDePrepaDeBataille } from './massBattleFlow';
 import { etapeCourante } from './cargaison.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { faireConnaitreUnLieu, outiller, pratiquer, preJetPropose, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 

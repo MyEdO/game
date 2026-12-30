@@ -8,7 +8,7 @@ import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/categories/personnage';
-import { draftSpecies, newDraft, withSpecies } from './brouillon';
+import { draftSpecies, newDraft, withSpecies } from './tiragesDuBrouillon';
 import { avecLePhysique } from './remplir.testkit';
 
 const livre = livreDe(catalogueDuBanc());

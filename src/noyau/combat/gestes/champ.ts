@@ -24,7 +24,7 @@ import { openSkillTest } from '../../effets/testDuFlux';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { type MovementBlockReason, refusDuPrudent, resolveMovement, retenuParLaPeur, sautVersLaCase, startAuContact } from '../deplacement';
-import type { RaisonDuRefus } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import { nomDe } from '../../../engine/nom';
 import {
   cibleImposee,
@@ -48,7 +48,7 @@ import { adversairesEngages } from '../surnombre';
 import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
 import { inBattleId } from '../../monde/combatants';
-import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
+import { auContactEligible, refusDEmpoignade } from '../../effetsDeManoeuvre';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
@@ -56,7 +56,8 @@ import { champAttendSaFenetre } from '../../targetingHolder';
 import { controlsCombatant } from '../../netOwnership';
 import { type Applique, entreeDeFait } from '../../../engine/faits';
 import { campOf } from '../../../engine/relations';
-import { COND, isActionLocked, isConditionLocked, isOutOfAction, retirerLEtat, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isActionLocked, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isConditionLocked, isOutOfAction, retirerLEtat } from '../../../engine/poseDesEtats';
 import { lacherLeBouclierDuBinome } from '../../objetsAuSol';
 import { etapeDeCourse } from '../etapes';
 import { ouvrirLEtape } from '../../rollSeam';
@@ -65,6 +66,7 @@ import { passageARamper, seMettreATerreAuPassage } from '../../monde/passages';
 import { refusDeQuitterLeCombat } from '../sortieDuCombat';
 import { checkBattleOver } from '../finDeCombat';
 import { advanceTurn } from '../passageDuTour';
+import { COND } from '../../../engine/etatsNommes';
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que

@@ -10,13 +10,14 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf, type SeatOccupant } from './monde/seating';
 import { intentAllowedFor, ROUTES } from './netOwnership';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TABLE = 'table-ronde-4-tabourets';
 const PROP = 'table-1';

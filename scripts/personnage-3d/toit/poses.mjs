@@ -20,7 +20,7 @@ if (!couverture) {
   process.exit(2)
 }
 const { emptyScene, sceneMetresPerTile, pansDesNappes, piecesDeToitDeLaScene } = await chargerAssets([
-  "export { emptyScene, sceneMetresPerTile } from '/src/noyau/monde/scene.ts';",
+  "export { sceneMetresPerTile } from '/src/noyau/monde/scene.ts'; export { emptyScene } from '/src/noyau/monde/sceneNeuve.ts';",
   "export { pansDesNappes } from '/src/noyau/monde/volume/toits.ts';",
   "export { piecesDeToitDeLaScene } from '/src/noyau/monde/piecesDeToit.ts';",
 ])

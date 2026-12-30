@@ -9,7 +9,7 @@ import { type DotationResolue } from '../engine/items/dotations';
 import { ecrireLesGrimoires } from '../engine/grimoire';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { applyEquip } from './partyFlow';
+import { applyEquip } from './progressionDuHeros';
 
 /** Remet les objets choisis à un héros. Les objets rendus sont les nouvelles instances de son inventaire final.
  *  CRB 018 l.25 */

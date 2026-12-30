@@ -8,7 +8,7 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema } from '../../data/schemas/defs/creatures/maneuvers';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { elanDe, poserLElan } from '../../engine/elan';
 import { cibleDuTest } from '../../engine/tests';
 import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';

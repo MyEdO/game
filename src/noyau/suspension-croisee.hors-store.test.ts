@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resolveStake } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -17,6 +17,7 @@ import { patchWall } from './sceneEdit/murs';
 import { resetRule, setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

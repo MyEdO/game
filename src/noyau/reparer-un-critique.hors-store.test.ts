@@ -12,7 +12,7 @@ import { apresLaReparation, passifsDesCritiques, reparationDuCritique, reparerDe
 import { malusDeBarreDesEtats } from '../engine/shipCritical';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -34,7 +34,7 @@ import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.
 import { capEnCombat } from './planDeNavire';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { rompreAuTestManque, risquerLaMontee } from './critiqueDeNavire';
 import { etapeDeLOuvrage, refusDeReparerEnRoute, reparerEnRoute } from './reparationEnRoute';

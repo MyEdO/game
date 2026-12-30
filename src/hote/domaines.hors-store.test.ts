@@ -2,7 +2,6 @@
 import { expect, it, onTestFinished } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { etatInitialDuJeu } from '../noyau/etat';
 import { creerPartie } from '../noyau/partie';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/colonie-de-lustrie';
@@ -13,6 +12,7 @@ import { projeter } from './projection';
 import { domainesDeLaPartie } from './domaines';
 import type { Bouton, Choix, Entite, Formulaire } from './elements';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
 
 const soldat = 'soldat-de-test';
 

@@ -3,16 +3,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { makeRNG, plageNaturelle, roll as rollDes, type DiceSpec } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
-import {
-  startCascade,
-  runCascadeImmediate,
-  stepReady,
-  roulerDe,
-  roulerLeDeNu,
-  lireEnTable,
-  tableSpec,
-  rollTableStep,
-} from './cascade';
+import { startCascade } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { stepReady } from './jetDeLEtape';
+import { roulerDe, roulerLeDeNu, lireEnTable, tableSpec, rollTableStep } from './tableDEtape';
 import { tableStepNaturalRange } from './naturelsDeTable';
 import { stepInteraction } from './interactionDEtape';
 import { dieStep, pushDie } from './etapesSansTest';

@@ -8,7 +8,7 @@ import { firedAttackBlock } from '../combat/environnement';
 import { objetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import { placeCombatant } from '../../noyau/monde/spawn';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { combatValue } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
 import { effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { pushMovement, pushReachable, pushSlot } from '../../noyau/siegePush';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

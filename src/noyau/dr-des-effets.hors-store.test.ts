@@ -8,14 +8,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { combatValue, resolveMelee } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { castingBaseValue, castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
+import { castingBaseValue, castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
+import { castLandProbability, resolveCasting } from '../engine/testDeMagie';
 import { testValue } from '../engine/skills';
 import { findMutationById, spells } from '../data';
 import { drFixe } from '../engine/tests.testkit';
@@ -24,7 +26,16 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, rollBatchParticipant, secondReadOf } from './cascade';
+import {
+  avecLaSeconde,
+  avecLaSecondeInversee,
+  drDuJetDeCascade,
+  issueEntiere,
+  jetDeLEtape,
+  jeterLEtape,
+  rollBatchParticipant,
+  secondReadOf,
+} from './jetDeLEtape';
 import { resolveFlowTest } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { resolveInlineFlowTest } from './testSansFenetre';

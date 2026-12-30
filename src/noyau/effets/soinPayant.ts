@@ -13,7 +13,7 @@ import { pratiqueLActe, refusDeLActeALInfirmerie } from '../acteDeSoin';
 import type { MedicNpc } from '../acteDeSoin';
 import { prixHorsChoix } from '../bourseFlow';
 import { nomDe } from '../../engine/nom';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { estBeni } from './refus';
 
 /** Le héros qui fait la Petite Prière `e`, ou la raison qu'elle ne se fasse pas : option éteinte, personne pour prier,

@@ -87,7 +87,7 @@ export function scenesDuRegistre(): SceneEnJeu[] {
 
 type PaquetSnapshotte = { scenes: readonly Scene[]; narratif: NarratifBlock } | null | undefined;
 
-/** La couche narrative runtime (`HORS_SAVE`, `persistance/save.ts`) que RE-DÉRIVE le paquet de campagne `doc`. Lue par
+/** La couche narrative runtime (`HORS_SAVE`, `persistance/formeDeLaSave.ts`) que RE-DÉRIVE le paquet de campagne `doc`. Lue par
  *  le chargement d'une save (`chargerLaSave`), qui n'enregistre aucune scène : la partie qui s'ouvre sur l'état chargé
  *  les enregistre (`ouvrirLeProprietaire`, #4862) ; et par cette ouverture, pour une partie neuve. MyEdO/game#7020 */
 export function narratifDuPaquet(doc: PaquetSnapshotte): { campaignNarratif?: NarratifBlock } {

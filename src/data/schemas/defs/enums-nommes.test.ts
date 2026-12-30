@@ -30,7 +30,7 @@ import { attackKindSchema } from '../grammaire/valeurs/enums';
 import { trappingCategorieSchema } from '../grammaire/valeurs/recolte';
 import { critTableSchema } from '../grammaire/valeurs/plages';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
-import { roofProfileSchema } from '../defs-scenes/scene';
+import { roofProfileSchema } from '../defs-scenes/architecture';
 import { entityKindSchema } from '../grammaire/entiteDeScene';
 import { windDirectionSchema } from '../defs-scenes/worldmap';
 

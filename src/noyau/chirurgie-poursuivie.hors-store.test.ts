@@ -7,9 +7,11 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
 import { traumaAuxDes } from '../engine/trauma.testkit';
-import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, inDeathCondition, projeterLesEtats } from '../engine/conditions';
+import { raisonVerrouEtat, poserLEtat } from '../engine/poseDesEtats';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
@@ -19,7 +21,8 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './effets/effets';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -27,6 +30,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.182 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */

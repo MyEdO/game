@@ -14,14 +14,14 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { actionsDeRecharge } from '../engine/combatFeatures/dispatch';
 import { loadRegister, reloadProgressOf, weaponLoaded } from '../engine/weaponLoad';
 import { redigerLEntree } from '../hote/journal';
-import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le talent de fixture qui réduit la Recharge (`reduitLaRecharge`). */
 const TALENT_RR = 'talent-de-test-recharge-reduite';

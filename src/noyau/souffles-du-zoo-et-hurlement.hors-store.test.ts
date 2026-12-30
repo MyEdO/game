@@ -9,7 +9,6 @@ import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { resolveManeuver } from './combatManeuvers';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
@@ -21,6 +20,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const rien = { kind: 'sequence', etapes: [] };

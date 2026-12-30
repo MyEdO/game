@@ -32,7 +32,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { apparencesAdmissiblesDObjet } from './apparencesObjets';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
 import { createHero } from '../engine/character';
-import { rangeBandName } from '../engine/combat';
+import { rangeBandName } from '../engine/toucheResolue';
 import { findTrappingById, findSiegeEngineById, trappings } from '.';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';

@@ -8,7 +8,7 @@ import { FACTIONS_DES_CRANS, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from './engine/
 import type { GameOp } from './data/schemas/grammaire/mecanique/typesDesOps';
 import type { ClotureBlock } from './data/schemas/defs-scenes/narratif';
 import type { Effect } from './data/schemas/defs-scenes/effets';
-import type { RaisonDuRefus } from './engine/journal';
+import type { RaisonDuRefus } from './engine/raisonsDuRefus';
 import { initialNet, type EtatDeJeu } from './noyau/etat';
 import { appliquerLInstantane, instantaneDeLaCoop } from './noyau/coop';
 import { FakeTransport } from './hote/coop/transport.testkit';
@@ -21,7 +21,8 @@ import { jeuBranche } from './noyau/branchement';
 import { runFlow, relireLesConditionsDEtat } from './noyau/effets/effets';
 import { compagnieParId, effectifDeLaCompagnie } from './noyau/compagnies';
 import { bandesDesJoueurs } from './noyau/sieges';
-import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
+import { lireSave, snapshotSave } from './noyau/persistance/save';
+import { type SaveGame } from './noyau/persistance/formeDeLaSave';
 import { ordresDuSiege } from './noyau/tourDeCampagne/sieges';
 import { B, C, CONQUERANTS, E, ENTREES, JEU, LIEUX, carte, jouerLesOps, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour } from './tourAuSiege.testkit';

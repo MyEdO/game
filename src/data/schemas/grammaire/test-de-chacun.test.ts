@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { flowDeConsommableSchema } from './mecanique/usages';
-import { flowSchema, mecaniqueDe, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, triggeredEffectSchema } from './mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { parserSousCatalogue } from '../catalogue/references';
 import { CATALOGUE_DES_SPECS as CAT, SANS as COMPETENCE } from '../../specs.testkit';

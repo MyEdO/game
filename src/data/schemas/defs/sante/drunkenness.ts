@@ -3,9 +3,10 @@ import { META_PROSE, proseAdressable } from '../../grammaire/prose';
 /** LDB 09 l.473-483 ; CRB 028 l.212-224. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { executeesDe, flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { drunkennessOutcomeSchema } from '../../grammaire/valeurs/enums';
 import { plageSchema } from '../../grammaire/valeurs/plages';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'drunkenness.json';
 export const famille = 'config';

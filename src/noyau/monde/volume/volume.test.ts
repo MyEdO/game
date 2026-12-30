@@ -18,7 +18,7 @@ import {
 import { clearedSpace, shelterField } from './abris';
 import { nappeKey } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
-import { canonEdge, emptyScene, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { canonEdge, setStructureDown, setTileCollapsed, type Scene } from '../scene';
 import { parapetTilesAbove } from '../vueDesAretes';
 import { setDoorOpen } from '../gestesDePorte';
 import { wallMatterM } from './montants';
@@ -53,6 +53,7 @@ import { aretesDeLaScene } from '../aretes';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 

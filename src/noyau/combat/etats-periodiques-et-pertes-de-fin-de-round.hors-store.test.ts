@@ -8,18 +8,18 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../../engine/types';
-import { fireConditionEffects } from '../triggeredEffects';
+import { fireConditionEffects } from '../declenchement';
 import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
 import { firedAttackBlock } from './environnement';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
-import { emptyScene } from '../monde/scene';
 import { TIME_COST } from '../../engine/timeCost';
 import { nomDe } from '../../engine/nom';
 import { fixtureText } from '../../i18n/fixtureText';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const perte = (n: number, champs: object = {}) => ({
   trigger: 'onRoundEnd', on: 'soi', ...champs,

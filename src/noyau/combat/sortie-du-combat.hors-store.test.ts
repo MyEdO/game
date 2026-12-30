@@ -17,10 +17,11 @@ import { actionGate } from '../actionRegistry';
 import { fenetreDuJeu } from '../combatAuto';
 import { checkBattleOver } from './finDeCombat';
 import { inBattleId } from '../monde/combatants';
-import { COND, poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 const BORD = { x: 0, y: 8 };
 const CENTRE = { x: 8, y: 8 };

@@ -68,20 +68,16 @@ import type { SpellData } from '../data';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
-  castInfo,
-  castInfoIsPrayer,
   incantationCritique,
-  castingNumberOf,
   castOvercastBudget,
   issueDuJetDIncantation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  type CritChoice,
-  type FormeDeZdE,
-  type SpellLike,
   castOvercastSurplus,
   coutDuPasDeSurincantation,
-} from '../engine/magic';
+} from '../engine/testDeMagie';
+import { castInfo, castInfoIsPrayer, type SpellLike } from '../engine/canauxDeMagie';
+import { castingNumberOf, type CritChoice, type FormeDeZdE } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import {
@@ -94,8 +90,9 @@ import {
 } from '../engine/overcast';
 import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
-import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
-import { coupDuProjectile } from '../engine/combat';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { coupDuProjectile } from '../engine/toucheResolue';
 
 type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 

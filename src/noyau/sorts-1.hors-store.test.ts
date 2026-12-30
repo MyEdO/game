@@ -4,7 +4,8 @@
 import { dureeEnMinutes } from './monde/zones.testkit';
 import { describe, expect, it } from 'vitest';
 import { corruptionEaseSteps } from '../engine/corruption';
-import { drContreLeSortQuiVise, drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
+import { drContreLeSortQuiVise, drDesEffets, drPassifs, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { stacks } from '../engine/pionsDEtat';
 import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -22,7 +23,7 @@ import { hasQuality } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
 import { hasCapability } from '../engine/capabilities';
 import { possesses } from '../engine/skills';
-import { hasTalent } from '../engine/magic';
+import { hasTalent } from '../engine/canauxDeMagie';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -36,6 +37,7 @@ import { jouerLeGeste, passerLeRound } from './sortJoue.testkit';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 type Combat = ReturnType<typeof auCombat>;
 const RATE = 96;

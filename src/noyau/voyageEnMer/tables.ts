@@ -2,7 +2,8 @@ import { journaliser } from '../combatLog';
 import { avecLesDus } from '../maladiesALaPorte';
 import { faitsDeCargaison } from '../carriers';
 import type { WorldMap } from '../worldMap';
-import { deDesPostesPerdus, deserter, porteursABord, contracterABord } from '../shipCrew';
+import { deDesPostesPerdus, deserter, contracterABord } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
 import { applyPerilEffectsNow } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -23,12 +24,13 @@ import {
   reparationMaritime,
   overspeedDamage,
 } from '../../engine/seaNavigation';
-import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
 import { HEURES_AVANT_L_EVENEMENT_DE_PORT, seaBoardEventById } from '../../engine/seaVoyage';
 import { figerLeCielDuJour } from '../meteoDuLieu';
 import { facteurDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { crewTestSuccess } from '../../engine/crewMorale';
-import { issueDeLEtape } from '../combat/triggeredTest';
+import { issueDeLEtape } from '../combat/jetDuTestDeclenche';
 import { jouerFlowEntier } from '../effets/marche';
 import { jouerLaBranche, runFlow } from '../effets/effets';
 import { applyContraction } from '../../engine/disease';
@@ -38,7 +40,9 @@ import { coutureStep, dieStep } from '../etapesSansTest';
 import { tableStep } from '../etapesATable';
 import { choiceStep, idDansLaSequence } from '../rollSeam';
 import { progresDeLEtape } from '../progresEtendu';
-import { accueilDuMonde, issueEntiere, pushStep } from '../cascade';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { issueEntiere } from '../jetDeLEtape';
+import { pushStep } from '../cascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { coqueParId, porteurParId } from '../monde/combatants';
@@ -50,7 +54,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { entreeDeCompte, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeGeste, entreeDeRefus, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { entreeDeFait, faitDeJauge } from '../../engine/faits';
-import { applyTriggeredEffects } from '../triggeredEffects';
+import { applyTriggeredEffects } from '../declenchement';
 import {
   METEO_EN_MER,
   METEO_QUI_EMPIRE,

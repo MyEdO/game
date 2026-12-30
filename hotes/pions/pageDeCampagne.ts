@@ -42,7 +42,7 @@ import { ligneDeListe, puce } from '../kit/listes';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, type ReponseDuFond } from '../../src/hote/bataillesEnFond';
 import { redigerLEntree } from '../../src/hote/journal';
-import { quandDuMonde } from '../../src/hote/projection';
+import { quandDuMonde } from '../../src/hote/formesDeLaProjection';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';

@@ -5,11 +5,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
 import { cadreDeLaSession, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
 import { editer } from './gestes';
-import { choixDuChamp, formeDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
+import { choixDuChamp, formeDuPorteur } from '../porteursDuProjet';
+import { type ProjetDEdition } from '../sceneEditLecture';
 import { COTE_D_UNE_VILLE } from '../worldMapEdit';
 import { lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { planDuCadre } from '../carteEnVue';
@@ -18,6 +18,7 @@ import { outilDuDecor } from './pointeur';
 import { GUILDE, bibliothequeAvecLesFactions } from '../../engine/factionsDeTest.testkit';
 import { FORET, PRAIRIE, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 import { EMPIRE, JUNGLE, avecLesProfils } from '../../engine/profilsDeVoyageDeTest.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 

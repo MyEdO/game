@@ -9,7 +9,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MAJORATION_DU_COLPORTEUR, RAYON_DU_COLPORTEUR, groupeDuColporteur, sceneDuColporteur } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
-import { prixDAchat } from './merchantFlow';
+import { prixDAchat } from './etalDuMarchand';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 

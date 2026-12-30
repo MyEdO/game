@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildFloors, edgeBlends, isOverhang, capsSolid, capsSolidDirect, fogFloorZ, montantsDeLaCouche } from './floors';
 import type { Face, FloorEl } from './types';
-import { emptyScene, heightAt, isWalkable, setTileCollapsed, type Scene } from '../scene';
+import { heightAt, isWalkable, setTileCollapsed, type Scene } from '../scene';
 import { walkNeighbors } from '../path';
 import { volumeDepuis } from './volume';
 import { gradeBetween, STEP_MAX_M } from '../relief';
@@ -12,6 +12,7 @@ import { perimeterWallSegs, type PlanRect } from '../../sceneEdit.testkit';
 import { collectionDuCatalogue } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from '../sceneCatalogue.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

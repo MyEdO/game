@@ -10,13 +10,14 @@ import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from './protocol';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from '../../noyau/coop';
-import { etatInitialDuJeu, initialNet } from '../../noyau/etat';
+import { initialNet } from '../../noyau/etat';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { decidingSeat } from '../../noyau/netOwnership';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const BASE = 'http://localhost:8787';
 

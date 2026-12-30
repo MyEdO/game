@@ -9,7 +9,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { NavalTraitRef } from '../engine/types';
 import { cargoTotalEnc, type CargoLot } from '../engine/cargo';
@@ -21,6 +20,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const KM = 550;
 

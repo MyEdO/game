@@ -8,7 +8,8 @@ import { pluriel, t as tr } from '../../../i18n';
 import { fabriqueDuCatalogue, nomDeLOption, ouvrageFixeDe, texteDeLOption } from '../../../engine/ouvrages';
 import { AVAILABILITIES, DIFFICULTY_NAMES, libelleDeDifficulte } from '../../../engine/types';
 import type { GroupeDOptions, OuvrageFixe } from '../../../data/schemas/grammaire/ouvrage';
-import { type OutcomeBand, testsDeLActivite } from '../../../engine/activities';
+import { type OutcomeBand } from '../../../engine/activities';
+import { testsDeLActivite } from '../../../engine/equipageDEtape';
 import {
   type CodexCategorySpec,
   type FicheDeSpec,
@@ -84,7 +85,7 @@ import { file as fichierDetails } from '../../../data/schemas/defs/personnages/d
 import { formatDice } from '../../../engine/dice';
 import { file as fichierSemencesDeScene } from '../../../data/schemas/defs/scene/semences-de-scene';
 import { libelleDuChamp } from '../editFields';
-import { reliefDefaultsSchema } from '../../../data/schemas/defs-scenes/scene';
+import { reliefDefaultsSchema } from '../../../data/schemas/defs-scenes/architecture';
 import { file as fichierDefautsDeCompilation } from '../../../data/schemas/defs/scene/defauts-de-compilation';
 import { obsessionsDie } from '../../../data/schemas/catalogue/obsessions';
 import { porteurDuDeDeCarrieres } from '../../../data/schemas/catalogue/carrieresAleatoires';
@@ -509,7 +510,7 @@ export const CATEGORIES_TABLES = {
   semencesDeScene: {
     label: 'codex.fiche.semencesDeScene', group: 'tables',
     // UNE seule entrée (objet `fichierSemencesDeScene`) — ce qu'une scène NEUVE reçoit à sa création
-    // (`emptyScene`, `noyau/monde/scene.ts`). Les valeurs s'ÉDITENT ici (atelier, `edit.object: 'single'`).
+    // (`emptyScene`, `noyau/monde/sceneNeuve.ts`). Les valeurs s'ÉDITENT ici (atelier, `edit.object: 'single'`).
     build: (_bibliotheque, cat) => {
       const semencesDeScene = cat[fichierSemencesDeScene];
       if (!semencesDeScene) return [];

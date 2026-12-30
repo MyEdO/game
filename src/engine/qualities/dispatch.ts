@@ -11,7 +11,7 @@
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
 import type { Combatant, EffectSource, ItemInstance, Weapon, QualityInstance, SommeilDeRune, ArmourBypass, ModLine, LigneDeDR, LigneDeSource } from '../types';
-import type { DefenseMode } from '../combat';
+import type { DefenseMode } from '../modeDeCombat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import { tuSi, type CibleEnVue } from '../ruleRefs';
@@ -23,7 +23,7 @@ import { entreeDe, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from 
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
-import type { RaisonDuRefus } from '../journal';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -31,7 +31,8 @@ import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
 import { groupMatch } from '../groups';
 import { viseParLePassif, type CoupPorte } from '../enversDuPassif';
-import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
+import { avecLArgument, type ArgumentDInstance } from '../marcheDuFlux';
+import { flowFromEffects, spellEffectOps } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type GriefDeQualite = NonNullable<QualityData['grief']>;

@@ -1,7 +1,8 @@
 /** L'inaperçu en jeu : visé, vu, frappant, repéré (ops `inapercu`, `percer`, `revele`). LDB 46 l.124 ; LDB 48 l.623-635 ;
  *  VDM 27 l.183 ; VDM 75 l.447 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { combattantsTries, ordreEnVue, plateauEnVue } from '../hote/projection';
+import { combattantsTries, plateauEnVue } from '../hote/figurinesEnVue';
+import { ordreEnVue } from '../hote/projection';
 import { findSpellById } from '../data';
 import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';

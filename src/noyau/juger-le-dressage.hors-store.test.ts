@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import { marchandEnVue } from './marchandEnVue';
 import { ciblesDeDressage } from './dressage';
 import { regle } from '../data/schemas/catalogue/catalogue';
@@ -13,6 +12,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { troquer } from './marchand.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DESTRIER = 'destrier-cheval-de-guerre-lourd', LEGER = 'cheval-de-guerre-leger';
 let banc: Banc;

@@ -1,5 +1,6 @@
 /** MDG 80 l.3-9 */
-import { activityById, activitiesFor, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/activities';
+import { activityById, activitiesFor, specsAuTest } from '../engine/activities';
+import { travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/equipageDEtape';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
@@ -11,7 +12,7 @@ import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
 import { payFromGroup, debitBourse, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './conseilDeBord';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -30,7 +31,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -56,12 +57,8 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
 import { noteDuCritiqueDeNavire } from '../engine/shipCritical';
-import {
-  type SourceDuFait,
-  entreeDeGeste,
-  entreeDeRefus,
-  type RaisonDuRefus,
-} from '../engine/journal';
+import { type SourceDuFait, entreeDeGeste, entreeDeRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
 

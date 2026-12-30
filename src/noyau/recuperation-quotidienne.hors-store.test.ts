@@ -14,7 +14,9 @@ import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { openRestNight, sleepParty, type PendingRest } from './restFlow';
+import { openRestNight } from './ouvertureDuRepos';
+import { sleepParty } from './restFlow';
+import { type PendingRest } from './chambresDuRepos';
 import { jetsDeCompetence } from '../engine/journal.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 

@@ -16,13 +16,9 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
 import type { CascadeStep } from '../pendings/cascade';
 import { ev, journaliser, prolonger } from '../combatLog';
-import {
-  cibleDuTesteur,
-  isOutOfAction,
-  COND,
-  poserInconscientDeSaignement,
-  sourceDeLEtat,
-} from '../../engine/conditions';
+import { cibleDuTesteur } from '../../engine/porteeDUnTest';
+import { isOutOfAction, sourceDeLEtat } from '../../engine/poseDesEtats';
+import { poserInconscientDeSaignement } from '../../engine/conditions';
 import type { TestDesigne } from '../../engine/skills';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
@@ -35,7 +31,7 @@ import { inBattleId, tientLeTour } from '../monde/combatants';
 import { voileDuLieu } from '../meteoDuLieu';
 import { zonesEnJeu } from '../monde/zones';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
-import { drQuiBatLIncantation } from '../../engine/flowCore';
+import { drQuiBatLIncantation } from '../../engine/marcheDuFlux';
 import {
   apercoit,
   reperagesOuverts,
@@ -52,7 +48,7 @@ import { applyOps } from '../../engine/ops';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { auDRRequis } from '../../engine/tests';
 import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -61,7 +57,7 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue, enjeuDAgirMalgre } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../effets/journal';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from './focalisation';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { perdreLAction } from '../endTurnGuard';
@@ -72,6 +68,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { retirerLesConsentements } from '../infraction';
 import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 import { garanti } from '../../lib/garanti';
+import { COND } from '../../engine/etatsNommes';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combat/oups). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.

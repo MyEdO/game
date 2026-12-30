@@ -2,7 +2,7 @@ import { imposerAuSoin, lancerLeSoin, reglerLeSoin, validerLeSoin } from '../soi
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyAttackResult } from './toucheDuCoup';
 import { applyOups } from './oups';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
@@ -13,8 +13,7 @@ import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
-import { emptyScene } from '../monde/scene';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
@@ -23,6 +22,7 @@ import { critEntryCodexCategory } from '../../engine/critical';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 

@@ -3,7 +3,8 @@
  * drapeaux, ses emprises, ses zones d'effet et de repos, et ce qui s'y trouve suivent un même décalage de cases ; le sol qu'il quitte et celui qu'il couvre
  * s'échangent. La scène garde ses déplacements (`SceneDeLaPartie.batimentsDeplaces`), rejoués sur sa base au retour. VDM 51 l.165
  */
-import { architectureBodySchema, sceneSchema } from '../data/schemas/defs-scenes/scene';
+import { architectureBodySchema } from '../data/schemas/defs-scenes/architecture';
+import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { empriseSchema } from '../data/schemas/grammaire/bati';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { structureFaceCells } from '../engine/structures';

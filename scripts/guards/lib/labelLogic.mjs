@@ -9,6 +9,7 @@ import { codeSeul } from './codeSeul.mjs';
 import {
   arbre,
   collectFacesDAffichage,
+  COUTURE_DES_LIBELLES,
   isExported,
   ligneDe,
   litLeLabel,
@@ -579,21 +580,21 @@ export function estDansLeCorpus(rel) {
 /** COUTURES LÉGITIMES — `fichier#déclaration#règle` (fichier relatif à `src/`, déclaration de PREMIER
  *  NIVEAU qui porte le site, `declarationQuiPorte`) → justification. Une clé désigne UN site : si
  *  plusieurs sites d'un fichier la portent, aucun n'est couture. N'y entrent que la couture
- *  de chargement et de saisie de `src/data/index.ts` (#909) et les deux porteurs du format livre, la façade
+ *  de chargement et de saisie de `src/data` (`COUTURE_DES_LIBELLES`, #909) et les deux porteurs du format livre, la façade
  *  `src/data/refFormatLivre.ts` et la grammaire `src/data/schemas/catalogue/refFormatLivre.ts` ; chacune a son test de légitimité (`label-logic-guard.test.ts`,
  *  « coutures légitimes »), qui juge le SITE par la déclaration qui le porte. */
 export const RATCHET_EXCEPTIONS = {
-  'data/index.ts#qualityIdByLabel#face-donnee-string':
+  'data/recherche.ts#qualityIdByLabel#face-donnee-string':
     "(c) `qualityIdByLabel` rend un ID, pas un texte : couture libellé→id d'AUTHORING (invariant 1, « aider " +
     'à la saisie »), déjà recensée comme résolveur par libellé (#909, `collectLabelEntityResolvers`).',
-  'data/index.ts#skillIdByLabel#face-donnee-string':
+  'data/recherche.ts#skillIdByLabel#face-donnee-string':
     'Le libellé saisi de Compétence rend un id (#5079).',
-  'data/index.ts#talentIdByLabel#face-donnee-string':
+  'data/recherche.ts#talentIdByLabel#face-donnee-string':
     'Le libellé saisi de Talent rend un id (#5079).',
   'data/schemas/catalogue/refFormatLivre.ts#saisieAuChoix#face-affichage-identite':
     '(b) Parseur de SAISIE « format livre » (invariant 1, « aider à la saisie »), même régime que `specIdOf` : la ' +
     'saisie « (Au choix) » se reconnaît au mot que l’affichage compose (`ref.motAuChoix`) ; elle rend `choix`.',
-  'data/index.ts#specDeRefByLabel#face-affichage-identite':
+  'data/recherche.ts#specDeRefByLabel#face-affichage-identite':
     '(b) Parseur de SAISIE « format livre » de l’éditeur (invariant 1, « aider à la saisie ») : le texte ' +
     'saisi retrouve l’id de spécialisation dont le libellé affiché est ce texte ; il rend un id.',
   'data/refFormatLivre.ts#specIdOf#label-entity-resolver-call':
@@ -610,13 +611,13 @@ export const RATCHET_EXCEPTIONS = {
     'Parseur de SAISIE « format livre » : l’argument saisi d’un Trait à registre retrouve son id (`specIdByLabel`, #909).',
   // Résolveurs par LIBELLÉ de la couture de chargement/saisie (#909) — chacun est reconnu par
   // `collectLabelEntityResolvers`, donc chacun de ses appels hors couture est une faute.
-  'data/index.ts#skillIdByLabel#label-logic':
+  'data/recherche.ts#skillIdByLabel#label-logic':
     '`skillIdByLabel` : résolveur libellé→id de la couture de saisie (statblocs de campagne, #909).',
-  'data/index.ts#talentIdByLabel#label-logic':
+  'data/recherche.ts#talentIdByLabel#label-logic':
     '`talentIdByLabel` : résolveur libellé→id de la couture de saisie (#909).',
-  'data/index.ts#qualiteParSlugDeLabel#label-logic':
+  'data/recherche.ts#qualiteParSlugDeLabel#label-logic':
     '`qualiteParSlugDeLabel` : index du slug de libellé, lu par `qualityIdByLabel` SEUL (#909).',
-  'data/index.ts#qualityIdByLabel#label-logic':
+  'data/recherche.ts#qualityIdByLabel#label-logic':
     '`qualityIdByLabel` : l’entrée CANONIQUE d’un libellé doublon est celle dont l’id est son slug (#909).',
 };
 
@@ -628,13 +629,13 @@ export function ratchetShortKey(site) {
 
 // ── Résolution d'ENTITÉ depuis un LIBELLÉ, appelée hors de sa seule couture légitime (#909) ────────
 // La comparaison `.label === label` d'un résolveur (`talentIdByLabel`, `qualityIdByLabel`…) vit DANS
-// `src/data/index.ts`, où `RATCHET_EXCEPTIONS` la tolère, au site. Les scans ci-dessus ne voient
+// `src/data/recherche.ts`, où `RATCHET_EXCEPTIONS` la tolère, au site. Les scans ci-dessus ne voient
 // QUE cette comparaison textuelle — pas le fait d'INVOQUER un tel résolveur hors de la couture, où
 // le paramètre reçu est déjà, la plupart du temps, un id : y appeler `talentIdByLabel(x)` bascule quand
 // même toute la résolution sur le texte d'affichage.
 //
 // Reconnaissance du résolveur — critères structurels, jamais une liste de noms :
-//  1. déclaré et exporté dans `src/data/index.ts` (seul fichier où la légitimité existe, doctrine
+//  1. déclaré et exporté dans la couture (`COUTURE_DES_LIBELLES`, seuls fichiers où la légitimité existe, doctrine
 //     AGENTS.md — un résolveur par label ailleurs serait une AUTRE faute, hors périmètre #909) ;
 //  2. il RÉSOUT par libellé, sous l'une des trois formes que porte ce fichier :
 //     a. fonction/flèche dont le paramètre s'appelle EXACTEMENT `label` et dont le type de retour est
@@ -652,7 +653,7 @@ export function ratchetShortKey(site) {
 // CE QUE CE CRITÈRE NE VOIT PAS (faux négatifs assumés) :
 //  - un paramètre nommé autrement que `label` pile (`labelText`, `lbl`, `name`) ;
 //  - un retour hors `XxxData` sous un nom hors `…By…Label` ;
-//  - un résolveur déclaré hors de `src/data/index.ts` (hors périmètre par construction, cf. ci-dessus).
+//  - un résolveur déclaré hors de la couture (hors périmètre par construction, cf. ci-dessus).
 
 /** Le type est-il une TypeReference (traversant les unions) dont le nom se termine par `Data` —
  *  convention réelle des interfaces de catalogue app-owned de ce dépôt ? @param {ts.TypeNode=} t */
@@ -703,7 +704,7 @@ function labelKeyedBindings(sf) {
 }
 
 /**
- * Résolveurs d'entité par libellé déclarés dans `src/data/index.ts` — fonction nommée exportée
+ * Résolveurs d'entité par libellé déclarés dans un module de la couture (`COUTURE_DES_LIBELLES`) — fonction nommée exportée
  * (`export function findX(label: string): XData {…}`) ou const fléchée exportée
  * (`export const findX = (label: …): XData | undefined => …`), premier paramètre nommé `label`,
  * retour `XxxData` (cf. en-tête ci-dessus pour la doctrine du critère) — ou retour d'un IDENTIFIANT
@@ -712,7 +713,7 @@ function labelKeyedBindings(sf) {
  * binding keyé par le libellé (`export const findX: … = xParLabel;`, où `xParLabel
  * = indexParChamp('x', entrees, (e) => e.label)`) — la résolution est la même, seule la forme
  * syntaxique diffère.
- * @param {string} contenu — contenu de `src/data/index.ts` @returns {Set<string>}
+ * @param {string} contenu — contenu du module @returns {Set<string>}
  */
 export function collectLabelEntityResolvers(contenu) {
   const sf = ast({ rel: 'index.ts', text: contenu });
@@ -829,12 +830,11 @@ export function corpusDeLaGarde() {
 
 /** Contexte INTER-FICHIERS de la garde, sur le corpus : rang du paramètre `id` par nom de fonction
  *  (`rangsDuCorpus`, à la demande), faces d'affichage (`collectFacesDAffichage`), résolveurs par
- *  libellé de `src/data/index.ts` (`collectLabelEntityResolvers`).
+ *  libellé de la couture (`COUTURE_DES_LIBELLES`, `collectLabelEntityResolvers`).
  *  @param {readonly FichierLu[]} fichiers @returns {GardeContexte} */
 export function contexteDeLaGarde(fichiers) {
   const corpus = fichiers.filter(({ rel }) => estDansLeCorpus(rel));
-  const index = corpus.find(({ rel }) => rel === 'src/data/index.ts');
-  return { idParamFns: rangsDuCorpus(corpus), faces: collectFacesDAffichage(corpus), resolveurs: index ? collectLabelEntityResolvers(index.text) : new Set() };
+  return { idParamFns: rangsDuCorpus(corpus), faces: collectFacesDAffichage(corpus), resolveurs: new Set(corpus.filter(({ rel }) => COUTURE_DES_LIBELLES.includes(rel)).flatMap(({ text }) => [...collectLabelEntityResolvers(text)])) };
 }
 
 /** @typedef {{ idParamFns: RangsDuParametreId, faces: Map<string, string>, resolveurs: Set<string> }} GardeContexte */

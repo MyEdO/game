@@ -17,7 +17,8 @@ import { finishPlayerAction } from './combat/finDeCombat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
-import { stacks, COND, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { refLabel } from '../data';
 
@@ -33,6 +34,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { testAvec } from './testDeScene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

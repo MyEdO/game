@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { attackModifiers, combatBaseValue, resolveMelee } from '../../engine/combat';
+import { attackModifiers } from '../../engine/modificateursDAttaque';
+import { combatBaseValue } from '../../engine/modeDeCombat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { desEnSuite, desDe } from '../../engine/dice.testkit';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';

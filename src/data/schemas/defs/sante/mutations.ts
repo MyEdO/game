@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { formesDeTeteSchema } from '../../grammaire/valeurs/objets';
 import { mutationKindSchema } from '../../grammaire/valeurs/enums';
-import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'mutations.json';
 export const famille = 'entite';

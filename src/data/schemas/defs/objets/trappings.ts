@@ -33,11 +33,8 @@ import { specsSourceDObjetSchema } from '../../grammaire/valeurs/sources';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
 import { RANGEES_DE_REGLE } from '../../../../engine/ruleRefs';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import {
-  flowHasFreeAttack,
-  flowHasTest,
-  litLArgumentDeLInstance,
-} from '../../../../engine/flowCore';
+import { flowHasFreeAttack } from '../../../../engine/marcheDuFlux';
+import { flowHasTest, litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { qualiteACapacite } from '../../../../engine/qualities/dispatch';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetsDArmeDe } from '../../grammaire/mecanique/familles';
@@ -48,7 +45,7 @@ import {
   refractionDObjetSchema,
   lectureDeSortSchema,
 } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import {
   consequenceDeManiementSchema,

@@ -6,7 +6,7 @@
 import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { GesteDuService } from './lieuEnVue';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDAccord } from './designations';
@@ -19,7 +19,7 @@ import { drQuIlFaut, rangDansLAccord, SEMAINES_DU_DU } from '../engine/accords';
 import { minutesParSemaine } from '../engine/clock';
 import { argentEnMots } from '../engine/money';
 import { peutTenter } from '../engine/skills';
-import { cibleDuTesteur } from '../engine/conditions';
+import { cibleDuTesteur } from '../engine/porteeDUnTest';
 import { drDesCentDes } from '../engine/probabilitesDeTest';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { testDeRegle } from '../engine/reglesChiffrees';

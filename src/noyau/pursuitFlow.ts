@@ -46,7 +46,8 @@ import {
 } from './coureurs';
 import { jouerLesClotures } from './effets/suites';
 import type { DepartDuPlateau } from './courseEnPoints';
-import { ouvrirLaPoursuiteComplexe, regleDeLaCourse } from './poursuiteComplexe';
+import { ouvrirLaPoursuiteComplexe } from './poursuiteComplexe';
+import { regleDeLaCourse } from './etapesDeLaPoursuite';
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -90,7 +91,8 @@ import { stepDetail, stepManche, stepPrecision } from './libellesDeJet';
 import { idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type Designe, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type Designe, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */

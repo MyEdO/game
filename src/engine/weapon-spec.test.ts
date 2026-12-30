@@ -1,6 +1,6 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { combatValue, defenseValue, hasWeaponGroupSkill, manieSansAugmentation, weaponUnmastered } from './combat';
+import { combatValue, defenseValue, hasWeaponGroupSkill, manieSansAugmentation, weaponUnmastered } from './modeDeCombat';
 import type { Combatant, ItemInstance, Weapon, Main } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 

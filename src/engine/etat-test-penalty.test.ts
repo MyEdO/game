@@ -1,7 +1,10 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { combatTestPenalty, combatTestPenaltyParts, COND, conditionGating, conditionSeverity, isOutOfAction, testStatePenalty, poserLEtat } from './conditions';
-import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
+import { combatTestPenalty, combatTestPenaltyParts, conditionGating, testStatePenalty } from './porteeDUnTest';
+import { conditionSeverity } from './pionsDEtat';
+import { isOutOfAction, poserLEtat } from './poseDesEtats';
+import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers } from './modificateursDAttaque';
+import { GRAPPLE_TEST_CTX } from './combat';
 import { montantDe, type Combatant } from './types';
 import { incomingAttackLines } from './ops/passifs';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -10,6 +13,7 @@ import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { COND } from './etatsNommes';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);

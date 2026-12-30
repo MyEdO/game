@@ -7,13 +7,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { computeStateVisible } from './visionState';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { initialNet, type EtatDeJeu } from './etat';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MIDI = 12 * 60;
 const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 7 });

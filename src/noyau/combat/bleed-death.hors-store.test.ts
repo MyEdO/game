@@ -7,7 +7,9 @@ import { resolveRoundBoundary } from './passageDuTour';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
-import { hasCondition, loseWounds, stacks, COND, poserLEtat } from '../../engine/conditions';
+import { hasCondition, loseWounds } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -16,6 +18,7 @@ import { campOf } from '../../engine/relations';
 import { t } from '../../i18n';
 import { draineEtapes } from '../cascade.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

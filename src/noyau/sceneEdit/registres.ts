@@ -9,7 +9,8 @@ import type { RegistreCreable } from '../../data/schemas/defs-scenes/ecritures-d
 import type { CibleNarrative } from '../../data/schemas/defs-scenes/refs-narratives';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { refusDeRenommage, refusDeRetrait as refusDeRetraitNarratif, renommeAuProjet, retireDuProjet } from '../narratifEdit';
-import { DOCUMENTS, accesDe } from '../sceneEditLecture';
+import { DOCUMENTS } from '../sceneEditLecture';
+import { accesDe } from '../porteursDuProjet';
 import type { ProjetDEdition, DonneeDuPorteur, SorteDePorteur } from '../sceneEditLecture';
 import { tableTotale } from '../../lib/tableTotale';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

@@ -13,8 +13,7 @@ import { resolveManeuver, valeurDeLaZone } from './combatManeuvers';
 import { faitsDuLieu } from './faitsDuLieu';
 import { voileDuLieu } from './meteoDuLieu';
 import { chooseEnemyAction } from './monde/ai';
-import { spellTargetHarm } from './monde/aiSpellValue';
-import { emptyScene } from './monde/scene';
+import { spellTargetHarm } from './monde/valeurDUneManoeuvre';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -25,6 +24,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le Souffle à la forme de sa donnée. LDB 85 l.318 ; CRB 115 l.41 */
 const SOUFFLE = {

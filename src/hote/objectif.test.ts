@@ -4,10 +4,11 @@ import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { battle as batailleDeTest } from '../noyau/pionsEtages.testkit';
-import { emptyScene, type VictoryCondition } from '../noyau/monde/scene';
+import { type VictoryCondition } from '../noyau/monde/scene';
 import type { Jeu } from '../noyau';
 import type { RaisonDeLIssue } from '../noyau/objectifDeBataille';
 import { bilanDeLIssue, ligneDeLObjectif } from './objectif';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 5, w: 2, h: 2 } });
 const scene = { ...emptyScene('lieux', 20, 12), effectZones: [lieu('puits', 4), lieu('etal', 9), lieu('porche', 14)] };

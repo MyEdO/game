@@ -21,8 +21,10 @@ import { type Applique, entreeDeFait, nomDeSource, sourceDuLot } from '../faits'
 import { garanti } from '../../lib/garanti';
 import { changerLesAfflictions } from '../psychology';
 import { objetTenu } from '../items/gabarit';
-import { finDEffet, removeActiveEffects, retirerLesPions } from '../conditions';
-import { type Flow, contreLIncantation, flowPorteUneOp, reecrireFlow, reecrireLesOps } from '../flowCore';
+import { finDEffet, removeActiveEffects } from '../conditions';
+import { retirerLesPions } from '../poseDesEtats';
+import { type Flow, flowPorteUneOp } from '../flowCore';
+import { contreLIncantation, reecrireFlow, reecrireLesOps } from '../marcheDuFlux';
 import { cumulerLeGesteOffert, fermerLeGesteOffert, viseLesCiblesDuSort } from '../gesteOffert';
 import { effectRef } from '../types';
 import { cleDeSource, estOpAChoix, octroiPsyAuChoix, resoudreLeChoixDOp } from '../opAChoix';

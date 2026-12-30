@@ -3,28 +3,22 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ConditionLocks, ConditionUnlock, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
-import {
-  hasCondition,
-  stacks,
-  isConditionLocked,
-  raisonVerrouEtat,
-  releaseConditionLocks,
-  hasSurgeryLockedCondition,
-  poserLEtat,
-  retirerLEtat,
-} from './conditions';
+import { hasCondition } from './conditions';
+import { stacks } from './pionsDEtat';
+import { isConditionLocked, raisonVerrouEtat, releaseConditionLocks, hasSurgeryLockedCondition, poserLEtat, retirerLEtat } from './poseDesEtats';
 import { t } from '../i18n';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { applyOps } from './ops';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { schema as etatsSchema } from '../data/schemas/defs/combat/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { conditionLockCtx } from './actorView';
-import { evalCondition, flattenFlow } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
+import { flattenFlow } from './flowCore';
 import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

@@ -6,12 +6,12 @@ import { toBrass, priceToMoney } from '../engine/money';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { catalogEntryOf } from '../engine/articles';
 import { acheterAuPanier } from './marchand.testkit';
-import { prixDeLigne } from './merchantFlow';
+import { prixDeLigne } from './etalDuMarchand';
 import { orderBlockOf } from '../engine/activities';
 import { trappings } from '../data';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

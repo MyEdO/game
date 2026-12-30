@@ -15,7 +15,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castCommitZone } from './combat/lancement';
 import { applyCast } from './combat/resolutionDuSort';
 import { zoneCovers } from './monde/zones';
-import { emptyScene } from './monde/scene';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -30,6 +29,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 

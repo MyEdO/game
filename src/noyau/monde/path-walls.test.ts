@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, wallBetween, edgeOf, type Scene } from './scene';
+import { wallBetween, edgeOf, type Scene } from './scene';
 import { setDoorOpen } from './gestesDePorte';
 import { distancesDeMarcheVers, pathTo, reachable, tileKey, walkComponentAt, walkNeighbors } from './path';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Murs sur ARÊTES (cloisons fines) : ils bloquent le PASSAGE entre deux cases adjacentes sans rendre

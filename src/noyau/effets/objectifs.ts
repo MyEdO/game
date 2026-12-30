@@ -4,8 +4,9 @@ import type { PlayerText } from '../../i18n/playerText';
 import { coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { memeCleDObjectif } from '../etat';
-import type { Jeu, Objective, PorteurDObjectif } from '../etat';
+import { memeCleDObjectif } from '../etatDeBataille';
+import type { Jeu } from '../etat';
+import type { Objective, PorteurDObjectif } from '../etatDeBataille';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { ambitionsDuPorteur, sousLeCoeurDe, placeDe, placesExclusives, sorteOuverte } from '../partyFlow';
@@ -28,8 +29,8 @@ import type { TenantDAuteur } from '../../data/schemas/grammaire/faction';
 import { designeLeLieu, ouSeTient } from '../worldMap';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats, nomDuContrat } from '../lieuFlow';
 import { conditionCtxDe } from '../bourseFlow';
-import type { ConditionCtx } from '../../engine/flowCore';
-import { evalCondition } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { campOf } from '../../engine/relations';
 import { ecrireActeur } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -43,7 +44,8 @@ import {
   participantDeLaCompagnie,
   porteurDuFlow,
 } from '../compagnies';
-import type { Designe, EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { Designe, EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { entreeDePiste } from '../../engine/journal';
 import { referentDuPorteur } from './ops';
 import { ccDuHeros } from './flux';

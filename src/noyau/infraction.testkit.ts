@@ -4,9 +4,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { buildScene } from './mapSpec';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -18,6 +17,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const CAT = catalogueDuBanc();
 export const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };

@@ -31,7 +31,8 @@ import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, type Bouton, type Element, type Entite, type Ligne } from './elements';
-import { boutonDeFiche, ficheEnBref, lieutenance, puceDuRang } from './fiche';
+import { boutonDeFiche, lieutenance, puceDuRang } from './enTeteDeLaFiche';
+import { ficheEnBref } from './pagesDeLaFiche';
 import { gagesEnMots } from './enScene';
 import { contratEnMots } from './groupe';
 

@@ -3,7 +3,7 @@
  *  MyEdO/game#5652 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { planDeLaCarte } from '../../../src/hote/ecran/carte';
-import { marqueAuNiveau } from '../../../src/hote/projection';
+import { marqueAuNiveau } from '../../../src/hote/formesDeLaProjection';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie, projeterLaPartie } from '../partie';

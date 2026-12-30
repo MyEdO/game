@@ -1,10 +1,8 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene } from './monde/scene';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { runSeaDay } from './voyageEnMer/journee';
 import { runRiverDays } from './riverVoyageFlow';
@@ -25,6 +23,8 @@ import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.

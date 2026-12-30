@@ -5,10 +5,10 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { effectiveChar } from '../../engine/characteristics';
-import { elanDuTestDeCombat } from '../../engine/combat';
-import { cibleDuTesteur, combatTestPenalty } from '../../engine/conditions';
+import { elanDuTestDeCombat } from '../../engine/modificateursDAttaque';
+import { cibleDuTesteur, combatTestPenalty } from '../../engine/porteeDUnTest';
 import { contexteDeQuiSOppose } from '../../engine/decisionDuTest';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { valeurAuDR } from '../../engine/formule';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import type { OpsCtx } from '../../engine/ops/contexte';

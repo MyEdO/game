@@ -33,7 +33,8 @@ import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sourceDeLaGraine } from './rollSeam';
 import { t } from '../i18n';
-import { type OffreOfferte, lieuDeLaScene, lieuDuHeros, nomDuLieu, placeById, visiblePlaces } from './worldMap';
+import { type OffreOfferte, lieuDeLaScene, lieuDuHeros, nomDuLieu, placeById } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 
 type Personne = Extract<CibleDesignee, { personne: unknown }>['personne'];
 

@@ -7,14 +7,14 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { stepOpposedFreeze } from './cascade';
+import { stepOpposedFreeze } from './jetDeLEtape';
 import { hasCondition } from '../engine/conditions';
 
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { setCadence } from '../engine/cadence';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

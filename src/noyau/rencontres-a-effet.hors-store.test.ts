@@ -25,8 +25,8 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const [DEPART, ARRIVEE, REGION] = [lieuDeTest('depart'), lieuDeTest('arrivee'), regionDeTest('pays')];
 const BOURSE = 5000;

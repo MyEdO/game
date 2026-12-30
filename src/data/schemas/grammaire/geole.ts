@@ -4,12 +4,13 @@
  */
 import { z } from 'zod';
 import { graviteSchema } from './justice';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DU_MONDE } from './mecanique/regimes';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { difficultySchema } from './valeurs/difficulte';
 import { favorLevelSchema } from './valeurs/recolte';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Ce qui ouvre l'Activité à un détenu : `faveur`, la Faveur qu'il doit au tuteur au lieu de le payer ; `seulement`, aux
  *  seuls détenus ; `graviteMax`, à ceux que ne retient pas un délit plus grave. DSLF 092 l.9 ; DSLF 094 l.5-13 ; DSLF 095 l.5 */

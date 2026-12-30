@@ -1,7 +1,7 @@
 /** Les modificateurs qui ne servent qu'au prochain Test de leur portée (`testMod.usage` : `prochain`). VDM 19 l.22 ; VDM 45 l.204 */
 import { Combatant, ActiveEffect } from './types';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { contexteDuJetDe, etatScopeApplies } from './conditions';
+import { contexteDuJetDe, etatScopeApplies } from './porteeDUnTest';
 import { effetsAgissants } from './suspension';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { type JetDeTest } from './tests';

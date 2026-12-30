@@ -3,7 +3,7 @@
  * `OPTIONAL_RULES`) peut changer. Tout hôte qui expose leur réglage le consulte ; les règles, leur persistance et la
  * recomposition de la partie sont à l'hôte (`hote/reglesMaison.ts`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 
 /**

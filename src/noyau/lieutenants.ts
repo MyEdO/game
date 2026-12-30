@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { francTireur } from '../engine/gages';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { BANDAGES, estUnAnimal } from '../engine/healing';

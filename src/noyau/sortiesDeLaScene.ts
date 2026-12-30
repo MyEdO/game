@@ -10,17 +10,8 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { entityBlockedAt } from './monde/sceneRules';
-import {
-  lieuDeLaScene,
-  lieuDuGroupe,
-  otherEnd,
-  routeEnMer,
-  routesCliquables,
-  SERVICE_CITE,
-  type EtatDuLieuDuGroupe,
-  type MapPlace,
-  type MapRoute,
-} from './worldMap';
+import { lieuDeLaScene, lieuDuGroupe, routeEnMer, SERVICE_CITE, type EtatDuLieuDuGroupe, type MapPlace, type MapRoute } from './worldMap';
+import { otherEnd, routesCliquables } from './routesDuPlan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { chebyshev } from '../engine/grid';
 import { DIR8_DELTA } from '../geometry/dir8';

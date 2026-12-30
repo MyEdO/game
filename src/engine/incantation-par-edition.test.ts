@@ -6,10 +6,26 @@ import { issueDeMarge } from './issueDeTest';
 import { describe, expect, it } from 'vitest';
 import { elanFixe } from './elan.testkit';
 import {
-  applyFullPower, castLandProbability, castOvercastBudget, counterspellOutcomeFrom, critiqueEtMaladresseDeFocalisation,
-  critiqueDeFocalisation, degatsDuProjectile, dispelOwnSpellDR, evaluateCasting, focalisationCritiqueImparfaite, focusCriticalDR, incantationCritique,
-  incantationFocaliseeEchouee, lancerVideLaReserve, prendUnComposant, rederiveCastSL, type CastResult,
+  applyFullPower,
+  castLandProbability,
+  castOvercastBudget,
+  counterspellOutcomeFrom,
+  critiqueEtMaladresseDeFocalisation,
+  degatsDuProjectile,
+  evaluateCasting,
+  incantationCritique,
+  rederiveCastSL,
+} from './testDeMagie';
+import {
+  critiqueDeFocalisation,
+  dispelOwnSpellDR,
+  focalisationCritiqueImparfaite,
+  focusCriticalDR,
+  incantationFocaliseeEchouee,
+  lancerVideLaReserve,
+  type CastResult,
 } from './magic';
+import { prendUnComposant } from './canauxDeMagie';
 import { suitesDuDe } from './contrecoup';
 import { cransDOption, overcastAxesFor } from './overcast';
 import { domainWindDR } from './domainAttributes';

@@ -9,7 +9,6 @@ import { journalDepuis, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
-import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { entreeDeFait, faitDArgent, faitDeChargement, faitDePrix } from '../engine/faits';
 import { findCargoById } from '../engine/cargo';
@@ -23,14 +22,15 @@ import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { ouvrirMarchandage, prixDuMarchandage } from './merchantFlow';
+import { ouvrirMarchandage, prixDuMarchandage } from './inspectionDeLEtal';
 import { drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
 import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { devisDAchatEnPort } from './portFlow';
 import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { vendreALaHalle } from './marcheTerrestre/vente';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import {
   acheterAuMarche,
@@ -49,6 +49,7 @@ import {
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setRule('test-bandes-auto', 'off'); });

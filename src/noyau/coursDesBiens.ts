@@ -6,7 +6,7 @@ import type { TrappingData, TrappingResolver } from '../data/schemas/trappings.t
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 
 /** Le marché à cours de la fiche `t` (`TrappingData.valeurDeRevente`) ; `undefined` : elle se vend sans cours. */
 const coursDeLaFiche = (t: TrappingData | undefined) => (typeof t?.valeurDeRevente === 'object' ? t.valeurDeRevente.cours : undefined);

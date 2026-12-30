@@ -43,7 +43,7 @@ export function estProjet(z: unknown): boolean;
 export function fermeParLeProjet(de: string, vers: string | null): boolean;
 
 /** Les surfaces du noyau : portes de `noyau`, seuls modules de `src/noyau/` et `src/scenes/` qui réexportent. */
-export const SURFACES_DU_NOYAU: readonly ["src/noyau/index.ts", "src/noyau/vocabulaireDesModeles.ts"];
+export const SURFACES_DU_NOYAU: readonly ["src/noyau/index.ts", "src/noyau/vocabulaireDesModeles.ts", "src/noyau/vocabulaireDesRegles.ts"];
 
 /** Les zones dont la production ne réexporte rien hors des surfaces du noyau. */
 export const ZONES_SANS_REEXPORTATION: readonly string[];

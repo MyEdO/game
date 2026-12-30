@@ -5,7 +5,7 @@ import { document } from '../../grammaire/document';
 import { flowDuSymptomeSchema } from '../../grammaire/mecanique/usages';
 import { conditionSchema, hasConditionSchema } from '../../grammaire/mecanique/conditions';
 import { noeudTestFixe } from '../../grammaire/mecanique/tests';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { sujetDuJetSchema, type SujetDuJet } from '../../grammaire/mecanique/valeursDOp';
 import { idDe, ref } from '../../grammaire/ref';

@@ -1,9 +1,10 @@
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { IdDeTalentAApprendre, IdDePossession, IdDeDisciplineDeDressage } from '../designations';
 import type { IdDeSource } from '../entreprises';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { fromBrass } from '../../engine/money';
-import { activityById, learnOptionOf } from '../../engine/activities';
+import { activityById } from '../../engine/activities';
+import { learnOptionOf } from '../../engine/apprentissage';
 import { prixDeLEtape, refusDeBourse, refusDuPrix } from '../bourseFlow';
 import type { MetaDuPrix } from '../bourseFlow';
 import { refusDePx } from '../depenseDePx';

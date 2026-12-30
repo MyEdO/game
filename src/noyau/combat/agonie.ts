@@ -9,9 +9,8 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Applique } from '../../engine/faits';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import {
-  causeDeLaMortLente, COND, deDAgonie, inDeathCondition, lireLeDeDAgonie, sourceDeLEtat, tickDeath,
-} from '../../engine/conditions';
+import { causeDeLaMortLente, deDAgonie, inDeathCondition, lireLeDeDAgonie, tickDeath } from '../../engine/conditions';
+import { sourceDeLEtat } from '../../engine/poseDesEtats';
 import { fateSaveOrDie } from '../../engine/fortune';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -19,6 +18,7 @@ import { t } from '../../i18n';
 import { touchActors } from '../combatOrParty';
 import { dieStep } from '../etapesSansTest';
 import { idDansLaSequence } from '../rollSeam';
+import { COND } from '../../engine/etatsNommes';
 
 const AGONIE = 'agonie';
 

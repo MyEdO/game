@@ -20,7 +20,7 @@ import { garanti } from '../../lib/garanti';
 import { prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { bus, EVT } from '../bus';
-import { poserLaCourante, reposerLaCourante } from '../cascade';
+import { poserLaCourante, reposerLaCourante } from '../jetDeLEtape';
 import { evDuGeste, journaliser } from '../combatLog';
 import { rompreAuTestManque } from '../critiqueDeNavire';
 import type { Jeu } from '../etat';
@@ -34,7 +34,8 @@ import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglage
 import { buildBand } from '../bandes';
 import { displayStep } from '../etapesSansTest';
 import { idDansLaSequence, monoStep, openSequence } from '../rollSeam';
-import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
+import { navigationDuNavire, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
+import { propulsionEnJeu, ventSurLaCoque } from '../conseilDeBord';
 import {
   applyShipManeuver,
   deriveManeuver,

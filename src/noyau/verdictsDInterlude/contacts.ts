@@ -9,7 +9,7 @@ import { actorStatus, standingsAGravir } from '../../engine/social';
 import { carriereOfferte } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { toBrass, statusBudgetBrass } from '../../engine/money';
 import { statusIncomeMax } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { garanti } from '../../lib/garanti';
 import { opsDuFlow } from './cibles';
 

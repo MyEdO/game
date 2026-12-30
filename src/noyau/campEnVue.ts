@@ -3,7 +3,8 @@
  * lui, ce qu'il rapporte et ce qu'il ouvre à qui le tient, les lieux où il mène, les ordres qui s'y donnent. Lecteur PUR.
  */
 import type { ExposureLevel } from '../engine/corruption';
-import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { refusDAcces, walkFlow } from '../engine/flowCore';
 import { aidesDuLieu } from '../engine/magicEnvironment';
 import { nomDe } from '../engine/nom';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
@@ -30,7 +31,8 @@ import { perilDeLaFouille, type PerilDeLaFouille } from './sites';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
 import { lieuxAEclairer } from './vueDesBandes';
-import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
+import { otherEnd, routesConnues } from './routesDuPlan';
+import { placeServices, type MapPlace } from './worldMap';
 
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
  *  Corruption ; l'hostilité d'une faction ; ou l'avantage `nom` que ses `ops` valent à toute la bande. */

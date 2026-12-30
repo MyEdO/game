@@ -18,30 +18,24 @@
 import { maxBy } from '../engine/pick';
 import {
   abriTrouve,
-  specsAuTest,
   travelActivitySpec,
   travelActivitySpecs,
   type TravelActivitySpec,
-  activitesDeVoyage,
-  activitiesFor,
   aggregateActivityOutcomes,
-  activityById,
   chasseAvecDesBetes,
   competencesAPratiquer,
   defaultTravelRole,
   guetVeille,
   meilleureActivite,
-  posteEpingle,
   refusCandidatActivite,
-  stageAssignmentFromRoles,
   viseUnGibier,
-  voiesDuGibier,
   type ActivityDef,
   type DrARepartir,
   type StagePosting,
   type TravelActivityResult,
   type StageOutcome,
-} from '../engine/activities';
+} from '../engine/equipageDEtape';
+import { specsAuTest, activitesDeVoyage, activitiesFor, activityById, posteEpingle, stageAssignmentFromRoles, voiesDuGibier } from '../engine/activities';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
@@ -61,7 +55,9 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
+import { pionsRetirables, retirerLEtat } from '../engine/poseDesEtats';
+import { removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Applique } from '../engine/faits';
 import { extendedTestSteps } from '../engine/paliersDeTest';
 import { isDoubleRoll } from '../engine/tests';
@@ -75,11 +71,8 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import {
-  entreeDeGeste,
-  type RaisonDuRefus,
-  entreeDeSansObjet,
-} from '../engine/journal';
+import { entreeDeGeste, entreeDeSansObjet } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import { avecLesDus } from './maladiesALaPorte';
 import { milieuxAuSite } from './milieuxDeLaCarte';
@@ -119,13 +112,15 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeHeros, IdDeRoute } from './designations';
-import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { denouerLaRangee, pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail } from './libellesDeJet';
-import { postingTenu, type JetDEtendu } from '../engine/activities';
+import { postingTenu } from '../engine/activities';
+import { type JetDEtendu } from '../engine/equipageDEtape';
 import { refuserGesteDuSiege } from './refusVisible';
 import { betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';

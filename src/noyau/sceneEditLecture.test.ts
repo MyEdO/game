@@ -3,11 +3,12 @@
  * (`LDB 77 l.7`) en tête ; les caps qu'une entité peut prendre, ceux que son type admet (`capDecorAdmis`).
  */
 import { describe, expect, it } from 'vitest';
-import { capsOfferts, choixDuChamp, DOCUMENTS, fichesDePersonnage, formulaireDe } from './sceneEditLecture';
+import { capsOfferts, DOCUMENTS, fichesDePersonnage } from './sceneEditLecture';
+import { choixDuChamp, formulaireDe } from './porteursDuProjet';
 import { sourceServie } from './edition/adresseDeProse';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene, type SceneEntity } from './monde/scene';
-import { documentDeProjet } from './worldMap';
+import { type SceneEntity } from './monde/scene';
+import { documentDeProjet } from './documentDeProjet';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -19,6 +20,7 @@ import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/regl
 import type { z } from 'zod';
 import type { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
+import { emptyScene } from './monde/sceneNeuve';
 
 const VIDE = catalogueDeTest({});
 const DECOR = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'decor-de-lecture', undefined, VIDE));

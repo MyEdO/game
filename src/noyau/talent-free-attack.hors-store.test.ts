@@ -13,7 +13,7 @@ import { avanceEtapeCascade, jouerLaMaladresse, jouerLaFrappe } from './cascade.
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { setCadence } from '../engine/cadence';
 import { setRule } from '../engine/policy';
 import { applySummon } from './summonFlow';

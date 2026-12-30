@@ -1,6 +1,6 @@
 /** La session d'édition, le geste `valeur` : un champ de la scène, d'une entité, d'un navire, d'une coque. */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, isWalkable, type Scene } from '../monde/scene';
+import { isWalkable, type Scene } from '../monde/scene';
 import { buildScene } from '../mapSpec';
 import {
   avertissementsDeLaSession,
@@ -21,7 +21,8 @@ import { fauteDAppui } from '../monde/poseDuDecor';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { garanti } from '../../lib/garanti';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
-import { capsOfferts, choixDuChamp, entiteDeLaSelection, formulaireDe, porteurDeLaSel, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
+import { capsOfferts, entiteDeLaSelection, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
+import { choixDuChamp, formulaireDe, porteurDeLaSel } from '../porteursDuProjet';
 import { champsDeclares, champsDuRecord, choixDuNoeud, elementDuNoeud, recordDuNoeud } from '../codex/editFields';
 import { apparencesDObjetsSchema } from '../../data/schemas/grammaire/valeurs/objets';
 import { couleursSchema, slotSchema } from '../../data/schemas/grammaire/valeurs/apparence';
@@ -44,6 +45,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
 import { cadre, eauDuBassin, NARRATIF_VIDE, ouverte, ouverteSur, point, SANS_SOURCE } from './session.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Une rade : la cogue `cogue-pirate` (Amélioration `renforce` 1, un canon moyen chargé de boulets), une autre coque, deux
  *  personnages sans coque. */

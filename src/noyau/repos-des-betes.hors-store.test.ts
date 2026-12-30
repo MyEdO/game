@@ -8,7 +8,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { betesHorsRencontre } from './monde/combatants';
 import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { beteDeTest, catalogueDeLaBete } from './monde/beteDeTest.testkit';
 import { projeterLaBete } from './monde/spawn';

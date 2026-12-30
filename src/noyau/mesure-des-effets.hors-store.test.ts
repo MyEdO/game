@@ -32,9 +32,12 @@ import { buildAiInput } from './combat/vueIA';
 import { drFixe } from '../engine/tests.testkit';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
-import { expectedDamage, harmOfOps, spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
-import { emptyScene, type Scene } from './monde/scene';
+import { expectedDamage, harmOfOps } from './monde/aiSpellValue';
+import { spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone } from './monde/valeurDUneManoeuvre';
+import { type SpellEvalCtx } from './monde/pesees';
+import { type Scene } from './monde/scene';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CATALOGUES = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
 type Coeur = keyof typeof CATALOGUES;

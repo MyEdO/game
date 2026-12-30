@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { drDuJetDeFocalisation } from '../engine/magic';
+import { drDuJetDeFocalisation } from '../engine/testDeMagie';
 import { testAvantLHostilite } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';

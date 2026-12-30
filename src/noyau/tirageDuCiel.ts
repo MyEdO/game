@@ -10,7 +10,7 @@ import type { AxeDuCiel } from '../data/schemas/grammaire/valeurs/meteo';
 import { findTableEntry } from '../engine/tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
-import type { TableStepDef } from './cascade';
+import type { TableStepDef } from './tableDEtape';
 import { decalageDeMeteoDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';

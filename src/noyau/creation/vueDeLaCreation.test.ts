@@ -3,50 +3,50 @@
  * dé ne parle avant le geste qui le jette.
  */
 import { describe, it, expect } from 'vitest';
+import { apercuDuHeros, buildHero } from './choixDuBrouillon';
 import {
-  apercuDuHeros,
-  buildHero,
   draftFromHero,
   carrieresOffertes,
   draftLevel,
   draftSpecies,
-  desDesDotations,
-  draftWealth,
   dotationsDuNiveauSuivantOffertes,
   gainDEspece,
-  gainDesCaracteristiques,
   gainDeCarriere,
-  xpTotal,
   careerCharKeys,
   dotationsParSource,
   withVariante,
   especesOffertes,
   languesDEspece,
   newDraft,
-  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeSecondLancer,
   avecLeJetDEspece,
-  speciesSkillRefs,
-  speciesTalentChoiceEntries,
-  speciesTalentFixedEntries,
-  speciesTalentRandomDrawn,
   especesQuiOffrent,
   rangeesDuTirageDEspece,
   recrueDeLaCarriere,
   withCareer,
-  withCareerTalent,
   withClasse,
   withCoastalSwap,
   withSpecies,
-  withSpeciesTalentChoice,
   type CreatorDraft,
+} from './tiragesDuBrouillon';
+import {
+  desDesDotations,
+  draftWealth,
+  gainDesCaracteristiques,
+  xpTotal,
+  choixDeSortsDuBrouillon,
+  speciesSkillRefs,
+  speciesTalentChoiceEntries,
+  speciesTalentFixedEntries,
+  speciesTalentRandomDrawn,
+  withCareerTalent,
+  withSpeciesTalentChoice,
 } from './brouillon';
 import { avecLeNom, avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
 import {
   acquisDuBrouillon,
-  apresLeGeste,
   brouillonDeLaPartie,
   etatCivilDuBrouillon,
   pagesAtteignables,
@@ -54,9 +54,8 @@ import {
   refusDeLaPage,
   rubriquesDeLaPage,
   type PageDeCreation,
-  type GesteDuBrouillon,
-  type RubriqueDeCreation,
 } from './vueDeLaCreation';
+import { apresLeGeste, type GesteDuBrouillon, type RubriqueDeCreation } from './pagesDeLaCreation';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from '../../hote/varianteDEspece.testkit';
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import { cleDuTrait } from '../../engine/statEntry';

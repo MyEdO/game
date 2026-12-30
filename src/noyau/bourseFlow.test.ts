@@ -20,14 +20,14 @@ import { SOURCE_DE_TEST } from './bourse.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { bourseInstanceOf, ensureBourse, bourseOf } from '../engine/bourse';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { subtract, type Money } from '../engine/money';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 

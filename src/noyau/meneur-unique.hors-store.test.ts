@@ -9,7 +9,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { type WallClimb } from './monde/escalade';
 import { seatPoseOf, type SeatOccupant } from './monde/seating';
 import { CAP_GROUPE, capDuGroupe, meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
@@ -23,6 +23,7 @@ import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engi
 import { engage } from './creation/engagement.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

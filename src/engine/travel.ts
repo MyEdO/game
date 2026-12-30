@@ -22,7 +22,7 @@ import type { IconId } from '../data/schemas/icons';
 import { Combatant } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import type { Possession } from './possession';
-import { poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
 import { qualiteACapacite } from './qualities/dispatch';

@@ -1,10 +1,11 @@
 import { catalogueDeTest } from './../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, heightAt, tileAt } from './monde/scene';
+import { heightAt, tileAt } from './monde/scene';
 import { empriseDuPinceau } from './sceneEditLecture';
 import { paintHeight } from './sceneEdit/murs';
 import { paintTiles } from './sceneEdit/terrain';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

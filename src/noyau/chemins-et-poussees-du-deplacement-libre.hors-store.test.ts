@@ -21,7 +21,7 @@ import { heroDuDuel, poser } from './combatDeTest.testkit';
 import { completeFlee } from './combat/finDeCombat';
 import { computeMoveReach } from './combat/deplacement';
 import { displaceSmaller, reculPerturbant } from './combatPlacement';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { marcherLeChemin } from './marcheDuGroupe';
 import { formationDeCombat, moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, memeNiveau } from './monde/espaceDeLaScene';

@@ -12,7 +12,8 @@ import { bourseOf } from '../engine/bourse';
 import type { ItemInstance, Weapon } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from '../noyau/index';
-import { initialNet, type BattleState } from '../noyau/etat';
+import { initialNet } from '../noyau/etat';
+import { type BattleState } from '../noyau/etatDeBataille';
 import { attackPlan } from '../noyau/combat/resolution';
 import { castRefused } from '../noyau/combat/incantation';
 import { openAttackCascade } from '../noyau/combat/attaque';
@@ -28,7 +29,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 

@@ -4,7 +4,8 @@
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
 import { surfaceDAtterrissage } from './monde/escalade';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
@@ -40,7 +41,8 @@ import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBa
 import { emitCombatEvent } from './combatEvents';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
-import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
+import { finDEffet, removeActiveEffects } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { chuteDe, type OpsCtx } from '../engine/ops/contexte';
 import { requiredTerrains } from '../engine/ops/passifs';
 import type { Applique } from '../engine/faits';
@@ -70,7 +72,7 @@ import {
   seChevauchent,
 } from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
-import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { jouerLaPriseDeZone } from './combat/testsSubis';
 import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';

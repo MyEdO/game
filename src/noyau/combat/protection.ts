@@ -22,11 +22,12 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { decelableEnEmbuscade } from '../../engine/perception';
 import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
-import { isOutOfAction, COND } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { idsDuNoeud } from '../../engine/disease';
 import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
-import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './triggeredTest';
+import { runCombatFlow } from './triggeredTest';
+import { rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './jetDuTestDeclenche';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
 import { prevenirLesGraveurs, signalDUnRodeur, sonnerLAlerte } from './entreeDansLAura';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -36,6 +37,7 @@ import { monoStep, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
+import { COND } from '../../engine/etatsNommes';
 
 /** L'étape `protection` : le Test de `attaquant` avant de frapper `cible`, ou de lui lancer un Sort hostile (`sortRetenu`) ; la
  *  garde de la cible (`gardeParFM`), qui ne tient que l'attaque, ou un effet entre eux (`testAvantLHostilite`), le

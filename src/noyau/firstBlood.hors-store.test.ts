@@ -11,7 +11,7 @@ import { firedWeapon } from './combat/arme';
 import { resolveAttack } from './combat/resolution';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Scene } from './monde/scene';
 import type { Weapon } from '../engine/types';
 import type { FaitApplique } from '../engine/faits';

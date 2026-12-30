@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 import { terrainDuPourtour } from './lumiereDeLaScene';
 import { arena } from './mapSpec';
-import { dansLaZoneJouable, emptyScene, isWalkable, startOf, tileAt, type Scene, type SceneEntity } from './monde/scene';
+import { dansLaZoneJouable, isWalkable, startOf, tileAt, type Scene, type SceneEntity } from './monde/scene';
 import { entiteFootTiles } from './monde/footprint';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { paintTiles } from './sceneEdit/terrain';
@@ -14,6 +14,7 @@ import { entiteDeLaSelection, type ProjetDEdition } from './sceneEditLecture';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../data/schemas/props.types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const VIDE = catalogueDeTest({});
 const boite = (xM: number) => ({ capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM, yM: 1, hM: 1 }, material: 'bois-chene' }] }) as const satisfies PropData['volume'];

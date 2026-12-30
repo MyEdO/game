@@ -3,9 +3,10 @@ import type { IdDeCompagnie, IdDeMembre, IdDActivite, IdDEntrainement, IdDeTalen
 import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from '../../engine/types';
 import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { VerdictDePoursuite } from '../../engine/pursuit';
-import type { BatailleRendue, SuiteDeBataille } from '../massBattleFlow';
+import type { BatailleRendue } from '../massBattleFlow';
+import type { SuiteDeBataille } from '../chocDeBataille';
 import type { JetPourToucher } from '../../engine/items/armure';
 import type { Pt } from '../monde/path';
 import type { FormuleLiee } from '../../engine/ops/formules';
@@ -156,10 +157,10 @@ export type Cloture =
   | { verbe: 'jeterLActiviteConfiee'; id: string; effet: Extract<Effect, { type: 'confierUneActivite' }>; heroId: string; label: string; malus?: number; faces: FacesDeNaissance }
   /** L'entrée du groupe dans l'embuscade `then`, sa bande tirée au flux `flux` et aux faces `faces` (`travelFlow.ts`).
    *  MyEdO/game#7502 ; #7589 */
-  | { verbe: 'entrerDansLEmbuscade'; then: import('../travelFlow').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
+  | { verbe: 'entrerDansLEmbuscade'; then: import('../devisDeTrajet').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
   /** L'entrée du héros `id` né de la fiche de créature `fiche` aux faces `faces`, recruté par le siège `siege`
    *  (`partyFlow.recruterLeHeros`). #7589 */
-  | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../partyFlow').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }
+  | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../compositionDuGroupe').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }
   /** Ce qui suit une passe de l'opération, ses Blessures subies (`medicFlow.suivreLaPasse`). LDB 12 l.172 ; RM 31 l.33 */
   | { verbe: 'suivreLaPasse'; minutes: number }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
@@ -193,7 +194,7 @@ export type Cloture =
   /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 83 l.123 */
   | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; issue: IssueDuCoupDeFuite }
   | {
-    verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
+    verbe: 'reprendreLaNuit'; p: import('../chambresDuRepos').PendingRest; nightsLeft: number;
     extraContagion: import('../contagion').ContagionSpec[]; reprise?: import('../restFlow').RepriseDeLaNuitReglee;
   }
   | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
@@ -260,7 +261,7 @@ export type Cloture =
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`voyageEnMer/perils.ts`).
    *  MDG 79 l.173 ; MDG 56 l.37, l.97 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
-  /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
+  /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`avanceeDuTrajet.ts`).
    *  EDOC 044 l.85-105 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
   /** Le jour du véhicule à machine continue derrière un incident (`machineEnRoute.ts`). EW 17 */
@@ -292,7 +293,7 @@ export type Cloture =
    *  et qui attend (`combat/toucheDuCoup.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
-   *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
+   *  cible avant eux (`effetsDeManoeuvre.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
   /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 79 l.79 */
   | { verbe: 'compterLUsure'; avant: number }
@@ -382,5 +383,5 @@ export interface DesarmementEnSuspens {
 /** Le geste qu'une étape retient et rejoue par son verbe : celui du joueur, ou un commit de clic de la machinerie. */
 export interface GesteRetenu {
   verbe: keyof import('../actionsDuNoyau').ActionsDuNoyau | keyof import('../machinerieDuNoyau').MachinerieDuNoyau;
-  args: import('../etat').ValeurJson[];
+  args: import('../etatDesCompagnies').ValeurJson[];
 }

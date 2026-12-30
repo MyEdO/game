@@ -7,7 +7,8 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { evaluateMissile, degatsDuProjectile, type CastResult } from './magic';
+import { evaluateMissile, degatsDuProjectile } from './testDeMagie';
+import { type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

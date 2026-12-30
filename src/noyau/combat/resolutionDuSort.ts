@@ -6,33 +6,32 @@ import type { PoseCouverte } from '../monde/zones';
 import {
   type CastResult,
   type CritChoice,
-  type MissileResult,
-  applyFullPower,
-  castInfoIsPrayer,
   consignerLaPriere,
   consumeMalepierre,
-  contrecoupsDuSort,
-  diviniteDeLaPriere,
-  drDuSortContre,
-  entreeDIncantation,
-  estUneRune,
-  evaluateMissile,
-  incantationCritique,
   incantationFocaliseeEchouee,
   isMagicMissile,
-  issueDuJetDIncantation,
   lancerVideLaReserve,
   maitriseLaMalepierre,
   malepierreItemOf,
+  pechesDeLaPriereRepetee,
+  reserveDeFocalisation,
+} from '../../engine/magic';
+import {
+  type MissileResult,
+  applyFullPower,
+  drDuSortContre,
+  entreeDIncantation,
+  evaluateMissile,
+  incantationCritique,
+  issueDuJetDIncantation,
   margeSurLeNi,
   modDeZoneContre,
-  pechesDeLaPriereRepetee,
   porteeDuLancement,
-  reserveDeFocalisation,
   sortDesVoisins,
   sousLaResistance,
   spellSLFor,
-} from '../../engine/magic';
+} from '../../engine/testDeMagie';
+import { castInfoIsPrayer, contrecoupsDuSort, diviniteDeLaPriere, estUneRune } from '../../engine/canauxDeMagie';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Combatant, HitLocation } from '../../engine/types';
@@ -87,7 +86,9 @@ import { auDomaineDuLancement, domaineDuLancement, partsDuSort } from '../../eng
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeSansObjet } from '../../engine/journal';
 import { groupesPris, optionsDuLancement } from '../../engine/optionsDuLancement';
 import { effectivelyHostile } from '../../engine/relations';
-import { aUnePasseDuLanceur, evalCondition, spellEffectOps, spellFlowFor, spellOps } from '../../engine/flowCore';
+import { aUnePasseDuLanceur } from '../../engine/marcheDuFlux';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellEffectOps, spellFlowFor, spellOps } from '../../engine/flowCore';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { echelleDe } from '../../geometry/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -108,7 +109,7 @@ import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { appliquerLeLancerSurCible, appliquerTouchePourCible, jouerLeRebond } from './sortSurCible';
 import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { emitCombatEvent } from '../combatEvents';
 import type { RebondDeChaine } from '../pendings/critique';
 import { inBattleId } from '../monde/combatants';
@@ -121,7 +122,7 @@ import { overcastSourceOf } from '../../engine/overcast';
 import { energiesManiees } from '../../engine/energieEtrangere';
 import { effetsDesAttributs, flowDuDomaine } from '../../engine/domainAttributes';
 import { runCombatFlow } from './triggeredTest';
-import { applyTriggeredEffects, jouerLAgression, jouerLePort } from '../triggeredEffects';
+import { applyTriggeredEffects, jouerLAgression, jouerLePort } from '../declenchement';
 import { applyOps } from '../../engine/ops';
 import { occupants } from '../monde/combatGeometry';
 import { sortSEnPrendA } from '../infraction';

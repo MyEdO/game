@@ -36,7 +36,7 @@ const surfaceSchema = z.enum([
   'bandeau-de-phase', 'interlude', 'pastille-etat', 'pastille-entite', 'frise', 'geste-secondaire',
 ]);
 
-/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/actionRegistry.ts`). */
+/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/gestesOfferts.ts`). */
 export const GATES_D_ACTION = [
   'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-a-acheter', 'avantage-de-groupe', 'avantage-suffisant', 'adversaire-au-contact', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
@@ -100,13 +100,13 @@ export const DESSINS_DES_PARTS = {
 
 const champs = {
   surface: surfaceSchema,
-  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/actionRegistry.ts`), ou LISTE d'ids :
+  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/gestesOfferts.ts`), ou LISTE d'ids :
    *  ils se composent alors par l'ET séquentiel d'`actionGate` (toutes passent, sinon la première
    *  raison refusée est rendue). Une condition de plus sur une action = un id de plus ici. */
   gate: z.union([z.enum(GATES_D_ACTION), z.array(z.enum(GATES_D_ACTION)).min(2)]),
   /** Id de SÉLECTEUR impur enregistré dans `ACTION_CANDIDATES` (liste des cibles/objets offerts). */
   candidates: z.enum(SELECTEURS_D_ACTION).optional(),
-  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/actionRegistry.ts`) : le verbe qui joue l'offre et ses arguments,
+  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/verbesDeLaBarre.ts`) : le verbe qui joue l'offre et ses arguments,
    *  résolu au chargement du registre. Absent = `blocked`. */
   run: z.enum(RUNS_D_ACTION).optional(),
   /** Id de `TargetingMode` (`src/noyau/targetingModes.ts`) armé par cette action. */

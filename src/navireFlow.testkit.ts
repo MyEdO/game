@@ -4,17 +4,17 @@ import { beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './noyau/banc.testkit';
 import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
 import { seedBattleRng } from './noyau/battleRng';
-import { emptyScene } from './noyau/monde/scene';
 import type { WorldMap } from './noyau/worldMap';
 import { catalogueDeTest, livreDe } from './data/schemas/catalogue/catalogueDeTest.testkit';
 import type { SeaEventDef } from './engine/seaVoyage';
 import { type Flow } from './engine/flowCore';
-import { mecaniqueDe } from './data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from './data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from './data/schemas/grammaire/mecanique/regimes';
 import { lotsDeCale } from './engine/caleDeTest.testkit';
 import { lieuDeTest } from './engine/lieuDeTest.testkit';
 import { avecLaPosition } from './noyau/compagnies';
 import { moralDeTest } from './engine/moralDeTest.testkit';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 export const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;

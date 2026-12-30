@@ -6,9 +6,9 @@ import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { EffectTrigger, TriggeredEffect } from '../engine/flowCore';
 import { setGrapple } from '../engine/grapple';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -28,6 +28,7 @@ import { poser } from './combatDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import type { CascadeRoll } from './pendings/cascade';
+import { COND } from '../engine/etatsNommes';
 
 beforeEach(() => { vi.restoreAllMocks(); });
 

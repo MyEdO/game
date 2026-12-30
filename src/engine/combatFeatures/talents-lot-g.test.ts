@@ -27,8 +27,9 @@ import {
   offHandPenalty,
   sourceDeLaCapacite,
 } from './dispatch';
-import { talentSpellDRMod } from '../magic';
-import { attackModifiers, woundsFromHit } from '../combat';
+import { talentSpellDRMod } from '../testDeMagie';
+import { attackModifiers } from '../modificateursDAttaque';
+import { woundsFromHit } from '../combat';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
 import { ligneDeValeur, refDeRegle } from '../reglesChiffrees';

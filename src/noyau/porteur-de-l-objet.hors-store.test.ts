@@ -15,7 +15,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { verserEnBourse } from './bourse.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import type { WorldMap } from './worldMap';
 import { initialNet } from './etat';
@@ -26,6 +26,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();

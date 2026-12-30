@@ -1,6 +1,6 @@
 import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
 import type { EscaladeEnAttente } from '../monde/climbMove';
-import type { ModeDeMarche } from '../merchantFlow';
+import type { ModeDeMarche } from '../etalDuMarchand';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';

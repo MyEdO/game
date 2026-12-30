@@ -3,7 +3,7 @@
  *  MyEdO/game#7507, MyEdO/game#6553 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
-import { apparenceDuCombattant } from '../../src/hote/projection';
+import { apparenceDuCombattant } from '../../src/hote/figurinesEnVue';
 import { dialogue } from '../kit/dialogues';
 import { monterLeGabarit } from '../kit/gabarits';
 import {

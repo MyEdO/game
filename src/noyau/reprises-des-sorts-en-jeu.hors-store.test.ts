@@ -7,7 +7,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { SpellData } from '../data';
-import { defenseModifiers, type AttackResult } from '../engine/combat';
+import { defenseModifiers } from '../engine/modificateursDAttaque';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { minutesDeCalendrier } from '../engine/clock';

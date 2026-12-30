@@ -4,7 +4,7 @@ import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import type { CritChoice } from '../engine/magic';
 import { draineCascade } from './cascade.testkit';
-import { entreeDIncantation, evaluateMissile, type MissileResult } from '../engine/magic';
+import { entreeDIncantation, evaluateMissile, type MissileResult } from '../engine/testDeMagie';
 import { bus, EVT } from './bus';
 import { type SpellData, findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';

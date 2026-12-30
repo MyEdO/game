@@ -6,21 +6,12 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  REDERIVATIONS,
-  jetDAttaque,
-  deAuChoixContre,
-  finishMelee,
-  finishRanged,
-  frozenDifficulty,
-  hydrateAttackTR,
-  paireTenue,
-  rederivePassiveAttack,
-  substitutionJetee,
-  type AttackResult,
-} from '../../engine/combat';
+import { REDERIVATIONS, frozenDifficulty, hydrateAttackTR, paireTenue } from '../../engine/modificateursDAttaque';
+import { jetDAttaque, deAuChoixContre, finishMelee } from '../../engine/combat';
+import { finishRanged } from '../../engine/toucheResolue';
+import { substitutionJetee, type AttackResult } from '../../engine/modeDeCombat';
 import { entreeDeFait } from '../../engine/faits';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
 import { effetAgissant } from '../../engine/suspension';
@@ -32,7 +23,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
 import { defenseDuPilote } from '../altitudeDuVol';
 import { bus, EVT } from '../bus';
-import { annulerLEtapeCourante } from '../cascade';
+import { annulerLEtapeCourante } from '../piloteDeCascade';
 import { ev, prolonger } from '../combatLog';
 import { bestDefenseMode } from '../combatManeuvers';
 import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
@@ -54,6 +45,7 @@ import { plancherOpposeForce, porteeDuCoup } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
 import { bouclierDuBinomeEnDefense } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
+import { rederivePassiveAttack } from '../../engine/attaqueSansOpposition';
 
 /** Le jet que joue l'étape d'attaque courante : le cycle de l'attaque, sur l'attaque que l'étape porte (`meta.coup`). Son premier
  *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `clotureDeLaCascade.ts`). */

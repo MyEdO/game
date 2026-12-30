@@ -25,7 +25,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
-import { applyEquip, refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import { applyEquip, refusDePorter, refusEmplacementDeMain } from './progressionDuHeros';
 import type { LootGear } from './pendings/butin';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 

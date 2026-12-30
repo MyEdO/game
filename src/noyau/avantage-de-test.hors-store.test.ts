@@ -7,21 +7,22 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { applyEffects } from './effets/effets';
-import { activityById, type ActivityDef } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { pratiquer } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { finDEffet } from '../engine/conditions';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 

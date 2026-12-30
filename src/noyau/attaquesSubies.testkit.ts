@@ -1,7 +1,7 @@
 /** Les séries d'attaques des essais. */
 import { type Banc } from './banc.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

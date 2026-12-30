@@ -5,7 +5,6 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { avecLeCalendrierDeFixture } from '../../engine/profilsDeVoyageDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
-import { emptyScene } from '../monde/scene';
 import { seedBattleRng } from '../battleRng';
 import { ouvrirLeTestDEquipage } from '../navireOps';
 
@@ -17,6 +16,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../worldMap';
 import { planEnMer } from '../aubeDeVoyage.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Le rôle, le type de Test d'équipage, l'enjeu et le navire de la fixture. */
 const ROLE = 'role-de-l-equipage-de-test';

@@ -11,7 +11,8 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus, SuiteDUnSiege } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { SuiteDUnSiege } from '../engine/journal';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -33,7 +34,7 @@ import {
   type VivresDUnePlace,
 } from '../engine/siegeDUnePlace';
 import { peutTenter, testValue } from '../engine/skills';
-import { cibleDuTesteur } from '../engine/conditions';
+import { cibleDuTesteur } from '../engine/porteeDUnTest';
 import { cibleDuTest, estJete } from '../engine/tests';
 import { drDesCentDes } from '../engine/probabilitesDeTest';
 import { currentSeason } from '../engine/travelStages';
@@ -41,7 +42,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { puiser } from './bourseDuLieu';
 import { connaitLesPrisonniers, toucherLaRancon } from './captifs';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, estDUnJoueur, membresDebout } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';

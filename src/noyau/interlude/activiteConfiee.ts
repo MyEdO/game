@@ -28,7 +28,7 @@ import { activitiesFor, activityById } from '../../engine/activities';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { surLeDRDuJeteur } from '../combat/triggeredTest';
+import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
 import { offertASonEdition, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -51,7 +51,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { nomDe } from '../../engine/nom';
 import { refusDAccesDuPreneur } from '../interactionsDExploration';
 import { entreeDeDonnee, entreeDuJetCache } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { CONSCIENCE_DE_L_EXECUTANT, ORDRE_A_L_EXECUTANT } from './tables';
 import { INTERLUDE_PURPOSE } from './budget';
 

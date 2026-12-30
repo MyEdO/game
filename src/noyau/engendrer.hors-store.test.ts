@@ -25,7 +25,7 @@ import {
 } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { resumeSuspendedCascade } from './cascade';
+import { resumeSuspendedCascade } from './piloteDeCascade';
 import { applyEffects } from './effets/effets';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { refusDEngendrer } from './engendrer';
@@ -33,11 +33,12 @@ import { objectifsDeLOffre } from './lieuFlow';
 import { lieuEnVue } from './lieuEnVue';
 import type { PlaceService, WorldMap } from './worldMap';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { newEffect } from './valeursNeuves';
 import { scenario } from '../scenes/test-scenarios/pnj-tire-par-generateur';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PROSE_DE_LA_CUISINE = 'Un cuisinier pressé.';
 const TABLES = LIVRE_DU_GENERATEUR['tables.json']!.map((table) => (table.id === 'cuisine' ? { ...table, entries: table.entries.map((r) => ({ ...r, desc: PROSE_DE_LA_CUISINE })) } : table));

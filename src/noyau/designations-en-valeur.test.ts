@@ -7,20 +7,21 @@ import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import { choixDInterlude } from './interlude/choix';
 import { appliquerLActivite } from './interlude/resolution';
 import { etapeDActivite } from './interlude/activite';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { choixDeLaBataille, type MassBattleState } from './massBattleFlow';
+import { choixDeLaBataille, type MassBattleState } from './chocDeBataille';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe } from './verdictsDInterlude/composition';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 

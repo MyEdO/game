@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
-import { toucheAuJetPose } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition } from '../engine/flowCore';
-import { stacks } from '../engine/conditions';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveMovement } from '../engine/encumbrance';
 import { totalEncumbrance } from '../engine/items/charge';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -14,12 +14,12 @@ import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
-import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

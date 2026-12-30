@@ -12,7 +12,7 @@ import { spawnEnemy } from '../../../src/noyau/monde/spawn';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { paquetDuJeu } from '../../../src/noyau';
-import { cleDuTalentAApprendre } from '../../../src/engine/activities';
+import { cleDuTalentAApprendre } from '../../../src/engine/apprentissage';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { createHero } from '../../../src/engine/character';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';

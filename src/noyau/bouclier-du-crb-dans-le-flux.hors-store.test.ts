@@ -16,7 +16,7 @@ import { setEngaged } from '../engine/engagement';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { bouclierDeFixture, QUALITE_SHIELD_FX } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';

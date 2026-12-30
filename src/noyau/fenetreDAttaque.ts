@@ -10,7 +10,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { issuesDuTest } from '../engine/conditions';
+import { issuesDuTest } from '../engine/porteeDUnTest';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { refusDAnnulerLAttaque } from './combat/jetDAttaque';
@@ -18,7 +18,8 @@ import { FLOWS } from './rollFlowSpecs';
 import { parryWeaponOf } from './combat/oppositionDuCoup';
 import { sansSesAcquis } from '../engine/suspension';
 import { composeRollLabel, stepPrecision, type RollLabelRef } from './libellesDeJet';
-import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
+import { oppositionDuCoup } from './jetsEnVue';
+import { type OppositionEnVue } from './detailsDeJet';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { porteurParId } from './monde/combatants';
 import { attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
@@ -26,7 +27,7 @@ import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALoc
 import { previewAttack, previewDefense } from './combat/apercu';
 import { distanceDeLAttaque, feinteDuCoupEnAttente, defenseEnv, tirImposeEnAttente } from './combat/environnement';
 import { surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock } from './combat/defense';
-import { faitsAuJet, opposantDuCoup } from './combat/critique';
+import { faitsAuJet, opposantDuCoup } from './combat/deroulementDesCritiques';
 import { defenseDeMelee } from './combatManeuvers';
 import { defenseDuPilote } from './altitudeDuVol';
 import { quiDefend } from './conduiteDeCoque';
@@ -45,28 +46,18 @@ import {
   type Weapon,
   type ShipPoste,
 } from '../engine/types';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { CibleMesuree } from '../engine/tests';
-import {
-  crowdMod,
-  bestRangedDefense,
-  locationLabel,
-  localisationsAbsentes,
-  peutRetenirSesCoups,
-  attackTestOf,
-  jetDAttaque,
-  isHelplessTarget,
-  coupAuJet,
-  coupAApplique,
-  localisationDuCoup,
-  substitutionJetee,
-  type SubstitutionJetee,
-} from '../engine/combat';
+import { crowdMod, isHelplessTarget, localisationDuCoup } from '../engine/modificateursDAttaque';
+import { bestRangedDefense, coupAuJet, coupAApplique } from '../engine/toucheResolue';
+import { locationLabel, localisationsAbsentes, peutRetenirSesCoups, jetDAttaque } from '../engine/combat';
+import { attackTestOf, substitutionJetee, type SubstitutionJetee } from '../engine/modeDeCombat';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { isUnarmed } from '../engine/items/arme';
 import { isInanimate, toucheeDOffice } from '../engine/structures';
-import { etatNonCumulable, hasCondition } from '../engine/conditions';
+import { etatNonCumulable } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
@@ -91,10 +82,8 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type {
-  EntreeDuCoup,
-  RaisonDuRefus,
-} from '../engine/journal';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 const NOTE_DE_RETENUE = {
   ldb: 'attaque.retenir.noteLdb', aa: 'attaque.retenir.noteAa', crb: 'attaque.retenir.noteCrb',

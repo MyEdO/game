@@ -11,7 +11,7 @@ import { datasetArray } from '../data/overrides';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { tableStepDef } from '../noyau/cascade';
+import { tableStepDef } from '../noyau/tableDEtape';
 // La FAMILLE des tables de météo s'enregistre au chargement du module de voyage : on l'importe par ce
 // qu'on en LIT (le gabarit des rangées d'une saison), jamais par un import d'effet de bord.
 import { bibliothequeDeLHote, composerLeJeu } from './catalogue';

@@ -13,8 +13,8 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { Combatant, NavalTraitRef } from '../engine/types';
-import type { DerivationDeTir } from '../engine/combat';
-import type { RaisonDuRefusDePose } from '../engine/journal';
+import type { DerivationDeTir } from '../engine/modeDeCombat';
+import type { RaisonDuRefusDePose } from '../engine/raisonsDuRefus';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -57,7 +57,7 @@ import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
 import { corpsQuiPorte } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { tireLaCoque } from '../engine/shipCritical';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { tileKey } from './monde/path';
 import { estNavire } from '../engine/coque';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';

@@ -20,7 +20,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Combatant } from '../engine/types';
 import type { LancerUnDe } from '../engine/dice';
 import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
-import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
+import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { fixerLUsureDuMateriel } from './incendieDeCoque';
 import { regarnirLesPieces } from './monde/coqueDeCampagne';
@@ -58,7 +59,7 @@ import {
   payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
   porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
-import { remiseMaximaleDeMarchandage } from './merchantFlow';
+import { remiseMaximaleDeMarchandage } from './etalDuMarchand';
 import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -111,15 +112,8 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
-import {
-  entreeDeCompte,
-  entreeDeDonnee,
-  entreeDeRefus,
-  entreeDeSansObjet,
-  type EntreeDuJournal,
-  type RaisonDuRefus,
-  type SourceDuFait,
-} from '../engine/journal';
+import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {

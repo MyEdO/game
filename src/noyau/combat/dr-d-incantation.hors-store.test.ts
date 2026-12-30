@@ -7,7 +7,7 @@ import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { PerSL } from '../../engine/ops/formules';
 import type { CastResult } from '../../engine/magic';

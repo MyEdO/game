@@ -13,7 +13,7 @@
  * Hors des Structures, laissent voir : la croisée sans volets (#1712) et une arête d'escalade seule à ciel ouvert (#6523, #4106).
  */
 import { describe, it, expect } from 'vitest';
-import { emptyScene, wallBetween, wallIsOpen, setStructureDown, type Scene, type WallSeg } from '../noyau/monde/scene';
+import { wallBetween, wallIsOpen, setStructureDown, type Scene, type WallSeg } from '../noyau/monde/scene';
 import { areteOcculte, wallOnSight } from '../noyau/monde/vueDesAretes';
 import { setDoorOpen } from '../noyau/monde/gestesDePorte';
 import { buildOpaque } from '../noyau/monde/lineOfSight';
@@ -23,6 +23,7 @@ import { refsInLine } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const structures = collectionDuCatalogue('structures', CAT);

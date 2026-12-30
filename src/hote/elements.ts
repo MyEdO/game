@@ -52,7 +52,7 @@ import type {
 } from '../noyau/index';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
-import type { EtatPourLaProjection } from './projection';
+import type { EtatPourLaProjection } from './formesDeLaProjection';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';

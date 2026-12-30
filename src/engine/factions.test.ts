@@ -15,7 +15,7 @@ import {
   type MondeEnLecture,
 } from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';

@@ -28,23 +28,19 @@ import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
 import { applyHealWounds, soinMagiqueOperant } from '../healing';
+import { LEG, type SequelleNeuve, abregerLaFracture, plaieDAmputation, poserDesSequellesPassageres, poserLesSequelles } from '../trauma';
 import {
-  LEG,
-  type SequelleNeuve,
-  abregerLaFracture,
   consolidateAmputations,
   cureCriticalWounds,
   echeanceTombee,
   estPlaieAmputation,
   guerirLaSequelle,
   permanentAmputations,
-  plaieDAmputation,
-  poserDesSequellesPassageres,
-  poserLesSequelles,
   receiveMedicalAid,
   traumaById,
-} from '../trauma';
-import { loseWounds, releaseConditionLocks } from '../conditions';
+} from '../evolutionDesTraumas';
+import { loseWounds } from '../conditions';
+import { releaseConditionLocks } from '../poseDesEtats';
 import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, releverDesMorts } from '../fortune';
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
 import { leverLesPertesLocalisees, regagnerLesCaracteristiques } from '../disease';

@@ -24,24 +24,24 @@ import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { aiCreatureFreeAttacks } from './vueIA';
 import { applyAttackResult } from './toucheDuCoup';
 import { applyCast } from './resolutionDuSort';
 import { autoCleave, accorderLAttaqueGratuite, resolveDeviation } from './suiteDuCoup';
-import { evaluateMissile, type CastResult } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
+import { type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
-import { emptyScene } from '../monde/scene';
 import { stepInteraction } from '../interactionDEtape';
 import { lectureDuTotal } from '../jetsEnVue';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { MAIN_RENDUE } from '../effets/marche';
 import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
-import { cannotDefend } from '../../engine/conditions';
+import { cannotDefend } from '../../engine/porteeDUnTest';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -51,6 +51,7 @@ import { defensePosee } from '../defenseReactive.testkit';
 import type { DefenseDue } from '../pendings/defense';
 import { attaqueEnCours } from './attaqueEnCours';
 import { attaquePosee } from '../attaque.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 

@@ -5,7 +5,8 @@ import type { MaterialEntry } from './schemas/materials.types';
 import type { EntreeVivante } from './schemas/datasets';
 import { editees } from './materials.testkit';
 import { validateScene } from '../noyau/validateScene';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /**
  * FRAÎCHEUR DES MATIÈRES (#1686 lot 3a-1) — le document des matières se mute EN PLACE

@@ -14,17 +14,18 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyCast } from './resolutionDuSort';
-import { evaluateMissile, type CastResult } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
+import { type CastResult } from '../../engine/magic';
 import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
-import { emptyScene } from '../monde/scene';
 import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

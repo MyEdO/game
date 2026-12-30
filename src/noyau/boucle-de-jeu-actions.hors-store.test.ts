@@ -11,7 +11,7 @@ import { projeterLesEtats } from '../engine/conditions';
 import { advanceTurn } from './combat/passageDuTour';
 import { computeMoveReach } from './combat/deplacement';
 import { mountUp } from './mount';
-import { combatValue } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { texteRedige } from '../hote/journal.testkit';

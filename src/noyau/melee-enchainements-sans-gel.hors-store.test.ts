@@ -7,7 +7,7 @@ import { campOf } from '../engine/relations';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { openAttackCascade } from './combat/attaque';
 import { targetingHolder } from './targetingHolder';

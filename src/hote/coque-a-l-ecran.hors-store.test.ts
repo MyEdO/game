@@ -3,7 +3,7 @@
  * marque de vol. EER 014 l.45-103 ; MDG 70 l.5-51 ; EDOC 047 l.23-38 ; #7421
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { jaugesTenues } from '../engine/jauges';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -2,7 +2,7 @@
  *  LDB 40 l.25-31 ; MyEdO/game#7680 */
 import { describe, expect, it } from 'vitest';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDu } from '../engine/catalogueDu';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';

@@ -4,7 +4,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dayIndex, minutesParSemaine } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { appliquerAtoutOptionnel, atoutsAChoisir, SANS_ATOUT } from '../engine/atoutsOptionnels';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
@@ -19,7 +19,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Ba
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 
 const CINQ = catalogueDuJeu5e();
 const CAPE = 'cape-de-dragon-des-mers';

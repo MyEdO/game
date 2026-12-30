@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs/formules';
-import { gameOpSchema } from './mecanique/opsRecursives';
+import { gameOpSchema } from './mecanique/declarationsRecursives';
 import { versDisque } from './prose';
 import { entree as sortSchema } from '../defs/magie/spells';
 import { spells } from '../../index';

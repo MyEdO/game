@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { approachFearTrigger } from './combat/tourPilote';
 import { checkFocusInterruption } from './combat/focalisation';
 import { computeRunReach, displayedReach } from './combat/deplacement';
@@ -16,7 +16,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
-import { etapeDeMarcheForcee } from './restFlow';
+import { etapeDeMarcheForcee } from './camp';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
@@ -40,6 +40,7 @@ import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle

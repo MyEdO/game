@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
+import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS } from './effets';
+import { type Dessin } from './encre';
 import { ecarterLesNoms, MARQUES, poserLesMarques, voilerLesNomsCoupes, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
 

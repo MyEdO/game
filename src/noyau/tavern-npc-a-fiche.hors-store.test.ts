@@ -30,7 +30,6 @@ import { activeSequence, sequenceDefOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -39,6 +38,7 @@ import type { PresetPnj } from '../data/schemas/defs-scenes/narratif';
 import type { SceneEntity } from './monde/scene';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

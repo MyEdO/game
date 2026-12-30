@@ -1,5 +1,6 @@
 /** Un entretien en cours : ses bornes, les faits qu'il lit une fois, et qui vit quoi. */
-import type { Jeu, Logement, MembreDeLaReserve } from '../etat';
+import type { Jeu } from '../etat';
+import type { Logement, MembreDeLaReserve } from '../etatDesCompagnies';
 import { type ServiceDuLieu, reserveAuMonde, serviceDuLieu } from '../lieuDeLaReserve';
 import type { Cotisation } from '../bourseFlow';
 import { type CouvertDuJour, caleDuGroupe, groupeDortAuMonde } from './journee';

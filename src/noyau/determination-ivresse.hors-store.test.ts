@@ -12,7 +12,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { applyOps } from '../engine/ops';
 import { testScene } from '../scenes/test-fixture';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 

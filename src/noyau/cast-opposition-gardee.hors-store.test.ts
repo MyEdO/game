@@ -9,7 +9,7 @@ import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { castingBaseValue, incantationArcane } from '../engine/magic';
+import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';
 import { effectiveChar } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';

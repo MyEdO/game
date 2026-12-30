@@ -11,7 +11,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { etatDeTourNeuf } from './combat/tour';
 import { menerLeCouple } from './combat/crochets';
 import { applyZoneCrossings } from './combatPlacement';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { placerLeCouple } from './monde/spawn';
 import { reachable } from './monde/path';
@@ -31,6 +31,7 @@ import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const MORT_VIVANT = { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } as const satisfies Condition;

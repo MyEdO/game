@@ -8,11 +8,11 @@ import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.test
 import { describe, it, expect, beforeEach } from 'vitest';
 import { currentTargetingMode } from './targetingModes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { catalogueDeTest, REGLES_DE_MAGIE } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

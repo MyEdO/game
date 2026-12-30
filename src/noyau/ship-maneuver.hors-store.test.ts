@@ -8,7 +8,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { ECHEC_SANS_JET } from '../engine/tests';
-import { emptyScene } from './monde/scene';
 import {
   applyShipManeuver,
   deriveManeuver,
@@ -27,7 +26,7 @@ import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { progressionMovement } from '../engine/shipNavigation';
 import { windEffect } from '../engine/navigationAuVent';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -43,6 +42,7 @@ import { setCadence } from '../engine/cadence';
 import { garanti } from '../lib/garanti';
 import { jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

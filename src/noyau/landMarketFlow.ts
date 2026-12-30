@@ -57,7 +57,7 @@ import {
   gossipRule,
 } from '../engine/landCargo';
 import { demasqueLeFaux } from '../engine/fauxEtMorts';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { type CargoDef, cargoTotalEnc, findCargoById, transferCargo } from '../engine/cargo';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -68,14 +68,14 @@ import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison } from './des
 import { refuserGeste } from './refusVisible';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import type { Jeu } from './etat';
-import { appraiseRefus } from './merchantFlow';
+import { appraiseRefus } from './inspectionDeLEtal';
 import { currentSeason, type Season } from '../engine/travelStages';
 import { dayIndex } from '../engine/clock';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { type RaisonDuRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
   LAND_BUY_BARGAIN_KIND,

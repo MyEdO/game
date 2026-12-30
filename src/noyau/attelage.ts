@@ -7,10 +7,10 @@ import { fichePossedee, navalMoveMult } from '../engine/navalTraits';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { estVoieTerrestre } from '../engine/coque';
 import { totalEncumbrance } from '../engine/items/charge';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   attelageCharge,
   availableAllures,

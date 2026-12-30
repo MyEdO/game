@@ -1,21 +1,16 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { GardeDeSeverite } from '../pendings/critique';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import {
-  manieSansAugmentation,
-  tirInterdit,
-  viseLaCible,
-  canFireWhileEngaged,
-  freeAttackWeapon,
-  armeALaBandeDuTir,
-  rangeBandId,
-  paireTenue,
-} from '../../engine/combat';
+import { manieSansAugmentation, tirInterdit } from '../../engine/modeDeCombat';
+import { viseLaCible, rangeBandId, paireTenue } from '../../engine/modificateursDAttaque';
+import { canFireWhileEngaged, freeAttackWeapon } from '../../engine/combat';
+import { armeALaBandeDuTir } from '../../engine/toucheResolue';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { engagesDe, isEngaged, detourneDe, areInContact, seraAverti } from '../../engine/engagement';
 import { campGain, direAuJournal } from './advantagePool';
@@ -47,7 +42,8 @@ import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, armeTientUnPion } from '../../engine/poseDesEtats';
+import { incomingAdvantage } from '../../engine/porteeDUnTest';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -72,12 +68,13 @@ import { maniementRetenu, seLargue } from '../../engine/weaponGroup';
 import type { Pt } from '../monde/path';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { memoireDeLInvisible } from './turnHooks';
-import { refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { appliquerAtoutOptionnel } from '../../engine/atoutsOptionnels';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { armeDeLaManoeuvre, manoeuvresAccordees } from '../../engine/manoeuvreDuCoup';
 import type { firedAttackBlock } from './environnement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { COND } from '../../engine/etatsNommes';
 
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 

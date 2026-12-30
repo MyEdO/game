@@ -15,7 +15,7 @@ import { EVT, bus } from '../bus';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { dualStrikeDefensePenalty } from '../../engine/combatFeatures/dispatch';
-import { poserLeDelai } from '../combatManeuvers';
+import { poserLeDelai } from '../effetsDeManoeuvre';
 import { garanti } from '../../lib/garanti';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { gratuitesDArmeRestantes } from '../refusDuTour';

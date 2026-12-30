@@ -1,29 +1,10 @@
 import { avecSigne } from '../lib/avecSigne';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  resolveMelee,
-  resolveRanged,
-  rangeBandId,
-  rangeBandName,
-  belowMinRangeBand,
-  attackModifiers,
-  psychDRAdjust,
-  resolveStrayRangedHit,
-  defenseModifiers,
-  rollMeleeDefender,
-  finishMelee,
-  resolveMeleePassive,
-  freeAttackWeapon,
-  composeAttack,
-  compositionDuCoupDansLeDos,
-  rederivePassiveAttack,
-  frozenDifficulty,
-  REDERIVATIONS,
-  attackTestLabel,
-  type ModLine,
-  type RollBreakdown,
-} from './combat';
+import { resolveMelee, resolveRanged, rangeBandName, belowMinRangeBand, resolveStrayRangedHit } from './toucheResolue';
+import { rangeBandId, attackModifiers, psychDRAdjust, defenseModifiers, composeAttack, frozenDifficulty, REDERIVATIONS } from './modificateursDAttaque';
+import { rollMeleeDefender, finishMelee, freeAttackWeapon, compositionDuCoupDansLeDos, type ModLine } from './combat';
+import { attackTestLabel, type RollBreakdown } from './modeDeCombat';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG, d100 } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';
@@ -37,6 +18,7 @@ import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
 
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));

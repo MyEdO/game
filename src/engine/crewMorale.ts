@@ -16,7 +16,7 @@ import {
 } from './tests';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
 import { findTableEntry, tableOuverte } from './tables';
-import type { RefusNonTentable } from './journal';
+import type { RefusNonTentable } from './raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';

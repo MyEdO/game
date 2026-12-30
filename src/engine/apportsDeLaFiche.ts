@@ -1,15 +1,15 @@
 /** Ce que la fiche d'un porteur ajoute à son jet neuf, sans l'état de la partie. CRB 024 l.50-63 */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDeForceOpposee } from './combatFeatures/talents';
-import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './conditions';
-import { plafondDeDR } from './magic';
+import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './porteeDUnTest';
+import { plafondDeDR } from './canauxDeMagie';
 import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops/passifs';
 import {
   soldeDuTest,
   inversionsPassives,
 } from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
-import type { ConditionCtx } from './flowCore';
+import type { ConditionCtx } from './conditionsDuFlux';
 import { getTestPolicy } from './testPolicy';
 import { caracteristiqueAbsente } from './characteristics';
 import { effectiveSkillCharKey, reussiteDOfficeDe, skillBaseValue, type TestDesigne } from './skills';

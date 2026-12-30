@@ -35,7 +35,7 @@ import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Coeur } from './modeleDeProgression';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 

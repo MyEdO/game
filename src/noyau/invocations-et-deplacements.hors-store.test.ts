@@ -4,7 +4,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
@@ -15,7 +17,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { crochetDePoussee } from './combat/poussee';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { ciblesAAsperger } from './actionRegistry';

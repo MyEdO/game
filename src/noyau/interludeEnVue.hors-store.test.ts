@@ -15,14 +15,15 @@ import { learnableSpells } from '../engine/grimoire';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
+import { bankPayout, entrainementOptions, cleDEntrainement, learnableTalents } from '../engine/apprentissage';
+import { craftCatalog, orderCatalog } from '../engine/activities';
 import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude/tirage';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** L'id de l'Activité que résout `resolver`. */
 const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolver === resolver)!.id;

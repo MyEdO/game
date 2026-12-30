@@ -7,7 +7,8 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { campDe, lieuxAPortee } from './camps';
 import { compagnieParId, compagniesDuParticipant, hommesDebout, participantDeLaCompagnie, videeParLaMort } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { BandeVue, Compagnie, Jeu } from './etat';
+import type { BandeVue } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 
 /** Ce qu'une bande sait d'une autre : elle la voit, ou se la rappelle (`souvenir`, absent : jamais vue), `partie` quand elle voit
  *  le lieu de ce souvenir sans l'y trouver. */

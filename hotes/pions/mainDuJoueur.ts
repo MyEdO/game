@@ -18,16 +18,17 @@ import {
   casesAtteignables,
   casesDesCiblesDe,
   champDuClic,
-  cleDeLaCase,
   clicDuCombattant,
   consigneDeLaCarte,
   consigneDuGesteArme,
-  motsDeLaCase, motsDuCombattant,
+  motsDeLaCase,
+  motsDuCombattant,
   occupantsEnVue,
   projeter,
-  PROJECTION_SANS_BORNE,
   zoneSurLaCase,
 } from '../../src/hote/projection';
+import { cleDeLaCase } from '../../src/hote/figurinesEnVue';
+import { PROJECTION_SANS_BORNE } from '../../src/hote/formesDeLaProjection';
 import { tourDeScene } from '../kit/combatDeScene';
 import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';

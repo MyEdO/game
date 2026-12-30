@@ -24,11 +24,12 @@ import { reponsesDuNoeud } from './dialogue';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Pose = Extract<Effect, { type: 'setObjective' }>;
 type Intrigue = NonNullable<Pose['intrigue']>;

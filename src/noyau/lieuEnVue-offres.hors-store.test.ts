@@ -14,12 +14,12 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lieuEnVue } from './lieuEnVue';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import type { WorldMap } from './worldMap';
 import { offreDEtablissementSchema, type OffreDEtablissement } from '../data/schemas/grammaire/offre';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORTE = 'bureau-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }], ...LIVRE_DES_FACTIONS });

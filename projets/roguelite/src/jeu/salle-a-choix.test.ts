@@ -1,12 +1,14 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
+import { hasCondition } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
 import { relireLaPartie } from './partie.testkit';
 import { duProfil } from './groupe.testkit';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 /** La nonne de Shallya : ni la meilleure en Perception, ni la première du groupe. */
 const NONNE = 1;

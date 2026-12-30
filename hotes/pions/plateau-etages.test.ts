@@ -4,7 +4,7 @@
  * brèche entre deux planchers, la paroi qu'on escalade, les montants, et le décor en retrait des buts et des figurines.
  */
 import { describe, expect, it } from 'vitest';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { dessinerLePlateau } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 

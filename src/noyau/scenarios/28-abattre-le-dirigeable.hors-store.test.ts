@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { hasCondition, isOutOfAction } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { critiquesDeNavireDe } from '../../engine/journal.testkit';
 import type { Combatant } from '../../engine/types';

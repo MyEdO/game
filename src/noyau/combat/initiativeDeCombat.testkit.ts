@@ -1,8 +1,7 @@
 /** Une phase d'Initiative ouverte à la main, ses dés posés dans l'ordre où elle les tire. */
 import type { Banc } from '../banc.testkit';
 import { poserBattleRng } from '../battleRng';
-import { emptyScene } from '../monde/scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { deDeLaPartie } from '../../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { elanFixe } from '../../engine/elan.testkit';
@@ -13,6 +12,7 @@ import { accueillirLesRenforts } from './entreeEnLice';
 import { prendrePart } from '../summonFlow';
 import { dispatchCascadeDone } from './clotureDeLaCascade';
 import { cascadeDeTest } from '../cascade.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Un ennemi sans siège d'Initiative `initiative` (Agilité 30). */
 export const pnj = (id: string, initiative: number, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({

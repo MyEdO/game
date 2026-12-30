@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, decorBoiteDeTest, structureDeTest } from './monde/sceneCatalogue.testkit';
-import { edgeOf, emptyScene, heightAt, type Scene, type WallSeg } from './monde/scene';
+import { edgeOf, heightAt, type Scene, type WallSeg } from './monde/scene';
 import { escaladeDuPas, type WallClimb } from './monde/escalade';
 import type { RoomPortal } from './monde/roomPortals';
 import { cloisons, piece } from './pieces.fixture';
@@ -15,6 +15,7 @@ import {
   type AreteUtilisable,
   type ContexteAretes,
 } from './aretes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

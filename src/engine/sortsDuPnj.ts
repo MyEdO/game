@@ -17,7 +17,7 @@ import {
   sortDeLEdition,
   canaliseSesVents,
 } from './grimoire';
-import { castInfoIsPrayer } from './magic';
+import { castInfoIsPrayer } from './canauxDeMagie';
 import { groupesDe } from './groups';
 import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
@@ -30,7 +30,7 @@ import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { effetsAgissants } from './suspension';

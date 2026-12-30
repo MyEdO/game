@@ -1,6 +1,7 @@
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { acquisDeLaCle, designation } from './acquisPerdus';
-import { flowPorteUneOp, reecrireLesOps } from './flowCore';
+import { flowPorteUneOp } from './flowCore';
+import { reecrireLesOps } from './marcheDuFlux';
 import type { Dir8 } from '../geometry/dir8';
 import type { PlayerText } from '../i18n/playerText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

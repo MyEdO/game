@@ -4,7 +4,7 @@
  * MDG 67 l.55-78 ; MDG 11 l.41-58 ; MDG 50 l.9-13
  */
 import { type Combatant, type LigneDeDR } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
 import { estNavire, voieEnVigueur } from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
@@ -34,12 +34,13 @@ import { damageHull } from '../monde/shipDamage';
 import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
-import { drPlatsDEquipage, navigationDuNavire, ventSurLaCoque } from '../shipCrew';
+import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
+import { ventSurLaCoque } from '../conseilDeBord';
 import { aLaBarre, shipManeuverParams } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
-import { routeTriggeredTest } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';

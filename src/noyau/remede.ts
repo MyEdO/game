@@ -5,7 +5,7 @@
  */
 import type { Flow } from '../engine/flowCore';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { flowDUsage, usagesCuratifs } from '../engine/consumables';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDuTestDeSoin, TESTS_DE_SOIN } from '../engine/healing';

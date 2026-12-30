@@ -5,7 +5,7 @@
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
  *  - les trois canaux avec le SITE RÉEL de leur lecteur (`passiveMods`, `fireTriggers`,
  *    `hasCapability`) — le manuscrit figeait des numéros de ligne dans `trauma.ts`,
- *    `triggeredEffects.ts` et `dispatch.ts`, tous faux depuis longtemps ;
+ *    `declenchement.ts` et `dispatch.ts`, tous faux depuis longtemps ;
  *  - l'union `EffectTrigger` et les formes d'`EffectTargeting` (`src/engine/flowCore.ts`), plus les
  *    champs de `TriggeredEffect`, lus à son schéma (`effetDeclencheSur`, `src/data/schemas/grammaire/mecanique/fabrique.ts`) ;
  *  - les KINDS de source réunis par `effectSourcesOf` — lus dans son corps, dans l'ordre du code ;
@@ -36,7 +36,7 @@ function rendu() {
   const CHARGES = 'src/data/schemas/grammaire/mecanique/declarationsDOps.ts'
   const DECLENCHEURS = 'src/data/schemas/grammaire/mecanique/declencheurs.ts'
   const FABRIQUE = 'src/data/schemas/grammaire/mecanique/fabrique.ts'
-  const TRIGGERS = 'src/noyau/triggeredEffects.ts'
+  const TRIGGERS = 'src/noyau/declenchement.ts'
   const TRAUMA = 'src/engine/trauma.ts'
   const CAPS = 'src/engine/capabilities.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
@@ -108,7 +108,7 @@ function rendu() {
   // ── INDICE numérique d'une qualité : porté par l'INSTANCE, pas par la capacité ────────────────────
   const INDICE_RUNTIME = declaration('src/engine/qualities/dispatch.ts', 'resolveQualities')
   const INDICE_AUTHORING = declaration('src/data/schemas/catalogue/refFormatLivre.ts', 'parseQuality')
-  const INDICE_TYPE = declaration('src/engine/types.ts', 'QualityInstance')
+  const INDICE_TYPE = declaration('src/engine/objetPossede.ts', 'QualityInstance')
   if (!INDICE_RUNTIME.noeud.body?.getText(INDICE_RUNTIME.sf).includes('indice: q.value'))
     abandon(`\`${INDICE_RUNTIME.nom}\` ne dérive plus l'Indice de \`QualityInstance.value\` (${INDICE_RUNTIME.fichier})`)
   /** Les variantes littérales de `QualityInstance` (union exclusive Indice | majoration), le membre `nom` typé autrement que `never`. */
@@ -175,7 +175,7 @@ function rendu() {
   // ── Les KINDS réunis par `effectSourcesOf` — lus dans l'ORDRE du code ────────────────────────────
 
   const SOURCES = (() => {
-    const d = declaration(TRIGGERS, 'effectSourcesOf')
+    const d = declaration('src/noyau/triggeredEffects.ts', 'effectSourcesOf')
     const corps = d.noeud.body?.getText(d.sf)
     if (!corps) abandon(`\`effectSourcesOf\` sans corps dans ${TRIGGERS}`)
     const kinds = []
@@ -457,7 +457,7 @@ ${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], 
     out,
     path: 'docs/ajouter-une-mecanique.md',
     staleMsg:
-      'docs:mecanique — docs/ajouter-une-mecanique.md est PÉRIMÉ (diverge de src/engine/flowCore.ts, src/noyau/triggeredEffects.ts, src/engine/trauma.ts, src/engine/capabilities.ts, des defs, ou du script).',
+      'docs:mecanique — docs/ajouter-une-mecanique.md est PÉRIMÉ (diverge de src/engine/flowCore.ts, src/noyau/declenchement.ts, src/engine/trauma.ts, src/engine/capabilities.ts, des defs, ou du script).',
     rerunMsg: '  → relancer `npm run docs:mecanique` (dérivé jamais commité, #2203).',
     okMsg: 'docs:mecanique — OK (docs/ajouter-une-mecanique.md à jour)',
     writeMsg: `docs/ajouter-une-mecanique.md — ${TRIGGERS_LIST.length} déclencheurs, ${SOURCES.kinds.length} kinds de source, ${CAPACITES.length} types de capacités, ${GARDES_MESUREES.length} gardes.`,

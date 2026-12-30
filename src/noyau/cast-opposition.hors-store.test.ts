@@ -6,8 +6,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { ownsLocal, intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
-import { castingBaseValue, incantationArcane } from '../engine/magic';
-import { COND, poserLEtat } from '../engine/conditions';
+import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -15,6 +15,7 @@ import { garanti } from '../lib/garanti';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

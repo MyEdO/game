@@ -4,11 +4,12 @@
  * (`noyau/tourDeCampagne/`), la vue à `noyau/vueDesBandes.ts`.
  */
 import { tenantDe } from '../engine/factions';
-import type { ConditionCtx } from '../engine/flowCore';
+import type { ConditionCtx } from '../engine/conditionsDuFlux';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { tenantDeLaCompagnie } from './compagnies';
 import type { Compagnie, Jeu } from './etat';
-import { lieuxParDistance, otherEnd, placeById, routesConnues, routesFrom, type MapPlace } from './worldMap';
+import { lieuxParDistance, otherEnd, routesConnues, routesFrom } from './routesDuPlan';
+import { placeById, type MapPlace } from './worldMap';
 
 /** Le camp de la compagnie `c` : le sien, sinon le lieu où elle se tient ; `undefined` sans `ReglageDuTour.depuisLeCamp`. PUR. */
 export const campDe = (s: Pick<Jeu, 'reglageDuTour'>, c: Pick<Compagnie, 'camp' | 'position'>): IdDeLieu | undefined =>

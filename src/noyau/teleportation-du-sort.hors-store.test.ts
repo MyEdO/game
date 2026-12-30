@@ -4,10 +4,10 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 

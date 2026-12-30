@@ -20,13 +20,13 @@ import {
 } from './structures';
 import { improvisedProfile } from './weaponDamage';
 import { bonus } from './characteristics';
-import { resolveMeleePassive } from './combat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import {
   ARME_IMPROVISEE, CORPS_A_CORPS, ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT,
 } from './armesDeTest.testkit';
 import type { Weapon, Combatant } from './types';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { resolveMeleePassive } from './attaqueSansOpposition';
 
 const catalogueVide = catalogueDeTest({});
 const RESISTANT = idDeFixtureSousCatalogue('trait', 'resistant-de-la-suite-structures', undefined, catalogueVide);

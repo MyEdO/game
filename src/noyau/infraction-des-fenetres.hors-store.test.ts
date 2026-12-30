@@ -23,10 +23,9 @@ import { enfreint, faitsDuSort } from './infraction';
 import { spendableAdvantage } from './combat/advantagePool';
 import { buildScene } from './mapSpec';
 import { chooseEnemyAction } from './monde/ai';
-import { emptyScene } from './monde/scene';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings/cascade';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanLu } from '../engine/elan';
@@ -87,6 +86,7 @@ import {
   VIDE,
   vif,
 } from './infraction.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBanc();
 

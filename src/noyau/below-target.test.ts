@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { attackEnv } from './combat/environnement';
-import { emptyScene } from './monde/scene';
 import type { Get } from './flowTypes';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * MALUS « EN CONTREBAS DE LA CIBLE » (Difficultés de Combat) — en MÊLÉE, l'attaquant dont la surface

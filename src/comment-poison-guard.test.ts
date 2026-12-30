@@ -71,7 +71,7 @@ const GARDE = {
       '(« une entrée portant déjà `id` et plus de `key` », « le nœud scellé n’expose plus de `.shape` ») — seule la ' +
       'NATURE révolue (« n’est plus du code ») y entre, à 1 site mesuré.',
     'Le SITE quitté n’est mesuré que devant l’adverbe de PROXIMITÉ : l’adverbe de DISTANCE reste HORS de la ' +
-      'famille tombale — 5 sites mesurés le 2026-09-05 (`remplacerLeHeros` de `src/noyau/partyFlow.ts`, l’applier ' +
+      'famille tombale — 5 sites mesurés le 2026-09-05 (`remplacerLeHeros` de `src/noyau/compositionDuGroupe.ts`, l’applier ' +
       '`triggeredBatchTest` de `src/noyau/combat/triggeredTest.ts`, le test d’`approvisionnerLaPiece` sur une pièce ' +
       'CHARGÉE de `src/noyau/poste-ammo.hors-store.test.ts` et deux sites du rendu), ' +
       'tous une absence À L’EXÉCUTION, aucun une tombale.',

@@ -10,7 +10,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { LOCALISATIONS_DE_COUP } from '../../engine/types';
 import { localisationsDeLoc } from '../../engine/classementDeTrait';
 import { factionDe } from '../../engine/groups';
-import { priestCult } from '../../engine/magic';
+import { priestCult } from '../../engine/canauxDeMagie';
 import { apparencesCandidates, formeResolue } from '../../engine/items/apparence';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { isShieldItem } from '../../engine/items/arme';

@@ -4,13 +4,14 @@
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
-import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
+import { abriTrouve } from '../engine/equipageDEtape';
+import { activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
 import { heuresMarchees, type TravelMode } from '../engine/travel';
 import { premiereVoie, estVoieTerrestre } from '../engine/coque';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';

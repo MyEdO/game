@@ -4,7 +4,7 @@ import { EN_MEMOIRE, REPARTIR, type Seance, aLaSemaine, auJourLeJour, etat } fro
 import { type EcranDeLaCarte, ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
-import { quandDuMonde } from '../../../src/hote/projection';
+import { quandDuMonde } from '../../../src/hote/formesDeLaProjection';
 import { bandeEnScene, enScene, jourDeRoute } from '../../../src/hote/enScene';
 import { dessinDeLIcone } from '../../../src/hote/icones';
 import { cartesDesHeros } from '../../kit/lieuOuvert';

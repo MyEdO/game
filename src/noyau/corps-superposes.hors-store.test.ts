@@ -6,7 +6,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { footprintN, footprintsOverlap } from './monde/footprint';
 import { moveEnv, seChevauchent } from './monde/combatGeometry';
 import { reachable } from './monde/path';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -12,7 +12,6 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { initialNet } from './etat';
 import { battleRng, poserBattleRng } from './battleRng';
 import { resolveAttack, victimeEnVue } from './combat/resolution';
-import { emptyScene } from './monde/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDeRegle, ligneDeValeur } from '../engine/reglesChiffrees';
 import { montantAffiche, verser, type LigneDeSource, type ModificateursDuTest, type ModLine, type Weapon } from '../engine/types';
@@ -21,13 +20,14 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollRangedAttacker } from '../engine/combat';
+import { rollRangedAttacker } from '../engine/toucheResolue';
 import { soutienDe } from '../engine/skills';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { t } from '../i18n';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();

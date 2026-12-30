@@ -11,7 +11,7 @@ import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { entreeEnRencontre } from '../engine/persistence';
-import { liveTableDecl } from './cascade';
+import { liveTableDecl } from './tableDEtape';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';

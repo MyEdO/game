@@ -11,13 +11,14 @@ import { describe, it, expect } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
 import { chooseEnemyAction } from './ai';
 import type { EnemyAction, EnemyTurnInput, CastableSpell } from './ai/contrat';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', uid: 'arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };

@@ -45,11 +45,11 @@ import {
   TRAINEES,
   vignetteDuGeste,
   VISUELS,
-  type Dessin,
   type NomDeProjectile,
   type NomDeTrainee,
   type NomDeVisuel,
 } from './effets';
+import { type Dessin } from './encre';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';

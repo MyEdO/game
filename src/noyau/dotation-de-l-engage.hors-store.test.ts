@@ -23,7 +23,7 @@ import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { influencesLocally } from './netOwnership';
-import { refusDeLancer, refusDeRenvoyer } from './partyFlow';
+import { refusDeLancer, refusDeRenvoyer } from './compositionDuGroupe';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 

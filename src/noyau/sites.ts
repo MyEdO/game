@@ -14,24 +14,17 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import {
-  activityById,
-  cibleAtteinte,
-  seTenteAuSite,
-  specsAuTest,
-  travelActivitySpec,
-  travelActivitySpecs,
-  type ActivityDef,
-  type TravelActivitySpec,
-} from '../engine/activities';
+import { activityById, specsAuTest } from '../engine/activities';
+import { cibleAtteinte, seTenteAuSite, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/equipageDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
 import { effectiveChar } from '../engine/characteristics';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusHorsDEtatDAgir } from './refusDuTour';
-import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
@@ -42,7 +35,8 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemIns
 import { dire, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
-import { runCascadeImmediate, type TableStepDef } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { type TableStepDef } from './tableDEtape';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
 import { rencontreDeLaScene } from './effets/refus';

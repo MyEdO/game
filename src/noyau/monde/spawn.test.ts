@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, projeterLaBete, statblockToCombatant, spawnEnemy, type SpawnExtras } from './spawn';
+import { creatureToCombatant, projeterLaBete, statblockToCombatant, spawnEnemy } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { profilDeLaBete, type Possession } from '../../engine/possession';
 import { isTerritorial } from '../../engine/traits/dispatch';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
@@ -13,7 +14,7 @@ import { piecesPorteesA } from '../../engine/pieceDArmure';
 import { harnacher } from '../mount';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type Combatant } from '../../engine/types';
-import { armourCastDRPenalty } from '../../engine/magic';
+import { armourCastDRPenalty } from '../../engine/canauxDeMagie';
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt, effectiveChar } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';

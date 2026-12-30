@@ -15,15 +15,16 @@ import { LIVRE_DES_PROFILS, saisonsDuCalendrierDeFixture, tablesDEtapeDeFixture,
 import { campaignStart } from '../engine/clock';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { garanti } from '../lib/garanti';
-import { pionsRetirables, stacks } from '../engine/conditions';
+import { pionsRetirables } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { desEnSuite } from '../engine/dice.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { pursuitOf } from './pursuitFlow';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setDesFixes(true); });

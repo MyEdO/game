@@ -19,7 +19,7 @@ import {
 } from '../bancDeLExpedition.testkit';
 import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { auSiege } from '../hote/geste.testkit';
 import type { JeuOuvert, PartieAuGroupe } from '../hote/partie';

@@ -7,7 +7,8 @@ import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combat/passageDuTour';
-import { castNearCorruption, openCombatEndCascade } from './combat/finDeCombat';
+import { castNearCorruption } from './combat/contagionsDeFin';
+import { openCombatEndCascade } from './combat/finDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

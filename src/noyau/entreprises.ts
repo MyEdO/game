@@ -7,7 +7,7 @@
  * lectures pures, et les écritures pures que les Effets `batir` et `developper`, les ops de l'Entreprise et la clôture de
  * l'interlude composent. ADE3 06 ; ADE3 07 ; ADE3 08 ; ADE3 09
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu, EtatObserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -22,7 +22,7 @@ import { garanti } from '../lib/garanti';
 import { maxBy } from '../engine/pick';
 import { dansLaRegion, ecrireLaCarte, lieuDuHeros, lignee, niveauQuiSuit, ouSeTient, placeById, regionDe, villeDuLieu, type PlaceService } from './worldMap';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
-import { priestCult } from '../engine/magic';
+import { priestCult } from '../engine/canauxDeMagie';
 import {
   etendueDeRegionSchema,
   type ApportDuNiveau,

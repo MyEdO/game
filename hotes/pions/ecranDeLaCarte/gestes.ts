@@ -1,5 +1,5 @@
 /** Les gestes de la carte du monde : glisser, rapprocher, choisir, consulter un registre. */
-import { pointDeLaCompagnie } from '../../../src/hote/projection';
+import { pointDeLaCompagnie } from '../../../src/hote/formesDeLaProjection';
 import { ajusterLaScene } from '../../kit/ecran';
 import { cliquerAuClavier, lieuDesigne } from '../../kit/elements';
 import { reconnaitreLesGestes } from '../../kit/gestes';

@@ -9,15 +9,16 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { CombatEventCtx } from './combatEvents';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveDeviation } from './combat/suiteDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { critTableRows, critTableKeyFor, type CritiqueDuCombattant } from '../engine/critical';
@@ -26,8 +27,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { setRule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { emptyScene } from './monde/scene';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { stepInteraction } from './interactionDEtape';
 import { MAIN_RENDUE } from './effets/marche';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
@@ -39,6 +39,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { critiquesDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

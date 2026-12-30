@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { conditionGating } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { poserLInventaire } from '../engine/items/pose';

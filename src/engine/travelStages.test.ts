@@ -16,7 +16,8 @@ import {
 } from './travelStages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDuCiel, degreTire, lignesDuCiel, rangeesDuCiel, severiteDExposition } from './ciel';
-import { evalCondition, type Condition } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
+import { type Condition } from './flowCore';
 import {
   EMPIRE,
   JUNGLE,

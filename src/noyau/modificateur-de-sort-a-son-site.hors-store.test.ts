@@ -4,7 +4,7 @@
  * VDM 45 l.204 ; VDM 51 l.310 ; VDM 69 l.237, l.251
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';

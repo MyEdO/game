@@ -52,13 +52,8 @@ import {
   estOpDesAmbitions,
 } from '../engine/famillesDOps';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
-import {
-  entreeDeDonnee,
-  entreeDeRefus,
-  type EntreeDuJournal,
-  type RaisonDuRefus,
-  entreeDeJalon,
-} from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, entreeDeJalon } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
@@ -106,7 +101,7 @@ import {
 } from './effets/ops';
 import { refusDeLOpDesAmbitions } from './effets/objectifs';
 import { ouvrirLeTestDeChacun } from './effets/testEtendu';
-import { priestCult } from '../engine/magic';
+import { priestCult } from '../engine/canauxDeMagie';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
   slBonus,
@@ -142,7 +137,8 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep, sourceAuxFaces } from './rollSeam';
-import { pushStep, tableStepDef } from './cascade';
+import { pushStep } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import type { CascadeStep } from './pendings/cascade';
 import type { ObjetEnJeu, PorteurDuFlow } from './pendings/dialogue';
 import { tableDuHeros } from './verdictsDInterlude/tirage';
@@ -153,12 +149,9 @@ import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import {
-  crediterLesPx,
-  entrerEnCarriere,
-  ouvrirLePassage,
-  perdreUnAllie,
-} from './partyFlow';
+import { crediterLesPx } from './progressionDuHeros';
+import { entrerEnCarriere, ouvrirLePassage } from './partyFlow';
+import { perdreUnAllie } from './compositionDuGroupe';
 import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, referentAuGroupe } from './compagnies';
 import { entendreUneRumeur } from './rumeursFlow';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
@@ -174,9 +167,11 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
+import { perdreDesHeures } from './perilsDuFleuve';
+import { subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreDuRetard, prendreLeRetardDesEtapes, tomberDansLEmbuscade } from './travelFlow';
+import { prendreDuRetard, prendreLeRetardDesEtapes } from './avanceeDuTrajet';
+import { tomberDansLEmbuscade } from './travelFlow';
 import { entreeDeLaBande } from './bandeDeRencontre';
 import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';

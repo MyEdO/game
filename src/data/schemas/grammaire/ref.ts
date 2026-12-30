@@ -266,7 +266,7 @@ let parseDeMesure = false;
 
 /**
  * Marque le nœud en cours de validation comme un NŒUD D'OP ATTEINT par le parse (`gameOpSchema`,
- * `grammaire/mecanique/opsRecursives.ts`), AVANT le jugement de son payload. Le repère compte aussi les opérations refusées. Hors du
+ * `grammaire/mecanique/declarationsRecursives.ts`), AVANT le jugement de son payload. Le repère compte aussi les opérations refusées. Hors du
  * parse de mesure, l'appel ne fait rien : le parse normal n'y gagne aucun chemin.
  */
 export function marquerOpAtteinte(ctx: z.RefinementCtx): void {
@@ -373,7 +373,7 @@ function recueillir(issues: readonly IssueLue[], prefixe: readonly PropertyKey[]
  * n'est posé que pendant l'appel SYNCHRONE à `safeParse` (zod lève sur tout nœud async), et le
  * `finally` le rend à sa valeur précédente, y compris quand le recueil lève. Les seuls parses exécutés
  * dans cette fenêtre sont ceux que ce `safeParse` imbrique (payload d'une op,
- * `grammaire/mecanique/opsRecursives.ts › gameOpSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts › gameOpSchema`).
  * La donnée doit être VALIDE au parse normal, et c'est ce parse, exécuté HORS de la fenêtre de mesure,
  * qui en juge : dans la fenêtre, un repère fait avorter le `pipe` qui le porte, et un raffinement posé
  * EN SORTIE (`.transform`, `.pipe`) ne s'y exécute pas. Un échec du parse normal LÈVE en nommant sa

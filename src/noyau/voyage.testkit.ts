@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, Scene } from './monde/scene';
+import { Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { verserEnBourse } from './bourse.testkit';
@@ -14,6 +14,7 @@ import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { type EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 export let banc: Banc;
 /** Rouvre le banc à la cadence manuelle. */

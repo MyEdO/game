@@ -27,13 +27,15 @@ import {
   ligneDeLOpposition,
   drAccordesALOpposition,
   lignesDuJeteur,
-} from '../combat/triggeredTest';
+} from '../combat/jetDuTestDeclenche';
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { spawnEnemy } from '../monde/spawn';
-import type { FlowTest, ConditionCtx, Condition } from '../../engine/flowCore';
-import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
-import { blessuresAttendues } from '../monde/aiSpellValue';
+import type { FlowTest, Condition } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
+import { flowEffects, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { blessuresAttendues } from '../monde/pesees';
 import { rollStep } from '../jetMonte';
 import { idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, jouerLaSequence } from '../rollSeam';
 import { dieStep } from '../etapesSansTest';
@@ -56,7 +58,7 @@ import type { LigneMontee } from '../jetMonte';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { herosPlaces, membreParId, alliesDuHeros } from '../compagnies';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from '../soldeDuJet';
 import { reactionAuStatutActive } from './feuille';
 import {

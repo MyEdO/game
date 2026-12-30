@@ -21,7 +21,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
  * `RATCHET_EXCEPTIONS` (« coutures légitimes » ci-dessus).
  */
 describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
-  const FACES = new Map([['trappingRefLabel', 'src/data/index.ts'], ['t', 'src/i18n/index.ts'], ['specLabel', 'src/data/index.ts']]);
+  const FACES = new Map([['trappingRefLabel', 'src/data/index.ts'], ['t', 'src/i18n/index.ts'], ['specLabel', 'src/data/recherche.ts']]);
   const identite = (src: string, rel = 'src/ui/sonde.tsx') => scanFaceDAffichageIdentite(rel, src, FACES).map((f) => f.line);
 
   it('les faces sont COLLECTÉES par leur type de retour, sur le corpus de la garde', () => {
@@ -139,7 +139,7 @@ describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
       'export function e(r: R): string { return r.l + " ou "; }',
       'function f(xs: string[]): PlayerText { return dataLabel(xs.join(" ou ")); }',
     ].join('\n');
-    expect(scanLiantsLitterauxDesFaces('src/data/index.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
+    expect(scanLiantsLitterauxDesFaces('src/data/recherche.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
     expect(scanLiantsLitterauxDesFaces('src/data/schemas/catalogue/libelles.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
     expect(scanLiantsLitterauxDesFaces('src/data/autre.ts', src)).toEqual([]);
   });

@@ -1,11 +1,12 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
-import { enJet, toucheNonIgnoree, jetPourToucherDe } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { enJet, toucheNonIgnoree } from '../../engine/toucheResolue';
+import { jetPourToucherDe } from '../../engine/combat';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { faitsDeLArmeAdverse } from '../triggeredEffects';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import { focaliseEncore } from '../../engine/magic';
+import { focaliseEncore } from '../../engine/canauxDeMagie';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { ECHEC_SANS_JET, hydrateTR } from '../../engine/tests';
@@ -21,16 +22,18 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { emitCombatEvent } from '../combatEvents';
-import { massBattleTrackHit } from '../massBattleFlow';
+import { massBattleTrackHit } from '../chocDeBataille';
 import { resolveWeaponArea } from '../combatArea';
-import { eprouverUneFois, runCombatFlow } from './triggeredTest';
+import { eprouverUneFois } from './testsSubis';
+import { runCombatFlow } from './triggeredTest';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { DepenseDuTir } from '../pendings/coup';
 import type { CoupPorte } from '../pendings/suiteDuCoup';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { LigneDuCoup } from './critique';
 import { creatureAttackKind } from './gratuites';
-import { opposantDuCoup, battleAreaTargets } from './critique';
+import { opposantDuCoup } from './deroulementDesCritiques';
+import { battleAreaTargets } from './critique';
 import { echangeDevie } from './coup';
 
 /** Les événements d'une touche qui porte : l'attaquant touche, son arme ou celle qui pare gagne son Test, le touché réagit, et

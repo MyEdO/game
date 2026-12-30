@@ -26,7 +26,7 @@ import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { itemCapability } from '../engine/capabilities';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
-import { prendUnComposant } from '../engine/magic';
+import { prendUnComposant } from '../engine/canauxDeMagie';
 import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';

@@ -13,7 +13,7 @@ import { draineCascade } from './cascade.testkit';
 import { essaisDeLArticle, objetAuComptoir } from './comptoirEnVue';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { interludeEnVue } from './interludeEnVue';
-import { lignesDAchat, type MerchantState } from './merchantFlow';
+import { lignesDAchat, type MerchantState } from './etalDuMarchand';
 
 const FUSIL = 'long-fusil-d-hochland';
 const etal = (stock: MerchantState['stock']): MerchantState => ({

@@ -10,10 +10,11 @@
  * consomme ce module, jamais l'inverse.
  */
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import type { Combatant } from '../../engine/types';
 import type { Possession, PossessionVivante } from '../../engine/possession';
-import type { BattleState, EtatDeJeu, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
@@ -405,7 +406,7 @@ export function coqueParId(state: Jeu, id: string): Combatant | undefined {
 
 /**
  * DEBOUT : le héros tient encore sur ses jambes. Composé du canonique du moteur `isOutOfAction`
- * (`engine/conditions.ts`, qui attrape mort, `outOfRencontre` et l'État Inconscient) et des Blessures
+ * (`engine/poseDesEtats.ts`, qui attrape mort, `outOfRencontre` et l'État Inconscient) et des Blessures
  * restantes — un héros à 0 Blessure reste EN JEU (À Terre, LDB 18 l.15) mais ne marche plus. Une
  * seconde définition de « hors d'action » ferait mener, pivoter et grimper un Inconscient. Prédicat
  * CANONIQUE de l'ÉLECTION DU MENEUR. Garde : `src/hero-debout-guard.test.ts`.

@@ -24,12 +24,12 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { attackPlan } from './combat/resolution';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
-import { refusDeLaPiece } from './combatManeuvers';
+import { refusDeLaPiece } from './effetsDeManoeuvre';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { poserLAltitude } from './monde/shipPostes';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { batteryBlock } from './targetingModes';
+import { batteryBlock } from './apercusDuCiblage';
 import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuBanc();

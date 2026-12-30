@@ -2,8 +2,8 @@ import { nommerChamps } from '../../grammaire/meta';
 /** LDB 14 l.157-167 ; LDB 14 l.159 ; VDM 27 l.230 ; VDM 69 l.269. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { LIBELLES_DES_ISSUES_D_EMPOIGNADE } from '../../grammaire/valeurs/enums';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'grapple.json';
 export const famille = 'config';

@@ -38,7 +38,7 @@ import { aUneActionADonner, payerLesActions } from './combat/etapes';
 import { refusActionIndisponible, refusPriereImposee } from './refusDuTour';
 import { refusVerrouDAction } from '../engine/conditions';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDePorte } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';

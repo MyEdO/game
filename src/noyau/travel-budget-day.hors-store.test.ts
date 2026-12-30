@@ -15,19 +15,21 @@ import { draineCascade } from './cascade.testkit';
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, Scene } from './monde/scene';
+import { Scene } from './monde/scene';
 import { WorldMap } from './worldMap';
-import { maxHoursPerDay } from './travelFlow';
+import { maxHoursPerDay } from './devisDeTrajet';
 import { sceneLieu } from './lieuDuRepos';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyEffects } from './effets/effets';
 import { lesDesA } from './battleRng.testkit';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

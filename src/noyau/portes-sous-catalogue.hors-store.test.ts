@@ -6,9 +6,9 @@ import { sousLeBanc } from './persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { emptyStatblock } from '../data/valeursNeuves';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { parseProject, parseSceneDeProjet } from './worldMap';
+import { parseProject, parseSceneDeProjet } from './documentDeProjet';
 import { buildScene } from './mapSpec';
 import { exigerUnProjetJouable, validateScene } from './validateScene';
 import { ficheEditee } from './sceneEditLecture';
@@ -20,6 +20,7 @@ import {
 } from './apparence/composition';
 import { presetsDePersonnage } from '../data';
 import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, snapshotSave, type EtatDeJeu } from './index';
+import { emptyScene } from './monde/sceneNeuve';
 
 const GROUPE = 'groupe-du-catalogue-des-portes';
 const LIVRE = 'livre-du-catalogue-des-portes';

@@ -13,9 +13,9 @@ import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { groupeDeScenario, herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
@@ -29,6 +29,7 @@ import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque } from './attaque.testkit';
 import { idDeLIncantation } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: SANS_DEROUTE }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 

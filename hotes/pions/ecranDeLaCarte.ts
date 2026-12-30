@@ -15,7 +15,7 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { piedsDesPions } from '../../src/hote/projection';
+import { piedsDesPions } from '../../src/hote/formesDeLaProjection';
 import { bornerLaVue, VUE_D_ENSEMBLE } from './carte';
 import { brancherLaCarte, choisir } from './ecranDeLaCarte/gestes';
 import { poserLeHud } from './ecranDeLaCarte/hud';

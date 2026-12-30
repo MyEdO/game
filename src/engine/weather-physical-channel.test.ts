@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { attackModifiers, defenseModifiers, baseTestMods } from './combat';
+import { attackModifiers, defenseModifiers, baseTestMods } from './modificateursDAttaque';
 import { lignesDuCiel } from './ciel';
 import { Combatant, Weapon, type ModLine } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';

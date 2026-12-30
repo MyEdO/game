@@ -16,7 +16,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveArmourAt, effectiveChar } from '../engine/characteristics';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Weapon } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';

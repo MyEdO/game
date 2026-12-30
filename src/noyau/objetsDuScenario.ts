@@ -4,7 +4,7 @@
  * ne se lâche. Valeur d'adaptation MyEdO/game#5215
  */
 import { sceneZoneTiles } from './monde/zones';
-import type { IssuesDesCamps } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/toucheResolue';
 import { pireExposition } from '../engine/corruption';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { rangerLesObjets } from '../engine/items/reception';
@@ -15,7 +15,7 @@ import type { ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { journaliser } from './combatLog';
 import { faireEntrerLaReserve } from './entreeDesHeros';
-import type { ReserveDeScenario } from './etat';
+import type { ReserveDeScenario } from './etatDeBataille';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import { reserveDuCamp, tientSonCamp, objetsDuScenarioAuSol, objetsDuScenarioPortes } from './objectifDeBataille';

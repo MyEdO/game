@@ -15,10 +15,11 @@ import { manqueDAir } from '../../engine/suffocation';
 import { hasTrait } from '../../engine/traits/dispatch';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
-import { COND, hasCondition } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { estPeriodeDHorloge } from '../../engine/clock';
-import { weaponSkillId } from '../../engine/combat';
-import { focalisationTestee, testDuLancement } from '../../engine/magic';
+import { weaponSkillId } from '../../engine/modeDeCombat';
+import { focalisationTestee } from '../../engine/magic';
+import { testDuLancement } from '../../engine/canauxDeMagie';
 import { PSY } from '../../engine/psych/registry';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { psychResolution, psychTest, sansPeurVs, sourceCombattant } from '../../engine/psychology';
@@ -37,6 +38,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { COND } from '../../engine/etatsNommes';
 
 /** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
 export const POIDS_DU_MOUVEMENT = 0.25;

@@ -1,10 +1,11 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { difficulteDeLEtat, stacks, projeterLesEtats } from '../../engine/conditions';
+import { difficulteDeLEtat, stacks } from '../../engine/pionsDEtat';
+import { projeterLesEtats } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';

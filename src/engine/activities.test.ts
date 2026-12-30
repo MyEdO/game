@@ -10,7 +10,8 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
-import { poserLEtat, projeterLesEtats } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { projeterLesEtats } from './conditions';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
@@ -22,34 +23,38 @@ import {
   libelleDEntrainement,
   bankWithdrawOutcome,
   seuilDePerteBancaire,
+  cleDuTalentAApprendre,
+  learnableTalents,
+  learnOptionOf,
+  metiersAppris,
+} from './apprentissage';
+import {
   statusIncome,
   activitiesFor,
-  aggregateActivityOutcomes,
   applyTravelActivityResult,
+  posteEpingle,
+  stageAssignmentFromRoles,
+  matchOutcomes,
+  matchBattleOutcomes,
+  activityAvailableAt,
+  craftSpecOf,
+  craftCatalog,
+  orderBlockOf,
+  orderCatalog,
+} from './activities';
+import {
+  aggregateActivityOutcomes,
   type TravelActivitySpec,
   type TravelActivityResult,
   defaultTravelRole,
-  posteEpingle,
   refusCandidatActivite,
-  stageAssignmentFromRoles,
   CIBLE_A_TENTER,
   CIBLE_AU_SITE,
   CIBLE_DU_ROLE_EPUISANT,
   seTenteAuSite,
   cibleAtteinte,
-  matchOutcomes,
-  matchBattleOutcomes,
-  activityAvailableAt,
   type ActivityDef,
-  craftSpecOf,
-  craftCatalog,
-  cleDuTalentAApprendre,
-  learnableTalents,
-  learnOptionOf,
-  orderBlockOf,
-  orderCatalog,
-  metiersAppris,
-} from './activities';
+} from './equipageDEtape';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';

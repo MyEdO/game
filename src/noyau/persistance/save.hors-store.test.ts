@@ -29,11 +29,11 @@ import {
   type EtatDeJeu,
   type SaveGame,
 } from '../index';
-import { initialNet, type BattleState } from '../etat';
+import { initialNet } from '../etat';
+import { type BattleState } from '../etatDeBataille';
 import { battleRng } from '../battleRng';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { avecRencontres } from '../monde/encounterAuthoring';
-import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule } from '../../engine/policy';
 import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -48,6 +48,7 @@ import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
 import { sauverLeBanc } from './save.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

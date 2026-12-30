@@ -7,14 +7,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { hasCondition, poserLEtat, sortirDeLaRencontre, stacks } from '../../engine/conditions';
+import { hasCondition, sortirDeLaRencontre } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceJusquAuGenre, draineCascade } from '../cascade.testkit';
 import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
-import { emptyScene } from '../monde/scene';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ graine: 1, desFixes: true }); });

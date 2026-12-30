@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, wallBetween, wallIsOpen, structureAt, structureIsDown, setStructureDown, type Scene, type WallSeg } from './scene';
+import { wallBetween, wallIsOpen, structureAt, structureIsDown, setStructureDown, type Scene, type WallSeg } from './scene';
 import { setDoorOpen } from './gestesDePorte';
 import { reachable } from './path';
 import { computeVisible, computeLightField } from './vision';
 import { findStructureById } from '../../data';
+import { emptyScene } from './sceneNeuve';
 
 /** Id RÉEL du catalogue `structures.json` (porte de ville : BE 10 / B 30, Atout Impénétrable). */
 const STRUCT_ID = 'porte-de-ville';

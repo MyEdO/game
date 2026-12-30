@@ -73,7 +73,7 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  * étape `null` ou absente laissée au hasard, refusé en `validation` hors de ce qu'il offre. Un tirage qui ne s'admet pas se
  * refuse en `regle`, avec sa raison (`refusDuTirage`). MyEdO/game#7489
  *
- * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/sceneEditLecture.ts`, décrit par `inferFields`) se joue `{
+ * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/porteursDuProjet.ts`, décrit par `inferFields`) se joue `{
  * type: 'valeur', args: [porteur, chemin, valeur?] }`, en `{ geste: 'valeur', porteur, chemin, valeur }`
  * (`gesteDuFormulaire`), refusé en `validation` si aucun formulaire des zones ne porte ce porteur et ce chemin, ni
  * aucune valeur d'un de leurs choix ce geste même ; `porteur` est `{ sorte, id }`, une sorte de porteur de formulaire

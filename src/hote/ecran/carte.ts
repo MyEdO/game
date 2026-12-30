@@ -2,8 +2,8 @@ import { CADRE, EMPRISE_ENTIERE, libelleDeDistance, formatMoney, humanizeRefus, 
 import type { Catalogue, ExpeditionEnVue, LieuDuPlan, LieuMisEnPage, PlanDeLaCarte, PlanMisEnPage, Jeu, TrajetEnVue } from '../../noyau/index';
 import { pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../projection';
-import type { Projection } from '../projection';
+import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../formesDeLaProjection';
+import type { Projection } from '../formesDeLaProjection';
 import { domainesDeLaPartie } from '../domaines';
 import type { DomaineEnVue } from '../domaines';
 import { epreuveDeRoute } from '../fiche';

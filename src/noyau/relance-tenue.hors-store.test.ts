@@ -13,8 +13,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { lancerLIncantation } from './combat/incantation';
 import { resolveDualSecond } from './combat/resolution';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -22,6 +21,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLAttaque } from './attaque.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);

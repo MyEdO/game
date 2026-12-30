@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuGeste } from './libelles';
@@ -10,15 +10,15 @@ import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalo
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { LIVRE_DU_SOUFFLE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Trait = NonNullable<Combatant['traits']>[number];

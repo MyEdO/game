@@ -1,7 +1,8 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
 import type { Combatant, ItemInstance } from './types';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items/charge';
-import { conditionGating, regleDeLaPose } from './conditions';
+import { conditionGating } from './porteeDUnTest';
+import { regleDeLaPose } from './poseDesEtats';
 import { piedsIndisponibles } from './jambes';
 import { passifsRecus } from './suspension';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';

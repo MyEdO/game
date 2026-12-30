@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { executeesDe, flowSchema, mecaniqueDe, OP_DEFS, passifsDe, triggeredEffectSchema } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, passifsDe, triggeredEffectSchema } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
@@ -17,6 +18,7 @@ import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 const SOURCE = { book: idDeFixture('book', 'livre-de-la-fixture-5663'), page: 1 };
 const COMPETENCE = idDeFixture('skill', 'fixture-competence-5663');

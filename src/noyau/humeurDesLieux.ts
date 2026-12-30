@@ -7,7 +7,7 @@ import type { EtatDesPostes, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { ConstatDeJauge, ConstatDuLieu } from '../data/schemas/grammaire/jauge';

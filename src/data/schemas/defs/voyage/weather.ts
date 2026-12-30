@@ -16,7 +16,7 @@ import { formatDice, type DiceSpec } from '../../../../engine/dice';
 import { listeCle } from '../../grammaire/collection-cle';
 import { idPropre, ref, refs } from '../../grammaire/ref';
 import { creneauHoraireSchema } from '../../grammaire/mecanique/conditions';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { estRegleAUneRangee } from '../../../../engine/ruleRefs';

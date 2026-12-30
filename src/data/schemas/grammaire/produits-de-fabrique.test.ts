@@ -23,7 +23,7 @@ import { formulaSchema } from './valeurs/formules';
 import { variantOf, variantWhenSchema } from './valeurs/variantes';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../catalogue/references';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { noeudTest } from './mecanique/tests';
 import { proseAdressable, proseNommee } from './prose';
 import { descendre } from './descente';

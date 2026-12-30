@@ -11,7 +11,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
-import { cibleDeLaLigne, MODE_D_EVALUATION_PAR_DEFAUT, refusDEvaluation } from './merchantFlow';
+import { cibleDeLaLigne, MODE_D_EVALUATION_PAR_DEFAUT, refusDEvaluation } from './inspectionDeLEtal';
 import { dayIndex } from '../engine/clock';
 import type { ChoixNomme } from './reglages';
 import type { IdDeLigneDeButin } from './designations';

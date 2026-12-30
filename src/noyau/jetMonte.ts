@@ -7,7 +7,7 @@ import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, BatchParticipant, CascadeAggregate } from './pendings/cascade';
 import { rollLine, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { ModLine } from '../engine/combat';
-import { type RefusNonTentable } from '../engine/journal';
+import { type RefusNonTentable } from '../engine/raisonsDuRefus';
 import { defautInterne } from '../lib/defautInterne';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

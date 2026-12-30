@@ -175,7 +175,7 @@ export function patchBuildingMass(scene: Scene, bodyId: string, massId: string, 
  *  l'emprise que le geste de création connaît (case visée à l'éditeur). Un corps sans aucun `part` est
  *  NON BORNÉ — sa dérivation (`deriveArchitectureMasses`) n'a d'autre arbitre que l'ordre du
  *  tableau, et deux tels corps se disputent silencieusement le même plancher : au plus UN par scène,
- *  vérifié par `validateArchitectureResiduals` (`noyau/mapSpec.ts`). L'auteur redimensionne ensuite ce
+ *  vérifié par `validateArchitectureResiduals` (`noyau/validationDuDessin.ts`). L'auteur redimensionne ensuite ce
  *  volume (`resizeSel`) au lieu de partir d'un corps qui revendique toute la scène.
  *  `style` est le TYPE de bâtiment (`buildings.json`), OPTIONNEL au schéma, que le corps nomme par une référence
  *  à lui (jamais l'objet reçu, qu'un catalogue peut porter) : un corps qui n'en porte aucun est un bâti sans type

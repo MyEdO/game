@@ -22,7 +22,6 @@ import {
   placeServices,
   sceneAubergeOffer,
   SERVICE_CITE,
-  UNITES_DU_PLAN_DE_CARTE,
   noeudsDuCadre,
   cadreDe,
   type MapPlace,
@@ -36,6 +35,7 @@ import {
   type RoutePeril,
   type WorldMap,
 } from './worldMap';
+import { UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
 import type { Scene } from './monde/scene';
 import type { Acces } from '../data/schemas/grammaire/acces';
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';

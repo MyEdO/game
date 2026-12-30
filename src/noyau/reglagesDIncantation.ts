@@ -6,7 +6,7 @@
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import type { ReglageDu } from './reglagesDuJet';
 import type { IncantationEnCours } from './pendings/incantation';
 import { incantationCourante } from './etapeDIncantation';
@@ -18,12 +18,9 @@ import { choixDuLancement } from '../engine/spellRange';
 import { optionsAdmises } from './combat/flowEval';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import {
-  castInfoIsPrayer,
-  canauxDeFocalisation,
-  incantationCritique,
-  issueDuJetDIncantation,
-} from '../engine/magic';
+import { castInfoIsPrayer } from '../engine/canauxDeMagie';
+import { canauxDeFocalisation } from '../engine/magic';
+import { incantationCritique, issueDuJetDIncantation } from '../engine/testDeMagie';
 import { domainesDuLancement } from '../engine/grimoire';
 import { garanti } from '../lib/garanti';
 import { objetChargeDe } from '../engine/consumables';

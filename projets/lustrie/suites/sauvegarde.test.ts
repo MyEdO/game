@@ -6,7 +6,7 @@ import { pageDeColonie } from '../../../hotes/pions/partieDeGestion';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { mecaniqueDe } from '../../../src/data/schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../../src/data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../../src/data/schemas/grammaire/mecanique/regimes';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
 import { flowFromEffects } from '../../../src/noyau';

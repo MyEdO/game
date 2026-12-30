@@ -16,7 +16,7 @@ import { idDeFixture } from './idDeFixture.testkit';
 import { CHAR_KEYS } from '../engine/types';
 import { parserSousCatalogue, renvoiSousCatalogue } from './schemas/catalogue/references';
 import { catalogStakeSchema } from './schemas/grammaire/mecanique/tests';
-import { gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { refMorte } from './schemas/grammaire/lectures-d-ids';

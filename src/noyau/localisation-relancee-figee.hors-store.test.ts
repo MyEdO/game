@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';

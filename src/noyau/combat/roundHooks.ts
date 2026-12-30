@@ -11,20 +11,18 @@ import { idDansLaSequence, jouerLaSequence, monoStep, choiceStep } from '../roll
 import { pousseSi } from '../bandes';
 import { surfaceDuJet, surfaceDuChoix } from '../surfaceDesJets';
 import { tableStep } from '../etapesATable';
-import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { purposeDeLaCascadeEnCours } from '../sequenceOuverte';
+import { pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
 import { type TestDesigne } from '../../engine/skills';
 import type { Difficulty } from '../../engine/types';
 import { bonus, effectiveChar } from '../../engine/characteristics';
+import { poserLEtat, isOutOfAction, hemorragieImmediate } from '../../engine/poseDesEtats';
 import {
-  poserLEtat,
   hasCondition,
-  isOutOfAction,
-  COND,
   tickDeath,
-  hemorragieImmediate,
   endOfRound,
   pendingPlusExtensions,
   resolvePlusExtension,
@@ -34,7 +32,7 @@ import {
 } from '../../engine/conditions';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { findTableEntry } from '../../engine/tables';
-import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
+import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/evolutionDesTraumas';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { bordQuiSepare } from '../monde/shipPostes';
 import { prisesDuRound, zonesEnJeu } from '../monde/zones';
@@ -43,11 +41,8 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import type { Pt } from '../monde/path';
-import {
-  fireTriggers,
-  sourcesDEtats,
-  fireConditionEffects,
-} from '../triggeredEffects';
+import { fireTriggers, fireConditionEffects } from '../declenchement';
+import { sourcesDEtats } from '../triggeredEffects';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
@@ -58,7 +53,8 @@ import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
-import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
+import { routeTriggeredTest, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './testsSubis';
+import { ancreDuDeclencheur } from './jetDuTestDeclenche';
 import { jouerLesTourbillons } from './tourbillon';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -85,7 +81,7 @@ import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engi
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import { type Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -96,6 +92,7 @@ import { attirerLesSuspendus } from '../combatPlacement';
 import { type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
+import { COND } from '../../engine/etatsNommes';
 
 /** Test de prolongation de l'offre, celui que la Durée de son Sort nomme (`duration.plus`) ou celui de Force Mentale : SOURCE
  *  UNIQUE du jet PNJ inline, de l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`).

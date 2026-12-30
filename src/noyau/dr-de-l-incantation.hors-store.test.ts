@@ -12,11 +12,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import {
-  castLandProbability,
-  lignesDuTestDeMagie,
-  resolveCasting,
-} from '../engine/magic';
+import { castLandProbability, lignesDuTestDeMagie, resolveCasting } from '../engine/testDeMagie';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps } from '../engine/ops';

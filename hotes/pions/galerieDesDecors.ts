@@ -8,7 +8,7 @@ import { aDessiner, dessinerALApproche } from '../kit/aLApproche';
 import { cadre, esc, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
-import type { TerrainEnVue } from '../../src/hote/projection';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { auxIdsPropres, dessinerLePlateau, plateauCadre } from './plateau';
 
 /** Le grossissement d'un plateau de la galerie sur sa taille en jeu. */

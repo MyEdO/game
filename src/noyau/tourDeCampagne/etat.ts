@@ -4,7 +4,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { DureeEnJours } from '../../data/schemas/grammaire/valeurs/durees';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
-import type { IssueDuCamp } from '../../engine/combat';
+import type { IssueDuCamp } from '../../engine/toucheResolue';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import type { Bande } from '../bandeDeRencontre';

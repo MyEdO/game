@@ -6,11 +6,13 @@ import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
-import { stacks, COND, poserLEtat } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

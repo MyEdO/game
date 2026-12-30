@@ -1,12 +1,13 @@
 /** LES APPELS D'UNE PARTIE : ce que chacun a émis, programmé et écrit au journal, relevé pendant lui. */
 import type { EffectSource } from '../../engine/types';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT, type ChargesDuBus, type TestJete } from '../bus';
-import { franchirLesEtapesSansSiege } from '../cascade';
+import { franchirLesEtapesSansSiege } from '../piloteDeCascade';
 import { constaterLesMisesHorsDeCombat } from '../combat/finDeCombat';
-import { acheverLesEffetsSansEtat } from '../combat/triggeredTest';
+import { acheverLesEffetsSansEtat } from '../combat/testsSubis';
 import { entiteDeLaLigne, type CombatEvent } from '../combatLog';
 import { appliquerLInstantane, type InstantaneApplique } from '../coop';
 import { relireLesConditionsDEtat } from '../effets/effets';

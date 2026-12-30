@@ -17,6 +17,7 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
  *  Codex (qui montre tout le catalogue), son atelier et sa session (qui le lisent et l'écrivent entier). */
 const FOYER = [
   'src/data/index.ts',
+  'src/data/recherche.ts',
   'src/data/apparencesObjets.ts',
   'src/data/atelierDuCodex.ts',
   'src/data/overrides.ts',

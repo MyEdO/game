@@ -1,6 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { attackModifiers, combineMods, defenseModifiers, rangeBandId, rangeBandName, weaponReachPenalty } from './combat';
+import { attackModifiers, combineMods, defenseModifiers, rangeBandId, weaponReachPenalty } from './modificateursDAttaque';
+import { rangeBandName } from './toucheResolue';
 import { ligneDeValeur, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';

@@ -108,7 +108,7 @@ function cheminsParFiltreDeChemin(): string[] {
 }
 
 /** Le champ d'une entrée de dataset de `src/data`, ou d'un document qui n'en est pas une liste, qui porte la feuille posée en `chemin`, et le nœud que déclare
- *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/opsRecursives.ts`, `CHAMPS_RESERVES`,
+ *  le def de ce champ : sa famille mécanique admet ses champs RÉSERVÉS (`grammaire/mecanique/declarationsRecursives.ts`, `CHAMPS_RESERVES`,
  *  `CONDITIONS_RESERVEES`) et ses ops à chemin restreint (`OPS_A_CHEMIN_RESTREINT`), que la famille de scène
  *  d'`effectSchema` refuse. Il se juge ENTIER, dans sa forme déclarée. */
 const champDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } | undefined => {

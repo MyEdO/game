@@ -30,7 +30,8 @@ import { toBrass, fromBrass } from '../../engine/money';
 import { porteursDeLaCotisation, faitsDuMouvement, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
 import { verrousDe, verrousMis } from '../monde/scene';
 import { flowEffects } from '../../engine/flowCore';
-import { isOutOfAction, hasCondition, COND } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { hasCondition } from '../../engine/conditions';
 import type { Camp } from '../../engine/relations';
 import { ecrireLesPorteurs, lotDeLObjet, patchDeLaRemise, patchDuTransfert } from '../monde/carrier';
 import { garanti } from '../../lib/garanti';
@@ -44,10 +45,11 @@ import { compagnieDeLaPlace, membreParId, placeDuHeros } from '../compagnies';
 import { estHommeDeMain } from '../lieutenants';
 import type { LotAPrendre } from '../lieutenants';
 import { entreeDeConsequencePerdue } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
-import { jouerLaDepouille } from '../triggeredEffects';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import { jouerLaDepouille } from '../declenchement';
 import { choisirHeros, makeEffectEnv } from './environnement';
 import type { EffectEnv } from './environnement';
+import { COND } from '../../engine/etatsNommes';
 
 /** Feuille `ops` qui ne fait que mouvoir la bourse du groupe d'un montant littéral (op `money` à `groupe`) : la feuille
  *  donneuse d'argent, ramassable comme un objet. */

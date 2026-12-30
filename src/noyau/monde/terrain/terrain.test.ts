@@ -5,13 +5,14 @@ import type { EntreeVivante } from '../../../data/schemas/datasets';
 import type { PropData } from '../../../data/schemas/props.types';
 import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
 import { grilleDesMasses } from '../opacite';
-import { emptyScene, type Scene } from '../scene';
+import { type Scene } from '../scene';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import {
   tousLesTerrains, terrainIds, terrainEntree, terrainLabel, terrainWalkable, terrainPriority,
   terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain, terrainsElectifs,
   terrainAbsent, estAbsent, terrainHorsGrille, terrainDeCoque, glypheDe, terrainsAvecGlyphe, terrainStopsOrdonnes,
 } from './index';
+import { emptyScene } from '../sceneNeuve';
 
 type TerrainDeTest = EntreeVivante<EntreeDuDataset<'terrains'>>;
 

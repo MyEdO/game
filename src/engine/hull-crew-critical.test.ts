@@ -7,11 +7,14 @@ import { critiqueLu } from './shipCritical.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
-import { stacks, usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserLEtat } from './conditions';
+import { stacks } from './pionsDEtat';
+import { usesSuddenDeath, isOutOfAction, poserLEtat } from './poseDesEtats';
+import { applyZeroWounds, tickDeath, hasCondition } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 /** Marin minimal (Combattant de personnage) — assez pour les Éclats (`applyOps`). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({

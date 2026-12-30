@@ -13,7 +13,6 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
 import { avecLaPosition, compagnieParId, placeDuHeros } from './compagnies';
-import { etatInitialDuJeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -43,6 +42,7 @@ import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
 import { tomberLesRuines } from './developpement';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;

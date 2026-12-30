@@ -13,7 +13,8 @@ import { document } from '../../grammaire/document';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { coutEnReserveSchema } from '../../grammaire/mecanique/valeursDOp';
 import { effetDeclencheDeManoeuvreSchema } from '../../grammaire/mecanique/usages';
-import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../../engine/flowCore';
+import { flowHasFreeAttack, flowJeteParLAuteur } from '../../../../engine/marcheDuFlux';
+import { flowPorteUneOp, isFlowNode, type Flow } from '../../../../engine/flowCore';
 import { estNomDOpDuWalkerDeCombat } from '../../../../engine/famillesDOps';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 
@@ -43,7 +44,7 @@ export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage'
 const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour', 'surLeTrajet'];
 
 /** Les sujets que `ouverte` lit en plus de la vue de l'acteur : son Engagement, du moment ou du début de son Tour
- *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
+ *  (`refusDeLaManoeuvre`, `noyau/effetsDeManoeuvre.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
 const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 /** Les ops de conduite que porte `flow`. */

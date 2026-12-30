@@ -11,10 +11,11 @@ import { verserEnBourse } from './bourse.testkit';
 import type { PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './marcheTerrestre/achat';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

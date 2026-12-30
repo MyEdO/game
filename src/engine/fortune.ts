@@ -12,19 +12,12 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf, estUnHeros } from './relations';
-import {
-  applyZeroWounds,
-  basculerHorsDeCombat,
-  COND,
-  viderLesBlessures,
-  poserInconscientSiAbsent,
-  purgerLesEtats,
-  sortirDeLaRencontre,
-  rentrerDansLaRencontre,
-} from './conditions';
+import { applyZeroWounds, viderLesBlessures, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre, rentrerDansLaRencontre } from './conditions';
+import { basculerHorsDeCombat } from './poseDesEtats';
 import { applyHealWounds } from './healing';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
 
 /** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
 function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {

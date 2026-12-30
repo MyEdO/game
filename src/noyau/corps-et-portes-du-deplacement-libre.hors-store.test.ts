@@ -14,7 +14,7 @@ import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { portesDuMobile } from './marcheDuGroupe';
 import { chooseEnemyAction } from './monde/ai';
 import { combatantAtTile, combatantsWithinRadius, moveEnv } from './monde/combatGeometry';

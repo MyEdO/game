@@ -17,12 +17,14 @@ import { testScene } from '../../scenes/test-fixture';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDeDefense } from '../../noyau/fenetreDeDefense';
 import { fenetreDuSoin } from '../../noyau/soin';
-import { etatInitialDuJeu, initialNet, type BattleState, type Jeu, type NetState } from '../../noyau/etat';
+import { initialNet, type Jeu, type NetState } from '../../noyau/etat';
+import { type BattleState } from '../../noyau/etatDeBataille';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
 import { fixtureText } from '../../i18n/fixtureText';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},

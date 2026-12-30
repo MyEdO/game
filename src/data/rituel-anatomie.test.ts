@@ -72,7 +72,7 @@ describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
 
 describe('NI — la nature Rituel mord sur les modificateurs de la donnée committée', () => {
   it('aucun Rituel curé n’est routé en Test de Prière (la `famille` seule en décide)', async () => {
-    const { castInfo } = await import('../engine/magic');
+    const { castInfo } = await import('../engine/canauxDeMagie');
     for (const r of RITUELS) expect(castInfo(r).skill.id, r.id).toBe('langue');
   });
 

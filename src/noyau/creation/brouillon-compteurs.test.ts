@@ -4,28 +4,9 @@
  * d'espèce d'une Compétence désignée (LDB 06 l.168).
  */
 import { describe, it, expect } from 'vitest';
-import {
-  newDraft,
-  withSpecies,
-  withCareer,
-  avecLeJetDeCarriere,
-  caracteristiquesARelancer,
-  gainDuProchainJet,
-  gainDeLaMethode,
-  repartition,
-  bornesDuCompteur,
-  withCompteur,
-  valeurDuCompteur,
-  etapeDeRang,
-  stepIds,
-  speciesSkillTier,
-  speciesSkillRefs,
-  withSpeciesSkillTier,
-  careerSkillEntries,
-  careerCharKeys,
-  validateStep,
-  refusDuSousEcran,
-} from './brouillon';
+import { newDraft, withSpecies, withCareer, avecLeJetDeCarriere, gainDuProchainJet, careerCharKeys } from './tiragesDuBrouillon';
+import { caracteristiquesARelancer, gainDeLaMethode, speciesSkillTier, speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries } from './brouillon';
+import { repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, etapeDeRang, stepIds, validateStep, refusDuSousEcran } from './choixDuBrouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

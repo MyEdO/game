@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evalCondition } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import type { TemporalCondition } from './flowCore';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 

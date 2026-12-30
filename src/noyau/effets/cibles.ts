@@ -18,7 +18,7 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
 /**
  * VOCABULAIRE DE CIBLAGE d'un Effet de SCÈNE : une scène vise le GROUPE, UN héros désigné par son
  * `heroId` (`on` absent = `groupe`), ou le NAVIRE de campagne (`noyau/navireOps.ts`). `target`/`caster` sont ceux du DÉCLENCHÉ — cible et lanceur résolus
- * par sa porte (`routeTriggeredTest`, `combat/triggeredTest.ts`) —, que le marcheur de scène ne connaît
+ * par sa porte (`routeTriggeredTest`, `combat/testsSubis.ts`) —, que le marcheur de scène ne connaît
  * pas. SOURCE UNIQUE de la LEVÉE du handler `ops`, de sa VALIDATION (`refs`, lue par `validateScene`)
  * et de l'entrée `scene` de `CIBLES_PAR_RACINE`.
  */
@@ -70,7 +70,7 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`), celle d'un
  *    temps de `weather.json` (`etapeSuiteDuTemps`, `travelPostes.ts`),
  *    celle d'une bande d'issue de `activities.json` (`appliquerLeProduitFini`, `interlude/ouvrages.ts`), et la fin de Round et
- *    le Test de la troupe d'un facteur de `mass-battle.json` (`jouerPourLesHeros`, `massBattleFlow.ts`) — le
+ *    le Test de la troupe d'un facteur de `mass-battle.json` (`jouerPourLesHeros`, `chocDeBataille.ts`) — le
  *    marcheur de scène, donc sa table, sans les participants : sa grammaire (`mecaniqueDe(REGIMES_DE_SCENE).flow` en mer,
  *    au départ du voyage, à la suite d'un temps et aux tables `nature: rencontre`, `mecaniqueDe(REGIMES_DU_MONDE).flow` aux autres tables et aux
  *    Événements d'Entreprise, `mecaniqueDe(REGIMES_DES_HEROS_VISES).flow` à la température) n'en prouve pas le placement ;

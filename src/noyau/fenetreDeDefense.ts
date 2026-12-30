@@ -16,9 +16,12 @@ import type { FaitApplique } from '../engine/faits';
 import { cibleDeLaDefense, defenseEnCours, defenseSubOf, parryWeaponOf } from './combat/oppositionDuCoup';
 import { ligneDeDefense } from './combat/apercu';
 import { detailDesChances, type RollLineParts } from './ligneDeJet';
-import { faitsAuJet } from './combat/critique';
+import { faitsAuJet } from './combat/deroulementDesCritiques';
 import { difficultyText } from './difficultyText';
-import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode, type ModeDeDefenseArmee } from '../engine/combat';
+import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
+import { coupAApplique, coupAuJet } from '../engine/toucheResolue';
+import { defenseRenoncable } from '../engine/combat';
+import { type DefenseMode, type ModeDeDefenseArmee } from '../engine/modeDeCombat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { isUnarmed } from '../engine/items/arme';
@@ -35,10 +38,8 @@ import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } fr
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type {
-  EntreeDuCoup,
-  RaisonDuRefus,
-} from '../engine/journal';
+import type { EntreeDuCoup } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { libelleDElan } from '../engine/elan';
 
 /** Ce que le réglage `cascade.reaction` pose : un mode de défense, ou aucune. */

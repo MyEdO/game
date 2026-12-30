@@ -12,7 +12,7 @@ import { partyMoneyTotal, debitBourse } from './bourseFlow';
 import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { coutDeLAugmentation, type Chiffrage } from '../engine/advancement';
-import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '../engine/activities';
+import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '../engine/apprentissage';
 import { testScene } from '../scenes/test-fixture';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { pratiquer } from './interlude.testkit';

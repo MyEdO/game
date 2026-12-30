@@ -1,5 +1,5 @@
 /** Les panneaux et les aperçus de la carte du monde, et sa mini-carte. */
-import { pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, type teintesDesFactions } from '../../../src/hote/projection';
+import { pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, type teintesDesFactions } from '../../../src/hote/formesDeLaProjection';
 import { contracter, deElide, enTete, t } from '../../../src/i18n';
 import { accesALaVisite, accesDuJoueur } from '../../kit/domaines';
 import { joue, lieuDesigne, pointsAuCadre } from '../../kit/elements';

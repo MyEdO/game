@@ -24,9 +24,10 @@ import { testScene } from '../scenes/test-fixture';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { initialNet } from './etat';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

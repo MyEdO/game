@@ -16,7 +16,8 @@ import {
 } from '../faits';
 import { type DeDeclare, brasVise, cleDeDe, poserLesDes } from '../faitsDOp';
 import { catalogueDu } from '../catalogueDu';
-import { perteSansCritique, pionsQuiBlessent, suiteDUnMalMagique } from '../conditions';
+import { perteSansCritique } from '../conditions';
+import { pionsQuiBlessent, suiteDUnMalMagique } from '../poseDesEtats';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { campOf } from '../relations';

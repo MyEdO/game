@@ -7,23 +7,12 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type TestIds } from 
 import type { Flow, FlowTest, FlowTestNode } from './flowCore';
 import { infectionsDePlaie, panserLaPlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { hasSurgery } from './combatFeatures/dispatch';
-import {
-  COND,
-  loseWounds,
-  perteSansCritique,
-  reprendreConnaissance,
-  recoveredStacks,
-  hasSurgeryLockedCondition,
-  syncDerivedConditions,
-  stacks,
-  pionsRetirables,
-  difficulteDeLEtat,
-  retirerLEtat,
-  raisonVerrouDe,
-  aUnVerrouLevePar,
-} from './conditions';
+import { recoveredStacks, stacks, difficulteDeLEtat } from './pionsDEtat';
+import { loseWounds, perteSansCritique, syncDerivedConditions } from './conditions';
+import { reprendreConnaissance, hasSurgeryLockedCondition, pionsRetirables, retirerLEtat, raisonVerrouDe, aUnVerrouLevePar } from './poseDesEtats';
 import type { OpsCtx } from './ops/contexte';
-import { opsDuPorteur, fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { opsDuPorteur, traumaATraiter, hasTreatableTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
+import { fractureEndDifficulty, hasSurgeryTrauma } from './evolutionDesTraumas';
 import { applyContraction, type OuvreurDeTemps, maladieATraiter, symptomeAInciser } from './disease';
 import { infectionsActives } from './cycleDesMaladies';
 import { isAstoundingFailure } from './paliersDeTest';
@@ -40,7 +29,8 @@ import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { type RaisonDuRefus } from './raisonsDuRefus';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -49,6 +39,7 @@ import { bornerLeReleveDExposition } from './passifsDePrivation';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testDeRegle } from './reglesChiffrees';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';

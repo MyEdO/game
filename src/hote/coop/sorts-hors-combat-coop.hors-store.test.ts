@@ -14,7 +14,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { quiTientLaMain } from '../../noyau/netOwnership';
 import { fenetreDuJeu } from '../../noyau/combatAuto';
 import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenetreDIncantation';
-import { etatInitialDuJeu, initialNet, type Jeu, type NetState } from '../../noyau/etat';
+import { initialNet, type Jeu, type NetState } from '../../noyau/etat';
 import { testScene } from '../../scenes/test-fixture';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
@@ -22,6 +22,7 @@ import { etapeDuGenre } from '../../noyau/cargaison.testkit';
 import { naitreDOffice } from '../../noyau/cascade.testkit';
 import { incantationEnCours } from '../../noyau/etapeDIncantation';
 import { idDeLIncantation } from '../../noyau/incantation.testkit';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},

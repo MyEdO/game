@@ -18,7 +18,7 @@
  *  4. sinon (tous réussissent sans éclat) → aucune Rencontre (voyage calme).
  * Seuls les héros ayant réellement passé un Test comptent (Activités sans Test ignorées).
  */
-import type { TravelActivityResult } from './activities';
+import type { TravelActivityResult } from './equipageDEtape';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isImpressiveSuccess } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';

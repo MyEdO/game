@@ -8,7 +8,7 @@ import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { voieSansProtection } from '../../../src/engine/advancement';
-import { isOutOfAction } from '../../../src/engine/conditions';
+import { isOutOfAction } from '../../../src/engine/poseDesEtats';
 import { campOf } from '../../../src/engine/relations';
 import { garanti } from '../../../src/lib/garanti';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';

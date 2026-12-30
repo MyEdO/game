@@ -20,14 +20,15 @@ import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDue
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { empoigner, membreDeLaPrise } from '../engine/grapple';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testScene } from '../scenes/test-fixture';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -42,6 +43,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

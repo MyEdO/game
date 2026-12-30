@@ -6,7 +6,7 @@ import { seedBattleRng } from '../battleRng';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { hasTalent } from '../../engine/magic';
+import { hasTalent } from '../../engine/canauxDeMagie';
 import { effectiveTalents } from '../../engine/talentEffects';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';

@@ -14,7 +14,7 @@ import {
   dansLeCreneau,
 } from './clock';
 import { garanti } from '../lib/garanti';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

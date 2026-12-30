@@ -15,19 +15,21 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { battleRng, seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition, sortirDeLaRencontre, projeterLesEtats } from '../engine/conditions';
+import { sourceDeLEtat, poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { createHero } from '../engine/character';
@@ -47,6 +49,7 @@ import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];

@@ -16,7 +16,7 @@ import { preparerLesObjetsDuCatalogue } from '../engine/items/dotations';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { casesDuNiveau } from '../engine/casesDeCarriere';
 import { perdreUnStanding } from '../engine/social';
-import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, learnableTalents } from '../engine/activities';
+import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import { buildAdvancementView } from './monde/advancement';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
 import { partyMoneyTotal } from './bourseFlow';

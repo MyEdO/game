@@ -3,10 +3,10 @@
  * son modèle de progression. LDB 23 l.70, l.134 ; CRB 048 l.216, l.226
  */
 import { describe, expect, it } from 'vitest';
-import { prixDuTuteur } from './activities';
+import { prixDuTuteur } from './apprentissage';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { totalDuDe, type DiceSpec } from './dice';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes, valeurLiee } from './formule';
 import type { Combatant } from './types';
 import type { CleDeProgression } from './modeleDeProgression';

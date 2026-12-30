@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { crewRoleValue, undercrewPenalty, weeklyCrewWageBrass, soldeDuRole } from './crewMorale';
 import { toBrass, priceToMoney } from './money';
 import { crewRoles, crewTestTypes, findCreatureById, findCrewRoleById } from '../data';
-import { traumaById } from './trauma';
+import { traumaById } from './evolutionDesTraumas';
 import type { Combatant, SkillInstance } from './types';
 import { propulsionsDuNavire } from './shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

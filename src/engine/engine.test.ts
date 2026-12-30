@@ -5,7 +5,8 @@ import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG, d100 } from './dice';
-import { combatTestPenalty, cannotDefend, poserLEtat } from './conditions';
+import { combatTestPenalty, cannotDefend } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { incomingAttackLines } from './ops/passifs';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, reverseRoll, cibleDuTest, DIFFICULTY_LADDER } from './tests';
@@ -13,18 +14,9 @@ import { resolveOpposed } from './testOppose';
 import { bonus, maxWounds } from './characteristics';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { effectiveWeaponDamage } from './weaponDamage';
-import {
-  hitLocation,
-  locationLabel,
-  resolveMelee,
-  rangeBandId,
-  rollMeleeAttacker,
-  rollMeleeDefender,
-  finishMelee,
-  resolveMeleePassive,
-  rederivePassiveAttack,
-  woundsFromHit,
-} from './combat';
+import { hitLocation, locationLabel, rollMeleeAttacker, rollMeleeDefender, finishMelee, woundsFromHit } from './combat';
+import { resolveMelee } from './toucheResolue';
+import { rangeBandId } from './modificateursDAttaque';
 
 describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
@@ -286,30 +278,16 @@ import { modificateurDeDifficulte, montantDe, sommeDesModificateursDR } from './
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
-import {
-  castInfo,
-  castingValue,
-  missileDamage,
-  durationClockMinutes,
-  isMagicMissile,
-  isArcaneSpell,
-  knowsCastingSkill,
-  resolveCasting,
-  issueDuJetDIncantation,
-  resolveMagicMissile,
-  castTestTalentDR,
-  counterspellOutcomeFrom,
-  isDispellableSpell,
-  type SpellLike,
-  type SortNomme,
-  incantationArcane,
-} from './magic';
+import { castInfo, castingValue, isArcaneSpell, type SpellLike, incantationArcane } from './canauxDeMagie';
+import { missileDamage, durationClockMinutes, isMagicMissile, knowsCastingSkill, castTestTalentDR } from './magic';
+import { resolveCasting, issueDuJetDIncantation, resolveMagicMissile, counterspellOutcomeFrom, isDispellableSpell, type SortNomme } from './testDeMagie';
 import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { poserLInventaire } from './items/pose';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {

@@ -13,13 +13,13 @@ import { purgeClockEffects } from './entretien/horloge';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { franchirLeTour } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { stacks, COND } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -27,6 +27,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationPosee } from './incantation.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => {

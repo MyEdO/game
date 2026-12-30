@@ -1,7 +1,9 @@
 /** Les runes naines d'arme et d'engin et les runes qui gênent un Sort, jouées par les gestes du noyau sur la donnée du catalogue.
  *  DPG 34 l.35-47, l.77-91, l.227-231, l.391-395, l.427-431 ; ACE 33 l.89 ; EER 084 l.453 ; LDB 10 l.761-769 ; CRB 021 l.232 ; CRB 036 l.209-215 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
-import { coupApplique, coupSansJet, jetPourToucherDe, resolveMelee, type AttackResult } from '../engine/combat';
+import { coupApplique, coupSansJet, resolveMelee } from '../engine/toucheResolue';
+import { jetPourToucherDe } from '../engine/combat';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -19,13 +21,12 @@ import { draineCascade } from './cascade.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { castCommitZone } from './combat/lancement';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { openAttackCascade } from './combat/attaque';
 import { previewAttack, previewCast } from './combat/apercu';
 import { armesDuCombattant } from './equipementDessine';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
 import { combatantLights } from './monde/vision';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -35,6 +36,7 @@ import { oppositionEnCours } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unite: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });

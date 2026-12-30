@@ -76,7 +76,7 @@ export const vk = (x: number, y: number) => `${x},${y}`;
 
 /** Axe de faîtage RÉSOLU : celui authoré, sinon le LONG axe de l'emprise réelle (jamais sa boîte
  *  englobante seule — mais bbox et emprise coïncident sur l'axe qui compte ici). Une masse carrée sans
- *  `ridge` authoré est refusée EN AMONT (`validateBuildingMasses`, `noyau/mapSpec.ts`) : ce repli 'x' ne
+ *  `ridge` authoré est refusée EN AMONT (`validateBuildingMasses`, `noyau/validationDuDessin.ts`) : ce repli 'x' ne
  *  sert qu'à ne jamais planter sur une donnée déjà validée. */
 export function resolveMassRidge(mass: Pick<BuildingMass, 'ridge'>, cells: ReadonlySet<string>): 'x' | 'y' {
   if (mass.ridge) return mass.ridge;

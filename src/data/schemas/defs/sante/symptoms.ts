@@ -5,7 +5,8 @@ import { ref } from '../../grammaire/ref';
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { executeesDe, triggeredEffectSchema, passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
+import { passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
 import { flowDuSymptomeSchema, perteLocaliseeSchema } from '../../grammaire/mecanique/usages';
 import { luSansStore, noeudTestFixe } from '../../grammaire/mecanique/tests';
 import { estOpDuCycleCertain } from '../../../../engine/opsDuCycleCertain';
@@ -13,6 +14,7 @@ import { incisionSchema } from '../../grammaire/maladie';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'symptoms.json';
 export const famille = 'entite';

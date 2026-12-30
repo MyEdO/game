@@ -17,15 +17,16 @@ import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatInitialDuJeu } from './etat';
 import { scenesDuRegistre } from './monde/registreDesScenes';
 import { atteignables, objetsDuCatalogue, partagesDeLEtat } from '../scenes/partage.testkit';
 import { gelerProfond } from '../lib/gelerProfond';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

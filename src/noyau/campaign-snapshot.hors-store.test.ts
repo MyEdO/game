@@ -12,9 +12,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { etatInitialDuJeu } from './etat';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { WorldMap } from './worldMap';
@@ -29,6 +28,8 @@ import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import { positionDuGroupe } from './compagnies';
 import { draineCascade } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

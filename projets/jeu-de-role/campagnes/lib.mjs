@@ -1,6 +1,6 @@
 /**
  * Outillage d'AUTHORING de CAMPAGNE — helpers purs pour composer un projet (`ProjectDoc`, construit par
- * `documentDeProjet`, `src/noyau/worldMap.ts`, via `projectDoc()` ci-dessous)
+ * `documentDeProjet`, `src/noyau/documentDeProjet.ts`, via `projectDoc()` ci-dessous)
  * partagé par les générateurs `scripts/<dossier>/generate.mjs` (Arène, « Le Loup et la Saumure »,
  * « La Barge du sel »). Chaque générateur est le PROPRIÉTAIRE EXCLUSIF de son paquet
  * `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json` : l'artefact commité est l'octet de son `build()`
@@ -184,7 +184,7 @@ export function scene({ id, label, desc, ambiance = 'exterieur', meteo, music, s
 }
 
 /** Le document de projet d'un générateur : DÉLÈGUE au constructeur `documentDeProjet`
- *  (`src/noyau/worldMap.ts`), qui décide la forme et l'ordre des clés. Le `type` est POSÉ ICI : un
+ *  (`src/noyau/documentDeProjet.ts`), qui décide la forme et l'ordre des clés. Le `type` est POSÉ ICI : un
  *  document s'annonce, et son schéma l'exige — aucun générateur ne le retape. L'IDENTITÉ et la
  *  PROVENANCE (`source` ∨ `maison`) restent à l'appelant : elles nomment SA campagne et ne se devinent
  *  pas. `narratif` par défaut = bloc vide (`emptyNarratif()`, mêmes clés que `NarratifBlock`). */

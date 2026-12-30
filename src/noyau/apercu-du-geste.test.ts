@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { previewAttack, difficultyOf } from './combat/apercu';
 import { withAttackerAt } from './combat/meteo';
 import { difficultyShownText } from './difficultyText';
-import { apercuDuGeste, apercuDuPreview } from './targetingModes';
+import { apercuDuGeste, apercuDuPreview } from './apercusDuCiblage';
 import { hoverTargeting } from './targeting';
 import { selectedAttackOption } from './combatManeuvers';
 import { Scene } from './monde/scene';

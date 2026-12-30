@@ -6,7 +6,7 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
-import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
+import { parseProject, type ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { validateScene } from '../../../src/noyau/validateScene';
 import type { Catalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuCorps } from '../../../src/noyau/monde/scene';

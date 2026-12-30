@@ -11,14 +11,11 @@ import { makeRNG } from './dice';
 import { cadrerLeContrecoup, contrecoupALier, miscastTables, rollMiscast, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes } from './formule';
 import { applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import {
-  castingValue, castBlockedBy, plafondDeDR, castPenaltyMod,
-  incantationArcane, focalisationValue, type CastInfo,
-} from './magic';
+import { castingValue, castBlockedBy, plafondDeDR, castPenaltyMod, incantationArcane, focalisationValue, type CastInfo } from './canauxDeMagie';
 import { testValue } from './skills';
 import { endOfRound, hasCondition, isMagicallyAsleep } from './conditions';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';

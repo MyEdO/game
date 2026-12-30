@@ -15,13 +15,14 @@ import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagni
 import { estTenueParUnSiege, tenuParUnHumain } from '../sieges';
 import { deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
 import { designeLaRoute, designeLeLieu, enVille, placeById, type MapRoute } from '../worldMap';
-import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { baseHoursPerDay } from '../devisDeTrajet';
+import { etapesDuJour } from '../meteoDuTrajet';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
 import { idDansLaSequence, openSequence } from '../rollSeam';
-import { etapeDeMarcheForcee } from '../restFlow';
+import { etapeDeMarcheForcee } from '../camp';
 import { nightBands } from '../nightBands';
 import { touchActors } from '../combatOrParty';
 import { sequenceEnAttente } from '../effets/suites';

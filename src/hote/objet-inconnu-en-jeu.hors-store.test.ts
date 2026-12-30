@@ -11,7 +11,7 @@ import { detecterLObjet, exclureLaMagie, identifierLObjet, revelerLObjet } from 
 import { itemFromGive } from '../engine/items/don';
 import { trappingDuCatalogue } from '../engine/items/naissance';
 import { objetChargeDe, refusDUsage } from '../engine/consumables';
-import { lignesDeResistance } from '../engine/magic';
+import { lignesDeResistance } from '../engine/testDeMagie';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { entreeDeDonnee } from '../engine/journal';
 import { fromBrass, toBrass } from '../engine/money';
@@ -29,7 +29,7 @@ import { spawnEnemy } from '../noyau/monde/spawn';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { annulationDeMaladresse } from '../noyau/combat/passive';
-import { entreeDuTestDeclenche } from '../noyau/combat/triggeredTest';
+import { entreeDuTestDeclenche } from '../noyau/combat/jetDuTestDeclenche';
 import { applyEffects } from '../noyau/effets/effets';
 import { ligneApprise } from '../noyau/effets/butin';
 import { etapesDesCiblesARenommer } from '../noyau/interlude/suites';
@@ -40,7 +40,8 @@ import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteAuJournal } from './journal';
 import { texteDeLaCause } from './journalDesRevelations';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 
 const cat = catalogueDuBanc();
 const INCONNUE = 'Propriété inconnue';

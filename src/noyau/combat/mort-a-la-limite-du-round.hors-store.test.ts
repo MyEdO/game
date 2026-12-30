@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { hasCondition, poserLEtat } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -14,7 +15,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { advanceTurn } from './passageDuTour';
 import { etatDeTourNeuf } from './tour';
-import { emptyScene } from '../monde/scene';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ graine: 1, desFixes: true }); });

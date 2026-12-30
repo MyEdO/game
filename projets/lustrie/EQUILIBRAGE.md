@@ -4,7 +4,7 @@ La [mesure du lot R7](https://github.com/MyEdO/game/issues/6507) compare trois c
 
 ## Résultats sur les graines 1 à 16
 
-Le pilote a joué 48 parties, sous la composition du jeu : la règle « Argent à gaspiller » reste désactivée (MyEdO/game#7129). Pour chacune des 16 graines, les trois compagnies avaient les mêmes carrières, les mêmes ressources et le même état au départ. La mesure joue en cadence automatique : le Conseil de paie ne s’ouvre pas et la paie régulière se verse d’office (`tickCampaignVesselWeek`, `src/noyau/shipCrew.ts`). Les trois parcours ont produit 48 issues, aucune immobilisation de voyage et aucune erreur du pilote.
+Le pilote a joué 48 parties, sous la composition du jeu : la règle « Argent à gaspiller » reste désactivée (MyEdO/game#7129). Pour chacune des 16 graines, les trois compagnies avaient les mêmes carrières, les mêmes ressources et le même état au départ. La mesure joue en cadence automatique : le Conseil de paie ne s’ouvre pas et la paie régulière se verse d’office (`tickCampaignVesselWeek`, `src/noyau/conseilDeBord.ts`). Les trois parcours ont produit 48 issues, aucune immobilisation de voyage et aucune erreur du pilote.
 
 | Parcours depuis la colonie | Site atteint | Résultat | Vivres moyens à l’arrivée sur site | Blessures restantes en fin de parcours |
 | --- | ---: | --- | ---: | ---: |

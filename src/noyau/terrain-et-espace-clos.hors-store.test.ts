@@ -15,7 +15,9 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { cibleDuTest } from '../engine/tests';
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { attackModifiers, resolveMelee, type RollBreakdown } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { resolveMelee } from '../engine/toucheResolue';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';

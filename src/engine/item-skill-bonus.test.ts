@@ -4,7 +4,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { apportsDeLaFiche, type JetDUneFiche } from './apportsDeLaFiche';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';
-import { castingValue, incantationArcane } from './magic';
+import { castingValue, incantationArcane } from './canauxDeMagie';
 import { testValue } from './skills';
 import { cibleDuTest } from './tests';
 import type { Combatant, ContexteDeTest, ItemInstance } from './types';

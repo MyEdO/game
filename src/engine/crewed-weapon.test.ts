@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
-import { attackModifiers } from './combat';
+import { attackModifiers } from './modificateursDAttaque';
 import { ligneDe } from './modLine.testkit';
 import type { Weapon, Combatant } from './types';
 

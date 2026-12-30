@@ -28,7 +28,7 @@ import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, deuxMainsUtilisables } from './items/lots';
 import { canauxDuDomaine } from './items/gabarit';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';

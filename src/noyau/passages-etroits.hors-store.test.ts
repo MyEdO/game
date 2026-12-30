@@ -11,7 +11,7 @@ import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
 import { moveReachFor } from './monde/path';
@@ -19,16 +19,11 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import {
-  applyZeroWounds,
-  hasCondition,
-  poserLEtat,
-  raisonVerrouEtat,
-  retirerLEtat,
-  testStatePenalty,
-} from '../engine/conditions';
+import { applyZeroWounds, hasCondition } from '../engine/conditions';
+import { poserLEtat, raisonVerrouEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { testStatePenalty } from '../engine/porteeDUnTest';
 import { effectiveMovement } from '../engine/encumbrance';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { jeterLeD100 } from './battleRng.testkit';

@@ -12,7 +12,7 @@ import { porteurDuProfil } from '../noyau/monde/spawn';
 import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/reference';
 import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {

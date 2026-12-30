@@ -27,7 +27,7 @@ import { estAbsent, terrainsElectifs } from './monde/terrain';
 import { sceneDeScenarioPosee } from '../scenes/fixtures/scenesPosees.testkit';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
-import { parseSceneDeProjet } from './worldMap';
+import { parseSceneDeProjet } from './documentDeProjet';
 import { volumeDuMonde } from './monde/volume/volume';
 import { removeEntities } from './combatPlacement';
 import { casesMontrees, trianglesDuVolume } from './monde/volume/volume.testkit';

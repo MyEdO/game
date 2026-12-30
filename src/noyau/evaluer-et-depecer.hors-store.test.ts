@@ -13,9 +13,9 @@ import { candidatsDuTest, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDu
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
-import { initialNet, type BattleState } from './etat';
-import { appraiseRefus } from './merchantFlow';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
+import { appraiseRefus } from './inspectionDeLEtal';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { fenetreDuButin } from './fenetreDuButin';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -29,6 +29,7 @@ import { etapeDuGenre } from './cargaison.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();

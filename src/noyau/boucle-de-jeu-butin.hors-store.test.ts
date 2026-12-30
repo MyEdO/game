@@ -3,11 +3,11 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { resetFields } from './stateFields';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { flowEffects } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { emptyScene, type ActionAuthoree } from './monde/scene';
+import { type ActionAuthoree } from './monde/scene';
 import { actionsDe, cleActionJouee } from './monde/usable';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campaignStart } from '../engine/clock';
@@ -25,6 +25,7 @@ import { etapeDuGenre } from './cargaison.testkit';
 import { banc, jeterLEvaluation, poserLeBancDeJeu } from './boucleDeJeu.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 

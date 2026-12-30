@@ -5,12 +5,14 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { testsDeLActivite, voiesCombinees } from '../engine/activities';
+import { testsDeLActivite } from '../engine/equipageDEtape';
+import { voiesCombinees } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, echeancesFranchies } from '../engine/clock';
 import { DE_CENT } from '../engine/dice';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
-import type { ApprocheDite, RaisonDuRefus } from '../engine/journal';
+import type { ApprocheDite } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { peutTenter, skillBaseValue, testValue, type TestDesigne } from '../engine/skills';
 import { cibleDe, easeDifficulty } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';

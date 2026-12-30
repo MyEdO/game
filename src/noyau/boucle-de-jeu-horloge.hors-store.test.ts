@@ -4,13 +4,13 @@ import { describe, it, expect } from 'vitest';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
 import { advanceTurn } from './combat/passageDuTour';
 import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { applyEffects } from './effets/effets';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 

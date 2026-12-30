@@ -1,5 +1,5 @@
 import type { Regimes } from './regimes';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 
 // ============================================================================
 // FAMILLE MÉCANIQUE — tout nœud qui compose un `GameOp`, construit par `mecaniqueDe(regimes)`.

@@ -5,7 +5,8 @@
  * appartenu à la Classe des Guerriers »). `classGate.scope` distingue les deux (défaut `'current'`).
  */
 import { describe, it, expect } from 'vitest';
-import { classGatedDifficulty, statusIncomeMax } from './activities';
+import { classGatedDifficulty } from './equipageDEtape';
+import { statusIncomeMax } from './activities';
 import { classesDeCarriere } from './groups';
 import { toBrass } from './money';
 import type { Combatant } from './types';

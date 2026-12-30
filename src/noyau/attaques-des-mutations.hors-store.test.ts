@@ -21,7 +21,7 @@ import { draineCascade } from './cascade.testkit';
 import { fileDesGratuites } from './combat/gratuites';
 import { drainerLesGratuites } from './combat/attaque';
 import { entiteDeLaLigne } from './combatLog';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { heroFaceAUnEnnemi, MELEE, reluDans } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';

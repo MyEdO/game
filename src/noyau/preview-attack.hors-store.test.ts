@@ -8,21 +8,23 @@ import { ARME_INTROUVABLE, mountUp } from './mount';
 import { attackWeaponOf } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import type { TravelPlan } from './travelFlow';
-import { etatInitialDuJeu } from './etat';
+import type { TravelPlan } from './devisDeTrajet';
 import type { AttaqueDue } from './pendings/attaque';
-import type { RollBreakdown } from '../engine/combat';
+import type { RollBreakdown } from '../engine/modeDeCombat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/apercu';
 import { defenseEnv } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
-import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
+import { attackModifiers, combineMods } from '../engine/modificateursDAttaque';
+import { bestRangedDefense } from '../engine/toucheResolue';
+import { combatBaseValue, combatValue } from '../engine/modeDeCombat';
+import { type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { volatileCharLines } from '../engine/characteristics';
-import { dechirureFractureFicheId } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
@@ -41,6 +43,7 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { etatInitialDuJeu } from './etatInitial';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -471,7 +474,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
 /**
  * PARITÉ PRÉ/POST-JET de la Difficulté (#1153 L4) — la ligne RÉSOLUE dit la MÊME chose que le
  * pré-jet : même Difficulté (texte ET modificateur), mêmes chips, même cible. Avant ce lot, le
- * post-jet (`bd`, `engine/combat.ts`) recevait les modificateurs BRUTS : la Difficulté disparaissait
+ * post-jet (`bd`, `engine/modificateursDAttaque.ts`) recevait les modificateurs BRUTS : la Difficulté disparaissait
  * de la ligne au moment du résultat et les circonstances y ressortaient en chips — deux écrans pour
  * un seul jet. Le tir MOBILE à courte portée est choisi parce que sa combinaison ne tombe sur AUCUN
  * cran de l'échelle : c'est le régime « Combinée » qui doit traverser le jet intact.

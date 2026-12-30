@@ -1,6 +1,6 @@
 /** Les coups payés à la réserve d'Avantage du camp : Battre et Coup tordu. AA 84 l.33-34 */
 import type { Get, Set as SetFn } from '../flowTypes';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { ActionId } from '../../data';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Applique } from '../../engine/faits';
@@ -13,7 +13,6 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { estJete } from '../../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import { COND } from '../../engine/conditions';
 import { direLElan } from '../../engine/elan';
 import { engagesDe } from '../../engine/engagement';
 import { nomDe } from '../../engine/nom';
@@ -32,7 +31,8 @@ import { conditionsTenues } from '../soldeDuJet';
 import { campGain, campSpend } from './advantagePool';
 import { opsDeLAction } from './coup';
 import { payerLesActions } from './etapes';
-import { rollFrozenOpposedAttacker } from './triggeredTest';
+import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
+import { COND } from '../../engine/etatsNommes';
 
 /** La source des faits du coup `id`. */
 const sourceDuCoup = (id: ActionId): EffectSource => ({ kind: 'action', id });

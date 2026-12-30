@@ -6,7 +6,7 @@
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ReactionDeBouclier } from '../pendings/test';
 import { bouclierPorte } from '../../engine/items/lots';

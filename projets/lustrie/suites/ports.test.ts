@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { enScene } from '../../../src/hote/enScene';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
-import { lieuDuGroupe, visiblePlaces } from '../../../src/noyau/worldMap';
+import { lieuDuGroupe } from '../../../src/noyau/worldMap';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';

@@ -25,7 +25,8 @@ import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type Vehi
 import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';

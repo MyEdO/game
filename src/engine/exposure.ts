@@ -13,7 +13,8 @@ import {
   type ContexteDeTest,
   type ItemInstance,
 } from './types';
-import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
+import { finDEffet, perteSansCritique, poserInconscientSiAbsent, removeActiveEffects } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
@@ -42,6 +43,7 @@ import type { ModLine } from './combat';
 import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
 import { passiveMods } from './trauma';
 import { renvoiDeLObjet } from './items/connaissance';
+import { COND } from './etatsNommes';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 

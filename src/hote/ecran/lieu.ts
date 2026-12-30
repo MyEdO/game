@@ -1,7 +1,7 @@
 import { testSkillLabel, jourImperial, lieuEnVue, avecLeMontant, argentEnMots, formatMoney, catalogueDu, fromBrass, humanizeRefus } from '../../noyau/index';
 import type { VisiteurEnVue, GesteDuService, Catalogue, AfficheEnVue, PorteParole, Jeu } from '../../noyau/index';
 import { pluriel, t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { sensDeLaDate } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste, boutonDuNoyau, entite } from '../elements';
 import type { Element, Entite } from '../elements';

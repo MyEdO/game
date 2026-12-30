@@ -5,7 +5,7 @@
  *
  * Ce test prouve la CHAÎNE RÉELLE, pas un contexte forgé : il part de la donnée committée
  * (`spells.json`), passe par le point de lecture unique (`findSpellById`, `src/data/index.ts`), et
- * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/magic.ts`, NI),
+ * assène le résultat sur les consommateurs RÉELS — `castLandProbability` (`engine/testDeMagie.ts`, NI),
  * `spellFlowFor` (`engine/flowCore.ts`, le Flow que `combat/` exécute) et `learnableSpells`
  * (`engine/grimoire.ts`, énumération du catalogue) ; le registre Codex (`noyau/codex/registry.ts`) :
  * `src/noyau/codex/codex-vdm-spells-variantes.test.ts`.
@@ -17,7 +17,7 @@ import { resetRule, setRule } from '../engine/policy';
 import { findSpellById, spells, traits } from './index';
 import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/magie/spells';
 import { versDisque } from './schemas/grammaire/prose';
-import { castLandProbability } from '../engine/magic';
+import { castLandProbability } from '../engine/testDeMagie';
 import { spellFlowFor } from '../engine/flowCore';
 import { learnableSpells } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';

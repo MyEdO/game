@@ -21,17 +21,9 @@ import { entreeSansObjet, etatARetirer, estDesSymptomes } from './sansObjet';
 import { clearGrapple, empoigner, peutEtreEmpoigne } from '../grapple';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { typeAttenueA } from '../typesDeDegats';
-import {
-  type PoseDEtat,
-  etatReserveALaMagie,
-  exceptionDeLEtat,
-  hasCondition,
-  pionsPortes,
-  porteUnPionDe,
-  poserLEtat,
-  retirerLEtat,
-  retirerLesPions,
-} from '../conditions';
+import { type PoseDEtat, pionsPortes } from '../pionsDEtat';
+import { etatReserveALaMagie, exceptionDeLEtat, porteUnPionDe, poserLEtat, retirerLEtat, retirerLesPions } from '../poseDesEtats';
+import { hasCondition } from '../conditions';
 import { slBonus } from '../formule';
 import { isVehicle } from '../coque';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';

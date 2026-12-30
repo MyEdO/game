@@ -6,7 +6,8 @@
  * décalage (`translaterLaScene`) ; le déplacement d'un navire posé, le déplacement rigide de ses ponts (`porterLEntite`).
  */
 import { coDescendre, estConteneur } from '../data/schemas/grammaire/descente';
-import { architectureEdgeRefSchema, rectSchema, sceneSchema, zoneAreaSchema } from '../data/schemas/defs-scenes/scene';
+import { architectureEdgeRefSchema } from '../data/schemas/defs-scenes/architecture';
+import { rectSchema, sceneSchema, zoneAreaSchema } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { ptSchema } from '../data/schemas/defs-scenes/communs';
 import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';

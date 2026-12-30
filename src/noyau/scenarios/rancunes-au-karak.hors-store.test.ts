@@ -14,7 +14,7 @@ import { battleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
-import { resolveMelee } from '../../engine/combat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { relireLesConditionsDEtat } from '../effets/effets';
 import { ouvrirDialogue } from '../dialogue';
 import { clore } from '../interlude.testkit';

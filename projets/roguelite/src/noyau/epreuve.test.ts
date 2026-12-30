@@ -5,9 +5,11 @@ import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { jouerLEpreuve } from '../noyau.testkit';
 import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
-import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
+import { hasCondition } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { testValue } from '../../../../src/noyau';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
 const FOUILLE = fouiller.epreuve;

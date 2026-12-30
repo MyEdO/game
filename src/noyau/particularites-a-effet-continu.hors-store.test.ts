@@ -20,16 +20,17 @@ import { fireWakeTriggers } from './clockHooks';
 import { runCombatFlow } from './combat/triggeredTest';
 import { applySurprise } from './combat/protection';
 import { attackEnv, defenseEnv } from './combat/environnement';
-import { castNearCorruption } from './combat/finDeCombat';
+import { castNearCorruption } from './combat/contagionsDeFin';
 import { etatDeTourNeuf } from './combat/tour';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
 import { rollLine } from './ligneDeJet';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
 import { groupesDesPresents } from './personneChoisie';
 import { runDailyUpkeep } from './upkeep';
 import { corruptionsDues } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DU_LIVRE = ['runes-naines', 'nature-solitaire', 'phare-des-vents', 'faim-anormale', 'poussiere-de-malepierre', 'morceau-de-malepierre'] as const;
 const fixtures = (BIBLIOTHEQUE['qualities.json'] as { id: string }[])

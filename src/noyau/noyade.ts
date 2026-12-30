@@ -4,7 +4,8 @@
  * LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.145
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { causeDeLaMortLente, hasCondition, inDeathCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { causeDeLaMortLente, hasCondition, inDeathCondition } from '../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../engine/poseDesEtats';
 import { effectiveChar } from '../engine/characteristics';
 import type { Applique } from '../engine/faits';
 import { fateSaveOrDie } from '../engine/fortune';
@@ -16,7 +17,8 @@ import type { Combatant, EffectSource } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';

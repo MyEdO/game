@@ -6,7 +6,9 @@
  * module de test, pas de périmètre runtime.
  */
 import { t } from '../i18n';
-import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import { applierDe, type CascadeApplier } from './cascade';
+import { deStepResolved, roulerDeEtape } from './jetDeLEtape';
+import { rollTableStep, roulerLeDeNu, tableStepResolved } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import type { Get, Set } from './flowTypes';
 import type { RNG } from '../engine/dice';

@@ -25,7 +25,7 @@ import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { rollMiscast } from '../../engine/miscast';
-import { reecrireFlow } from '../../engine/flowCore';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 import { consequenceDeLaRangee } from '../rangeesDeTable';
 
 /** id de table → rubriques (clés de catégorie) qui l'exposent au joueur. */

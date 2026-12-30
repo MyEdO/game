@@ -2,13 +2,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combat/passageDuTour';
-import { collectRoundEndTestSteps } from './combat/triggeredTest';
-import { fireTriggers } from './triggeredEffects';
+import { collectRoundEndTestSteps } from './combat/testsSubis';
+import { fireTriggers } from './declenchement';
 import { createHero } from '../engine/character';
 import { seedBattleRng, battleRng } from './battleRng';
 import { isFrenzied } from '../engine/psychology';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });

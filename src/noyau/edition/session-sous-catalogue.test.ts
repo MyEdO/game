@@ -14,7 +14,8 @@ import { avertissementsDeLaSession, cadreDeLaSession, ouvrirLEdition, projetEdit
 import { editer } from './gestes';
 import { essaiDeLaScene, projetDuDepot, texteAEnregistrer } from './enregistrement';
 import { refusDeLaValeur, refusDuRenommage } from './tirages';
-import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdition } from '../sceneEditLecture';
+import { choixDuChamp } from '../porteursDuProjet';
+import { entiteDeLaSelection, fichesDePersonnage, type ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';
 import type { Scene, SceneEntity } from '../monde/scene';

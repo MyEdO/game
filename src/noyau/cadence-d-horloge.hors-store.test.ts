@@ -22,10 +22,9 @@ import { seedBattleRng } from './battleRng';
 import { draineCascade, tomberLesDes } from './cascade.testkit';
 import { clore, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { applyEffects } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -34,6 +33,7 @@ import type { WorldMap } from './worldMap';
 import { enteteDEffetDeclenche } from './codex/triggerLabels';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Periode = Parameters<typeof echeancesFranchies>[2];
 

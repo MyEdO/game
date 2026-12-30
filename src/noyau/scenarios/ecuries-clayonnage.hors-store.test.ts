@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { couvertDuTir, lineOfSightCover, makeLosMemo, type LosMemo } from '../../noyau/monde/lineOfSight';
-import { wallBetween, structureAt, emptyScene, type Scene } from '../../noyau/monde/scene';
+import { wallBetween, structureAt, type Scene } from '../../noyau/monde/scene';
 import { areteOcculteEntre } from '../monde/vueDesAretes';
 import { parseWalledAscii, scanMarkers } from '../../noyau/monde/asciiMap';
 import { avecRencontres } from '../../noyau/monde/encounterAuthoring';
@@ -15,6 +15,7 @@ import { isStructure } from '../../engine/structures';
 import { couvertDepuisDifficulte } from '../../engine/cover';
 import { findStructureById } from '../../data';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

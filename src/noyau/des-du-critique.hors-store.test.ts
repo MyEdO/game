@@ -2,7 +2,7 @@
  *  révélée, et l'effet entier à la résolution du dernier. #7583 ; #7587 */
 import { describe, expect, it } from 'vitest';
 import type { Coeur } from '../engine/modeleDeProgression';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { cannotWieldTwoHanded } from '../engine/trauma';
 import type { Combatant, HitLocation } from '../engine/types';

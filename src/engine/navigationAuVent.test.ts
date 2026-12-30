@@ -14,7 +14,7 @@ import { basculesDeForce } from './forceDuVent';
 import { degreDuCiel, lignesDeVisibilite, lignesDuCiel, refDuDegre } from './ciel';
 import { lignesDe } from './modLine.testkit';
 import { t } from '../i18n';
-import { baseTestModLines } from './combat';
+import { baseTestModLines } from './modificateursDAttaque';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from './types';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';

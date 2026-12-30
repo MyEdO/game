@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon } from '../engine/types';
 import { findTrappingById, findCreatureById } from '../data';
@@ -21,6 +21,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
 import { naitreDOffice } from './cascade.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const JEZAIL = 'jezail-a-malepierre';
 

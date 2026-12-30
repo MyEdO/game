@@ -5,7 +5,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './noyau/
 import { applyAttackResult } from './noyau/combat/toucheDuCoup';
 import { avanceEtapeCascade, naitreDOffice, type ChoisitCle, draineEtapes } from './noyau/cascade.testkit';
 import { createHero } from './engine/character';
-import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, localisationRelanceeDe } from './engine/combat';
+import { causeDuCoupCritique, localisationRelanceeDe } from './engine/combat';
+import { coupAuJet, coupAApplique } from './engine/toucheResolue';
 import { type CastResult } from './engine/magic';
 import { bus, EVT } from './noyau/bus';
 import { recomputeLoadout } from './engine/items/armesDuPorteur';
@@ -21,6 +22,7 @@ import { PASSE } from './noyau/laissezPasser.testkit';
 import { sourceDeLaGraine } from './noyau/rollSeam';
 import { poserLesBlessures } from './engine/characteristics';
 import { poserLInventaire } from './engine/items/pose';
+import { rederivePassiveAttack } from './engine/attaqueSansOpposition';
 
 export let banc: Banc;
 

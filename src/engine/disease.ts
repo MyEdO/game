@@ -41,7 +41,8 @@ import {
 import type { Duration } from './duration';
 import { formatDice, type DiceSpec } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
-import { avecLeContexteDEtat, evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
+import { avecLeContexteDEtat, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import type { IssueDeTest } from './issueDeTest';
 import { buildActorView } from './actorView';
 import { entreeDeFait, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';

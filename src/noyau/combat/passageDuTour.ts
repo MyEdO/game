@@ -7,7 +7,8 @@ import { reprendreLesTirsRapides, runPreemptShots } from './tirsPreventifs';
 import { activeCombatant } from './arme';
 import { armerLaSuite, redeciderLeTour, reprendreLaSuite, runEnemyAI, servirLaFrappePilotee } from './tourDeLIA';
 import { beatHold } from '../combatDirector';
-import { COND, causeDeLaMortLente, inDeathCondition, isOutOfAction, sourceDeLEtat } from '../../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition } from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat } from '../../engine/poseDesEtats';
 import { drainerLesGratuites } from './attaque';
 import { inBattleId } from '../monde/combatants';
 import { donneUneActionImmediate, ecoulerLeTour, effacerLesTelegraphes, etatDeTourNeuf, ordreDuRound, sauterLeTour, suspendreLaLimiteDuRound } from './tour';
@@ -33,7 +34,7 @@ import { avancerLesCoquesLancees } from '../conduiteDeCoque';
 import { TIME_COST } from '../../engine/timeCost';
 import { entreeDeJalon } from '../../engine/journal';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
-import { bornerLaSequenceOuverte, confierLaBorne } from '../cascade';
+import { bornerLaSequenceOuverte, confierLaBorne } from '../sequenceOuverte';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import type { PendingCascade } from '../pendings/cascade';
 import { combatOrder } from '../combatSetup';
@@ -53,7 +54,8 @@ import { decayZones, zonesEnJeu } from '../monde/zones';
 import { changerLesZones } from '../effets/echeances';
 import { passerLeTourEnPriere } from '../effets/soins';
 import { accorderLesSols } from './coup';
-import { type Jeu, tourEnCoursDe } from '../etat';
+import { type Jeu } from '../etat';
+import { tourEnCoursDe } from '../etatDeBataille';
 import { cadenceAutoCombat } from '../../engine/cadence';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
 import { programmer } from '../plateforme';
@@ -63,6 +65,7 @@ import { impactsDus } from './impacts';
 import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
+import { COND } from '../../engine/etatsNommes';
 
 
 /** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget

@@ -19,7 +19,9 @@ import { critiquesDeLaTable } from '../data/schemas/catalogue/shipCriticals';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { hydratePoste } from './items/postes';
 import { applyOps } from './ops';
-import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
+import { sourceDeLEtat } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
+import { projeterLesEtats } from './conditions';
 import { inanimateCombatant } from './inanimate';
 
 const ship = () => inanimateCombatant({

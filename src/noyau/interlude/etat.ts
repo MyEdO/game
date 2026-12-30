@@ -9,7 +9,8 @@ import type { IdDeSource } from '../entreprises';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { RefDeContact } from '../../engine/contacts';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
-import type { ActivityDef, GenreDeDepot } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
+import type { GenreDeDepot } from '../../engine/apprentissage';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 

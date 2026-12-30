@@ -8,8 +8,10 @@
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeSansObjet, type RaisonDuRefus } from '../engine/journal';
-import type { Jeu, BattleState } from './etat';
+import { entreeDeSansObjet } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
@@ -38,7 +40,8 @@ import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { ChuteVolontaire } from './pendings/incantation';
 import { buildBand } from './bandes';
 import { choiceStep, openSequence } from './rollSeam';
-import { compteurDeSequence, purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { compteurDeSequence, purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import { tenuParUnHumain } from './sieges';
 import type { PartDeTable } from './tablesPosees';

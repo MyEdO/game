@@ -8,8 +8,8 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
-import { attackModifiers } from '../engine/combat';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { testValue } from '../engine/skills';
 import { crochetDeRevelation } from './revelation';
 import { effetsDeSortSchema } from '../data/schemas/grammaire/sort';
@@ -30,11 +30,11 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { runCombatFlow } from './combat/triggeredTest';
 import { humanizeOp } from './codex/humanize';
-import { emptyScene } from './monde/scene';
 import { spectateurDe } from './visionState';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };

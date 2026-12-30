@@ -8,14 +8,15 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { testScene } from '../scenes/test-fixture';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';
 import { possessionLabel, type Possession } from '../engine/possession';
-import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { betesHorsRencontre } from './monde/combatants';
 import { poserLesBlessures } from '../engine/characteristics';
 

@@ -1,9 +1,9 @@
 /** Les scènes des essais du verdict. */
 import type { Warning } from './validateScene/avis';
 import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, TABLE_DU_BANC, structureDeTest, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { profilDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const source = { book: 'livre-de-base', page: 1 };
 export const CAT = catalogueDeTest({

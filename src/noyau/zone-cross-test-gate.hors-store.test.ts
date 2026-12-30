@@ -15,9 +15,11 @@ import { traverseeGardee } from './monde/zones.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
-import { hasCondition, COND, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -7,7 +7,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type Intention, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import { minCargoEnc } from '../engine/landCargo';
 import type { Possession } from '../engine/possession';
 import { marcheDuLieu, type WorldMap } from './worldMap';
@@ -23,6 +22,7 @@ import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Achète par les choix de la halle, chacun envoyé comme un hôte l'envoie. */
 const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) =>

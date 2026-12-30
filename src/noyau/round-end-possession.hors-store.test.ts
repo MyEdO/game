@@ -26,7 +26,9 @@ import { runCombatHooks } from './combatHooks';
 import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { stacks, hasCondition, COND, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { testValue } from '../engine/skills';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { surfaceOf } from './surfaceDesJets';
@@ -36,6 +38,7 @@ import { seatOwns } from './sieges';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

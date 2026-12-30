@@ -6,7 +6,6 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { rederivePassiveAttack } from '../engine/combat';
 import { critTableRows, critTableKeyFor } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { findTableEntry } from '../engine/tables';
@@ -17,6 +16,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

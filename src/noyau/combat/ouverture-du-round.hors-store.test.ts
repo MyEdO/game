@@ -7,13 +7,14 @@ import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from './passageDuTour';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
-import { COND, poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
 import type { Combatant } from '../../engine/types';
 import { faitDEtat, opPoseeDe } from '../../engine/journal.testkit';
 import { isImportantEvent } from '../combatLog';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { fixtureText } from '../../i18n/fixtureText';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 const CAT = catalogueDuBanc();
 

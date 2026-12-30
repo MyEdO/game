@@ -1,9 +1,10 @@
 /** La session d'édition, les dialogues, les rencontres et le narratif. */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
 import { buildScene } from '../mapSpec';
-import { emptyWorldMap, parseSceneDeProjet, type WorldMap } from '../worldMap';
+import { emptyWorldMap, type WorldMap } from '../worldMap';
+import { parseSceneDeProjet } from '../documentDeProjet';
 import {
   avertissementsDeLaSession,
   cadreDeLaSession,
@@ -20,7 +21,8 @@ import { validateScene } from '../validateScene';
 import { flowFromEffects } from '../monde/flow';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
-import { choixDuChamp, entiteDeLaSelection, formulaireDe, porteurDeLaSel, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
+import { choixDuChamp, formulaireDe, porteurDeLaSel } from '../porteursDuProjet';
+import { entiteDeLaSelection, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
 import { apparencesAdmissiblesDObjet, findTrappingById } from '../../data/apparencesObjets';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './tirages';
@@ -37,6 +39,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { prixSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { CAT, eauDuBassin, NARRATIF_VIDE, ouverte, ouverteSur, point } from './session.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)', () => {
   const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);

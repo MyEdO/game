@@ -2,8 +2,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { jetsEnVue } from './jetsEnVue';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant, Weapon } from '../engine/types';
@@ -11,6 +10,7 @@ import type { OupsResolved } from '../engine/oups';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
+import { emptyScene } from './monde/sceneNeuve';
 
 export let banc: Banc;
 

@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { refusDeLaPorteDuProjet } from './refusDeLaPorte';
-import { refusDeForme } from '../worldMap';
+import { refusDeForme } from '../documentDeProjet';
 
 const sansDepart = () => refusDeForme('entree', ['startSceneId'], 'scène de départ « x » absente du projet');
 

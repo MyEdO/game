@@ -6,7 +6,7 @@ import {
 import { slugId } from '../../data/schemas/slug';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Weapon } from '../types';
-import { penaliteDeMainSecondaire } from '../combat';
+import { penaliteDeMainSecondaire } from '../modeDeCombat';
 
 const mk = (talents: { name: string; times: number }[]): Combatant =>
   ({ id: 'c', name: 'X', camp: 'groupe', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] } as unknown as Combatant);

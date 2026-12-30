@@ -19,7 +19,7 @@ import { draineCascade } from '../cascade.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { humanizeOp } from '../codex/humanize';
 import { runCombatHooks } from '../combatHooks';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 
 type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];

@@ -16,7 +16,7 @@ import { GUEST_INTENTS } from './intentionsDeSiege';
 import { tableDeDissipation } from './tableDeDissipation.testkit';
 import { applyEffects } from './effets/effets';
 import { affichés, narratif, hero as heroDesIndices, fixtureScene } from './monde/clues.fixture';
-import { etatInitialDuJeu, initialNet, type NetState } from './etat';
+import { initialNet, type NetState } from './etat';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
@@ -24,6 +24,7 @@ import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
+import { etatInitialDuJeu } from './etatInitial';
 
 const caseDe = (banc: Banc, id: string) => ({ ...banc.getState().battle!.combatants.find((c) => c.id === id)!.pos! });
 

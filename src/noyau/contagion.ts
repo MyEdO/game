@@ -5,13 +5,15 @@ import type { Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { type CascadeApplier, denouerLaRangee } from './cascade';
+import type { CascadeStep } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import { estMembreHorsGroupe } from './monde/combatants';
 import { buildBand } from './bandes';
 import { openSequence } from './rollSeam';
 import { stepPrecision } from './libellesDeJet';
 import { worldStep } from './etapesSansTest';
-import { contracterABord, porteursDeMaladies, type PorteurABord } from './shipCrew';
+import { contracterABord, porteursDeMaladies } from './shipCrew';
+import { type PorteurABord } from './conseilDeBord';
 import type { BuiltCascadeStep } from './stepBrand';
 
 export interface ContagionSpec {
@@ -102,14 +104,14 @@ function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): 
 }
 
 /** Le d100 d'un risque tombé : l'exposition a lieu à son pourcentage ou dessous. LDB 66 l.5 ; ACE 23 l.56 */
-export const appliquerLeRisqueDeContagion: CascadeApplier = (get, set, step) => {
+export function appliquerLeRisqueDeContagion(get: Get, set: Set, step: CascadeStep): ReturnType<CascadeApplier> {
   const due = garanti(step.meta?.expositionDue, step.id, 'exposition du risque');
   if (!step.result?.success) return {};
   const bande = bandeDeContagion(get, porteursDeMaladies(get, set), `contagion-${step.id}`, due.diseaseName, 0, [due]);
   return { insert: bande ? [bande] : [] };
-};
+}
 
-export const appliquerContagion: CascadeApplier = (get, set, step) => {
+export function appliquerContagion(get: Get, set: Set, step: CascadeStep): ReturnType<CascadeApplier> {
   const diseaseName = step.meta?.diseaseName;
   if (typeof diseaseName !== 'string' || !step.participants) return;
   const dues: ContagionSpec[] = [];
@@ -126,4 +128,4 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   const vague = Number(step.meta?.vagueContagion ?? 0) + 1;
   const suivante = bandeDeContagion(get, porteursDeMaladies(get, set), String(step.id).split('#w')[0], diseaseName, vague, dues);
   return { insert: suivante ? [suivante] : [] };
-};
+}

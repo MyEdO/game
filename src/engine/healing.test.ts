@@ -9,11 +9,11 @@ import {
   blessuresRetenues, healDifficulty, soinMagiqueOperant, resolveWoundsHeal, type ParametresDeSoin,
   raisonDeModeDeSoin, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin,
 } from './healing';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Flow } from './flowCore';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/combat/etats';
 import { applyOps } from './ops';
-import { stacks } from './conditions';
+import { stacks } from './pionsDEtat';
 import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';

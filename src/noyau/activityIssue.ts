@@ -4,7 +4,8 @@
  * déclare (`ActivityDef.reussite`, `issues`, `failExtenue`, `stageOutcome`) et rien d'autre : une Activité en mer
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
-import { applyTravelActivityResult, type SpecAuTest, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
+import { applyTravelActivityResult, type SpecAuTest } from '../engine/activities';
+import { type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { dayIndex } from '../engine/clock';

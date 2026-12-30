@@ -20,18 +20,17 @@ import { resolveAttack } from './combat/resolution';
 import { buildAiInput } from './combat/vueIA';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput } from './monde/ai/contrat';
 import { hydratePoste } from '../engine/items/postes';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { crewedPenalty } from '../engine/crewedWeapon';
 import { seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { emptyScene } from './monde/scene';
 import type { Combatant, ShipPoste, FireArc } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
@@ -40,6 +39,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { entiteDeLaLigne } from './combatLog';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

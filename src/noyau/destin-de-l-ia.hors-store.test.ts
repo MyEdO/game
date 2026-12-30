@@ -10,10 +10,11 @@ import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { buildScene } from './mapSpec';
 import { resolveRoundBoundary } from './combat/passageDuTour';
-import { COND, limiteDeCritiques, poserLEtat } from '../engine/conditions';
+import { limiteDeCritiques, poserLEtat } from '../engine/poseDesEtats';
 import { cadence } from '../engine/cadence';
 import type { Scene } from './index';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 /** Une clairière dont la rencontre `duel` ancre son adversaire au point d'entrée `adverse`. */
 function clairiere(): Scene {

@@ -20,14 +20,10 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import {
-  opsDuPorteur,
-  traumaAvecConvalescence,
-  stampCriticalEscalation,
-  fireCritTriggers,
-  type SequelleNeuve,
-} from './trauma';
-import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
+import { opsDuPorteur, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { traumaAvecConvalescence, stampCriticalEscalation } from './evolutionDesTraumas';
+import { poserEnjeu, walkFlow, type Flow, type FlowTestNode } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
 import type * as criticalsDef from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
@@ -36,7 +32,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
 import { etatAZeroTenu, tableDeLaCoque } from './shipBuild';
-import { usesSuddenDeath } from './conditions';
+import { usesSuddenDeath } from './poseDesEtats';
 import { immuniseAuxCritiques } from './immunites';
 
 export type { CritTableKey, JeuDeCritique };

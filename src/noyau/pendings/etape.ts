@@ -10,8 +10,9 @@ import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
-import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
-import type { AttackComposition, RollBreakdown } from '../../engine/combat';
+import type { RefusNonTentable, RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import type { AttackComposition } from '../../engine/modificateursDAttaque';
+import type { RollBreakdown } from '../../engine/modeDeCombat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -139,7 +140,7 @@ export interface CascadeStepMeta {
     | GesteRetenu
     | import('../reparationEnRoute').GesteDeReparation
     | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
+    | import('../battement').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
@@ -626,7 +627,7 @@ export interface CascadeStepMeta {
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  intimidation?: import('../battement').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;

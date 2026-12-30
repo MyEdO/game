@@ -31,7 +31,7 @@ import {
   type TalentDesigne,
 } from './index';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
-import { refusDuRepos } from './restFlow';
+import { refusDuRepos } from './ouvertureDuRepos';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';

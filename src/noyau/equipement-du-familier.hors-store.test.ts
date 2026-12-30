@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { resolveCritique } from '../engine/critical';
 import {
   deFixe,
@@ -30,7 +30,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
 import { applyLeafOps } from './effets/ops';
 import { applyCriticalToTarget } from './combat/critique';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { inBattleId } from './monde/combatants';
 import { laBeteHorsRencontre, projeterLaBete } from './monde/spawn';

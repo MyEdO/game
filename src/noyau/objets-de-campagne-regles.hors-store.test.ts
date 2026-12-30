@@ -15,21 +15,22 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './effets/effets';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { etatInitialDuJeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testFlow } from './monde/flow';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sceneLightSources } from './visionState';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { composerLeJeu } from '../hote/catalogue';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Designe, GesteJoue } from '../noyau/index';
 import { FIRE_ARCS } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import { redigerLEntree, tonDeLEntree } from './journal';
+import { redigerLEntree } from './journal';
+import { tonDeLEntree } from './recitDuCoup';
 
 const H: Designe = { id: 'h', nom: 'Hans' };
 const F: Designe = { id: 'f', nom: 'Fritz' };

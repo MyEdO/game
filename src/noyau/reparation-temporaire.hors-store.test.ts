@@ -19,7 +19,8 @@ import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { buildRiverDayCascade, reparationDeCommande } from './riverVoyageFlow';
-import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
+import { applierDe, startCascade } from './cascade';
+import { poserLeDeDEtape } from './jetDeLEtape';
 import { garanti } from '../lib/garanti';
 import { appliquerEnChaine, draineCascade, membresHorsDifficulte, avanceEtapeCascade } from './cascade.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -30,7 +31,6 @@ import { deMax, deMin } from '../engine/dice.testkit';
 import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { testValue } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { modificateurDeDifficulte, type Combatant, type Difficulty, type SkillInstance } from '../engine/types';
@@ -47,6 +47,7 @@ import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 69 l.13-15 ; MSRC 30 l.11-13 */
 let banc: Banc;

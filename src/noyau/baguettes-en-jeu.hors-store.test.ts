@@ -7,7 +7,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { issueDuJetDIncantation, type SpellLike } from '../engine/magic';
+import { issueDuJetDIncantation } from '../engine/testDeMagie';
+import { type SpellLike } from '../engine/canauxDeMagie';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -11,7 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { poserLEtat, stacks } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

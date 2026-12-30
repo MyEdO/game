@@ -4,7 +4,7 @@
  * MyEdO/game#5215
  */
 import { campDesigne } from './blocs';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { Applique } from '../engine/faits';
 import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
@@ -15,7 +15,7 @@ import type { Combatant } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies } from './compagnies';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Get } from './flowTypes';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { DepartDeCamp } from './monde/bordsDuPlateau';

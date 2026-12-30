@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, heightAt, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
 import { surfaceLink } from './escalade';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { gradeBetween, isWalkableGrade, verticalTiles, metricToLift, STEP_MAX_M, METRES_PER_LEVEL } from './relief';
+import { emptyScene } from './sceneNeuve';
 
 // RELIEF — auto-connexion des surfaces par la HAUTEUR MÉTRIQUE (modèle unifié : aucun escalier ni
 // élévation cosmétique). `surfaceLink(scene, a, b)` classe le lien vertical entre deux cases

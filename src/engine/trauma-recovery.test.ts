@@ -1,19 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  dechirureFractureFicheId,
-  tickTraumaRecovery,
-  applyFractureEnd,
-  treatTrauma,
-  hasTreatableTrauma,
-  skillModSum,
-  hasSurgeryTrauma,
-  removeSurgicalTrauma,
-  amputationWoundDesc,
-  avecSequelles,
-  plaieDAmputation,
-} from './trauma';
-import { traumaAvecConvalescence } from './trauma';
+import { dechirureFractureFicheId, tickTraumaRecovery, applyFractureEnd, hasSurgeryTrauma } from './evolutionDesTraumas';
+import { treatTrauma, hasTreatableTrauma, skillModSum, removeSurgicalTrauma, amputationWoundDesc, avecSequelles, plaieDAmputation } from './trauma';
+import { traumaAvecConvalescence } from './evolutionDesTraumas';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';

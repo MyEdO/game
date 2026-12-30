@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, wallBetween, isWalkable, wallIsOpen, doorIsOpen, type WallSeg, type Scene } from './scene';
+import { wallBetween, isWalkable, wallIsOpen, doorIsOpen, type WallSeg, type Scene } from './scene';
 import { doorAt } from './gestesDePorte';
 import { roofHidden } from './buildings';
 import { couvertDuTir, lineOfSightCover } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, structureDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

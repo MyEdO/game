@@ -25,8 +25,8 @@ import {
 import { drainGroup, partyMoneyTotal, refusDuMontant } from './bourseFlow';
 import { SOURCE_DE_TEST } from './bourse.testkit';
 import { humanizeRefus } from './codex/refus';
-import { emptyScene } from './monde/scene';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un marchandeur à Marchandage `valeur`, Négociateur. */
 function marchand(valeur = 45) {

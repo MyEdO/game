@@ -6,9 +6,12 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_MONDE } from '../../../src/noyau/miseEnPageDuPlan';
+import { planDepuis } from '../../../src/noyau/carteEnVue';
 import { longueurHorsDe, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
-import { CADRE, RAYON_DU_LIEU, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
+import { CADRE, RAYON_DU_LIEU } from '../../../src/noyau/routesDuPlan';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
+import { type WorldMap } from '../../../src/noyau/worldMap';
 
 type Point = { x: number; y: number };
 

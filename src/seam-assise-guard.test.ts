@@ -3,12 +3,13 @@ import { ast } from '../scripts/guards/lib/dialecte.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/ast';
-import { emptyScene, type Scene, type SceneEntity } from './noyau/monde/scene';
+import { type Scene, type SceneEntity } from './noyau/monde/scene';
 import { validateScene } from './noyau/validateScene';
 import { siegeEmplacementEntity } from './noyau/monde/siegeEmplacement';
 import { editEntity, changePropRef, editEntityCombat, moveEntityTo, removeEntity, seatOccupant } from './noyau/sceneEdit/entites';
 import { setPosteCrew, setPosteSide, setPosteEngine } from './noyau/sceneEdit/postes';
 import { deleteSel, moveSel, eraseAt, placeEntity } from './noyau/sceneEdit/selection';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 /**
  * INVARIANT DE SOCLE #2 — UN SEUL SEAM D'ASSISE.

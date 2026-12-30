@@ -17,7 +17,7 @@ import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
 import { findTavernGameById } from '../engine/tavernGame';
 import type { Combatant } from '../engine/types';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';

@@ -16,14 +16,15 @@ import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import { ciblageALaCarte, etapeDIncantationCourante, incantationCourante } from './etapeDIncantation';
 import type { Jeu } from './etat';
-import { tourEnCoursDe } from './etat';
+import { tourEnCoursDe } from './etatDeBataille';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { SauvegardeSuite } from './pendings/coup';
 import type { Combatant } from '../engine/types';
 import { meilleureIssue } from '../engine/tests';
 import { type VerdictDuJet } from '../engine/paliersDeTest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { malDeLaManoeuvre, spellTargetHarm } from './monde/aiSpellValue';
+import { malDeLaManoeuvre } from './monde/aiSpellValue';
+import { spellTargetHarm } from './monde/valeurDUneManoeuvre';
 import {
   pickActiveModalKey,
   modalOwnerOf,
@@ -46,7 +47,8 @@ import {
   type VerbesDeFenetre,
   estATousLesSieges,
 } from './modalArbiter';
-import { porteursDeLEtape, stepReady } from './cascade';
+import { porteursDeLEtape } from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { FLOWS } from './rollFlowSpecs';
 import { stepInteraction } from './interactionDEtape';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type FlowKey, type FluxDuVerbe, type FlowVerbs } from './flowVerbs';

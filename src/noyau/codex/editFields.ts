@@ -2,7 +2,7 @@
  * Inférence de formulaire DEPUIS la donnée (pas de schéma par dataset → un nouveau dataset s'édite
  * tout seul). Métadonnées de RENDU uniquement : décrit comment afficher un champ, sans introduire de
  * structure intermédiaire — on édite les vrais objets de `src/data`. Le Compendium (`formulaireDeLAtelier`) et
- * l'éditeur de carte (`formulaireDe`, `noyau/sceneEditLecture.ts`) y lisent aussi les variantes d'une
+ * l'éditeur de carte (`formulaireDe`, `noyau/porteursDuProjet.ts`) y lisent aussi les variantes d'une
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
 import type { z } from 'zod';
@@ -55,7 +55,7 @@ export interface FieldDesc {
   fige?: boolean;
   /** Bornes d'un champ `number` lues sur son nœud (`bornesDuNoeud`). */
   bornes?: BornesDuNombre;
-  /** Le CONTEXTE du porteur du formulaire où vit ce champ (`formulaireDe`, `noyau/sceneEditLecture.ts`) : ce qu'il offre
+  /** Le CONTEXTE du porteur du formulaire où vit ce champ (`formulaireDe`, `noyau/porteursDuProjet.ts`) : ce qu'il offre
    *  sous lui, et ses choix ; d'un record, les clés qu'il offre (`champsDuRecord`). */
   contexte?: ContexteDuChamp;
 }

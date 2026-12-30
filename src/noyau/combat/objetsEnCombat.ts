@@ -21,7 +21,7 @@ import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
 import { deSansFenetre } from '../testSansFenetre';
 import { adverseAuGroupe } from '../../engine/relations';
-import { utiliserLObjetPorte } from '../triggeredEffects';
+import { utiliserLObjetPorte } from '../declenchement';
 
 /** `porteur` use de chacun de ses `objets` dont la magie veille et qu'il n'a pas déjà utilisé dans ce combat. */
 function utiliserEnCombat({ get, set, battle, sink }: CombatHookCtx, porteur: Combatant, objets: readonly ItemInstance[]): void {

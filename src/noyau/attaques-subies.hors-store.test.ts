@@ -24,16 +24,17 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants';
 import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
-import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';
-import { coupApplique, type AttackResult } from '../engine/combat';
+import { coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -51,6 +52,7 @@ import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { attaques, etatTouche, op } from './attaquesSubies.testkit';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => {
   vi.restoreAllMocks();

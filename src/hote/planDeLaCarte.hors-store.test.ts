@@ -14,13 +14,13 @@ import {
   type PlanDeLaCarte,
   type WorldMap,
 } from '../noyau/index';
-import { emptyScene } from '../noyau/monde/scene';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { carteEcrite, emptyWorldMap } from '../noyau/worldMap';
 import { planDeLEdition } from './editeur/carte';
 import { reperesDuPlan, zonesDeLEditeur } from './editeur/vues';
 import { planDeLaCarte } from './ecran/carte';
 import type { Bouton, Plan } from './elements';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
  *  un motif à variantes), aucune ; son décor : une pose, une forêt semée, un lac, une rivière. */

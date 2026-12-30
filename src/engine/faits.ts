@@ -11,7 +11,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs/armure';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import type { GenreDeDepot } from './activities';
+import type { GenreDeDepot } from './apprentissage';
 import type { SensDuPrix } from './bargain';
 import { refKey } from './careerSlots';
 import type { UniteDElan } from './elan';

@@ -4,32 +4,32 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  COND,
   deDAgonie,
   endOfRound,
   inDeathCondition,
   lireLeDeDAgonie,
   poserInconscientDeSaignement,
-  poserLEtat,
   tickDeath,
   tickDurations,
-  retirerLEtat,
   purgerLesEtats,
   projeterLesEtats,
 } from '../../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { carryOverState, entreeEnRencontre } from '../../engine/persistence';
-import { cureCriticalWounds, removeSurgicalTrauma } from '../../engine/trauma';
+import { cureCriticalWounds } from '../../engine/evolutionDesTraumas';
+import { removeSurgicalTrauma } from '../../engine/trauma';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { purgerLHorlogeAuRound } from '../entretien/horloge';
-import { applyTriggeredEffects } from '../triggeredEffects';
+import { applyTriggeredEffects } from '../declenchement';
 import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 const livre = {
   'sizes.json': TAILLES_DU_BANC,

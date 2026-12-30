@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './cotesDeMarches';
 import { plateauDeLaScene } from './aretes';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { fillTerrainRect } from '../sceneEdit/terrain';
 import { paintHeight, setEdgeWall } from '../sceneEdit/murs';
 import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const ID_PLANCHER = idDeFixtureSousCatalogue('terrain', 'plancher-de-volee', undefined, catalogueDeTest({}));
 const PLANCHER = terrainDeTest(ID_PLANCHER, { built: true, kitDEscalier: 'bois' });

@@ -10,7 +10,7 @@ import { difficultySchema } from './valeurs/difficulte';
 import { genreDExpositionSchema } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 import { ref } from './ref';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 
 /** L'équipement qui protège d'une température, à l'Étape : les capacités d'objet que porte le héros (`capabilities`), l'abri

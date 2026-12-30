@@ -4,13 +4,14 @@ import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sceneLightField } from './visionState';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { MISSING_TONE } from './monde/volume/missing';
 import { couleurDeMatiere } from './monde/volume/matieres';
 import { posesDesDecors } from './monde/volume/volume';
 import type { Combatant } from '../engine/types';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { AUCUN_VOYAGE, voyageSous } from './meteoDuLieu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];

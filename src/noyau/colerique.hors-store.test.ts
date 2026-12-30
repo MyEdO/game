@@ -16,11 +16,10 @@ import { combattantEnVue, connaissanceDuGroupe, entiteConnue, nomDejaVu } from '
 import { personneDuDecideurAuto, personnesCandidates, personnesConnues } from './personneChoisie';
 import { runCombatFlow } from './combat/triggeredTest';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import { castSpell, surincantationDuMoteur } from './combat/incantation';
 import { aiDriven } from './netOwnership';
 import { actorIn } from './monde/combatants';
-import { castOvercastSurplus } from '../engine/magic';
+import { castOvercastSurplus } from '../engine/testDeMagie';
 import { cransDOption } from '../engine/overcast';
 import { findSpellById } from '../data/index';
 import { resolveFormula } from '../engine/formule';
@@ -31,6 +30,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { drFixe } from '../engine/tests.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;

@@ -5,7 +5,7 @@ import type { Condition } from '../../../engine/flowCore';
 import { CONDITION_TOUJOURS, recast } from '../../valeursNeuves';
 import { CONDITIONS_RESERVEES } from './mecanique/regimes';
 import { conditionSchema, hasConditionSchema, hasWhatSchema } from './mecanique/conditions';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
 import { effetDurableSchema } from './valeurs/enums';

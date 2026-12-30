@@ -2,10 +2,12 @@
  * La taverne attablée de la transition du jeu (#2817 D7) : deux héros, une table ronde, les rangs 1 et 2
  * du groupe assis (place-1, place-2).
  */
-import { etatInitialDuJeu, type EtatDeJeu } from './etat';
-import { emptyScene, type Scene } from './monde/scene';
+import { type EtatDeJeu } from './etat';
+import { type Scene } from './monde/scene';
 import { assignSeat } from './monde/seating';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const hero = (id: string) => combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe' });
 

@@ -12,7 +12,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Scene } from '../../src/noyau/monde/scene';
 import type { ZoneSeed } from '../../src/noyau/monde/asciiMap';
-import { parseProject } from '../../src/noyau/worldMap';
+import { parseProject } from '../../src/noyau/documentDeProjet';
 import { materialiserLeDocument } from '../source/porteDuSource.mjs';
 import { lireLeLivre } from '../guards/lib/projetsLivres.mjs';
 import { buildOperaFloorplan, operaZoneLayers, OPERA_ZONE_SEEDS } from '../../src/scenes/opera/floorplan';

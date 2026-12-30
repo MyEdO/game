@@ -11,7 +11,7 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { combatSubstitute } from '../engine/skillCombatApps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Combatant, LigneDeDR, Weapon } from '../engine/types';
 import { faitsDe } from '../engine/faits';
@@ -40,6 +40,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const ADVERSE = 'enemy-e-0', PILOTE_ADVERSE = 'enemy-e-1', GUERRIER_ADVERSE = 'enemy-e-2';
 const AMIE = 'enemy-e-3', PILOTE_AMI = 'enemy-e-4', GUERRIER_AMI = 'enemy-e-5';

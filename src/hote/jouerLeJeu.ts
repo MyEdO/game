@@ -37,7 +37,7 @@ import { graineDEntropie, idDEntropie } from './entropie';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
-import type { EtatPourLaProjection } from './projection';
+import type { EtatPourLaProjection } from './formesDeLaProjection';
 import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
 import { reglesDuStockage } from './reglesMaison';

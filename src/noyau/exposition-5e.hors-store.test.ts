@@ -4,7 +4,8 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, stacks, perteSansCritique } from '../engine/conditions';
+import { hasCondition, perteSansCritique } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { d10 } from '../engine/dice';
 import { deMax, deMin, deSelonLaPlage } from '../engine/dice.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
@@ -15,16 +16,16 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTest, cibleMesuree } from '../engine/tests';
 import type { CharKey, Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { draineEtapes, draineCascade, jeteursDe } from './cascade.testkit';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { rollBatchParticipant } from './cascade';
+import { rollBatchParticipant } from './jetDeLEtape';
 import { exposureWaveBand, nextExposureWave } from './nightBands';
 import { applyEffects } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {

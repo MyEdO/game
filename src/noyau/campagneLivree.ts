@@ -4,7 +4,7 @@
  *  (#1692), comme une entrée de bibliothèque (`campagneDUneEntree`). */
 import { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
-import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './worldMap';
+import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './documentDeProjet';
 import { campagneDuDocument, type CampagneLancee } from './persistance/bibliotheque';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { enfantsDe } from '../data/schemas/grammaire/descente';

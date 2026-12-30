@@ -33,7 +33,8 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant, NavalTraitRef, VehicleData } from './types';
-import type { DerivationDeTouche, ShipRig } from './combat';
+import type { DerivationDeTouche } from './modeDeCombat';
+import type { ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
 import { isVehicle, premiereVoie, type CoqueEnVoie } from './coque';
 import { dureeEnJours } from './clock';

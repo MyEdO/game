@@ -21,7 +21,8 @@ import { inBattleId } from './combatants';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
-import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
+import { spellSLFor, zoneTalentSpellDRMod } from '../../engine/testDeMagie';
+import { type FormeDeZdE } from '../../engine/magic';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureCombatant, structureFaceCells } from '../../engine/structures';
 import { altitudeDe } from '../../engine/trauma';
@@ -38,7 +39,8 @@ import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/t
 import type { RaisonSansObjet } from '../../engine/ops/sansObjet';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { EMPTY_FLOW, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { tickRound, type Duration } from '../../engine/duration';
 import {
   isDescriptiveZone,
@@ -50,7 +52,7 @@ import {
 } from './scene';
 import { poserLesSols, type SceneDeLaPartie, type SolPose } from './sceneDeLaPartie';
 import { memeJsonCanonique } from '../../lib/jsonCanonique.mjs';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { VapeursPercees } from '../../engine/perception';
@@ -831,7 +833,7 @@ const dureeEtSortDeLaZone = (z: BattleZone): Pick<OpsCtx, 'defaultDurationRounds
   ({ ...ctxDeLaDuree(z.duration), ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}) });
 
 /** Ce qu'une zone fait à `cible` : le Flow à jouer dans le contexte de son poseur (`jouerLaPriseDeZone`,
- *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */
+ *  `noyau/combat/testsSubis.ts`), ou la raison qui l'en laisse indemne. */
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant; flow: Flow;
   ctx: ReturnType<typeof ctxDuPoseur> & Pick<OpsCtx, 'drDOption' | 'centreDeZone' | 'casesDeZone' | 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpellId' | 'franchissement'>;

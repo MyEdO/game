@@ -7,7 +7,7 @@
 import { adverseAuGroupe, campOf, type Camp, type Equipe } from '../engine/relations';
 import type { IconId } from '../data/schemas/icons';
 import { isPosteManned } from './monde/shipPostes';
-import { battleSceneById } from './massBattleFlow';
+import { battleSceneById } from './chocDeBataille';
 import type { Combatant, ShipPoste, FireArc } from '../engine/types';
 import { rectJouable, type Scene } from './monde/scene';
 

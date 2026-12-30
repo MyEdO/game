@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { targetedTrigger, isPsychImmune, sourceCombattant } from '../psychology';
 import { encounterPsych } from '../encounterPsych';
 import { parsePsychTraits } from '../psych/registry';
-import { hasTalent } from '../magic';
+import { hasTalent } from '../canauxDeMagie';
 import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import { makeRNG, hashSeed } from '../dice';

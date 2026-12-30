@@ -7,7 +7,7 @@ import { surfaceClimbImpossible } from '../../engine/movement';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoubleRoll } from '../../engine/tests';
-import { fingersLost } from '../../engine/trauma';
+import { fingersLost } from '../../engine/evolutionDesTraumas';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 

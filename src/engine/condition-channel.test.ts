@@ -9,13 +9,15 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { hasCondition, releaseConditionLocks, COND, poserLEtat } from './conditions';
+import { hasCondition } from './conditions';
+import { releaseConditionLocks, poserLEtat } from './poseDesEtats';
 import type { FaitApplique } from './faits';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 

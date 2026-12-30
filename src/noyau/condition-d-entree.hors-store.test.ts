@@ -16,7 +16,7 @@ import { CONDITION_TOUJOURS, recastSousCatalogue } from '../data/schemas/catalog
 import { conditionCondCtxSchema, type ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { CHAR_KEYS } from '../engine/types';
 
 const { etude, autre, variante, talentDe, livre } = lignesJouablesDeTest('nain');

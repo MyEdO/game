@@ -1,5 +1,5 @@
 import { meteoDuLieu } from '../meteoDuLieu';
-import { porteursABord } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';

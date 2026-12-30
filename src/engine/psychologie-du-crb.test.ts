@@ -27,7 +27,7 @@ import { applyOps } from './ops';
 import { incomingAttackLines } from './ops/passifs';
 import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
-import { psychDRAdjust } from './combat';
+import { psychDRAdjust } from './modificateursDAttaque';
 import { talentDamageBonus } from './combatFeatures/dispatch';
 import { bonusPassifDeForce } from './characteristics';
 import { ciblePsy } from './psych/ciblage';

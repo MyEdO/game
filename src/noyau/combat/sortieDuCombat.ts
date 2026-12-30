@@ -7,10 +7,10 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { distanceEntre } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { isFrenzied } from '../../engine/psychology';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { memeNiveau } from '../monde/espaceDeLaScene';
 import { footprintN, footprintTiles, porteeDuContact } from '../monde/footprint';
 import { isMerScene, rectJouable, type Scene } from '../monde/scene';

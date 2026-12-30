@@ -539,7 +539,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
 });
 
 // ── Maladies transmises par l'eau (MSRC 53-56, Mort sur le Reik Compagnon) ──────────────────────────
-import { COND, testStatePenalty, combatTestPenalty } from './conditions';
+import { testStatePenalty, combatTestPenalty } from './porteeDUnTest';
 import { passiveMods } from './trauma';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -654,6 +654,7 @@ import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 describe('MSRC 55 — Vers de carie : Traits de table PERMANENTS (MSRC 55 l.40)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {

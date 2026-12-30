@@ -14,7 +14,7 @@ import { factionDuTenant, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
 import { constaterAuLieu } from './humeurDesLieux';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { poserLOffrande } from './partyFlow';
+import { poserLOffrande } from './compositionDuGroupe';
 import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';

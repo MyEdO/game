@@ -6,7 +6,8 @@
  */
 import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
-import { fermetureHoteDeToutResoudre, resoutLaRangeeIci } from './cascade';
+import { fermetureHoteDeToutResoudre } from './jetDeLEtape';
+import { resoutLaRangeeIci } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import type { PendingCascade } from './pendings/cascade';
 import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
@@ -17,7 +18,7 @@ import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
-import type { FermetureDuJet } from '../engine/journal';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
 import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';

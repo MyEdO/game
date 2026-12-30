@@ -2,14 +2,15 @@
  * DÉCIDER DU SORT D'UN CAPTIF (MyEdO/game#7707) : ce qu'une compagnie fait d'un prisonnier qu'elle garde, sa rançon, son enrôlement, sa liberté ou la
  * justice, ou un échange contre un des siens ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
  */
-import type { CaptifARegler, Jeu } from './etat';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCaptif, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -26,7 +27,7 @@ import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import {

@@ -7,7 +7,7 @@ import { distanceDeContact, footprintChebyshev } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { positionPosee } from '../monde/spawn';
 import { STEP_MAX_M } from '../monde/relief';
-import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
+import { heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { advanceTurn } from '../combat/passageDuTour';
@@ -28,6 +28,7 @@ import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.

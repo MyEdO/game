@@ -23,7 +23,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tractionDe, vehiculeDuGroupeEnRoute } from './attelage';
-import { rangeeJetee } from './cascade';
+import { rangeeJetee } from './jetDeLEtape';
 import { jouerLesClotures } from './effets/suites';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';

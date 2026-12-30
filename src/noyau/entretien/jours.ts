@@ -17,7 +17,7 @@ import {
 import { MINUTES_PER_DAY, dayIndex } from '../../engine/clock';
 import { lieuALaBorne, membresALaScene, membresAuLogement, membresNonLoges, sceneDuGroupeDepuis, sceneDuLogement } from '../lieuDeLaReserve';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
-import type { Logement } from '../etat';
+import type { Logement } from '../etatDesCompagnies';
 import type { IdDeCompagnie } from '../designations';
 import { inBattleId, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -33,7 +33,7 @@ import { joursSurLesSacs } from '../gages';
 import { nomDe } from '../../engine/nom';
 import { lieuDuFret } from '../etatsDesLieux';
 import { applyRecoveryDay, needsRecoveryRoll, reposeDepuisLAube, testDeRecuperation } from '../../engine/rest';
-import { contagionsDesCouchages } from '../restFlow';
+import { contagionsDesCouchages } from '../ouvertureDuRepos';
 import { fichesGardees } from '../monde/sceneNpc';
 import type { Applique } from '../../engine/faits';
 import { hebergerLePnjGarde } from '../combatPlacement';

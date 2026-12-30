@@ -13,8 +13,8 @@ import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Combatant } from '../engine/types';
+import { auCadre } from './routesDuPlan';
 import {
-  auCadre,
   cadreDe,
   milieuxDe,
   noeudsDuCadre,
@@ -34,7 +34,7 @@ import { maxBy } from '../engine/pick';
 import { couperLaTrace } from '../lib/couperLaTrace';
 import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import { procedureDeLaVoie } from '../engine/coque';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import type { ActiviteDuTest } from '../engine/conditionsDuFlux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';

@@ -9,7 +9,7 @@ import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { humeurLueSchema } from '../../grammaire/jauge';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../../engine/dice';
 import { facesDuDe } from '../../../../engine/tables';
-import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 
 export const file = 'sea-events.json';

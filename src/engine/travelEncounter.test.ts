@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { stageEncounterCategory } from './travelEncounter';
-import type { TravelActivityResult } from './activities';
+import type { TravelActivityResult } from './equipageDEtape';
 
 const r = (p: Partial<TravelActivityResult>): TravelActivityResult =>
   ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, roll: 50, ...p });

@@ -6,9 +6,9 @@ import type { JetDuGroupe } from '../pendings/test';
 import type { Combatant } from '../../engine/types';
 import { sommeDesModificateursDR } from '../../engine/types';
 import type { ModLine } from '../../engine/combat';
-import { advantageModLine } from '../../engine/combat';
+import { advantageModLine } from '../../engine/modificateursDAttaque';
+import { castPenaltyLine } from '../../engine/canauxDeMagie';
 import {
-  castPenaltyLine,
   DIFFICULTE_DU_CONTRE_SORT,
   isDispellableSpell,
   soutenuPartners,
@@ -17,20 +17,21 @@ import {
   counterspellOutcomeFrom,
   peutDissiper,
   voieDuContreSort,
-} from '../../engine/magic';
-import type { MagieDuTest, CastResult, SpellLike } from '../../engine/magic';
+} from '../../engine/testDeMagie';
+import type { MagieDuTest, CastResult } from '../../engine/magic';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { cibleDe } from '../../engine/tests';
 import { assiste } from '../../engine/skills';
 import { porteurParId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { cannotDefend } from '../../engine/conditions';
+import { cannotDefend } from '../../engine/porteeDUnTest';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { testeurDOffice, testeurPrevu, type CampSansSiege, candidatsDuTest, composerLeJet } from '../jetDeGroupe';
 import type { LigneDuGroupe } from '../jetDeGroupe';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { chancesDuJet } from '../soldeDuJet';
 import type { SpellData, JeuAvecCatalogue } from './arme';
 import type { VoieDeDissipation } from './incantation';

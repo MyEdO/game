@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { coupApplique, resolveMelee } from '../engine/combat';
+import { coupApplique, resolveMelee } from '../engine/toucheResolue';
 import { vehicleCombatant } from '../engine/vehicle';
 import { isInanimate } from '../engine/structures';
 import { findVehicleById } from '../data';

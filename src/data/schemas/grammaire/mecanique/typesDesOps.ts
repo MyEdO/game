@@ -12,18 +12,8 @@ import type {
   suspensionDeTalentsPassiveSchema,
   CoutDuChoix,
 } from './valeursDOp';
-import type {
-  DeclarationsDOps,
-  LienDesHerosVises,
-  LienDuNavire,
-  PASSIFS_D_OP,
-  FLOW_D_OP,
-  FLOW_DE_SCENE_D_OP,
-  DECLENCHE_D_OP,
-  DECLENCHE_D_UN_EFFET_ACTIF,
-  DeclarationsDuNavire,
-  effetDOperations,
-} from './opsRecursives';
+import type { DeclarationsDOps, DeclarationsDuNavire, effetDOperations } from './declarationsRecursives';
+import type { LienDesHerosVises, LienDuNavire, PASSIFS_D_OP, FLOW_D_OP, FLOW_DE_SCENE_D_OP, DECLENCHE_D_OP, DECLENCHE_D_UN_EFFET_ACTIF } from './renvoisDesOps';
 import type { LienRecursif, conditionSchema } from './conditions';
 import type { Regimes, NomsDesClasses, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
 import type { OpAQuantiteFigee, QUANTITES_FIGEES, ArbreDeFlow, NoeudsCommuns, DeclarationAuRegime, NoeudsDe, effetDeclencheSur } from './fabrique';

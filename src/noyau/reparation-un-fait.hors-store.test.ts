@@ -11,10 +11,10 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { verserEnBourse } from './bourse.testkit';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import type { ItemInstance } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({

@@ -9,21 +9,23 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { boiteDeLaMarque, boitesAuNiveau, endroitAuPlan, mondeEnVue, planDuCadre } from './carteEnVue';
+import { boiteDeLaMarque } from './miseEnPageDuPlan';
+import { boitesAuNiveau, endroitAuPlan, mondeEnVue, planDuCadre } from './carteEnVue';
 import { fautesDuPlan } from './carteEnVue.testkit';
 import { chebyshev } from '../engine/grid';
 import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
-import { CADRE, LARGEUR_DU_SYMBOLE, carteEcrite } from './worldMap';
+import { CADRE, LARGEUR_DU_SYMBOLE } from './routesDuPlan';
+import { carteEcrite } from './worldMap';
 import { avecLaPosition } from './compagnies';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Une carte à deux villes à plan dans le Reikland, et un bourg hors de toute ville, à `bourg` : Altdorf, son palais et
  *  ses docks reliés par une rue, une colline à son décor, et Le Port, une ville dans Altdorf, et son quai ; Ubersreik et

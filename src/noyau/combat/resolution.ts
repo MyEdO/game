@@ -13,32 +13,29 @@ import {
   resolveMelee,
   resolveRanged,
   bestRangedDefense,
-  combatValue,
-  attackModifiers,
-  assertAttackWeapon,
   resolveStrayRangedHit,
-  toucheSansLaLigne,
-  resolveMeleePassive,
   coupAApplique,
   coupAuJet,
+  rateSurLocalisationAbsente,
+} from '../../engine/toucheResolue';
+import { combatValue, defaultParryWeapon } from '../../engine/modeDeCombat';
+import { attackModifiers, crowdMod, composeAttack, hydrateAttackTR, isHelplessTarget } from '../../engine/modificateursDAttaque';
+import {
+  assertAttackWeapon,
+  toucheSansLaLigne,
   localisationRelanceeDe,
   finishMelee,
   attaqueDeMeleeDOffice,
   defenseDOffice,
-  crowdMod,
-  composeAttack,
-  hydrateAttackTR,
-  defaultParryWeapon,
   localisationsAbsentes,
-  rateSurLocalisationAbsente,
   toucheAvecPrise,
   jetDAttaque,
   jeterLAttaque,
   tueDOffice,
   seDefend,
-  isHelplessTarget,
 } from '../../engine/combat';
-import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche, DesDuCoup } from '../../engine/combat';
+import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
+import type { DesDuCoup } from '../../engine/combat';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { chargeAdvantage, reachTiles } from '../../engine/engagement';
 import { regleDElanJoue } from '../../engine/elan';
@@ -54,7 +51,9 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible } from '../../engine/conditions';
+import { issuesDuTest } from '../../engine/porteeDUnTest';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -73,7 +72,7 @@ import { agitEnHeros } from '../sieges';
 import { surfaceOf } from '../surfaceDesJets';
 import { pushDie } from '../etapesSansTest';
 import { rollLine } from '../ligneDeJet';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { localisationAuPalier } from '../../engine/manoeuvreDuCoup';
 import type { AttackEnv } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
@@ -99,6 +98,7 @@ import { atteintsDuCoup } from './critique';
 import type { AttackPlan } from './deplacement';
 import { budgetDeCharge, bestAdjacentReachable, casesDuMouvement, displayedReach } from './deplacement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
 function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, cible: Combatant): RaisonDuRefus {

@@ -9,10 +9,10 @@ import type { Combatant } from '../engine/types';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { combattantDeTest, blessuresDeBase, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { budgetsDAllure } from './refusDuTour';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { buildScene } from './mapSpec';
 import { runFlow } from './effets/effets';
 import { entrerDansLaSceneConstruite } from './lancementDeScenario';
@@ -27,6 +27,7 @@ import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { emptyScene } from './monde/sceneNeuve';
 
 const L = [lieuDeTest('l1'), lieuDeTest('l2'), lieuDeTest('l3'), lieuDeTest('l4'), lieuDeTest('l5')] as const;
 const [L1, L2, L3, L4, L5] = L;

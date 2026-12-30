@@ -22,17 +22,9 @@ import type { RNG } from './dice';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { contractDisease, severiteEffective } from './disease';
 import { cureDiseases, applyRecoveryDay } from './rest';
-import {
-  syncDerivedConditions,
-  derivedStacks,
-  stacks,
-  setConditionGainedHook,
-  raisonRefusDetermination,
-  fenetreDetermination,
-  retirerLEtat,
-  poserLEtat,
-  projeterLesEtats,
-} from './conditions';
+import { syncDerivedConditions, derivedStacks, raisonRefusDetermination, fenetreDetermination, projeterLesEtats } from './conditions';
+import { stacks, setConditionGainedHook } from './pionsDEtat';
+import { retirerLEtat, poserLEtat } from './poseDesEtats';
 import { suspendSource } from './suspension';
 import { applyOps } from './ops';
 import { MINUTES_PER_DAY } from './clock';

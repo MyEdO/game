@@ -1,5 +1,6 @@
 import { cielSubiPar } from '../meteoDuLieu';
-import { propulsionEnJeu, navigationDuNavire } from '../shipCrew';
+import { propulsionEnJeu } from '../conseilDeBord';
+import { navigationDuNavire } from '../shipCrew';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -18,7 +19,7 @@ import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { entreeDeRefus } from '../../engine/journal';
-import type { RefusNonTentable } from '../../engine/journal';
+import type { RefusNonTentable } from '../../engine/raisonsDuRefus';
 import { tell } from './journal';
 import { drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';

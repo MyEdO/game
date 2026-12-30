@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, tileAt, type Scene, type SceneEntity } from './monde/scene';
+import { tileAt, type Scene, type SceneEntity } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -13,6 +13,7 @@ import { validateScene } from './validateScene';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { AUTRE_PERSONNAGE, CAT } from './corpsDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Un corps CRÉÉ à l'éditeur naît BORNÉ (#1172) : sans emprise, chaque nouvelle maison posée serait un

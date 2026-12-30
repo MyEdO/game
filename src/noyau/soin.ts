@@ -4,7 +4,7 @@
  * (`cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), sa validation et la fenêtre
  * (`fenetreDuSoin`). PUR.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';

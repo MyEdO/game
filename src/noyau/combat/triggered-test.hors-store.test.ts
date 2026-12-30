@@ -4,7 +4,10 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { stacks, hasCondition, combatTestPenalty, COND, poserLEtat, type DureeDeLaPose } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
+import { hasCondition } from '../../engine/conditions';
+import { combatTestPenalty } from '../../engine/porteeDUnTest';
+import { poserLEtat, type DureeDeLaPose } from '../../engine/poseDesEtats';
 import { rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { inexplique } from '../cascade.testkit';
 import { initialNet } from '../etat';
@@ -16,6 +19,7 @@ import { modificateurDeDifficulte, type Combatant } from '../../engine/types';
 
 import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
+import { COND } from '../../engine/etatsNommes';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;

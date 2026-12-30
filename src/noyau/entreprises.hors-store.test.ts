@@ -42,7 +42,7 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { clore, pratiquer } from './interlude.testkit';
 import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { customTrapping } from '../engine/items/don';
 import { type ChoisitCle } from './cascade.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -53,14 +53,14 @@ import { apportsActifs, sourcesAtteintes } from '../engine/croissances';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
-import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
+import { draftWealth, richesseDeDepart, withEntrepriseDeDepart } from './creation/brouillon';
+import { validateStep } from './creation/choixDuBrouillon';
 import type { RemplacantEngage } from './creation/engagement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import type { EntrepriseDeDepart } from '../engine/types';
 import { servicesDuLieu } from './lieuFlow';
 import { conditionCtxDe } from './bourseFlow';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { niveauxDEtablissementSchema } from '../data/schemas/grammaire/etablissement';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import type { PlaceService } from './worldMap';
@@ -108,6 +108,7 @@ import {
   travailler,
   valeursDeLaSource,
 } from './entreprises.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le choix d'un palier tranché `cle` (`oui` : la sanction ; `non` : la Faveur). */
 const auPalier = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' ? cle : undefined);

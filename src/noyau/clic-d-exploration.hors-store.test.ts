@@ -6,12 +6,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { intentionDuClicDExploration } from './interactionsDExploration';
 import { entiteConnue } from './visionDuGroupe';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
 import { terrainAbsent } from './monde/terrain';
 import type { Pt } from './monde/path';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

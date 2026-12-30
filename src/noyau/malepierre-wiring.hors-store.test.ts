@@ -8,14 +8,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castNearCorruption } from './combat/finDeCombat';
+import { castNearCorruption } from './combat/contagionsDeFin';
 import { FLOWS } from './rollFlowSpecs';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { withCastTestDRMods } from '../engine/magic';
+import { withCastTestDRMods } from '../engine/testDeMagie';
 import { findSpellById } from '../data/index';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';

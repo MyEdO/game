@@ -12,7 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import { TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 
 let banc: Banc;

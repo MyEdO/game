@@ -6,8 +6,10 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran/`).
  */
-import type { ActivityDef, BattleCond, BattleOutcome } from '../engine/activities';
-import type { EffetDeBataille, RaisonDuRefus } from '../engine/journal';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import type { BattleCond, BattleOutcome } from '../engine/activities';
+import type { EffetDeBataille } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,9 +17,18 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, dernierRoundJoue, effetDeLIssue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
-  type ChocDUneArmee, type MassBattleState,
-} from './massBattleFlow';
+  armyMight,
+  armyStartMight,
+  battleSceneById,
+  bonusDuChoc,
+  dernierRoundJoue,
+  effetDeLIssue,
+  heroDuRassemblement,
+  massBattleThreatPenalty,
+  type ChocDUneArmee,
+  type MassBattleState,
+} from './chocDeBataille';
+import { herosLibres, testDuPoste } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
 import { rangeeDeLAlea } from './aleaDeBataille';

@@ -9,12 +9,12 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { plageOuverteSchema, plageSchema } from '../../grammaire/valeurs/plages';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
 import { jetSchema, refuserLesDes, sujetDuJetSchema } from '../../grammaire/mecanique/valeursDOp';
 import { specialSchema } from '../../grammaire/jeu-de-taverne';
 import { idDe } from '../../grammaire/ref';
 import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../../engine/sequenceVocab';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tavernGames.json';
 export const famille = 'entite';

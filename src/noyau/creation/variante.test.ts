@@ -15,9 +15,8 @@ import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE } from '../../hote/catalogue
 import {
   catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, ORDINAIRE, PORTE, TAILLE, TAILLE_DU_TALENT, TALENT_DE_TAILLE,
 } from '../../hote/varianteDEspece.testkit';
-import {
-  buildHero, newDraft, stepIds, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
-} from './brouillon';
+import { buildHero, stepIds, validateStep } from './choixDuBrouillon';
+import { newDraft, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { pagesDeCreation } from './vueDeLaCreation';

@@ -21,13 +21,14 @@ import {
 } from '../data/index';
 import { parseTraitInstance } from '../data/refFormatLivre';
 import { travelVehicles, travelModeLabels } from '../engine/travel';
-import { traumaById, consolidateAmputations, avecSequelles } from '../engine/trauma';
+import { traumaById, consolidateAmputations } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/mutations';
 import { miscastRowAt } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { tableStepDef, tableStepIds } from './cascade';
+import { tableStepDef, tableStepIds } from './tableDEtape';
 // La FAMILLE des Tableaux de Corruption s'enregistre au chargement de son module : on l'importe par
 // ce qu'on en LIT (l'id de table d'une nature + un alignement), jamais par un import d'effet de bord.
 import { mutationTableIdFor } from '../engine/corruption';

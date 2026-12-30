@@ -12,7 +12,7 @@ import { SANS_LIVRE_DEFINITIF, SOURCE_EN_PROFONDEUR } from './schemas/grammaire/
 import { marquerCollection, marqueDeRecord } from './schemas/grammaire/collection-cle';
 import type { SchemaDef } from './schemas/types';
 import { idDe, ref, reperesDuParse } from './schemas/grammaire/ref';
-import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { jugerSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { lignes, ROOT } from './structures.testkit';

@@ -3,9 +3,9 @@
  * du plateau, à l'œil de tous les camps.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isVehicle } from '../engine/coque';
 import { CAMPS_ADVERSES } from '../engine/relations';
 import type { Combatant } from '../engine/types';

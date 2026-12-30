@@ -8,21 +8,17 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { groupesDe } from '../../engine/groups';
+import { newDraft, withSpecies, withCareer, type CreatorDraft } from './tiragesDuBrouillon';
 import {
-  newDraft,
-  withSpecies,
-  withCareer,
   withSpeciesSkillDefaults,
   withRandomTalentSpec,
   specialisationsLibres,
   tiragesSansUtilisation,
-  buildHero,
   desDesDotations,
   careerSkillEntries,
-  careerAdvTotal,
   evenCareerSkillAdvances,
-  type CreatorDraft,
 } from './brouillon';
+import { buildHero, careerAdvTotal } from './choixDuBrouillon';
 import { blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { avecLesFaces, avecLesTalents } from './remplir.testkit';
 

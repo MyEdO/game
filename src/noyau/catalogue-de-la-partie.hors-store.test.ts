@@ -20,12 +20,12 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
 import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
 import { recruterLEquipage } from './portFlow';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {

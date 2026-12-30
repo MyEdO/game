@@ -5,7 +5,7 @@
 import { combatStakeRef } from '../data';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { navigationAerienne } from '../engine/airNavigation';
-import { isOutOfAction, poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import type { Applique } from '../engine/faits';
 import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -15,7 +15,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { pushStep } from './cascade';
-import { ancreDuDeclencheur } from './combat/triggeredTest';
+import { ancreDuDeclencheur } from './combat/jetDuTestDeclenche';
 import type { Get, Set } from './flowTypes';
 import { jouerSurChacun, offrirLeDestin, payerLeDestin, peutPayerDuDestin, presents } from './integrite';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';

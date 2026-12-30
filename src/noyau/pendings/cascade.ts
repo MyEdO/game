@@ -4,9 +4,11 @@ import type { IconId } from '../../data/schemas/icons';
 import type { Difficulty, LigneDeDR } from '../../engine/types';
 import type { DiceSpec } from '../../engine/dice';
 import type { SequencePotOutcome } from '../../engine/sequenceVocab';
-import type { EntreeDuJournal, RefusNonTentable } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RefusNonTentable } from '../../engine/raisonsDuRefus';
 import type { EchecSansJet, JetPose, CibleMesuree } from '../../engine/tests';
-import type { ModLine, IssuesDesCamps } from '../../engine/combat';
+import type { ModLine } from '../../engine/combat';
+import type { IssuesDesCamps } from '../../engine/toucheResolue';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
@@ -53,7 +55,7 @@ export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'comp
  * en comparant donc un unique jet de pourcentage avec la valeur de ces deux Compétences »). Le jet est
  * celui de l'étape/de la rangée ; cette déclaration porte l'AUTRE valeur à laquelle le MÊME dé se
  * compare, et son nom. Aucun second tirage n'existe et le type l'interdit : il n'y a ici ni `roll` ni
- * `result` — l'issue est celle que le dé a mesurée (`secondReadOf`, `noyau/cascade.ts`).
+ * `result` — l'issue est celle que le dé a mesurée (`secondReadOf`, `noyau/jetDeLEtape.ts`).
  *
  * GÉNÉRIQUE : toute étape/rangée dont un dé unique tranche deux valeurs (le Cerevis en hérite,
  * `NADJ 61 l.9`). La CIBLE est EFFECTIVE (Difficulté déjà appliquée, comme `target`) — la
@@ -187,7 +189,7 @@ export interface CascadeDeResult {
 }
 
 /** TIRAGE SUR TABLE d'une étape de cascade — le MÊME dé (`CascadeDeDecl`), LU en table : le total
- *  sert de dé EFFECTIF au lookup de `tableId` (lecteur `tableStepDef` de `noyau/cascade.ts`).
+ *  sert de dé EFFECTIF au lookup de `tableId` (lecteur `tableStepDef` de `noyau/tableDEtape.ts`).
  *  `result` absent = dé non jeté (interaction `'table'`). */
 export type CascadeTableDecl = CascadeDeTirage & {
   tableId: string;
@@ -293,7 +295,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  En mer, la halte de nuit reprend après la dernière. Au port, la fenêtre se ferme.
    *  'riverExposure' (MSRC 54 : le dé d'Exposition hydrique de
    *  la descente fluviale et ses Tests, puis les Tests de Contraction, joués APRÈS le jour, avant la halte — la
-   *  clôture enchaîne `continueRiverDayAfterExposure`, `riverVoyageFlow.ts`, pour DIFFÉRER la halte de nuit le
+   *  clôture enchaîne `continueRiverDayAfterExposure`, `perilsDuFleuve.ts`, pour DIFFÉRER la halte de nuit le
    *  temps de ces Tests, cf. #344) ; 'airHealth' : les Tests de santé d'un jour de vol, avant sa halte
    *  (`continueAirDayAfterHealth`, `airVoyageFlow.ts`). 'upkeep' (entretien quotidien d'une AVANCE D'HORLOGE hors repos/voyage
    *  — Faim/Soif/maladie/convalescence/dessoûlage différés ; clôture sans suite propre, `dispatchCascadeDone`
@@ -351,7 +353,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  CHAQUE nuit reste sa PROPRE cascade influençable (patron #253, jamais un jet pré-résolu) ; la nuit
    *  N+1 ne peut PAS être pré-construite avant que la nuit N soit validée (l'entretien du jour N+1 lit
    *  l'état MUTÉ par la nuit N — compteurs de faim/soif, jours de maladie…). */
-  restNights?: { p: import('../restFlow').PendingRest; nightsLeft: number; auCoucher?: import('../contagion').ContagionSpec[] };
+  restNights?: { p: import('../chambresDuRepos').PendingRest; nightsLeft: number; auCoucher?: import('../contagion').ContagionSpec[] };
   /** SUITE confiée à la séquence quand aucune de ses étapes ne la fait attendre (#5904, `effets/suites.confierLaSuite`) :
    *  jouée à sa clôture (`dispatchCascadeDone`), slot libre, avant la reprise de la pile ; elle voyage avec ses bornes
    *  (`cascade.fusionnerLesBornes`). */

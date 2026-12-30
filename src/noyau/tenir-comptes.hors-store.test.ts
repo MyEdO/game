@@ -11,7 +11,8 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const RICHE = 'riche';
 const MENDIANT = 'mendiant';

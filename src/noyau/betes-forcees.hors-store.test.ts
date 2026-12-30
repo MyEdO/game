@@ -12,14 +12,14 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { poserLaSequelle } from './incidentsDeBetes';
 import { porteurParId } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { refusGestePossession } from './possessionsFlow';
 import { dossierDuBien } from './possessionsEnVue';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { verserEnBourse } from './bourse.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import type { WorldMap } from './worldMap';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 let banc: Banc;

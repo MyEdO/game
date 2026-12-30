@@ -4,18 +4,18 @@ import { describe, it, expect } from 'vitest';
 import { fateSaveOptions, survivreParLeDestin } from './fortune';
 import { varierLIndice } from './talentEffects';
 import { evaluateTest, cibleDuTest } from './tests';
-import { rederivePassiveAttack } from './combat';
-import { rederiveCastSL, type SortNomme } from './magic';
+import { rederiveCastSL, type SortNomme } from './testDeMagie';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { drFixe } from './tests.testkit';
-import { COND } from './conditions';
 import { faitsDe, type Applique } from './faits';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
+import { COND } from './etatsNommes';
+import { rederivePassiveAttack } from './attaqueSansOpposition';
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
 const CAT = catalogueDeTest({

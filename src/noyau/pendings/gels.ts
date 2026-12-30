@@ -9,10 +9,10 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { IssuesSelonLaTaille } from '../../engine/size';
 import type { TestResult, CeQueTeste } from '../../engine/tests';
-import type { RollMask } from '../../engine/combat';
+import type { RollMask } from '../../engine/modeDeCombat';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import type { IncantationDuProjectile } from '../../engine/magic';
+import type { IncantationDuProjectile } from '../../engine/testDeMagie';
 import type { PlayerText } from '../../i18n/playerText';
 import type { IncantationEnCours } from './incantation';
 import type { AttaqueDue } from './attaque';

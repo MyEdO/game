@@ -26,18 +26,18 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { contractDisease, symptomSuppressed, diseasePassiveOps } from '../engine/disease';
 import {
   syncDerivedConditions,
   derivedStacks,
-  stacks,
   raisonRefusDetermination,
   fenetreDetermination,
   poseDeterminationCanceller,
-  poserLEtat,
   projeterLesEtats,
 } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './entretien/horloge';
 import { determinationWindowId } from './combat/determination';

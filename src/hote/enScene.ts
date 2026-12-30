@@ -100,7 +100,7 @@ import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
 import { texteDeLaGeole } from './geole';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };

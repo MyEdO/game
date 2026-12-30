@@ -12,7 +12,7 @@ import {
 } from './advantagePool';
 import { fireTurnStartTriggers } from './turnHooks';
 import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
-import { baseTestMods } from '../../engine/combat';
+import { baseTestMods } from '../../engine/modificateursDAttaque';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AdvantagePools } from '../../engine/advantagePool';
 import { creatures } from '../../data';

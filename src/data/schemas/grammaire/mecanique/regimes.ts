@@ -24,7 +24,7 @@ import {
 } from '../../../../engine/famillesDOps';
 import type { RegimeDePorteur } from '../ref';
 import type { PayloadDeclare, ChampAChoixDeclare, ChampReserveDeclare } from './valeursDOp';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 import type { RegimeDuChamp } from './typesDesOps';
 import type { Condition } from './conditions';
 
@@ -240,7 +240,7 @@ export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis', reparations:
  *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
 export const REGIMES_DU_MONDE = { ...REGIMES_DES_HEROS_VISES, opsDuGroupe: 'admis', 'money.groupe': 'admis' } as const satisfies Regimes;
 
-/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effets.ts`) :
+/** Les régimes d'une feuille de scène `ops` et des Flows que `runFlow` joue (handler `ops`, `noyau/effets/effetsDuCorps.ts`) :
  *  ceux du monde, les ops de navire, que la feuille admet à `on: 'navire'`, les attaques subies, seules dans leur
  *  feuille et sur une cible unique (`controlerLaCibleDeLaFeuille`), et l'op différée, que `applyLeafOps` programme. #5663
  *  #5676 */

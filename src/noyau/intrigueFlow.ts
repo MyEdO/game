@@ -11,12 +11,13 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { formatImperial, minutesParSemaine } from '../engine/clock';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import {
   appliquerLesEffets, issueDIntrigue, lignesDeLaTactique, nomDuLevier, ouverteALaTactique, refusDeLActe, reponseFavorable, rivauxEchus,
   type ActeDIntrigue, type ContexteDIntrigue, type LigneDIntrigue, type MethodeDIntrigue, type RefusDActe,
 } from '../engine/intrigues';
-import { entreeDeNarration, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { cleDuTeste, peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
@@ -29,14 +30,18 @@ import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
-import { ancreDeLaCascade, issueEntiere, issueOpposee, type CascadeApplier, type TableStepDef } from './cascade';
+import { ancreDeLaCascade } from './sequenceOuverte';
+import { issueEntiere, issueOpposee } from './jetDeLEtape';
+import { type CascadeApplier } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { contexteDuPorteur, titrePublic } from './effets/objectifs';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { revealPurpose } from './effets/journal';
 import { runFlow } from './effets/effets';
 import { compagnieDeLaPlace, compagnieDeLObjectif, membreParId, membresDebout, placeDuHeros } from './compagnies';
-import { memeCleDObjectif, type Jeu, type Objective } from './etat';
+import { memeCleDObjectif, type Objective } from './etatDeBataille';
+import { type Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';

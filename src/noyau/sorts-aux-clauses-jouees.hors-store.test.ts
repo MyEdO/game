@@ -21,7 +21,9 @@ import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { COND, combatTestPenalty, conditionGating, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { combatTestPenalty, conditionGating, drDesEffets, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
@@ -43,6 +45,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };

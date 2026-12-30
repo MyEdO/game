@@ -14,7 +14,8 @@ import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import type { MapRoute } from './worldMap';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
-import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
+import { reprendreLeVoyage } from './travelFlow';
+import { type TravelRecapDay } from './devisDeTrajet';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects } from './effets/effets';
@@ -131,7 +132,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, interrupted: true } }); // voyage interrompu, coque de trajet = état D'AVANT combat
     const intactMax = plan.vehicle!.wounds.max;
-    // `finalizeBattle` (combat/finDeCombat.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
+    // `finalizeBattle` (combat/victoire.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
     // de travail embarquée dans `travelPlan.vehicle` n'a pas bougé (objet distinct de la coque de bataille).
     set({ vessel: { ...get().vessel!, wounds: { current: intactMax - 15, max: intactMax } } });
     expect(get().travelPlan!.vehicle!.wounds.current).not.toBe(intactMax - 15); // toujours périmée avant la reprise

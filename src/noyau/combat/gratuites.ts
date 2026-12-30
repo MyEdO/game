@@ -3,7 +3,8 @@ import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import { armeDuTraitArme } from '../../engine/creatureEquip';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { DepenseDuTir } from '../pendings/coup';
@@ -14,8 +15,10 @@ import { ev, evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
-import { armeDeMainPrincipale, toucheNonIgnoree, combatCharKey } from '../../engine/combat';
-import type { AttackResult } from '../../engine/combat';
+import { armeDeMainPrincipale } from '../../engine/combat';
+import { toucheNonIgnoree } from '../../engine/toucheResolue';
+import { combatCharKey } from '../../engine/modeDeCombat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
@@ -29,12 +32,14 @@ import { jeterLeChargeur } from './chargeur';
 import { distanceDeContact, auContact } from '../monde/footprint';
 import { estUnObjetMagique, magazineSize, resolveQualities } from '../../engine/qualities/dispatch';
 import { loadRegister } from '../../engine/weaponLoad';
-import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
+import { applyTriggeredEffects, maneuverEffects } from '../declenchement';
+import { freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
-import { composantLie } from '../../engine/magic';
-import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
+import { composantLie } from '../../engine/canauxDeMagie';
+import { flowHasFreeAttack } from '../../engine/marcheDuFlux';
+import { flowPorteUneOp } from '../../engine/flowCore';
 import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -52,7 +57,9 @@ import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { profilDArmeDuGabarit } from '../../engine/items/lots';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
-import { isOutOfAction, peutPrendrePourCible, retirerLEtat, stacks, COND, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { attaquesNaturelles, attaqueNaturelle, chargeOuvre } from '../../engine/creatureAttacks';
 import type { AttackKind } from '../../engine/creatureAttacks';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -86,15 +93,9 @@ import { payerDeLaReserve } from '../effets/ops';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
 import { runCombatFlow } from './triggeredTest';
-import {
-  freeAttackTargetOk,
-  gratuitesRestantes,
-  refusDeLaManoeuvre,
-  MELEE_MANEUVER_KINDS,
-  ciblesDeManoeuvre,
-  refusDeCibleDeManoeuvre,
-} from '../combatManeuvers';
-import type { AttackOption } from '../combatManeuvers';
+import { freeAttackTargetOk, gratuitesRestantes, refusDeLaManoeuvre, MELEE_MANEUVER_KINDS } from '../effetsDeManoeuvre';
+import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre } from '../combatManeuvers';
+import type { AttackOption } from '../effetsDeManoeuvre';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { surfaceDuChoix } from '../surfaceDesJets';
 import { pushChoice } from '../rollSeam';
@@ -121,6 +122,7 @@ import { jouerSousLePiloteIA, frappePiloteeEnAttente, scellerLeDeplacement } fro
 import type { ManeuverDef, SpellData } from './arme';
 import { poserLeRecul, ouvrirLaRecuperationDeMunition } from './coup';
 import { battleAreaTargets } from './critique';
+import { COND } from '../../engine/etatsNommes';
 
 /** L'attaque de l'autre main qui suit le coup de `attacker` à l'arme `arme` contre `cible`, au cœur qui la joue : un
  *  choix dont le oui accorde `grantFreeAttack { weapon: 'autreMain' }` au prix du Momentum (rien pour un porteur

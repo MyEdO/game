@@ -9,12 +9,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { checkPartyWiped } from './partyWipe';
-import { refusDEntree } from './partyFlow';
+import { refusDEntree } from './compositionDuGroupe';
 import { premierTour } from './tourDeCampagne/reglage';
 import { type TourDeCampagne } from './tourDeCampagne/etat';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

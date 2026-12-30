@@ -2,7 +2,7 @@
 import { resolveOpposed } from './testOppose';
 import { easeDifficulty, bumpSL, TestResult } from './tests';
 import { Difficulty, type Combatant } from './types';
-import { hasTalent } from './magic';
+import { hasTalent } from './canauxDeMagie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';

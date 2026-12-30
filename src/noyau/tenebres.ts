@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { drainPendingLog } from './effets/journal';
 import { journaliser } from './combatLog';
 import type { EtatObserve, Jeu } from './etat';

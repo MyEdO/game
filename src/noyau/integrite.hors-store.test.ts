@@ -11,7 +11,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
 import { risquerLeLieu } from './integrite';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Scene } from './monde/scene';
 import { captureMutation, applyMutation } from './monde/sceneInstance';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
@@ -19,7 +19,8 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Cadence } from '../engine/cadence';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';

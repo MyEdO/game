@@ -2,7 +2,7 @@
  * Chapitre 1 (EDO 06 à EDO 12) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
  * partie de cartes, la poursuite, le matin et la route sous la pluie. #685
  */
-import { COND, stacks } from '../../../src/engine/conditions';
+import { stacks } from '../../../src/engine/pionsDEtat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import type { Weapon } from '../../../src/engine/types';
@@ -20,6 +20,7 @@ import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { COND } from '../../../src/engine/etatsNommes';
 
 const paquet = paquetDuJeu(diligenceCampaign);
 const AUBERGE = 'la-diligence';

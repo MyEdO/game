@@ -3,9 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { applySummon, purgeExpiredSummons } from '../noyau/summonFlow';
-import type { BattleState } from '../noyau/etat';
+import type { BattleState } from '../noyau/etatDeBataille';
 import type { Get, Set as SetFn } from '../noyau/flowTypes';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { atteignables, cheminsVersLeCatalogue } from './partage.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -18,6 +18,7 @@ import { LIVRE_DU_PERSONNAGE, terrainDeTest } from '../noyau/monde/sceneCatalogu
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const sol = 'sol-de-l-invocation';
 const passage = 'passage-de-l-invocation';

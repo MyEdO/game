@@ -4,9 +4,11 @@ import { effetsDeLAppel, SONS_DE_LA_PARTIE, TEINTE_DU_CRITIQUE, TEINTE_DU_FLOTTA
 import { sonDEffet } from '../data/schemas/sons/registre';
 import type { ChargeDAttaque } from './bus';
 import type { Evenement } from './partie/appels';
-import { coupApplique, type AttackResult } from '../engine/combat';
+import { coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
-import type { CastResult, MissileResult } from '../engine/magic';
+import type { CastResult } from '../engine/magic';
+import type { MissileResult } from '../engine/testDeMagie';
 import type { Weapon } from '../engine/types';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

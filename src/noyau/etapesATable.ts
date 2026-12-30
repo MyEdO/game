@@ -9,7 +9,7 @@ import type { PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from '.
 import type { PendingCasseDArme } from './pendings/suiteDuCoup';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { ditDeLaRangee, tableStepDef, tableStepPosee, tableStepResolved, tirageDeTable, roulerDe } from './cascade';
+import { ditDeLaRangee, tableStepDef, tableStepPosee, tableStepResolved, tirageDeTable, roulerDe } from './tableDEtape';
 import { tablesPosees, type FragmentDeTables, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

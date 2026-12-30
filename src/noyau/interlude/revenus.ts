@@ -7,7 +7,7 @@ import type { IdDeDepot } from '../designations';
 import { revenusAPrendre } from '../verdictsDInterlude/revenus';
 import { entreeDuModificateur } from '../verdictsDInterlude/tirage';
 import type { PriseDesRevenus } from '../verdictsDInterlude/revenus';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { actorStatus, regagnerUnStanding } from '../../engine/social';
 import { campOf } from '../../engine/relations';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';

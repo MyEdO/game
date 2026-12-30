@@ -17,7 +17,7 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { imposerLesD100 } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { tableSpec } from './cascade';
+import { tableSpec } from './tableDEtape';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { membresHorsDifficulte, avanceEtapeCascade, draineCascade, tomberLesDes } from './cascade.testkit';
 import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';

@@ -3,7 +3,8 @@
  * lit, ses minuteries, et son départ de la partie. MyEdO/game#5325 ; MyEdO/game#6355
  */
 import type { Get, Set } from './flowTypes';
-import type { EtatDeJeu, Jeu, Objective } from './etat';
+import type { EtatDeJeu, Jeu } from './etat';
+import type { Objective } from './etatDeBataille';
 import type { IdDeCompagnie } from './designations';
 import {
   avecLaCompagnie,
@@ -17,7 +18,7 @@ import {
 } from './compagnies';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { memoireDeLaCompagnie, memoireDuGroupe, minuteriesNeuves } from './partDesCles';
-import { patchDeLaMiseEnReserve } from './partyFlow';
+import { patchDeLaMiseEnReserve } from './compositionDuGroupe';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
 import { retirerLaCompagnie } from './tourDeCampagne/compagnies';

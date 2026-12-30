@@ -1,7 +1,7 @@
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { DecisionDeCritique } from '../pendings/critique';
 import type { SouffleAuPoint, MunitionPerdue } from '../pendings/cloture';
@@ -16,12 +16,13 @@ import { nomDeSource, sourceDuLot } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
-import type { AttackResult } from '../../engine/combat';
-import { defenseTestOf, rateSurLocalisationAbsente } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { defenseTestOf } from '../../engine/modeDeCombat';
+import { rateSurLocalisationAbsente } from '../../engine/toucheResolue';
 import { clearEngagementOf } from '../../engine/engagement';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { adversairesEngages } from './surnombre';
-import { jouerLIssueDuTest } from '../triggeredEffects';
+import { jouerLIssueDuTest } from '../declenchement';
 import { agressionDe, enfreint } from '../infraction';
 import { contreSurDefenseGagnee, contresEpuisees, esquiveDegage } from '../../engine/combatFeatures/dispatch';
 import { formeDuMur } from '../../engine/magic';
@@ -42,7 +43,8 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { bouclierDeLaDefense, casesDeLaPoussee, reactionsDuBouclier } from './porteBouclier';
-import { isOutOfAction, finDEffet, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { finDEffet, removeActiveEffects } from '../../engine/conditions';
 import { hasActiveFlag } from '../../engine/activeFlags';
 import {
   portesJumelles,
@@ -62,7 +64,7 @@ import {
   solsDesZones,
 } from '../monde/zones';
 import type { BattleZone, PoseDeZone, VortexDeZone } from '../monde/zones';
-import { jouerLaPriseDeZone } from './triggeredTest';
+import { jouerLaPriseDeZone } from './testsSubis';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

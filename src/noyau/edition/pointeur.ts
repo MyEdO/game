@@ -31,11 +31,11 @@ import {
   type Sel,
   type SorteDePorteur,
   type Tool,
-  FORMULAIRES,
-  selDuPorteur,
 } from '../sceneEditLecture';
+import { FORMULAIRES, selDuPorteur } from '../porteursDuProjet';
 import { provenanceDesNavires } from '../planDeNavire';
-import { RAYON_DU_LIEU, auCadre, type WorldMap } from '../worldMap';
+import { RAYON_DU_LIEU, auCadre } from '../routesDuPlan';
+import { type WorldMap } from '../worldMap';
 import { lieuDuNoeud, planDuCadre } from '../carteEnVue';
 import type { IdDeRegion } from '../../lib/idDeLieu';
 import {

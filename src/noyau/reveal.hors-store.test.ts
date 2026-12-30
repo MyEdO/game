@@ -14,7 +14,7 @@ import { spawnEnemy } from './monde/spawn';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cascadeDeTest } from './cascade.testkit';
-import { parseSceneDeProjet } from './worldMap';
+import { parseSceneDeProjet } from './documentDeProjet';
 import { cleDeFixture } from './noyau.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { groupesDe } from '../engine/groups';

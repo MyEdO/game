@@ -19,7 +19,7 @@ import { reglerLAttaque } from './attaqueEnCours';
 import { etapeDAttaqueCourante } from '../etapeDAttaque';
 import { garanti } from '../../lib/garanti';
 import { inBattleId, porteurParId } from '../monde/combatants';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { coupGratuit, dualStrikeTargets, refusDuJetNul, resolveAttack, victimeDuCoup } from './resolution';
 import { applyTalentFreeAttack, frapperDeLaSecondeParLaMachine, runCleaveChain } from './suiteDuCoup';
 import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';

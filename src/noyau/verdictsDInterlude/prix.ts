@@ -6,7 +6,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import type { PrixSansTirage } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { IdDeHeros } from '../designations';
 import { toBrass, toMoney, priceToMoney } from '../../engine/money';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import type { Jeu } from '../etat';
 import { resoudreLePrix } from '../bourseFlow';
 import { bourseOf } from '../../engine/bourse';

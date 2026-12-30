@@ -20,7 +20,6 @@ import { garanti } from '../lib/garanti';
 import type { Casier } from '../engine/justice';
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { carteEcrite } from './worldMap';
-import { emptyScene } from './monde/scene';
 import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -29,6 +28,7 @@ import type { CascadeRoll } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { EntreeDuJournal } from '../engine/journal';
 import { testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'deft-steps-light-fingers', page: 141 };
 const [CHASSE_DE_VOYAGE, CHASSER, BRACONNER] = ['chasse-de-voyage-de-fixture', 'chasser-de-fixture', 'braconner-de-fixture'];

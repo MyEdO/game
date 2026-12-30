@@ -9,7 +9,8 @@
  * (« chaque Spécialisation étant traitée comme une Compétence unique »).
  */
 import { describe, it, expect } from 'vitest';
-import { creatureToCombatant, spawnEnemy, type SpawnExtras } from './spawn';
+import { creatureToCombatant, spawnEnemy } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { skillsFromBook } from './designationsDuProfil';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { groupeDuChoix } from '../../data/schemas/catalogue/marqueurs';

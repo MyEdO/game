@@ -4,7 +4,6 @@ import { degatsSubis } from '../engine/repair';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { acheterAuPanier } from './marchand.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
@@ -16,6 +15,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { banc, jeterLEvaluation, reset, poserLeBancDeJeu } from './boucleDeJeu.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 

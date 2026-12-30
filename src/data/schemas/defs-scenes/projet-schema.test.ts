@@ -17,7 +17,7 @@ import { schema as catalogueDesObjets } from '../defs/objets/trappings';
 import { schema as bestiaire } from '../defs/creatures/creatures';
 import { findCreatureById } from '../../index';
 import { noeudsAuChemin } from '../grammaire/descente';
-import { parseProject } from '../../../noyau/worldMap';
+import { parseProject } from '../../../noyau/documentDeProjet';
 import { choixDuNoeud } from '../../../noyau/codex/editFields';
 import { renommeAuProjet, retireDuProjet } from '../../../noyau/narratifEdit';
 import { validateDocument } from '../validate';

@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema, passifsDe } from './mecanique/opsRecursives';
+import { flowSchema, passifsDe } from './mecanique/declarationsRecursives';
 
 /** L’obscurité d’un lieu. */
 export const tenebresSchema = nommerChamps(z.strictObject({

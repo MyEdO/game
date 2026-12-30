@@ -9,7 +9,8 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type B
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { avecSource, cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { advantageModLine, attackTestOf, defenseTestOf } from '../engine/combat';
+import { advantageModLine } from '../engine/modificateursDAttaque';
+import { attackTestOf, defenseTestOf } from '../engine/modeDeCombat';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

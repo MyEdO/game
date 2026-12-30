@@ -15,7 +15,7 @@ import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
-import { reecrireFlow } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
 import type { TraitInstance, TraitList } from './statEntry';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type Weapon } from './types';

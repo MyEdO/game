@@ -34,7 +34,7 @@ const files = listerDossier(DIR).filter((f) => f.endsWith('.json') && !f.startsW
 
 // Le registre des schémas fournit les noms. Le parcours des JSON bruts reste indépendant du parse.
 const KNOWN_OPS = new Set(Object.keys(OP_DEFS));
-// Opérateurs de comparaison d'une Condition `compare`/`slThreshold`/… (engine/flowCore.ts `CompareOp`) :
+// Opérateurs de comparaison d'une Condition `compare`/`slThreshold`/… (engine/conditionsDuFlux.ts `CompareOp`) :
 // un AUTRE espace de noms pour la clé `op`, TOUJOURS porté par un objet à `kind` → exclu du dispatch GameOp.
 const COMPARE_OPS = new Set(['>=', '<=', '==', '<', '>', '!=']);
 

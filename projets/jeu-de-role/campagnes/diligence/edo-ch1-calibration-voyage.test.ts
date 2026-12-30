@@ -9,11 +9,11 @@ import {
   travelPlanCalc,
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
-import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
+import { baseHoursPerDay } from '../../../../src/noyau/devisDeTrajet';
 import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
-import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
+import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/documentDeProjet';
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la

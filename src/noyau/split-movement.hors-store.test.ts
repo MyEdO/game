@@ -8,7 +8,7 @@ import { attackPlan } from './combat/resolution';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { effectiveMovement } from '../engine/encumbrance';
-import { ACTION_GATES } from './actionRegistry';
+import { ACTION_GATES } from './gestesOfferts';
 import { nomDe } from '../engine/nom';
 
 let banc: Banc;

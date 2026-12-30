@@ -6,7 +6,8 @@ import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { barterQuote, sellGain, sellRefusal, type MerchantState } from './merchantFlow';
+import { sellGain, sellRefusal } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
 import { partyMoneyTotal } from './bourseFlow';
 import { troquer } from './marchand.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -16,6 +17,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { poserLInventaire } from '../engine/items/pose';
+import { barterQuote } from './troc';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

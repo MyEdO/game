@@ -10,7 +10,9 @@ import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset, libelleDe } from '../data/schemas/catalogue/catalogue';
 import { enCarriere } from './figurants';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
-import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
+import { terrainDeLaScene } from './projection';
+import { type TerrainEnVue } from './formesDeLaProjection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
 export interface PionDeLaGalerie {

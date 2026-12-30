@@ -4,16 +4,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import {
-  difficulteDeLEtat,
-  echoirPionsLies,
-  poserLEtat,
-  retirerLEtat,
-  sourceDeLEtat,
-  stacks,
-  tickDurations,
-  type ModalitesDePose,
-} from '../../engine/conditions';
+import { difficulteDeLEtat, stacks } from '../../engine/pionsDEtat';
+import { echoirPionsLies, poserLEtat, retirerLEtat, sourceDeLEtat, type ModalitesDePose } from '../../engine/poseDesEtats';
+import { tickDurations } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { appliquerLaRecuperation, resolveRecoverTest } from './recover';

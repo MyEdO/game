@@ -10,10 +10,10 @@ import { enumNomme, symptomSeveritySchema } from './valeurs/enums';
 import { difficultySchema } from './valeurs/difficulte';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
-import { executeesDe } from './mecanique/opsRecursives';
 import { hasConditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain, estTirageDuCycle } from '../../../engine/opsDuCycleCertain';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 53 l.23 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([

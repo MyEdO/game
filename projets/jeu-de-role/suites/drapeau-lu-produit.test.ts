@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { declaresNonProduits, lusSansProducteur } from '../../../src/data/schemas/defs-scenes/lectureEtProduction.testkit';
 
 describe('#2219 · #2539 — lu → producteur, sur chaque paquet livré', () => {

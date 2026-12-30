@@ -18,7 +18,7 @@ import { statutSousConditionSchema } from '../../grammaire/campagne';
 import { coeurSchema } from '../../grammaire/valeurs/enums';
 import { seuilsDesDomainesSchema } from '../../grammaire/valeurs/incantation';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */

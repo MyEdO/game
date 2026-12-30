@@ -3,14 +3,14 @@
  * pot-de-vin ou un mensonge, ou plusieurs d'un discours ; il brigue un siège de son conseil, y vote et y propose une affaire ; il perd son siège quand il meurt, quitte la partie, ou que la rue se soulève. Le seigneur du
  * lieu, s'il est de la partie, tranche seul. EERC 100 l.63 ; LDB 09 l.91-93, l.539 ; CRB 028 l.36-38 ; EERC 102 l.17 ; EDO 74 l.9-16 ; MSR 22 l.21
  */
-import type { EtatDeVille } from './etat';
+import type { EtatDeVille } from './etatDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { IdDAffaireDeVille, IdDeCompagnie, IdDeDeliberation, IdDeHerosPlace, IdDeSiege, IdDeVoix, IdDIssue } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { TestResult, CeQueTeste } from '../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource } from '../engine/types';
 import { SEIGNEUR, type Gouvernement, type Siege } from '../data/schemas/grammaire/gouvernement';
@@ -37,7 +37,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';

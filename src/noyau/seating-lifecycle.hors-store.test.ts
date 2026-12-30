@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { seatPoseOf, type SeatOccupant } from './monde/seating';
 import { constaterLesMisesHorsDeCombat, releaseSeatsOfDowned } from './combat/finDeCombat';
 import { TIME_COST } from '../engine/timeCost';
@@ -18,6 +18,7 @@ import { CONVIVE, LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCat
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],

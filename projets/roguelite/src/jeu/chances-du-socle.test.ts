@@ -1,6 +1,6 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { voiesTentables } from '../noyau';
 import { frequenceDuDe } from '../../../../src/noyau/frequenceDuDe.testkit';
 import { jouerLEpreuve } from '../noyau.testkit';
@@ -12,6 +12,7 @@ import { getTestPolicy } from '../../../../src/engine/testPolicy';
 import { testValue } from '../../../../src/engine/skills';
 import { duProfil } from './groupe.testkit';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 /** La carte du héros `id` au socle de l'écran `html` au geste `geste` (sa voie `cle`, s'il en a une) : la carte de
  *  choix du kit (`carte`). */

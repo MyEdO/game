@@ -6,7 +6,7 @@ import { document, tableTiree } from '../../grammaire/document';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { palierSchema, plageSchema } from '../../grammaire/valeurs/plages';
 import { conditionSurLaVue, partyWhoSchema } from '../../grammaire/mecanique/conditions';
-import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 import { occupantSchema } from '../../grammaire/passage';
 import { bandeDeFacteurSchema, finDeFacteurSchema, testDeLaTroupeSchema } from '../../grammaire/facteurDeBataille';

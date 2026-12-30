@@ -3,12 +3,13 @@
  * (MyEdO/game#1701). EDO 79 l.11 ; Middenheim 57 l.15
  */
 import { describe, expect, it } from 'vitest';
-import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
+import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { effectiveChar } from '../../engine/characteristics';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf } from '../../engine/modeDeCombat';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { apportsDesTalents } from '../../engine/talentsPossedes';
 import { testValue } from '../../engine/skills';

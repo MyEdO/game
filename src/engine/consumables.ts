@@ -6,17 +6,10 @@
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
 import { groupMatch, groupesDe } from './groups';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { Combatant, ItemInstance, type EffectSource } from './types';
-import {
-  avecLArgument,
-  parOption,
-  type Flow,
-  type EffectOp,
-  walkFlow,
-  reecrireFlow,
-  reecrireLesOps,
-} from './flowCore';
+import { avecLArgument, reecrireFlow, reecrireLesOps } from './marcheDuFlux';
+import { parOption, type Flow, type EffectOp, walkFlow } from './flowCore';
 import type { Formula } from './ops/formules';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { ficheDObjetPorte } from './items/naissance';

@@ -1,6 +1,6 @@
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isDescriptiveZone, Scene } from './monde/scene';
+import { isDescriptiveZone, Scene } from './monde/scene';
 import { propFootTiles } from './monde/footprint';
 import {
   apparencesCrenelables,
@@ -43,6 +43,7 @@ import {
   decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, TABLE_DU_BANC, terrainDeTest,
 } from './monde/sceneCatalogue.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const [personnage] = LIVRE_DU_PERSONNAGE['creatures.json'];
 const [apparenceDuPersonnage] = LIVRE_DU_PERSONNAGE['planDeBestiaire.json'];

@@ -3,7 +3,8 @@
  * Faveur due au mécène d'une colonie se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`), et la rompre
  * efface le mécène. LDB 23 l.118, l.137-149 ; LDB 22 l.10-12 ; Lustria 86 l.38
  */
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';

@@ -50,14 +50,8 @@ import { setPosteCrew, setPosteEngine, setPosteSide } from '../sceneEdit/postes'
 import { setLisiere, setZoneJouable } from '../sceneEdit/toitures';
 import {
   DOCUMENTS,
-  FORMULAIRES,
-  accesDe,
   entiteDeLaSelection,
   fautesDeLEntite,
-  formeDuPorteur,
-  porteurDeLaSel,
-  porteurDuProjet,
-  selDuPorteur,
   selPos,
   selZ,
   etageSuivant,
@@ -66,6 +60,7 @@ import {
   type SorteDeDocument,
   type SorteDePorteur,
 } from '../sceneEditLecture';
+import { FORMULAIRES, accesDe, formeDuPorteur, porteurDeLaSel, porteurDuProjet, selDuPorteur } from '../porteursDuProjet';
 import { champ, cheminOffert } from './formulaire';
 import { applyStairFlight } from '../stairFlight';
 import { flottaisonDuNavire, poserLesNavires } from '../planDeNavire';

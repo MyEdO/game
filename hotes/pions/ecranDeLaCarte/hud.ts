@@ -1,6 +1,6 @@
 /** Ce qui se pose par-dessus la carte du monde : son cartouche, ses ronds, ses panneaux, sa mini-carte et son socle. */
 import { dessinDeLIcone } from '../../../src/hote/icones';
-import { teintesDesFactions } from '../../../src/hote/projection';
+import { teintesDesFactions } from '../../../src/hote/formesDeLaProjection';
 import { filtrerLesDomaines, nomDeLaFiche, registreDesDomaines } from '../../kit/domaines';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../../kit/ecran';
 import { carte, cartouche } from '../../kit/figures';

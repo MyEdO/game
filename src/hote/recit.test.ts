@@ -7,9 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
-import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant, Trauma } from '../engine/types';
 import { datasetArray, setDataset } from '../data/overrides';
 import { fixtureText } from '../i18n/fixtureText';
@@ -17,6 +15,8 @@ import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
 import { recitDeLaFenetre, recitEnScene, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
 const CRITIQUE = 'critique-de-test';

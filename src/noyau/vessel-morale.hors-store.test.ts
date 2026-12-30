@@ -3,19 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import {
-  desDeLaDesertion,
-  deserter,
-  semainesDuConseil,
-  choixDePaieOuverts,
-  resolveVesselWeek,
-  porteursABord,
-  applyVesselCrewLoss,
-  deDesPostesPerdus,
-  postesPerdus,
-  varierLaJaugeDuNavire,
-  nombreDInscrits,
-} from './shipCrew';
+import { desDeLaDesertion, deserter, applyVesselCrewLoss, deDesPostesPerdus, postesPerdus, varierLaJaugeDuNavire } from './shipCrew';
+import { semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord, nombreDInscrits } from './conseilDeBord';
 import { pickActiveModalKey } from './modalArbiter';
 import { navireVise } from './navireOps';
 import { draineEtapes, poseLeMaximum, tomberLesDes, type PoseDe } from './cascade.testkit';
@@ -29,7 +18,7 @@ import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY, campaignStart, dayIndex, minutesParSemaine } from '../engine/clock';
 import { applyEffects } from './effets/effets';
 import { makeRNG, type RNG } from '../engine/dice';
-import { roulerLeDeNu } from './cascade';
+import { roulerLeDeNu } from './tableDEtape';
 import { toBrass, fromBrass, type Money } from '../engine/money';
 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -388,7 +377,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(toBrass({ gold: 10, silver: 0, brass: 0 })); // bourse intacte
   });
 
-  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `tickCampaignVesselWeek` (`noyau/shipCrew.ts`) — rouge. */
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `tickCampaignVesselWeek` (`noyau/conseilDeBord.ts`) — rouge. */
   it('cadence Rapide : le Conseil attend le joueur, bourse et Moral intacts (#7854)', () => {
     withCrew();
     setCadence('rapide');

@@ -3,9 +3,10 @@ import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sonDEffet } from '../../data/schemas/sons/registre';
 import { MAX_PRECIP, fxDuLieu, meteoDuRegard, meteoSurLesBandes, openSkyRuns, sceneGroundSpan } from './meteo';
-import { emptyScene, type BuildingMass, type Scene } from './scene';
+import { type BuildingMass, type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { isSheltered, shelterField } from './volume/abris';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_D_AMBIANCE);
 const ambiance = CAT['ambiance.json'];

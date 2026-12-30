@@ -24,7 +24,7 @@
  */
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { gestesDesEffets } from '../../engine/gesteOffert';
-import { canTakeAction } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { hasAutoClimb } from '../../engine/traits/dispatch';
 import { isFrenzied } from '../../engine/psychology';

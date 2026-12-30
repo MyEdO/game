@@ -7,14 +7,15 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { schema as etats, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../../data/schemas/defs/combat/etats';
 import { tableTotale } from '../../lib/tableTotale';
 import { blesseDeTest } from '../../engine/combattantDeTest.testkit';
-import { COND, raisonVerrouDe } from '../../engine/conditions';
+import { raisonVerrouDe } from '../../engine/poseDesEtats';
 import { nomDe } from '../../engine/nom';
 import type { Coeur } from '../../engine/modeleDeProgression';
 import type { ConditionLocks } from '../../engine/types';
 import { actionGate } from '../actionRegistry';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { gesteDeDetermination } from './determination';
-import { emptyScene } from '../monde/scene';
+import { COND } from '../../engine/etatsNommes';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 1 };
 const raison = 'Verrou de la fixture';

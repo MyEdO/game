@@ -9,7 +9,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { attackModifiers, defenseModifiers } from './combat';
+import { attackModifiers, defenseModifiers } from './modificateursDAttaque';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';

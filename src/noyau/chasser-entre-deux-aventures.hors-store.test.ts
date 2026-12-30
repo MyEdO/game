@@ -18,7 +18,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { partyWalkSpeed } from '../engine/travel';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { garanti } from '../lib/garanti';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
@@ -27,7 +27,7 @@ import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.te
 import { avanceEtapeCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
-import { fenetreDesParticipants } from './cascade';
+import { fenetreDesParticipants } from './piloteDeCascade';
 import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 

@@ -17,7 +17,7 @@ import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ActiviteDuTest } from './flowCore';
+import type { ActiviteDuTest } from './conditionsDuFlux';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest, HitLocation, Weapon } from './types';
 import type { PairedSense } from './ops/contexte';

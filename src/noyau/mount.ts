@@ -4,11 +4,13 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combat/) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeTientUnPion, conditionGating, hasCondition, isOutOfAction, peutPrendrePourCible } from '../engine/conditions';
+import { armeTientUnPion, isOutOfAction } from '../engine/poseDesEtats';
+import { conditionGating } from '../engine/porteeDUnTest';
+import { hasCondition, peutPrendrePourCible } from '../engine/conditions';
 import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { hasSkillAdvance, possesses } from '../engine/skills';
@@ -19,7 +21,7 @@ import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { isVehicle, seDeplace } from '../engine/coque';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
-import type { AttackOptions } from '../engine/combat';
+import type { AttackOptions } from '../engine/modeDeCombat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -66,7 +68,8 @@ import {
   type Pt,
   nApprochePas,
 } from './monde/path';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { unTourDeMoins, type OpsCtx } from '../engine/ops/contexte';
 import { corpsDuCouple, inBattleId, possessionEnJeu, tientLeTour } from './monde/combatants';

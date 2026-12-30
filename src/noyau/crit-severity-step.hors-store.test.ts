@@ -2,9 +2,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { critSeverityDecl, CRIT_TABLE_IDS } from './combat/critique';
+import { critSeverityDecl, CRIT_TABLE_IDS } from './combat/deroulementDesCritiques';
 import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
-import { rollTableStep, tableSpec, tableStepDef } from './cascade';
+import { rollTableStep, tableSpec, tableStepDef } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -26,7 +26,7 @@ import type { Weapon, Combatant, HitLocation, ArmourPoints } from '../engine/typ
 /** Dernière Blessure critique SUBIE (id d'entrée) — l'historique d'occurrence (LDB 18 l.71). */
 const lastCrit = (c: Combatant): string | undefined => (c.critEntriesSuffered ?? [])[(c.critEntriesSuffered ?? []).length - 1];
 const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

@@ -4,7 +4,9 @@ import { t } from '../i18n';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { campaignStart } from '../engine/clock';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { contractDiseaseOnce } from '../engine/disease';
 import { libelleDeLActe } from '../engine/healing';
 import { deFixe } from '../engine/dice.testkit';
@@ -17,12 +19,13 @@ import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade
 import type { Possession } from '../engine/possession';
 import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { gesteDuReglage, reglageDuChoix } from './reglages';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const depart = emptyScene('depart-camp', 10, 10);
 const arrivee = emptyScene('arrivee-camp', 10, 10);

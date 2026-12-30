@@ -19,7 +19,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
 import { nomDe } from '../engine/nom';
-import { emptyScene } from './monde/scene';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { t } from '../i18n';
 import { seedBattleRng } from './battleRng';
@@ -34,6 +33,7 @@ import { messageOpHorsDeSaCible } from './effets/feuille';
 import { gestesDExploration } from './gestesDExploration';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {

@@ -9,7 +9,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { testScene } from '../scenes/test-fixture';
 import { betesHorsRencontre, inBattleId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';

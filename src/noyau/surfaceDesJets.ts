@@ -2,7 +2,8 @@
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
-import { rangeeJetee, stepOpposedFreeze, porteursDeLEtape } from './cascade';
+import { rangeeJetee, stepOpposedFreeze } from './jetDeLEtape';
+import { porteursDeLEtape } from './cascade';
 import { type GenreDeCascade } from './tablesPosees';
 import { payeurDeLEtape, payeurHumain } from './relanceImposee';
 import { piloteTientLeMonde } from './netOwnership';

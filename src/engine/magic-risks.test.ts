@@ -7,11 +7,9 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import {
-  castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
-  incantationArcane, incantationCritique,
-  focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
-} from './magic';
+import { castingValue, armourCastDRPenalty, incantationArcane, focalisationValue, castingBaseValue } from './canauxDeMagie';
+import { resolveCasting, incantationCritique } from './testDeMagie';
+import { focusSkillFor, effectiveSpellRangeTiles } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { makeRNG, d100 } from './dice';
 import { deSelonLaPlage } from './dice.testkit';

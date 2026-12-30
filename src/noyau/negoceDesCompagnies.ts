@@ -11,7 +11,7 @@ import { currentSeason } from '../engine/travelStages';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { conditionCtxDe, bourseDeLaCotisation } from './bourseFlow';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { landBulkCarriers } from './carriers';
 import { vueDeLaCompagnie } from './compagnies';
 import { lotsDe } from './convoi';

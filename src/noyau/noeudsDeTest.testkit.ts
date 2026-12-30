@@ -27,17 +27,19 @@ import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
+import { isFlowNode, type FlowTest } from '../engine/flowCore';
+import { lierLesTirages, tiragesDuFlow } from '../engine/marcheDuFlux';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { sceneLieu } from './lieuDuRepos';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { findDiseaseById, findSymptomById, maladies } from '../data';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude/cibles';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 

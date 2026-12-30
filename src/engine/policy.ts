@@ -23,7 +23,7 @@ import { bumperLesRegles, memoParVersion } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { composer, coeurDeLaPartie, entreeDe, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];

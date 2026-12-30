@@ -15,7 +15,9 @@
  */
 import { sectionDuVent } from './navigationAuVent';
 import type { EntreeDuJournal } from './journal';
-import { hasCondition, poserLEtat, projeterLesEtats, purgerLesEtats, stacks, type PorteurDEtats } from './conditions';
+import { hasCondition, projeterLesEtats, purgerLesEtats } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { stacks, type PorteurDEtats } from './pionsDEtat';
 import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';

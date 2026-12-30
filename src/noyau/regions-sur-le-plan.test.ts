@@ -9,7 +9,8 @@ import { COULEURS_DES_FACTIONS, GUILDE, LIGUE, catalogueDesFactions, catalogueDe
 import { dansLeContour } from '../geometry/contour';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { decorDuPlan } from './decorDeCarte';
-import { CADRE, RAYON_DU_LIEU, auCadre, carteEcrite, type WorldMap } from './worldMap';
+import { CADRE, RAYON_DU_LIEU, auCadre } from './routesDuPlan';
+import { carteEcrite, type WorldMap } from './worldMap';
 
 /** Les lieux de la carte : deux au duché, un au fief, un au comté. */
 const LIEUX = [

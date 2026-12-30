@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
@@ -23,6 +22,7 @@ import { fortuneMax } from '../engine/talentEffects';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 const px = (amount: number) => [{ op: 'px' as const, amount }];
 const nain = (who: 'any' | 'majorite'): ConditionCondCtx => ({ kind: 'race', id: 'nain', who });

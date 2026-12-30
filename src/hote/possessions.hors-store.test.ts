@@ -7,7 +7,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
-import { emptyScene } from '../noyau/monde/scene';
 import { piecesDeSerie } from '../noyau/monde/coqueDeCampagne';
 import type { NavirePossede } from '../engine/possession';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
@@ -18,6 +17,7 @@ import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import type { Entite } from './elements';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses bêtes, véhicules et navires privés', () => {
   const { getState, setState, actions } = ouvrirLeBanc();

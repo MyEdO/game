@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
 import { sceneNpc } from './monde/sceneNpc';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { verserEnBourse } from './bourse.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
@@ -16,6 +16,7 @@ import { bourseOf } from '../engine/bourse';
 import { testValue } from '../engine/skills';
 import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

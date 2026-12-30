@@ -20,16 +20,37 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
 import type { z } from 'zod';
-import type { InventaireDAuteur, ObjetsLibres, OptionalDeScene, ReliefDefaults, SceneRoofDefaults, Terrain } from '../../data/schemas/defs-scenes/scene';
+import type { InventaireDAuteur, ObjetsLibres, OptionalDeScene, Terrain } from '../../data/schemas/defs-scenes/scene';
+import type { ReliefDefaults, SceneRoofDefaults } from '../../data/schemas/defs-scenes/architecture';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import type { FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import type {
-  architectureBodySchema, architectureEdgeRefSchema, architecturePartSchema,
-  architectureStoreySchema, buildingMassSchema, dialogueChoiceSchema, dialogueNodeSchema,
-  dialogueSchema, encounterDefSchema, encounterMemberSchema, facadeFeatureSchema,
-  facadeSectionSchema, layerSchema, marchandDeSceneSchema, roofDefaultsSchema, sceneEffectZoneSchema, sceneSchema, sceneStationAnchorSchema, triggerSchema,
-  victoryConditionSchema, zoneAreaSchema, messageIntroductionSchema, PORTEURS_DU_TYPE,
+  architectureBodySchema,
+  architectureEdgeRefSchema,
+  architecturePartSchema,
+  architectureStoreySchema,
+  buildingMassSchema,
+  facadeFeatureSchema,
+  facadeSectionSchema,
+  roofDefaultsSchema,
+} from '../../data/schemas/defs-scenes/architecture';
+import type {
+  dialogueChoiceSchema,
+  dialogueNodeSchema,
+  dialogueSchema,
+  encounterDefSchema,
+  encounterMemberSchema,
+  layerSchema,
+  marchandDeSceneSchema,
+  sceneEffectZoneSchema,
+  sceneSchema,
+  sceneStationAnchorSchema,
+  triggerSchema,
+  victoryConditionSchema,
+  zoneAreaSchema,
+  messageIntroductionSchema,
+  PORTEURS_DU_TYPE,
 } from '../../data/schemas/defs-scenes/scene';
 import type { offreDeTaverneSchema } from '../../data/schemas/defs-scenes/communs';
 import { VERROUS_AU_PLUS, type verrouSchema } from '../../data/schemas/grammaire/arete';
@@ -269,7 +290,7 @@ export function speakerEntity(
 
 export type Trigger = z.infer<typeof triggerSchema>;
 
-// Évaluation des conditions (flag/temporelle) : SOURCE UNIQUE `evalCondition` (`engine/flowCore.ts`).
+// Évaluation des conditions (flag/temporelle) : SOURCE UNIQUE `evalCondition` (`engine/conditionsDuFlux.ts`).
 
 export type EncounterMember = z.infer<typeof encounterMemberSchema>;
 
@@ -345,7 +366,7 @@ export interface Scene {
    *  vaut ~10 (1 pt de Distance = 10 m, MDG 65 l.11) → le M des navires et les portées canon (50/75/150 m)
    *  tombent en nombres de cases jouables. Lue via `sceneMetresPerTile`.
    *  Elle décide de TOUT ce qui traduit entre mètres et cases : les bandes de portée (`rangeBandAt`,
-   *  engine/combat.ts, #249) et l'avance des navires ; la géométrie des recettes de décor et l'ancre des
+   *  engine/modificateursDAttaque.ts, #249) et l'avance des navires ; la géométrie des recettes de décor et l'ancre des
    *  places assises, divisées par elle (`noyau/monde/volume/propVolumes.ts`, `noyau/monde/seating.ts`, #1507) ; le rayon
    *  des sources de lumière (`rayonEnCases`, `noyau/monde/vision.ts`) ; et, du côté du RENDU, la cadence de la
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
@@ -913,58 +934,6 @@ export function areteEntre(
  *  qu'elle TIENT — les deux modes d'ouverture sont réunis par `wallIsOpen`. */
 export function wallBetween(scene: Scene, ax: number, ay: number, bx: number, by: number, z = 0): boolean {
   return areteEntre(scene, ax, ay, bx, by, z, (w) => !wallIsOpen(scene, w));
-}
-
-/** Le sol d'une scène neuve : une couche au terrain de la semence (`semences-de-scene.json`). */
-function coucheDeSemence(w: number, h: number, terrain: Terrain): Scene['layers'] {
-  return [{ z: 0, tiles: new Array<Terrain>(w * h).fill(terrain) }];
-}
-
-/** Scène neuve — pose les défauts EXPLICITES au lieu de laisser `undefined` : le contrôle d'inspecteur
- *  affiche alors la valeur RÉELLEMENT effective (2 m, horloge) au lieu d'un simple placeholder vide qui
- *  laisserait l'auteur deviner (#841 FU-A). `environment` reste absent : « non spécifié » (aucun bonus de
- *  Domaine) est une valeur légitime à part entière, pas un défaut caché.
- *  Tout ce que la scène reçoit ici vient de la SEMENCE éditable (`semences-de-scene.json`, #1716) :
- *  ce module ne choisit ni matière, ni terrain, ni échelle. `ambientLight` ABSENT de la semence
- *  vaut `auto` — la sentinelle est l’absence côté semence (champ typé `idDe('lightLevel')`), et la
- *  scène produite la porte EN CLAIR. L'`id` vient de l'appelant : l'hôte le forge
- *  unique (`idDEntropie`, `src/hote/entropie.ts`, #2817). */
-export function emptyScene(id: string, w = 20, h = 15, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const semence = cat['semences-de-scene.json'];
-  return {
-    type: 'scene',
-    id,
-    label: 'Nouvelle scène',
-    dimensions: { w, h },
-    ambiance: semence.ambiance,
-    metresPerTile: semence.metresPerTile,
-    ambientLight: semence.ambientLight ?? 'auto',
-    reliefDefaults: structuredClone(semence.reliefDefaults), // #2097
-    roofDefaults: structuredClone(semence.roofDefaults), // #2097
-    layers: coucheDeSemence(w, h, semence.terrain.id),
-    entities: [],
-    dialogues: [],
-    triggers: [],
-    encounters: [],
-    flags: {},
-  };
-}
-
-/**
- * Complète les COLLECTIONS qu'une Scène PROUVÉE peut omettre (optionnelles à `sceneSchema`, requises
- * sur `Scene`). Appelée APRÈS la porte du schéma, par `parseProject` (`projetSchema`) et
- * `parseSceneDeProjet` (`sceneSchema`) (`worldMap.ts`) : jamais un `?? []` saupoudré côté
- * consommateur. PUR — ne mute pas `s`. */
-export function normalizeScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
-  return {
-    ...s,
-    layers: s.layers ?? coucheDeSemence(s.dimensions.w, s.dimensions.h, cat['semences-de-scene.json'].terrain.id),
-    entities: s.entities ?? [],
-    dialogues: s.dialogues ?? [],
-    triggers: s.triggers ?? [],
-    encounters: s.encounters ?? [],
-    flags: s.flags ?? {},
-  };
 }
 
 /** Les dialogues que la scène `scene` déclare, par identifiant (`sceneSchema`, portée `dialogues`). */

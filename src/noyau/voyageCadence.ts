@@ -13,7 +13,7 @@
 import type { IconId } from '../data/schemas/icons';
 import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
-import type { RollBreakdown } from '../engine/combat';
+import type { RollBreakdown } from '../engine/modeDeCombat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estJete } from '../engine/tests';

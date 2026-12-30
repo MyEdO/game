@@ -12,7 +12,7 @@ import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
-import { tableSpec } from './cascade';
+import { tableSpec } from './tableDEtape';
 import { vivantsDe } from './besoinsDeCompagnie';
 import type { IdDeCompagnie } from './designations';
 import { rangeesDuTirage, type RangeeDuTirage } from './engendrer';

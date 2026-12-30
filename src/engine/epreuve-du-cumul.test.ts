@@ -4,8 +4,8 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { makeRNG } from './dice';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
-import { avecSequelles, stampCriticalEscalation, prendreEpreuvesDuCumul, tickTraumaEscalation,
-  receiveMedicalAid, type SequelleNeuve } from './trauma';
+import { avecSequelles, type SequelleNeuve } from './trauma';
+import { stampCriticalEscalation, prendreEpreuvesDuCumul, tickTraumaEscalation, receiveMedicalAid } from './evolutionDesTraumas';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 function porteur(pertes: number, cat: Catalogue) {

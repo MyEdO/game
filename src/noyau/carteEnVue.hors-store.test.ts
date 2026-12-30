@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import {
-  boiteDeLaMarque,
-  boitesAuNiveau,
-  carteEnVue,
-  coupe,
-  factionQuiTient,
-  lieuDuPlan,
-  mondeEnVue,
-  montreAuNiveau,
-  motifDuLieu,
-  trajetsDepuis,
-} from './carteEnVue';
+import { boiteDeLaMarque, coupe } from './miseEnPageDuPlan';
+import { boitesAuNiveau, carteEnVue, factionQuiTient, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
-import { initialNet, type Detenu, type Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
+import { type Detenu } from './etatDesCompagnies';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';

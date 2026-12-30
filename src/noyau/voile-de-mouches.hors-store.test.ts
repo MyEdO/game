@@ -9,10 +9,11 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { combatTestPenalty, pendingPlusExtensions } from '../engine/conditions';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
+import { pendingPlusExtensions } from '../engine/conditions';
 import { advanceTurn } from './combat/passageDuTour';
 import { seedBattleRng } from './battleRng';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { dissipateSpell } from '../engine/dispel';
 import { actorIn } from './monde/combatants';
 import { sceneMetresPerTile } from '../geometry/grid';

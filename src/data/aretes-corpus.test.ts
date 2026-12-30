@@ -3,12 +3,13 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { areteDessinee, masqueDuRegard, plateauDeLaScene } from '../noyau/monde/aretes';
-import { emptyScene, heightAt, isWalkable, type Scene } from '../noyau/monde/scene';
+import { heightAt, isWalkable, type Scene } from '../noyau/monde/scene';
 import { estAbsent, terrainAbsent } from '../noyau/monde/terrain';
 import { volumeDepuis } from '../noyau/monde/volume/volume';
 import { casesMontrees } from '../noyau/monde/volume/volume.testkit';
 import { bassinDeLaCaraque } from '../noyau/planDeNavire.testkit';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuProcessus();
 const structureAppearances = CAT['structureAppearance.json'];

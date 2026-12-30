@@ -3,13 +3,14 @@
  * dans l'ordre du document. L'id neuf vient de l'hôte.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, switchProjectScene, type ProjectScenes } from './sceneEdit/projet';
 import { renommeSceneDuProjet } from './sceneEdit/racine';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { documentDeProjet } from './worldMap';
+import { documentDeProjet } from './documentDeProjet';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DE_SCENE);
 

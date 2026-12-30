@@ -6,12 +6,8 @@
  * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
  * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
-import {
-  apparenceDuCombattant,
-  combattantDeLEcran,
-  dessinDuPaysage,
-  apparenceEnVue,
-} from '../../src/hote/projection';
+import { apparenceDuCombattant, combattantDeLEcran, apparenceEnVue } from '../../src/hote/figurinesEnVue';
+import { dessinDuPaysage } from '../../src/hote/projection';
 import { banniereDuCombattant, campEnVue, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';

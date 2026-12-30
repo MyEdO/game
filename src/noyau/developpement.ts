@@ -34,7 +34,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { ouiOuNon } from './noeudDeChoix';
@@ -43,7 +43,8 @@ import { avecLaPosition, avecLaReserve, effectifDeLaCompagnie } from './compagni
 import { carteQuittee } from './adhesions';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { garanti } from '../lib/garanti';

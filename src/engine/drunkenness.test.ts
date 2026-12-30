@@ -13,7 +13,8 @@ import {
   ignorerLIvresse,
 } from './drunkenness';
 import { effectiveChar } from './characteristics';
-import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
+import { echoirLesEffets, echuAHorloge } from './conditions';
+import { stacks } from './pionsDEtat';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';

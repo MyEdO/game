@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, tileAt, heightAt, layerTiles, normalizeAmbiance, isIndoor } from './scene';
+import { isWalkable, tileAt, heightAt, layerTiles, normalizeAmbiance, isIndoor } from './scene';
 import { surfaceLink, piedDeLArete } from './escalade';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import type { Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

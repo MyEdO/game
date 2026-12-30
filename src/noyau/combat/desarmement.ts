@@ -27,7 +27,7 @@ import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { emitCombatEvent } from '../combatEvents';
 import { armesNeuves } from './pieces';
-import { jouerLePort } from '../triggeredEffects';
+import { jouerLePort } from '../declenchement';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { choixAverti, consentir, enfreint, franchirLaConscience } from '../infraction';

@@ -12,7 +12,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
-import { ProjetRefuse } from './worldMap';
+import { ProjetRefuse } from './documentDeProjet';
 import { EVT, type TestJete } from './bus';
 import type { Combatant } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';

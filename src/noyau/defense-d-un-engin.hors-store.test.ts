@@ -3,7 +3,7 @@
  * rien contre un tir ; sa Taille et sa Terreur, lues à sa coque. EW 19 l.112-126 ; EDOC 047 l.5 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { fearSourceFor } from '../engine/psychology';
 import type { Weapon } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';

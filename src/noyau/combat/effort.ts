@@ -4,7 +4,7 @@ import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Cible } from '../../engine/tests';
 import type { Combatant, LigneDeSource } from '../../engine/types';
-import type { FermetureDuJet } from '../../engine/journal';
+import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ChoixNomme } from '../reglages';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

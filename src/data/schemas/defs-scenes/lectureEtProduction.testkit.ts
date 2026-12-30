@@ -1,9 +1,9 @@
 /**
  * Lecteurs et producteurs de drapeaux et d'états d'un paquet (#2219, #2539) : les sites de Condition et d'Effet de
  * l'énumérateur UNIQUE (`sitesDuPaquet`, `./sites-de-paquet.ts`), plus le `cancelFlag` d'un `delayedEffect`. Le parse de
- * `expr` est celui du moteur (`flagTerms`, `src/engine/flowCore.ts`). Skill `adapter-une-campagne`, étape 7.
+ * `expr` est celui du moteur (`flagTerms`, `src/engine/conditionsDuFlux.ts`). Skill `adapter-une-campagne`, étape 7.
  */
-import { flagTerms } from '../../../engine/flowCore';
+import { flagTerms } from '../../../engine/conditionsDuFlux';
 import { noeudsDeCondition, sitesDuPaquet, type PaquetASites } from './sites-de-paquet';
 
 /** Une lecture : son lieu, ce qu'elle lit (`drapeau`, `état`, ou `valeur` = `état=valeur`), le nom lu. */

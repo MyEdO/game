@@ -23,10 +23,10 @@ import {
   poserLeDeDuMarchandeur,
 } from '../../src/noyau/cargaison.testkit';
 import { avecLaPosition } from '../../src/noyau/compagnies';
-import { emptyScene } from '../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../src/scenes/test-scenarios/_heros';
 import { commerce } from './commerce';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id) => `<i data-qui="${id}"></i>`,

@@ -16,7 +16,7 @@ import type { AchatAuPort, PortState } from './portFlow';
 import type { AchatALaHalle } from './marcheTerrestre/achat';
 import type { LandMarketState } from './marcheTerrestre/etat';
 import type { VenteALaHalle } from './marcheTerrestre/vente';
-import type { ReassortATirer } from './merchantFlow';
+import type { ReassortATirer } from './etalDuMarchand';
 import type { IdentiteDeLaPrise } from './lieuFlow';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
 import type { DeTombe, LotDeDes } from './pendings/lotDeDes';
@@ -34,7 +34,8 @@ import { displayStep } from './etapesSansTest';
 import { idDansLaSequence } from './rollSeam';
 import { surfaceDuMonde } from './surfaceDesJets';
 import { tablesPosees, type PartDeTable } from './tablesPosees';
-import { purposeDeLaCascadeEnCours, pushStep, startCascade, type CascadeApplier } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep, startCascade, type CascadeApplier } from './cascade';
 
 /** L'état qu'un générateur lit. */
 export type EtatDeLEtal = Jeu & CatalogueDeLaPartie;

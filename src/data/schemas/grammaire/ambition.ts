@@ -4,7 +4,7 @@
  * LDB 06 l.475-523 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7, l.33, l.39-49, l.59-67
  */
 import { z } from 'zod';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DES_HEROS_VISES } from './mecanique/regimes';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps } from './meta';
@@ -15,6 +15,7 @@ import { conditionCondCtxSchema, type exempleDAmbitionSchema } from './campagne'
 import { idDe, ref, refs } from './ref';
 import { affinerAvecCatalogues } from './raffinement';
 import { lireLesCiblesPsy } from './reference';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 const opsDuHerosPaye = executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp);
 

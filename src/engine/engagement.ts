@@ -10,7 +10,7 @@ import type { ActiveEffect, Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items/arme';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
-import { isOutOfAction } from './conditions';
+import { isOutOfAction } from './poseDesEtats';
 import { sizeGap } from './size';
 import { direLElan, perdreLElanDePoste } from './elan';
 import type { Applique } from './faits';

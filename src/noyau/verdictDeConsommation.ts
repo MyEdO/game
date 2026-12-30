@@ -2,7 +2,7 @@
  * LE VERDICT D'USAGE d'un consommable : ce qu'il poserait à qui le prend ou le reçoit, sa Dose, la Compétence de sa
  * préparation. PUR : le consommable pris (`utiliserLObjet`) et l'acte de soin `remede` le lisent ; `consumableFlow` le joue.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   USAGE_D_UNE_QUALITE,
@@ -24,7 +24,8 @@ import { unitesDeLObjet } from '../engine/items/inventaire';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { type Condition, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe } from './bourseFlow';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';

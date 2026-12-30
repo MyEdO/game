@@ -24,12 +24,12 @@ import { meteoDuLieu } from './meteoDuLieu';
 import { deDeCombat, jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { decisionNotee } from './monde/ai';
-import { emptyScene } from './monde/scene';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const RIEN = enSequence();
 const CALME = { id: 'calme' };

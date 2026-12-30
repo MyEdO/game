@@ -6,7 +6,8 @@
  * refus du verdict (`refusDeLancerLeCombat`) n'écrit rien. Un membre reste un Personnage (arbitrage du 2026-11-29 au
  * ticket) : il dépense son Destin et passe ses Tests de fin de combat.
  */
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusDeLancerLeCombat } from '../noyau/effets/refus';
 import { stepPrecision } from '../noyau/libellesDeJet';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -20,7 +21,8 @@ import { heros } from '../noyau/herosDeRencontre.testkit';
 import { buildScene } from '../noyau/mapSpec';
 import type { Combatant, Scene } from '../noyau/index';
 import type { EntreeEnScene } from '../noyau/lancementDeScenario';
-import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/persistance/save';
+import { type SaveGame } from '../noyau/persistance/formeDeLaSave';
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from '../noyau/compagnies';
 import { actorIn } from '../noyau/monde/combatants';
@@ -30,7 +32,7 @@ import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { humanizeRefus } from '../noyau/codex/refus';
 import { SPEC_SOURCES } from '../data';
-import { limiteDeCritiques } from '../engine/conditions';
+import { limiteDeCritiques } from '../engine/poseDesEtats';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { tableTotale } from '../lib/tableTotale';

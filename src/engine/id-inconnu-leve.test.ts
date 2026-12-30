@@ -19,20 +19,10 @@ import {
   refusDesSurcharges,
 } from './policy';
 import { coeurDeLaPartie, regleOffertePour } from '../data/schemas/catalogue/catalogue';
-import {
-  poserLEtat,
-  retirerLEtat,
-  hasCondition,
-  stacks,
-  derivedStacks,
-  etatConnu,
-  etatExige,
-  etatNonCumulable,
-  soinDeDetermination,
-  etatsPortesInconnus,
-  conditionGating,
-  restrictingConditions,
-} from './conditions';
+import { poserLEtat, retirerLEtat, soinDeDetermination } from './poseDesEtats';
+import { hasCondition, derivedStacks, restrictingConditions } from './conditions';
+import { stacks, etatConnu, etatExige, etatNonCumulable, etatsPortesInconnus } from './pionsDEtat';
+import { conditionGating } from './porteeDUnTest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { conditionIds } from '../data';
 import { t } from '../i18n';

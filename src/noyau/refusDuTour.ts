@@ -10,11 +10,14 @@ import { sourceDuCodex, type Combatant, type EffectSource } from '../engine/type
 import { passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { detourneDe } from '../engine/engagement';
-import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
+import { attaqueImposee, conditionGating, toursImposes } from '../engine/porteeDUnTest';
+import { isActionLocked, refusVerrouDAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isInanimate } from '../engine/structures';
 import { isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
@@ -26,7 +29,7 @@ import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/canauxDeMagie';
 import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
@@ -39,7 +42,7 @@ import {
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
 import { agressionDe, enfreint } from './infraction';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Ce que l'action `def` prend à `c` dans l'économie du Tour : `coutDuCavalier` à qui est monté, sinon `coutAction`.

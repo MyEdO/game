@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { CO, mineDuMonde } from '../../../src/noyau/mine.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { COLONIE } from '../cote';
 import projet from '../cote-de-lustrie-projet.json';
 

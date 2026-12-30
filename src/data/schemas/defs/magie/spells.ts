@@ -5,7 +5,7 @@ import { nommerChamps, variante } from '../../grammaire/meta';
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
  * `Formula` (`src/engine/ops/formules.ts`).
  * `effects` (`Flow<EffectOp>`) : MÊME algèbre que talents/etats (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique/opsRecursives.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs/formules.ts` (`formulaSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts` (`mecaniqueDe`), `grammaire/mecanique/opsRecursives.ts` (`conditionSurLaVue`) et `grammaire/valeurs/formules.ts` (`formulaSchema`).
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -15,7 +15,7 @@ import { enumNomme, coeurSchema } from '../../grammaire/valeurs/enums';
 import { castingKindSchema, castingNumberModSchema } from '../../grammaire/valeurs/incantation';
 import { armourBypassSchema, sujetDuJetSchema, objetsDuPrixSchema, cibleObjetSchema } from '../../grammaire/mecanique/valeursDOp';
 import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
-import { triggeredEffectSchema, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema, mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { conditionAuxKinds, conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../../grammaire/projectile';
 import { ref, refs } from '../../grammaire/ref';

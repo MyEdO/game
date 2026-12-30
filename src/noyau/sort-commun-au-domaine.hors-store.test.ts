@@ -5,10 +5,8 @@ import { drFixe } from '../engine/tests.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition } from '../engine/conditions';
-import {
-  castingNumberOf, castTestDRModsInconditionnels, drDuJetDeFocalisation, evaluateCasting,
-  evaluateMissile, type CastResult,
-} from '../engine/magic';
+import { castingNumberOf, type CastResult } from '../engine/magic';
+import { castTestDRModsInconditionnels, drDuJetDeFocalisation, evaluateCasting, evaluateMissile } from '../engine/testDeMagie';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import { desEnSuite } from '../engine/dice.testkit';

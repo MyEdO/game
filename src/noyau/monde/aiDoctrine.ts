@@ -15,9 +15,10 @@ import { finite } from './chanceDeToucher';
 import type { DoctrineData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/combat/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, COND } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { traitCapability, isMindless, isStupid } from '../../engine/traits/dispatch';
+import { COND } from '../../engine/etatsNommes';
 
 /** La doctrine d'id `id` dans `cat` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `elaguerLePersiste`). */
 export function doctrineDe(id: Id<'doctrine'>, cat: Catalogue): DoctrineData {

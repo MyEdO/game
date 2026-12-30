@@ -13,7 +13,6 @@ import { seedBattleRng } from './noyau/battleRng';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
 import { interpolerLEnjeu, texteDeLEnjeu } from './data/schemas/catalogue/enjeux';
 import type { Combatant } from './engine/types';
-import { emptyScene } from './noyau/monde/scene';
 import type { CascadeStep } from './noyau/pendings/cascade';
 import { avanceEtapeCascade } from './noyau/cascade.testkit';
 import { jetsEnVue } from './noyau/jetsEnVue';
@@ -26,6 +25,7 @@ import { lieuDeTest } from './engine/lieuDeTest.testkit';
 import { carteDeMer } from './noyau/carteDeMer.testkit';
 import { avecLaPosition } from './noyau/compagnies';
 import { moralDeTest } from './engine/moralDeTest.testkit';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 /** L'entrée d'une manche de Poursuite en mer (MDG 65 l.3-19). */
 export const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;

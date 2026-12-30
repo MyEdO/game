@@ -4,7 +4,8 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { initialNet } from './etat';
 import { choiceStep } from './rollSeam';
 import { displayStep } from './etapesSansTest';
-import { pushStep, runCascadeImmediate, startCascade } from './cascade';
+import { pushStep, startCascade } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';

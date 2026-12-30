@@ -1,13 +1,15 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
-import { COND, poserInconscientDeSaignement, poserLEtat } from '../../../../src/engine/conditions';
+import { poserInconscientDeSaignement } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import type { Combatant } from '../../../../src/engine/types';
 import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
 import { causesDEtat, texteDeLEtat } from '../noyau';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
 import { ecranDeLExpedition } from './lieux';
 import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 const inconscient = (h: Heros) => h.c.conditions.find((x) => x.id === COND.inconscient)!;
 /** Les aperçus (`apercuDe`) d'un fragment, dans l'ordre, décodés. */

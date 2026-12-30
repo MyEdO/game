@@ -5,12 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import { expectedDamage } from './aiSpellValue';
 import { firedWeapon } from '../combat/arme';
-import { creatureToCombatant, spawnEnemy, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
+import { creatureToCombatant, spawnEnemy, statblockDeLaCreature, statblockToCombatant } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { creatureAttacks } from '../../engine/creatureAttacks';
-import { freeAttackWeapon, resolveMeleePassive } from '../../engine/combat';
+import { freeAttackWeapon } from '../../engine/combat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
@@ -20,6 +21,7 @@ import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import { sourceDeLaGraine } from '../rollSeam';
 import { poserLInventaire } from '../../engine/items/pose';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 const COGNEUR = 'cogneur-de-test';
 const TIREUR = 'tireur-de-test';

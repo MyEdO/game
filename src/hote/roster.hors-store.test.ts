@@ -17,7 +17,8 @@ import { panneauApres } from './jouerLeJeu';
 import { nouvellesEntrees, ouvrirAuGroupe, type JeuOuvert } from './partie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { rouvrirParLeJeu } from './sauvegardes.testkit';
-import { especesOffertes, refusDuBrouillon, withSpecies } from '../noyau/creation/brouillon';
+import { especesOffertes, withSpecies } from '../noyau/creation/tiragesDuBrouillon';
+import { refusDuBrouillon } from '../noyau/creation/choixDuBrouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { pagesDeCreation } from '../noyau/creation/vueDeLaCreation';
 import {
@@ -28,7 +29,7 @@ import {
 } from '../noyau/index';
 import { engagerSurLeJeu } from './roster.testkit';
 import { catalogueDuBanc, JEU_DE_TEST, ouvrirLeBanc, surUnBancHorsTest } from '../noyau/banc.testkit';
-import { newDraft } from '../noyau/creation/brouillon';
+import { newDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { createHero } from '../engine/character';
 import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } from '../noyau/index';
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { engagementDeLaPersonne, herosDeLEngagement, refusDeLaFiche } from './creation/engagement';
 import { avecLePnj, etablissementTire, relancer, tirer } from './generateur';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService } from './worldMap';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';

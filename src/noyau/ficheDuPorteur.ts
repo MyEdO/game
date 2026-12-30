@@ -91,7 +91,7 @@ import { effetsAPenitence } from '../engine/conditions';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
-import { attackTestOf } from '../engine/combat';
+import { attackTestOf } from '../engine/modeDeCombat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
 import { profilDuPorteur } from '../engine/statblock';
 import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';

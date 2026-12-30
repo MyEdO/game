@@ -10,7 +10,6 @@ import {
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -33,6 +32,7 @@ import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

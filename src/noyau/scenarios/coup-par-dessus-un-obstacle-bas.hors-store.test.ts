@@ -22,7 +22,8 @@ import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
-import { COND, poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { COND } from '../../engine/etatsNommes';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.

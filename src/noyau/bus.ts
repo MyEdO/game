@@ -1,10 +1,12 @@
 /** Bus d'évènements minimal (style mitt) : le noyau émet, chaque hôte écoute. Chaque évènement a sa charge
  *  typée (`ChargesDuBus`), à l'émission comme à l'écoute. */
-import type { AttackResult, IssuesDesCamps } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
+import type { IssuesDesCamps } from '../engine/toucheResolue';
 import type { AttackKind } from '../engine/creatureAttacks';
-import type { CastResult, MissileResult } from '../engine/magic';
+import type { CastResult } from '../engine/magic';
+import type { MissileResult } from '../engine/testDeMagie';
 import type { Weapon } from '../engine/types';
-import type { ReferenceDeJet } from './jetsEnVue';
+import type { ReferenceDeJet } from './detailsDeJet';
 import type { PartDeZone } from './monde/zones';
 import type { EntreeDuCoup, EntreeDuJournal } from '../engine/journal';
 import type { ActionId } from '../data/index';

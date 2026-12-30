@@ -45,7 +45,7 @@ import { garanti } from '../lib/garanti';
 import { withBourseMoney } from '../engine/bourse';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
@@ -56,7 +56,6 @@ import type { CascadeRoll } from './pendings/cascade';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { runFlow } from './effets/effets';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
@@ -66,6 +65,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de

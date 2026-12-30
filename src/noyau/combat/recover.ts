@@ -15,14 +15,9 @@ import {
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
-import {
-  isOutOfAction,
-  projeterLesEtats,
-  recoveredStacks,
-  sourceDeLEtat,
-  stacks,
-  mettreEnTete,
-} from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat, mettreEnTete } from '../../engine/poseDesEtats';
+import { projeterLesEtats } from '../../engine/conditions';
+import { recoveredStacks, stacks } from '../../engine/pionsDEtat';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -34,7 +29,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { t } from '../../i18n';
 import { entiteDAction } from '../combatLog';
-import { oppositionDeLEtape } from '../cascade';
+import { oppositionDeLEtape } from '../jetDeLEtape';
 import { applyLeafOps } from '../effets/ops';
 import { MAIN_RENDUE } from '../effets/marche';
 import type { Get, Set } from '../flowTypes';
@@ -44,7 +39,7 @@ import { progresDeLEtape } from '../progresEtendu';
 import { porteUneLame } from '../../engine/items/arme';
 import { corpsQuiForce } from '../mount';
 import { seDeplace } from '../../engine/coque';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { type BandeAnnulable, buildBand } from '../bandes';
 import { monoStep } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
@@ -52,7 +47,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { combatConditionCtx } from './flowEval';
 import { crochetsDeBlessure } from './perteHorsCoup';
-import { lignesDuJeteur, rollFrozenOpposedAttacker } from './triggeredTest';
+import { lignesDuJeteur, rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

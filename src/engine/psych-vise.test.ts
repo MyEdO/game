@@ -7,7 +7,7 @@ import {
   vise, sousPeur, indiceDePeur, isAfflictionActive, targetedTrigger, targetCausedSourcesFor, psychImmuneToFrom,
   refreshDefendedPsych, sansPeurVs, sourceCombattant, type PsychAffliction, sourceInterlocuteur,
 } from './psychology';
-import { psychDRAdjust } from './combat';
+import { psychDRAdjust } from './modificateursDAttaque';
 import { ciblePsy } from './psych/ciblage';
 import { buildActorView } from './actorView';
 import { socialPsychMod } from './skills';

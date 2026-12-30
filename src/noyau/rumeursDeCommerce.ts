@@ -23,12 +23,15 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { conditionCtxDe } from './bourseFlow';
-import { pushStep, purposeDeLaCascadeEnCours, type TableStepDef } from './cascade';
+import { pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { type TableStepDef } from './tableDEtape';
 import { nomDeLaCargaison } from '../engine/cargo';
 import { pushDie } from './etapesSansTest';
 import { tableStep } from './etapesATable';
 import { rumeursDePrix } from './rumeurs';
-import { marcheEcrit, visiblePlaces } from './worldMap';
+import { marcheEcrit } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 
 const RUMEUR_LIEU = 'rumeurLieu';
 const RUMEUR_RANGEE = 'rumeurRangee';

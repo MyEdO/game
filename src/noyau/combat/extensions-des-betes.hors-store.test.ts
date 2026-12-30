@@ -7,7 +7,7 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { combatValue } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
 import { appliquerProfilDuTrait } from '../../engine/items/profilEffectif';
 import type { FlowTest } from '../../engine/flowCore';
 import { TIME_COST } from '../../engine/timeCost';
@@ -23,7 +23,7 @@ import { previewAttack } from './apercu';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
-import { lignesDuJeteur } from './triggeredTest';
+import { lignesDuJeteur } from './jetDuTestDeclenche';
 import { poserLesBlessures } from '../../engine/characteristics';
 import { poserLInventaire } from '../../engine/items/pose';
 

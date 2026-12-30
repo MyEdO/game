@@ -15,19 +15,19 @@ import { previewCast } from './combat/apercu';
 import { imposerLesD100 } from './battleRng.testkit';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import { progresDeFocalisation, roundsDeFocalisationAttendus } from './progresEtendu';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { CascadeStep } from './pendings/cascade';
 import type { IncantationEnCours } from './pendings/incantation';
 import { jetsEnVue } from './jetsEnVue';
 import { fixtureText } from '../i18n/fixtureText';
 import { MELEE } from './combatDeTest.testkit';
-import {
-  castingValue, castLandProbability, consumeMalepierre, drDuJetDeFocalisation, focalisationValue, focusCriticalDR, incantationArcane, niSansFocalisation, resolveCasting,
-} from '../engine/magic';
+import { castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
+import { castLandProbability, drDuJetDeFocalisation, resolveCasting } from '../engine/testDeMagie';
+import { consumeMalepierre, focusCriticalDR, niSansFocalisation } from '../engine/magic';
 import { resolveFocus } from '../engine/focalisation.testkit';
 import { testValue } from '../engine/skills';
-import { avecSequelles, traumaById } from '../engine/trauma';
+import { avecSequelles } from '../engine/trauma';
+import { traumaById } from '../engine/evolutionDesTraumas';
 import { deFixe } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -36,12 +36,14 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import { garanti } from '../lib/garanti';
 import { d100 } from '../engine/dice';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PRIERE = { ...SORT_COMMUN, id: 'priere-du-contexte', label: 'Prière de test', famille: 'beni' as const };
 const PROJECTILE = { ...SORT_COMMUN, id: 'projectile-du-contexte', label: 'Projectile de test', missile: true, damage: 4, effects: undefined };

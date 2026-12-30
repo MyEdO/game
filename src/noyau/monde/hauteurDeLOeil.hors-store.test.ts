@@ -6,11 +6,12 @@
 import { describe, expect, it } from 'vitest';
 import { EYE_H } from './relief';
 import { hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
-import { emptyScene, tileAt, type Scene } from './scene';
+import { tileAt, type Scene } from './scene';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /** Un couloir de quatre cases au rez, la dernière, (3, 0), couverte d'un plancher à `plancher` m sur la couche 1. */
 function couloir(plancher: number): Scene {

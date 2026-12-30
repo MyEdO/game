@@ -4,9 +4,12 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party`, une réserve ou une geôle (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif, EtatObserve } from './etat';
+import type { Compagnie, Jeu, EtatObserve } from './etat';
+import type { Detenu, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Objective, PorteurDObjectif } from './etatDeBataille';
 import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -18,7 +21,7 @@ import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
 import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';

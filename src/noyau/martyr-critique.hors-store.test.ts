@@ -5,7 +5,6 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { findCritEntrySuffered } from '../engine/critical';
 import { createHero } from '../engine/character';
-import { rederivePassiveAttack } from '../engine/combat';
 import { testScene } from '../scenes/test-fixture';
 import type { ArmourPoints, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -13,6 +12,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -6,7 +6,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { createHero } from '../engine/character';
 import { refKey, talentMaxById, talentMaxLabel } from '../engine/careerSlots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entrainementOptions, learnableTalents } from '../engine/activities';
+import { entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';

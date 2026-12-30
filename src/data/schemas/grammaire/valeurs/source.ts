@@ -76,7 +76,7 @@ export type SecondaryRef = z.infer<typeof secondarySourceRefSchema>;
  * la section `sec#secOcc` au bloc `b1` de la section `finSec#finSecOcc` — par défaut la section de
  * départ, et alors ABSENTE —, plus l'empreinte du texte normalisé qu'il rend. Forme et sémantique du
  * parseur `src/data/schemas/source/decoupe/bloc.ts` (`FragmentBlocs`) — les deux définitions coïncident, et
- * `grammaire.test.ts` le vérifie AU TYPE.
+ * `refs-et-prose.test.ts` le vérifie AU TYPE.
  */
 export const fragmentBlocsSchema = nommerChamps(z.strictObject({
   kind: z.literal('blocs'),

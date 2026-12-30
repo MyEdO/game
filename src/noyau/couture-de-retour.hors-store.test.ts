@@ -4,14 +4,13 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import { engage } from './creation/engagement.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { applyEffects } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
@@ -39,6 +38,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 // Coutures d'entrée et de retour d'un héros dans le combat (#2312).
 
@@ -215,7 +215,7 @@ describe('coutures du héros en combat (#2312)', () => {
 });
 
 describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
-  const PARTY_FLOW = 'src/noyau/partyFlow.ts';
+  const PROGRESSION = 'src/noyau/progressionDuHeros.ts';
   const PREVISION = 'simulerAchatsDeProgression';
   const RESOLVEUR = 'resoudreAchatDeProgression';
 
@@ -274,7 +274,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
       if (appel.dansRappelDeDepense) return true;
       const { porteur } = appel;
       if (!porteur || visites.includes(porteur)) return false;
-      if (rel === PARTY_FLOW && porteur === PREVISION) return appel.nom === RESOLVEUR;
+      if (rel === PROGRESSION && porteur === PREVISION) return appel.nom === RESOLVEUR;
       if (g.fonctions.get(porteur)?.exportee !== false || g.referencesIndirectes.has(porteur)) return false;
       const appelants = g.appels.filter((a) => a.nom === porteur);
       return appelants.length > 0 && appelants.every((a) => couvert(a, [...visites, porteur]));
@@ -282,11 +282,11 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     return g.appels.filter((a) => nomsMoteur.includes(a.nom) && !couvert(a, [])).map((a) => `${rel}:${a.ligne}`);
   }
 
-  /** Les exports de `partyFlow.ts` qui passent par la couture d'écriture de PX. */
-  const derivees = (): string[] => {
-    const { appels, fonctions } = graphe({ rel: PARTY_FLOW, text: readFileSync(join(__dirname, 'partyFlow.ts'), 'utf-8') });
+  /** Les exports des gestes du groupe qui passent par la couture d'écriture de PX. */
+  const derivees = (): string[] => [PROGRESSION, 'src/noyau/partyFlow.ts'].flatMap((rel) => {
+    const { appels, fonctions } = graphe({ rel, text: readFileSync(join(__dirname, posix.basename(rel)), 'utf-8') });
     return [...appelantsTransitifs(appels, ['depenserPx'])].filter((nom) => nom !== 'depenserPx' && fonctions.get(nom)?.exportee);
-  };
+  });
 
   const FAMILIER = 'pos-familier';
   /** La bête du héros `ownerId`, née en Personnage, à 5 000 PX. */
@@ -351,7 +351,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings/echeances.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
-    'src/noyau/combat/finDeCombat.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, issues), destinataires: repartirLeButin(get(), gear, part.receveurs) } });': 'lecture',
+    'src/noyau/combat/victoire.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, issues), destinataires: repartirLeButin(get(), gear, part.receveurs) } });': 'lecture',
     'src/noyau/combat/registre.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
@@ -372,9 +372,9 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').niveau] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
-    'src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
-    'src/noyau/partyFlow.ts | return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };': 'moteur',
-    'src/noyau/partyFlow.ts | depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);': 'depense',
+    'src/noyau/progressionDuHeros.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
+    'src/noyau/progressionDuHeros.ts | return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };': 'moteur',
+    'src/noyau/progressionDuHeros.ts | depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);': 'depense',
     'src/noyau/succession.ts | heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,': 'creation',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
@@ -400,7 +400,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     }
     expect(sites.filter((x) => !(x.cle in ECRITURES_XP)).map((x) => `${x.site} — ${x.cle}`)).toEqual([]);
     expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'depense' && !x.couture).map((x) => x.site)).toEqual([]);
-    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) }; @ crediterLesPx']);
+    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/progressionDuHeros.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) }; @ crediterLesPx']);
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 
@@ -438,9 +438,9 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
   });
 
   it('une voie publique de plus vers un résolveur privé est repérée', () => {
-    const texte = readFileSync(join(__dirname, 'partyFlow.ts'), 'utf-8');
+    const texte = readFileSync(join(__dirname, posix.basename(PROGRESSION)), 'utf-8');
     const text = `${texte}\nexport function achatSansCouture(s, heros, geste) { return resoudreAchatDeProgression(s, heros, geste); }\n`;
-    expect(proteges(PARTY_FLOW, graphe({ rel: PARTY_FLOW, text }), ['engineBuyCharAdvance', 'engineBuySkillAdvance', 'engineBuyTalent'])).toHaveLength(3);
+    expect(proteges(PROGRESSION, graphe({ rel: PROGRESSION, text }), ['engineBuyCharAdvance', 'engineBuySkillAdvance', 'engineBuyTalent'])).toHaveLength(3);
   });
 
   for (const [nom, depense] of Object.entries(DEPENSES)) {

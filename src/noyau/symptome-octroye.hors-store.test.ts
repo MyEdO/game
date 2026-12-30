@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { aucunDe } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';

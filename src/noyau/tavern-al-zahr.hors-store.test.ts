@@ -24,7 +24,7 @@ import { tavernParams } from './tavernFlow';
 import { potProchain } from './taverne/pot';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { tableSpec } from './cascade';
+import { tableSpec } from './tableDEtape';
 import { tableStepNaturalRange } from './naturelsDeTable';
 import { fixtureText } from '../i18n/fixtureText';
 import { nomDe } from '../engine/nom';

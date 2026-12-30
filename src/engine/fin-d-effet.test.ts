@@ -1,6 +1,6 @@
 /** #6926 : la fin d'un effet actif ou d'un contrecoup d'incantation se dit par le fait `effet` (`effetActif`), par porteur. */
 import { describe, it, expect } from 'vitest';
-import { COND, ecoulerLeTourDe, pendingPlusExtensions, resolvePlusExtension, syncDerivedConditions, tickDurations } from './conditions';
+import { ecoulerLeTourDe, pendingPlusExtensions, resolvePlusExtension, syncDerivedConditions, tickDurations } from './conditions';
 import { dissipateSpell } from './dispel';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { entreeDeFait, type Applique } from './faits';
@@ -10,6 +10,7 @@ import { ALL_MAGIC, type ActiveEffect, type EffectSource } from './types';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { sortDeTest } from '../noyau/sortDeTest.testkit';
+import { COND } from './etatsNommes';
 
 const ARME = sortDeTest('sort-de-la-fixture-6926', { label: 'Arme (fixture)', duration: { kind: 'rounds', value: 1, plus: true } });
 const S = ARME.id;

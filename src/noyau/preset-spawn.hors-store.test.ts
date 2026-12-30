@@ -5,14 +5,15 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { mergeCreatureProfile, objetDuNarratif, presetDuNarratif, resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { FicheAbsente, sceneNpc } from './monde/sceneNpc';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { findCreatureById, type CreatureData } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 
@@ -182,7 +183,7 @@ describe('cross-ref parseProject (#671, validation reportée de #765)', () => {
 
 /**
  * COOP (#1882) — la couche narrative d'un projet (`campaignNarratif`) est hors snapshot (`HORS_SAVE`,
- * noyau/persistance/save.ts) : l'invité la RE-DÉRIVE de `campaignDoc`, par la même couture que la reprise de save
+ * noyau/persistance/formeDeLaSave.ts) : l'invité la RE-DÉRIVE de `campaignDoc`, par la même couture que la reprise de save
  * (`reposerPaquetDeCampagne`, registreDesScenes.ts). Sans elle, un PNJ à preset n'a pas de fiche chez l'invité.
  */
 describe('coop — l’invité re-dérive la couche narrative du paquet de l’hôte (#1882)', () => {

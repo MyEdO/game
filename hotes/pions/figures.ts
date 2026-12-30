@@ -8,13 +8,12 @@ import {
   piecesDessineesPortees,
   svgDeLEmblemePorte,
   teteDessineePortee,
-  type CombattantProjete,
   type TeteDessinee,
-  type VueDuVehicule,
-} from '../../src/hote/projection';
+} from '../../src/hote/figurinesEnVue';
+import { type CombattantProjete, type VueDuVehicule } from '../../src/hote/formesDeLaProjection';
 import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
-import { cadreDuDessin } from './plateau';
+import { cadreDuDessin } from './batiDuPlateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';
 import { BUILD_NEUTRE } from '../../src/lib/corpulence';
 import { hash32 } from '../../src/lib/hash';

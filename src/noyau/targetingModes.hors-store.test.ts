@@ -15,7 +15,6 @@ import { combatantClickActs, intentionDuClicDeCase, jouerLeClicDeCase, cliquerSu
 import { tilePreviewAt } from './targeting';
 import { flyReachable } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -28,6 +27,7 @@ import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };

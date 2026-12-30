@@ -7,7 +7,7 @@ import { nappeDeCorps, pansDesNappes } from './pansDuToit';
 import type { GP } from './types';
 import { WALL_H_M } from '../iso';
 import { roofMaterial } from './matieres';
-import { emptyScene, type BuildingMass, type Emprise, type Scene, type WallSeg } from '../scene';
+import { type BuildingMass, type Emprise, type Scene, type WallSeg } from '../scene';
 import { putLayer } from '../../sceneEdit/terrain';
 import { effectiveArchitecture, toitureEffective } from '../../sceneEdit/toitures';
 import { setSceneEmprises } from '../../sceneEdit/racine';
@@ -20,6 +20,7 @@ import { RELAIS_COUVERT, relaisCouvert } from '../../../scenes/fixtures/volumes.
 import { ornementsDuBati } from './ornements';
 import { piecesDeToitDeLaScene } from '../piecesDeToit';
 import { CAT, coter, isPlanar, rect, S, sharedEdges } from './toits.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 /** Les nappes de corps de `scene` (`resolveNappes`). */
 const nappesDeCorps = (scene: Scene): NappeDeCorps[] => [...resolveNappes(scene, CAT).values()].filter((n): n is NappeDeCorps => 'mass' in n);

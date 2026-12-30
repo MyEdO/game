@@ -4,21 +4,10 @@
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  jetDAttaque,
-  attaqueSansOpposition,
-  defaultParryWeapon,
-  defenseTestOf,
-  finishMelee,
-  finishRanged,
-  hydrateAttackTR,
-  porteeDuTir,
-  rederivePassiveAttack,
-  substitutionJetee,
-  tueDOffice,
-  type AttackResult,
-  type SubstitutionJetee,
-} from '../../engine/combat';
+import { jetDAttaque, finishMelee, tueDOffice } from '../../engine/combat';
+import { defaultParryWeapon, defenseTestOf, substitutionJetee, type AttackResult, type SubstitutionJetee } from '../../engine/modeDeCombat';
+import { finishRanged, porteeDuTir } from '../../engine/toucheResolue';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { porteeDeTir } from '../../engine/items/munitions';
 import type { TestDesigne } from '../../engine/skills';
@@ -27,7 +16,7 @@ import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engi
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
 import { defenseDuPilote } from '../altitudeDuVol';
-import { etapeEnAttente } from '../cascade';
+import { etapeEnAttente } from '../sequenceOuverte';
 import type { Jeu } from '../etat';
 import { designeGaranti } from '../ligneDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -39,6 +28,7 @@ import type { DefenseDue, DefenseEnCours } from '../pendings/defense';
 import { provenanceDuCoup } from '../planDeNavire';
 import { rejeter } from '../rollSeam';
 import { bouclierDuBinomeEnJeu } from './surnombre';
+import { attaqueSansOpposition, rederivePassiveAttack } from '../../engine/attaqueSansOpposition';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type LectureDuCoup = Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;

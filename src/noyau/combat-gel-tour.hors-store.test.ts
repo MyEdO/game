@@ -2,7 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { maybeRunEnemyTurn } from './combat/passageDuTour';
 import { drainerLesGratuites } from './combat/attaque';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';

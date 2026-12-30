@@ -3,10 +3,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { tableStep } from './etapesATable';
 import { displayStep } from './etapesSansTest';
-import { startCascade, pushStep, suspendActiveCascade, curseurPose, stepReady } from './cascade';
+import { startCascade, pushStep, suspendActiveCascade, curseurPose } from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { fixtureText } from '../i18n/fixtureText';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
 import { runSeaDay } from './voyageEnMer/journee';
@@ -32,6 +33,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { banc, get, poserLeBanc, set } from './deDeMonde.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBanc();
 
@@ -206,7 +208,7 @@ function litteralApres(src: string, depuis: number): string | undefined {
 
 /** Les sites `fichier:ligne` qui publient un `pendingCascade` LITTÉRAL portant son propre `cursor:`. */
 function sitesCurseurALaMain(): string[] {
-  const pilote = 'src/noyau/cascade.ts';
+  const pilote = 'src/noyau/piloteDeCascade.ts';
   const fautifs: string[] = [];
   for (const { rel, text } of readCorpus(['src'])) {
     if (rel === pilote) continue;

@@ -8,7 +8,7 @@ import { enumNomme } from './valeurs/enums';
 import { plageSchema } from './valeurs/plages';
 import { sourceRefSchema } from './valeurs/source';
 import { difficultySchema } from './valeurs/difficulte';
-import { flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 
 const explosionSchema = nommerChamps(z.strictObject({ dr: z.number().int() }), { dr: { label: 'DR de la touche' } });
 

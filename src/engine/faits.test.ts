@@ -10,7 +10,8 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import type { OpsCtx } from './ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { syncDerivedConditions, COND, poserLEtat } from './conditions';
+import { syncDerivedConditions } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { type Applique, type FaitApplique, estUnGain, faitsDe, gainsSommes } from './faits';
 import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -19,6 +20,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testki
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { desDuTest, deFixe } from './dice.testkit';
 import { poserLInventaire } from './items/pose';
+import { COND } from './etatsNommes';
 
 
 function heros(p: Partial<Combatant> = {}): Combatant {

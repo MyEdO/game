@@ -318,7 +318,7 @@ exemple.
 
 ## bataille-de-masse-test-de-puissance
 - Le Test spectaculaire tombé (ADE II 29 l.11), en carton au-dessus du bandeau : chaque armée, son seuil et son bonus,
-  son d100 en sceau, son verdict et ce qu'elle ôte à l'autre (`ChocDUneArmee`, `src/noyau/massBattleFlow.ts`), les
+  son d100 en sceau, son verdict et ce qu'elle ôte à l'autre (`ChocDUneArmee`, `src/noyau/chocDeBataille.ts`), les
   Puissances qui restent entre les deux ; « Rassemblement : Bjorn », pour un héros à la fois, le premier qui ne l'a pas
   tenté (ADE II 29 l.13), et « Round suivant ».
 

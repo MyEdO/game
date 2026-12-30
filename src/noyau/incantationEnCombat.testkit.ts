@@ -10,13 +10,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { castCommitZone } from './combat/lancement';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { CascadeStep } from './pendings/cascade';
-import { emptyScene } from './monde/scene';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import { sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const feuilleDOps = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 export const enSequence = (...etapes: object[]) => ({ kind: 'sequence', etapes });

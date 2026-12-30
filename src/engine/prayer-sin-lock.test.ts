@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { prayerSinLock, priestCult, type SpellLike } from './magic';
+import { prayerSinLock, priestCult, type SpellLike } from './canauxDeMagie';
 import { findGodById } from '../data';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';

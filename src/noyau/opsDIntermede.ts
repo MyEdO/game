@@ -7,7 +7,8 @@ import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, type OpDIntermede } from '../engine/famillesDOps';
 import { gelerOpsCtx, type OpsCtx } from '../engine/ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { activityById, objetDeLOuvrage, type ActivityDef } from '../engine/activities';
+import { activityById, objetDeLOuvrage } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import type { InterludeHeroState, LotDeCloture } from './interlude/etat';
 import { activiteDOuvrage } from './verdictsDInterlude/accueil';
 import { activitesDeLEntree, coutDeLActivite, offreDe, type VoieDeLOffre } from './verdictsDInterlude/offre';
@@ -23,7 +24,8 @@ import {
   nomDeSource,
   sourceDuLot,
 } from '../engine/faits';
-import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, prisesDUnAchat, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
@@ -70,7 +72,7 @@ import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './etatsPosesD
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { leverLesMarques } from './marques';
-import { accomplirLActe, jouerLActivite } from './triggeredEffects';
+import { accomplirLActe, jouerLActivite } from './declenchement';
 import { amenager } from './amenagements';
 import { t } from '../i18n';
 

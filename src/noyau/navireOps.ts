@@ -4,7 +4,8 @@
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 79 l.5-46, l.52-181
  */
-import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import {
@@ -30,11 +31,13 @@ import { faitsDeCargaison, lotsIllicites, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId, porteurDuFlow, possessionLaOuEstLeGroupe } from './compagnies';
-import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
+import { flowFromEffects, type EffectOp } from '../engine/flowCore';
+import { reecrireLesOps, tiragesDuFlow } from '../engine/marcheDuFlux';
 import type { Combatant } from '../engine/types';
-import { surLeDRDuJeteur } from './combat/triggeredTest';
+import { surLeDRDuJeteur } from './combat/jetDuTestDeclenche';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';
-import { hasCondition, retirerLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { estNavire, profilNavalDe } from '../engine/coque';
 import { exposedCrew } from '../engine/shipCritical';
 import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, lotQuiBrule, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
@@ -63,7 +66,8 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyVesselCrewLoss, deDesPostesPerdus, nombreDInscrits, postesPerdus, resolveShipUnits, roleParDefaut, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, deDesPostesPerdus, postesPerdus, resolveShipUnits, roleParDefaut } from './shipCrew';
+import { nombreDInscrits, shipboardSouls } from './conseilDeBord';
 import { REGISTRES_DU_BORD, type CampaignVessel, type EtatObserve, type Jeu, type RegistreDuBord } from './etat';
 import { combattreEnMer } from './voyageEnMer/abordage';
 import { coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire, peserLaCoque, persistHullWounds, voyageShip } from './voyageEnMer/coque';

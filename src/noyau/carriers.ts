@@ -56,9 +56,11 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { navireVise } from './navireOps';
-import { effectifNominal, shipboardSouls } from './shipCrew';
+import { effectifNominal } from './shipCrew';
+import { shipboardSouls } from './conseilDeBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;

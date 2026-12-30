@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import paquetDeTest from '../../scenes/fixtures/paquet-de-test.json';
-import { parseProject } from '../worldMap';
+import { parseProject } from '../documentDeProjet';
 import { addEnemyMember } from '../sceneEdit/rencontres';
 import { duplicateProjectScene } from '../sceneEdit/projet';
 import { idsDesAutresScenes } from '../monde/idsDEntites';

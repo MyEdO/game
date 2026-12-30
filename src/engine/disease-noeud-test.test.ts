@@ -6,7 +6,7 @@ import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick } from './disease';
 import { catalogueDu } from './catalogueDu';
-import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { noeudTestFixe } from '../data/schemas/grammaire/mecanique/tests';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/sante/symptoms';
 import { schema as schemaDesMaladies } from '../data/schemas/defs/sante/maladies';

@@ -4,7 +4,8 @@ import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/gr
 import type { LotDeBati } from '../monde/bati/atelier';
 import { atelierDuMonde } from '../monde/bati/atelierDuMonde';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type Vecteur = readonly [number, number, number];
 const { abs, cos, floor, hypot, max, min, sin } = Math;

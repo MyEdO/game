@@ -5,9 +5,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { campagneDUneEntree, entreesRelues } from './bibliotheque';
-import { documentDeProjet, ProjetRefuse } from '../worldMap';
-import { emptyScene } from '../monde/scene';
+import { documentDeProjet, ProjetRefuse } from '../documentDeProjet';
 import { emptyNarratif } from '../monde/campaignNarratif';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const doc = () => documentDeProjet(
   { type: 'projet', id: 'proj-doc', label: 'Campagne du banc', versionContenu: 3, maison: 'fixture de test' },

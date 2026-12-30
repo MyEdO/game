@@ -3,10 +3,10 @@ import { partsDuSort } from '../../engine/grimoire';
 import type { StationAPrendre } from '../stationABord';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { gestesDesEffets } from '../../engine/gesteOffert';
-import type { BattleState } from '../etat';
-import { tourEnCoursDe } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get } from '../flowTypes';
-import { offresDeLActif } from '../actionRegistry';
+import { offresDeLActif } from '../verbesDeLaBarre';
 import { refusDeFocalisation } from '../refusDeFocalisation';
 import { attaqueVoulue } from '../gestesDeLIA';
 import type { Combatant, ShipPoste, LigneDeSource } from '../../engine/types';
@@ -15,23 +15,15 @@ import { cibleImposee, refusActionIndisponible, refusDeMagieDuTour, doitFuir, re
 import { adversaireDeReference, departLibre, voieDeDepartLibre, peutFuir, peutSacrifierLAvantage, refusDEsquiveDeDesengagement } from './desengagement';
 import { adversairesEngages } from './surnombre';
 import { footprintN } from '../monde/footprint';
-import { maneuverEffects } from '../triggeredEffects';
+import { maneuverEffects } from '../declenchement';
 import { portDe } from '../../engine/actesReconnus';
 import { agressionDe, enfreint } from '../infraction';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
-import {
-  toucheParLIncantation,
-  lignesDeResistance,
-  isDispellableSpell,
-  formeDeLaZdE,
-  porteeDeLaVisee,
-  castLandProbability,
-  focalisationAboutie,
-  niSansFocalisation,
-  focalisationTestee,
-  testDuLancement,
-} from '../../engine/magic';
-import { evalCondition, spellOps, flowPorteUneOp } from '../../engine/flowCore';
+import { toucheParLIncantation, formeDeLaZdE, porteeDeLaVisee, focalisationAboutie, niSansFocalisation, focalisationTestee } from '../../engine/magic';
+import { lignesDeResistance, isDispellableSpell, castLandProbability } from '../../engine/testDeMagie';
+import { testDuLancement } from '../../engine/canauxDeMagie';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellOps, flowPorteUneOp } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { prieresTenues } from '../effets/soins';
@@ -51,7 +43,7 @@ import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { attaqueDeCle, selfManeuversOf } from '../../engine/creatureAttacks';
 import { portesMagiquesPour, zonesEnJeu, type PoseDeZone } from '../monde/zones';
 import { placeDArrivee } from '../combatPlacement';
@@ -96,17 +88,8 @@ import { combatAdvanceBlocked } from '../combatGate';
 import { perceivedTiles } from '../visionState';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { aiDriven } from '../netOwnership';
-import {
-  gratuiteDeLaPrise,
-  OFFRE_D_EMPOIGNADE_PAR_TENTACULE,
-  availableAttacks,
-  attaqueImmediate,
-  ciblesDeManoeuvre,
-  refusDeCibleDeManoeuvre,
-  valeurDeLaZone,
-  refusDeLaPiece,
-  enginMene,
-} from '../combatManeuvers';
+import { gratuiteDeLaPrise, OFFRE_D_EMPOIGNADE_PAR_TENTACULE, availableAttacks, attaqueImmediate, refusDeLaPiece, enginMene } from '../effetsDeManoeuvre';
+import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre, valeurDeLaZone } from '../combatManeuvers';
 import { tempsSuspendu } from '../../engine/suspension';
 import { modulationDuJet } from '../soldeDuJet';
 import { activeCombatant, assiege, resolveSpell, refusDeLArmeSansCible, paireDeLaDoubleFrappe, firedWeapon, weaponContextOf, banRangedActive } from './arme';

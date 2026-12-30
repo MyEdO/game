@@ -13,14 +13,12 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
 import { applyEffects } from './effets/effets';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { etatInitialDuJeu } from './etat';
 import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
@@ -34,6 +32,8 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

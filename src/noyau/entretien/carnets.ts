@@ -7,8 +7,9 @@ import { type Cotisation, cotisationDeLaCompagnie, payFromGroup, refusDuMontant,
 import { fromBrass, fromBrassParCle, toBrass } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { coutDUnJour } from '../../engine/trainDeVie';
-import type { Jeu, Logement, MembreDeLaReserve } from '../etat';
-import { type PendingRest, serviceBrass } from '../restFlow';
+import type { Jeu } from '../etat';
+import type { Logement, MembreDeLaReserve } from '../etatDesCompagnies';
+import { type PendingRest, serviceBrass } from '../chambresDuRepos';
 import { type PlaceDeLaBete, noteDuService, sejourClos, sejourEnAttente } from '../lieuDeLaReserve';
 import { entreeDeFait, faitDeLogement } from '../../engine/faits';
 import { ecrireActeur } from '../monde/combatants';

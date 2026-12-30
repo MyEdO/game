@@ -3,7 +3,7 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
@@ -14,11 +14,12 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { admetLEspece, refusDuFrancTireur } from '../engine/factions';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
-import { especesQuiOffrent, newDraft } from './creation/brouillon';
+import { especesQuiOffrent, newDraft } from './creation/tiragesDuBrouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
-import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
+import type { ButDeCampagne } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
 

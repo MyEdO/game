@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
-import { poserLEtat, retirerLEtat } from './conditions';
+import { poserLEtat, retirerLEtat } from './poseDesEtats';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/creatures/groups';
 import { ciblePsy } from './psych/ciblage';

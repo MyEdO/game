@@ -27,7 +27,8 @@ import { conditionCtxDe } from './bourseFlow';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import { lieuDuHeros } from './justiceFlow';
 import { ecrireActeur } from './monde/combatants';
-import { lieuxParDistance, nomDuLieu } from './worldMap';
+import { lieuxParDistance } from './routesDuPlan';
+import { nomDuLieu } from './worldMap';
 
 /** Les Contacts des `sortes` que le héros `hero` a dans la ville du lieu `lieu`, présents ou non. */
 export const contactsEnVille = (monde: Pick<MondeEnLecture, 'villeDuLieu'>, hero: Pick<Combatant, 'contacts'>, sortes: readonly string[], lieu: IdDeLieu): Contact[] =>

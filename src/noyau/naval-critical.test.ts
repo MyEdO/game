@@ -8,9 +8,9 @@ import { jouerLaFile, subirLesCritiques, type DesDuCritiqueDeNavire } from './cr
 import { seedBattleRng } from './battleRng';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
-import { toucheAuJetPose } from '../engine/combat';
+import { toucheAuJetPose } from '../engine/toucheResolue';
 import { reverseRoll } from '../engine/tests';
 import type { Combatant, ShipPoste, Weapon } from '../engine/types';
 import { hydratePoste } from '../engine/items/postes';
@@ -26,7 +26,6 @@ import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { intentAllowedFor } from './netOwnership';
 import { voyageShip } from './voyageEnMer/coque';
 import { makeRNG } from '../engine/dice';
-import { emptyScene } from './monde/scene';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -34,6 +33,7 @@ import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des

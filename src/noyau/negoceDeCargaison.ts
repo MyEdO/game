@@ -9,7 +9,8 @@ import { MARCHANDAGE, variationDuNegoce, type SensDuPrix, type TermesDuNegoce } 
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { formatMoney, type Money } from '../engine/money';
 import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult } from '../engine/tests';
@@ -20,7 +21,8 @@ import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant, type Di
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { compteurDeSequence, idDeLEtapeEnValidation, oppositionDeLEtape } from './cascade';
+import { compteurDeSequence, idDeLEtapeEnValidation } from './sequenceOuverte';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { programmer } from './plateforme';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';

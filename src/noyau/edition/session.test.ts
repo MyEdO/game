@@ -13,9 +13,10 @@
  * de `refusDeLEntite`.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, heightAt, type Scene, type SceneEntity } from '../monde/scene';
+import { heightAt, type Scene, type SceneEntity } from '../monde/scene';
 import { buildScene, type MapSpec } from '../mapSpec';
-import { emptyWorldMap, couchagesDeLAubergeDeScene, parseProject, type PlaceService, type WorldMap } from '../worldMap';
+import { emptyWorldMap, couchagesDeLAubergeDeScene, type PlaceService, type WorldMap } from '../worldMap';
+import { parseProject } from '../documentDeProjet';
 import {
   avertissementsDeLaSession,
   calqueOuvert,
@@ -35,7 +36,8 @@ import { addArchitectureBody, addFacadeFeature, addFacadeSection } from '../scen
 import { ciblesDAncreDeBataille } from '../massBattleFlow';
 import { apparencesDeLOuverture } from '../monde/facades';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
-import { choixDuChamp, entiteDeLaSelection, ficheEditee, porteurDeLaSel, segmentDeLaSelection, type ProjetDEdition } from '../sceneEditLecture';
+import { choixDuChamp, porteurDeLaSel } from '../porteursDuProjet';
+import { entiteDeLaSelection, ficheEditee, segmentDeLaSelection, type ProjetDEdition } from '../sceneEditLecture';
 import { findTrappingById } from '../../data/apparencesObjets';
 import { refusDeLaValeur } from './tirages';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
@@ -57,6 +59,7 @@ import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from '../rollSeam';
 import { cadre, CAT, NARRATIF_VIDE, ouverte, ouverteSur, point } from './session.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 describe('session d’édition', () => {
   it('ajouter une couche l’édite ; annuler l’ajout ramène au rez, rétablir garde le rez', () => {

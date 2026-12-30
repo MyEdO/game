@@ -77,24 +77,22 @@ import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
-import { elementsDeLaFoi } from '../../src/hote/fiche';
+import { elementsDeLaFoi } from '../../src/hote/pagesDeLaFiche';
 import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
-import { libelleDAltitude } from '../../src/hote/fiche';
+import { libelleDAltitude } from '../../src/hote/enTeteDeLaFiche';
+import { apercuDe, projeter as projeterAuxBornes, type CaseAtteignable } from '../../src/hote/projection';
+import { combattantsTries } from '../../src/hote/figurinesEnVue';
 import {
-  apercuDe,
-  combattantsTries,
-  projeter as projeterAuxBornes,
   type Apercu,
   type BornesDeLaProjection,
-  type CaseAtteignable,
   type CombattantProjete,
   type EtatPourLaProjection,
   type OffreEnVue,
   type Projection,
   type ProprietaireDeLaFenetre,
-} from '../../src/hote/projection';
+} from '../../src/hote/formesDeLaProjection';
 import { libelleDeLaValeur } from '../../src/hote/proseDeRangee';
 import { refusDeRendreLaVisite } from '../../src/hote/tour';
 import type { IdDeLieu } from '../../src/lib/idDeLieu';

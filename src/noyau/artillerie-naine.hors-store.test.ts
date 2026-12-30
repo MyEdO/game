@@ -10,12 +10,12 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { desDOups, incidentDeTir } from '../engine/oups';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { weaponLoaded, type WeaponLoadState } from '../engine/weaponLoad';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../engine/types';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { applyShipPostes, armeDeLaRecharge, seuilDeRecharge, serveChef } from './monde/shipPostes';
 import { applyOups } from './combat/oups';
 import { attackEnv } from './combat/environnement';
@@ -36,6 +36,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };

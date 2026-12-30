@@ -1,11 +1,11 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { combatOpening } from './combat';
-import { COND } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { COND } from './etatsNommes';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 

@@ -13,11 +13,12 @@ import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { hasCondition, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import type { EffectTrigger } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

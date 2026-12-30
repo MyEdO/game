@@ -3,23 +3,16 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import {
-  COND,
-  echoirLesEffets,
-  echuAHorloge,
-  isConditionLocked,
-  peutEntrerEnFrenesie,
-  reposerLesEffetsActifs,
-  soinDeDetermination,
-  tickDurations,
-  poserLEtat,
-} from './conditions';
+import { echoirLesEffets, echuAHorloge, reposerLesEffetsActifs, tickDurations } from './conditions';
+import { isConditionLocked, soinDeDetermination, poserLEtat } from './poseDesEtats';
+import { peutEntrerEnFrenesie } from './porteeDUnTest';
 import { grantTrait } from './grantedTraits';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, Combatant } from './types';
 import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 const groupe = 'groupe-du-verrou';
 const etatAvecVerrou = 'verrou-de-type-test';

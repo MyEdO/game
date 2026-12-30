@@ -8,10 +8,10 @@ import {
   isTerritorial, flyMeters, runMultiplier, traitSeesInDark, mutationsAtSpawn,
 } from './dispatch';
 import { contreSurDefenseGagnee } from '../combatFeatures/dispatch';
-import { traitSpellDRMod } from '../magic';
+import { traitSpellDRMod } from '../testDeMagie';
 import { isPsychImmune } from '../psychology';
 import { inversionDOffice, reverseAvailable } from '../reverseToken';
-import { attackModifiers } from '../combat';
+import { attackModifiers } from '../modificateursDAttaque';
 import { ligneDe } from '../modLine.testkit';
 import { traumaCharPenalties } from '../trauma';
 import { effectiveChar } from '../characteristics';

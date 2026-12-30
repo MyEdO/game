@@ -12,12 +12,13 @@ import type { Jeu } from './etat';
 import { devisMarchandeALaHalle } from './marcheTerrestre/vente';
 import { devisMarchandeDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { MERCHANT_BARGAIN_KIND, prixDuMarchandage } from './merchantFlow';
+import { prixDuMarchandage } from './inspectionDeLEtal';
 import { porteurParId } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
 import { lieuDuGroupe } from './worldMap';
+import { MERCHANT_BARGAIN_KIND } from './genresDuMarchand';
 
 type EnjeuDuPrix = { pourcent: number } & (
   | { issue: 'gagne' | 'stupefiant' | 'perdu' | 'negociateur' }

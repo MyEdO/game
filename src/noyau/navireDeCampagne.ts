@@ -2,7 +2,8 @@
  *  y revenir. MyEdO/game#7899 */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { NavirePossede, Possession } from '../engine/possession';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { tireLaCoque } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { membreParId, positionDuGroupe, refusEnRoute } from './compagnies';
@@ -15,7 +16,7 @@ import { ecrireLePorteur, rencontreEngagee } from './monde/combatants';
 import { refusAQuai } from './portFlow';
 import { refusDAcces, refusDeDetention } from './possessionsFlow';
 import { refuserGeste } from './refusVisible';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './conseilDeBord';
 import { quaiDuGroupe } from './worldMap';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;

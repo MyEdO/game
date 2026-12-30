@@ -1,5 +1,5 @@
 /**
- * Verdicts de la DÉPENSE DE PX, en module FEUILLE : la couture `depenserPx` (`noyau/partyFlow.ts`) et la
+ * Verdicts de la DÉPENSE DE PX, en module FEUILLE : la couture `depenserPx` (`noyau/progressionDuHeros.ts`) et la
  * vue d'avancement (`noyau/monde/advancement.ts`) les lisent toutes deux, sans que l'une importe l'autre.
  */
 import {
@@ -37,14 +37,14 @@ import {
 } from '../engine/grimoire';
 import { competencesDeBase } from '../engine/skills';
 import { modeleDe } from '../engine/modeleDeProgression';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
 import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
-import { penaliteDeMainSecondaire } from '../engine/combat';
+import { penaliteDeMainSecondaire } from '../engine/modeDeCombat';
 import { nomDe } from '../engine/nom';
 import { buildActorView } from '../engine/actorView';
 import { conditionsManquantes } from '../engine/flowCore';

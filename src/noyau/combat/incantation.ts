@@ -1,6 +1,7 @@
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { IncantationEnCours, RituelEnCours, IncantationDue } from '../pendings/incantation';
 import type { CascadeStep } from '../pendings/cascade';
@@ -24,40 +25,46 @@ import { immuniseAuSort } from '../../engine/traits/dispatch';
 import {
   toucheParLIncantation,
   priereFeraitPecher,
+  spellRangeTiles,
+  knowsCastingSkill,
+  formeDeLaZdE,
+  niSansFocalisation,
+  focalisationTestee,
+  reprouve,
+  parUnBienDeLaCible,
+  formeParDefaut,
+} from '../../engine/magic';
+import {
   castBlockedBy,
   prayerSinLock,
   prayerTalentMissing,
+  castInfo,
+  castingValue,
+  sujetDIncantation,
+  composantLie,
+  castInfoIsPrayer,
+  estUneRune,
+} from '../../engine/canauxDeMagie';
+import {
   spellSLFor,
   lignesDeResistance,
   sousLaResistance,
   defaultCritChoice,
   castAfterCrit,
-  spellRangeTiles,
-  castInfo,
-  castingValue,
-  sujetDIncantation,
-  knowsCastingSkill,
   castTestOf,
   cibleDuLancement,
-  formeDeLaZdE,
-  composantLie,
-  castInfoIsPrayer,
-  estUneRune,
   incantationCritique,
   coutDuPasDeSurincantation,
-  niSansFocalisation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  focalisationTestee,
   lancementSansTest,
   resolveMagicMissile,
   resolveCasting,
   castOvercastSurplus,
-  reprouve,
-  parUnBienDeLaCible,
-  formeParDefaut,
-} from '../../engine/magic';
-import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice, SpellLike, SortNomme } from '../../engine/magic';
+} from '../../engine/testDeMagie';
+import type { MagieDuTest, FormeDeZdE, CastResult, CritChoice } from '../../engine/magic';
+import type { SpellLike } from '../../engine/canauxDeMagie';
+import type { SortNomme } from '../../engine/testDeMagie';
 import type { OvercastAxis } from '../../engine/overcast';
 import { cransDOption, drRestantsDeSurincantation, SANS_SURINCANTATION } from '../../engine/overcast';
 import { groupesPris, nombreDePrises, optionsDuLancement, optionsPrises, prisesAuPlus } from '../../engine/optionsDuLancement';
@@ -67,7 +74,9 @@ import { caseDuRegard } from '../visionState';
 import { aPorteeDe } from '../monde/exploreNav';
 import { valeurSansTirage } from '../../engine/formule';
 import type { DrsDuCtx } from '../../engine/formule';
-import { evalCondition, cibleLue, opsDuSortAuNavire, spellEffectOps } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { cibleLue, spellEffectOps } from '../../engine/flowCore';
+import { opsDuSortAuNavire } from '../../engine/marcheDuFlux';
 import type { Condition } from '../../engine/flowCore';
 import { combatConditionCtx, optionsAdmises } from './flowEval';
 import { caseDuCorps, faitsDuLieu } from '../faitsDuLieu';
@@ -103,7 +112,8 @@ import { adverseAuGroupe, campOf, estUnHeros, effectivelyHostile } from '../../e
 import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
 import { porteUneFlamme } from '../monde/vision';
-import { isOutOfAction, hasCondition, COND, inattaquable } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { hasCondition, inattaquable } from '../../engine/conditions';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { casesDeLaZdE, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
@@ -130,7 +140,9 @@ import { magieDuLieu } from '../magieDuLieu';
 import type { Pt } from '../monde/path';
 import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { gardeSaDistance } from '../monde/ai/contrat';
-import { HORIZON_DE_BENEFICE, cloneSousLesOps, harmOfOps, meilleureOption, spellActionValue, valeurNetteDeZone } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, cloneSousLesOps } from '../monde/pesees';
+import { harmOfOps } from '../monde/aiSpellValue';
+import { meilleureOption, spellActionValue, valeurNetteDeZone } from '../monde/valeurDUneManoeuvre';
 import { spellIsOffensive, sortDansSaZone } from '../../engine/polariteDesOps';
 import { plageNaturelle } from '../../engine/dice';
 import { ancreDeLaZdE, choixDuLancement, toucheApresSaPose, viseLesMorts } from '../../engine/spellRange';
@@ -151,7 +163,7 @@ import { incantationStep } from '../etapesSansTest';
 import { libelleDuDecor, personnesHorsJeu } from '../revelation';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { zoneNonPosee } from '../targetingHolder';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { suspensionDe, tempsSuspendu } from '../../engine/suspension';
 import { resolveSpell, banRangedActive, refusDuDetourne } from './arme';
 import { ouvertureDEmpoignade, etapeDEmpoignade, sortSansVoirSaCible, castTargetSightBlocked } from './deplacement';
@@ -174,6 +186,7 @@ import { zonesDuSort } from './zoneDuSort';
 import { agitApresSaPose, ancreDuLanceur } from './lancer';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import { windsModFromRoll } from '../../engine/windsOfMagic';
+import { COND } from '../../engine/etatsNommes';
 
 /** Ouvre le tour d'Empoigné de `actor` face à `foe` : le choix d'ouverture quand briser lui est ouvert (`voieDEmpoignade`,
  *  qui garde sa distance selon `gardeSaDistance`, hors de la prise d'un Tentacule), sinon l'étape du Test. LDB 14 l.159 ;

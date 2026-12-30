@@ -1,6 +1,6 @@
 import type { WorldMap } from '../worldMap';
-import type { TravelPlan } from '../travelFlow';
-import { baseHoursPerDay } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
+import { baseHoursPerDay } from '../devisDeTrajet';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { propulsionsDuNavire } from '../../engine/shipBuild';

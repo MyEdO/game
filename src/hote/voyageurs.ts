@@ -10,10 +10,10 @@ import { garanti } from '../lib/garanti';
 import type { ZonesDeLEcran } from './ecran/zones';
 import { entite, ligne, portraitDe, type Bouton, type Element, type Entite } from './elements';
 import { gagesEnMots } from './enScene';
-import { ficheEnBref } from './fiche';
+import { ficheEnBref } from './pagesDeLaFiche';
 import type { comptesDeLaFondation, ZonesDeLaFondation } from './fondation';
 import { individuDeLEspece } from './herosPrets';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 
 type Etat = Parameters<typeof candidatsOfferts>[0] & Parameters<typeof combattantDeLEcran>[0] & Parameters<typeof gagesDuGroupe>[0] & Parameters<typeof bourseDeLaCompagnie>[0];
 type Zones = Pick<ZonesDeLEcran, 'groupe.titre' | 'groupe.heros' | 'groupe.pretires' | 'groupe.roster' | 'groupe.candidats'>;

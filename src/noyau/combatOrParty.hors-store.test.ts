@@ -2,11 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { touchActors, combatantClickActs } from './combatOrParty';
 import { actorIn } from './monde/combatants';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { poserLeCombat } from './combatOrParty.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 

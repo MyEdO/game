@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { diceSpecSchema } from './valeurs/des';
-import { executeesDe, flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { noeudTestFixe } from './mecanique/tests';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Ce que subit un tombant dont les Blessures dépassent le Bonus d'Endurance : une conséquence certaine (`ops`) ou un
  *  Test (`test`). LDB 15 l.84 ; CRB 037 l.45 */

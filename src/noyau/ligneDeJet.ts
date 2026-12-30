@@ -17,7 +17,8 @@ import {
 import { atteinteDuSens } from '../engine/sequellesDuTest';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { ModLine } from '../engine/combat';
-import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
+import { combatBaseValue, combatValueModParts, combatCharKey } from '../engine/modeDeCombat';
+import { conditionModLines, combineMods, composeDifficulty } from '../engine/modificateursDAttaque';
 import { volatileCharLines } from '../engine/characteristics';
 import {
   effectiveSkillCharKey,
@@ -38,12 +39,8 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catal
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
-import type { RefusNonTentable } from '../engine/journal';
-import {
-  lignesDuTesteur,
-  testStatePenaltyParts,
-  sourcesDAvantage,
-} from '../engine/conditions';
+import type { RefusNonTentable } from '../engine/raisonsDuRefus';
+import { lignesDuTesteur, testStatePenaltyParts, sourcesDAvantage } from '../engine/porteeDUnTest';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
 import { probabiliteDeReussite, seuilDeReussite } from '../engine/probabilitesDeTest';
@@ -132,7 +129,7 @@ interface RollLineBase {
 
 /**
  * CANAL de valeur d'un jet de COMBAT (#1153 L1a) — le combat ne se calcule pas avec `testValue` :
- *  - `'melee'`/`'distance'` : valeur d'ATTAQUE/de tir — base `combatBaseValue` (`engine/combat.ts`,
+ *  - `'melee'`/`'distance'` : valeur d'ATTAQUE/de tir — base `combatBaseValue` (`engine/modeDeCombat.ts`,
  *    Caractéristique + Spé du Groupe de l'arme) et composantes `combatValueModParts` ;
  *  - `'test'` : Test de combat NON-attaque (gate d'Action, Résistance de fin de rencontre) — base
  *    `rawCombatTestBase` (`engine/skills.ts` : `testValue` privée de la pénalité d'États HORS combat)
@@ -350,7 +347,7 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
   const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
   // Mode plafonné (`LDB 14 l.89-94`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
-  // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).
+  // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/modificateursDAttaque.ts`).
   const plafonne = spec.plafond === 'difficultes';
   const combine = plafonne ? combineMods(surLaCible, cat) : brut;
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;

@@ -16,8 +16,7 @@ import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, type LivreDeTest } from '../
 import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MELEE } from './combatDeTest.testkit';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -26,6 +25,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirChute } from './effets/ops';
 import type { CascadeStep } from './pendings/cascade';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;

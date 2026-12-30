@@ -10,12 +10,13 @@ import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { etatInitialDuJeu } from './etat';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { t } from '../i18n';
 import { bourseDeLaCompagnie, totalDesBourses } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Le texte de la dernière ligne du journal. */
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);

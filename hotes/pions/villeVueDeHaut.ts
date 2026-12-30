@@ -1,11 +1,12 @@
 /**
  * LA VILLE VUE DE HAUT (MyEdO/game#7456) : le sol d'un combat sans cases, la ville 3D d'un terrain libre regardée à la verticale, et ses calques sous les pions.
  */
-import type { TerrainEnVue } from '../../src/hote/projection';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import type { ImmersionMontee } from '../immersion/immersion';
 import type { Boite } from '../kit/effets';
 import { poserLeDessin } from '../kit/pose';
-import { ECHELLE_DES_FIGURINES, PIXELS_D_UN_METRE, RAYON_DU_SOCLE, VOILE_DE_L_EXPLORE, type PlaceEnVue, type SolDuCombat, type SolSansCase } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { PIXELS_D_UN_METRE, RAYON_DU_SOCLE, VOILE_DE_L_EXPLORE, type PlaceEnVue, type SolDuCombat, type SolSansCase } from './plateau';
 
 /** Ce que la fenêtre de la ville déborde les pions qu'elle vient de cadrer, et l'écart au bord qu'elle leur garde ensuite. */
 const ABORDS = 12 * PIXELS_D_UN_METRE;

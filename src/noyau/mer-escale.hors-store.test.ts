@@ -9,7 +9,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { jouerLesClotures } from './effets/suites';
-import { nombreDInscrits } from './shipCrew';
+import { nombreDInscrits } from './conseilDeBord';
 import { avanceEtapeCascade, draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { attendreLEvenementDePort } from './evenementDePort.testkit';
 import type { EntreeDuJournal } from '../engine/journal';

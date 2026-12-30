@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';

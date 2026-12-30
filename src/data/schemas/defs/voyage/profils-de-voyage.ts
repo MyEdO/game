@@ -22,7 +22,7 @@ import { entreeDe } from '../../catalogue/catalogue';
 import { formuleSansActeurSchema } from '../../grammaire/valeurs/formules';
 import { idDeCoucheSchema } from '../../grammaire/valeurs/motifs';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 
 export const file = 'profils-de-voyage.json';

@@ -20,13 +20,13 @@ import { draineCascade } from '../cascade.testkit';
 import { jouerLaManoeuvre } from './passive';
 import { bus, EVT } from '../bus';
 import { cliquerSurLeCombattant } from '../combatOrParty';
-import type { BattleState } from '../etat';
-import { emptyScene } from '../monde/scene';
+import type { BattleState } from '../etatDeBataille';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { lancerLAttaque } from '../attaque.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });

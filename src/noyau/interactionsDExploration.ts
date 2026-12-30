@@ -3,9 +3,10 @@
 import { refusDInteragir } from './accueil';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { ActionGate } from './actionRegistry';
+import type { ActionGate } from './gestesOfferts';
 import {
   actionsAuthorees,
   actionsDe,
@@ -43,7 +44,8 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';
 import type { Suite } from './pendings/cloture';
-import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, flowEffects, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
 import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';

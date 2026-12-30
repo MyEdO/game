@@ -22,7 +22,7 @@
  * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
-import { executeesDe, flowSchema, gameOpSchema, passifsDe } from './mecanique/opsRecursives';
+import { flowSchema, gameOpSchema, passifsDe } from './mecanique/declarationsRecursives';
 import { fenetreDeDeterminationSchema } from './mecanique/valeursDOp';
 import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
@@ -41,6 +41,7 @@ import { noeudDuChamp } from '../validate';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 type Schema = Parameters<typeof parserSousCatalogue>[0];
 

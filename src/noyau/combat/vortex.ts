@@ -8,7 +8,8 @@ import { casesDansLaPortee, distanceEntre, rayonDuDisque } from '../../engine/gr
 import { DIR8_DELTA, DIR8_ORDER, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { echelleDe } from '../../geometry/grid';
 import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
-import { hasCondition, isOutOfAction } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { dissipateSpell, isFromSpell } from '../../engine/dispel';
 import { spellOps } from '../../engine/flowCore';
 import { ctxDeLaDuree } from '../../engine/ops/contexte';
@@ -36,7 +37,7 @@ import { toucherLesCouverts } from './sortSurCible';
 import { eprouverLApproche } from './tourPilote';
 import { journaliser } from '../combatLog';
 import { agressionDe, choixAverti, consentir, franchirLaPorte, sortSEnPrendA } from '../infraction';
-import { jouerLAgression } from '../triggeredEffects';
+import { jouerLAgression } from '../declenchement';
 import { touchActors } from '../combatOrParty';
 import { quitterLesAires } from '../combatPlacement';
 import { refusHorsDEtatDAgir } from '../refusDuTour';
@@ -76,7 +77,7 @@ import {
 } from '../monde/zones';
 import { occupants } from '../monde/combatGeometry';
 import { meilleurCap } from '../monde/vortex';
-import { jouerLesFinsDEffet } from './triggeredTest';
+import { jouerLesFinsDEffet } from './testsSubis';
 
 type ZoneVortex = BattleZone & { id: string; vortex: VortexDeZone };
 const estVortex = (z: BattleZone): z is ZoneVortex => z.vortex !== undefined && z.id !== undefined;

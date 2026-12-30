@@ -14,7 +14,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { castSpell } from './combat/incantation';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';

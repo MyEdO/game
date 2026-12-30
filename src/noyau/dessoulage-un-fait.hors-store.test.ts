@@ -17,7 +17,7 @@ import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { dePoseDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';
 import { drunkCharPenalties } from '../engine/drunkenness';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 
 /** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
 const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;

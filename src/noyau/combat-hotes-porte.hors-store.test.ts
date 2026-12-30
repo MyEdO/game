@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { startDisengage } from './rompreLeContact';
@@ -12,7 +12,7 @@ import { resolveDeviation } from './combat/suiteDuCoup';
 import { previewCritEntry } from './combat/critique';
 import { subirLeCritiqueDeStructure } from './critiqueDeStructure.testkit';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import { stakeAtTableRow } from './cascade';
+import { stakeAtTableRow } from './tableDEtape';
 import { combatStakeRef } from '../data';
 import { ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';

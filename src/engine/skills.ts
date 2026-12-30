@@ -28,7 +28,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { QuoiRefuse, RefusNonTentable } from './journal';
+import type { QuoiRefuse, RefusNonTentable } from './raisonsDuRefus';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
 import { assistBonus, avecSource, contexteDuJet, type Cible, type ContexteDuJet } from './tests';
@@ -37,12 +37,12 @@ import {
   testStatePenaltyParts,
   activeCharTestMod,
   activeCharTestModParts,
-  passivePartLine,
   conditionGating,
   isMovementSkill,
-  isOutOfAction,
   type EtatTestCtx,
-} from './conditions';
+} from './porteeDUnTest';
+import { passivePartLine } from './conditions';
+import { isOutOfAction } from './poseDesEtats';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
 import {
@@ -62,12 +62,8 @@ import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
 import type { JugeDesConditions } from './talentsPossedes';
-import {
-  evalCondition,
-  type ConditionCtx,
-  type FlowTest,
-  type ActorView,
-} from './flowCore';
+import { evalCondition, type ConditionCtx, type ActorView } from './conditionsDuFlux';
+import { type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CibleEnVue } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';

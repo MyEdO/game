@@ -11,7 +11,7 @@ import { extractionDe } from '../engine/trauma';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cibleDeLOperation, estOperation, HEAL_STAKE, patientDe, roundSansTest, soinAEngager, soinDeLEtape, type ActeOperatoire } from './acteDeSoin';
-import { reposerLaCourante } from './cascade';
+import { reposerLaCourante } from './jetDeLEtape';
 import { entiteDAction } from './combatLog';
 import type { Get, Set } from './flowTypes';
 import { libelleDuSoin } from './jetsEnVue';

@@ -7,9 +7,10 @@ import { hash32, seedStream } from '../../lib/hash';
 import { combleHabitable } from '../monde/bati/combleHabitable';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, passagesDuPlan, type PlancherDuPlan, plancherSous, pointDansLeContour, type Point } from '../monde/batiment/plan';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { interieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble, type PoseDeMeuble } from './meublesDuTrace';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 type Usage = 'rez' | 'etage' | 'comble';

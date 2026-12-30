@@ -6,7 +6,7 @@
  * qui ont des vues.
  */
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
-import type { TerrainEnVue } from '../../src/hote/projection';
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import type {
   AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';

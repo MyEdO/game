@@ -11,7 +11,7 @@ import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
-import { evalCondition } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import { groupMatch } from './groups';
 import { echelonAuDessusDe } from './combatFeatures/dispatch';
 import { effetsAgissants, passifsPosesSur } from './suspension';

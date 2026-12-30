@@ -29,17 +29,17 @@ const OUTILLAGE = 'outillage (recette `__wfrp`, galerie QC, diagnostic dev, rela
 /** `fichier|texte du site` → raison. */
 const EXEMPTES = new Map<string, string>([
   ["src/engine/faits.ts|ctx?.label ?? t(`op.nature.${nature}`)", PRIMITIVE],
-  ["src/noyau/effets/effets.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
+  ["src/noyau/effets/effetsDuCorps.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/editeur/pion.ts|enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`)', AUTHORE],
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
-  ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
-  ['src/noyau/combat/registre.ts|parade?.label ?? \'arme\'', SANS_ARME],
+  ['src/noyau/combat/testsSubis.ts|step.label ?? \'Réaction\'', AUTHORE],
+  ['src/noyau/combat/etapesDesSuites.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
-  ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
-  ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
+  ['src/noyau/creation/tiragesDuBrouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
+  ['src/noyau/piloteDeCascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
 ]);
 
 const nu = (e: ts.Expression): ts.Expression => {

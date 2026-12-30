@@ -6,7 +6,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { hasCondition } from '../engine/conditions';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';

@@ -14,7 +14,8 @@
 import type { Combatant, PorteeDInvocation } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Cloture } from './pendings/cloture';
 import type { ScheduledRespawn } from './pendings/echeances';
@@ -29,7 +30,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
 import { sceneZonesToBattle } from './monde/zones';
-import { idDeLEtapeEnValidation } from './cascade';
+import { idDeLEtapeEnValidation } from './sequenceOuverte';
 import { gesteOuvert } from './effets/gesteHorsCascade';
 import { cloturer, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
@@ -61,7 +62,8 @@ import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { suspendSource } from '../engine/suspension';
-import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import {
   chebyshev,
   distanceEntre,

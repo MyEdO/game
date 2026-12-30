@@ -80,7 +80,8 @@ import { stepDetail } from './libellesDeJet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeCompte, entreeDeJalon, type JalonDeFlux, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, entreeDeJalon, type JalonDeFlux } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   avantageSurLaCible,
   CAMP_OPPONENT,

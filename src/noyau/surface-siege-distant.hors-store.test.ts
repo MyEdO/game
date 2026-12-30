@@ -23,7 +23,7 @@ import { testScene } from '../scenes/test-fixture';
 import { pilotedByHuman, defenseSurfaced, aiDriven } from './netOwnership';
 import { tenuParUnHumain, seatOwns } from './sieges';
 import type { Combatant } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { startDisengage } from './rompreLeContact';

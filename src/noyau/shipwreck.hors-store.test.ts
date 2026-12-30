@@ -15,7 +15,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
 import { setRule, resetRule } from '../engine/policy';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import type { DocumentDeNaufrage } from './shipwreck';

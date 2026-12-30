@@ -39,20 +39,12 @@ import { arriverAuLieu, quitterLeLieu } from '../lieuFlow';
 import { designeLeLieu, placeById, portDuLieu } from '../worldMap';
 import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
-import type { TravelPlan, TravelRecapDay } from '../travelFlow';
+import type { TravelPlan, TravelRecapDay } from '../devisDeTrajet';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
 import { arriverAuTerme, soignerALArrivee } from '../arriveeDuVoyage';
 import { rangerLesEvenements } from '../evenementDuJour';
-import {
-  equipageImplique,
-  shipMoraleScore,
-  constatDeLaRelache,
-  noterLeConstat,
-  desDeLaDesertion,
-  shipboardSouls,
-  porteursABord,
-  propulsionEnJeu,
-} from '../shipCrew';
+import { equipageImplique, shipMoraleScore, desDeLaDesertion } from '../shipCrew';
+import { constatDeLaRelache, noterLeConstat, shipboardSouls, porteursABord, propulsionEnJeu } from '../conseilDeBord';
 import { buildAuthorPerilSteps } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../../engine/regimeDesBlessures';
@@ -92,7 +84,8 @@ import { tableStep } from '../etapesATable';
 import { buildBand, pousseSi } from '../bandes';
 import { participantsDuJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
-import { startCascade, jouerLaJournee } from '../cascade';
+import { startCascade } from '../cascade';
+import { jouerLaJournee } from '../piloteDeCascade';
 import { checkPartyWiped } from '../partyWipe';
 import { exposureWaveBand } from '../nightBands';
 import { dataLabel } from '../../data/schemas/dataLabel';

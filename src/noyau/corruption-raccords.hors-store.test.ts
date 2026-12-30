@@ -12,7 +12,7 @@ import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { ctxRepris, porterOpsCtx } from './effets/ops';
-import { tableStepDef } from './cascade';
+import { tableStepDef } from './tableDEtape';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { testScene } from '../scenes/test-fixture';

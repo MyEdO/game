@@ -1,7 +1,7 @@
 /**
  * Les JALONS DE FLUX (#7051) : la phase qu'un flux ouvre, titre ou clôt, au journal en données (`JalonDeFlux`), à la
  * place exacte de la ligne qu'il remplace, l'évènement de combat gardant son `kind` ; seul l'hôte le rédige
- * (`texteDuJalon`, `src/hote/journal.ts`). Chaque contrat se pose par la couture que le jeu appelle.
+ * (`texteDuJalon`, `src/hote/recitDuJalon.ts`). Chaque contrat se pose par la couture que le jeu appelle.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,17 +10,18 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitDEtat } from '../engine/journal.testkit';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { emptyScene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { poser } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
-import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
+import { checkBattleOver } from './combat/finDeCombat';
+import { finishCombatEnd } from './combat/victoire';
 import { ouvrirLInterlude } from './interlude/ouverture';
 import { buildNightCascade, sleepParty } from './restFlow';
 import { initialNet } from './etat';
 import type { CombatEvent } from './combatLog';
 import type { Combatant, Weapon } from '../engine/types';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PRIVATION = 'voyage-privation-de-sommeil';
 const LIVRE = livreDe(catalogueDuBanc());

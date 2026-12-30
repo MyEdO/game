@@ -5,7 +5,8 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { poserLElan } from '../engine/elan';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -15,7 +16,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { testDePerteDeSang } from './combat/turnHooks';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueDuTest } from './declenchement';
 import { resolveInlineFlowTest } from './testSansFenetre';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { jouerLaSequence } from './rollSeam';

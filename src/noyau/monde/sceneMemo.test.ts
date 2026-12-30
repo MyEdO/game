@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoByDeps } from '../../lib/memoParIdentite';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { seatSlotsOf } from './seating';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 describe('memoByRef — le contrat d’identité, tenu par le gel en développement et en test', () => {
   it('une clé mémorisée est gelée en profondeur : une écriture en place LÈVE', () => {

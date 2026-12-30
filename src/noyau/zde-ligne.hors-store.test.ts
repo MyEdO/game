@@ -12,14 +12,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene, type Scene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
+import { type Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un sort de ligne de fixture, à Portée et Cible données, qui inflige 5 Blessures à chaque cible. */
 const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['target']): EntreeVivante<SpellData> => sortDeTest(nom, {

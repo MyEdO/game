@@ -15,7 +15,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { setCascadeChoice } from './cascade';
+import { setCascadeChoice } from './jetDeLEtape';
 import { applyLeafOps } from './effets/ops';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CascadeStep } from './pendings/cascade';

@@ -2,10 +2,8 @@ import { describe, it, expect } from 'vitest';
 import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import {
-  activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite, voiesCombinees,
-  type ActivityDef, type BattleResolution,
-} from './activities';
+import { activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, voiesCombinees, type BattleResolution } from './activities';
+import { testsDeLActivite, type ActivityDef } from './equipageDEtape';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

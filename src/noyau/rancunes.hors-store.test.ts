@@ -8,7 +8,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { ecrireActeur } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
@@ -27,6 +26,7 @@ import { ciblesDeRancune, traitsPsyPossedes } from '../engine/psych/ciblesAcquis
 import type { Combatant } from '../engine/types';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TALENT = 'rancune-ancestrale';
 const TRIBU = 'clan-mors';

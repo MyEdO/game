@@ -2,7 +2,7 @@
  * ENGAGEMENTS DE BANC (#3370) : un brouillon complet de création, et son engagement sous un id posé, pour les bancs qui
  * composent le groupe par les gestes `recruterLeHeros` / `remplacerLeHeros`, où le noyau bâtit le héros.
  */
-import { newDraft, type CreatorDraft } from './brouillon';
+import { newDraft, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import type { RemplacantEngage } from './engagement';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';

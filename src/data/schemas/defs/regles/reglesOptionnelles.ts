@@ -5,7 +5,7 @@ import { bornesSchema, ecartDeCoPresenceDesBornes } from '../../grammaire/valeur
 import { coeurSchema, enumNomme, idDIconeSchema } from '../../grammaire/valeurs/enums';
 import { ruleValueSchema } from '../../grammaire/valeurs/variantes';
 import { document } from '../../grammaire/document';
-import { triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeControle';
 

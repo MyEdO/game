@@ -26,7 +26,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetData } from '../data/overrides';
 import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';

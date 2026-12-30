@@ -3,7 +3,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/s
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { brancheDuWalkerDeCombat, runCombatFlow } from './triggeredTest';
+import { brancheDuWalkerDeCombat } from './jetDuTestDeclenche';
+import { runCombatFlow } from './triggeredTest';
 import { runPureFlowLines } from './flowEval';
 import { ouvrirLIncantation } from './incantation'; // effet de bord : installe l'applier `testDeclenche` + le routeur + le hook onGainCondition
 import { seedBattleRng } from '../battleRng';
@@ -11,7 +12,7 @@ import { seedBattleRng } from '../battleRng';
 import { testScene } from '../../scenes/test-fixture';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';

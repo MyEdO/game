@@ -18,7 +18,6 @@ import { CALME, PSY, type PsychTrait } from '../engine/psychology';
 import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
-import { COND } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -35,6 +34,7 @@ import { touchActors } from './combatOrParty';
 import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitsDe, type Applique } from '../engine/faits';
+import { COND } from '../engine/etatsNommes';
 
 /** Le fait `effet` du Trait à Cible `pt` que `c` gagne ou perd (`op`), sa provenance pour source, l'individu visé
  *  nommé (`enversDeLaCible`). */

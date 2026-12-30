@@ -8,7 +8,7 @@ import { fromBrass } from '../../engine/money';
 import { joursParSemaine } from '../../engine/clock';
 import { coutDeReputation } from '../verdictsDInterlude/periode';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { campOf } from '../../engine/relations';
 import { gelerOpsCtx } from '../../engine/ops/contexte';
 import type { Combatant, EffectSource } from '../../engine/types';

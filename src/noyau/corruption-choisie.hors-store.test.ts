@@ -26,7 +26,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
-import { stepReady } from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { stepInteraction } from './interactionDEtape';
 import { modalOwnerOf } from './modalArbiter';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';

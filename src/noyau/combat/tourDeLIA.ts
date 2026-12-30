@@ -2,7 +2,7 @@
 
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
-import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
+import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etatDeBataille';
 import type { Combatant } from '../../engine/types';
 import {
   GENRES_DE_GESTE,
@@ -26,7 +26,9 @@ import {
 } from './tourPilote';
 import { beatHold } from '../combatDirector';
 import { aiDriven, detientLAutoriteDuJeu } from '../netOwnership';
-import { canTakeAction, isActionLocked, isOutOfAction } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
+import { isActionLocked } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { clearActorAoe, clearActorMove, effacerLesTelegraphes } from './tour';
 import { actorIn, choisitSaMontureHorsCombat, inBattleId, tientLeTour } from '../monde/combatants';
 import { assiege, attackWeaponOf, firedWeapon } from './arme';
@@ -35,7 +37,8 @@ import { EVT, bus } from '../bus';
 import { programmer } from '../plateforme';
 import { combatAdvanceBlocked } from '../combatGate';
 import { poursuivreLaChargeDeChoc } from './chargeDeChoc';
-import { feinteDeLIA, frappeDArmeJouable } from '../combatManeuvers';
+import { feinteDeLIA } from '../combatManeuvers';
+import { frappeDArmeJouable } from '../effetsDeManoeuvre';
 import { advanceTurn, maybeRunEnemyTurn } from './passageDuTour';
 import { distanceDeLAttaque } from './environnement';
 import { isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
@@ -65,23 +68,18 @@ import { garanti } from '../../lib/garanti';
 import { auDomaineDuLancement } from '../../engine/grimoire';
 import { critiqueDeLaFocalisation, payerLesActions, sortDeLaFocalisation } from './etapes';
 import { seaMagicContext } from '../combatOrParty';
+import { type FocusResult, drDuJetDeFocalisation, entreeDeFocalisation, tableDeMaladresseDeFocalisation } from '../../engine/testDeMagie';
 import {
-  type FocusResult,
   auVentDuLieu,
-  canauxOuverts,
   consumeMalepierre,
-  contrecoupsDuSort,
-  doublesImparfaits,
-  drDuJetDeFocalisation,
-  entreeDeFocalisation,
   focalisationCritiqueImparfaite,
   focalisationTestee,
   focusCriticalDR,
   maitriseLaMalepierre,
   malepierreItemOf,
   roundsDeReserveAboutie,
-  tableDeMaladresseDeFocalisation,
 } from '../../engine/magic';
+import { canauxOuverts, contrecoupsDuSort, doublesImparfaits } from '../../engine/canauxDeMagie';
 import { magieDuLieu } from '../magieDuLieu';
 import { progresDeFocalisation } from '../progresEtendu';
 import { regimeDuSort, useSpellComponent } from './gratuites';

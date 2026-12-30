@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { belowMinRangeBand, rangeBandId } from './combat';
+import { belowMinRangeBand } from './toucheResolue';
+import { rangeBandId } from './modificateursDAttaque';
 import { siegeEngines } from '../data';
 
 /**

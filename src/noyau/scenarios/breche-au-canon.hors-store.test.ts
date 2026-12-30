@@ -11,7 +11,7 @@ import { cretesDesFacades } from '../monde/volume/creneaux';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
 import { composerLeJeu } from '../../hote/catalogue';
-import { stepReady } from '../cascade';
+import { stepReady } from '../jetDeLEtape';
 import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();

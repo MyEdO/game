@@ -8,7 +8,7 @@ import { armourPhysiqueAt, bypassedAP, paPortes, sourcesDuTraitA, userLePADuTrai
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { emptyArmour } from './items/charge';
 import { userLArmure } from './items/usure';
-import { armourCastDRPenalty } from './magic';
+import { armourCastDRPenalty } from './canauxDeMagie';
 import type { TraitInstance } from './statEntry';
 
 const source = { book: 'livre-de-base', page: 301 } as const;

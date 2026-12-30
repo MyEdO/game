@@ -6,7 +6,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { attackModifiers, attackTestOf, defenseBaseValue, defenseModifiers, defenseTestOf } from './combat';
+import { attackModifiers, defenseModifiers } from './modificateursDAttaque';
+import { attackTestOf, defenseBaseValue, defenseTestOf } from './modeDeCombat';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { ligneDe } from './modLine.testkit';
 import { brancherLeCatalogue, catalogueBranche } from './policy';

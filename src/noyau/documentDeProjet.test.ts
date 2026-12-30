@@ -8,9 +8,10 @@
  * effacée » au diff du document.
  */
 import { describe, it, expect } from 'vitest';
-import { documentDeProjet, parseProject, type ProjectIdentite } from './worldMap';
-import { emptyScene, type Scene } from './monde/scene';
+import { documentDeProjet, parseProject, type ProjectIdentite } from './documentDeProjet';
+import { type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
+import { emptyScene } from './monde/sceneNeuve';
 
 const IDENTITE: ProjectIdentite = {
   type: 'projet',

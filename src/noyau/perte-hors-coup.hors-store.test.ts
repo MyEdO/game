@@ -6,7 +6,7 @@ import { poserLIssue, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testk
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { findCritEntrySuffered } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -27,7 +27,7 @@ import { applyLeafOps } from './effets/ops';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyOups } from './combat/oups';
 import { applyZoneCrossings } from './combatPlacement';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
 import { poserLesBlessures } from '../engine/characteristics';
 
 const PERTE = 5;

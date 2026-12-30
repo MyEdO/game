@@ -48,7 +48,7 @@ Le noyau résout chaque effet au catalogue ; l'hôte 2D dessine et joue ce qu'il
 
 ## 3. Le visuel, s'il est neuf
 Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
-- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), ou de `MARQUES` pour la marque d'un
+- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`, `visuelsDuSort.ts`, `visuelsDeLImpact.ts`), ou de `MARQUES` pour la marque d'un
   État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
   (`marqueCouleur`). L'écran de combat des pions (`hotes/pions/ecranDeCombat.ts`) ne peint que les phases et

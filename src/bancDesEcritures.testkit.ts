@@ -2,16 +2,8 @@
 import { fichesDuCommun } from './scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './noyau/index';
 import { editer, idDeLaSceneEditee, ouvrirLEdition, projetEdite, type GesteDEdition, type Segment, type SessionDEdition } from './noyau/index';
-import {
-  accesDe,
-  cleDeLElement,
-  DOCUMENTS,
-  FORMULAIRES,
-  porteurDeLaSel,
-  porteurDuProjet,
-  porteursDuProjet,
-  type SorteDePorteur,
-} from './noyau/sceneEditLecture';
+import { accesDe, cleDeLElement, FORMULAIRES, porteurDeLaSel, porteurDuProjet, porteursDuProjet } from './noyau/porteursDuProjet';
+import { DOCUMENTS, type SorteDePorteur } from './noyau/sceneEditLecture';
 import { formeAuPoint } from './noyau/codex/editFields';
 import { boutonDeLEdition, gesteDuFormulaire } from './hote/editeur/gestes';
 import { inspecteurDeLaSession } from './hote/editeur/scene';

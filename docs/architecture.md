@@ -227,7 +227,7 @@ les murs d'oxlint, le périmètre des gardes et les lectures des gates (`RACINES
 porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-des-zones-json-guard.test.ts`.
 
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
-importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
+importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et les deux qu'elle réexporte, le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` (#5187) et celui des règles `src/noyau/vocabulaireDesRegles.ts`. Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
 droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; `pions` lit `hote`, le kit (`kit`), les feuilles
 et la porte d’`immersion`, sans accès direct au noyau. Les affichages vivent sous `hotes/` (#4903),
@@ -488,7 +488,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept
-                            (`gestesDuCombat`, `creerActionsDuMarchand` de `merchantFlow.ts`…) ou dans
+                            (`gestesDuCombat`, `creerActionsDuMarchand` de `inspectionDeLEtal.ts`…) ou dans
                             un module propre : `entreeEnScene.ts` (partie neuve, changement de scène,
                             `EVT.ARRIVEE_EN_SCENE`), `marcheDuGroupe.ts` (pas, saut, porte),
                             `interactionsDExploration.ts` (offres, assise, fouille), `conversation.ts`,
@@ -501,7 +501,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             rend `{ issue, evenements, journal }` (`recevoir` y joint `neuve` et `autreScene`),
                             et `abonner` suit chaque écriture. `lancementDeScenario.ts` (#2898) : le lancement d'un
                             scénario de test et sa séquence unique, jouée par la partie.
-                            `index.ts` : la SURFACE du noyau pour un hôte ; elle et `vocabulaireDesModeles.ts` sont ses seules réexportations admises
+                            `index.ts` : la SURFACE du noyau pour un hôte ; elle, `vocabulaireDesModeles.ts` et `vocabulaireDesRegles.ts` sont ses seules réexportations admises
                             (`murs/reexportation`). Ailleurs, chaque importeur nomme le module qui déclare.
                             `npm test` joue les suites du noyau, des scénarios et des hôtes. Les imports
                             des suites et bancs suivent les murs décrits dans la section Couches.
@@ -509,8 +509,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
                               lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
                               réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
-  worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet + format projet
-                            (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
+  worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet
+  documentDeProjet.ts       format projet (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
                             numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de
                             la campagne, conservés comme ids facultatifs de `data/axes.json`).
                             DONNÉES DE LIEU (#343) : le nœud `MapPlace` est LA source des services d'un lieu —
@@ -598,7 +598,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             Les types que la donnée lit vivent avec leurs schémas : l'union `Effect` et
                             ses deux annotations du `z.lazy` (`DelayedEffect`, `PetitePriere`) dans
                             `defs-scenes/effets.ts` ; `Terrain`, `ReliefDefaults` et `SceneRoofDefaults`
-                            dans `defs-scenes/scene.ts`.
+                            dans `defs-scenes/architecture.ts`.
                             `CellSide` = l'ARÊTE d'une case (quel bord porte un mur) ; le CAP, lui, vit
                             au foyer des caps (`geometry/dir8.ts`)
   monde/sceneDeLaPartie.ts    La scène et ce que la partie y change : sols posés, bâtiments déplacés, repos
@@ -644,7 +644,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
                             appelle le pointeur et l'historique.
   creation/                 BROUILLON DE CRÉATION de personnage (LDB 04/05), sans écran : `brouillon.ts` (état pur :
-                            tirages figés, bonus PX, validation, `buildHero`, lecture du jet d’espèce, parmi celles
+                            tirages figés, bonus PX, validation), `choixDuBrouillon.ts` (`buildHero`, lecture du jet d’espèce, parmi celles
                             qui offrent une carrière), `defauts.ts` (`remplirJusquAuTirage`), `creationEnCours.ts`
                             (création d’un siège et levée d’un générateur, tirages par la porte). `vueDeLaCreation.ts` met les
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
@@ -656,8 +656,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
                             export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
                             `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
-                            garde, nom d'affichage, campagne lancée d'une entrée), `save.ts` (la sauvegarde : `SaveGame`, dont le `data` est
-                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`, la
+                            garde, nom d'affichage, campagne lancée d'une entrée), `formeDeLaSave.ts` (la sauvegarde : `SaveGame`, dont le `data` est
+                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte), `save.ts` (`snapshotSave`, la
                             forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
                             cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué sous le catalogue de la partie qui la
@@ -770,10 +770,10 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
                             (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
                             `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
-                            `figures.ts` (les figurines), `ecranDeCombat.ts`
+                            `figures.ts` (les figurines), `animationDuCoup.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
-                            de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
-                            `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
+                            de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif), `ecranDeCombat.ts`
+                            (`ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
                             icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite

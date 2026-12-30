@@ -12,21 +12,16 @@ import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
   auDomaineDeFocalisation,
-  critiqueEtMaladresseDeFocalisation,
   dispelOwnSpellDR,
-  focalisationPour,
   focalisationTestee,
-  focalisationValue,
   focusCriticalDR,
   consumeMalepierre,
-  drDuJetDeFocalisation,
-  modulateurDuTestDeMagie,
   niSansFocalisation,
   auVentDuLieu,
   type CastTestModsContext,
-  type FocusResult,
-  type SpellLike,
 } from '../engine/magic';
+import { critiqueEtMaladresseDeFocalisation, drDuJetDeFocalisation, modulateurDuTestDeMagie, type FocusResult } from '../engine/testDeMagie';
+import { focalisationPour, focalisationValue, type SpellLike } from '../engine/canauxDeMagie';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -34,7 +29,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
 
 /** Le progrès du Test étendu que joue l'étape `step` après son Round, `null` tant qu'une de ses rangées n'est pas jetée : les
  *  DR du meneur et de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt.

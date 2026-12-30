@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
-import { hasCondition, stacks, COND } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { effectiveChar } from '../engine/characteristics';
 import { traitCapability } from '../engine/traits/dispatch';
 import { creatureToCombatant } from './monde/spawn';
@@ -9,6 +10,7 @@ import { findCreatureById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * Dressé × Nerveux (LDB 85) — Phase 2 du chantier « Dressé en traits de 1re classe ». Le Trait Nerveux

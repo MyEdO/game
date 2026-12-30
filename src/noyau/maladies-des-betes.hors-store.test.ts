@@ -8,7 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { sleepParty, buildNightCascade } from './restFlow';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { contractDisease, type Disease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { MINUTES_PER_DAY, campaignStart } from '../engine/clock';
@@ -17,10 +17,11 @@ import type { Combatant } from '../engine/types';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 

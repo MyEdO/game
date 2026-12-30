@@ -21,7 +21,7 @@ import {
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { dangerousNine, resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
-import { maxFingersLostForWeapon } from './trauma';
+import { maxFingersLostForWeapon } from './evolutionDesTraumas';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';

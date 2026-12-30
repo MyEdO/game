@@ -1,5 +1,5 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, pushReveal } from './effets/journal';
 import { fireScheduledEffects } from './effets/effets';
@@ -31,15 +31,18 @@ import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
+import { compteurDeSequence } from './sequenceOuverte';
+import { ouvertureAuSlotLibre } from './piloteDeCascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
-import { ouvrirLesContagions, releaseSeatsOfDowned } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
+import { releaseSeatsOfDowned } from './combat/finDeCombat';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { attendLaFinDuJour, calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
+import * as camp from './camp';
 import { openSequence } from './rollSeam';
 import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -172,7 +175,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
   const contagion = [...exposition];
   const camps: BuiltCascadeStep[] = [];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
-    onCamp: (campeurs, day) => camps.push(...restFlow.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
+    onCamp: (campeurs, day) => camps.push(...camp.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
@@ -323,7 +326,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     if (echeance) {
       const { heros } = echeance;
       const vivants = groupeEnJeu(get()).filter((h) => heros.includes(h.id));
-      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
+      const { bande, applique } = camp.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
       for (const ligne of applique) get().ecrireAuJournal(ligne);
       const titre = echeance.temperature.volet === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre';
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });

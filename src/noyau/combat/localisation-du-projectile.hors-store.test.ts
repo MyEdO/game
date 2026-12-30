@@ -6,16 +6,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyCast } from './resolutionDuSort';
-import { evaluateMissile, type CastResult } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
+import { type CastResult } from '../../engine/magic';
 import { draineCascade } from '../cascade.testkit';
-import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
 import type { Combatant, HitLocation } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

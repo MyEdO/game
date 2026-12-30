@@ -6,7 +6,8 @@
  */
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
+import type { ChefDePoste, LotDePrisonniers, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import { enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
@@ -14,7 +15,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   apresLesPertes,
   auxPostes,
@@ -57,12 +58,13 @@ import {
   tenantDeLaCompagnie,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
-import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById, type MapPlace } from './worldMap';
+import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
+import { lieuxParDistance } from './routesDuPlan';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';

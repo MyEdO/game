@@ -14,7 +14,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
 import { buildBand } from './bandes';
 import { openSequence } from './rollSeam';

@@ -14,16 +14,8 @@ import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
-import {
-  opsContreUnAdversaire,
-  spellFlowFor,
-  spellEffectOps,
-  spellOps,
-  type Flow,
-  EMPTY_FLOW,
-  spellOpsVisees,
-  walkFlow,
-} from './flowCore';
+import { opsContreUnAdversaire } from './marcheDuFlux';
+import { spellFlowFor, spellEffectOps, spellOps, type Flow, EMPTY_FLOW, spellOpsVisees, walkFlow } from './flowCore';
 import { attaqueSaCible } from './magic';
 import type { Relation } from './relations';
 import { psychResolution } from './psychology';

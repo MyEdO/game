@@ -14,7 +14,8 @@ import type { OpsCtx } from './ops/contexte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
-import { perteSansCritique, poserLEtat } from './conditions';
+import { perteSansCritique } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import {
   activeSymptoms,
   maladieDeclaree,

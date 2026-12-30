@@ -11,7 +11,7 @@ import type { Combatant, ContexteDeTest, Difficulty } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '../../engine/skills';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { surLeDRDuJeteur } from '../combat/triggeredTest';
+import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
 import { campOf } from '../../engine/relations';
@@ -19,7 +19,7 @@ import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu 
 import { garanti } from '../../lib/garanti';
 import { estNeeEnPersonnage } from '../../engine/possession';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { adjacentAuMeneur } from './environnement';
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et

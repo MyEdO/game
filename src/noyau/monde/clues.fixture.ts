@@ -5,10 +5,11 @@
 import { ELAN_NUL } from '../../engine/elan';
 import { affichageDe, type ClueState, type IndiceAffiché } from './clues';
 import { emptyNarratif } from './campaignNarratif';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Indice, NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 export const IND: Indice = {
   id: 'ind-lettre',

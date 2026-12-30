@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowEffects } from '../../engine/flowCore';
@@ -7,6 +7,7 @@ import { planJump } from './jumpMove';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 166, note: 'LDB 15 l.76' } as const;
 const appui = 'appui-du-saut';

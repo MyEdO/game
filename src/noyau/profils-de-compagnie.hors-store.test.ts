@@ -8,7 +8,8 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId } from './compagnies';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs/formules';
@@ -18,16 +19,16 @@ import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
 import type { WorldMap } from './worldMap';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { emptyScene } from './monde/scene';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
-import { refusDeRecruter } from './partyFlow';
+import { refusDeRecruter } from './compositionDuGroupe';
 import { herosDeLEngagement, type FicheDeCreature } from './creation/engagement';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import { poserLeLancement } from './lancementDeScenario';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({

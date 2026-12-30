@@ -4,14 +4,15 @@
  */
 import { sourceDeLaGraine } from '../rollSeam';
 import { describe, it, expect } from 'vitest';
-import { spawnEnemy, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
+import { spawnEnemy, statblockDeLaCreature, statblockToCombatant } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { fireRoundStartTriggers } from '../combat/roundHooks';
 import { composerLeJeu } from '../../hote/catalogue';
 import { testScene } from '../../scenes/test-fixture';
 import { bonusDeForce, caracDeProfil, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';

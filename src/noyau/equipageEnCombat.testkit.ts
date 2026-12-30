@@ -11,7 +11,7 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { Banc } from './banc.testkit';
 import { rangeesDEquipage } from './bandeDEquipage';
-import { aggregateBatchStep, rollBatchParticipant } from './cascade';
+import { aggregateBatchStep, rollBatchParticipant } from './jetDeLEtape';
 import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { tirerLaBordeeDeLIA } from './combat/navireIA';
 import type { Jeu } from './etat';

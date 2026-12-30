@@ -14,17 +14,14 @@ import {
   DECLENCHEURS_DE_L_ISSUE_D_UN_TEST,
   DECLENCHEURS_HORS_COMBAT,
   DECLENCHEURS_SANS_DE,
-  flowHasFreeAttack,
-  flowHasImpureOp,
   flowHasOpADe,
   flowHasTest,
-  flowJeteParLAuteur,
   flowPorteUneOp,
   isEffectOp,
   isFlowNode,
-  PASSAGES_AU_PLUS,
   walkFlow,
 } from '../../../../engine/flowCore';
+import { flowHasFreeAttack, flowHasImpureOp, flowJeteParLAuteur, PASSAGES_AU_PLUS } from '../../../../engine/marcheDuFlux';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
 import {
@@ -44,7 +41,7 @@ import { raffinementDeCatalogue } from '../raffinement';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import type { AuPeche } from './familles';
 import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeSceneAuteur } from './typesDesOps';
-import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
+import type { OPS_AU_REGIME_DU_NAVIRE, DeclarationsDOps, construire } from './declarationsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
 import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
@@ -62,6 +59,7 @@ import { conditionSchema } from './conditions';
 import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
 import { effectTargetingSchema, effectTriggerSchema } from './declencheurs';
+import { type rollTableDe } from './opsPorteuses';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>

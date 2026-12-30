@@ -11,9 +11,10 @@ import { calageDuDecalage, decalageDuCalage, dessusSous } from '../../data/schem
 import { ancreDuDecor } from './footprint';
 import { lineOfSightCover } from './lineOfSight';
 import { appuiSous, emporterLesObjets, fauteDAppui, normaliserLesAppuis, piedDuDecor, poseDeLAncre } from './poseDuDecor';
-import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
 import { volumeDuMonde, type VolumeDuMonde } from './volume/volume';
 import { LIVRE_DE_SCENE, decorBoiteDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const decor = (id: string, ref: string, x: number, y: number, plus: Partial<SceneEntity> = {}): SceneEntity =>
   ({ id, kind: 'prop', decor: { id: ref }, pos: { x, y }, ...plus });

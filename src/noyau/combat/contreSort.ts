@@ -1,6 +1,7 @@
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { IncantationEnCours, CounterDeclaration, DeclarationDeContreSort } from '../pendings/incantation';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
@@ -9,8 +10,8 @@ import type { Combatant, LigneDeSource } from '../../engine/types';
 import { entiteDAction, ev, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
+import { castInfo } from '../../engine/canauxDeMagie';
 import {
-  castInfo,
   castTestOf,
   cibleDuLancement,
   lignesDuTestDeMagie,
@@ -21,8 +22,8 @@ import {
   parLaResistance,
   resisteSansPortee,
   voieDuContreSort,
-} from '../../engine/magic';
-import type { CounterspellOutcome } from '../../engine/magic';
+} from '../../engine/testDeMagie';
+import type { CounterspellOutcome } from '../../engine/testDeMagie';
 import type { PassiveMod } from '../../engine/ops/passifs';
 import { payerLaCharge } from '../consumableFlow';
 import { auDomaineDuLancement, domaineAssocie } from '../../engine/grimoire';
@@ -36,7 +37,7 @@ import { garanti } from '../../lib/garanti';
 import { progresDeDissipation } from '../progresEtendu';
 import { touchActors } from '../combatOrParty';
 import { effectivelyHostile } from '../../engine/relations';
-import { cannotDefend } from '../../engine/conditions';
+import { cannotDefend } from '../../engine/porteeDUnTest';
 import { effetsDesAttributs } from '../../engine/domainAttributes';
 import { passiveMods } from '../../engine/trauma';
 import type { DispellableSpell } from '../../engine/dispel';

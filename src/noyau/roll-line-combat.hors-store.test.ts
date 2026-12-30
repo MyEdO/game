@@ -10,8 +10,10 @@ import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from 
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';
 import { resolveActGates } from './combat/turnHooks';
-import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
-import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
+import { attackTestOf, combatBaseValue, combatValue } from '../engine/modeDeCombat';
+import { combineMods } from '../engine/modificateursDAttaque';
+import { type ModLine } from '../engine/combat';
+import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/porteeDUnTest';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { effectiveChar } from '../engine/characteristics';

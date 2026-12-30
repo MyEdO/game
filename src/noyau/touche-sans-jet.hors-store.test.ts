@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { faitsDe } from '../engine/faits';
@@ -33,7 +33,7 @@ import { firedWeapon } from './combat/arme';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { previewAttack } from './combat/apercu';
 import { choiceStep } from './rollSeam';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { PASSE } from './laissezPasser.testkit';
 
 const BE = 3;

@@ -7,7 +7,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { frapper } from './coupHorsBataille.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { coupApplique, resolveMelee } from '../engine/combat';
+import { coupApplique, resolveMelee } from '../engine/toucheResolue';
 import { redigerLEntree } from '../hote/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { declarerLaCharge } from './combat/gratuites';

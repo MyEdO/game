@@ -1,5 +1,6 @@
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
@@ -11,8 +12,10 @@ import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait, faitDObjet } from '../../engine/faits';
 import type { Applique, FaitDObjet, IssueDObjet } from '../../engine/faits';
-import type { AttackResult } from '../../engine/combat';
-import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { coupSansJet, armeALaBandeDuTir } from '../../engine/toucheResolue';
+import { attackTestOf } from '../../engine/modeDeCombat';
+import { rangeBandId } from '../../engine/modificateursDAttaque';
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { distanceDeContact } from '../monde/footprint';
@@ -47,7 +50,9 @@ import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { JetPourToucher } from '../../engine/items/armure';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { casesDeLaPoussee, payerLaReaction, reactionsDuBouclier, reactionSurDefenseGagnee } from './porteBouclier';
-import { isOutOfAction, COND, sansReactionAuxEtats, poserLEtat, perteSansCritique } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { sansReactionAuxEtats } from '../../engine/pionsDEtat';
+import { perteSansCritique } from '../../engine/conditions';
 import { zoneCovers } from '../monde/zones';
 import { immuniseAuxCritiques } from '../../engine/immunites';
 import {
@@ -71,12 +76,8 @@ import {
 } from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
-import {
-  traumaAvecConvalescence,
-  dechirureFractureFicheId,
-  poserLesSequelles,
-  echelleDesDeplacementsSubis,
-} from '../../engine/trauma';
+import { traumaAvecConvalescence, dechirureFractureFicheId } from '../../engine/evolutionDesTraumas';
+import { poserLesSequelles, echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { directionDuCote, directionDuLanceur, scatter } from '../../engine/scatter';
 import type { DiceSpec } from '../../engine/dice';
@@ -120,6 +121,7 @@ import { reactionDeBouclierDeclaree, riposteDeclaree, poserLeRecul } from './cou
 import { etatDeTourNeuf, ecoulerLeTour } from './tour';
 import { checkBattleOver, jouerLeMouvementImpose } from './finDeCombat';
 import { fuiteDeLaMontureNonDressee } from './gratuites';
+import { COND } from '../../engine/etatsNommes';
 
 /** La réaction de Porte-bouclier du défenseur `target`, déclarée par le défenseur surfacé, la première du cœur
  *  (`reactionsDuBouclier`) sinon, au bouclier de sa défense (`bouclierDeLaDefense`) ; coût, réserve et défense gagnée

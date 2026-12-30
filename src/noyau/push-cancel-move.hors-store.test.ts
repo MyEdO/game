@@ -4,14 +4,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { nomDe } from '../engine/nom';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { hydratePoste } from '../engine/items/postes';
 import type { Combatant, ShipPoste } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { campOf } from '../engine/relations';
 import { faitsDuJournal } from './combatLog.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

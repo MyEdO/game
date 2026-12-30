@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
 import { plageSchema } from './valeurs/plages';

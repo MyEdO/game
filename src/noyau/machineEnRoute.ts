@@ -6,13 +6,13 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { fichePossedee } from '../engine/navalTraits';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { retirerLEtat } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { equipeDeLaMachine, machineDeRoute, propulsionDeRoute, rythmesDeRoute, vehiculeDuGroupeEnRoute, type VehiculePossede } from './attelage';
 import { pushStep } from './cascade';
-import { stationDeConduite } from './combatManeuvers';
+import { stationDeConduite } from './effetsDeManoeuvre';
 import { revealPurpose } from './effets/journal';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { Jeu } from './etat';
@@ -27,7 +27,8 @@ import { testeurPrevu } from './jetDeGroupe';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
-import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
+import { finirLaChaine } from './avanceeDuTrajet';
+import { vitesseDuTrajet } from './meteoDuTrajet';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeForceATerreMachine', 'rythmeForceATerreRattrapage'] as const;

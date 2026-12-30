@@ -17,7 +17,7 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { testScene } from '../scenes/test-fixture';
 import { humanizeOp } from './codex/humanize';
 import { CODEX } from './codex/registry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 const source = { book: 'livre-du-banc', page: 1 };
 /** Un autre peuple, une visite certaine : le mécanisme est de la donnée. */

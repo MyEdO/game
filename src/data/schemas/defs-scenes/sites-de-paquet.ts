@@ -15,7 +15,8 @@
  * PORTEUR (la liste à clé du document et l'id de l'élément — portée d'une faute de `validateScene`). La
  * forme n'est pas vérifiée : le document peut être brut (avant `normalizeScene`).
  */
-import { carriedFlows, isFlowNode, racinesDeFlow, walkFlow, type CheminDeFlow, type Flow, type GenreDeRacineDeFlow } from '../../../engine/flowCore';
+import { carriedFlows, isFlowNode, walkFlow, type CheminDeFlow, type Flow } from '../../../engine/flowCore';
+import { racinesDeFlow, type GenreDeRacineDeFlow } from '../../../engine/marcheDuFlux';
 import { estObjet } from '../../../lib/objet.mjs';
 
 type Chemin = readonly (string | number)[];

@@ -4,12 +4,13 @@
  * LDB 62 l.270-272 ; LDB 85 l.213 ; CRB 021 l.592 ; CRB 021 l.109 ; LDB 14 l.177 ; #7682, #5841, #5842
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import { bouclierDeFixture, qualiteDeFixture, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';

@@ -2,7 +2,8 @@
  *  fouille, la malepierre annoncée, les vivres mangés avant la bourse. MyEdO/game#5215 */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
-import { activityById, cibleAtteinte } from '../../../src/engine/activities';
+import { activityById } from '../../../src/engine/activities';
+import { cibleAtteinte } from '../../../src/engine/equipageDEtape';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { rationCount } from '../../../src/engine/provisions';

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { campagnes, diligenceCampaign } from '../campagnes';
 import { campagneDuJeu, ouvrirLEdition, paquetDuJeu, texteAEnregistrer, type BuiltinCampaign } from '../../../src/noyau/index';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { campagnesLivrees as livrees } from './projetsLivres.testkit';
 import { materialiserLeDocument } from '../../../scripts/source/porteDuSource.mjs';
 

@@ -23,7 +23,7 @@ import { document, exigerLesProvenances } from '../../grammaire/document';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionDeCaracteristiqueSchema } from '../../grammaire/mecanique/valeursDOp';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 
 export const file = 'traits.json';

@@ -33,7 +33,9 @@ import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, typ
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
 import { isInanimate } from './structures';
-import { attaqueImposee, COND, debutDEffet, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
+import { attaqueImposee } from './porteeDUnTest';
+import { debutDEffet, hasCondition, removeActiveEffects } from './conditions';
+import { isOutOfAction } from './poseDesEtats';
 import { groupMatch, groupesDe, groupesPercus, racesDe } from './groups';
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
@@ -56,6 +58,7 @@ import {
   effetsAgissants,
   traitSuspendu,
 } from './suspension';
+import { COND } from './etatsNommes';
 
 export { PSY } from './psych/registry';
 

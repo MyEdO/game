@@ -7,7 +7,8 @@ import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
-import { gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique/opsRecursives';
+import { gameOpSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
@@ -24,10 +25,8 @@ import {
 } from '../../../engine/famillesDOps';
 import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
 import type { GameOp } from './mecanique/typesDesOps';
-import {
-  SELF_REF,
-  opAvecLArgument,
-} from '../../../engine/flowCore';
+import { SELF_REF } from '../../../engine/flowCore';
+import { opAvecLArgument } from '../../../engine/marcheDuFlux';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { conditionIds } from '../../index';

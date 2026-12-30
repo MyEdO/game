@@ -10,14 +10,15 @@
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
-import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import { cleDeBillet, lieuDuGroupe, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import { otherEnd } from './routesDuPlan';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
 import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { sansLesHais } from './accueil';
-import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { ouvrirMarchandage, refusSansNegociateur } from './inspectionDeLEtal';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 

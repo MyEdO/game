@@ -11,23 +11,18 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { DE_CENT } from '../../engine/dice';
 import { tenuParUnHumain } from '../sieges';
 import { revealPurpose } from '../effets/journal';
-import {
-  type AttackResult,
-  armeALaBandeDuTir,
-  canFireWhileEngaged,
-  jetDePiece,
-  lancerDeLaSecondeMain,
-  porteLaParade,
-  resolveMeleePassive,
-  toucheAuJetPose,
-} from '../../engine/combat';
+import { type AttackResult, jetDePiece } from '../../engine/modeDeCombat';
+import { armeALaBandeDuTir, toucheAuJetPose } from '../../engine/toucheResolue';
+import { canFireWhileEngaged, lancerDeLaSecondeMain } from '../../engine/combat';
+import { porteLaParade } from '../../engine/modificateursDAttaque';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { provenanceDuCoup } from '../planDeNavire';
-import { applyZeroWounds, isOutOfAction } from '../../engine/conditions';
+import { applyZeroWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { toucheAuJet, toucheSauvee } from './hitModifiers';
 import { journaliser } from '../combatLog';
 import { encaisserLAire } from './focalisation';
@@ -37,7 +32,8 @@ import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marc
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Combatant, Weapon } from '../../engine/types';
 import { enSecondeMain, firedWeapon } from './arme';
-import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, croireLeCritique, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
+import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
+import { croireLeCritique } from './deroulementDesCritiques';
 import { agressionDe, enfreint, franchirLaConscience, franchirLaPorte } from '../infraction';
 import { auteurDeLActe } from '../mount';
 import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
@@ -83,6 +79,7 @@ import { estUnCoupCritique } from '../../engine/critical';
 import { encaisserLaToucheSansJet } from './toucheSansJet';
 import { appliquerToucheDeProjectile, jouerLeRebond } from './sortSurCible';
 import { resumeEnemyTurn } from './passageDuTour';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 
 /**

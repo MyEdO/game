@@ -1,6 +1,6 @@
 /** LES ALLIANCES EN PLEIN COMBAT : l'effet `changerDeBloc` range un camp dans un autre bloc (`noyau/blocs.ts`). MyEdO/game#5275 */
 import { mirrorPools, type AdvantagePools } from '../../engine/advantagePool';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { clearEngagementOf } from '../../engine/engagement';
 import { entreeDeJalon } from '../../engine/journal';
 import { bandeDe, campOf, type CampDeLaRencontre } from '../../engine/relations';
@@ -8,7 +8,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { bus, EVT } from '../bus';
 import { blocDuCamp, blocsDe, campDesigne, campsDuBloc, campsPresents, projeterLesBlocs, rangerLeCamp } from '../blocs';
 import { journaliser } from '../combatLog';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { batailleEnCours } from '../objectifDeBataille';
 import { tableTotale } from '../../lib/tableTotale';

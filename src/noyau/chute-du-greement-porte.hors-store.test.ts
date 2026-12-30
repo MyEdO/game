@@ -8,8 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
-import { bandeTriggeredTest } from './combat/triggeredTest';
+import { bandeTriggeredTest } from './combat/testsSubis';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { hasCondition } from '../engine/conditions';
@@ -22,6 +21,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

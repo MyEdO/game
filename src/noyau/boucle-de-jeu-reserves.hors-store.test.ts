@@ -1,16 +1,15 @@
 /** Chance, Détermination, Destin et Résilience au banc du noyau. LDB 17 l.25-68 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { advanceTurn } from './combat/passageDuTour';
-import { resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
@@ -26,6 +25,8 @@ import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { resolveMeleePassive } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 

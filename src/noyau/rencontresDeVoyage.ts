@@ -21,7 +21,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { t } from '../i18n';
-import type { TableStepDef } from './cascade';
+import type { TableStepDef } from './tableDEtape';
 import { entreesDeLEmission } from './effets/journal';
 import { refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';

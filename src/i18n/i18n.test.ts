@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { t, accorder, interpolate, compteEnLettres, contracter, deElide, dire, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
-import { DEFENSE_LABEL } from '../engine/combat';
+import { DEFENSE_LABEL } from '../engine/modificateursDAttaque';
 import { cibleLabel } from '../engine/psychology';
 import { groupLabel, groupesLabel, groups, psychologies, psychologyLabel } from '../data';
 

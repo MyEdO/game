@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { parserSousCatalogue } from '../catalogue/references';
-import { emptyScene, type Scene } from '../../../noyau/monde/scene';
+import { type Scene } from '../../../noyau/monde/scene';
 import { lireVille, scenarioDeVille } from '../../../scenes/villes/ville';
 import { sceneSchema } from './scene';
+import { emptyScene } from '../../../noyau/monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const NUE = emptyScene('plan-libre', 6, 6, cat);

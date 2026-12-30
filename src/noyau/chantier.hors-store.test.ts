@@ -13,7 +13,6 @@ import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
-import { emptyScene } from './monde/scene';
 import { toBrass, toMoney, add as moneyAdd, fromBrass, type Money } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { partyMoneyTotal } from './bourseFlow';
@@ -48,6 +47,7 @@ import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { validerLeLotDeDes } from './cargaison.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;

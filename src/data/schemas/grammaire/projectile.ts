@@ -7,7 +7,7 @@ import { formuleSansTirageSchema } from './valeurs/formules';
 import { maisonSchema } from './valeurs/source';
 import { armourBypassSchema } from './mecanique/valeursDOp';
 import { conditionSurLaVue } from './mecanique/conditions';
-import { flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { SUJETS_DU_REGARD } from './mecanique/regimes';
 import { voieDuTestSchema } from './mecanique/tests';
 import { ref, refs } from './ref';

@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';
-import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { engage as engager } from '../engine/engagement';
 import { setCadence } from '../engine/cadence';
 import type { RuptureDeCombat, VerdictDePoursuite } from '../engine/pursuit';
@@ -26,7 +27,7 @@ import { adversaireDeCourse } from './pursuit.testkit';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStep } from './pendings/cascade';
 import type { IssueDuCoupDeFuite } from './pendings/gels';
-import { courseEnPointsOf } from './poursuiteComplexe';
+import { courseEnPointsOf } from './etapesDeLaPoursuite';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { pursuitOf, startGroundPursuit } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
@@ -34,6 +35,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
 const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');

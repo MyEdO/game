@@ -3,16 +3,10 @@
  * l'application (`combat/`) et par la décision de l'automate (`combatAuto`, module feuille qui n'importe rien de
  * `combat/`).
  */
-import {
-  apresDeviations,
-  blessuresApresAbsorption,
-  compteDuCoup,
-  localisationRelanceeDe,
-  type CompteDuCoup,
-  sansLesCritiquesIgnores,
-} from '../../engine/combat';
+import { apresDeviations, compteDuCoup, sansLesCritiquesIgnores } from '../../engine/toucheResolue';
+import { blessuresApresAbsorption, localisationRelanceeDe, type CompteDuCoup } from '../../engine/combat';
 import { critiquesDuCoup, estUnCoupCritique, jeuDeCritique, type CauseCoupCritique } from '../../engine/critical';
-import { evaluateMissile } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { garanti } from '../../lib/garanti';

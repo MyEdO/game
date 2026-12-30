@@ -109,7 +109,7 @@ export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', wounds
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
 export const partyWhoSchema = enumNomme({ any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe' });
 
-/** SÉLECTEUR de héros (`PartySelector`, `engine/flowCore.ts`) : le quantificateur, ou le héros que désigne
+/** SÉLECTEUR de héros (`PartySelector`, `engine/conditionsDuFlux.ts`) : le quantificateur, ou le héros que désigne
  *  un état de campagne de forme `heros` (`{ etat }`). */
 export const partySelectorSchema = z.union([
   variante('Quantificateur du groupe', partyWhoSchema),
@@ -186,7 +186,7 @@ const compareSubjectSchema = z.union([
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
-/** `CompareSubject & { facteur?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
+/** `CompareSubject & { facteur?: number }` (`engine/conditionsDuFlux.ts`) : l'UNION des branches de `CompareSubject`, chacune
  *  portant son `facteur`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
 const compareValueSchema = z.union([
   nommerNoeud(z.number(), { label: 'nombre' }),
@@ -224,7 +224,7 @@ const conditionDeCarriereSchema = ref(idDe('career', undefined, { nue: true }), 
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
-/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`flowCore.ts`, `evalCondition`). */
+/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`conditionsDuFlux.ts`, `evalCondition`). */
 const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('species'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),

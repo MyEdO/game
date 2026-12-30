@@ -5,11 +5,11 @@
  */
 import { describe, it, expect } from 'vitest';
 import { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu } from './campagneLivree';
-import { documentDeProjet, parseProject, ProjetRefuse } from './worldMap';
-import { emptyScene } from './monde/scene';
+import { documentDeProjet, parseProject, ProjetRefuse } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { allAxes } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
+import { emptyScene } from './monde/sceneNeuve';
 
 const fichier = 'banc-projet.json';
 const paquetLitteral = JSON.parse(JSON.stringify(documentDeProjet(

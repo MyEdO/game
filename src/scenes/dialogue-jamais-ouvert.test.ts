@@ -10,15 +10,16 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { parseProject } from '../noyau/worldMap';
+import { parseProject } from '../noyau/documentDeProjet';
 import { validateScene } from '../noyau/validateScene';
 import { avisDialogueJamaisOuvert } from '../noyau/validateScene/recit';
 import type { Warning } from '../noyau/validateScene/avis';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
 import { flowFromEffects } from '../noyau/monde/flow';
 import { testScenarios } from './test-scenarios';
 import paquetDeTest from './fixtures/paquet-de-test.json';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

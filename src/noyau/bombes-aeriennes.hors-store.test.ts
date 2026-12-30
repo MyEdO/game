@@ -9,7 +9,7 @@ import { rangeeDeDispersion } from '../engine/scatter';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { Combatant } from '../engine/types';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';

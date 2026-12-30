@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { fenetreDesParticipants } from './cascade';
+import { fenetreDesParticipants } from './piloteDeCascade';
 import { candidatsDuTest, composerLeJet, avecLaLigneDe } from './jetDeGroupe';
 import { openPartyTest } from './rollSeam';
 import type { JetDuGroupe } from './pendings/test';

@@ -6,7 +6,7 @@ import {
 import { aretesDesEmprises } from './volume/emprises';
 import { edgeKey } from './facades';
 import type { Pt } from './path';
-import { emptyScene, heightAt, isWalkable, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
+import { heightAt, isWalkable, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
 import { setDoorOpen, setDoorRevealed } from './gestesDePorte';
 import { blocDeLaCase, volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
@@ -26,6 +26,7 @@ import { voyageSous } from '../meteoDuLieu.testkit';
 import type { Jeu } from '../etat';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const BOIS = { inset: '#806546', frame: '#503a35', cap: '#67412e', skirt: '#73543a', rubble: '#735a48', rubbleHi: '#9a7b64' };
 const COURSES = { hauteurM: 0.31, jointW: 0.03, joint: '#392e29' };

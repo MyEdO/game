@@ -1,6 +1,7 @@
 /** Les listes de valeurs que l'éditeur offre. */
 import type { FacadeFeature, RoofDefaults } from '../monde/scene';
-import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { eaveSideSchema, facadeFeatureKindSchema, roofProfileSchema } from '../../data/schemas/defs-scenes/architecture';
+import { sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
 import { qualiteDeReposSchema, type QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 

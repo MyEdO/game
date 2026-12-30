@@ -8,7 +8,7 @@ import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
-import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
+import { participantsHorsDeLeurTest } from '../../../../engine/marcheDuFlux';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
 import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
@@ -521,7 +521,7 @@ export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { drAjoute
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et les marqueurs `argDifficulty` (LDB 85 l.423-425) et `argGroup`, le Groupe qui
- *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/flowCore.ts`) remplace AVANT elle. */
+ *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/marcheDuFlux.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(), argGroup: z.literal(true).optional(),
   ...champsDuDRAjoute,
@@ -532,7 +532,7 @@ const ajoutDuTestDeFlux = {
 const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, ...metaDuDRAjoute, doses: { label: "doses" } };
 
 /** Le Test opposé au jet d'Incantation du Sort qui l'impose, déjà tiré : le DR qu'il faut battre (`contreLIncantation`,
- *  `engine/flowCore.ts`). CRB 071 l.527, l.535 */
+ *  `engine/marcheDuFlux.ts`). CRB 071 l.527, l.535 */
 const ajoutDuTestDeSort = { ...ajoutDuTestDeFlux, contre: enumNomme({ incantation: 'le Test d’Incantation' }).optional() };
 const metaDeLAjoutDuTestDeSort: MetaDesChamps<typeof ajoutDuTestDeSort> = { ...metaDeLAjoutDuTestDeFlux, contre: { label: 'opposé à' } };
 

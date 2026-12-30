@@ -14,7 +14,8 @@ import {
   testFixeDEquipageSchema,
   testFixeSchema,
 } from './mecanique/tests';
-import { extendedTestSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { extendedTestSchema } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { jetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';

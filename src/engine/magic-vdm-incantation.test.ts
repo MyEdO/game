@@ -5,7 +5,8 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { evaluateMissile, applyFullPower, castOvercastBudget, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
+import { evaluateMissile, applyFullPower, castOvercastBudget, castAfterCrit, defaultCritChoice, resolveCasting } from './testDeMagie';
+import { type CastResult } from './magic';
 import { sourceDeLaCapacite } from './combatFeatures/dispatch';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';

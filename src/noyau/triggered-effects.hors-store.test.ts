@@ -8,23 +8,23 @@ import { elanFixe } from '../engine/elan.testkit';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireTriggers, jouerLIssueDuTest,
-} from './triggeredEffects';
+import { applyTriggeredEffects, fireConditionEffects, fireTriggers, jouerLIssueDuTest } from './declenchement';
+import { ciblesDeLEffet, effectSourcesOf } from './triggeredEffects';
 import { AUX_ARMES_DE_TEST, MAINS_NUES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { runPureFlowLines } from './combat/flowEval';
-import { collectRoundEndTestSteps } from './combat/triggeredTest';
+import { collectRoundEndTestSteps } from './combat/testsSubis';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 
 import { REGLES_DU_COMBAT, QUALITES_D_ARME } from '../engine/armesDeTest.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { engage } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
-import { EMPTY_FLOW, evalCondition, spellEffectOps } from '../engine/flowCore';
+import { EMPTY_FLOW, spellEffectOps } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -608,7 +608,8 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 56 l.9-15)', () => {
 });
 
 // ── Correction 1 : cadence-aware (héros → cascade influençable, PNJ → inline) + ré-entrance en cascade ──
-import { difficulteDeLEtat, hasCondition, projeterLesEtats } from '../engine/conditions';
+import { difficulteDeLEtat } from '../engine/pionsDEtat';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 
 const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
@@ -666,7 +667,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
 
 // ── Correction 1 (recette) : seams d'ATTAQUE — attaquant qui rate son jet + défenseur qui rate sa défense ──
 import { applyAttackResult } from './combat/toucheDuCoup';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { type WallClimb } from './escalade';
 import { pathTo, reachable, climbTraverseFor } from './path';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Grimpant (LDB 85 l.160-162) : `MoveEnv.traverse` rend une arête `WallSeg.climb` traversable au pas

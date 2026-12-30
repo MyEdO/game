@@ -5,12 +5,12 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chebyshev } from '../engine/grid';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { mouvementDeSaut, porteesDuSaut } from '../engine/movement';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
 import { footprintN, footprintTiles } from './monde/footprint';

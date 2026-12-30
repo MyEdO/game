@@ -4,7 +4,7 @@ import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { refLabel } from '../data';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { testFlow } from './monde/flow';

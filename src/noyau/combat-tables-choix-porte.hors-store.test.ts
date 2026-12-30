@@ -25,7 +25,7 @@ import { ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import type { Weapon, HitLocation, ArmourPoints } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { CascadeStep } from './pendings/cascade';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

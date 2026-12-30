@@ -6,12 +6,13 @@
  */
 import { HORS_PROJET } from '../monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene, type SceneEntity } from '../monde/scene';
+import { type Scene, type SceneEntity } from '../monde/scene';
 import { piedDuDecor } from '../monde/poseDuDecor';
 import { validateScene } from '../validateScene';
 import type { Layers, Tool } from '../sceneEditLecture';
 import { appuyer, glisser, relacher, type ContexteDuPointeur, type PointDeCarte } from './pointeur';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const TOUT: Layers = { triggers: true, spawns: true, roofs: true, entries: true, rest: true, zones: true };
 const ctx = (tool: Tool): ContexteDuPointeur => ({

@@ -3,7 +3,6 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { flowFromEffects } from './monde/flow';
 import { buildAdvancementView } from './monde/advancement';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { talentConcrete } from '../data';
 import { caracDeProfil, blessuresPosees } from '../engine/characteristics';
@@ -11,8 +10,9 @@ import { humanizeRefus } from './codex/refus';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
+import { creneauxDuHeros, designationDeCompetence } from './progressionDuHeros';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 

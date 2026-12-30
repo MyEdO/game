@@ -4,10 +4,10 @@ import {
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lesDesA } from './battleRng.testkit';
-import { ouvrirMarchandage } from './merchantFlow';
+import { ouvrirMarchandage } from './inspectionDeLEtal';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { CascadeStep } from './pendings/cascade';
@@ -15,7 +15,6 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { verserEnBourse } from './bourse.testkit';
-import { emptyScene } from './monde/scene';
 import { buySellerDR, sellChance, type PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './marcheTerrestre/achat';
 import { vendreALaHalle } from './marcheTerrestre/vente';
@@ -27,6 +26,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { cleDeBillet } from './worldMap';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

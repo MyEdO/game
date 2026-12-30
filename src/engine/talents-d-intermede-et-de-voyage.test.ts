@@ -21,7 +21,7 @@ import {
   parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';

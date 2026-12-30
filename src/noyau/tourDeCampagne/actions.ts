@@ -11,7 +11,7 @@ import { designeLeLieu } from '../worldMap';
 import { estJete } from '../../engine/tests';
 import { garanti } from '../../lib/garanti';
 import { cloturer, confierLaSuite, sequenceEnAttente } from '../effets/suites';
-import { issueOpposee, jetDeLOpposition } from '../cascade';
+import { issueOpposee, jetDeLOpposition } from '../jetDeLEtape';
 import { jugerLeTour } from '../justiceDuTour';
 import { applyOpsDuTour } from '../opsDuTour';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque } from '../chasse';

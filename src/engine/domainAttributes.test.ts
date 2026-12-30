@@ -20,25 +20,22 @@ import {
   domainWindDR,
   effetsDesAttributs,
 } from './domainAttributes';
-import {
-  resolveCasting,
-  castLandProbability,
-  castTestDRModsInconditionnels,
-} from './magic';
+import { resolveCasting, castLandProbability, castTestDRModsInconditionnels } from './testDeMagie';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { evaluateMissile } from './magic';
-import { hasCondition, stacks } from './conditions';
+import { evaluateMissile } from './testDeMagie';
+import { hasCondition } from './conditions';
+import { stacks } from './pionsDEtat';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
-import { applyTriggeredEffects } from '../noyau/triggeredEffects';
+import { applyTriggeredEffects } from '../noyau/declenchement';
 import type { Get } from '../noyau/flowTypes';
 import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './marcheDuFlux';
 import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
 import { d100 } from './dice';

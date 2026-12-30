@@ -17,11 +17,12 @@ import { t } from '../i18n';
 import { codexLookupById } from './codex/registry';
 import { acheterAuPanier, troquer } from './marchand.testkit';
 import { catalogEntryOf } from '../engine/articles';
-import { contexteDAchat, devisDeTroc, devisDuPanier } from './merchantFlow';
+import { contexteDAchat, devisDuPanier } from './etalDuMarchand';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { tirerSansEffet } from './interlude.testkit';
 import { interludeEnVue } from './interludeEnVue';
-import { emptyScene } from './monde/scene';
+import { devisDeTroc } from './troc';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CRB = { book: 'core-rulebook-5e', page: 182 } as const;
 const REMEDE = 'remede-de-l-echoppe';

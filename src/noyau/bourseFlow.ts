@@ -1,7 +1,7 @@
 /** LDB 64 l.11 */
 import { betesDuHeros } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
-import { aggregateActivityOutcomes } from '../engine/activities';
+import { aggregateActivityOutcomes } from '../engine/equipageDEtape';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -16,15 +16,18 @@ import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/i
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
-import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
+import { conditionCtx } from '../engine/flowCore';
+import { type ConditionCtx } from '../engine/conditionsDuFlux';
 import { buildActorView } from '../engine/actorView';
 import type { Get, Set } from './flowTypes';
 import { jaugesDeLaCompagnie } from './jaugesDeCampagne';
-import type { Compagnie, Detenu, Jeu, EtatObserve } from './etat';
+import type { Compagnie, Jeu, EtatObserve } from './etat';
+import type { Detenu } from './etatDesCompagnies';
 import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { tientSonSac } from '../engine/possession';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { REGLE_DES_GAGES } from '../engine/ruleRefs';
 import {
   compagnieDeLaPlace,

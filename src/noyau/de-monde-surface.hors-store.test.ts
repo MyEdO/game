@@ -8,11 +8,12 @@ import { monoStep } from './rollSeam';
 import { worldStep } from './etapesSansTest';
 import { t } from '../i18n';
 import { actorIn } from './monde/combatants';
-import { runCascadeImmediate, lireDeEtape, tableStepDef, rollTableStep } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { lireDeEtape } from './jetDeLEtape';
+import { tableStepDef, rollTableStep } from './tableDEtape';
 import { naturalRollForTableRow } from './naturelsDeTable';
 import { fixtureText } from '../i18n/fixtureText';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { campDuJet, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -43,6 +44,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { validerLeLotDeDes, lotOuvert } from './cargaison.testkit';
 import { banc, get, poserLeBanc, set } from './deDeMonde.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBanc();
 

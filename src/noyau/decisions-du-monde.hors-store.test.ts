@@ -16,10 +16,10 @@ import { refusAuSiegeDuMonde } from './banc.testkit';
 import { etatAttable } from './taverneAttablee.testkit';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { portesDuMobile } from './marcheDuGroupe';
-import { emptyScene } from './monde/scene';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };

@@ -8,24 +8,24 @@
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
 import { cibleDuTest, jeterLeTest } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { confirmerLeTestDuFlow, faireConnaitreUnLieu, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { runFlow } from './effets/effets';
 import { activityById } from '../engine/activities';
 import { freeRerollOf } from '../engine/activeFlags';
 import { walkFlow } from '../engine/flowCore';
 import { testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 

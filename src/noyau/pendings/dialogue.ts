@@ -1,5 +1,5 @@
 import type { FacesDeNaissance } from '../../engine/dice';
-import type { ActiviteDuTest } from '../../engine/flowCore';
+import type { ActiviteDuTest } from '../../engine/conditionsDuFlux';
 import type { EffectSource } from '../../engine/types';
 import type { Dialogue } from '../monde/scene';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';

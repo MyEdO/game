@@ -22,7 +22,7 @@ import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { estMagique } from '../engine/qualities/dispatch';
 import { isConsumable, usagesCuratifs } from '../engine/consumables';
-import { resolveMelee, resolveRanged } from '../engine/combat';
+import { resolveMelee, resolveRanged } from '../engine/toucheResolue';
 import { isRation } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
 import type { RNG } from '../engine/dice';
@@ -39,7 +39,7 @@ import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/variantesDEffet';
-import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { desDe } from '../engine/dice.testkit';
 

@@ -10,13 +10,14 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
-import { remedes, actionGate, creerVerbesDeLaBarre, offresDeLActif } from './actionRegistry';
+import { remedes, actionGate } from './actionRegistry';
+import { creerVerbesDeLaBarre, offresDeLActif } from './verbesDeLaBarre';
 import { gestesDuCombat } from './combat/gestes';
 import { TARGETING_MODES, CAST_MODE } from './targetingModes';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const ACTIONS = collectionDuCatalogue('actions', CAT);

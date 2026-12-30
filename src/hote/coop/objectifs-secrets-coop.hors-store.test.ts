@@ -14,7 +14,7 @@ import { membreParId } from '../../noyau/compagnies';
 import { appliquerLInstantane, buildDeLaCoop } from '../../noyau/coop';
 import { engage } from '../../noyau/creation/engagement.testkit';
 import { relireLesConditionsDEtat, runFlow } from '../../noyau/effets/effets';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from '../../noyau/etat';
+import { initialNet, type EtatDeJeu, type Jeu } from '../../noyau/etat';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import { vueDuSiege } from '../../noyau/objectifsSecrets';
@@ -24,6 +24,7 @@ import { redigerLEntree } from '../journal';
 import { PROTOCOL_VERSION, serializeMessage } from './protocol';
 import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
 import { creerLeSalon, type Salon } from './salon';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const [HOTE, ANNA, BERTHE] = ['hote', 'anna', 'berthe'] as const;
 const SCEAU = 'Voler le sceau de fixture';

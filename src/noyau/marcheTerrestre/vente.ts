@@ -1,7 +1,7 @@
 /** La vente d'une cargaison à la halle : l'acheteur, le charme, le marchandage, la braderie. */
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { marcheDuLieu, placeById } from '../worldMap';
-import type { ConditionCtx } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
 import type { Combatant } from '../../engine/types';
 import type { Applique } from '../../engine/faits';
 import { natureAuLieu } from '../../engine/contrebande';
@@ -10,7 +10,7 @@ import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from 
 import { composeRollLabel } from '../libellesDeJet';
 import { monoStep, openWorldTest } from '../rollSeam';
 import { testeurPrevu } from '../jetDeGroupe';
-import { compteurDeSequence } from '../cascade';
+import { compteurDeSequence } from '../sequenceOuverte';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import {
@@ -56,7 +56,8 @@ import { rumeursDePrix } from '../rumeurs';
 import type { Jeu } from '../etat';
 import { dayIndex, joursParSemaine } from '../../engine/clock';
 import type { Get, Set } from '../flowTypes';
-import type { RaisonDuRefus, SourceDuFait } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import type { SourceDuFait } from '../../engine/journal';
 import { enjeuDuMarchandage, type LandMarketState, log, opposantDeRencontre } from './etat';
 import { LAND_BUY_BARGAIN_KIND, LAND_SELL_BARGAIN_KIND, LAND_SELL_BUYER_KIND, LAND_SELL_CHARM_KIND, LAND_SELL_CONCLUSION_KIND } from './genres';
 import { achatDeLEtape, termesDAchatALaHalle } from './achat';

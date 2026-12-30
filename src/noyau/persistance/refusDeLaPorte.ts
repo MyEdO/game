@@ -1,5 +1,5 @@
 import { IMPORT_FORME_DEPOT } from './bibliotheque';
-import { exigerUnRefus, PROJET_AUTRE_FORMAT, SCENE_AUTRE_FORMAT, type CauseDeRefus } from '../worldMap';
+import { exigerUnRefus, PROJET_AUTRE_FORMAT, SCENE_AUTRE_FORMAT, type CauseDeRefus } from '../documentDeProjet';
 import { cheminLisible, type Faute, type SegmentDeLieu } from '../../data/schemas/validate';
 import { t } from '../../i18n';
 

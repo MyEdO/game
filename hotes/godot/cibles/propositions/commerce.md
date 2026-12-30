@@ -76,7 +76,7 @@ bandeau de jet opposé est celui du combat.
 
 ## marchandage-avant-le-de
 - Le bandeau de jet du combat prend la place du bandeau des héros : Aldric (≤ 45) contre « Le négociant en laine »
-  (seuil masqué « ? », `RollMask`, `src/engine/combat.ts`), « Test opposé », les enjeux (Gagné −10 %, Succès Stupéfiant −20 %,
+  (seuil masqué « ? », `RollMask`, `src/engine/modeDeCombat.ts`), « Test opposé », les enjeux (Gagné −10 %, Succès Stupéfiant −20 %,
   Perdu +10 %, Négociateur 10 % de plus), les réserves, « Lancer », « Résilience », « Annuler ». Le cartouche du négociant et la page du chargement restent lisibles au-dessus.
 - RAW : Marchandage, « augmenter ou diminuer le prix de 10 % », jusqu'à 20 % sur Succès Stupéfiant (+6) ou avec
   Négociateur LDB 59 l.43, MSRC 40 l.124 ; le marchand qui gagne monte le prix (`variationDuNegoce`, `src/engine/bargain.ts`) ;

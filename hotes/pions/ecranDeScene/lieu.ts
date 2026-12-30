@@ -1,11 +1,13 @@
 /** Montre le lieu où se tient le groupe, qui marche d'abord jusqu'à sa place. */
-import { plateauEnVue, terrainEnVue } from '../../../src/hote/projection';
+import { plateauEnVue } from '../../../src/hote/figurinesEnVue';
+import { terrainEnVue } from '../../../src/hote/projection';
 import { garanti } from '../../../src/lib/garanti';
 import { monterLeGabarit } from '../../kit/gabarits';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
-import { poserLePas } from '../ecranDeCombat';
+import { poserLePas } from '../animationDuCoup';
 import { hauteurDeLaFigurine } from '../figures';
-import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from '../plateau';
+import { ECHELLE_DES_FIGURINES } from '../batiDuPlateau';
+import { placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { marcher, type Marcheur } from './marche';
 import { nommer, ouvrirLesSorties } from './noms';

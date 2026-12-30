@@ -2,11 +2,11 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import { EnemyTurnInput } from './ai/contrat';
-import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { psychologies, traits } from '../../data';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 

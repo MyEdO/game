@@ -17,9 +17,10 @@ import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau'
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../betesDeFixture.testkit';
 import { battle } from '../pionsEtages.testkit';
 import { remettreEtPorter } from '../remiseDObjets';
-import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './brouillon';
+import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './tiragesDuBrouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
-import { apresLeGeste, brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { brouillonDeLaPartie, pagesDeCreation, rubriquesDeLaPage } from './vueDeLaCreation';
 import { sourceDeLaGraine } from '../rollSeam';
 
 const vide = catalogueDeTest({});

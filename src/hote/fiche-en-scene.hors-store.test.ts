@@ -12,12 +12,12 @@ import { emptyNarratif, ficheDuPorteur, ficheEditee, porteurEnVue } from '../noy
 import type { EtatDeJeu } from '../noyau/etat';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
-import { COND } from '../engine/conditions';
 import { t } from '../i18n';
 import { bandeEnScene, groupeEnScene } from './enScene';
 import { zonesDeLaFiche } from './fiche';
 import { termeDuCodex } from './ficheDePnj';
 import { enCommun, ficheEnScene, ficheSansPartie } from './ficheEnScene';
+import { COND } from '../engine/etatsNommes';
 
 const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
 

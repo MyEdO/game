@@ -20,7 +20,7 @@ import type { EntreeDuDataset, Catalogue, IconId, IdDeCouche, Jeu, DayPhaseId } 
 import { avecSigne, enScore } from '../../lib/avecSigne';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { redigerSansRattache } from '../journal';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 import { sensDeLaDate, sensDuCalendrier } from '../ficheDePnj';

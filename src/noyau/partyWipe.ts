@@ -13,7 +13,7 @@
  * rencontre). Là où le temps se mène sans héros debout (`tempsSansHerosDebout`), l'évanoui qui se réveillera tient encore le
  * groupe (`perduSansReveil`).
  */
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusDeRecuperation } from '../engine/rest';
 import type { Combatant } from '../engine/types';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -27,7 +27,7 @@ import { attendSonDestin } from './combat/hitModifiers';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
-import { emporterLesSortants } from './partyFlow';
+import { emporterLesSortants } from './compositionDuGroupe';
 import { attendreUnAbsent } from './retraitDuJeu';
 import type { PendingCascade } from './pendings/cascade';
 import { bandesDesJoueurs } from './sieges';

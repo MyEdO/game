@@ -1,7 +1,8 @@
 /** La session d'édition, la carte du monde et les renommages du projet. */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from '../monde/scene';
-import { emptyWorldMap, parseProject, placeServices, resolvePortRef, type WorldMap } from '../worldMap';
+import { type Scene } from '../monde/scene';
+import { emptyWorldMap, placeServices, resolvePortRef, type WorldMap } from '../worldMap';
+import { parseProject } from '../documentDeProjet';
 import {
   avertissementsDeLaSession,
   cadreDeLaSession,
@@ -22,7 +23,8 @@ import { flowFromEffects } from '../monde/flow';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { ECRITURES_DES_PORTEURS } from '../sceneEdit/registres';
 import { peripetieNeuve, portNeuf } from '../worldMapEdit';
-import { choixDuChamp, porteurDeLaSel, type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
+import { choixDuChamp, porteurDeLaSel } from '../porteursDuProjet';
+import { type ProjetDEdition, type SorteDePorteur } from '../sceneEditLecture';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { refusDAccesSchema } from '../../data/schemas/grammaire/acces';
 import { refusDeLaValeur, refusDeRetrait, refusDuRenommage } from './tirages';
@@ -35,6 +37,7 @@ import { gesteDuFormulaire } from '../../hote/editeur/gestes';
 import { inspecteurDeLaSession } from '../../hote/editeur/scene';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { CAT, NARRATIF_VIDE, point } from './session.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)', () => {
   const transition = (id: string, entry = 'quai'): Effect => ({ type: 'transition', scene: { id }, entry });

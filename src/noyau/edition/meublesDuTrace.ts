@@ -9,9 +9,10 @@ import { type Paroi, type PlancherDuPlan, plancherSous } from '../monde/batiment
 import { ancreDuDecor } from '../monde/footprint';
 import { appuiSous, portePar } from '../monde/poseDuDecor';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { buildPropVolumes, decorEnVolume } from '../monde/volume/propVolumes';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type Decors = readonly DecorPose[];
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];

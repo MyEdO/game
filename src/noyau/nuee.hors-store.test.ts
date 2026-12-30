@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { statblockToCombatant } from './monde/spawn';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { engage } from '../engine/engagement';

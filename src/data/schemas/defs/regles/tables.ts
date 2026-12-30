@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
 import { catalogStakeSchema, deplacementDuVortexSchema } from '../../grammaire/mecanique/tests';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../../grammaire/mecanique/regimes';
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../../engine/famillesDOps';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
@@ -31,6 +31,7 @@ import {
   remplacementDeTableSchema,
   tirageDuGroupeSchema,
 } from '../../grammaire/campagne';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tables.json';
 export const famille = 'entite';

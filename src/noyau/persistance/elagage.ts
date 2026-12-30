@@ -11,7 +11,7 @@
  */
 import { elanLu } from '../../engine/elan';
 import { refusDesSurcharges, type RuleValue } from '../../engine/policy';
-import { etatsPortesInconnus } from '../../engine/conditions';
+import { etatsPortesInconnus } from '../../engine/pionsDEtat';
 import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psych/ciblesAcquises';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant, ConditionInstance, ItemInstance, QualityInstance, Weapon } from '../../engine/types';

@@ -8,7 +8,7 @@
  * (`ProprietaireDuJeu.brancher`), et la partie suspendue garde son état, ses jetons en vol et ses singletons.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton, Plateforme } from './plateforme';
@@ -24,17 +24,18 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
-import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
+import { renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './compositionDuGroupe';
 import { premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './compagnies';
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
 import { rappelerLesPretes, type HommePrete } from './piloteDesCompagnies';
-import type { SaveGame } from './persistance/save';
+import type { SaveGame } from './persistance/formeDeLaSave';
 import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
-import type { CreatorDraft, StepId } from './creation/brouillon';
-import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
+import type { StepId } from './creation/choixDuBrouillon';
+import type { GesteDuBrouillon } from './creation/pagesDeLaCreation';
 import type { JeuDeLHote, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, suspendre, type ResultatDeLAppel } from './partie/appels';
 import { jouerLeFlowDeScene, refusDeGererUnLieuDeReserve, remettreLesDotations, sousLAutorite, type DemandeDeDotation, type FlowFourni } from './partie/gestes';

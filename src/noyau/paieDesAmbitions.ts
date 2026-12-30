@@ -6,11 +6,8 @@
 import { abattusParLeGroupe, abattusVises } from '../engine/abattus';
 import { ciblePsyLue, selonCible } from '../engine/psych/ciblage';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import {
-  EMPTY_FLOW,
-  evalCondition,
-  flowFromEffects,
-} from '../engine/flowCore';
+import { EMPTY_FLOW, flowFromEffects } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { ouiOuNon } from './noeudDeChoix';
 import { estOpDePx } from '../engine/famillesDOps';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -31,19 +28,22 @@ import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import { pluriel, t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
-import { purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import { applyEffects, runFlow } from './effets/effets';
 import { contexteDuPorteur } from './effets/objectifs';
 import { jouerFlowEntier } from './effets/marche';
 import { journaliser } from './combatLog';
 import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow } from './compagnies';
-import { memeCleDObjectif, type Jeu, type Objective, type PorteurDObjectif } from './etat';
+import { memeCleDObjectif, type Objective, type PorteurDObjectif } from './etatDeBataille';
+import { type Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { defuntsDesJoueurs } from './instructionDeDestinee';
 import { ecrireActeur } from './monde/combatants';
 import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
-import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
+import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
+import { recoitEnPropre } from './progressionDuHeros';
 import type { CascadeStep } from './pendings/cascade';
 import { choiceStep } from './rollSeam';
 import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';

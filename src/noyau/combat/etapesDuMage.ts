@@ -4,22 +4,10 @@ import type { RituelEnCours } from '../pendings/incantation';
 import type { JetDuGroupe } from '../pendings/test';
 import type { Combatant } from '../../engine/types';
 import { entiteDAction } from '../combatLog';
-import {
-  castPenaltyLine,
-  soutenuPartners,
-  lignesDuTestDeMagie,
-  canauxOuverts,
-  niSansFocalisation,
-  auDomaineDeFocalisation,
-  focalisationTestee,
-  focalisationValue,
-  RESISTANCE_A_LA_MAGIE,
-  peutDissiper,
-  voieDuContreSort,
-  castingCharKey,
-  duChaos,
-} from '../../engine/magic';
-import type { SpellLike } from '../../engine/magic';
+import { castPenaltyLine, canauxOuverts, focalisationValue, castingCharKey, duChaos } from '../../engine/canauxDeMagie';
+import { soutenuPartners, lignesDuTestDeMagie, RESISTANCE_A_LA_MAGIE, peutDissiper, voieDuContreSort } from '../../engine/testDeMagie';
+import { niSansFocalisation, auDomaineDeFocalisation, focalisationTestee } from '../../engine/magic';
+import type { SpellLike } from '../../engine/canauxDeMagie';
 import { domaineAssocie, domaineDuLancement } from '../../engine/grimoire';
 import { assiste } from '../../engine/skills';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -31,11 +19,11 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { magieDuLieu } from '../magieDuLieu';
 import { adjacentAuMeneur } from '../effets/environnement';
-import { poserLaCourante } from '../cascade';
+import { poserLaCourante } from '../jetDeLEtape';
 import { monoStep, idDansLaSequence } from '../rollSeam';
 import { composerLeJet, avecLaLigneDe, candidatsDeLEtape } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { SpellData } from './arme';
 import { aUneActionADonner, DISSIPATION_KIND, FOCALISATION_KIND, jetNaturelDeFocalisation, sortDeLaFocalisation } from './etapes';
 import { assistantsLibres, domaineDe, type VoieDeDissipation } from './incantation';

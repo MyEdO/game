@@ -37,7 +37,7 @@ export type TermeDeJet =
 export type TermeDeDR = { dr: true | 'incantation' };
 
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
- *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/flowCore.ts`) avant
+ *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/marcheDuFlux.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
  *  (`noyau/effets/ops.lierLaSuite`). MDG 79 l.164. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };

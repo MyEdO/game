@@ -7,7 +7,8 @@ import { PASSE } from './laissezPasser.testkit';
 import { casterTalents, sortDeLEdition, talentOuvre, type CasterTalent } from '../engine/grimoire';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, tombeDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
-import { COND, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { syncDerivedConditions } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
@@ -40,7 +41,7 @@ import { spellIsOffensive } from '../engine/polariteDesOps';
 import { spellSupportOf } from '../engine/spellspec';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { offresDeLActif, type Offre } from './actionRegistry';
+import { offresDeLActif, type Offre } from './verbesDeLaBarre';
 import type { Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
@@ -48,7 +49,7 @@ import { donnerUnTourNeuf, ouvrirLeCombat, poser, verserLesReserves } from './co
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
 import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import type { EnemyAction } from './monde/ai/contrat';
@@ -73,6 +74,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 /** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut. */
 export const catalogueDeLaPasse = (coeur: Coeur): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, coeur });

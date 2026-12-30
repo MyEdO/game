@@ -4,7 +4,8 @@ import { enjeuParleSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCas
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { sitesDeLaScene } from '../../data/schemas/defs-scenes/sites-de-paquet';
 import { allMusicDefs } from '../../data/schemas/sons/musique';
-import { carriedFlows, flowHasTest, racinesDeFlow, walkConditionLeaves, walkFlow, type Condition } from '../../engine/flowCore';
+import { carriedFlows, flowHasTest, walkConditionLeaves, walkFlow, type Condition } from '../../engine/flowCore';
+import { racinesDeFlow } from '../../engine/marcheDuFlux';
 import { formatMoney, spellMoney } from '../../engine/money';
 import { libellesDesDifficultes } from '../../engine/tests';
 import { CHAR_LABELS } from '../../engine/types';

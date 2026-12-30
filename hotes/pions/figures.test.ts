@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
+import { teteDessineePortee } from '../../src/hote/figurinesEnVue';
+import { type CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';

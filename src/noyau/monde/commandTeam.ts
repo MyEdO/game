@@ -10,21 +10,20 @@
  * `noyau/monde/auras.ts`).
  */
 import { campOf } from '../../engine/relations';
-import { combatValue, type ModLine } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
+import { type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import {
-  cibleDuTesteur,
-  isOutOfAction,
-  stacks,
-  effetActif,
-} from '../../engine/conditions';
+import { cibleDuTesteur } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
+import { effetActif } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { opsDuPorteur } from '../../engine/trauma';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
@@ -32,7 +31,7 @@ import { maxBy } from '../../engine/pick';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type LigneDeDR, type Weapon } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { sourcesEnVue } from './porteurs';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

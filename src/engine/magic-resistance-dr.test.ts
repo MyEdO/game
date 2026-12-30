@@ -11,9 +11,17 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  evaluateMissile, applyFullPower, spellDRModFor, spellSLFor, spellLandsOn, sousLeNi, traitSpellDRMod, talentSpellDRMod,
-  zoneTalentSpellDRMod, type CastResult,
-} from './magic';
+  evaluateMissile,
+  applyFullPower,
+  spellDRModFor,
+  spellSLFor,
+  spellLandsOn,
+  sousLeNi,
+  traitSpellDRMod,
+  talentSpellDRMod,
+  zoneTalentSpellDRMod,
+} from './testDeMagie';
+import { type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

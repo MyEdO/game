@@ -21,7 +21,7 @@ import { movementRemaining } from './mount';
 import { capacitesDuPas } from './aretes';
 import { ebauchesDesCoins, grapheDesChemins, semerLesEbauches } from './monde/cheminsLibres';
 import { entreDansLaZone, moveEnv } from './monde/combatGeometry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { batiDeLaScene, espaceDeLaScene } from './monde/espaceDeLaScene';
 import { corpsSolideEn } from './monde/exploreNav';
 import { distanceDeContact } from './monde/footprint';

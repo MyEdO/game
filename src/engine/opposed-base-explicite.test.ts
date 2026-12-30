@@ -18,23 +18,16 @@ import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { rollTest, type TestResult } from './tests';
 import { resolveOpposed, opposedReasons } from './testOppose';
 import { makeRNG, d100 } from './dice';
-import {
-  combatBaseValue,
-  combatValue,
-  defenseBaseValue,
-  defenseValue,
-  rollMeleeAttacker,
-  rollMeleeDefender,
-  resolveMelee,
-  finishMelee,
-} from './combat';
+import { combatBaseValue, combatValue, defenseBaseValue, defenseValue } from './modeDeCombat';
+import { rollMeleeAttacker, rollMeleeDefender, finishMelee } from './combat';
+import { resolveMelee } from './toucheResolue';
 import { hydrateTR } from './tests';
-import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { desDe } from './dice.testkit';
+import { COND } from './etatsNommes';
 
 const source = { book: 'livre-de-base', page: 295 } as const;
 /** Les paliers 0 et 1 d'Encombrement de la suite (LDB 61 l.37-38). */

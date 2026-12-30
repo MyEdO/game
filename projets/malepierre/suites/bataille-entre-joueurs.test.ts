@@ -47,7 +47,7 @@ import { castSpell, ouvrirLIncantation } from '../../../src/noyau/combat/incanta
 import { zoneSousLeCurseur } from '../../../src/noyau/combat/poseDuSort';
 import { crochetsDInvocation } from '../../../src/noyau/combat/crochets';
 import { heldGroundStanceBlock, intoCrowdStanceBlock } from '../../../src/noyau/combat/defense';
-import { finishCombatEnd } from '../../../src/noyau/combat/finDeCombat';
+import { finishCombatEnd } from '../../../src/noyau/combat/victoire';
 import { openAttackCascade } from '../../../src/noyau/combat/attaque';
 import { ev } from '../../../src/noyau/combatLog';
 import { fenetreDAttaque } from '../../../src/noyau/fenetreDAttaque';

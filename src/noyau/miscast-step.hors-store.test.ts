@@ -6,7 +6,7 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { seedBattleRng, battleRng } from './battleRng';
 import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { liveTableDecl, tableStepDef } from './cascade';
+import { liveTableDecl, tableStepDef } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';

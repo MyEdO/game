@@ -151,7 +151,7 @@ export function recense(
  * licite, cf. le JSDoc de `dataLabel`), mais ça veut dire qu'une telle carte reste du FR hors catalogue,
  * et que seule sa relecture la tient.
  * PÉRIMÈTRE MESURÉ (2026-08-30) : `CHAR_LABELS` (`engine/types.ts`) et `DEFENSE_LABEL`
- * (`engine/combat.ts`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
+ * (`engine/modificateursDAttaque.ts`) ne sont PAS de cette classe — ils sont bâtis entièrement sur `t('char.*')` /
  * `t('defense.*')`, donc AU catalogue.
  */
 export function litterauxDataLabel(source: string): string[] {

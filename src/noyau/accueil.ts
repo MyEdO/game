@@ -3,9 +3,9 @@
 import type { Combatant } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { refLabel, sourceRefLabel } from '../data/schemas/catalogue/libelles';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { groupesDe } from '../engine/groups';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';

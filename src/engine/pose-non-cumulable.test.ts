@@ -1,6 +1,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { stacks, poserLEtat } from './conditions';
+import { stacks } from './pionsDEtat';
+import { poserLEtat } from './poseDesEtats';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';

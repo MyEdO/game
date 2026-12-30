@@ -14,11 +14,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
-import { emptyScene } from './monde/scene';
-import { buildRiverPlan, continueRiverDayAfterExposure, runRiverDays } from './riverVoyageFlow';
+import { buildRiverPlan } from './etatDeLaDescente';
+import { continueRiverDayAfterExposure } from './perilsDuFleuve';
+import { runRiverDays } from './riverVoyageFlow';
 import { buildSeaPlan } from './voyageEnMer/traversee';
 import { continueSeaDayAfterExhaustion, runSeaDay, startFastVoyage } from './voyageEnMer/journee';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

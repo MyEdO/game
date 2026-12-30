@@ -5,8 +5,8 @@
 import { sousLeBanc } from './persistance/save.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { etatInitialDuJeu } from './etat';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { talents, levelsForCareer, combatStakeRef, conditionIds } from '../data/index';
@@ -17,12 +17,11 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { talentSlots, slotCovers } from '../engine/careerSlots';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
-import { stampCriticalEscalation } from '../engine/trauma';
+import { stampCriticalEscalation } from '../engine/evolutionDesTraumas';
 import { resolveCritique } from '../engine/critical';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import type { Combatant, Trauma } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
 import { pruneSeatAssignments } from './monde/seating';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import type { Dir8 } from '../geometry/dir8';
@@ -31,6 +30,8 @@ import { findPropById, findSpellById } from '../data/index';
 import { spellEffectOps } from '../engine/flowCore';
 import { applyOps } from '../engine/ops';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Porteur sans séquelle. */
 const hero38 = (): Combatant => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', traumas: [] });

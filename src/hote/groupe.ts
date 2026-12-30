@@ -67,7 +67,7 @@ import {
   type Puce,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
-import { idDeCreatureMontree } from './projection';
+import { idDeCreatureMontree } from './figurinesEnVue';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
 

@@ -23,7 +23,7 @@ import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeud
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
 import { valeursDe, valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
 import { proseNonMaterialisee, versDisque } from './grammaire/prose';
-import { mecaniqueDe } from './grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from './grammaire/mecanique/declarationsRecursives';
 import { regimesDuNoeud } from './grammaire/mecanique/libellesDesOps';
 import { type Regimes } from './grammaire/mecanique/regimes';
 import type { Catalogue } from './catalogue/catalogue';
@@ -416,7 +416,7 @@ export type RefusDeFormeVivante = { readonly cause: 'schema' | 'prose-non-materi
 /**
  * Porte d'une forme VIVANTE (prose adressée matérialisée) : le schéma sur `versDisque(value)`, puis
  * la complétude (`proseNonMaterialisee`) sur `value` reçue. Sites : `parseProject` et
- * `parseSceneDeProjet` (`noyau/worldMap.ts`), `validateScene` (`noyau/validateScene.ts`).
+ * `parseSceneDeProjet` (`noyau/documentDeProjet.ts`), `validateScene` (`noyau/validateScene.ts`).
  */
 export function validerFormeVivante(schema: z.ZodType, value: unknown, cat: Catalogue): RefusDeFormeVivante | null {
   const fautes = validateDocument(schema, versDisque(value), cat);

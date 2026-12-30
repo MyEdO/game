@@ -16,7 +16,8 @@ import {
   tableDeCarrieres,
 } from './schemas/catalogue/carrieresAleatoires';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { avecLeJetDeCarriere, gainDeCarriere, newDraft, validateStep, withSpecies } from '../noyau/creation/brouillon';
+import { avecLeJetDeCarriere, gainDeCarriere, newDraft, withSpecies } from '../noyau/creation/tiragesDuBrouillon';
+import { validateStep } from '../noyau/creation/choixDuBrouillon';
 import { procedureDe } from '../noyau/creation/procedure';
 
 const CRB = careers.filter((c) => c.id.endsWith('-5e'));

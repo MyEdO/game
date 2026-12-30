@@ -11,7 +11,7 @@ import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { loadWeapon, loadedAmmo, munitionQuiManque, selectedAmmo, unloadWeapon, weaponWithAmmo } from '../../engine/items/munitions';
 import { lacherLArme } from '../../engine/items/lacher';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { hasWeaponGroupSkill, tirInterdit } from '../../engine/combat';
+import { hasWeaponGroupSkill, tirInterdit } from '../../engine/modeDeCombat';
 import { defenseDuVehicule, isVehicle, procedureDeLaVoie, voieDePlongee, voieEnVigueur } from '../../engine/coque';
 import { tireSousLEau } from '../../engine/weaponGroup';
 import { couvertDuPoste, ficheDeLaCoque, hullNavalTraits, navalDeckCover } from '../../engine/navalTraits';
@@ -24,13 +24,9 @@ import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
 import type { Applique } from '../../engine/faits';
 import { direLElan, perdreLElanDePoste } from '../../engine/elan';
-import {
-  canTakeAction,
-  cannotDefend,
-  isOutOfAction,
-  sansCouvertDeStructure,
-  hasCondition,
-} from '../../engine/conditions';
+import { canTakeAction, cannotDefend, sansCouvertDeStructure } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { hasCondition } from '../../engine/conditions';
 import { aRecharger, loadRegister, weaponLoaded } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
@@ -53,7 +49,7 @@ import { placeCombatant, placerLeCouple } from './spawn';
 import { provenanceDesNavires } from '../planDeNavire';
 import { estDansLEau, requiredTerrains } from '../../engine/ops/passifs';
 import { campOf, effectivelyHostile } from '../../engine/relations';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { LaissezPasser } from '../../engine/actesReconnus';

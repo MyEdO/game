@@ -16,7 +16,8 @@ import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
 import { scenario as pontVitrine } from '../scenes/test-scenarios/pont-vitrine';
 import { gestesDExploration, gestesDuMobileDuTour } from './gestesDExploration';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 afterEach(() => banc.abandonner());

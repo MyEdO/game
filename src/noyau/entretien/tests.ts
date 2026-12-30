@@ -22,7 +22,7 @@ import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nightBands } from '../nightBands';
 import { deferredUpkeepSteps } from '../restFlow';
-import { compteurDeSequence } from '../cascade';
+import { compteurDeSequence } from '../sequenceOuverte';
 import { type ContagionSpec, etapesDeContagion } from '../contagion';
 import { aggravationDeLInfection, infectionsActives } from '../../engine/cycleDesMaladies';
 import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';

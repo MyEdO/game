@@ -6,7 +6,8 @@ import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage 
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { acheverUnePenitence, annoncerLEtatPsychologique, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { acheverUnePenitence, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { annoncerLEtatPsychologique } from '../pionsDEtat';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { traitOctroye, traitsPsyAuChoix } from '../psych/opsPsy';
 import { garanti } from '../../lib/garanti';
@@ -16,7 +17,7 @@ import { slBonus } from '../formule';
 import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import { recevoirLesObjets } from '../items/reception';
-import { deitySkills, priestCult } from '../magic';
+import { deitySkills, priestCult } from '../canauxDeMagie';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';

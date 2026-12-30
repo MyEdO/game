@@ -21,14 +21,14 @@ import { castCommitZone } from './combat/lancement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { actionDePlusOfferte } from './endTurnGuard';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { mountMovement } from './mount';
-import { expectedSpellOutput } from './monde/aiSpellValue';
+import { expectedSpellOutput } from './monde/pesees';
 import { actorIn } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DR = 7;
 const BFM = 4;

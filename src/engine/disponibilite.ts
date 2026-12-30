@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import type { Season } from './travelStages';
 import { memoParIdentite } from '../lib/memoParIdentite';

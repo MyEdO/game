@@ -6,10 +6,11 @@ import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { combatStakeRef, resolveStake, findSpellById } from '../data';
-import { routeTriggeredTest } from './combat/triggeredTest';
-import { emptyScene, type Scene } from './monde/scene';
+import { routeTriggeredTest } from './combat/testsSubis';
+import { type Scene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

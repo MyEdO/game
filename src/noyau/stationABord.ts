@@ -4,9 +4,10 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { StationData } from '../data';
-import { isOutOfAction, refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { ficheDeLaCoque, hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
@@ -22,7 +23,8 @@ import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { rentrerDansLOrdre } from './combat/tour';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';

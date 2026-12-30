@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { applyCriticalToTarget } from './combat/critique';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { emptyScene, isWalkable, type Scene } from './monde/scene';
+import { isWalkable, type Scene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -28,11 +28,12 @@ import { sourceDeLaGraine } from './rollSeam';
 import { findVehicleById } from '../data';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { avecLesCapsDuGeste } from './orientation';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 047 l.25, MDG 70 l.5. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);

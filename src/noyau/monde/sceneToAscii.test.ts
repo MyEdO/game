@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildScene, type MapSpec } from '../mapSpec';
-import { emptyScene, heightAt, isDescriptiveZone, tileAt, type Scene, type SceneEffectZone } from './scene';
+import { heightAt, isDescriptiveZone, tileAt, type Scene, type SceneEffectZone } from './scene';
 import { sceneZoneTiles } from './zones';
 import { planDeLaCouche, sceneToAscii } from './sceneToAscii';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -10,6 +10,7 @@ import {
   LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, decorBoiteDeTest, structureDeTest, terrainDeTest,
 } from './sceneCatalogue.testkit';
 import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const TERRAIN_A_GLYPHE = terrainDeTest('quai-balise-du-banc', { ascii: 'q' });
 const TERRAIN_SANS_GLYPHE = terrainDeTest('quai-sans-glyphe-du-banc');

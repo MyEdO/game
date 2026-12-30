@@ -4,14 +4,15 @@
  * (`suivreLesAffiches`), que la compagnie engage à gages (`engagerLeCandidat`). Le joueur et l'IA y passent par les mêmes
  * portes. EDO 09 l.127-141 ; LDB 75 l.5
  */
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import { hashSeed } from '../engine/dice';
 import { fabriqueLocale } from '../engine/fabriqueDId';
 import { memeVille } from '../engine/factions';
 import { contratDe, gagesHebdo } from '../engine/gages';
-import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { nomOuAbsence } from '../engine/nom';
 import type { Combatant } from '../engine/types';
@@ -26,7 +27,7 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
-import { especesQuiOffrent, newDraft } from './creation/brouillon';
+import { especesQuiOffrent, newDraft } from './creation/tiragesDuBrouillon';
 import { herosDeLEngagement, type RemplacantEngage } from './creation/engagement';
 import { caractereDe, caractereTire } from './caractereDesCompagnons';
 import { cleDuPosteARecruter, type Besoin, type PosteARecruter } from './besoinsDeCompagnie';
@@ -35,7 +36,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { etablissementDuLieu } from './justiceFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { recruterLeHeros, refusDeRecruter, type OptionsDeRecrutement } from './partyFlow';
+import { recruterLeHeros, refusDeRecruter, type OptionsDeRecrutement } from './compositionDuGroupe';
 import { engagementDeLaRecrue } from './piloteDesCompagnies';
 import { sourceDeLaGraine } from './rollSeam';
 import { designeLeLieu, villeDuLieu } from './worldMap';

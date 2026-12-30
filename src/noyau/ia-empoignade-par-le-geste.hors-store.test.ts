@@ -18,7 +18,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './combatManeuvers';
+import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './effetsDeManoeuvre';
 import { areGrappling, empoigner } from '../engine/grapple';
 import type { Combatant, Weapon } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';

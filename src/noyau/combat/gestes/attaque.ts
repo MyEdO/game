@@ -2,20 +2,9 @@
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { activeCombatant, refusDuDetourne, refusDuLargage } from '../arme';
-import {
-  adversairesADesarmer,
-  attaqueImmediate,
-  availableAttacks,
-  avantageDebite,
-  battementFoes,
-  ciblesDeManoeuvre,
-  distraireFoes,
-  enginMene,
-  meilleurTestDuDistraire,
-  startBattement,
-  startDesarmer,
-  startDistraire,
-} from '../../combatManeuvers';
+import { adversairesADesarmer, battementFoes, distraireFoes, meilleurTestDuDistraire, startBattement, startDesarmer, startDistraire } from '../../battement';
+import { attaqueImmediate, availableAttacks, avantageDebite, enginMene } from '../../effetsDeManoeuvre';
+import { ciblesDeManoeuvre } from '../../combatManeuvers';
 import { posteDeLaBataille } from '../../monde/shipPostes';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { portDe } from '../../../engine/actesReconnus';
@@ -30,7 +19,9 @@ import { selfManeuversOf } from '../../../engine/creatureAttacks';
 import { routeDuTrace } from '../../conduiteDeCoque';
 import { EVT, bus } from '../../bus';
 import { jouerLaManoeuvre } from '../passive';
-import { canTakeAction, isOutOfAction, peutEntrerEnFrenesie, peutPrendrePourCible, retirerLesPions } from '../../../engine/conditions';
+import { canTakeAction, peutEntrerEnFrenesie } from '../../../engine/porteeDUnTest';
+import { isOutOfAction, retirerLesPions } from '../../../engine/poseDesEtats';
+import { peutPrendrePourCible } from '../../../engine/conditions';
 import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/combatFeatures/dispatch';
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
 import { preemptShooterIds } from '../../targeting';
@@ -41,7 +32,7 @@ import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
 import { entrerEnFrenesieSansTest, etapeDeFrenesie, startVisee } from '../etapes';
 import type { ModeDeTouche } from '../../../data/schemas/grammaire/valeurs/combat';
-import type { ShootingStanceKey } from '../../etat';
+import type { ShootingStanceKey } from '../../etatDeBataille';
 import type { EntreeDuJournal } from '../../../engine/journal';
 import { touchActors } from '../../combatOrParty';
 import { entiteDAction, evLines, prolonger } from '../../combatLog';
@@ -56,7 +47,7 @@ import type { IdDuCoupDAvantage } from '../../designations';
 import { t } from '../../../i18n';
 import type { BattleActionMode } from '../../../data/schemas/defs/combat/actions';
 import { barreDuGeste } from './porte';
-import { ACTION_GATES } from '../../actionRegistry';
+import { ACTION_GATES } from '../../gestesOfferts';
 import { refusHorsDEtatDAgir } from '../../refusDuTour';
 import { ouvrirLEtape } from '../../rollSeam';
 import { elanAuPlafond, skillAdvantageCap } from '../../../engine/skillCombatApps';

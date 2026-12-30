@@ -1,5 +1,5 @@
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { propulsionEnJeu, type EtatDuVent } from '../shipCrew';
+import { propulsionEnJeu, type EtatDuVent } from '../conseilDeBord';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -16,7 +16,7 @@ import type { Get } from '../flowTypes';
 import type { CorpsDuNavire } from '../../engine/corpsDuNavire';
 import type { Jeu } from '../etat';
 import { garanti } from '../../lib/garanti';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { NavireEnRoute } from './coque';
 import { voyageShip } from './coque';
 

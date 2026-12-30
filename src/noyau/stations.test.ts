@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { postesToStations, battleScenesToStations } from './stations';
 import { posteAnchor, applyShipPostes } from './monde/shipPostes';
-import { battleSceneById } from './massBattleFlow';
+import { battleSceneById } from './chocDeBataille';
 import { hydratePoste } from '../engine/items/postes';
 import type { Combatant, ShipPoste, FireArc } from '../engine/types';
 import type { Scene } from './monde/scene';

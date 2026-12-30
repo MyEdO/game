@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
-import { memeCleDObjectif } from '../etat';
-import type { Compagnie, Jeu, Objective } from '../etat';
+import { memeCleDObjectif } from '../etatDeBataille';
+import type { Compagnie, Jeu } from '../etat';
+import type { Objective } from '../etatDeBataille';
 import type { Combatant } from '../../engine/types';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';

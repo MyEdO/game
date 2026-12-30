@@ -7,7 +7,7 @@ import { verserEnBourse } from './bourse.testkit';
 import { allumerLesEtapes, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import { nomDe } from '../engine/nom';
 import { trajetsDepuis } from './carteEnVue';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

@@ -9,27 +9,16 @@ import { capterLesEntrees, ouvrirLeBanc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { bus, EVT } from '../bus';
 import { draineCascade } from '../cascade.testkit';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
+import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { garanti } from '../../lib/garanti';
 import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
-import {
-  buildHero,
-  caracteristiquesTirees,
-  desDesDotations,
-  draftWealth,
-  especesQuiOffrent,
-  ilManqueUnDe,
-  recrueDeLaCarriere,
-  speciesTalentRandomDrawn,
-  tiragesDeTalentAFaire,
-  validateStep,
-  withCareer,
-  withSpecies,
-  type CreatorDraft,
-} from './brouillon';
+import { buildHero, validateStep } from './choixDuBrouillon';
+import { caracteristiquesTirees, desDesDotations, draftWealth, ilManqueUnDe, speciesTalentRandomDrawn, tiragesDeTalentAFaire } from './brouillon';
+import { especesQuiOffrent, recrueDeLaCarriere, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonDeLaPartie, cleDuGesteDeCreation, rubriquesDeLaPage, tirerLaBourse } from './vueDeLaCreation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { bourseOf } from '../../engine/bourse';

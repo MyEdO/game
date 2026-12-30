@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { lesDesA } from '../battleRng.testkit';
-import { cleDeTour, type BattleState } from '../etat';
+import { cleDeTour, type BattleState } from '../etatDeBataille';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
 import { corpsDe, directionDesCorps } from '../../noyau/monde/footprint';

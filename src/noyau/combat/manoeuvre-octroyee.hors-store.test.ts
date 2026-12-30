@@ -17,7 +17,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { fileDesGratuites } from './gratuites';
-import { availableAttacks } from '../combatManeuvers';
+import { availableAttacks } from '../effetsDeManoeuvre';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
 import { attaqueEnCours } from './attaqueEnCours';

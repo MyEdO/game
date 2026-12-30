@@ -7,7 +7,7 @@ import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
-import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
 import { contenu } from '../contenu';
 import { demarrer } from '../page';

@@ -28,10 +28,13 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { designeDuSujet, rollLine, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
-import type { IssuesDesCamps } from '../engine/combat';
-import { startCascade, runCascadeImmediate, attendUnVraiChoix, pushStep, clampStepAmount, porteursDeLEtape, compteurDeSequence } from './cascade';
+import type { IssuesDesCamps } from '../engine/toucheResolue';
+import { startCascade, pushStep, porteursDeLEtape } from './cascade';
+import { runCascadeImmediate, attendUnVraiChoix } from './piloteDeCascade';
+import { clampStepAmount } from './jetDeLEtape';
+import { compteurDeSequence } from './sequenceOuverte';
 import { type GenreDEtape } from './tablesPosees';
-import { type RaisonDuRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   contexteDuJet,
   type CadreDuTest,
@@ -437,7 +440,7 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
   /** DR déjà cumulé d'un Test étendu (`RollParticipant.extendedDrDone`). */
   extendedDrDone?: number;
   /** ENJEU du jet (#1117). Un `FlowTest` de donnée qui n'en écrit pas dérive le sien de l'entité qui
-   *  l'exige (`withDerivedStake`, `combat/triggeredTest.ts`). */
+   *  l'exige (`withDerivedStake`, `combat/jetDuTestDeclenche.ts`). */
   stake: StakeRef;
   meta?: CascadeStepMeta;
   /** SECONDE LECTURE du MÊME dé (Test combiné, `LDB 12 l.202-208`) : la seconde valeur que ce jet

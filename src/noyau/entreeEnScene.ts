@@ -7,10 +7,11 @@ import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { emettreLeDeplacement } from './combatPlacement';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
-import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { signalerLesMatieres } from './metauxEtGemmes';
@@ -18,10 +19,11 @@ import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, reprendreLaPileALArrivee, resumeSuspendedCascade } from './cascade';
-import { cloreLeCombatQuitte } from './combat/finDeCombat';
+import { reprendreLePilote, reprendreLaPileALArrivee, resumeSuspendedCascade } from './piloteDeCascade';
+import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences } from './cascade';
+import { cloreLeCombatQuitte } from './combat/victoire';
 import { emmenerLesInvocations } from './summonFlow';
-import * as partyFlow from './partyFlow';
+import * as compositionDuGroupe from './compositionDuGroupe';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
 import { sceneApresLeCombat } from './monde/zones';
@@ -43,6 +45,7 @@ import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
 import type { Applique } from '../engine/faits';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
@@ -159,7 +162,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const poserLesInvocations = emmenerLesInvocations(get, set);
     const quittee = get().scene;
-    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
+    const leaving = compositionDuGroupe.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
     const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe

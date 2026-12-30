@@ -14,14 +14,15 @@ import type { Combatant } from '../engine/types';
 import type { OpDeLOccupant } from '../engine/ops/contexte';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { PossessionVivante } from '../engine/possession';
-import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
+import type { AnnonceDEtape, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './tableDEtape';
+import type { CascadeApplier } from './cascade';
 import type { CombatHook } from './combatHooks';
 import type { HitModifier } from './combat/hitModifiers';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import type { RevealEntry } from './pendings/critique';
 import type { Jeu } from './etat';
-import type { ManeuverPostHitHook } from './combatManeuvers';
+import type { ManeuverPostHitHook } from './effetsDeManoeuvre';
 import type { PolitiqueDeGarde } from './etapesATable';
 import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
@@ -35,12 +36,12 @@ import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as prismeDePouvoir from './prismeDePouvoir';
 import type * as gesteDArete from './gesteDArete';
-import type * as partyFlow from './partyFlow';
+import type * as compositionDuGroupe from './compositionDuGroupe';
 import type * as usureDArmure from './usureDArmure';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
-import type * as triggeredTest from './combat/triggeredTest';
+import type * as testsSubis from './combat/testsSubis';
 import type * as turnHooks from './combat/turnHooks';
 import type * as tourbillon from './combat/tourbillon';
 import type * as vortex from './combat/vortex';
@@ -48,6 +49,8 @@ import type * as agonie from './combat/agonie';
 import type * as cibleAcquise from './cibleAcquise';
 import type * as effets from './effets/etapes';
 import type * as registre from './combat/registre';
+import type * as etapesDuDuel from './combat/etapesDuDuel';
+import type * as etapesDesSuites from './combat/etapesDesSuites';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as problemeDeVehicule from './problemeDeVehicule';
 import type * as ventVariable from './ventVariable';
@@ -71,17 +74,17 @@ import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
 import type * as lienDeLaBete from './lienDeLaBete';
 import type * as lieuFlow from './lieuFlow';
-import type * as merchantFlow from './merchantFlow';
+import type * as inspectionDeLEtal from './inspectionDeLEtal';
 import type * as massBattleFlow from './massBattleFlow';
 import type * as paieDesAmbitions from './paieDesAmbitions';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
 import type * as rompreLeContact from './rompreLeContact';
-import type * as poursuiteComplexe from './poursuiteComplexe';
+import type * as etapesDeLaPoursuite from './etapesDeLaPoursuite';
 import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
-import type * as restFlow from './restFlow';
+import type * as ouvertureDuRepos from './ouvertureDuRepos';
 import type * as airVoyageFlow from './airVoyageFlow';
 import type * as pieceCoincee from './pieceCoincee';
 import type * as plongee from './plongee';
@@ -123,7 +126,7 @@ import type * as reparationEnRoute from './reparationEnRoute';
 import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as machineEnRoute from './machineEnRoute';
-import type * as travelFlow from './travelFlow';
+import type * as avanceeDuTrajet from './avanceeDuTrajet';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
@@ -166,14 +169,15 @@ export type GenreDEtape =
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
-  | (typeof triggeredTest.GENRES_D_ETAPE)[number]
+  | (typeof testsSubis.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof agonie.GENRES_D_ETAPE)[number]
   | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof tourbillon.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]
   | (typeof effets.GENRES_D_ETAPE)[number]
-  | (typeof registre.GENRES_D_ETAPE)[number]
+  | (typeof etapesDuDuel.GENRES_D_ETAPE)[number]
+  | (typeof etapesDesSuites.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof problemeDeVehicule.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
@@ -187,7 +191,7 @@ export type GenreDEtape =
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
-  | (typeof partyFlow.GENRES_D_ETAPE)[number]
+  | (typeof compositionDuGroupe.GENRES_D_ETAPE)[number]
   | (typeof etapesATable.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
@@ -200,16 +204,16 @@ export type GenreDEtape =
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
-  | (typeof merchantFlow.GENRES_D_ETAPE)[number]
+  | (typeof inspectionDeLEtal.GENRES_D_ETAPE)[number]
   | (typeof massBattleFlow.GENRES_D_ETAPE)[number]
   | (typeof portFlow.GENRES_D_ETAPE)[number]
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
   | (typeof rompreLeContact.GENRES_D_ETAPE)[number]
-  | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
+  | (typeof etapesDeLaPoursuite.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuDesengage.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
-  | (typeof restFlow.GENRES_D_ETAPE)[number]
+  | (typeof ouvertureDuRepos.GENRES_D_ETAPE)[number]
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
@@ -245,7 +249,7 @@ export type GenreDEtape =
   | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
   | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
   | (typeof machineEnRoute.GENRES_D_ETAPE)[number]
-  | (typeof travelFlow.GENRES_D_ETAPE)[number]
+  | (typeof avanceeDuTrajet.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
@@ -253,7 +257,7 @@ export type GenreDEtape =
   | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
-  | (typeof partyFlow.GENRES_D_ETAPE)[number]
+  | (typeof compositionDuGroupe.GENRES_D_ETAPE)[number]
   | (typeof testsDeScene.GENRES_D_ETAPE)[number]
   | (typeof usureDArmure.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
@@ -272,7 +276,7 @@ export type RegleDeSucces = (typeof voyageEnMer.REGLES_DE_SUCCES)[number];
 export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof chantier.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof prismeDePouvoir.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof effets.ISSUES_DE_TEST_ETENDU)[number] | (typeof verrous.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof voyageEnMer.INTERRUPTIONS_DE_PERIL)[number]
-  | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];
+  | (typeof avanceeDuTrajet.INTERRUPTIONS_DE_PERIL)[number];
 
 /** La valeur d'une entrée de chaque table fermée. */
 interface EntreesDesTables {

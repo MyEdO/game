@@ -8,7 +8,7 @@ import { confierLaSuite } from './effets/suites';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import type { PendingCascade } from './pendings/cascade';
 import type { Suite } from './pendings/cloture';
-import { emptyScene, type Dialogue } from './monde/scene';
+import { type Dialogue } from './monde/scene';
 import { effetDArgentDuGroupe } from './monde/flow';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { cleActionJouee } from './monde/usable';
@@ -37,6 +37,7 @@ import { corruptionDue } from './corruptionDue.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { banc, BE, coque, marin, opsDeChute, poserLeBanc } from './chute.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBanc();
 

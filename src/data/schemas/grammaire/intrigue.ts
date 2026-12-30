@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { conditionCondCtxSchema } from './campagne';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { rangeeDeMethodeSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { metaDesChamps, nommerChamps, nommerNoeud, type MetaChamp } from './meta';
@@ -19,6 +19,7 @@ import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme, idDIconeSchema, issueDuTestSchema } from './valeurs/enums';
 import { maisonSchema } from './valeurs/source';
 import { bandeDeDR, plageSchema } from './valeurs/plages';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Les complexités d'une méthode, dans l'ordre. HEPG 51 l.65-79 */
 export const COMPLEXITES_D_INTRIGUE = { collection: 'complexites', catalogue: 'complexités de la méthode' } as const satisfies PorteeLocale;

@@ -5,7 +5,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
-import { hasCondition, isOutOfAction, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { faitsDe } from '../engine/faits';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { Combatant } from '../engine/types';

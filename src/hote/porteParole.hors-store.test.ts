@@ -20,7 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass } from '../engine/money';
 import { conversationParSujet, enScene, type ReponseEnScene } from './enScene';
 import { auSiege } from './geste.testkit';
-import { combattantDeLEcran, plateauEnVue } from './projection';
+import { combattantDeLEcran, plateauEnVue } from './figurinesEnVue';
 
 const [LA_GUILDE, LA_LIGUE] = LIVRE_DES_FACTIONS['factions.json'];
 sousLesFactionsDeTest([{ ...LA_GUILDE, traite: 'accords', captifs: 'rancon' }, { ...LA_LIGUE, traite: 'accords', captifs: 'rancon' }]);

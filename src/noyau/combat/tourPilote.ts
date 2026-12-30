@@ -1,7 +1,7 @@
 import { gestesDesEffets } from '../../engine/gesteOffert';
 import { nomDe } from '../../engine/nom';
-import type { BattleState, GesteDeSuite } from '../etat';
-import { tourEnCoursDe } from '../etat';
+import type { BattleState, GesteDeSuite } from '../etatDeBataille';
+import { tourEnCoursDe } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
 import type { Combatant, Difficulty } from '../../engine/types';
@@ -18,7 +18,8 @@ import { faitsDuLieu } from '../faitsDuLieu';
 import { inBattleId, corpsEntraines } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { isOutOfAction, canTakeAction, COND } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { canTakeAction } from '../../engine/porteeDUnTest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { climbEdgeBetween } from '../monde/escalade';
@@ -36,20 +37,23 @@ import { bus, EVT } from '../bus';
 import { combatAdvanceBlocked } from '../combatGate';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { pushCombatStep, drainPendingLog } from '../effets/journal';
-import { runCombatFlow, simpleBatchTestStep, type TestAEnjeu } from './triggeredTest';
-import { frappeDArmeJouable, availableAttacks } from '../combatManeuvers';
-import type { AttackOption } from '../combatManeuvers';
+import { runCombatFlow } from './triggeredTest';
+import { simpleBatchTestStep, type TestAEnjeu } from './jetDuTestDeclenche';
+import { frappeDArmeJouable, availableAttacks } from '../effetsDeManoeuvre';
+import type { AttackOption } from '../effetsDeManoeuvre';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { jouerPourLIA, passerDevant } from '../cascade';
+import { jouerPourLIA, passerDevant } from '../piloteDeCascade';
 import type { ActionsDuNoyau } from '../actionsDuNoyau';
 import { surfaceDuJet } from '../surfaceDesJets';
 import { entreeDeGeste } from '../../engine/journal';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant } from './arme';
 import type { ActionId } from './arme';
 import { peursDApproche, groupesDesSources } from './psychologie';
+import { COND } from '../../engine/etatsNommes';
 
 /** Un geste que mène le pilote du tour, devant tout geste de l'IA : sa frappe, ou sa Charge pas à pas. */
 export const estPilotee = (geste: GesteDeSuite | undefined): geste is Extract<GesteDeSuite, { reprise?: GesteDeSuite }> =>

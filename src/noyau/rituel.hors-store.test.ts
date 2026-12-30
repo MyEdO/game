@@ -9,7 +9,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -33,6 +33,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const RITUEL = 'impregner-un-baton';
 const ACTIVITE = 'accomplir-un-rituel';

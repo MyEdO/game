@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { validateScene } from './validateScene';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { HEAL_SKILL } from '../engine/healing';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 it('la fiche du même veilleur dépend du catalogue reçu', () => {
   const vide = catalogueDeTest({});

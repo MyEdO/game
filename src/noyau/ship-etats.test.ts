@@ -1,7 +1,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { fireConditionEffects } from './triggeredEffects';
-import { stacks, poserLEtat } from '../engine/conditions';
+import { fireConditionEffects } from './declenchement';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 

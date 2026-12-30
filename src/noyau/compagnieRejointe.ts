@@ -7,7 +7,7 @@
  * attend qu'on le lui propose (`seDirePret`, MyEdO/game#7781).
  */
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { refusDeLaBande } from '../engine/factions';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
@@ -27,7 +27,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { declinerLAffiche, lieuDeRecrutement, retirerLAffiche, type AfficheDeRecrutement } from './recrutement';
-import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './partyFlow';
+import { engagerLeHeros, patchDeLaMiseEnReserve, refusDeMettreEnReserve, transfererLeReserviste } from './compositionDuGroupe';
 import { bandesDesJoueurs } from './sieges';
 
 /** Ce que joue le groupe à une compagnie de son lieu : partir avec elle, ou la quitter, et pourquoi il ne le peut pas. */

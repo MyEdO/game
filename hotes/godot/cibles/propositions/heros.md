@@ -144,7 +144,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   ou écrit (LDB 06 l.274) ; un feuillet signé où se choisit la Motivation (l.116) parmi celles des livres
   (`src/data/motivations.json`), à la liste du kit (`listeAChoisir`).
 - À valider : la vue de l'hôte ne sert pas encore la saisie du nom (transition
-  `withEtatCivil`, `brouillon.ts:808` ; #3009).
+  `withEtatCivil`, `choixDuBrouillon.ts` ; #3009).
 
 ## creation-presentation (10/10)
 - L'état monte le gabarit `parcours` du kit à `CREATION.presentation` : la tête, les Blessures, les réserves, le signe,

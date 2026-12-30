@@ -7,9 +7,10 @@ import { nommerChamps } from './meta';
 import { enumNomme, equipeSchema, palierDuJetSchema } from './valeurs/enums';
 import { bandeDeDR } from './valeurs/plages';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { stageOutcomeSchema } from './mecanique/valeursDOp';
 import { refs } from './ref';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 export const battleOutcomeTargetSchema = enumNomme({
   might: 'Puissance courante',
@@ -40,7 +41,7 @@ export const battleCondSchema = enumNomme({
   combatLost: 'Combat perdu',
 });
 
-/** `ActivityResolver` (`src/engine/activities.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
+/** `ActivityResolver` (`src/engine/equipageDEtape.ts`) — VOCABULAIRE FERMÉ des résolveurs bespoke
  *  d'Activité (dispatch `runActivityResolver`/`seaActivities`/`travelPostes`/`battleActivities`).
  *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
 export const activityResolverSchema = z.enum([

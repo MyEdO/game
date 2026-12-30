@@ -30,7 +30,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTest';
+import { simpleTriggeredTestStep, withDerivedStake } from './combat/jetDuTestDeclenche';
 import { combatConditionCtx } from './combat/flowEval';
 import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -67,7 +67,8 @@ import { flowDUsage } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { trappingDuCatalogue } from '../engine/items/naissance';
-import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
+import type { FaitsDuLieu } from '../engine/conditionsDuFlux';
+import type { TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLInventaire } from '../engine/items/pose';
@@ -363,7 +364,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
     const portes: [string, string][] = [
       ['resolveFlowTest', 'src/noyau/combat/triggeredTest.ts'],
       ['resolveInlineFlowTest', 'src/noyau/testSansFenetre.ts'],
-      ['bandeTriggeredTest', 'src/noyau/combat/triggeredTest.ts'],
+      ['bandeTriggeredTest', 'src/noyau/combat/testsSubis.ts'],
     ];
     const RACINE = fileURLToPath(new URL('../..', import.meta.url));
     const absentes = portes.filter(([nom, fichier]) =>

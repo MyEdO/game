@@ -14,7 +14,7 @@ import { peutTenter } from '../../engine/skills';
 import { zoneDeMer } from '../../engine/seaNavigation';
 import type { SignalDuPort } from '../../data/schemas/defs/mer/naval-ports';
 import { conditionCtxDe } from '../bourseFlow';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import type { LigneDeDR } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import { monoStep, idDansLaSequence } from '../rollSeam';

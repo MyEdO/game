@@ -20,7 +20,7 @@ import { bus, EVT } from './bus';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyZoneCrossings } from './combatPlacement';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
 import {
@@ -33,13 +33,14 @@ import {
 } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie } from './monde/gestesDePorte';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import { computeStateVisible, exploreAvec, type VisionInput } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const libre = (s: Scene): Scene => ({ ...s, deplacement: 'libre', encounters: testScene().encounters });
 const bati = (...args: Parameters<typeof villeDe>) => libre(villeDe(...args));

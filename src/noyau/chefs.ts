@@ -10,7 +10,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -84,7 +84,8 @@ import {
   type RefDeChef,
 } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
-import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
+import { lieuxParDistance } from './routesDuPlan';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;

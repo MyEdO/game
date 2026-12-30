@@ -4,22 +4,16 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
-import {
-  bandeTriggeredTest,
-  frozenOpposedBatchStep,
-  resolveFlowTest,
-  rollFrozenOpposedAttacker,
-  sujetDeLOpposition,
-  surLeDRDuJeteur,
-  type TestAEnjeu,
-} from './triggeredTest';
+import { bandeTriggeredTest } from './testsSubis';
+import { frozenOpposedBatchStep, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur, type TestAEnjeu } from './jetDuTestDeclenche';
+import { resolveFlowTest } from './triggeredTest';
 import { runFlow } from '../effets/effets';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import { hasCondition } from '../../engine/conditions';
-import { applyTriggeredEffects } from '../triggeredEffects';
+import { applyTriggeredEffects } from '../declenchement';
 import { imposerLesD100 } from '../battleRng.testkit';
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { fixtureText } from '../../i18n/fixtureText';

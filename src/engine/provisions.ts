@@ -19,14 +19,8 @@ import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import {
-  isOutOfAction,
-  reconcilierLesBlessures,
-  removeActiveEffects,
-  effetActif,
-  syncDerivedConditions,
-  perteSansCritique,
-} from './conditions';
+import { isOutOfAction } from './poseDesEtats';
+import { reconcilierLesBlessures, removeActiveEffects, effetActif, syncDerivedConditions, perteSansCritique } from './conditions';
 import { suspendSource } from './suspension';
 import { qualitesQuiServent } from './pieceDArmure';
 import { valeurSansTirage } from './formule';

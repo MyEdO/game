@@ -5,7 +5,7 @@
  */
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, expect, it } from 'vitest';
-import { emptyScene, heightAt, tileAt, type Scene } from './monde/scene';
+import { heightAt, tileAt, type Scene } from './monde/scene';
 import { IdentiteNonPatchable, TypeNonNomme, editEntity } from './sceneEdit/entites';
 import { addArchitectureBody, addFacadeSection, addStoreyAbove } from './sceneEdit/architecture';
 import { appliquerOutil, validerRectangle, type GesteDOutil } from './sceneEdit/outils';
@@ -14,6 +14,7 @@ import { placeStairFlight } from './stairFlight';
 import { buildScene, type MapSpec } from './mapSpec';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DECOR = decorBoiteDeTest(idDeFixtureSousCatalogue('prop', 'tonneau-de-geste', undefined, catalogueDeTest({})));
 const CAT = catalogueDeTest({

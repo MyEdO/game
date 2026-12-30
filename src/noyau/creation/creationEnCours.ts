@@ -17,41 +17,39 @@
  */
 import {
   avecLeJetDeCarriere,
-  avecLeJetDeCarriereVecue,
   avecLeJetDAcces,
   avecLaMutationDOption,
-  mutationDOptionATirer,
   avecLeJetDEspece,
   avecLeSecondLancer,
-  avecLaFaceDeCaracteristique,
-  avecLeJetDuSigne,
-  avecLeJetDeLAstre,
-  avecLeJetDuTalent,
-  avecLeJetDuPhysique,
-  avecLesRangsDuNom,
-  avecLaSpecialisation,
-  desDesDotations,
-  desDuPhysique,
-  destineeDuBrouillon,
   draftSpecies,
-  draftStatus,
-  draftWealth,
   especesOffertes,
   rangeesDuTirageDEspece,
   tirageEntier,
   varianteDuJet,
   variantesOffertes,
-  withFaction,
-  withEtatCivil,
   withVariante,
   type CreatorDraft,
-  refusDesJets,
+} from './tiragesDuBrouillon';
+import {
+  avecLeJetDeCarriereVecue,
+  mutationDOptionATirer,
+  avecLaFaceDeCaracteristique,
+  avecLeJetDuSigne,
+  avecLeJetDeLAstre,
+  avecLeJetDuTalent,
+  avecLaSpecialisation,
+  desDesDotations,
+  destineeDuBrouillon,
+  draftStatus,
+  draftWealth,
   specialisationsLibres,
   speciesTalentRandomDrawn,
   tiragesDeTalentAFaire,
 } from './brouillon';
+import { avecLeJetDuPhysique, avecLesRangsDuNom, desDuPhysique, withFaction, withEtatCivil, refusDesJets } from './choixDuBrouillon';
 import { remplirJusquAuTirage } from './defauts';
-import { apresLeGeste, brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon, type GesteDuBrouillon } from './vueDeLaCreation';
+import { apresLeGeste, type GesteDuBrouillon } from './pagesDeLaCreation';
+import { brouillonDeLaPartie, gestesOfferts, porteurDuBrouillon } from './vueDeLaCreation';
 import {
   intentionDEngagement,
   refusDeLEdition,
@@ -71,13 +69,13 @@ import type { ValidationsDeFenetre } from '../validationDeFenetre';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import { decidingSeat } from '../netOwnership';
 import { nomDuSiege, siegeDe } from '../sieges';
-import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
+import { recruterLeHeros, remplacerLeHeros } from '../compositionDuGroupe';
 import { admisParLOrigine } from '../origines';
 import { refuserGeste } from '../refusVisible';
 import { dieStep } from '../etapesSansTest';
 import { openSequence, type JetDeSource } from '../rollSeam';
 import { tableStep } from '../etapesATable';
-import type { TableStepDef } from '../cascade';
+import type { TableStepDef } from '../tableDEtape';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { mutationTableStep } from '../corruptionFlow';
@@ -89,7 +87,8 @@ import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalog
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
+import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';

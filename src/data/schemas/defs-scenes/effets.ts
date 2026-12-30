@@ -8,7 +8,7 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * qu'une récursion mutuelle en deux `discriminatedUnion` inférés ne compile pas (TS7022) : le
  * montage qui tient est `z.ZodType<T> = z.lazy(…)`, où le type manuscrit est l'ANNOTATION.
  *
- * Le `flowSchema` de la grammaire (`grammaire/mecanique/opsRecursives.ts`) reste `Flow<EffectOp>` : sa feuille
+ * Le `flowSchema` de la grammaire (`grammaire/mecanique/declarationsRecursives.ts`) reste `Flow<EffectOp>` : sa feuille
  * `do` est la seule op mécanique. `sceneFlowSchema` ci-dessous est le MÊME arbre, produit par la
  * fabrique `arbreDeFlow` de la grammaire, paramétré sur l'union `Effect` complète
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
@@ -33,7 +33,8 @@ import { LIEUX_DU_PROJET } from '../grammaire/route';
 import { idDeLieuSchema } from '../grammaire/lieu';
 import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
-import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
+import { participantsHorsDeLeurTest } from '../../../engine/marcheDuFlux';
+import { type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
@@ -288,7 +289,7 @@ export type Effect =
  *  Ce schéma valide les DEUX racines authorées — `src/scenes` ET `src/data` (`effets.test.ts`) : il
  *  dit la FORME d'un Effet, pas le vocabulaire d'une scène. La cible d'une op de navire ou d'attaques subies se juge à
  *  sa feuille (`effectOpDeSceneSchema`) ; le reste de ce qu'un Effet de SCÈNE peut viser se juge à la scène
- *  (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/effets/effets.ts`). #5663 */
+ *  (`validateScene` → `EFFECT_HANDLERS.ops.refs`, `noyau/effets/effetsDuCorps.ts`). #5663 */
 export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
   z.discriminatedUnion('type', [
     setFlagSchema,

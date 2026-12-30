@@ -1,15 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  traumaById,
-  consolidateAmputations,
-  setTraumaCount,
-  traumaCumulOps,
-  traumaCharPenalties,
-  traumaFicheById,
-  permanentAmputations,
-  avecSequelles,
-  type SequelleNeuve,
-} from './trauma';
+import { traumaById, consolidateAmputations, setTraumaCount, traumaCumulOps, permanentAmputations } from './evolutionDesTraumas';
+import { traumaCharPenalties, traumaFicheById, avecSequelles, type SequelleNeuve } from './trauma';
 import type { Combatant, HitLocation } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';

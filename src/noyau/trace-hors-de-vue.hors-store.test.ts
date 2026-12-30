@@ -28,7 +28,7 @@ import type { Jeu } from './etat';
 import { personneDuDecideurAuto, personnesCandidates } from './personneChoisie';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { actorIn } from './monde/combatants';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -40,12 +40,14 @@ import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteOuNomDe } from '../engine/journal.testkit';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { drFixe } from '../engine/tests.testkit';
 import { lancerLAttaque } from './attaque.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const INCONNU = t('vision.horsDeVue');
 

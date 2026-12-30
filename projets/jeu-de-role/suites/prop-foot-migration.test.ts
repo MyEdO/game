@@ -6,7 +6,7 @@ import { findPropById } from '../../../src/data/index';
 import { type SceneEntity } from '../../../src/noyau/monde/scene';
 import { sceneMetresPerTile } from '../../../src/geometry/grid';
 import { empreinteDuProp } from '../../../src/data/schemas/props.types';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import type { AreneSceneFactory } from '../campagnes/arene/scenes.d.mts';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 

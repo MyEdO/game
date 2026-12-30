@@ -7,12 +7,12 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { draineCascade } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',

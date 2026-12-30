@@ -6,10 +6,11 @@
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { TestDOption } from '../data/schemas/defs/regles/activities';
-import { activityById, designeDe } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { designeDe } from '../engine/equipageDEtape';
 import type { VoieDuTest } from '../engine/skills';
 import { isImpressiveFailure } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';

@@ -77,7 +77,7 @@ describe('garde-fou commentaires — renvoi de ligne vers du code (#2962)', () =
     expect(nb('src/x.ts', '// `src/geometry/iso.ts` : 0 au sud-est, `formule.ts` : 3044 arêtes')).toBe(0);
     expect(nb('src/x.ts', '// `combatFlow.ts` lignes de code, `a.ts`#ancre')).toBe(0);
     expect(nb('src/x.ts', '// voir docs/architecture.md:12 et donnees.json:3')).toBe(0);
-    expect(nb('src/x.ts', '// `remplacerLeHeros` (`src/noyau/partyFlow.ts`)')).toBe(0);
+    expect(nb('src/x.ts', '// `remplacerLeHeros` (`src/noyau/compositionDuGroupe.ts`)')).toBe(0);
     expect(nb('src/x.ts', '// le type x.tsxy:3 et x.tsxy EDOC 085 l.3')).toBe(0);
     expect(nb('src/x.ts', 'const s = "src/noyau/partyFlow.ts:767";')).toBe(0);
   });

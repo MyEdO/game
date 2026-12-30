@@ -23,7 +23,8 @@ import { avecSesAcquis, sansSesAcquis } from '../../engine/suspension';
 import { jeterLAttaqueEnAttente, refusDuJetNul } from './resolution';
 import { controlsCombatant } from '../netOwnership';
 import { refuserGeste } from '../refusVisible';
-import { passerDevant, passerLEtapeCourante, pushStep } from '../cascade';
+import { passerDevant, passerLEtapeCourante } from '../piloteDeCascade';
+import { pushStep } from '../cascade';
 import { coupNonParti, poursuivreSansLeCoup } from './porterLeCoup';
 import { distanceDeLAttaque, tirImposeEnAttente } from './environnement';
 import { enfilerAuJournal, revealPurpose } from '../effets/journal';
@@ -52,19 +53,13 @@ import { voisinsDeLaZone, detruireLesHordesVoisines } from './apresLeLancer';
 import type { PoseCouverte, PoseDeZone } from '../monde/zones';
 import { choixDuLanceur, drDeSurincantation, effectiveSpellOf, epreuveDue } from './surincantation';
 import { ancreDeLaZdE } from '../../engine/spellRange';
-import {
-  type CastResult,
-  type MissileResult,
-  castAfterCrit,
-  castInfoIsPrayer,
-  entreeDIncantation,
-  evaluateMissile,
-  niSansFocalisation,
-  porteeDeLaVisee,
-} from '../../engine/magic';
+import { type CastResult, niSansFocalisation, porteeDeLaVisee } from '../../engine/magic';
+import { type MissileResult, castAfterCrit, entreeDIncantation, evaluateMissile } from '../../engine/testDeMagie';
+import { castInfoIsPrayer } from '../../engine/canauxDeMagie';
 import { agitApresSaPose, centreDirectDeLaZone, deDuSortDu, dureeDuLancer, pousserLeDeDuSort, sourceDuSort, toucheSansJet } from './lancer';
 import { echelleDe, echelleDuFait } from '../../geometry/grid';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { distanceEntre } from '../../engine/grid';
 import { castSightBlocked } from './deplacement';
 import type { CoupRetenu } from '../pendings/gels';

@@ -5,9 +5,9 @@
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { spawnEnemy } from './monde/spawn';
-import { emptyScene } from './monde/scene';
 import type { EtatDeJeu } from './etat';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Arène minimale au sol de départ (combatantClickActs dérive l'affordance d'attaque → besoin d'une scène). */
 const arena = () => emptyScene('s', 16, 12);

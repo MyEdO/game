@@ -15,7 +15,7 @@ import {
   toDate,
   totalDesBourses,
 } from '../../../src/noyau';
-import { rollTableStep } from '../../../src/noyau/cascade';
+import { rollTableStep } from '../../../src/noyau/tableDEtape';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
 import { jeuBranche } from '../../../src/noyau/branchement';

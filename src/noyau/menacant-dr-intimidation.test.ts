@@ -8,7 +8,7 @@
  * verrouille les deux versants : le bonus RÉEL par le canal canonique, et l'absence de doublon.
  */
 import { describe, it, expect } from 'vitest';
-import { talentsFromBook } from './monde/spawn';
+import { talentsFromBook } from './monde/variantesDuProfil';
 import { findCreatureById } from '../data/index';
 import type { Combatant } from '../engine/types';
 import { skillDRBonus, talentTestSLBonus } from '../engine/drDuPorteur.testkit';

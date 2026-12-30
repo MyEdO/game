@@ -21,8 +21,9 @@ import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
 import { constaterLesMisesHorsDeCombat, openCombatEndCascade } from './combat/finDeCombat';
 import { avecLaPosition, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import { emptyScene } from './monde/scene';
-import { openRestNight, type PendingRest } from './restFlow';
+import { openRestNight } from './ouvertureDuRepos';
+import { type PendingRest } from './chambresDuRepos';
+import { emptyScene } from './monde/sceneNeuve';
 
 const vide = catalogueDeTest({});
 const HEURES = idDeFixtureSousCatalogue('maladie', 'heures-de-test', undefined, vide);
