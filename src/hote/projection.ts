@@ -217,6 +217,7 @@ import {
   dessinDeLEmbleme,
   dessinDuCorps,
   dessinDeLaTete,
+  humeurDeLaTenue,
   dessinDeLaCoiffure,
   dessinDeLaPiece,
   porteesDeLaTenueDeRace,
@@ -224,6 +225,7 @@ import {
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   COUCHES_DE_PAYSAGE,
@@ -810,18 +812,25 @@ export const dessinDuCorpsPorte = (forme: FormeDuCombattant | null | undefined):
 
 /** La tête que porte une portée, à peindre par l'hôte : son dessin, l'allure et le corps dessiné de sa race, et le dessin
  *  de chaque coiffure portée. */
-export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[] };
+export type TeteDessinee = DessinDeLaTete & Omit<SilhouetteDeLaRace, 'coiffures'> & { coiffures: DessinDeLaCoiffure[]; humeur?: Humeur };
+
+/** Les coiffures que porte la portée `portee`, dessinées, hors celle que sa race porte en commun. */
+export const coiffuresDessineesPortees = (portee: PorteeDeComposition | null | undefined): DessinDeLaCoiffure[] =>
+  (portee?.portees ?? []).flatMap(({ cle }) => (cle.champ === 'coiffure' ? [dessinDeLaCoiffure(cle)] : []));
 
 /** La tête que porte la portée `portee` (`dessinDeLaTete`), sous la silhouette de sa race de rendu, dont la tête porte
  *  l'id (`silhouetteDeLaRace`), coiffée de la coiffure de sa race pour son sexe puis de chaque coiffure qu'elle porte,
- *  chacune une fois (`dessinDeLaCoiffure`) ; aucune sans tête. MyEdO/game#6432 #6464 */
+ *  chacune une fois (`dessinDeLaCoiffure`), à l'humeur de sa tenue ; aucune sans tête. MyEdO/game#6432 #6464 */
 export function teteDessineePortee(portee: PorteeDeComposition | null | undefined): TeteDessinee | undefined {
   const tete = portee?.portees.find(({ cle }) => cle.champ === 'tete');
   if (!portee || !tete) return undefined;
   const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
   const deLaRace = coiffures[portee.sex]?.id;
-  const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
-  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+  const portees = coiffuresDessineesPortees(portee);
+  const commune = deLaRace && dessinDeLaCoiffure({ id: deLaRace });
+  const tenue = portee.portees.find(({ par }) => par?.type === 'tenue')?.par?.id, humeur = tenue === undefined ? undefined : humeurDeLaTenue(tenue);
+  const remplacee = !commune || portees.some(({ auVisage }) => auVisage === commune.auVisage);
+  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, ...(humeur && { humeur }), coiffures: [...(remplacee ? [] : [commune]), ...portees] };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la

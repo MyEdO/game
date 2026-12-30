@@ -23,7 +23,10 @@ const disqueDu = (fichier: string): unknown => versDisque(BIBLIOTHEQUE[fichier])
 describe('parserSousCatalogue — chaque document de la bibliothèque, en sa forme disque', () => {
   it('chaque document livré est accepté', () => {
     const cat = catalogueDuProcessus();
-    const refus = SCHEMA_DEFS.flatMap(({ file, schema }) => (parserSousCatalogue(schema as z.ZodType, disqueDu(file), cat).success ? [] : [file]));
+    const refus = SCHEMA_DEFS.flatMap(({ file, schema }) => {
+      const r = parserSousCatalogue(schema as z.ZodType, disqueDu(file), cat);
+      return r.success ? [] : [`${file} : ${r.error.issues[0].path.join('.')} : ${r.error.issues[0].message}`];
+    });
     expect(refus, `${refus.length} refus sur ${SCHEMA_DEFS.length} documents`).toEqual([]);
   });
 });
