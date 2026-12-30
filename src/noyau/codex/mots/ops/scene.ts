@@ -88,13 +88,19 @@ function revelation(o: Extract<GameOp, { op: 'reveler' }>, cat: Catalogue): stri
 }
 
 export const MOTS_DE_LA_SCENE = {
-  phenomene: (o, cat) => (o.pose
-    ? t('codex.op.phenomene.pose', { phenomene: refLabel('arcanePhenomena', { id: o.pose.id }, undefined, cat) })
-      + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
-      + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')
-      : o.fluxSansMaitre ? t('codex.op.phenomene.fluxSansMaitre')
-    : t('codex.op.phenomene.neutralise', { phenomenes: listeEt((o.neutralise ?? []).map((id) => refLabel('arcanePhenomena', { id }, undefined, cat))) }))
-    + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + pendant(o, cat),
+  phenomene: (o, cat) => {
+    const noms = (ids: readonly string[]) => listeEt(ids.map((id) => refLabel('arcanePhenomena', { id }, undefined, cat)));
+    const clauses = [
+      ...(o.retire ? [t('codex.op.phenomene.retire', { phenomenes: noms(o.retire) })] : []),
+      ...(o.pose ? [t('codex.op.phenomene.pose', { phenomene: noms([o.pose.id]) })
+        + (o.pose.dr === undefined ? '' : t('codex.op.phenomene.dr', { dr: humanizeFormula(o.pose.dr, cat) }))
+        + (o.pose.ventsDeMagie ? t('codex.op.phenomene.vents', { vents: listeEt(o.pose.ventsDeMagie.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')] : []),
+      ...(o.fluxSansMaitre ? [t('codex.op.phenomene.fluxSansMaitre')] : []),
+      ...(o.neutralise ? [t('codex.op.phenomene.neutralise', { phenomenes: noms(o.neutralise) })] : []),
+    ];
+    return listeEt(clauses) + (o.auLieu ? t('codex.op.phenomene.auLieu') : '') + (o.aDemeure ? t('codex.op.phenomene.aDemeure') : '')
+      + (o.dansJours === undefined ? '' : t('codex.op.phenomene.dansJours', { n: humanizeFormula(o.dansJours, cat) })) + pendant(o, cat);
+  },
   lierLaBete: (o, cat) => t('codex.op.lierLaBete', { trait: traitLisible(o.trait, undefined, cat) }),
   naitreLeFamilier: (o, cat) => o.creation ? t('codex.op.naitreLeFamilier.creature', {
     creature: refLabel('creatures', o.creation.creature, undefined, cat), domaine: refLabel('domains', o.creation.domain, undefined, cat),

@@ -56,6 +56,7 @@ import { crochetDuDecorAgrandi } from '../decorAgrandi';
 import { crochetDeLaPorte } from '../porteDuDecor';
 import { crochetDeRevelation } from '../revelation';
 import { crochetDeLEtatDuLieu } from '../etatsPosesDesLieux';
+import { crochetDuPhenomene } from '../magieDuLieu';
 import { crochetDeLaConception } from '../enfants';
 import { crochetDuRetraitDuJeu } from '../retraitDuJeu';
 import { crochetDuCiel } from '../meteoDuLieu';
@@ -93,7 +94,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(base.drDIncantation === undefined && lancer ? { drDIncantation: lancer.dr, drDOption: lancer.drDOption ?? 0 } : {}), ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaFrayeur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(base.onTempsDeMaladie ? { onTempsDeMaladie: base.onTempsDeMaladie } : {}),
   }, e);
@@ -491,7 +492,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
     ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDuPhenomene(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     ...crochetDuTourPerdu(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),

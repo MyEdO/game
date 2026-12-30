@@ -4,7 +4,10 @@
  * (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
  */
 import type { Jeu } from './etat';
-import type { MagicEnvironment } from '../engine/magicEnvironment';
+import type { Get, Set } from './flowTypes';
+import { lieuChange, phenomeneEnCours, type MagicEnvironment } from '../engine/magicEnvironment';
+import { entreeDeRefus } from '../engine/journal';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import { effetsAgissants } from '../engine/suspension';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
@@ -14,7 +17,8 @@ import { porteeEnCases } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatantsWithinRadius } from './monde/combatGeometry';
-import { sceneDuLieu as sceneDeLaPlace } from './monde/registreDesScenes';
+import type { Scene } from './monde/scene';
+import { magieDeLaScene } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -28,17 +32,42 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
   return !!ici && !!occ.case && combatantsWithinRadius(etat.scene, occ.case, undefined, porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(etat.scene)), [{ ...lanceur, pos: ici }], () => true).length > 0;
 }
 
+type EtatDesScenes = Pick<Jeu, 'scene' | 'sceneInstances' | 'gameTime'>;
+
+/** Les phénomènes en cours (`phenomeneEnCours`) de la scène `sceneId`, telle que le jeu l'a changée (`magieDeLaScene`). VDM 14 l.223-229 */
+export const phenomenesDeLaScene = (s: EtatDesScenes, sceneId: string): NonNullable<MagicEnvironment['phenomena']> =>
+  (magieDeLaScene(s, sceneId)?.phenomena ?? []).filter((o) => phenomeneEnCours(o, s.gameTime));
+
 /** Les autres lieux de la carte où se dresse l'un des phénomènes `ids`, quand le lieu du groupe en a un, hors combat. HEPG 42 l.231 */
-export function lieuxAuPhenomene(s: Pick<Jeu, 'scene' | 'battle' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], ids: readonly string[]): { id: IdDeLieu; label: string }[] {
+export function lieuxAuPhenomene(s: EtatDesScenes & Pick<Jeu, 'battle' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], ids: readonly string[]): { id: IdDeLieu; label: string }[] {
   const ici = lieuDuGroupe(s)?.id;
-  const la = s.battle ? [] : (s.worldMap?.places ?? []).filter((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.some((x) => ids.includes(x.id)));
+  const la = s.battle ? [] : (s.worldMap?.places ?? []).filter((p) => phenomenesDeLaScene(s, p.scene.id).some((x) => ids.includes(x.id)));
   return la.some((p) => p.id === ici) ? la.filter((p) => p.id !== ici).map((p) => ({ id: p.id, label: nomDuLieu(s.worldMap, p.id) })) : [];
 }
 
-/** Les phénomènes que déclarent les scènes des lieux à `km` au plus de celui du groupe (`lieuxALaRonde`). Lustria 53 l.136 */
-export function phenomenesALaRonde(s: Pick<Jeu, 'scene' | 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], km: number): string[] {
+/** Les phénomènes des scènes des lieux à `km` au plus de celui du groupe (`lieuxALaRonde`). Lustria 53 l.136 */
+export function phenomenesALaRonde(s: EtatDesScenes & Pick<Jeu, 'worldMap'> & Parameters<typeof lieuDuGroupe>[0], km: number): string[] {
   const ici = lieuDuGroupe(s)?.id;
-  return s.worldMap && ici ? lieuxALaRonde(s.worldMap, ici, km).flatMap((p) => sceneDeLaPlace(s.scene, p)?.magie?.phenomena?.map((x) => x.id) ?? []) : [];
+  return s.worldMap && ici ? lieuxALaRonde(s.worldMap, ici, km).flatMap((p) => phenomenesDeLaScene(s, p.scene.id).map((x) => x.id)) : [];
+}
+
+/** La scène dont le groupe change la magie : celle où il se tient (`sceneDuLieu`), en intermède celle du lieu où il séjourne. LDB 23 l.5 */
+const sceneAChanger = (s: Jeu): string | undefined => (s.interlude ? lieuDuGroupe(s)?.scene.id ?? s.scene?.id : sceneDuLieu(s)?.id);
+
+/** Le crochet d'`applyOps` qui JOUE l'op `phenomene` `aDemeure` (`OpsCtx.onPhenomeneADemeure`) : écrit `Scene.magie` de la scène où se tient le groupe,
+ *  ou sa mutation gardée quand une autre est en état. VDM 02 l.414-426 */
+export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'onPhenomeneADemeure'>> {
+  return {
+    onPhenomeneADemeure: (change, minutes) => {
+      const s = get(), id = sceneAChanger(s);
+      if (id === undefined) return [entreeDeRefus({ motif: 'horsDesLieux' })];
+      const avant = magieDeLaScene(s, id);
+      const magie = { ...avant, phenomena: lieuChange(avant?.phenomena ?? [], change, s.gameTime, s.gameTime + minutes, s.catalogue) } as Scene['magie'];
+      if (s.scene?.id === id) set({ scene: { ...s.scene, magie } });
+      else set({ sceneInstances: { ...s.sceneInstances, [id]: { ...(s.sceneInstances[id] ?? { removedEntityIds: [], flags: {} }), magie } } });
+      return [];
+    },
+  };
 }
 
 type EtatDuLieu = Pick<Jeu, 'scene' | 'interlude' | 'enSceneDepuis' | 'travelPlan' | 'travelRecap'>;
@@ -64,9 +93,9 @@ function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: C
  * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
  * tient dans ce rayon de sa case. TT 11 l.444
  */
-export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
+export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos' | 'gameTime'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
   const declare = sceneDuLieu(etat)?.magie ?? siteDeLActivite(etat, lanceur) ?? {};
-  const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => dansSonRayon(etat, o, lanceur)) } : declare;
+  const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),

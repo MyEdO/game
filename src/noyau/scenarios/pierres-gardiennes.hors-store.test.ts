@@ -1,0 +1,135 @@
+/** Le scénario « La pierre gardienne » joué par ses gestes : ses trois Rituels et ce que devient le lieu. VDM 02 l.414-426, l.546-600 ; VDM 14 l.156-229 */
+import { describe, expect, it } from 'vitest';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { MINUTES_PER_DAY } from '../../engine/clock';
+import { COND, poserLEtat } from '../../engine/conditions';
+import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
+import { scenario } from '../../scenes/test-scenarios/pierres-gardiennes';
+import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
+import { idDeLIncantation, jeterLIncantation } from '../incantation.testkit';
+import { lancerLeScenario } from '../lancementDeScenario';
+import { magieDuLieu } from '../magieDuLieu';
+import { emptyScene } from '../monde/scene';
+import { refusDuRituel } from '../rituelFlow';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+
+const [CREER, GRAVER, CORROMPRE] = ['creer-une-propriete-de-pierre-gardienne', 'graver-une-pierre-d-ogham', 'corrompre-une-pierre-gardienne'];
+const [REUSSI, MANQUE] = [5, 97];
+const [LIGNE, ATTRACTION] = ['ligne-de-force-artificielle', 'pierre-gardienne-attraction'];
+
+function ouvrir(...phenomenes: string[]): Banc {
+  const b = ouvrirLeBanc({ graine: 7, desFixes: true });
+  lancerLeScenario(b.getState, b.setState, lancementDuScenario(scenario, idsDeTest, b.getState().catalogue));
+  draineCascade(b.getState);
+  if (phenomenes.length) b.actions.entrerDansLaScene({ ...emptyScene('ailleurs', 10, 10), magie: { phenomena: phenomenes.map((id) => ({ id })) } } as never);
+  return b;
+}
+const morwen = (b: Banc) => b.getState().party[0]!;
+const etape = (b: Banc) => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
+const jouer = (b: Banc, choix?: string, de = REUSSI) => avanceEtapeCascade(b.getState, (e) => (e.target != null ? de : undefined), () => choix);
+const phenomenes = (b: Banc) => (magieDuLieu(b.getState(), morwen(b)).phenomena ?? []).map((o) => o.id).sort();
+const occurrence = (b: Banc, id: string) => magieDuLieu(b.getState(), morwen(b)).phenomena?.find((o) => o.id === id);
+
+/** Joue le Rituel `sort` du geste du joueur à son Incantation : chaque Round passe son épreuve, puis se focalise ; `propriete` se règle au lancement, `choix` répond à ses effets. */
+function accomplir(b: Banc, sort: string, { propriete, choix = [] }: { propriete?: string; choix?: readonly string[] } = {}): void {
+  b.actions.incanterLeSort(morwen(b).id, sort);
+  expect(etape(b)?.kind).toBe('tourDuRituel');
+  let rounds = 0;
+  for (; etape(b)!.defaultChoice === 'focaliser'; rounds++) {
+    jouer(b, 'focaliser');
+    while (etape(b)!.kind !== 'tourDuRituel') jouer(b);
+  }
+  expect(rounds, 'le NI 60 du livre se démontre sans attendre').toBeLessThanOrEqual(5);
+  jouer(b, 'incanter');
+  if (propriete) b.actions.jetRegler('cascade', 'effetAuChoix', propriete, idDeLIncantation(b.getState()));
+  jeterLIncantation(b.getState());
+  b.actions.jetImposerLeResultat('cascade', REUSSI, idDeLIncantation(b.getState()));
+  b.actions.jetValider('cascade');
+  for (const cle of choix) {
+    while (etape(b) && !etape(b)!.options?.some((o) => o.key === cle)) jouer(b);
+    jouer(b, cle);
+  }
+  draineCascade(b.getState);
+}
+
+describe('Créer une propriété de pierre gardienne (VDM 02 l.546-560)', () => {
+  it('s’ajoute à l’Attraction, restreinte aux deux couleurs choisies, et tient au retour', () => {
+    const b = ouvrir();
+    accomplir(b, CREER, { propriete: 'amplification', choix: ['deux', 'couleur/feu', 'couleur/mort'] });
+    expect(phenomenes(b)).toEqual(['idole-de-gork', LIGNE, 'pierre-gardienne-amplification', ATTRACTION]);
+    expect(occurrence(b, 'pierre-gardienne-amplification')).toMatchObject({ pose: true, ventsDeMagie: ['feu', 'mort'] });
+    const ici = b.getState().scene!.id;
+    b.actions.entrerDansLaScene(emptyScene('ailleurs', 6, 6));
+    expect(phenomenes(b)).toEqual([]);
+    b.actions.quitterLaScene(ici);
+    expect(occurrence(b, 'pierre-gardienne-amplification')).toMatchObject({ pose: true, ventsDeMagie: ['feu', 'mort'] });
+  });
+
+  it('exige une pierre gardienne ET une ligne de force artificielle', () => {
+    const refus = (...ids: string[]) => { const b = ouvrir(...ids); return refusDuRituel(b.getState(), morwen(b), entreeDe('spells', CREER, b.getState().catalogue)!)?.motif; };
+    expect([refus(LIGNE), refus(ATTRACTION), refus(LIGNE, ATTRACTION)]).toEqual(['conditionDeLancement', 'conditionDeLancement', undefined]);
+  });
+
+  it('l’épreuve manquée d’un Round exténue le lanceur', () => {
+    const b = ouvrir();
+    b.actions.incanterLeSort(morwen(b).id, CREER);
+    jouer(b, 'focaliser');
+    jouer(b, undefined, MANQUE);
+    expect(morwen(b).conditions?.map((c) => c.id)).toContain('extenue');
+  });
+
+  it('lanceur hors d’état, il échoue sans rien changer au lieu', () => {
+    const b = ouvrir(), avant = phenomenes(b);
+    b.actions.incanterLeSort(morwen(b).id, CREER);
+    poserLEtat(morwen(b), COND.inconscient, 1, b.getState().catalogue, { auteur: null });
+    jouer(b, 'renoncer');
+    draineCascade(b.getState);
+    expect(phenomenes(b)).toEqual(avant);
+  });
+});
+
+describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
+  it.each([
+    [ATTRACTION, 7, 'reserve-de-dhar'], ['pierre-gardienne-amplification', 4, 'reserve-de-dhar'], ['pierre-gardienne-refraction', 1, 'ligne-de-dhar'],
+  ])('%s : la ligne cesse aussitôt, et %i jours plus tard naît %s', (propriete, jours, ne) => {
+    const b = ouvrir(LIGNE, propriete);
+    accomplir(b, CORROMPRE);
+    expect(phenomenes(b)).toEqual([propriete]);
+    const debut = b.getState().gameTime;
+    const lieu = (minute: number) => { b.setState({ gameTime: minute }); return phenomenes(b); };
+    expect(lieu(debut + (jours - 1) * MINUTES_PER_DAY)).toEqual([propriete]);
+    expect(lieu(debut + jours * MINUTES_PER_DAY)).toEqual([ne]);
+  });
+
+  it.each([['pierre-gardienne-attenuation', [], 'pierre-gorgee-de-dhar'], ['pierre-gardienne-isolation', ['necromantique'], 'corruption-necromantique']] as const)('%s : aussitôt', (propriete, choix, ne) => {
+    const b = ouvrir(propriete);
+    accomplir(b, CORROMPRE, { choix });
+    expect(phenomenes(b)).toEqual([ne]);
+    expect(b.getState().scheduledEffects, 'aucune ligne coupée, aucun traqueur').toEqual([]);
+  });
+
+  it('la ligne coupée, les traqueurs hauts elfes viennent à échéance (VDM 02 l.426)', () => {
+    const b = ouvrir();
+    accomplir(b, CORROMPRE);
+    const [promis] = b.getState().scheduledEffects;
+    const jours = (promis!.executeAt - b.getState().gameTime) / MINUTES_PER_DAY;
+    expect(jours).toBeGreaterThan(15);
+    expect(jours).toBeLessThanOrEqual(34);
+    expect(b.getState().battle).toBeNull();
+    b.actions.avancerLeTemps(promis!.executeAt - b.getState().gameTime);
+    draineCascade(b.getState);
+    expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(['chef-de-patrouille-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan', 'frere-d-asuryan']);
+  });
+});
+
+describe('Graver une pierre d’ogham (VDM 02 l.586-600)', () => {
+  it('pose sa propriété hors de toute pierre ; dans un cercle, elle prend la seule place (VDM 14 l.187)', () => {
+    const nu = ouvrir('grand-vortex');
+    accomplir(nu, GRAVER, { propriete: 'attenuation' });
+    expect(phenomenes(nu)).toEqual(['grand-vortex', 'pierre-gardienne-attenuation']);
+    const cercle = ouvrir('cercle-d-oghams', 'pierre-gardienne-isolation');
+    accomplir(cercle, GRAVER, { propriete: 'attraction' });
+    expect(phenomenes(cercle)).toEqual(['cercle-d-oghams', ATTRACTION]);
+  });
+});
