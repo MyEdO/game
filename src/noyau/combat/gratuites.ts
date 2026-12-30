@@ -599,7 +599,6 @@ export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battl
  *  `aiCreatureFreeAttacks`, qui saute son initialisation et enchaîne l'unité suivante. */
 export function poserLaFileDesGratuites(get: Get, moi: Combatant): void {
   const file = fileDesGratuites({ scene: get().scene, battle: get().battle! }, moi, get().catalogue);
-  moi.chargedThisTurn = false; // consommée
   moi.pendingFreeAttacks = [...file.zone, ...file.melee];
 }
 

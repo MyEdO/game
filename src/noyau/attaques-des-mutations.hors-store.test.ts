@@ -115,6 +115,15 @@ describe('L’attaque de Trait qu’ouvre une Charge', () => {
     charge(acteur(), avecAvantage);
     expect(file(acteur()).filter((id) => id === TOUTE_CHARGE || id === CHARGE_AVANTAGEE)).toEqual(attendue);
   });
+
+  it('l’IA, sa Charge portée, joue celles qu’elle ouvre', () => {
+    const { acteur } = duel('E', PEAU);
+    acteur().traits = [...(acteur().traits ?? []), { id: CHARGE_AVANTAGEE, value: 6 }];
+    charge(acteur(), true);
+    banc.setState({ battle: { ...g().battle!, acted: true } });
+    for (let i = 0; i < 6 && drainerLesGratuites(g, acteur()); i++) draineCascade(g);
+    expect([TOUTE_CHARGE, CHARGE_AVANTAGEE].map((id) => acteur().freeAttacksThisTurn?.[id])).toEqual([1, 1]);
+  });
 });
 
 describe('L’armure qu’une mutation interdit (EDOC 12 l.121)', () => {
