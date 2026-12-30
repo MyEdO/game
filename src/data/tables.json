@@ -39510,7 +39510,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "texte": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                    "texte": "Si les Personnages trouvent un miroir d’omnivision, il y a 70 % de chance que quelqu’un d’autre possède son double."
                   }
                 ]
               },
@@ -69038,7 +69038,7 @@
                         "sinon": [
                           {
                             "op": "narrative",
-                            "texte": "L’éclusier s’excuse, et rend les pistoles de trop."
+                            "texte": "Si les Personnages font un commentaire sur le prix, l’éclusier s’excuse pour cette « erreur » et la rectifie immédiatement."
                           }
                         ]
                       }
@@ -72046,7 +72046,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "texte": "L’éclusier se dit vexé : la porte restera fermée tant que son prix ne sera pas payé."
+                "texte": "Ou alors, il ou elle peut faire semblant d’être vexé, et refuser de les laisser passer tant qu’ils n’auront pas payé le prix demandé."
               },
               {
                 "op": "money",

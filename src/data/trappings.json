@@ -28521,7 +28521,7 @@
           },
           {
             "op": "narrative",
-            "texte": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+            "texte": "Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d’origine magique"
           }
         ]
       }
@@ -34719,7 +34719,7 @@
         "ops": [
           {
             "op": "narrative",
-            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s’il ne possède pas cette Compétence."
           }
         ]
       }
