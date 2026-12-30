@@ -125,7 +125,7 @@
     }
   }
   @media (max-width: 899px) {
-    :is([data-theme-du-kit="empire"], [data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"]) .accueil-de-campagne .titre-libre .place > .nom { font-size: min(80px, 21vw, 18vh); line-height: 1.25; }
+    :is([data-theme-du-kit="empire"], [data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"]) .accueil-de-campagne .titre-libre .place > .nom { font-size: min(76px, 19vw, 18vh); line-height: 1.1; }
     :is([data-theme-du-kit="empire"], [data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"]) .accueil-de-campagne [data-piece="entrees"]::before { width: auto; right: 0; }
     :is([data-theme-du-kit="empire"], [data-theme-du-kit="lustrie"], [data-theme-du-kit="malepierre"]) .accueil-de-campagne [data-piece="entrees"] > .place + .place { margin-top: 0; }
   }

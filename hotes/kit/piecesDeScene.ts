@@ -70,7 +70,9 @@ export function ligneDeScene({ tete = '', nom, precision, dit, marques, tenue, a
     : `<button type="button" class="${classe}"${tenue === undefined ? '' : ` aria-pressed="${tenue}"`} ${presser({ ...g, attrs })}${survol}>${dedans}</button>`;
 }
 
-const visageDuGeste = (icone: string | undefined, nom: string, d: DessinsDeLHote): string => `${icone ? picto(d.icone(icone), 24) : ''}<span>${esc(nom)}</span>`;
+/** L'icône `id` peinte (`DessinsDeLHote.objet`), au trait quand l'hôte ne la peint pas. */
+export const peinture = (id: string, d: DessinsDeLHote): string => d.objet?.(id) ?? picto(d.icone(id), 24);
+const visageDuGeste = (icone: string | undefined, nom: string, d: DessinsDeLHote): string => `${icone ? `<i class="gs-medaillon">${peinture(icone, d)}</i>` : ''}<span>${esc(nom)}</span>`;
 const gesteDeBarre = ({ icone, ...g }: OutilDeScene, d: DessinsDeLHote): string =>
   `<button type="button" class="gs-icone" ${presser(g)}${bulle(g.fermee ?? (g.touche ? `${g.nom} (${g.touche})` : null))}>${visageDuGeste(icone, g.nom, d)}</button>`;
 const groupeDeBarre = ({ nom, icone, tete = '', rubriques }: GroupeDeScene, d: DessinsDeLHote): string =>
@@ -166,11 +168,11 @@ export const comptesDeScene = (lignes: readonly { nom: string; montant: Argent; 
   ? `<table class="gs-comptes">${lignes.map(({ nom, montant, signe, ton }) => `<tr${ton ? ` class="${ton}"` : ''}><th scope="row">${esc(nom)}</th><td>${signe ? `${signe} ` : ''}${montantDeScene(montant)}</td></tr>`).join('')}</table>` : '');
 /** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous, marqué quand il ne suffit pas (`manque`), et au survol (`dit`). */
 export const bourseDeScene = ({ argent, precision, dit }: { argent: Argent; precision?: string | { texte: string; manque: boolean } | null; dit?: string | null }, d: DessinsDeLHote): string =>
-  `<div class="gs-bourse"${bulle(dit)}><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${typeof precision === 'object' && precision?.manque ? `<small class="manque">${esc(precision.texte)}</small>` : dessous(typeof precision === 'object' ? precision?.texte : precision)}</span></div>`;
+  `<div class="gs-bourse"${bulle(dit)}><i>${peinture('ressource/bourse', d)}</i><span><b>${montantDeScene(argent)}</b>${typeof precision === 'object' && precision?.manque ? `<small class="manque">${esc(precision.texte)}</small>` : dessous(typeof precision === 'object' ? precision?.texte : precision)}</span></div>`;
 
 /** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
 export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>
-  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? montantDeScene(g.argent) : `× ${g.nombre}`}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
+  `<li${g.precieux ? ' class="precieux"' : ''}><i>${peinture(g.icone, d)}</i><b>${g.argent ? montantDeScene(g.argent) : `× ${g.nombre}`}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
 
 /** Un chiffre à droite d'un membre, l'écart à ce qu'il a déjà devant : il monte, il descend, ou (« = ») rien ne change. */
 export const chiffreDeScene = ({ valeur, nom, ecart = null, ton = null }: { valeur: string; nom: string; ecart?: string | null; ton?: 'mieux' | 'mal' | null }): string =>
