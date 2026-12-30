@@ -10,6 +10,7 @@ import { libelleDeDifficulte } from '../../../../engine/types';
 import { coeurDeLaPartie, entreeDe } from '../../../../data/schemas/catalogue/catalogue';
 import { traitLisible } from '../../../../engine/traits/dispatch';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
+import { sizeCategorySchema } from '../../../../data/schemas/grammaire/valeurs/profil';
 import { acteDeRisqueSchema } from '../../../../data/schemas/grammaire/valeurs/plages';
 import { type MotsDesOps, humanizeOp } from '../../humanize';
 
@@ -84,6 +85,7 @@ export const MOTS_DU_VOYAGE = {
   }) + `${o.reussite ? t('codex.op.testEtenduEnRoute.reussite', { suite: humanizeFlow(o.reussite, [], cat) }) : ''}`
     + `${o.maladresse ? t(o.maladresse.remetAZero ? 'codex.op.testEtenduEnRoute.maladresseAZero' : 'codex.op.testEtenduEnRoute.maladresse', { maladresse: o.maladresse.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) : ''}`,
   enfoncerEnRoute: (o, cat) => t('codex.op.enfoncerEnRoute', { porte: o.label, be: o.doorBE, b: o.doorB, suite: humanizeFlow(o.reussite, [], cat) }),
+  cederUneBete: (o, cat) => t('codex.op.cederUneBete', { taille: libelleDeValeur(sizeCategorySchema, o.taille), suite: humanizeFlow(o.sinon, [], cat) }),
   montureRetrouvee: () => t('codex.op.montureRetrouvee'),
   monturePerdue: () => t('codex.op.monturePerdue'),
   testDExposition: (o, cat) => o.temperature ? t('codex.op.testDExposition.duLieu', { temperature: refLabel('temperatures', o.temperature, undefined, cat) }) : t('codex.op.testDExposition'),

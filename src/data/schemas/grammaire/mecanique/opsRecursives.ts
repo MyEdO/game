@@ -19,6 +19,7 @@ import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ecartsDeCouverture } from '../ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../valeurs/source';
 import { reachSchema } from '../valeurs/armes';
+import { sizeCategorySchema } from '../valeurs/profil';
 import { hitLocationSchema } from '../valeurs/armure';
 import { geoleSchema } from '../justice';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -422,6 +423,13 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     doorB: z.number().int().min(1),
     reussite: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsRecursives', 'enfoncerEnRoute'),
+  /** Les voyageurs du porteur cèdent, à leur choix, une bête de Taille `taille` ou plus qui les accompagne ; `sinon` se joue
+   *  à eux quand ils n'en cèdent aucune, ou n'en ont pas. DSLF 114 l.29 */
+  cederUneBete: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('cederUneBete'),
+    taille: sizeCategorySchema,
+    sinon: liens.flowJoueEnScene(),
+  }), { op: { label: "opération" }, taille: { label: "Taille au moins" }, sinon: { label: "sans bête cédée" } }), 'declarationsDOpsRecursives', 'cederUneBete'),
   /** `navireHostile` — MDG 15 l.141, l.147 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),

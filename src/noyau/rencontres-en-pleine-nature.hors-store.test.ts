@@ -315,6 +315,47 @@ describe('les sites croisés en chemin — DSLF 114 l.6-83', () => {
     expect(butins()).toBe(0);
   });
 
+  describe('les Trolls chez eux — DSLF 114 l.29', () => {
+    /** Leur rencontre, chaque choix de bête à la clé `cle` ; rend les clés de chaque choix ouvert et sa valeur par défaut. */
+    const chezLesTrolls = (cle: string) => {
+      const ouvertes: [string[], string | undefined][] = [];
+      jouerLeJour(PAYS, RUINE, { tables: { 'ruines-en-pleine-nature': 19, 'trolls-des-ruines': 1 }, cle: (etape) => {
+        if (etape.kind !== 'cederUneBete') return etape.options?.find((o) => o.key === 'oui')?.key;
+        ouvertes.push([etape.options!.map((o) => o.key), etape.defaultChoice]);
+        return cle;
+      } });
+      return ouvertes;
+    };
+    const perdue = () => !!get().possessions[0].destroyed;
+
+    it('repus d’une bête, ils laissent passer le groupe, sans combat ni butin', () => {
+      expect(chezLesTrolls('mule')).toEqual([[['mule', 'aucune'], 'aucune']]);
+      expect([perdue(), !!get().travelPlan?.interrupted, butins(), refusees()]).toEqual([true, false, 0, []]);
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession')).toHaveLength(1);
+      expect(get().battle).toBeNull();
+    });
+
+    it('sans bête cédée, ils se battent, et leur butin tombe à la victoire', () => {
+      chezLesTrolls('aucune');
+      expect([perdue(), !!get().travelPlan?.interrupted, butins()]).toEqual([false, true, 0]);
+      expect(bandeAuCombat().map((c) => c.creatureId)).toEqual(Array(3).fill('troll'));
+      finir('victoire');
+      expect(butins()).toBe(2);
+    });
+
+    it('sans bête de leur goût, ils se battent aussitôt, sans rien demander', () => {
+      seule = { ...bete, ref: { id: 'chien' } } as never as Possession;
+      expect(chezLesTrolls('mule')).toEqual([]);
+      expect([perdue(), !!get().travelPlan?.interrupted]).toEqual([false, true]);
+    });
+  });
+
+  it('un chamane mène la bande du totem (l.61)', () => {
+    jouerLeJour(PAYS, MONOLITHE, { cle: 'oui', nus: [2, 1], tables: { monolithes: 10, 'visiteurs-du-totem': 1 } });
+    const bande = bandeAuCombat().map((c) => c.creatureId);
+    expect(['chamane-orc-sauvage', 'orc', 'gobelin'].map((id) => bande.filter((c) => c === id).length)).toEqual([1, 2, 1]);
+  });
+
   it('sans embuscade possible sur la route, le butin gardé reste sans objet, et se dit', () => {
     embusquee = false;
     auTombeau(1, 2);

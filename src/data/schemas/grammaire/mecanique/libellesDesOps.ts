@@ -453,6 +453,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   aLaVictoireEnRoute: 'À la victoire (voyage)',
   testEtenduEnRoute: 'Test étendu en chemin (voyage)',
   enfoncerEnRoute: 'Porte à enfoncer (voyage)',
+  cederUneBete: 'Bête à céder (voyage)',
   attaquesSubies: 'Attaques subies',
   commission: 'Commission de transport',
   constructeurDEscale: 'Constructeur de navires d’escale',

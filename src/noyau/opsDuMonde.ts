@@ -63,7 +63,7 @@ import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { weatherRef } from '../engine/travelStages';
 import { catalogueDu } from '../engine/catalogueDu';
-import { effectiveSize } from '../engine/size';
+import { effectiveSize, SIZE_ORDER, tailleCourante } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
 import { marqueDeLaSorte } from '../engine/croissances';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -102,6 +102,7 @@ import {
   ouvrirLeDeDuMonde,
   jouerDesOps,
   applyLeafOps,
+  opsDeLEtape,
 } from './effets/ops';
 import { refusDeLOpDesAmbitions } from './effets/objectifs';
 import { jetDuPorteurSeul, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
@@ -141,7 +142,7 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
 import { jouerSurUnBien, livrerLeBien, modelesAAcquerir, nomDuModele } from './biensDEntreprise';
 import { choiceStep, sourceAuxFaces } from './rollSeam';
-import { pushStep, tableStepDef } from './cascade';
+import { accueilDuMonde, ouvrirAuSlotLibre, pushStep, tableStepDef, type CascadeApplier } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import type { ObjetEnJeu, PorteurDuFlow } from './pendings/dialogue';
 import { tableDuHeros } from './verdictsDInterlude/tirage';
@@ -221,6 +222,19 @@ function betesTirables(s: EtatDuRefus, o: Extract<GameOp, { op: 'montureEnFuite'
 /** Les bêtes qui accompagnent les voyageurs du héros `porteurId`, celles du groupe sans lui. DSLF 113 l.22 */
 const betesEnRoute = (s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string | undefined): Combatant[] =>
   betesHorsRencontre(s, porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId)).filter((b) => possessionEnJeu(s, b.id)?.nature === 'bete');
+
+/** Le genre de l'étape où les voyageurs choisissent la bête qu'ils cèdent (`cederUneBete`). DSLF 114 l.29 */
+export const BETE_CEDEE = 'cederUneBete';
+/** L'option de n'en céder aucune. */
+const AUCUNE_BETE = 'aucune';
+
+/** Les bêtes que les voyageurs du héros `porteurId` peuvent céder à l'op `o`, chacune avec son propriétaire : celles qui les
+ *  accompagnent (`betesEnRoute`), de Taille `taille` ou plus. DSLF 114 l.29 */
+const betesACeder = (s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'cederUneBete' }>, porteurId: string | undefined): { bete: Possession; proprietaire: Combatant }[] =>
+  betesEnRoute(s, porteurId).filter((b) => SIZE_ORDER[tailleCourante(b)] >= SIZE_ORDER[o.taille]).map((b) => {
+    const bete = garanti(possessionEnJeu(s, b.id), b.id, 'bête en route');
+    return { bete, proprietaire: garanti(membreParId(s, bete.ownerId), bete.ownerId, 'propriétaire de la bête') };
+  });
 
 /** La bête en fuite du trajet terrestre en cours du porteur (`EtatDEtape.montureEnFuite`), `undefined` sans elle. */
 const beteEnFuite = (s: Jeu, porteurId: string | undefined): (Possession & { nature: 'bete' }) | undefined => {
@@ -407,6 +421,25 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       return [];
     },
   },
+  cederUneBete: {
+    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    jouer: (get, set, o, ctx) => {
+      const porteurId = porteurDuTrajet(ctx);
+      const referent = porteurId === undefined ? undefined : membreParId(get(), porteurId);
+      const betes = betesACeder(get(), o, porteurId);
+      if (!referent || !betes.length) return [...jouerLeFlowDeLaCompagnie(get, set, referent, structuredClone(o.sinon), ctx.label ?? '').applique]; // #2097
+      ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
+        id: `${BETE_CEDEE}-${i}`, kind: BETE_CEDEE, actorId: referent.id, label: t('op.cederUneBete.choix'),
+        options: [
+          ...betes.map(({ bete, proprietaire }) => ({ key: bete.uid, label: dataLabel(possessionLabel(bete, catalogueDu(get()))), detail: nomDe(proprietaire) })),
+          { key: AUCUNE_BETE, label: t('op.cederUneBete.aucune') },
+        ],
+        defaultChoice: AUCUNE_BETE,
+        meta: { operationsDe: [structuredClone(o)], differeLaSuite: true, ...(ctx.label ? { flowLabel: ctx.label } : {}) }, // #2097
+      }), accueilDuMonde));
+      return [];
+    },
+  },
   montureRetrouvee: {
     refus: (s, _o, porteurId) => (beteEnFuite(s, porteurId) ? null : { motif: 'sansBeteEnFuite' }),
     jouer: (get, set, o, ctx) => {
@@ -433,6 +466,18 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
     jouer: (get, set, o, ctx) => seNoyer(get, set, ctx.heros(), o.etat.id),
   },
+};
+
+/** La réponse d'une étape `BETE_CEDEE` : la bête choisie est perdue, sinon la suite de l'op se joue à la compagnie du
+ *  porteur. DSLF 114 l.29 */
+export const appliquerLaBeteCedee: CascadeApplier = (get, set, step) => {
+  const o = opsDeLEtape(step)?.[0];
+  if (o?.op !== 'cederUneBete' || !step.chosen || !step.actorId) return;
+  const label = step.meta?.flowLabel;
+  const cedee = betesACeder(get(), o, step.actorId).find(({ bete }) => bete.uid === step.chosen);
+  return cedee
+    ? { applique: detruireLaPossession(get, set, cedee.bete.uid, sourceDuLot(label ? { label } : {})) }
+    : jouerLeFlowDeLaCompagnie(get, set, membreParId(get(), step.actorId), o.sinon, label ?? '');
 };
 
 /** Le héros dont une op du trajet lit les voyageurs : le porteur du Flow, sinon le premier visé. */

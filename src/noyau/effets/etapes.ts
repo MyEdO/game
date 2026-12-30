@@ -24,7 +24,7 @@ import { issueDeLEtape } from '../combat/triggeredTest';
 import { echeanceTombee } from '../../engine/trauma';
 import { dayIndex } from '../../engine/clock';
 import { payerLePrix, prixDeLEtape, porteursDeLaCotisation } from '../bourseFlow';
-import { jouerLesOpsDuMonde } from '../opsDuMonde';
+import { appliquerLaBeteCedee, BETE_CEDEE, jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import { refuserGeste } from '../refusVisible';
 import type { CibleDeVolontaires } from '../../engine/flowCore';
@@ -69,7 +69,7 @@ import { ccDuPorteurDuFlow } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
 
 /** Les tables tirées du catalogue, sauf celles d'intermède, que `interlude/` déclare (`tablesDIntermedeDe`). */
 function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
@@ -291,6 +291,7 @@ export const TABLES = {
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),
+    [BETE_CEDEE]: appliquerLaBeteCedee,
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
      *  le DR qui reste. MSRC 04 l.63 */
     [RECOLTE]: (get, set, step) => {

@@ -1738,6 +1738,7 @@ export const codex = {
   'codex.op.testEtenduEnRoute.maladresse': ' ; à la Maladresse, {maladresse}',
   'codex.op.testEtenduEnRoute.maladresseAZero': ' ; à la Maladresse, {maladresse}, puis il recommence',
   'codex.op.enfoncerEnRoute': 'le groupe peut enfoncer « {porte} » (Bonus d’Endurance {be}, Blessures {b}) ; quand elle cède, {suite}',
+  'codex.op.cederUneBete': 'le groupe peut céder une bête de Taille {taille} ou plus ; sinon, {suite}',
   'codex.op.montureRetrouvee': 'la monture en fuite est retrouvée',
   'codex.op.monturePerdue': 'la monture en fuite est perdue',
   'codex.op.noyade': 'suffoque sous l’eau et lutte à chaque Round, tant qu’il porte l’État {etat}',

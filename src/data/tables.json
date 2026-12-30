@@ -65715,77 +65715,90 @@
         "label": "Trois Trolls",
         "ops": [],
         "consequence": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "groupe",
-                "ops": [
-                  {
-                    "op": "embuscadeDeRoute",
-                    "surpris": false,
-                    "bande": [
-                      {
-                        "id": "troll",
-                        "count": 3
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "cederUneBete",
+                "taille": "moyenne",
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false,
+                            "bande": [
+                              {
+                                "id": "troll",
+                                "count": 3
+                              }
+                            ]
+                          }
+                        ]
                       }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "groupe",
-                "ops": [
-                  {
-                    "op": "aLaVictoireEnRoute",
-                    "flow": {
-                      "kind": "sequence",
-                      "etapes": [
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "tirageCommun",
-                                "table": {
-                                  "id": "butin-d-un-tombeau"
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "aLaVictoireEnRoute",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "heros",
+                                    "ops": [
+                                      {
+                                        "op": "tirageCommun",
+                                        "table": {
+                                          "id": "butin-d-un-tombeau"
+                                        },
+                                        "target": "heros"
+                                      }
+                                    ]
+                                  }
                                 },
-                                "target": "heros"
-                              }
-                            ]
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "heros",
+                                    "ops": [
+                                      {
+                                        "op": "tirageCommun",
+                                        "table": {
+                                          "id": "butin-d-un-tombeau"
+                                        },
+                                        "target": "heros"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
                           }
-                        },
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "tirageCommun",
-                                "table": {
-                                  "id": "butin-d-un-tombeau"
-                                },
-                                "target": "heros"
-                              }
-                            ]
-                          }
-                        }
-                      ]
+                        ]
+                      }
                     }
-                  }
-                ]
+                  ]
+                }
               }
-            }
-          ]
+            ]
+          }
         }
       },
       {
@@ -66955,7 +66968,7 @@
       "page": 120,
       "note": "DSLF 114 l.61"
     },
-    "maison": "La bande se partage à parts égales entre les deux peuples",
+    "maison": "La bande se partage à parts égales entre les deux peuples ; le chamane qui la mène est un Orc sauvage",
     "die": {
       "n": 1,
       "sides": 100
@@ -67001,6 +67014,10 @@
                         "sides": 5
                       }
                     }
+                  },
+                  {
+                    "id": "chamane-orc-sauvage",
+                    "count": 1
                   }
                 ]
               }
