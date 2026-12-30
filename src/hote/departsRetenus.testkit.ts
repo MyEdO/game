@@ -1,4 +1,4 @@
-/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, cœur, factions, niveau et préférences ; chaque
+/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, cœur, factions et préférences ; chaque
  *  ouverture suivante la relit de sa sauvegarde, vingt fois plus vite. MyEdO/game#5041 */
 import { entreesDuJeu } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';

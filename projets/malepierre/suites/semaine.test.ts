@@ -11,7 +11,6 @@ import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/n
 import type { Bande } from '../livre';
 import { RESUMEE } from './resumee.testkit';
 
-const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
 /** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
 function enBande(faction: Bande, hommes: number | 'tout', metier?: string) {
