@@ -65,8 +65,8 @@ export function compteRendu({ issue, combattants, faits }: CombatGarde): CompteR
   return {
     issue: issue ? ISSUES[issue] : 'Combat quitté avant sa fin',
     lignes,
-    fin: ([['Alliés', 'heros'], ['Adversaires', 'ennemi']] as const)
-      .map(([titre, camp]) => ({ titre, combattants: combattants.filter((c) => c.kind === camp).map(etatDe) })),
+    fin: ([['Alliés', 'groupe'], ['Adversaires', 'ennemis']] as const)
+      .map(([titre, camp]) => ({ titre, combattants: combattants.filter((c) => c.camp === camp).map(etatDe) })),
   };
 }
 

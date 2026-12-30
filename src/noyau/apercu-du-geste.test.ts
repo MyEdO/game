@@ -30,7 +30,7 @@ const guerrier = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'A',
     label: 'Guerrier',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
@@ -63,7 +63,7 @@ describe('G1 — le geste COMBINÉ compte l’Engagement de l’attaque prépar�
   const setup = () => {
     const a = guerrier({ id: 'A', pos: { x: 0, y: 0 } });
     const allie = guerrier({ id: 'ALLIE', label: 'Allié', pos: { x: 5, y: 0 } });
-    const cible = guerrier({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const cible = guerrier({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 6, y: 0 } });
     engage(allie, cible);
     return { a, allie, cible };
   };
@@ -99,7 +99,7 @@ describe('G2 — l’aperçu du geste tire la Difficulté de l’arme ÉPINGLÉE
 
   it('l’arme de main SECONDAIRE porte sa pénalité (LDB 14 l.181) — l’arme principale non', () => {
     const a = guerrier({ weapons: [epee, dague] as unknown as Combatant['weapons'], pos: { x: 5, y: 0 } });
-    const cible = guerrier({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const cible = guerrier({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 6, y: 0 } });
     const get = mkGet([a, cible]);
     const avecEpee = dit(apercuDuGeste(get, a, cible, { id: 'arme', label: 'Épée', weaponUid: 'E1', cost: { action: 1 } } as never));
     const avecDague = dit(apercuDuGeste(get, a, cible, { id: 'arme', label: 'Dague', weaponUid: 'D1', cost: { action: 1 } } as never));
@@ -111,7 +111,7 @@ describe('G2 — l’aperçu du geste tire la Difficulté de l’arme ÉPINGLÉE
 describe('G3 — hors cran de l’échelle, l’aperçu dit le modificateur RÉEL, comme la modale', () => {
   it('une combinaison de −15 se nomme « Combinée (−15) », jamais le cran voisin', () => {
     const a = guerrier({ pos: { x: 5, y: 0 } });
-    const cible = guerrier({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const cible = guerrier({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 6, y: 0 } });
     const p = previewAttack(mkGet([a, cible]), a, cible);
     // On compose la même ligne que le socle, avec une circonstance hors cran.
     expect(dit({ ...p, difficulty: 'intermediaire', difficultyCombined: -15 })).toBe('Combinée (−15)');
@@ -120,7 +120,7 @@ describe('G3 — hors cran de l’échelle, l’aperçu dit le modificateur RÉE
 
   it('un aperçu sans cible atteignable (hors portée / LdV coupée) ne dit AUCUNE Difficulté', () => {
     const a = guerrier({ pos: { x: 0, y: 0 } });
-    const loin = guerrier({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 7, y: 7 } });
+    const loin = guerrier({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 7, y: 7 } });
     expect(dit(previewAttack(mkGet([a, loin]), a, loin))).toBeNull();
   });
 });
@@ -131,7 +131,7 @@ describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un T
    *  d'attaque de la projection doit se taire pour la MÊME raison, par le MÊME prédicat. */
   const empoignade = () => {
     const a = guerrier({ id: 'A', pos: { x: 5, y: 0 }, grapplingWith: ['B'] } as never);
-    const b = guerrier({ id: 'B', label: 'B', kind: 'ennemi', pos: { x: 6, y: 0 }, grapplingWith: ['A'] } as never);
+    const b = guerrier({ id: 'B', label: 'B', camp: 'ennemis', pos: { x: 6, y: 0 }, grapplingWith: ['A'] } as never);
     const battle = { combatants: [a, b], order: ['A'], turn: 0, movementUsed: 0, acted: false, action: null, selectedAttack: 'grapple', preview: { kind: 'attaque', targetId: 'B' }, log: [], reachable: new Map() };
     const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     return { a, b, battle, get };
@@ -152,7 +152,7 @@ describe('G-A — l’aperçu d’attaque ne nomme une Difficulté QUE pour un T
 
   it('la frappe d’ARME, elle, en nomme une — le prédicat ne bâillonne pas tout', () => {
     const a = guerrier({ id: 'A', pos: { x: 5, y: 0 } });
-    const b = guerrier({ id: 'B', label: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const b = guerrier({ id: 'B', label: 'B', camp: 'ennemis', pos: { x: 6, y: 0 } });
     const battle = { combatants: [a, b], order: ['A'], turn: 0, movementUsed: 0, acted: false, action: null, preview: { kind: 'attaque', targetId: 'B' }, log: [], reachable: new Map() };
     const get = (() => ({ scene: scene(), battle, party: [], compagnies: [], detenus: [], facing: {}, gameTime: 12 * 60, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     expect(dit(apercuDuGeste(get, a, b, { id: 'arme', label: 'Épée', cost: { action: 1 } } as never))).toBe('Intermédiaire (+0)');

@@ -1127,14 +1127,14 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 }
 
 /** Les champs d'une rencontre que son formulaire offre entiers. */
-const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['auRound'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['depart'], ['grappins'], ['deroute']];
+const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['auRound'], ['camps'], ['surprise'], ['embuscade'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['dangereuse'], ['butinDesVaincus'], ['couvre'], ['adversaire'], ['depart'], ['grappins'], ['deroute']];
 
 /** #3606, #4227 */
 function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return [...CHAMPS_DE_LA_RENCONTRE, ...(enc.members ?? []).flatMap((m, i) => {
     const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId']];
-    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
+    return m.navireDeCampagne || (m.camp === 'groupe' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
       ? [...champs, ['members', i, 'navireDeCampagne']]
       : champs;
   })];

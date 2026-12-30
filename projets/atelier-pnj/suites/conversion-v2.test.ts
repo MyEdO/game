@@ -45,14 +45,14 @@ function pnjAuGabarit(): SceneEntity {
 const membres = (r: RencontreGardee): [string | undefined, string, string[]][] =>
   r.scene.encounters.find((x) => x.id === r.combat)!.members!.map((m) => {
     const ent = r.scene.entities.find((x) => x.id === m.entityId.id);
-    return [ent?.label, m.side === 'allie' ? 'allie' : 'ennemi', (ent?.combat?.gabarits ?? []).map((g) => g.id)];
+    return [ent?.label, m.camp ?? 'ennemis', (ent?.combat?.gabarits ?? []).map((g) => g.id)];
   });
 /** Les membres qu'« Embuscade » doit porter. */
 const ATTENDUS: [string, string, string[]][] = [
-  ['Allié de test', 'allie', []],
-  ...Array.from({ length: 3 }, (): [string, string, string[]] => ['Ennemi triple', 'ennemi', []]),
-  ['Ennemi sans camp', 'ennemi', []],
-  ...Array.from({ length: 2 }, (): [string, string, string[]] => ['Ennemi au gabarit', 'ennemi', [gabarit]]),
+  ['Allié de test', 'groupe', []],
+  ...Array.from({ length: 3 }, (): [string, string, string[]] => ['Ennemi triple', 'ennemis', []]),
+  ['Ennemi sans camp', 'ennemis', []],
+  ...Array.from({ length: 2 }, (): [string, string, string[]] => ['Ennemi au gabarit', 'ennemis', [gabarit]]),
 ];
 
 beforeEach(() => localStorage.clear());

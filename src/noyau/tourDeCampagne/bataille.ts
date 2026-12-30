@@ -93,7 +93,10 @@ import {
 import { poserLesRencontres, fouillerSansCombat, ouvrirLesCroisements, cloreApresLesBrasDeFer } from './deroule';
 import {
   prendreLesLieuxSansCombat,
-  vainqueurEtVaincu,
+  issuesFaceAFace,
+  partageDeLIssue,
+  vaincreAuLieu,
+  vainqueursEtVaincus,
   restituer,
   apresLEmbuscade,
   apresLaRencontreEnChemin,
@@ -106,7 +109,7 @@ import {
 } from './rencontre';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
 import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
-import type { RencontreDuTour, ReglageDuTour } from './etat';
+import type { IssuesDuTour, RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
 import { aUnMembreDebout } from './presence';
@@ -215,13 +218,14 @@ export function cloreApresLesRixes(get: Get, set: Set, morts?: readonly string[]
   ]);
 }
 
-/** L'après d'une rixe `r` à l'issue `issue` : son fait `issue` au journal, ses morts s'il en est ; le camp vaincu cède la place (`cederLaPlace`), une impasse ne fait rien ; puis la suite du tour
+/** L'après d'une rixe `r` aux issues `issues` : son fait `issue` au journal, ses morts s'il en est ; le camp vaincu cède la place (`cederLaPlace`), une impasse ne fait rien ; puis la suite du tour
  *  (`cloreApresLesRixes`). Ni lieu pris, ni prisonnier, ni Expérience. Valeur maison. LDB 18 l.30 ; MyEdO/game#7194 */
-function finirLaRixe(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: ReadonlySet<string>): void {
-  const camps = vainqueurEtVaincu(r, issue);
-  journaliser(get, { genre: 'issue', numero: get().tourDeCampagne!.numero, ...designeOu(get(), r), vainqueurs: camps && camps[0].map((c) => designeLaCompagnie(get(), c)), origine: r.fait });
+function finirLaRixe(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }>, issues: IssuesDuTour, morts: ReadonlySet<string>): void {
+  const partage = partageDeLIssue(issues);
+  const camps = partage && vainqueursEtVaincus(r, partage);
+  journaliser(get, { genre: 'issue', numero: get().tourDeCampagne!.numero, ...designeOu(get(), r), vainqueurs: camps && camps.vainqueurs.map((c) => designeLaCompagnie(get(), c)), origine: r.fait });
   journaliserLesMorts(get, morts);
-  if (camps) cederLaPlace(get, set, camps[0], camps[1]);
+  if (camps) cederLaPlace(get, set, camps.vainqueurs, camps.vaincus);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   cloreApresLesRixes(get, set);
 }
@@ -238,8 +242,8 @@ export function reprendreApresLeLieu(get: Get, set: Set): void {
  *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
 export const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
 
-/** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
-export const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
+/** L'issue de chaque camp d'une rencontre, le camp 0 en allié, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
+export const ISSUES_DE_LA_BATAILLE = { allie: issuesFaceAFace('victoire'), ennemi: issuesFaceAFace('defaite'), egalite: issuesFaceAFace('impasse') } as const satisfies Record<IssueDeLaBataille, IssuesDuTour>;
 
 /** Le monde d'avant une rencontre, que son issue lit (`avantLaRencontre`), ses morts en ensemble. */
 type MondeDAvant = Omit<SuiteDeBataille, 'retour' | 'morts'> & { morts: ReadonlySet<string> };
@@ -261,72 +265,90 @@ export const avantLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
 const palierDeVictoire = (r: ReglageDuTour, vainqueur: number, vaincu: number) =>
   r.victoire?.filter((p) => p.rapport * vainqueur <= vaincu).pop();
 
-/** Paie à chaque compagnie des deux camps de `rencontre` jouée ce que le combat lui vaut (`ReglageDuTour.combat`,
- *  `recompenserLaCompagnie`) : l'antagoniste de chaque chef adverse que l'un des siens, debout `avant`
+/** La somme des `nombres` des autres camps que celui de rang `rang`. PUR. */
+const desAutres = (nombres: readonly number[], rang: number): number => nombres.reduce((n, x, i) => (i === rang ? n : n + x), 0);
+
+/** Paie à chaque compagnie des camps de `rencontre` jouée ce que le combat lui vaut (`ReglageDuTour.combat`,
+ *  `recompenserLaCompagnie`) : l'antagoniste de chaque chef d'un autre camp que l'un des siens, debout `avant`
  *  elle, y a mis hors de combat (`misHorsDeCombat`). CRB 076 l.132 ; MyEdO/game#5204 */
 function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, { camps: unknown }>, avant: MondeDAvant): void {
   const { combat } = get().reglageDuTour!;
   if (!combat) return;
   const tombes = camps.map((_, i) => {
     const auteurs = avant.idsDebout[i].flatMap((id) => membreParId(get(), id) ?? []);
-    return avant.chefs[1 - i].reduce((n, chef) => n + nombreDeMisHorsDeCombat(auteurs, chef), 0);
+    return avant.chefs.filter((_, rang) => rang !== i).flat().reduce((n, chef) => n + nombreDeMisHorsDeCombat(auteurs, chef), 0);
   });
   camps.forEach((camp, i) => camp.forEach((id) => {
     for (let n = 0; n < tombes[i]; n++) recompenserLaCompagnie(get, set, id, combat.antagoniste);
   }));
 }
 
-/** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou
+/** La suite des issues `issues` des camps de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou
  *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `avant`
- *  (`journaliserLesMorts`), les PX du combat aux deux camps (`payerLeCombat`), ceux du camp vainqueur (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
- *  aucun à une impasse), les hommes des lieux des deux camps aguerris, hors d'une fuite (`aguerrirLesSurvivants`), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), ce que
- *  leurs chefs en retiennent (`jugerLaRencontre`), les vaincus pris (`capturerLesVaincus`), la suite d'une
- *  rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
- *  le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
- *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
+ *  (`journaliserLesMorts`), les PX d'un combat joué à tous les camps (`payerLeCombat`), ceux de chaque camp vainqueur contre les vaincus (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
+ *  aucun à une impasse), les hommes des lieux aguerris, hors d'une fuite (`aguerrirLesSurvivants`), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), ce que
+ *  leurs chefs en retiennent (`jugerLaRencontre`), et la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`).
+ *  Plusieurs camps l'emportent : les vaincus quittent la place (`vaincreAuLieu`), et la rencontre reste en tête, entre ces seuls camps, qui se la disputent encore (`RencontreDuTour.vaincus`).
+ *  Un seul, ou aucun : la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), les vaincus pris (`capturerLesVaincus`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
+ *  le repli de ses vaincus (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
+ *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune
  *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), celle du tour après une
- *  rencontre de lieu (`apresLaDerniereAffaire`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430, MyEdO/game#5274 */
-export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], avant: MondeDAvant, enfuis: readonly string[], cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
-  if ('lieu' in rencontre && rencontre.rixe) return finirLaRixe(get, set, rencontre, issue, avant.morts);
+ *  rencontre de lieu (`apresLaDerniereAffaire`). MyEdO/game#5221, MyEdO/game#7010, MyEdO/game#7430, MyEdO/game#5274, MyEdO/game#5210 */
+export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, issues: IssuesDuTour, avant: MondeDAvant, enfuis: readonly string[], cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
+  if ('lieu' in rencontre && rencontre.rixe) return finirLaRixe(get, set, rencontre, issues, avant.morts);
   const { numero } = get().tourDeCampagne!;
-  const gagnant = issue === 'impasse' ? null : issue === 'victoire' ? 0 : 1;
-  const vainqueurs = gagnant === null ? null : rencontre.camps[gagnant].map((c) => designeLaCompagnie(get(), c));
+  const partage = partageDeLIssue(issues);
+  const deCetteIssue = partage && vainqueursEtVaincus(rencontre, partage);
+  const enLice = partage ? partage.gagnants.map((rang) => rencontre.camps[rang]) : [];
+  const [premier, second, ...autres] = enLice;
+  const vaincus = [...rencontre.vaincus ?? [], ...(partage?.battus.map((rang) => rencontre.camps[rang]) ?? [])];
+  const designees = (ids: readonly IdDeCompagnie[]) => ids.map((c) => designeLaCompagnie(get(), c));
   const engages = rencontre.camps.flat().flatMap((id) => effectifDeLaCompagnie(get(), id)).filter((h) => h.gages).map((h) => ({ id: h.id, nom: nomDe(h) }));
-  const fouilles = fouillesDeLIssue(get(), rencontre, issue);
-  const fait = journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(engages.length ? { engages } : {}), ...(fouilles ? { fouilles: fouilles.map((id) => designeLaCompagnie(get(), id)) } : {}), ...(cause ? { cause: { entite: cause } } : {}) });
+  const fouilles = second ? undefined : fouillesDeLIssue(get(), rencontre, partage);
+  const fait = journaliser(get, {
+    genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs: deCetteIssue && designees(deCetteIssue.vainqueurs), ...(second && deCetteIssue ? { vaincus: designees(deCetteIssue.vaincus) } : {}),
+    origine: rencontre.fait, ...(engages.length ? { engages } : {}), ...(fouilles ? { fouilles: designees(fouilles) } : {}), ...(cause ? { cause: { entite: cause } } : {}),
+  });
   journaliserLesMorts(get, avant.morts);
   if (!cause) payerLeCombat(get, set, rencontre, avant);
-  compterLaBataille(get, set, avant.idsDebout.flat());
-  if (gagnant !== null) {
-    const palier = palierDeVictoire(get().reglageDuTour!, avant.valeurs[gagnant], avant.valeurs[1 - gagnant]);
-    if (palier) for (const id of rencontre.camps[gagnant].filter((c) => !compagnieParId(get(), c)?.garde)) recompenserLaCompagnie(get, set, id, palier.px);
+  if (!rencontre.vaincus) compterLaBataille(get, set, avant.idsDebout.flat());
+  if (partage && deCetteIssue) {
+    const valeurDesVaincus = partage.battus.reduce((n, rang) => n + avant.valeurs[rang], 0);
+    for (const rang of partage.gagnants) {
+      const palier = palierDeVictoire(get().reglageDuTour!, avant.valeurs[rang], valeurDesVaincus);
+      if (palier) for (const id of rencontre.camps[rang].filter((c) => !compagnieParId(get(), c)?.garde)) recompenserLaCompagnie(get, set, id, palier.px);
+    }
+    if (partage.battus.some((rang) => issues[rang] !== 'fuite')) {
+      rencontre.camps.forEach((camp, rang) => {
+        for (const { compagnie, hommes } of aguerrirLesSurvivants(get, set, camp, desAutres(avant.debout, rang))) journaliser(get, { genre: 'aguerris', numero, compagnie: designeLaCompagnie(get(), compagnie), hommes });
+      });
+    }
+    const debout = partage.battus.flatMap((rang) => (issues[rang] === 'fuite' ? rencontre.camps[rang] : [])).flatMap((id) => membresDebout(get(), id).map((h) => h.id));
+    remplirAuCombat(get, set, deCetteIssue.vainqueurs, deCetteIssue.vaincus, new Set([...avant.morts, ...enfuis, ...debout]));
   }
-  if (gagnant !== null && issue !== 'fuite') {
-    rencontre.camps.forEach((camp, i) => {
-      for (const { compagnie, hommes } of aguerrirLesSurvivants(get, set, camp, avant.debout[1 - i])) journaliser(get, { genre: 'aguerris', numero, compagnie: designeLaCompagnie(get(), compagnie), hommes });
-    });
+  const alaFin = deCetteIssue && !second ? { vainqueurs: deCetteIssue.vainqueurs, vaincus: vaincus.flat() } : null;
+  if (alaFin) restituer(get, set, alaFin);
+  if (alaFin && !('lieu' in rencontre)) apresLEmbuscade(get, set, rencontre.route, alaFin);
+  if (deCetteIssue) {
+    jugerLaRencontre(get, set, [deCetteIssue.vainqueurs, deCetteIssue.vaincus]);
+    for (const camp of enLice) noterEntreLesCamps(get, set, camp, camp, 'combatCommun');
   }
-  const camps = vainqueurEtVaincu(rencontre, issue);
-  if (camps) {
-    const debout = issue === 'fuite' ? camps[1].flatMap((id) => membresDebout(get(), id).map((h) => h.id)) : [];
-    remplirAuCombat(get, set, camps[0], camps[1], new Set([...avant.morts, ...enfuis, ...debout]));
+  if (!rencontre.vaincus) rencontre.camps.forEach((camp, rang) => noterEntreLesCamps(get, set, camp, rencontre.camps.filter((_, i) => i !== rang).flat(), 'hommesCombattus'));
+  if (alaFin) capturerLesVaincus(get, set, alaFin.vainqueurs, alaFin.vaincus, new Set(enfuis));
+  if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, deCetteIssue?.vaincus ?? []);
+  if (deCetteIssue && second) {
+    if ('lieu' in rencontre) vaincreAuLieu(get, set, deCetteIssue.vainqueurs, deCetteIssue.vaincus);
+    const { introductions: _lues, issues: _rendues, ...reste } = rencontre;
+    avecLeTour(set, (tour) => ({ ...tour, rencontres: [{ ...reste, camps: [premier, second, ...autres], enfuis, vaincus }, ...tour.rencontres.slice(1)] }));
+    return resumerLaRencontre(get, set);
   }
-  restituer(get, set, rencontre, issue);
-  if (!('lieu' in rencontre)) apresLEmbuscade(get, set, rencontre, issue);
-  if (camps) {
-    jugerLaRencontre(get, set, camps);
-    noterEntreLesCamps(get, set, camps[0], camps[0], 'combatCommun');
-  }
-  rencontre.camps.forEach((camp, i) => noterEntreLesCamps(get, set, camp, rencontre.camps[1 - i], 'hommesCombattus'));
-  if (camps) capturerLesVaincus(get, set, camps[0], camps[1], new Set(enfuis));
-  if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
   retirerLesAssaillants(get, set, rencontre);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) {
-    apresLaRencontreDeLieu(get, set, rencontre, issue);
+    apresLaRencontreDeLieu(get, set, rencontre, alaFin);
     if (fouilles) ouvrirLaFouille(get, set, rencontre.lieu, fouilles, fait);
   }
-  if ('lieu' in rencontre && camps && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, camps[0])) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], camps[0]);
+  if ('lieu' in rencontre && alaFin && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, alaFin.vainqueurs)) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], alaFin.vainqueurs);
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
   else ('lieu' in rencontre ? apresLaDerniereAffaire : reprendreLeTour)(get, set);
 }
@@ -533,7 +555,7 @@ export function resumerLaRencontre(get: Get, set: Set): void {
   const { allie, ennemi, decided } = puissancesDeLaRencontre(s, rencontre);
   const complice = campAuComplice(s, rencontre);
   if (complice !== undefined && 'lieu' in rencontre) servirLeComplice(get, set, rencontre.lieu.lieu, rencontre.camps[complice], campDuSiege(s, rencontre) !== undefined);
-  if (decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
+  if (decided) return suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
   if (allie > 0 && !('lieu' in rencontre && rencontre.rixe) && leGroupeYPrendPart(s, rencontre)) return ouvrirLaBataille(get, rencontre, { allie, ennemi });
   ouvrirLeRound(get, set, rencontre, 1, [allie, ennemi]);
 }
@@ -566,8 +588,9 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
     return autres.some((h) => h.id === cible);
   };
   const { rencontres: [rencontre] } = garanti(s.tourDeCampagne, compagnie, 'tour de l’affaire');
-  const enFace = 'camps' in rencontre && rencontre.camps[1].some((id) => participantDeLaCompagnie(s, id) === participant);
-  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, enFace && rapport.introductions ? [rapport.introductions] : []));
+  const rang = 'camps' in rencontre ? rencontre.camps.findIndex((camp) => camp.some((id) => participantDeLaCompagnie(s, id) === participant)) : 0;
+  const { introductions = [] } = rapport;
+  return pourLeLecteur(rapport.journal.filter((e) => !aUnAutre(e)), sansLesNoms(autres.filter((h) => inconnus.has(h.id)), connus, rang > 0 && introductions[rang] !== undefined ? [[introductions[0], introductions[rang]]] : []));
 }
 
 /** Le monde `s` aux compagnies et au groupe `rendus` de l'affaire du rapport `rapport`, où sa bande rend ce qu'elle porte
@@ -577,7 +600,7 @@ function journalDeLaBande(s: Jeu, rapport: RapportDeRencontre, compagnie: IdDeCo
 export function rendreLaBandeDeLAffaire(s: Jeu, avant: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, rapport: RapportDeRencontre, joue: (heros: string) => boolean): PatchDeFlux {
   const { bande } = rapport;
   const bandes = bandesDuRapport(avant, rapport);
-  const { minuteries: rendues, drapeaux } = 'issue' in rapport ? rapport : { minuteries: [], drapeaux: {} };
+  const { minuteries: rendues, drapeaux } = 'issues' in rapport ? rapport : { minuteries: [], drapeaux: {} };
   const minuteries = minuteriesNeuves(s.scheduledEffects.map(({ participant: _sien, ...effet }) => effet), rendues);
   const journalDe = (id: IdDeCompagnie, vues: Jeu['personnesVues']): Partial<JournalTenu> =>
     (bandes.some((b) => b.compagnie === id) ? journalAvec(memoireDeLaCompagnie(s, id), journalDeLaBande(avant, rapport, id, vues), s) : {});

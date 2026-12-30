@@ -127,7 +127,7 @@ describe('le décor en retrait de ce qui se joue', () => {
   });
 
   it('laisse un but au sol, sous ce qui s’y dresse', () => {
-    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, nom: 'Puits' }] });
+    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Puits' }] });
     expect(vue.querySelector('.but')!.compareDocumentPosition(vue.querySelector('.decor')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(vue.querySelector('.decor')!.compareDocumentPosition(vue.querySelector('.nom-du-but')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

@@ -18,7 +18,7 @@ const MENDIANT = 'mendiant';
 const ARTICLE = 'dague';
 
 const heros = (id: string, carriere: { career: string; careerLevel: number }): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', career: carriere.career, careerLevel: carriere.careerLevel, items: [], skills: [], talents: [], characteristics: { sociabilite: 40 }, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
+  combattantDeTest({ id, label: id, camp: 'groupe', career: carriere.career, careerLevel: carriere.careerLevel, items: [], skills: [], talents: [], characteristics: { sociabilite: 40 }, wounds: blessuresDeBase(10), conditions: [], weapons: [] });
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

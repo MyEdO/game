@@ -29,8 +29,8 @@ function abord(cat: Catalogue, talents: Combatant['talents']) {
   const scene = poserLesNavires(scenario.construire(idsDeTest, cat).scene, cat);
   expect(estUnEspaceClos(scene, ENTREPONT, cat), 'la case est close').toBe(true);
   const corps = { characteristics: { 'capacite-de-combat': 50, agilite: 20 } };
-  const heros = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: ENTREPONT, weapons: [armeDeTest('hallebarde')], talents, ...corps });
-  const adverse = combattantDeTest({ id: 'e', label: 'Adverse', kind: 'ennemi', pos: { ...ENTREPONT, x: 8 }, weapons: [armeDeTest('epee')], ...corps });
+  const heros = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', pos: ENTREPONT, weapons: [armeDeTest('hallebarde')], talents, ...corps });
+  const adverse = combattantDeTest({ id: 'e', label: 'Adverse', camp: 'ennemis', pos: { ...ENTREPONT, x: 8 }, weapons: [armeDeTest('epee')], ...corps });
   const battle = {
     combatants: [heros, adverse], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

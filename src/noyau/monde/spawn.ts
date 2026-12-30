@@ -628,7 +628,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     id,
     label: nomDuCorps(creature),
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
-    kind: 'ennemi',
+    camp: 'ennemis',
     ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
     characteristics: chars,
@@ -732,7 +732,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id,
     label: sb.label,
-    kind: 'ennemi',
+    camp: 'ennemis',
     ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
     characteristics: chars,
     ...augmentationsGardees(augmentations),
@@ -782,18 +782,18 @@ export class RefIrresoluble extends Error {
 function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehicule: string } | { engin: string }>, cat: Catalogue, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, opts?: SpawnExtras): Combatant {
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
-    // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `kind: 'ennemi'`, que
-    // `side: 'allie'` du membre change en `'heros'` (`combat/ouverture.ts`).
+    // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `camp: 'ennemis'`, que
+    // `camp: 'groupe'` du membre change en `'heros'` (`combat/ouverture.ts`).
     const coque = fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
-    return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+    return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   if (porteur.engin !== undefined) {
     // AA 10 l.175-193
     const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
-    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
@@ -893,15 +893,15 @@ function objetsLibresDe(libres: readonly ObjetLibre[], id: string): ItemInstance
 /** Un PNJ de la fiche `porteur` nommé `label`, aux dés de `des`, sans case, rencontre ni bourse, à ses `specialisations`
  *  (`SpawnExtras`) : le marin d'un rôle, l'exécutant d'une tâche payée. */
 export const pnjSansCase = (porteur: PorteurDeFiche, id: string, label: string, des: SourceDeDes, cat: Catalogue, specialisations?: readonly RefDesignee[]): Combatant =>
-  ({ ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, specialisations }, cat), kind: 'pnj', label: dataLabel(label) });
+  ({ ...spawnEnemy(porteur, id, undefined, des, { sansBourse: true, specialisations }, cat), camp: 'neutre', label: dataLabel(label) });
 
-/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`, `kind`). Son nom
+/** Le PNJ créé façon PJ de la fiche `fiche` (`heroDeFiche`) : il n'est pas un héros (`porteurDeFiche`). Son nom
  *  d'appoint est celui de son espèce. #5704 */
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
   let n = 0;
   const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
   const c = heroDeFiche({ ...partDeLaFiche(fiche), id, label }, () => `${id}-heros-${n++}`, cat);
-  return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
+  return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
 }
 
 /** Le combattant `id` de la fiche `porteur`, en `pos`, sous ce que l'auteur pose (`opts`) ; tout dé que sa fiche laisse à
@@ -1068,7 +1068,7 @@ export const ficheDeLaBete = (p: PossessionVivante, pos: { x: number; y: number;
 export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const c = ficheDeLaBete(p, pos, sourceAuxFaces(new Map(Object.entries(p.faces ?? {}))).des, cat, true);
   c.label = possessionLabel(p, cat);
-  c.kind = 'heros';
+  c.camp = 'groupe';
   const { activeEffects, psychTraits: acquis, loadouts: _sets, activeLoadoutId: _actif, ...corps } = structuredClone(p.corps ?? {});
   const tirees = c.mutations;
   if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);

@@ -156,7 +156,7 @@ describe('l’allégeance, EER 007 l.226-240', () => {
   it('face à une fiche, ses Groupes perçus : un Trait dissimulé n’en donne aucun', () => {
     const { banc } = bancADeuxCompagnies();
     jouer(banc, ALLEGEANCE, { score: 6 });
-    const pnj = (plus: Partial<Combatant>) => combattantDeTest({ id: 'pnj', label: 'Pnj', kind: 'pnj', ...plus });
+    const pnj = (plus: Partial<Combatant>) => combattantDeTest({ id: 'pnj', label: 'Pnj', camp: 'neutre', ...plus });
     const face = (adversaire: Combatant) => drDe(membre(banc), { ...CHARME, adversaire } as never);
     expect([face(pnj({ groups: [UM] })), face(pnj({ groups: ['noble'] })), face(pnj({}))]).toEqual([-3, -1, -1]);
     const demon = { kind: 'interlocuteur' as const, groupes: ['demon'] };

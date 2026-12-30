@@ -74,7 +74,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     else reprendreLeTour(get, set);
     return null;
   }
-  const { issue, compagnies, enfuis } = garanti('issue' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
+  const { issues, compagnies, enfuis } = garanti('issues' in rapport ? rapport : undefined, rencontre.fait, 'rapport de la rencontre');
   const ids = compagniesDe(rencontre);
   const rendues = new Map(compagnies.map((c) => [c.id, c]));
   const membres = new Set([...membresDe({ party: rapport.party, compagnies, compagnieDuGroupe: get().compagnieDuGroupe }, ids), ...gardes(rapport).map((h) => h.id)]);
@@ -94,6 +94,6 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   ecrireLeJournalDuRapport(get, monde, rapport);
   direLesRevelations(get, faits);
   reprendreCourage(get, set, ids);
-  suivreLIssue(get, set, rencontre, issue, avant, enfuis);
+  suivreLIssue(get, set, rencontre, issues, avant, enfuis);
   return null;
 }

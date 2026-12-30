@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
+  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(12), resolve: 0, fortune: 0,
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
@@ -88,7 +88,7 @@ describe('#1273 — « Tout résoudre » d’une bande partagée : chacun les si
 
   it('sur la bande de Peur à l’approche, le siège invité joue sa rangée puis peut appliquer la bande complète', () => {
     const battle = installerLaTable();
-    const source: Combatant = { ...mk('spectre', { x: 4, y: 4 }), kind: 'ennemi' };
+    const source: Combatant = { ...mk('spectre', { x: 4, y: 4 }), camp: 'ennemis' };
     const craintifs = battle.combatants.map((c): Combatant => ({
       ...c,
       psychState: [{ type: 'peur', sourceId: source.id, indice: 2, calmeDR: 0 }],

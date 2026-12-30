@@ -81,8 +81,8 @@ function presentation(etat: Jeu) {
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const rapiere: Weapon = { name: 'Rapière', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ra', qualities: [{ id: 'rapide' }] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
      weapons: [rapiere], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
@@ -115,14 +115,14 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
     const enMer = attaque === 'tir en mer';
     const arc: Weapon = { label: 'Arc', uid: 'arc', type: 'distance', damage: { plusBF: false, flat: 3 }, range: 150, qualities: [] };
     const arme = enMer ? arc : rapiere;
-    const ennemi = mk('e', 'ennemi', { x: enMer ? 6 : 1, y: 0 });
+    const ennemi = mk('e', 'ennemis', { x: enMer ? 6 : 1, y: 0 });
     ennemi.weapons = [arme];
-    const combatants = [ennemi, mk('h', 'heros', { x: 0, y: 0 })];
+    const combatants = [ennemi, mk('h', 'groupe', { x: 0, y: 0 })];
     const order = combatants.map((c) => c.id);
     banc.setState({
       battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
         movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
-      mode: 'battle', scene: { ...testScene(), metresPerTile: 2 }, party: combatants.filter((c) => c.kind === 'heros'),
+      mode: 'battle', scene: { ...testScene(), metresPerTile: 2 }, party: combatants.filter((c) => c.camp === 'groupe'),
     });
     if (enMer) {
       banc.setState({ gameTime: 8 * 60, vessel: {

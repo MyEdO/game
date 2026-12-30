@@ -99,7 +99,7 @@ export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
 /** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, la Colère des dieux qu'ils attirent (`colereAuRachat`) et
  *  le refus de ses PX. CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
 export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; colere?: true; refus: RaisonDuRefus | null }[] =>
-  (hero.kind === 'heros' ? hero.talents : []).flatMap(({ talentId, spec }) => {
+  (hero.camp === 'groupe' ? hero.talents : []).flatMap(({ talentId, spec }) => {
     const { rachat: cout, colereAuRachat: colere } = entreeDe('talents', talentId, cat) ?? {};
     return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, ...(colere ? { colere } : {}), refus: refusDePx(hero, cout) }];
   });
@@ -108,7 +108,7 @@ export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id
  * levé la pénalité. LDB 10 l.50 ; LDB 18 l.263 ; CRB 021 l.25 ; CRB 038 l.260+280 */
 export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
   const perte = perteDeLaMainPrincipale(heros, cat);
-  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
+  if (!perte || heros.camp !== 'groupe' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
   const cout = 100;
   const rang = ([1, 2, 3, 4] as const)[perte.reeducationMainSecondaire ?? 0];
   return { perte, rang, cout, refus: refusDePx(heros, cout) };

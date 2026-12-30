@@ -123,8 +123,8 @@ describe('franchirLArete, escalade — combat', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, atPos);
     banc.setState({ scene: sc });

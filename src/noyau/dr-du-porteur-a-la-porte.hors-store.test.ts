@@ -44,7 +44,7 @@ afterEach(() => { vi.restoreAllMocks(); setDesFixes(false); });
 
 /** Un porteur à −1 DR sur tout Test de `skill`, et +2 sur ceux qu'il réussit ; `nu`, son jumeau sans DR. */
 const porteur = (skill: string, over: Partial<Combatant> = {}, nu = false): Combatant => combattantDeTest({
-  id: 'P', label: 'P', kind: 'heros', fortune: 1, resilience: 1, fate: 1, characteristics: { endurance: 43, 'capacite-de-combat': 50, agilite: 50 }, ...over,
+  id: 'P', label: 'P', camp: 'groupe', fortune: 1, resilience: 1, fate: 1, characteristics: { endurance: 43, 'capacite-de-combat': 50, agilite: 50 }, ...over,
   activeEffects: [...(over.activeEffects ?? []), ...(nu ? [] : [{ label: 'Porte', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: skill }, bonus: -1 }, { skill: { id: skill }, bonus: 2, surReussite: true }] }])] as never,
 });
 
@@ -130,7 +130,7 @@ describe('chaque voie du dé d’une étape', () => {
     banc = ouvrirLeBanc();
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND]: spyApplier([], () => null) } });
     const dr = (nu: boolean) => {
-      const e = porteur('calme', { kind: 'ennemi' }, nu);
+      const e = porteur('calme', { camp: 'ennemis' }, nu);
       banc.setState({ battle: { combatants: [e], order: ['P'], turn: 0, round: 1, log: [] } as never, party: [], pendingCascade: null });
       imposerLesD100(de);
       startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [monoStep({ id: 'mono', kind: KIND, actor: e, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } } })!] });
@@ -145,7 +145,7 @@ describe('chaque jet d’un coup, au 4e', () => {
   const engager = (a: Combatant, d: Combatant) => {
     banc.setState({ battle: { combatants: [a, d], order: [a.id, d.id], turn: 0, round: 1, log: [] } as never, party: [a] });
   };
-  const adversaire = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'E', label: 'E', kind: 'ennemi', ...over });
+  const adversaire = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'E', label: 'E', camp: 'ennemis', ...over });
 
   it.each([[23, 1], [78, -1]])('attaque au dé %i', (de, attendu) => {
     const dr = (nu: boolean) => { const a = porteur('corps-a-corps', {}, nu); const d = adversaire(); engager(a, d); return resolveMelee(a, d, unarmedWeapon(), desDe(deFixe(de)), { defense: 'aucune' }).attackerDetail!.sl; };
@@ -180,8 +180,8 @@ it('au 5e, un DR nommé de l’attaque, à terre, compte à l’opposition comme
   banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
   const cat = g().catalogue;
   const coup = (conditions: Combatant['conditions']) => {
-    const a = combattantDeTest({ id: 'A', label: 'A', kind: 'heros', characteristics: { 'capacite-de-combat': 60 }, conditions });
-    const d = combattantDeTest({ id: 'E', label: 'E', kind: 'ennemi' });
+    const a = combattantDeTest({ id: 'A', label: 'A', camp: 'groupe', characteristics: { 'capacite-de-combat': 60 }, conditions });
+    const d = combattantDeTest({ id: 'E', label: 'E', camp: 'ennemis' });
     const { netSL, attackerDetail } = resolveMelee(a, d, unarmedWeapon(undefined, cat), desDe(desEnSuite([12, 78], { boucle: true })), { defense: 'parade' }, cat);
     return { netSL, sl: attackerDetail!.sl, nomme: (attackerDetail!.modsDR ?? []).reduce((n, l) => n + l.dr, 0) };
   };
@@ -196,7 +196,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
   const { consumable } = entreeDe('trappings', 'tonifiant-de-lucidite', cat)!;
   const ops = (consumable as { effet: { ops: GameOp[] } }).effet.ops;
   const dr = (bu: boolean) => {
-    const mage = combattantDeTest({ id: 'M', label: 'M', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
+    const mage = combattantDeTest({ id: 'M', label: 'M', camp: 'groupe', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
     if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
     return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, d100(deFixe(de)), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
@@ -208,15 +208,15 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
   const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
-    id: 'cap', label: 'Cap', kind: 'heros', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
+    id: 'cap', label: 'Cap', camp: 'groupe', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
     ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
   });
   /** Le DR du capitaine à la manœuvre que la partie ouvre, son dé posé par `jouer`. */
   const aLaManoeuvre = (times: number, jouer: () => void): number => {
     setDesFixes(false);
-    const coque = combattantDeTest({ id: 'ship', label: 'Coque', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cap', 'tim'], pos: { x: 5, y: 5 } });
+    const coque = combattantDeTest({ id: 'ship', label: 'Coque', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cap', 'tim'], pos: { x: 5, y: 5 } });
     const cap = { ...capitaine(times), shipRole: 'capitaine', pos: { x: 5, y: 5 } } as Combatant;
-    const tim = combattantDeTest({ id: 'tim', label: 'Tim', kind: 'heros', skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 20 }], shipRole: 'timonier', pos: { x: 5, y: 5 } });
+    const tim = combattantDeTest({ id: 'tim', label: 'Tim', camp: 'groupe', skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 20 }], shipRole: 'timonier', pos: { x: 5, y: 5 } });
     banc.setState({ battle: { combatants: [coque, cap, tim], order: ['tim'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never, party: [cap, tim], facing: { ship: 'N' }, scene: emptyScene('scene-test', 12, 12), pendingCascade: null });
     banc.getState().manoeuvrerLeNavire('tim');
     jouer();
@@ -233,10 +233,10 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.708-712
-    const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
+    const barreur = combattantDeTest({ id: 'T', label: 'T', camp: 'groupe', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => {
       banc.setState({ party: [{ ...barreur }] });
-      return forcerLeRole(banc, rangeeDuRole(g, barreur, 'timonier', { coque: combattantDeTest({ id: 'cogue', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue', critEntriesSuffered: Array.from({ length: n }, () => cle) }) })).result!;
+      return forcerLeRole(banc, rangeeDuRole(g, barreur, 'timonier', { coque: combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', critEntriesSuffered: Array.from({ length: n }, () => cle) }) })).result!;
     };
     const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
     expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);

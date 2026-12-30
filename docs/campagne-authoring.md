@@ -251,13 +251,25 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
+**Plusieurs camps** (MyEdO/game#5210, MyEdO/game#5275 ; exemple `src/scenes/test-scenarios/trois-camps.ts`) :
+
+- `members[].camp` dit le camp de chacun : `groupe`, `ennemis` (défaut) ou un camp tiers, `camp-3` à `camp-6`. Deux camps se
+  battent, sauf alliance. Chacun a son issue : celle du groupe est celle de la partie, `onVictory` se joue à sa victoire.
+- `EncounterDef.camps` ne nomme que les camps qui ont quelque chose en propre : `label`, `avec` (l'allié à l'ouverture ; deux
+  alliés gagnent ensemble), `victoire` et `fuite` (une Condition qui, vraie, le fait gagner ou fuir) et `deroute` (sa morale).
+- Deux Conditions lisent un camp en combat : `forceDuCamp` (la part de ses combattants encore en lice) et `lieuTenu` (une zone
+  qu'il tient depuis N Rounds de suite). Tenir une zone N Rounds : `victoire: { kind: "lieuTenu", … }`. Porter un objet à une
+  zone : un `Trigger.camp` sur la zone dont le `when` vérifie l'objet du mobile, et qui pose un drapeau que lit `victoire`.
+  Sortir par un bord : `reachZone`, son rectangle au bord.
+
 **Ce qui arrive pendant le combat** (MyEdO/game#5211 ; exemple `src/scenes/test-scenarios/renforts.ts`) :
 
-- `Trigger.camp` (`groupe` ou `ennemis`) fait jouer un déclencheur de zone en combat, quand un combattant de ce camp y
+- `Trigger.camp` (l'un des camps) fait jouer un déclencheur de zone en combat, quand un combattant de ce camp y
   entre, par quelque déplacement que ce soit. Sans `camp`, le déclencheur ne joue qu'en exploration ; `camp: "ennemis"` ne
   joue qu'en combat. Pour une zone qui agit sur qui la traverse ou s'y tient (Test, dégâts, terrain), c'est `effectZones`.
-- `EncounterDef.auRound` = une liste de `{ round, when?, flow }`, chacun joué une fois à l'ouverture de son Round, si
-  `when` est vrai. Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
+- `EncounterDef.auRound` = une liste de `{ round?, when?, flow }`, chacun joué une fois à l'ouverture de son Round, si
+  `when` est vrai ; sans `round`, `when` est obligatoire et l'évènement joue au premier Round qui s'ouvre quand il devient vrai.
+  Le Round se compte depuis l'ouverture de la bataille ; celui d'une rencontre entrée en renfort s'y ajoute
   et, son Round passé, joue à l'ouverture du suivant.
 - `startCombat` dans l'un de ces Flows fait entrer la rencontre visée en **renfort** : ses membres pas encore en lice, posés à
   leur case (ou à côté si elle est tenue), prennent leur rang d'Initiative et agissent dès que leur rang vient. Son
@@ -266,10 +278,12 @@ par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 - Un effet qui quitte le combat (`transition`, `transitionBack`, `startDialogue`, `openWorldMap`, `rest`, `interlude`,
   `startMassBattle`, champ `horsDuCombat` de son handler) est une erreur de l'éditeur dans ces Flows ; `onVictory` le garde
   pour la sortie du combat.
+- L'Effet `changerDeBloc` `{ camp, avec? }` noue une alliance avec `avec`, ou, sans lui, rompt celle du camp. Il ne se joue qu'en
+  combat, le journal le dit, et le ciblage, l'IA, les engagements, l'Avantage de groupe et la victoire suivent aussitôt.
 - Un délai en Rounds se pose par `auRound` ; un délai en minutes, qui court aussi hors du combat, par `delayedEffect` et son
   `cancelFlag`.
 
-`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+`EncounterDef.siege` (le camp qui donne l'assaut) est un champ **SÉPARÉ** :
 il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
 défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combat/vueIA.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité

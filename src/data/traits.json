@@ -6999,8 +6999,7 @@
               "ops": [
                 {
                   "op": "topUpAdvantage",
-                  "amount": "$indice",
-                  "feedOpposingPool": true
+                  "amount": "$indice"
                 }
               ]
             }

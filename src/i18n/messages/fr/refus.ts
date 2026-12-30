@@ -584,6 +584,7 @@ export const refus = {
   'refus.offreRetiree': 'Cette cargaison n’est plus proposée.',
   'refus.contenance': '{porteur} ne peut plus charger que {libre} Enc (Contenance {capacite}) — réduisez le lot ou ajoutez un porteur.',
   'refus.enCombat': '{effet} : impossible en plein combat.',
+  'refus.horsCombat': '{effet} : impossible hors d’un combat.',
   'refus.regleEteinte': 'La règle optionnelle « {regle} » n’est pas activée dans les options de la partie.',
   'refus.leveeAuPlafond': 'Rien de neuf : « {faction} », au complet pour l’heure.',
   'refus.poseurAbsent': 'Personne de « {faction} » ne se tient ici pour poser cet objectif.',

@@ -508,7 +508,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const des = facesDuD100(j.resultat);
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
-    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'grand' }) : '', nom: esc(quiJette(j)),
+    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui && !j.porteur ? portraitDuKit(BUSTES.drapier, 'neutre', { taille: 'grand' }) : '', nom: esc(quiJette(j)),
     ligne: eprouve(j).map(esc).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
@@ -677,7 +677,7 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
     const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
-    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
+    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom && !j.porteur ? portraitDuKit(BUSTES.drapier, 'neutre', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
     const dits = [l.nom, j.objet, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
     return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${nomEtSuite(j.combattant ? teste(j) : esc([l.nom, ...(j.porteur || !l.nom ? eprouve(j) : [])].filter(Boolean).join(' · ')))}</i>`}</span></${balise}>`];

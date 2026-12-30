@@ -10,17 +10,21 @@ import {
   tientDebout,
   memoByRef,
   vueDeLaScene,
+  blocDuCamp,
+  campsALEntree,
 } from '../../noyau/index';
-import type { Scene, SessionDEdition } from '../../noyau/index';
+import type { CampDeLaRencontre, Scene, SessionDEdition } from '../../noyau/index';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
-import { apparenceDuCombattant, cleDeLaCase } from '../projection';
+import { apparenceDuCombattant, cleDeLaCase, type CampEnVue } from '../projection';
 import { nomALEcran } from './selection';
 
 /** Un personnage de la rencontre à placer, tel que le combat le montre. */
 export interface PionDuPlacement extends ReturnType<typeof apparenceDuCombattant> {
   id: string;
   nom: string;
-  camp: 'heros' | 'ennemi';
+  /** Son camp par les yeux du groupe, et celui qu'écrit la rencontre. */
+  camp: CampEnVue;
+  sien: CampDeLaRencontre;
   x: number;
   y: number;
   z: number;
@@ -36,14 +40,17 @@ const figureDuPersonnage = memoParIdentiteEtDeps<Scene['entities'][number], Pick
 export function pionsDuPlacement(s: SessionDEdition, combat: string | null): PionDuPlacement[] {
   const scene = sceneEditee(s);
   const { narratif } = projetEdite(s);
-  return (scene.encounters.find((enc) => enc.id === combat)?.members ?? []).flatMap((m) => {
+  const rencontre = scene.encounters.find((enc) => enc.id === combat);
+  const camps = campsALEntree(rencontre?.camps ?? []);
+  return (rencontre?.members ?? []).flatMap((m) => {
+    const sien = m.camp ?? 'ennemis';
     const ent = scene.entities.find((e) => e.id === m.entityId.id);
     const figure = ent && figureDuPersonnage(ent, [narratif, s.catalogue], () => {
       const fiche = ficheEditee(ent, narratif, s.catalogue);
       return fiche && { ...apparenceDuCombattant(fiche, s.catalogue), empreinte: footprintN(fiche, s.catalogue) };
     });
     return figure ? [{
-      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: m.side === 'allie' ? 'heros' as const : 'ennemi' as const,
+      ...figure, id: ent.id, nom: nomALEcran(s, ent), camp: blocDuCamp({ camps }, sien) === 'groupe' ? 'groupe' : 'ennemis', sien,
       x: ent.pos.x, y: ent.pos.y, z: ent.z ?? 0, choisi: s.sel?.type === 'entity' && s.sel.id === ent.id,
     }] : [];
   });

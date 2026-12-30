@@ -23,25 +23,25 @@ function pieceEtCour(over: Partial<Scene> = {}): Scene {
   };
 }
 
-const C = (kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id: kind, label: kind, kind, pos: { x, y: 1 }, wounds: blessuresDeBase(10), weapons: [EPEE], characteristics: {} as never,
+const C = (camp: 'groupe' | 'ennemis', x: number, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
+  id: camp, label: camp, camp, pos: { x, y: 1 }, wounds: blessuresDeBase(10), weapons: [EPEE], characteristics: {} as never,
   advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4, ...over,
 }) as Combatant;
 
 const decider = (enemy: Combatant, heroX: number, scene = pieceEtCour(), over: Partial<EnemyTurnInput> = {}) =>
-  chooseEnemyAction({ enemy, heroes: [C('heros', heroX)], scene, env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], perceived: () => new Set(), ...over });
+  chooseEnemyAction({ enemy, heroes: [C('groupe', heroX)], scene, env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], perceived: () => new Set(), ...over });
 
 describe('une porte fermée barre seule la route', () => {
   it('il va à la case de la porte, du dedans comme du dehors', () => {
-    expect(decider(C('ennemi', 0), 6)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'heros' });
-    expect(decider(C('ennemi', 7), 1)).toEqual({ kind: 'deplacement', to: { x: 4, y: 1 }, thenTargetId: 'heros' });
+    expect(decider(C('ennemis', 0), 6)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'groupe' });
+    expect(decider(C('ennemis', 7), 1)).toEqual({ kind: 'deplacement', to: { x: 4, y: 1 }, thenTargetId: 'groupe' });
   });
 
   it('à sa case, il l’ouvre, sans rien percevoir derrière ou en voyant sa cible, même son Mouvement épuisé', () => {
-    const ouvrir = { kind: 'ouvrirLaPorte', porte: '0:3,1:E:piece:exterior', thenTargetId: 'heros' };
-    expect(decider(C('ennemi', 3), 6)).toEqual(ouvrir);
-    expect(decider(C('ennemi', 3), 6, undefined, { perceived: undefined })).toEqual(ouvrir);
-    expect(decider(C('ennemi', 3), 6, undefined, { movement: 0 })).toEqual(ouvrir);
+    const ouvrir = { kind: 'ouvrirLaPorte', porte: '0:3,1:E:piece:exterior', thenTargetId: 'groupe' };
+    expect(decider(C('ennemis', 3), 6)).toEqual(ouvrir);
+    expect(decider(C('ennemis', 3), 6, undefined, { perceived: undefined })).toEqual(ouvrir);
+    expect(decider(C('ennemis', 3), 6, undefined, { movement: 0 })).toEqual(ouvrir);
   });
 
   it('il laisse fermée la porte d’un placard, à sa case, et va à celle qui mène à l’adversaire', () => {
@@ -50,26 +50,26 @@ describe('une porte fermée barre seule la route', () => {
       effectZones: [{ ...effectZones![0], area: { kind: 'rect', x: 1, y: 0, w: 3, h: 3 } }, { ...effectZones![0], id: 'placard', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 3 } }],
       walls: [...walls!, ...walls!.map((w) => ({ ...w, x: 0 }))],
     });
-    expect(decider(C('ennemi', 1), 6, scene)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'heros' });
+    expect(decider(C('ennemis', 1), 6, scene)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'groupe' });
   });
 
   it('un archer l’ouvre aussi', () => {
-    expect(decider(C('ennemi', 3, { weapons: [ARC] }), 6).kind).toBe('ouvrirLaPorte');
+    expect(decider(C('ennemis', 3, { weapons: [ARC] }), 6).kind).toBe('ouvrirLaPorte');
   });
 });
 
 describe('une porte reste un mur', () => {
   it('quand le joueur ne peut pas l’actionner', () => {
-    expect(decider(C('ennemi', 3), 6, pieceEtCour({ effectZones: [] }))).toEqual({ kind: 'fin' });
+    expect(decider(C('ennemis', 3), 6, pieceEtCour({ effectZones: [] }))).toEqual({ kind: 'fin' });
   });
 
   it('pour une bête', () => {
-    expect(decider(C('ennemi', 3, { traits: [{ id: 'bestial' }] }), 6)).toEqual({ kind: 'fin' });
+    expect(decider(C('ennemis', 3, { traits: [{ id: 'bestial' }] }), 6)).toEqual({ kind: 'fin' });
   });
 
   it('quand une route mène déjà à l’adversaire : il la prend, la porte fermée', () => {
     const scene = pieceEtCour({ walls: pieceEtCour().walls!.slice(0, 2) });
-    expect(decider(C('ennemi', 3), 6, scene)).toMatchObject({ kind: 'deplacement', to: { y: expect.any(Number) } });
-    expect(decider(C('ennemi', 3), 6, setDoorOpen(pieceEtCour(), 3, 1, 'E', 0, true))).toMatchObject({ kind: 'deplacement' });
+    expect(decider(C('ennemis', 3), 6, scene)).toMatchObject({ kind: 'deplacement', to: { y: expect.any(Number) } });
+    expect(decider(C('ennemis', 3), 6, setDoorOpen(pieceEtCour(), 3, 1, 'E', 0, true))).toMatchObject({ kind: 'deplacement' });
   });
 });

@@ -51,14 +51,14 @@ const CHARS = (cc: number) => ({ 'capacite-de-combat': cc, 'capacite-de-tir': 30
 const ARM = () => ({ tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 });
 
 const mkHero = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 }, size: 'moyenne',
+  id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 }, size: 'moyenne',
   characteristics: CHARS(50), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(12),
   weapons: [W('m', 'main'), W('o', 'secondaire')], armour: ARM(), ...over,
 }) as unknown as Combatant);
 
 const mkFoe = (id: string, x: number): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
+  id, label: id, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x, y: 0 }, size: 'moyenne',
   characteristics: CHARS(30), skills: [], talents: [], advantage: elanFixe(0), conditions: [],
   wounds: blessuresDeBase(10),
   weapons: [{ label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], armour: ARM(),
@@ -473,7 +473,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
   it('ennemi épée et pistolet, sans munition suivie (#126) : la paire est admise', () => {
     const e = tireur(objet('arme-simple', 'e1'), objet('pistolet', 'p2'), []);
     expect(paireDesDeuxArmes(g, e), 'le héros sans munition ne tire pas').toBeUndefined();
-    e.kind = 'ennemi';
+    e.camp = 'ennemis';
     e.porteurDeFiche = FICHE_DE_TEST;
     expect(paireDesDeuxArmes(g, e)?.secondaire.uid).toBe('p2');
   });
@@ -554,7 +554,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     const tous = [porteur, ...cibles];
     banc.setState({
       mode: 'battle', scene: emptyScene('scene-test', 40, 12), gameTime: 12 * 60,
-      party: tous.filter((c) => c.kind === 'heros'),
+      party: tous.filter((c) => c.camp === 'groupe'),
       battle: { combatants: tous, order: tous.map((c) => c.id), baseOrder: tous.map((c) => c.id), turn: 0, round: 1, log: [],
         action: null, acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map(), over: null } as any,
     });

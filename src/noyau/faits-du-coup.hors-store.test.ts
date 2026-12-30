@@ -17,7 +17,7 @@ import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { setRule, resetRule } from '../engine/policy';
-import { advantageCampOf } from '../engine/advantagePool';
+import { reserveOuVerse } from '../engine/advantagePool';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -42,17 +42,17 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endu
 const HACHE: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] };
 const SHIELD: Weapon = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest)!), label: 'Bouclier', trappingId: 'bouclier', type: 'melee', qualities: [{ id: 'protectrice', value: 2 }] } as Weapon;
 
-const mk = (id: string, kind: Combatant['kind'], over: Partial<Combatant> = {}): Combatant =>
+const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
+    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS }, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [], size: 'moyenne',
     weapons: [], items: [], criticalWounds: 0, fate: 0, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as unknown as Combatant);
 
 /** Hardi (héros, 1 Avantage, Hache) contre la Brute (ennemi, 2 Avantages, 2 PA de statbloc au Corps). */
-const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'heros', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });
-const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemi', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
+const hardi = (over: Partial<Combatant> = {}) => mk('h1', 'groupe', { weapons: [HACHE], advantage: elanFixe(1), pos: { x: 0, y: 0 }, ...over });
+const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemis', { advantage: elanFixe(2), pos: { x: 1, y: 0 }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 }, ...over });
 
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
 const TOUCHE: AttackResult = {
@@ -82,7 +82,7 @@ interface Releve { avantage: Record<string, number>; reserves: Record<string, nu
 /** L'état que les faits du coup décrivent : Avantage par combattant, réserves des camps, Blessures, PA par Localisation. */
 function releve(): Releve {
   const b = g().battle!;
-  const r: Releve = { avantage: {}, reserves: { ...(b.advantagePools ?? { allies: 0, adversaires: 0 }) }, blessures: {}, armure: {} };
+  const r: Releve = { avantage: {}, reserves: { ...(b.advantagePools ?? { groupe: 0, ennemis: 0 }) }, blessures: {}, armure: {} };
   for (const c of b.combatants) {
     r.avantage[c.id] = elanDe(c);
     r.blessures[c.id] = c.wounds.current;
@@ -100,7 +100,7 @@ function annonces(faits: FaitApplique[], groupe: boolean): Omit<Releve, 'avantag
   const out = { avantage: {} as Record<string, number>, blessures: {} as Record<string, number>, armure: {} as Record<string, number> };
   const porteurs = g().battle!.combatants;
   for (const f of faits) {
-    if (f.genre === 'avantage') somme(out.avantage, groupe ? advantageCampOf(porteurs.find((c) => c.id === f.cible)!) : f.cible, f.valeur);
+    if (f.genre === 'avantage') somme(out.avantage, groupe ? reserveOuVerse({ groupe: 0, ennemis: 0 }, porteurs.find((c) => c.id === f.cible)!) : f.cible, f.valeur);
     if (f.genre === 'blessures') somme(out.blessures, f.cible, f.valeur);
     if (f.genre === 'objet' && 'armure' in f.objet) somme(out.armure, `${f.cible}/${f.objet.armure}`, f.valeur);
   }
@@ -116,8 +116,8 @@ function preverPuisValider(groupe = false, jet: 'attaque' | 'defense' = 'attaque
   return { faits, applique: { avantage: groupe ? ecart(avant.reserves, apres.reserves) : ecart(avant.avantage, apres.avantage), blessures: ecart(avant.blessures, apres.blessures), armure: ecart(avant.armure, apres.armure) } };
 }
 
-const sur = (c: string, camp: 'groupe' | 'hostile') => ({ cible: c, camp });
-const LOC = (lieu: HitLocation) => ({ genre: 'localisation', ...sur('e1', 'hostile'), valeur: lieu });
+const sur = (c: string, camp: 'groupe' | 'ennemis') => ({ cible: c, camp });
+const LOC = (lieu: HitLocation) => ({ genre: 'localisation', ...sur('e1', 'ennemis'), valeur: lieu });
 
 describe('la prévision d’attaque est ce que la validation applique', () => {
   it('par combattant : Localisation, Blessures, armure de Taille, +1 à l’attaquant, Avantage de la cible remis à 0', () => {
@@ -125,10 +125,10 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     const { faits, applique } = preverPuisValider();
     expect(faits).toEqual([
       LOC('corps'),
-      { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -3 },
-      { genre: 'objet', ...sur('e1', 'hostile'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
+      { genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -3 },
+      { genre: 'objet', ...sur('e1', 'ennemis'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
       { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: -2, total: 0 },
     ]);
     expect(applique).toEqual(annonces(faits, false));
   });
@@ -136,25 +136,25 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
   it('les Blessures prévues sont celles que la cible peut perdre', () => {
     poserLAttaque(hardi(), brute({ wounds: blessuresDeBase(30, 2) }), { ...TOUCHE, woundsLost: 5 });
     const { faits, applique } = preverPuisValider();
-    expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('e1', 'hostile'), valeur: -2 }]);
+    expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -2 }]);
     expect(applique.blessures).toEqual({ e1: -2 });
   });
 
   it('mode groupe : le gain va à la réserve du camp de l’attaquant, aucune remise à 0', () => {
     setRule('combat-aa-avantage-groupe', true);
-    poserLAttaque(hardi(), brute(), TOUCHE, { allies: 1, adversaires: 2 });
+    poserLAttaque(hardi(), brute(), TOUCHE, { groupe: 1, ennemis: 2 });
     const { faits, applique } = preverPuisValider(true);
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
-    expect(applique.avantage).toEqual({ allies: 1 });
+    expect(applique.avantage).toEqual({ groupe: 1 });
     expect(applique.avantage).toEqual(annonces(faits, true).avantage);
   });
 
   it('mode groupe, défense gagnée : le défenseur gagne pour la réserve de son camp', () => {
     setRule('combat-aa-avantage-groupe', true);
-    poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { allies: 1, adversaires: 2 });
+    poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { groupe: 1, ennemis: 2 });
     const { faits, applique } = preverPuisValider(true);
-    expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: 1, total: 3 }]);
-    expect(applique.avantage).toEqual({ adversaires: 1 });
+    expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: 1, total: 3 }]);
+    expect(applique.avantage).toEqual({ ennemis: 1 });
   });
 
   it('Porte-Bouclier (LDB 10 l.972) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {
@@ -162,7 +162,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'avantage')).toEqual([
       { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: 2, total: 2 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: 2, total: 2 },
     ]);
     expect(applique).toEqual(annonces(faits, false));
   });
@@ -179,7 +179,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
 describe('borne de la prévision : l’après-coup suit un dé non tiré', () => {
   it('sans dé avant lui, l’après-coup se prévoit ; derrière un double défensif à la Parade, non', () => {
     poserLAttaque(hardi(), brute(), TOUCHE);
-    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage' && f.cible === 'e1')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 }]);
+    expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage' && f.cible === 'e1')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: -2, total: 0 }]);
     poserLAttaque(hardi(), brute(), { ...TOUCHE, parryWeapon: HACHE, defenderDetail: { target: 45, roll: 44, sl: 0, success: true } as never });
     expect(fenetreDAttaque(g())!.issue!.faits.filter((f) => f.genre === 'avantage')).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 }]);
   });
@@ -214,10 +214,10 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
     const { faits, applique } = preverPuisValider();
     expect(faits).toEqual([
       LOC('corps'),
-      { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -2 },
-      { genre: 'objet', ...sur('e1', 'hostile'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
+      { genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -2 },
+      { genre: 'objet', ...sur('e1', 'ennemis'), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' },
       { genre: 'avantage', unite: 'avantage', ...sur('h1', 'groupe'), valeur: 1, total: 2 },
-      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'hostile'), valeur: -2, total: 0 },
+      { genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: -2, total: 0 },
     ]);
     const { armure, ...horsArmure } = annonces(faits, false);
     expect({ ...applique, armure: {} }).toEqual({ ...horsArmure, armure: {} });
@@ -244,18 +244,18 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
   it('mort automatique (LDB 16 l.113) : la cible perd ses Blessures courantes, l’armure reste', () => {
     poserLAttaque(hardi(), brute({ wounds: blessuresDeBase(30, 12), conditions: [{ id: 'inconscient', value: 1 }] }), { ...TOUCHE, autoKill: true, advantageTo: null, defenderDetail: undefined });
     const { faits, applique } = preverPuisValider();
-    expect(faits).toEqual([LOC('corps'), { genre: 'blessures', ...sur('e1', 'hostile'), valeur: -12 }]);
+    expect(faits).toEqual([LOC('corps'), { genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -12 }]);
     expect(applique).toEqual(annonces(faits, false));
   });
 });
 
 describe('la touche se prévoit après les modificateurs de touche que l’application joue', () => {
   it('Martyr (LDB 43 l.107) : le prêtre perd les Blessures, la cible garde les siennes et son Avantage', () => {
-    const pretre = mk('p1', 'ennemi', { pos: { x: 2, y: 0 } });
+    const pretre = mk('p1', 'ennemis', { pos: { x: 2, y: 0 } });
     const { defenderDetail: _sans, ...sansOpposition } = TOUCHE; // LDB 14 l.219 ; LDB 16 l.135
     poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ conditions: [{ id: 'surpris', value: 1 }], activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 3 }, martyrGuard: { pretre: 'p1', ajoutAuBE: { bonusOf: 'endurance' } } }] }), sansOpposition, undefined, [pretre]);
     const { faits, applique } = preverPuisValider();
-    expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('p1', 'hostile'), valeur: -1 }]);
+    expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('p1', 'ennemis'), valeur: -1 }]);
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'e1'), 'la cible sans Blessure garde son Avantage').toBe(false);
     expect(applique).toEqual(annonces(faits, false));
   });

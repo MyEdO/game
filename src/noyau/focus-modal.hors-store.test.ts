@@ -39,7 +39,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 const lanceurDeFixture = (): Combatant => combattantDeTest({
-  id: 'mage', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
+  id: 'mage', label: 'Mage', camp: 'groupe', characteristics: { 'force-mentale': 40 },
   skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }],
   spells: [SORT],
 });
@@ -139,7 +139,7 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
   });
 
   it('hors combat, le lanceur sans la Compétence Focalisation est refusé, sans étape (LDB 09 l.30)', () => {
-    const profane = combattantDeTest({ id: 'profane', label: 'Profane', kind: 'heros', characteristics: { 'force-mentale': 40 } });
+    const profane = combattantDeTest({ id: 'profane', label: 'Profane', camp: 'groupe', characteristics: { 'force-mentale': 40 } });
     banc.setState({ party: [profane], journal: [] });
     banc.getState().focaliserLeSort(profane.id, SORT);
     expect([banc.getState().journal, banc.getState().refus?.raison]).toEqual([[], { motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: SORT } }]);

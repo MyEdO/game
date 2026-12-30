@@ -471,13 +471,13 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   if (!carrierId) return;
   const etat = get();
   const porteur = resolveCarrier(etat, carrierId);
-  if (porteur?.kind === 'heros' && refuseSi(get, set, () => refusDEquiperLHomme(etat, porteur.hero, porteur.hero.items?.filter((i) => i.uid === uid)))) return;
+  if (porteur?.nature === 'heros' && refuseSi(get, set, () => refusDEquiperLHomme(etat, porteur.hero, porteur.hero.items?.filter((i) => i.uid === uid)))) return;
   if (porte && porteur && refuseSi(get, set, () => {
-    if (porteur.kind === 'heros') return refusDePorter(porteur.hero, uid, etat.catalogue);
+    if (porteur.nature === 'heros') return refusDePorter(porteur.hero, uid, etat.catalogue);
     const { possession: p } = porteur;
     return refusDePorterDeLaPossession(p, garanti(p.items.find((i) => i.uid === uid), uid, 'objet à porter'), etat.catalogue);
   })) return;
-  if (porte && porteur?.kind === 'heros') {
+  if (porte && porteur?.nature === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');
     const passe = franchirLaPorte(get, set, porteur.hero, it.equipped ? [] : [portDe([it])], { verbe: 'equiperLObjet', args: [uid, true] });
     if (!passe) return;
@@ -503,7 +503,7 @@ function basculerLUsage(get: Get, set: Set, carrierId: string, uid: string, port
     const carrier = resolveCarrier(s, carrierId);
     if (!carrier) return {};
     const cat = catalogueDu(s);
-    if (carrier.kind === 'heros') {
+    if (carrier.nature === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         msg = applyEquip({ items: clone.items ??= [], loadouts: clone.loadouts }, uid, porte, { id: clone.id, nom: nomDe(clone) }, cat);
@@ -591,7 +591,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
     const carrier = resolveCarrier(s, carrierId);
     if (!carrier) return {};
     const cat = catalogueDu(s);
-    if (carrier.kind === 'heros') {
+    if (carrier.nature === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items ??= [];
@@ -720,13 +720,13 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const cat = state.catalogue;
   const from = resolveCarrier(state, fromCarrierId)!;
   const to = resolveCarrier(state, toCarrierId);
-  const fromItems = from.kind === 'heros' ? (from.hero.items ?? []) : from.possession.items;
+  const fromItems = from.nature === 'heros' ? (from.hero.items ?? []) : from.possession.items;
   const item = fromItems.find((i) => i.uid === uid)!;
   if (!to) return void refuserGeste(get, set, { motif: 'giveNotFound' });
   const objet = dataLabel(item.label);
-  if (from.kind === 'heros' && estIncessible(from.hero, item, cat)) return void refuserGeste(get, set, { motif: 'objetIncessible', objet });
+  if (from.nature === 'heros' && estIncessible(from.hero, item, cat)) return void refuserGeste(get, set, { motif: 'objetIncessible', objet });
   const lot = lotDeLObjet(fromItems, uid);
-  const homme = (from.kind === 'heros' ? refusDePrendreALHomme(state, from.hero, lot) : null) ?? (to.kind === 'heros' ? refusDEquiperLHomme(state, to.hero, lot) : null);
+  const homme = (from.nature === 'heros' ? refusDePrendreALHomme(state, from.hero, lot) : null) ?? (to.nature === 'heros' ? refusDEquiperLHomme(state, to.hero, lot) : null);
   if (homme) return void refuserGeste(get, set, homme);
   if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, { motif: 'giveSelf', porteur: nomDuPorteur(from, cat), objet });
   if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
@@ -1908,8 +1908,8 @@ export const TABLES = {
     [ESSAYAGE]: (get, set, step) => {
       const s = get();
       const c = resolveCarrier(s, garanti(step.actorId, step.id, 'héros qui essaie'));
-      const it = c?.kind === 'heros' ? c.hero.items?.find((i) => i.uid === step.meta?.itemUid) : undefined;
-      if (c?.kind !== 'heros' || !it || essaiPour(it, c.hero, s.catalogue) !== undefined) return;
+      const it = c?.nature === 'heros' ? c.hero.items?.find((i) => i.uid === step.meta?.itemUid) : undefined;
+      if (c?.nature !== 'heros' || !it || essaiPour(it, c.hero, s.catalogue) !== undefined) return;
       const { hero } = c;
       const issue = essaiDArmureSchema.parse(step.table?.result?.id);
       const mesures = { ...it.mesures, essais: { ...it.mesures?.essais, [hero.id]: issue } };

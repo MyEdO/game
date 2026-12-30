@@ -41,7 +41,7 @@ function duel(enGroupe = false): { H: Combatant; E: Combatant } {
   const battle = g().battle!;
   const tiers = { ...structuredClone(vif(E)), id: 'tiers', dead: false, pos: { x: 18, y: 18 }, engagedWith: [] };
   const combatants = [...battle.combatants, tiers];
-  const pools = enGroupe ? { allies: 0, adversaires: 0 } : undefined;
+  const pools = enGroupe ? { groupe: 0, ennemis: 0 } : undefined;
   if (pools) mirrorPools(pools, combatants);
   banc.setState({ battle: { ...battle, combatants, order: [...battle.order, tiers.id], ...(pools ? { advantagePools: pools } : {}) } });
   return { H: vif(H), E: vif(E) };
@@ -77,7 +77,7 @@ describe('Surprise (LDB 14 l.204 ; AA 11 l.21)', () => {
     surprendre(E);
     expect(previewAttack(g, H, E).target).toBe(previewAttack(g, H, { ...E, conditions: [] }).target + 20);
     applyIncomingAdvantage(g, H, E, MELEE);
-    expect(g().battle!.advantagePools).toEqual({ allies: 1, adversaires: 0 });
+    expect(g().battle!.advantagePools).toEqual({ groupe: 1, ennemis: 0 });
   });
 
   it('l’IA compte le gain dans sa chance de toucher', () => {
@@ -109,7 +109,7 @@ describe('Victoire (LDB 14 l.207 ; AA 11 l.23)', () => {
     const { H, E } = duel(true);
     Object.assign(E, rang);
     abattre(E, H);
-    expect(g().battle!.advantagePools).toEqual({ allies: gain, adversaires: 0 });
+    expect(g().battle!.advantagePools).toEqual({ groupe: gain, ennemis: 0 });
   });
 
   it('sans vainqueur, personne ne gagne ; achever un PNJ important déjà hors de combat ne donne rien', () => {

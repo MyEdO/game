@@ -83,8 +83,8 @@ describe('la valeur visée', () => {
     const { scene, combat } = rencontreNeuve('Duel');
     const [a, b, c] = candidatsDuMilieu(milieux[0].id);
     const entities = [a, b, c].map((x, i) => personnageDuProfil(x.profil, `pnj-${i}`));
-    const posee = { ...scene, entities, encounters: [{ id: combat!, members: [{ entityId: { id: 'pnj-0' }, side: 'allie' as const }, { entityId: { id: 'pnj-1' }, side: 'allie' as const }, { entityId: { id: 'pnj-2' } }] }] };
-    expect([valeurDuCamp(posee, combat, 'allie'), valeurDuCamp(posee, combat, 'ennemi'), valeurDuCamp(posee, null, 'allie')]).toEqual([a.valeur + b.valeur, c.valeur, 0]);
+    const posee = { ...scene, entities, encounters: [{ id: combat!, members: [{ entityId: { id: 'pnj-0' }, camp: 'groupe' as const }, { entityId: { id: 'pnj-1' }, camp: 'groupe' as const }, { entityId: { id: 'pnj-2' } }] }] };
+    expect([valeurDuCamp(posee, combat, 'groupe'), valeurDuCamp(posee, combat, 'ennemis'), valeurDuCamp(posee, null, 'groupe')]).toEqual([a.valeur + b.valeur, c.valeur, 0]);
   });
 
   it('un groupe neuf vaut quelque chose, et autant à la même graine', () => {

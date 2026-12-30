@@ -52,7 +52,7 @@ import {
 } from './tests';
 import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
-import { campOf } from './relations';
+import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
 import {
   bonus,
   bonusDeForce,
@@ -2456,7 +2456,9 @@ export interface ToucheDuCoup extends CampsDuCoup {
 }
 
 /** L'issue d'un combat, lue au camp du groupe. LDB 13 l.19 ; CRB 033 l.19 */
-export type IssueDuGroupe = 'victoire' | 'defaite' | 'fuite';
+export type IssueDuCamp = 'victoire' | 'defaite' | 'fuite';
+/** L'issue de chaque camp d'une bataille, neutres exclus : celle du groupe, toujours. MyEdO/game#5210 */
+export type IssuesDesCamps = Readonly<{ groupe: IssueDuCamp } & Partial<Record<CampDeLaRencontre, IssueDuCamp>>>;
 
 /** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
@@ -2706,7 +2708,7 @@ export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number
  *  prend par surprise) ; 'combat' = personne. L'embuscade prime (alarme dominante). */
 export function combatOpening(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): 'ambush' | 'assault' | 'combat' {
   if (combatants.some((c) => campOf(c) === 'groupe' && hasCondition(c, COND.surpris, cat))) return 'ambush';
-  if (combatants.some((c) => campOf(c) === 'hostile' && hasCondition(c, COND.surpris, cat))) return 'assault';
+  if (combatants.some((c) => adverseAuGroupe(campOf(c)) && hasCondition(c, COND.surpris, cat))) return 'assault';
   return 'combat';
 }
 

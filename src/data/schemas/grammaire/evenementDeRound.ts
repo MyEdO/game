@@ -2,16 +2,19 @@
 import { z } from 'zod';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { structureDuDomaine } from './interne/domaine';
-import { conditionSchema } from './mecanique/conditions';
+import { conditionDeRencontreSchema } from './mecanique/conditions';
 import { nommerChamps } from './meta';
 
-/** Le Flow joué à l'ouverture du Round `round`, sous sa condition `when`. */
+/** Le Flow joué à l'ouverture du Round `round`, sous sa condition `when` ; sans Round, au premier Round qui s'ouvre quand elle tient.
+ *  MyEdO/game#5211 ; MyEdO/game#5275 */
 export const evenementDeRoundSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  round: z.number().int().min(1),
-  when: conditionSchema.optional(),
+  round: z.number().int().min(1).optional(),
+  when: conditionDeRencontreSchema.optional(),
   flow: sceneFlowSchema,
+}).superRefine((e, ctx) => {
+  if (e.round === undefined && !e.when) ctx.addIssue({ code: 'custom', path: ['when'], message: 'un évènement sans Round attend une condition' });
 }), {
-  round: { label: 'Round' },
+  round: { label: 'Round', hint: 'Absent : au premier Round qui s’ouvre quand la condition tient' },
   when: { label: 'condition' },
   flow: { label: 'enchaînement', transparent: true },
 }), { raison: 'l’évènement de Round d’une rencontre, que seule la rencontre de la scène compose', ticket: 5211 });

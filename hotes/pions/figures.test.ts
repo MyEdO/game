@@ -42,7 +42,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const lance = (mains: 1 | 2): Element => ({ cle: { champ: 'apparence', id: 'hache_naine', racine: 'hache' }, label: 'Hache', point: 'main', mains });
     /** De combien chaque poing s'écarte de l'axe de l'arme. */
     const ecarts = (mains: 1 | 2) => {
-      const svg = figurine(humain([lance(mains)]), 'heros'), arme = armePortee(svg, dessinDArme('hache', { forme: 'hache', modele: 'hache_naine' }));
+      const svg = figurine(humain([lance(mains)]), 'groupe'), arme = armePortee(svg, dessinDArme('hache', { forme: 'hache', modele: 'hache_naine' }));
       const r = (arme.pente * Math.PI) / 180;
       return poingsDe(svg).map(({ x, y }) => Math.abs((x - arme.x) * Math.cos(r) + (y - arme.y) * Math.sin(r))).sort((a, b) => a - b);
     };
@@ -57,15 +57,15 @@ describe('figurines depuis l’apparence de l’hôte', () => {
   ] as const)('dessine la forme %s portée en main', (id, arme) => {
     const tenue: Element = { cle: { champ: 'apparence', id }, label: 'Objet', point: 'main', mains: 1 };
     const dessin = dessinDArme(arme, { forme: id, modele: id });
-    expect(figurine(humain([tenue]), 'heros')).toContain(dessin);
-    expect(figurine(humain([]), 'heros')).not.toContain(dessin);
+    expect(figurine(humain([tenue]), 'groupe')).toContain(dessin);
+    expect(figurine(humain([]), 'groupe')).not.toContain(dessin);
   });
 
   it('dessine l’arme à la facture de la race de son porteur', () => {
     const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
     const facture = teteDessineePortee(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }]).portee)!.facture!;
     expect(facture, 'l’Orque a sa facture').toBeDefined();
-    expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'heros')).toContain(dessinDArme('epee', { forme: 'epee', modele: 'epee', facture }));
+    expect(figurine(humain([{ cle: { champ: 'tete', id: 'orc' }, label: 'Tête' }, epee]), 'groupe')).toContain(dessinDArme('epee', { forme: 'epee', modele: 'epee', facture }));
   });
 
   it('dessine chaque corps du plan de bestiaire de sa propre ligne de garde-robe, sans en nommer aucun (#6433)', () => {
@@ -73,7 +73,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(corps.length, 'le plan porte des corps').toBeGreaterThan(0);
     for (const id of corps) {
       const { svg } = dessinDuCorps({ id });
-      expect(figurine({ portee: null, forme: { echelle: 1, corps: { id } } }, 'heros'), id).toContain(svg.slice(svg.indexOf('>') + 1));
+      expect(figurine({ portee: null, forme: { echelle: 1, corps: { id } } }, 'groupe'), id).toContain(svg.slice(svg.indexOf('>') + 1));
     }
   });
 
@@ -87,16 +87,16 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const creature: Apparence = { portee: null, forme: { echelle: 1.2, corps: { id, palette: { fourrure: '#446655' } } } };
 
     it('se peint de son dessin dans le repère de la figurine, sous les couleurs de sa palette', () => {
-      const pion = figurine(creature, 'ennemi');
+      const pion = figurine(creature, 'ennemis');
       expect(pion).toContain(`<svg x="-50" y="-130" width="100" height="150" xmlns="http://www.w3.org/2000/svg" viewBox="-50 -130 100 150"><path d="${trace}"`);
       expect(pion).toContain('--fourrure:#446655;--fourrure-ombre:#30473c');
       expect(pion).toContain('scale(-1,1) scale(1.2)');
     });
 
     it('cadre son buste et place sa tête depuis son point de tête', () => {
-      expect(buste(creature, 'heros')).toContain(trace);
-      expect(teteDeLaFigurine(creature, 'heros')).toEqual([12, -24]);
-      expect(teteDeLaFigurine(creature, 'ennemi')).toEqual([-12, -24]);
+      expect(buste(creature, 'groupe')).toContain(trace);
+      expect(teteDeLaFigurine(creature, 'groupe')).toEqual([12, -24]);
+      expect(teteDeLaFigurine(creature, 'ennemis')).toEqual([-12, -24]);
     });
 
     it('s’élève jusqu’au sommet de son dessin, à son échelle', () => {
@@ -112,25 +112,25 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     it('dessine chaque tête de la garde-robe de sa propre ligne, sans en nommer aucune', () => {
       const tetes = gardeRobe.filter((e) => e.kind === 'tete');
       expect(tetes.length, 'la garde-robe porte des têtes').toBeGreaterThan(0);
-      for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'heros'), id).toContain(deTroisQuarts(dessinDeLaTete({ id }).svg));
+      for (const { id } of tetes) expect(figurine(humain([tete(id)]), 'groupe'), id).toContain(deTroisQuarts(dessinDeLaTete({ id }).svg));
     });
 
     it('coiffe chaque sexe de la coiffure de sa race, et de celle de sa tenue', () => {
       const barbe = dessinDe('barbe-longue');
-      const nain = figurine(humain([tete('nain'), coiffure('crete')]), 'heros');
+      const nain = figurine(humain([tete('nain'), coiffure('crete')]), 'groupe');
       expect(nain).toContain(barbe);
       expect(nain).toContain(dessinDe('crete'));
-      expect(figurine(humain([tete('nain'), coiffure('crete')], { sex: 'F' }), 'heros')).not.toContain(barbe);
-      expect(figurine(humain([tete('humain')]), 'heros')).not.toContain(barbe);
+      expect(figurine(humain([tete('nain'), coiffure('crete')], { sex: 'F' }), 'groupe')).not.toContain(barbe);
+      expect(figurine(humain([tete('humain')]), 'groupe')).not.toContain(barbe);
     });
 
     it('une coiffure rase ôte la couleur des cheveux de la tête, et d’elle seule', () => {
       const palette = { cheveux: '#aa5511' };
       const rasee = '<g style="--cheveux:initial;--cheveux-ombre:initial">';
-      const tueur = figurine(humain([tete('humain'), coiffure('crete')], { palette }), 'heros');
+      const tueur = figurine(humain([tete('humain'), coiffure('crete')], { palette }), 'groupe');
       expect(tueur).toContain(`${rasee}${deTroisQuarts(dessinDeLaTete({ id: 'humain' }).svg)}</g>`);
       expect(tueur).toContain('--cheveux:#aa5511');
-      expect(figurine(humain([tete('humain'), coiffure('cheveux-longs')], { palette }), 'heros')).not.toContain(rasee);
+      expect(figurine(humain([tete('humain'), coiffure('cheveux-longs')], { palette }), 'groupe')).not.toContain(rasee);
     });
 
     it('s’élève jusqu’au plus haut de sa tête et de ses coiffures dessinées, ou de sa coiffe, et cadre son buste dessus', () => {
@@ -140,8 +140,8 @@ describe('figurines depuis l’apparence de l’hôte', () => {
           const pion = humain([tete(id), ...(c ? [coiffure(c.id)] : [])]);
           const portee = teteDessineePortee(pion.portee)!;
           const sommet = Math.min(portee.sommet, ...portee.coiffures.flatMap(({ sommet: s }) => (s === undefined ? [] : [s])));
-          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'heros')[1] + 0.94 * sommet));
-          expect(Number(/viewBox="[-\d.]+ ([-\d.]+)/.exec(buste(pion, 'heros'))![1]), `${id} ${c?.id ?? 'nue'}`).toBeLessThan(-hauteurDeLaFigurine(pion));
+          expect(hauteurDeLaFigurine(pion), `${id} ${c?.id ?? 'nue'}`).toBeCloseTo(-(teteDeLaFigurine(pion, 'groupe')[1] + 0.94 * sommet));
+          expect(Number(/viewBox="[-\d.]+ ([-\d.]+)/.exec(buste(pion, 'groupe'))![1]), `${id} ${c?.id ?? 'nue'}`).toBeLessThan(-hauteurDeLaFigurine(pion));
         }
       }
       const nue = humain([tete('humain')]);
@@ -150,16 +150,16 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
 
     it('prend l’allure de sa race : un squelette a des bras d’os', () => {
-      const brasDOs = (id: string) => [...figurine(humain([tete(id)]), 'heros').matchAll(/stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/g)].length;
+      const brasDOs = (id: string) => [...figurine(humain([tete(id)]), 'groupe').matchAll(/stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/g)].length;
       expect([brasDOs('squelette'), brasDOs('humain')]).toEqual([4, 0]);
     });
 
     it('pose le haut du corps sur ses jambes, la tête à sa taille, le tout à sa stature', () => {
       const petit = humain([tete('humain')], { facteurs: { sl: 0.5, st: 1, legs: 0.5, arms: 1, head: 2 } });
-      const [x, y] = teteDeLaFigurine(humain([tete('humain')]), 'heros');
-      expect(teteDeLaFigurine(petit, 'heros')).toEqual([x * 0.5, (y + 18) * 0.5]);
+      const [x, y] = teteDeLaFigurine(humain([tete('humain')]), 'groupe');
+      expect(teteDeLaFigurine(petit, 'groupe')).toEqual([x * 0.5, (y + 18) * 0.5]);
       expect(hauteurDeLaFigurine(petit)).toBeCloseTo((-dessinDeLaTete({ id: 'humain' }).sommet * 2 * 0.94 - (y + 18)) * 0.5);
-      const pion = figurine(petit, 'heros');
+      const pion = figurine(petit, 'groupe');
       expect(pion).toContain('scale(0.5)');
       expect(pion).toContain('<g transform="scale(1,0.5)">');
       expect(pion).toContain('scale(1.88)');
@@ -168,7 +168,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     it('allonge les bras depuis l’épaule, l’arme suivant le poing à sa taille', () => {
       const epee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point: 'main', mains: 1 };
       const bras = (arms: number) => {
-        const svg = figurine(humain([epee], { facteurs: { sl: 1, st: 1, legs: 1, arms, head: 1 } }), 'heros');
+        const svg = figurine(humain([epee], { facteurs: { sl: 1, st: 1, legs: 1, arms, head: 1 } }), 'groupe');
         const arme = armePortee(svg, dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
         return { arme, poing: poingsDe(svg).find(({ x, y }) => x === arme.x && y === arme.y) };
       };
@@ -250,7 +250,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
       ...CORPS.map((c) => ({ type: 'raceAppearance', id: raceDuCorps(c[0]), label: 'Race au corps témoin', gabarit: { id: 'moyen' }, allure: c[1], nu: true, corps: { id: corpsAuxFlancs(c).id } }) as const),
     ]);
     const porte = (nom: string, par?: Element['par']): Element => ({ cle: { champ: 'piece', id: piece(nom) }, label: nom, ...(par ? { par } : {}) });
-    const pion = (id: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id }, label: 'Tête' }, ...portees], { palette: { peau: '#a0c8f0' } }), 'heros');
+    const pion = (id: string, portees: Element[] = []) => figurine(humain([{ cle: { champ: 'tete', id }, label: 'Tête' }, ...portees], { palette: { peau: '#a0c8f0' } }), 'groupe');
     const avant = (svg: string, ...traces: string[]) => traces.map((t) => svg.indexOf(t)).every((i, k, l) => i >= 0 && (k === 0 || l[k - 1]! < i));
 
     it.each(ALLURES)('l’allure %s dessine le dos, les jambes, puis le torse, chacun de ses pièces', (allure) => {
@@ -297,7 +297,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     });
 
     it('le point emblème d’une coupe d’allure suit la pose de son dessin, l’emblème à sa taille (#6485)', () => {
-      const svg = figurine(humain([{ cle: { champ: 'tete', id: raceDuCorps('large') }, label: 'Tête' }, porte('coupee')], { embleme: { id: 'embleme-des-figures' as Id<'gardeRobe', 'embleme'> } }), 'heros');
+      const svg = figurine(humain([{ cle: { champ: 'tete', id: raceDuCorps('large') }, label: 'Tête' }, porte('coupee')], { embleme: { id: 'embleme-des-figures' as Id<'gardeRobe', 'embleme'> } }), 'groupe');
       const [x, y] = nombres(poseDuTemoin(svg, COUPE.brute));
       const [, ex, ey] = /<svg x="(-?[\d.]+)" y="(-?[\d.]+)" width="6" height="6"[^>]*viewBox="0 0 10 10"/.exec(svg) ?? [];
       expect(+ex! + 3).toBeCloseTo(x!, 1);
@@ -432,43 +432,43 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     const avant = (pion: string, ...traces: string[]) => traces.map((t) => pion.indexOf(t)).every((i, k, l) => i >= 0 && (k === 0 || l[k - 1]! < i));
 
     it('dessine chaque pièce dans sa partie, au repère de la figurine, de dessous à dessus selon son rang', () => {
-      const pion = figurine(humain([piece('dessus'), piece('dessous'), piece('jambes'), piece('dos')]), 'heros');
+      const pion = figurine(humain([piece('dessus'), piece('dessous'), piece('jambes'), piece('dos')]), 'groupe');
       expect(avant(pion, T.dos, T.jambes, T.dessous, T.dessus), 'le dos, les jambes, puis le torse de dessous à dessus').toBe(true);
     });
 
     it('montre une variante sans dessin par sa pièce, une variante dessinée par le sien', () => {
-      expect(figurine(humain([variante('nue')]), 'heros')).toContain(T.dessus);
-      const dessinee = figurine(humain([variante('dessinee')]), 'heros');
+      expect(figurine(humain([variante('nue')]), 'groupe')).toContain(T.dessus);
+      const dessinee = figurine(humain([variante('dessinee')]), 'groupe');
       expect(dessinee).toContain(T.propre);
       expect(dessinee).not.toContain(T.dessus);
     });
 
     it('dessine les pièces de la tête par-dessus la tête et ses coiffures', () => {
-      const pion = figurine(humain([{ cle: { champ: 'tete', id: 'tete-des-figures' }, label: 'Tête' }, { cle: { champ: 'coiffure', id: 'coiffure-des-figures' }, label: 'Coiffure' }, piece('cimier')]), 'heros');
+      const pion = figurine(humain([{ cle: { champ: 'tete', id: 'tete-des-figures' }, label: 'Tête' }, { cle: { champ: 'coiffure', id: 'coiffure-des-figures' }, label: 'Coiffure' }, piece('cimier')]), 'groupe');
       expect(avant(pion, T.visage, T.meche, T.cimier), 'la tête dessinée, ses coiffures, puis la pièce de tête').toBe(true);
     });
 
     it('pose le plumet au cimier qu’une pièce offre, et l’omet sans elle', () => {
       const coiffe = humain([piece('cimier'), piece('plumet')]);
-      const pion = figurine(coiffe, 'heros');
+      const pion = figurine(coiffe, 'groupe');
       const [x, y] = TROIS_QUARTS(2, -3);
       expect(pion).toMatch(new RegExp(`<g transform="translate\\(${+x.toFixed(3)},${y}\\)"><path d="[^"]*" data-temoin="${T.plumet}"`));
-      expect(figurine({ ...coiffe, deFace: true }, 'heros')).toContain('<g transform="translate(2,-3)">');
+      expect(figurine({ ...coiffe, deFace: true }, 'groupe')).toContain('<g transform="translate(2,-3)">');
       expect(avant(pion, T.cimier, T.plumet)).toBe(true);
       const seul = humain([piece('plumet')]);
-      expect(figurine(seul, 'heros')).not.toContain(T.plumet);
-      expect(hauteurDeLaFigurine(seul)).toBeCloseTo(-teteDeLaFigurine(seul, 'heros')[1]);
+      expect(figurine(seul, 'groupe')).not.toContain(T.plumet);
+      expect(hauteurDeLaFigurine(seul)).toBeCloseTo(-teteDeLaFigurine(seul, 'groupe')[1]);
       expect(hauteurDeLaFigurine(coiffe) - hauteurDeLaFigurine(seul), 'le sommet du plumet, posé au cimier').toBeCloseTo(23 * 0.94);
     });
 
     it('couvre le torse : les bras prennent l’étoffe, et non la peau', () => {
       const palette = { vet1: '#224466', peau: '#e0c0a0' };
       const enEtoffe = (svg: string) => svg.includes('fill="#224466"');
-      expect([enEtoffe(figurine(humain([epee], { palette }), 'heros')), enEtoffe(figurine(humain([piece('couvre'), epee], { palette }), 'heros'))]).toEqual([false, true]);
+      expect([enEtoffe(figurine(humain([epee], { palette }), 'groupe')), enEtoffe(figurine(humain([piece('couvre'), epee], { palette }), 'groupe'))]).toEqual([false, true]);
     });
 
     it('peint les bras de l’emplacement de palette que nomment les manches de la pièce', () => {
-      const pion = figurine(humain([piece('manches'), epee], { palette: { vet1: '#224466', vet2: '#663311' } }), 'heros');
+      const pion = figurine(humain([piece('manches'), epee], { palette: { vet1: '#224466', vet2: '#663311' } }), 'groupe');
       expect([pion.includes('fill="#663311"'), pion.includes('fill="#224466"')]).toEqual([true, false]);
     });
 
@@ -479,7 +479,7 @@ describe('figurines depuis l’apparence de l’hôte', () => {
 
       it('se peint au point emblème de la pièce qui l’offre, et sur son bouclier', () => {
         const rondache: Element = { cle: { champ: 'apparence', id: 'rond' }, label: 'Rondache', point: 'secondaire' };
-        const pretre = figurine(humain([piece('insigne'), rondache], { embleme: { id: embleme } }), 'heros');
+        const pretre = figurine(humain([piece('insigne'), rondache], { embleme: { id: embleme } }), 'groupe');
         const [x, y] = (poseDuTemoin(pretre, T.insigne)!.match(/-?[\d.]+/g) ?? []).map(Number);
         const [, ex, ey] = /<svg x="(-?[\d.]+)" y="(-?[\d.]+)" width="5.6" height="5.6"[^>]*viewBox="0 0 8 8"/.exec(pretre) ?? [];
         expect(+ex! + 2.8).toBeCloseTo(x!, 1);
@@ -499,15 +499,15 @@ describe('les traits et la pose d’un porteur', () => {
   const IDS = Array.from({ length: 24 }, (_, i) => `porteur-${i}`);
 
   it('un porteur garde ses traits d’un dessin à l’autre, et tous ne se ressemblent pas', () => {
-    const dessins = IDS.map((id) => figurine(gens(id, [epee]), 'heros'));
-    expect(IDS.map((id) => figurine(gens(id, [epee]), 'heros'))).toEqual(dessins);
+    const dessins = IDS.map((id) => figurine(gens(id, [epee]), 'groupe'));
+    expect(IDS.map((id) => figurine(gens(id, [epee]), 'groupe'))).toEqual(dessins);
     expect(new Set(dessins).size).toBeGreaterThan(IDS.length * 0.8);
   });
 
   it('campé de face, chacun se tient d’aplomb : la tête à l’axe de son corps et droite, les épaules à la même hauteur', () => {
     for (const id of IDS) {
-      expect(teteDeLaFigurine(gens(id, [epee], { deFace: true }), 'heros')[0], id).toBe(0);
-      const svg = figurine(gens(id, [], { deFace: true }), 'heros');
+      expect(teteDeLaFigurine(gens(id, [epee], { deFace: true }), 'groupe')[0], id).toBe(0);
+      const svg = figurine(gens(id, [], { deFace: true }), 'groupe');
       expect(svg, id).toMatch(/<g transform="translate\(0,-?[\d.]+\) rotate\(0\) scale/);
       const f = deFace({ ecart: 3, libre: 1 }, { hanche: -36, epaule: -52.5, largeur: 11.9 });
       for (const y of [-36, -44, -52.5]) expect([f(0, y)[0], f(-10, y)[0] + f(10, y)[0], f(-10, y)[1] - f(10, y)[1]].map((v) => +v.toFixed(6) + 0)).toEqual([0, 0, 0]);
@@ -516,7 +516,7 @@ describe('les traits et la pose d’un porteur', () => {
 
   it('campé de face, une arme ne passe jamais sous le sol', () => {
     for (const id of IDS) {
-      const arme = armePortee(figurine(gens(id, [epee], { deFace: true }), 'heros'), dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
+      const arme = armePortee(figurine(gens(id, [epee], { deFace: true }), 'groupe'), dessinDArme('epee', { forme: 'epee', modele: 'epee' }));
       const bout = arme.y - Math.cos((arme.pente * Math.PI) / 180) * longueurDe('epee') * arme.echelle;
       expect(bout, id).toBeLessThan(6.5);
     }
@@ -524,7 +524,7 @@ describe('les traits et la pose d’un porteur', () => {
 
   it.each([['hache', 'grande_hache'], ['marteau', 'marteau_guerre'], ['grande-epee', 'zweihander'], ['arbalete', 'arbalete'], ['fusil', 'arquebuse'], ['lance', 'demi_lance'], ['hallebarde', 'hallebarde'], ['baton', 'baton']] as const)(
     'campé de face, tient des deux poings l’arme à deux mains %s, le pied d’une hampe au sol', (arme, id) => {
-      const svg = figurine(gens('porteur', [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 2 }], { deFace: true }), 'heros');
+      const svg = figurine(gens('porteur', [{ cle: { champ: 'apparence', id }, label: id, point: 'main', mains: 2 }], { deFace: true }), 'groupe');
       const { x, y, pente, echelle } = armePortee(svg, dessinDArme(arme, { forme: id, modele: id, mains: 2 })), r = (pente * Math.PI) / 180;
       const poings = poingsDe(svg);
       expect(poings).toHaveLength(2);
@@ -537,7 +537,7 @@ describe('les traits et la pose d’un porteur', () => {
     });
 
   it('campé de face, chaque pièce nomme celle qui la porte et le point où elle tourne ; un pion n’en a aucune', () => {
-    const svg = figurine(gens('porteur', [epee], { deFace: true }), 'heros');
+    const svg = figurine(gens('porteur', [epee], { deFace: true }), 'groupe');
     const pieces = new Map([...svg.matchAll(/data-piece="([^"]+)"(?: data-parent="([^"]+)")? data-pivot="(-?[\d.]+),(-?[\d.]+)"/g)].map(([, nom, parent, x, y]) => [nom, { parent, x: +x, y: +y }]));
     expect([...pieces.keys()].sort()).toEqual(['arme-droite', 'avant-bras-droite', 'avant-bras-gauche', 'bras-droite', 'bras-gauche', 'buste', 'jambes', 'main-droite', 'main-gauche', 'tete']);
     for (const { parent } of pieces.values()) expect(parent === undefined || pieces.has(parent)).toBe(true);
@@ -545,7 +545,7 @@ describe('les traits et la pose d’un porteur', () => {
     expect([arme.x, arme.y]).toEqual([main.x, main.y]);
     expect(coude.x).toBeGreaterThan(epaule.x);
     expect(coude.y).toBeGreaterThan(epaule.y);
-    expect(figurine(gens('porteur', [epee]), 'heros')).not.toContain('data-piece');
+    expect(figurine(gens('porteur', [epee]), 'groupe')).not.toContain('data-piece');
   });
 
   it('un marteau à une main est plus court qu’un marteau à deux mains', () => {
@@ -556,7 +556,7 @@ describe('les traits et la pose d’un porteur', () => {
 
   it('ne tient une arme en seconde main que s’il en porte une', () => {
     const dessin = dessinDArme('dague', { forme: 'dague', modele: 'dague' });
-    expect([[epee], [epee, dague]].map((portees) => figurine(gens('porteur', portees, { deFace: true }), 'heros').includes(dessin))).toEqual([false, true]);
+    expect([[epee], [epee, dague]].map((portees) => figurine(gens('porteur', portees, { deFace: true }), 'groupe').includes(dessin))).toEqual([false, true]);
   });
 });
 
@@ -565,14 +565,14 @@ describe('la figurine d’un véhicule entier (MyEdO/game#6491)', () => {
   const vehicule = (miroir: boolean): Apparence & Pick<CombattantProjete, 'vue'> => ({ portee: null, forme: null, vue: { svg, miroir, sommet: -150 } });
 
   it('montre son dessin au cap dans le cadre de son empreinte, retourné s’il le demande, haut jusqu’à son sommet', () => {
-    expect(figurine(vehicule(false), 'heros')).toContain(imbriquee(svg, -180, -400, 360, 440));
-    expect(figurine(vehicule(false), 'heros')).toContain('scale(1,1)');
-    expect(figurine(vehicule(true), 'ennemi')).toContain('scale(-1,1)');
+    expect(figurine(vehicule(false), 'groupe')).toContain(imbriquee(svg, -180, -400, 360, 440));
+    expect(figurine(vehicule(false), 'groupe')).toContain('scale(1,1)');
+    expect(figurine(vehicule(true), 'ennemis')).toContain('scale(-1,1)');
     expect(hauteurDeLaFigurine(vehicule(false))).toBe(150);
-    expect(teteDeLaFigurine(vehicule(false), 'heros')).toEqual([0, -150]);
+    expect(teteDeLaFigurine(vehicule(false), 'groupe')).toEqual([0, -150]);
   });
 
   it('se cadre en buste de son sommet au bas de son cadre', () => {
-    expect(buste(vehicule(false), 'heros')).toMatch(/viewBox="-180 -150 360 190"[^>]*>.*caisse-temoin/);
+    expect(buste(vehicule(false), 'groupe')).toMatch(/viewBox="-180 -150 360 190"[^>]*>.*caisse-temoin/);
   });
 });

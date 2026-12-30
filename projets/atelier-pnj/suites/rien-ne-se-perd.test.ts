@@ -132,12 +132,13 @@ describe('ce que la lecture refuse', () => {
   });
 });
 
-it.each([5, 6])('le document témoin de la version %i se relit entier, sans refus ni perte', (version) => {
+it.each([5, 6])('le document témoin de la version %i se relit entier, sans refus ni perte, le côté d’un membre devenu son camp (MyEdO/game#5210)', (version) => {
   const converti = convertirLeDocumentV5(v5);
   if ('erreur' in converti) throw new Error(converti.erreur);
   const { pnj: lus, rencontres, refus } = lu(JSON.stringify(version === 5 ? v5 : converti.document));
   expect(refus).toEqual([]);
-  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual({ ...(converti.document as object), version: 7 });
+  const duJour = JSON.parse(JSON.stringify(converti.document).replace(/"side":"allie"/g, '"camp":"groupe"')) as object;
+  expect(JSON.parse(ecrireLeDocument(lus, rencontres))).toEqual({ ...duJour, version: 7 });
 });
 
 describe('un personnage neuf qu’un autre remplace', () => {

@@ -4,28 +4,47 @@
  * (`butsAuSol`), et le nom de son scénario. Rien pour une bataille sans but au sol ni scénario.
  */
 import {
+  bandeDe,
+  blocDuCamp,
+  blocDuGroupe,
+  blocsDe,
   butsAuSol,
+  campDesigne,
   campDuGroupe,
   campOf,
+  campsPresents,
   catalogueDu,
+  issueEnVue,
   itemLabel,
   lieuxTenus,
   lotDeLObjet,
   objetsDuScenarioPortes,
   type ButAuSol,
+  type Camp,
   type Catalogue,
   type ItemInstance,
   type Jeu,
 } from '../noyau/index';
+import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomEtNombre, t } from '../i18n';
 import { ligne, type Ligne } from './elements';
+import { nomDuBloc, nomDuCamp } from './nomDuCamp';
+import { tableTotale } from '../lib/tableTotale';
 
 type EtatEnBataille = Jeu & { readonly catalogue?: Catalogue };
 
-/** Les comptes `comptes` de chaque camp de la rencontre, dits au camp du groupe (`campDuGroupe`) : les siens, et ceux d'en face. */
-const nousEtEux = (etat: Jeu, { groupe, ennemis }: ButAuSol['debout']): { nous: number; eux: number } =>
-  (campDuGroupe(etat) === 'groupe' ? { nous: groupe, eux: ennemis } : { nous: ennemis, eux: groupe });
+/** Les comptes `comptes` de chaque bloc de la bataille, dits à celui du groupe (`blocDuGroupe`) : `nous`, les siens, et `eux`, ceux d'en
+ *  face par `seul`, ou, à plusieurs, de chacun à son nom (`nomDuBloc`) ; `face` les rend nus. */
+function nousEtEux(etat: Jeu, battle: NonNullable<Jeu['battle']>, comptes: ButAuSol['debout'], seul: 'ecran.objectif.eux' | 'ecran.objectif.desLeurs' = 'ecran.objectif.eux'): { nous: number; eux: string; face: number[] } {
+  const siens = blocDuGroupe(etat);
+  const autres = blocsDe(battle, campsPresents(battle)).filter((bloc) => bloc !== siens);
+  const n = (bloc: Camp): number => (bloc === 'neutre' ? 0 : comptes[bloc] ?? 0);
+  return {
+    nous: n(siens), face: autres.map(n),
+    eux: autres.length > 1 ? autres.map((bloc) => t('ecran.objectif.camp', { camp: nomDuBloc(battle, bloc), n: n(bloc) })).join(', ') : t(seul, { n: autres.length ? n(autres[0]) : 0 }),
+  };
+}
 
 /** Un compte de lieux, à l'accord de son nombre. */
 const lieux = (n: number): string => t(n > 1 ? 'ecran.objectif.lieux' : 'ecran.objectif.lieu', { n });
@@ -43,8 +62,9 @@ function etatDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: read
       ? t('ecran.objectif.objetPorte', { objet: dataLabel(itemLabel(seul.objet, cat)), qui: dataLabel(seul.c.label) })
       : t('ecran.objectif.objetAuSol', { objet: auSol[0].nom! })];
   }
-  const nous = portes.filter(({ c }) => campOf(c) === campDuGroupe(etat)).length;
-  return battle.scenario?.objets.length ? [t('ecran.objectif.objets', { sol: auSol.length, nous, eux: portes.length - nous })] : [];
+  const parBloc = tableTotale(blocsDe(battle), (bloc) => portes.filter(({ c }) => campOf(c) === bloc).length);
+  const { nous, eux } = nousEtEux(etat, battle, parBloc);
+  return battle.scenario?.objets.length ? [t('ecran.objectif.objets', { sol: auSol.length, nous, eux })] : [];
 }
 
 /** L'état des buts de la bataille : chaque arrivée et son compte, le lieu seul et ses deux comptes, ou les lieux tenus par
@@ -53,7 +73,7 @@ function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readon
   const vc = battle.victoryCondition;
   if (vc?.type === 'tenirLesZones') {
     const [seul] = buts;
-    const { nous, eux } = nousEtEux(etat, buts.length === 1 ? seul.debout : lieuxTenus(buts));
+    const { nous, eux } = buts.length === 1 ? nousEtEux(etat, battle, seul.debout, 'ecran.objectif.desLeurs') : nousEtEux(etat, battle, lieuxTenus(buts));
     return [
       buts.length === 1
         ? t('ecran.objectif.lieuDispute', { lieu: seul.nom!, nous, eux })
@@ -62,16 +82,20 @@ function etatDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readon
     ];
   }
   return [
-    ...buts.flatMap(({ arrivee, debout }) => (arrivee && !arrivee.avecLObjet
-      ? [t((arrivee.camp === 'groupe') === (campDuGroupe(etat) === 'groupe') ? 'ecran.objectif.arriveeDuGroupe' : 'ecran.objectif.arriveeDesEnnemis', { n: debout[arrivee.camp], nombre: arrivee.nombre })]
-      : [])),
+    ...buts.flatMap(({ arrivee, debout }) => {
+      if (!arrivee || arrivee.avecLObjet) return [];
+      const bloc = blocDuCamp(battle, arrivee.camp);
+      const params = { n: debout[bloc] ?? 0, nombre: arrivee.nombre };
+      if (bloc === blocDuGroupe(etat)) return [t('ecran.objectif.arriveeDuGroupe', params)];
+      return [blocsDe(battle, campsPresents(battle)).length > 2 ? t('ecran.objectif.arriveeDUnCamp', { ...params, camp: nomDuCamp(campDesigne(battle, arrivee.camp)) }) : t('ecran.objectif.arriveeDesEnnemis', params)];
+    }),
     ...etatDesObjets(etat, battle, buts, cat),
   ];
 }
 
 /** La phrase du scénario `scenario` au camp `camp`, ou que sa réserve est entrée (`renforce`). */
-const phraseDuScenario = ({ annonce, renforce }: NonNullable<NonNullable<Jeu['battle']>['scenario']>, camp: keyof ButAuSol['debout']): string =>
-  (renforce ? t(renforce === camp ? 'ecran.objectif.renfort.siens' : 'ecran.objectif.renfort.adverse') : annonce[camp]);
+const phraseDuScenario = ({ annonce, renforce }: NonNullable<NonNullable<Jeu['battle']>['scenario']>, camp: Camp): string =>
+  (renforce ? t(renforce === camp ? 'ecran.objectif.renfort.siens' : 'ecran.objectif.renfort.adverse') : garanti(camp === 'neutre' ? undefined : annonce[camp], camp, 'phrase du scénario'));
 
 /** La ligne de l'objectif de la bataille de `etat` : le nom de son scénario, suivi de l'état de ses buts (`etatDesButs`) dès que
  *  quelqu'un est à l'un d'eux ou que le Round 1 est passé, ou de l'entrée de sa réserve ; son détail est la phrase de son camp (`campDuGroupe`). */
@@ -83,8 +107,8 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   const dit = etatDesButs(etat, battle, buts, cat).join(' ');
   const { scenario } = battle;
   if (!scenario) return dit ? [ligne('objectif', dit)] : [];
-  const aLOuverture = battle.round === 1 && buts.every(({ arrivee, debout }) => (arrivee ? !debout[arrivee.camp] : !debout.groupe && !debout.ennemis));
-  const phrase = phraseDuScenario(scenario, campDuGroupe(etat) === 'groupe' ? 'groupe' : 'ennemis');
+  const aLOuverture = battle.round === 1 && buts.every(({ arrivee, debout }) => (arrivee ? !debout[blocDuCamp(battle, arrivee.camp)] : Object.values(debout).every((n) => !n)));
+  const phrase = phraseDuScenario(scenario, campDuGroupe(etat));
   const nouvelle = aLOuverture || !dit ? scenario.renforce && phrase : dit;
   return [ligne('objectif', nouvelle ? t('ecran.objectif.scenario', { nom: scenario.label, etat: nouvelle }) : scenario.label, undefined, phrase)];
 }
@@ -92,13 +116,12 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,
  *  ou à la fuite, que son titre dit. */
 export function raisonDeLIssue(etat: Jeu): string | null {
-  const { battle } = etat;
-  if (!battle?.over || battle.over === 'fuite' || !battle.raison) return null;
-  const { over, raison } = battle;
+  const { battle } = etat, over = issueEnVue(etat), raison = battle?.raison;
+  if (!battle || !over || over === 'fuite' || !raison) return null;
   if (raison.genre !== 'lieux') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
   const { round, tenus } = raison;
-  const { nous, eux } = nousEtEux(etat, tenus);
-  return nous === eux
+  const { nous, eux, face } = nousEtEux(etat, battle, tenus);
+  return nous === Math.max(...face)
     ? t(`ecran.objectif.raison.${over}.egalite`, { round })
     : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
 }
@@ -114,7 +137,7 @@ function comptes(objets: readonly ItemInstance[], cat: Catalogue): string {
 export function objetsEmportes(etat: EtatEnBataille): ItemInstance[] {
   const { battle } = etat;
   if (!battle?.over) return [];
-  return battle.combatants.filter((c) => campOf(c) === campDuGroupe(etat))
+  return battle.combatants.filter((c) => bandeDe(c) === campDuGroupe(etat))
     .flatMap((c) => objetsDuScenarioPortes(battle, c).flatMap(({ uid }) => lotDeLObjet(c.items!, uid)));
 }
 

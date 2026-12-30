@@ -448,16 +448,16 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   if (!ecran) return tour
   const un = (sel) => ecran.querySelector(sel)
   const fenetre = fenetres.map(un).find(Boolean)
-  const actif = un('.pion.actif.camp-heros'), fin = un('.main [data-id="fin-de-tour"]:enabled')
+  const actif = un('.pion.actif.camp-groupe'), fin = un('.main [data-id="fin-de-tour"]:enabled')
   if (fenetre || !actif || !fin) {
     (fenetre ?? document.querySelector(passer))?.click()
     return tour
   }
   const cle = `${un('#round')?.textContent}/${actif.dataset.id}`
   const n = tour.cle === cle ? tour.n + 1 : 0
-  const cible = un('.pion.ciblable:not(.camp-heros)[data-jeu]')
+  const cible = un('.pion.ciblable:not(.camp-groupe)[data-jeu]')
   const ou = (pion) => { const { x, y } = JSON.parse(pion.dataset.jeu).args[0]; return [x, y] }
-  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-heros)[data-jeu]')].map(ou)
+  const ennemis = [...ecran.querySelectorAll('.pion:not(.camp-groupe)[data-jeu]')].map(ou)
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
@@ -613,7 +613,7 @@ async function duel() {
       const ecran = [...document.querySelectorAll('.combat-ecran')].find((e) => e.getClientRects().length)
       if (!ecran) throw new Error('la bataille a fini sans que les deux joueurs se voient')
       const vus = (sel) => [...ecran.querySelectorAll(sel)].filter((p) => { const { x, y } = p.getBoundingClientRect(); return x > 300 && x < 950 && y > 100 && y < 600 })
-      return vus('.pion:not(.camp-heros)').length > 0 && vus('.pion.camp-heros').length > 0
+      return vus('.pion:not(.camp-groupe)').length > 0 && vus('.pion.camp-groupe').length > 0
     }))
     await Promise.all([marc.photo('bataille-hote'), anna.photo('bataille-invite')])
 

@@ -40,7 +40,7 @@ const HEURE = 60;
 const [INTRIGANT, COMPAGNON] = ['intrigant', 'compagnon'];
 
 const competence = (id: string, characteristic: CharKey, spec?: string) => ({ id, characteristic, advances: 30, ...(spec ? { spec } : {}) });
-const heros = (id: string, savoirs: Combatant['skills'] = [], plus: Partial<Combatant> = {}): Combatant => withBourseMoney(combattantDeTest({ ...plus, id, label: id, kind: 'heros', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
+const heros = (id: string, savoirs: Combatant['skills'] = [], plus: Partial<Combatant> = {}): Combatant => withBourseMoney(combattantDeTest({ ...plus, id, label: id, camp: 'groupe', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
 const HABILE = [
   competence('charme', 'sociabilite'), competence('subornation', 'sociabilite'), competence('intimidation', 'force'), competence('ragot', 'sociabilite'),
   competence('intuition', 'initiative'), competence('perception', 'initiative'), competence('discretion', 'force', 'urbaine'),

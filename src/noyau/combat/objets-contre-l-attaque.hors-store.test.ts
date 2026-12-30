@@ -50,10 +50,10 @@ const touche = (woundsLost: number): AttackResult => ({
 
 /** Un héros à 30 Blessures porteur de `trappingId`, face à un ennemi, en combat. */
 function combat(trappingId: string): { banc: Banc; ennemi: Combatant; porteur: () => Combatant } {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, wounds: { max: 30, current: 30 } as Combatant['wounds'] });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', fate: 0, pos: { x: 1, y: 0 }, wounds: { max: 30, current: 30 } as Combatant['wounds'] });
   h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: trappingId, equipped: true }];
   recomputeLoadout(h, catalogue);
-  const ennemi = combattantDeTest({ id: 'e', label: 'Orque', kind: 'ennemi', fate: 0, pos: { x: 0, y: 0 } });
+  const ennemi = combattantDeTest({ id: 'e', label: 'Orque', camp: 'ennemis', fate: 0, pos: { x: 0, y: 0 } });
   const order = ['h', 'e'];
   const battle = {
     combatants: [h, ennemi], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -107,7 +107,7 @@ describe('l’objet qui divise les Blessures d’une créature (ADE II 04 l.468)
     const { banc, ennemi, porteur } = combat('bague');
     porteur().items![0].spec = 'grenouilles-742';
     ennemi.groups = [...groups];
-    const nu = combattantDeTest({ id: 'n', kind: 'heros' });
+    const nu = combattantDeTest({ id: 'n', camp: 'groupe' });
     const entieres = evaluateMissile(ennemi, nu, PROJECTILE, INCANTATION, undefined, 0, catalogue).woundsLost!;
     applyCast(banc.getState, banc.setState, PASSE, ennemi, [porteur()], PROJECTILE, evaluateMissile(ennemi, porteur(), PROJECTILE, INCANTATION, undefined, 0, catalogue), true);
     expect(30 - porteur().wounds.current).toBe(Math.ceil(entieres / par));

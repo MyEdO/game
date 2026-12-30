@@ -8,11 +8,10 @@ import type { Pt } from '../monde/path';
 import type { Condition } from '../../engine/flowCore';
 import { evalCondition, EMPTY_FLOW } from '../../engine/flowCore';
 import { isOutOfAction } from '../../engine/conditions';
-import { campOf } from '../../engine/relations';
+import { adverseAuGroupe, bandeDe } from '../../engine/relations';
 import type { Combatant } from '../../engine/types';
 import { entreDansLaZone } from '../monde/combatGeometry';
 import { bordFranchi, partsDuRectangle, type CorpsDeZone } from '../monde/zones';
-import { CAMPS } from '../objectifDeBataille';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { t } from '../../i18n';
 import { cleFeuilleRamassee } from '../monde/usable';
@@ -37,14 +36,14 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
 }
 
 /** Joue les déclencheurs de zone (`triggersEnJeu` : authorés + dérivés des portes secrètes) où le groupe
- *  vient d'ENTRER, son dernier pas marché parti de `de` (`entreDansLaZone`), hors ceux du camp des ennemis. Seul appelant : la
+ *  vient d'ENTRER, son dernier pas marché parti de `de` (`entreDansLaZone`), hors ceux d'un camp adverse. Seul appelant : la
  *  pose du groupe en exploration (`poserLeGroupe`) — l'entrée de scène
  *  (`quitterLaScene`/`lancerLaScene`) n'en joue aucun sans premier pas. */
 export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
   const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;
   jouerLesDeclencheurs(get, set, triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) =>
-    trig.camp !== 'ennemis' && !flags[marqueDuDeclencheur(trig.id)] && entreDansLaZone(scene, trig.rect, partyPos, de, catalogue)));
+    !(trig.camp && adverseAuGroupe(trig.camp)) && !flags[marqueDuDeclencheur(trig.id)] && entreDansLaZone(scene, trig.rect, partyPos, de, catalogue)));
 }
 
 /** Joue les déclencheurs que le camp de `mobile` déclenche en combat (`Trigger.camp`), dans les zones où son corps `corps` vient
@@ -53,19 +52,19 @@ export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
 export function jouerLesDeclencheursDuCombat(get: Get, set: SetFn, mobile: Combatant, corps: CorpsDeZone, trajet: readonly Pt[]): boolean {
   const { scene, battle, flags, catalogue } = get();
   if (!scene || !battle || battle.over || isOutOfAction(mobile, catalogue)) return false;
-  const entres = scene.triggers.filter((trig) => trig.camp && CAMPS[trig.camp].camp === campOf(mobile) && !flags[marqueDuDeclencheur(trig.id)]
+  const entres = scene.triggers.filter((trig) => trig.camp && trig.camp === bandeDe(mobile) && !flags[marqueDuDeclencheur(trig.id)]
     && bordFranchi({ tiles: partsDuRectangle(trig.rect, scene) }, corps, trajet, 'entree', scene, catalogue) !== undefined);
   return jouerLesDeclencheurs(get, set, entres, get().party.some((h) => h.id === mobile.id) ? { heroId: mobile.id } : undefined);
 }
 
 /** Joue les évènements de la rencontre dus à l'ouverture du Round `round` (`BattleState.auRound`), chacun une fois, sous sa
- *  condition. MyEdO/game#5211 */
+ *  condition ; sans Round, un évènement est dû quand elle tient. MyEdO/game#5211 ; MyEdO/game#5275 */
 export function jouerLesEvenementsDuRound(get: Get, set: SetFn, round: number): void {
-  const { battle } = get();
-  const dus = battle?.auRound?.filter((e) => e.round <= round) ?? [];
+  const { battle, catalogue } = get();
+  const dus = battle?.auRound?.filter((e) => (e.round === undefined ? evalCondition(e.when!, conditionCtxDe(get()), catalogue) : e.round <= round)) ?? [];
   if (!battle || !dus.length) return;
   set({ battle: { ...battle, auRound: battle.auRound!.filter((e) => !dus.includes(e)) } });
-  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ when, flow }): Flow => (when ? { kind: 'si', condition: when, alors: flow } : flow)) }));
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: dus.map(({ round: r, when, flow }): Flow => (when && r !== undefined ? { kind: 'si', condition: when, alors: flow } : flow)) }));
 }
 
 /** Joue `declencheurs` l'un après l'autre, sous leur condition, leur Flow porté par `porteur`. Rend si l'un a joué. */

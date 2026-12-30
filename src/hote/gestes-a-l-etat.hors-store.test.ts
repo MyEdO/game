@@ -65,12 +65,12 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
   it('Début du round (dome) : promouvoir et préempter n’offrent que des héros, chacun nommé', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
       const b = etat.battle!;
-      expect(b.combatants.some((c) => c.kind !== 'heros'), 'témoin : le dome a des ennemis').toBe(true);
-      const camp = (id: unknown) => b.combatants.find((c) => c.id === id)?.kind;
+      expect(b.combatants.some((c) => c.camp !== 'groupe'), 'témoin : le dome a des ennemis').toBe(true);
+      const camp = (id: unknown) => b.combatants.find((c) => c.id === id)?.camp;
       const promouvoir = argumentDe(etat, 'fenetreChoisir@debutDuRound#promouvoir', 'valeur');
       expect(promouvoir.saisie).toBe('choix');
       expect(promouvoir.valeurs!.length, 'témoin : un héros peut agir en premier').toBeGreaterThan(0);
-      expect(promouvoir.valeurs!.map((v) => camp(v.valeur)), 'promouvoir offre un non-héros').toEqual(promouvoir.valeurs!.map(() => 'heros'));
+      expect(promouvoir.valeurs!.map((v) => camp(v.valeur)), 'promouvoir offre un non-héros').toEqual(promouvoir.valeurs!.map(() => 'groupe'));
       expect(promouvoir.valeurs!.every((v) => v.libelle === b.combatants.find((c) => c.id === v.valeur)!.label)).toBe(true);
       expect(argumentDe(etat, 'fenetreChoisir@debutDuRound#viser', 'valeur').valeurs, 'sans tireur, aucune visée ne s’offre').toEqual([]);
       expect(fenetreADessiner(etat)!.gestes.find((g) => g.verbe === 'fenetreValider')!.rendu).toBe('bouton');
@@ -82,7 +82,7 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
       const victoire: Jeu = {
         ...etat,
         pendingRoundStart: null,
-        battle: { ...etat.battle!, over: 'victoire' },
+        battle: { ...etat.battle!, over: { groupe: 'victoire' } },
         pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }, { nom: fixtureText('Pillard'), count: 2, enVue: true }], harvested: [], destinataires: {} },
       };
       const depecer = argumentDe(victoire, 'fenetreChoisir@victoire#depecer', 'valeur');
@@ -109,7 +109,7 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
 
   it('le combat monté vise le cavalier ou sa monture, rien d’autre', { timeout: 120_000 }, () => {
     const { E, etat } = leDuel();
-    const monture = etat.battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const monture = etat.battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     const couple: Jeu = { ...etat, pendingMountTarget: { ids: [E.id, monture.id] } };
     expect(valeurs(argumentDe(couple, 'fenetreChoisir', 'valeur'))).toEqual(['choix', [[E.id, E.label], [monture.id, monture.label]]]);
   });
@@ -122,7 +122,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Victoire : attribuer et évaluer désignent une ligne du butin, l’évaluation porte sur la victoire', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
+      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: { groupe: 'victoire' } }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
       expect(lignes(argumentDe(victoire, 'fenetreChoisir@victoire#ligne', 'valeur'))).toEqual(nommees);
       expect(lignes(argumentDe(victoire, 'evaluerLObjet', 'aEvaluer'))).toEqual(nommees);
       const sansLigne: Jeu = { ...victoire, pendingVictory: { ...victoire.pendingVictory!, gear: [] } };

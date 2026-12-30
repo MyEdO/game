@@ -61,7 +61,7 @@ describe('projection d’un objet de campagne', () => {
     try {
       const base = partie.etat();
       const { hero, narratif, candidats } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', {}, CAT);
-      const ancien = base.battle!.combatants.find((c) => c.kind === 'heros')!;
+      const ancien = base.battle!.combatants.find((c) => c.camp === 'groupe')!;
       hero.id = ancien.id;
       hero.pos = ancien.pos;
       const etat = {
@@ -90,8 +90,8 @@ describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => 
     try {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
-      const [fuyard, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
-      const heros = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const [fuyard, mort] = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
+      const heros = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
       banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => {
         if (c.id === heros.id) {
           const inconscient = structuredClone(c);
@@ -117,7 +117,7 @@ describe('la désignation au clic du champ (#5209)', () => {
     try {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
-      const [vivant, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      const [vivant, mort] = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
       banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.id === mort!.id ? { ...c, dead: true } : c)) } }));
       const etat = banc.getState();
       const projection = projeter(etat, 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
@@ -139,7 +139,7 @@ describe('la désignation au clic du champ (#5209)', () => {
     try {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants');
-      const [debout, aTerre] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      const [debout, aTerre] = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
       for (const ordre of [[debout!.id, aTerre!.id], [aTerre!.id, debout!.id]]) {
         banc.setState((s) => {
           const parId = new Map(s.battle!.combatants.map((c) => [c.id, c]));
@@ -170,7 +170,7 @@ describe('projection d’une bête-compagnon (#4804)', () => {
       const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
       const pion = vue.combat!.voisins.liste.find((c) => c.id === chien.uid);
       const pos = banc.getState().battle!.combatants.find((c) => c.id === chien.uid)!.pos!;
-      expect(pion).toMatchObject({ camp: 'heros', horsCombat: false, pos: [pos.x, pos.y, pos.z ?? 0] });
+      expect(pion).toMatchObject({ camp: 'groupe', horsCombat: false, pos: [pos.x, pos.y, pos.z ?? 0] });
     } finally {
       banc.abandonner();
     }
@@ -199,8 +199,8 @@ describe('projection des cibles du Tab (`combat.cibles`)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const base = partie.etat(); // pause de début de Round ouverte : refermée ci-dessous
-      const heros = { ...base.battle!.combatants.find((c) => c.kind === 'heros')!, pos: { x: 6, y: 6 }, engagedWith: [], psychState: [{ type: 'frenesie' }] } as Combatant;
-      const modele = base.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const heros = { ...base.battle!.combatants.find((c) => c.camp === 'groupe')!, pos: { x: 6, y: 6 }, engagedWith: [], psychState: [{ type: 'frenesie' }] } as Combatant;
+      const modele = base.battle!.combatants.find((c) => c.camp === 'ennemis')!;
       const proche = { ...modele, id: 'adverse-est', label: 'Est', pos: { x: 7, y: 6 }, engagedWith: [] } as Combatant;
       const autre = { ...modele, id: 'adverse-ouest', label: 'Ouest', pos: { x: 5, y: 6 }, engagedWith: [] } as Combatant;
       const combatants = [heros, proche, autre];
@@ -255,7 +255,7 @@ describe('projection du verdict propre et de l’opposition', () => {
     const get = banc.getState;
     const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
     imposerLesD100(99);
-    get().jouerALaTaverne(h.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(h.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const mienne = () => get().pendingCascade!.participants[0].participants!.find((r) => r.id === h.id)!;
     expect(get().pendingCascade!.participants[0].participants!.map((r) => r.result?.roll)).toEqual([undefined, 99]);
     const avant = jet()!;
@@ -427,13 +427,13 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
       const etat = partie.etat();
       expect(terrainEnVue(etat).buts).toEqual([]);
       const scene = { ...etat.scene!, effectZones: [{ id: 'table', label: 'La table', area: { kind: 'rect' as const, x: 1, y: 1, w: 2, h: 1 } }] };
-      const lieu = (kind: 'heros' | 'ennemi') => {
-        const premier = etat.battle!.combatants.find((c) => c.kind === kind);
+      const lieu = (camp: 'groupe' | 'ennemis') => {
+        const premier = etat.battle!.combatants.find((c) => c.camp === camp);
         const combatants = etat.battle!.combatants.map((c) => ({ ...c, pos: { x: c === premier ? 1 : 4, y: c === premier ? 1 : 3 } }));
         return terrainEnVue({ ...etat, scene, battle: { ...etat.battle!, combatants, victoryCondition: { type: 'tenirLesZones', zones: ['table'], auRound: 6, egalite: 'groupe' } } });
       };
-      expect(lieu('heros').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', nom: 'La table' }]);
-      expect(lieu('ennemi').buts.map((b) => b.camp)).toEqual(['ennemis']);
+      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table' }]);
+      expect(lieu('ennemis').buts.map((b) => b.camp)).toEqual(['ennemis']);
     } finally {
       partie.fermer();
     }
@@ -465,9 +465,9 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');
       const b = banc.getState().battle!;
-      const tireur = b.combatants.find((c) => c.kind === 'heros')!;
+      const tireur = b.combatants.find((c) => c.camp === 'groupe')!;
       tireur.weapons = [armeDeTest('arc')];
-      const [cible, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+      const [cible, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
       autres.forEach((e) => (e.dead = true));
       tireur.engagedWith = [];
       cible!.engagedWith = [];

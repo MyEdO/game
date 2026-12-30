@@ -175,7 +175,7 @@ describe('les zones', () => {
   });
 
   it('un trajet au pied des marches traverse deux murs sans s’y arrêter : il subit l’un et teste l’autre', () => {
-    const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', kind: 'ennemi' });
+    const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', camp: 'ennemis' });
     banc.setState({ scene, mode: 'battle', battle: {
       combatants: [e], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null,
       zones: [zone(mur, { onCross: surLOccupant({ op: 'condition', id: { id: 'empoisonne' } }) }), zone(mur, { onCross: traverseeGardee({ characteristic: 'agilite', difficulty: 'intermediaire' }) })],
@@ -209,7 +209,7 @@ describe('la Dispersion', () => {
   it('d’une arme lancée, la pose près de sa cible, hors des dimensions de la scène', () => {
     const scene = bati([maison('m', [200, 10, 220, 20])]), banc = ouvrirLeBanc(), chutes: Lieu[] = [];
     const arme = weaponFromItem(itemFromTrappingById('hache-de-lancer', idsDeTest)!);
-    const [h, e] = [pose(scene, en(180, 5), { id: 'h', kind: 'heros', weapons: [arme] }), pose(scene, en(190, 5), { id: 'e', kind: 'ennemi' })];
+    const [h, e] = [pose(scene, en(180, 5), { id: 'h', camp: 'groupe', weapons: [arme] }), pose(scene, en(190, 5), { id: 'e', camp: 'ennemis' })];
     banc.setState({ scene, mode: 'battle', battle: { combatants: [h, e], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null } as unknown as BattleState });
     const fin = bus.on(EVT.ANIM_FLOAT, ({ pos, kind }) => { if (kind === 'rate' && pos) chutes.push(pos); });
     seedBattleRng(20260627);
@@ -236,7 +236,7 @@ describe('la Dispersion', () => {
 
 describe('ce que voit le groupe', () => {
   const scene = bati([maison('m', M_10_20)]);
-  const heros = (p: Lieu) => pose(scene, p, { id: 'h', kind: 'heros' }), ennemi = pose(scene, en(15, 18), { id: 'e', kind: 'ennemi' });
+  const heros = (p: Lieu) => pose(scene, p, { id: 'h', camp: 'groupe' }), ennemi = pose(scene, en(15, 18), { id: 'e', camp: 'ennemis' });
   const etat = (p: Lieu, over: Partial<VisionInput> = {}) => ({
     catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null,
     partyPos: en(p.x, p.y), gameTime: 12 * 60, lightLevel: 1, explored: {}, ...over,

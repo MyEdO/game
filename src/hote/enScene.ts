@@ -541,7 +541,7 @@ function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   if (!joueur || joueur.options.length !== 1) return null;
   const [table] = tables, [{ nom, valeur, refus }] = joueur.options, bilan = s.tavernGames?.result;
   return {
-    orateur: valeur.kind === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
+    orateur: valeur.nature === 'pnj' ? { id: valeur.id, nom, visage: true } : null,
     replique: bilan ? t(`ecran.enScene.jeu.${bilan.resultat.winner}`, { nom }) : t('ecran.enScene.jeu.regle', { jeu: table.nom, test: table.test }),
     reponses: [
       ...MISES.map((n) => n * joueur.mise).filter((mise, i) => !i || mise <= joueur.bourse).map((mise): ReponseEnScene => ({

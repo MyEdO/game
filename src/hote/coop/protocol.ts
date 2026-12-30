@@ -18,7 +18,7 @@
  * pour distinguer une fermeture VOLONTAIRE d'une coupure réseau banale côté invité, qui en affiche
  * le motif précis.
  */
-import type { Coeur, IssueDuGroupe, SaveGame } from '../../noyau/index';
+import type { Coeur, IssueDuCamp, SaveGame } from '../../noyau/index';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { estObjet } from '../../lib/objet.mjs';
 
@@ -54,10 +54,10 @@ export interface VueEnvoyee { id: string; data: Record<string, unknown> }
 export interface PartieRendue {
   id: string;
   save: SaveGame;
-  issue?: IssueDuGroupe;
+  issue?: IssueDuCamp;
 }
 
-const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true } satisfies Record<IssueDuGroupe, true>) as IssueDuGroupe[];
+const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true } satisfies Record<IssueDuCamp, true>) as IssueDuCamp[];
 
 /** Le monde au début d'une semaine, et le participant qu'y est le joueur qui le reçoit. MyEdO/game#5325 */
 export interface MondeGarde { save: SaveGame; participant: number }

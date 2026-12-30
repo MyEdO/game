@@ -45,16 +45,16 @@
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect; }
 .pion .corps { transition: transform .5s ease; }
 .pion .halo { fill: rgba(110,180,240,.34); transition: fill .2s; filter: blur(5px); }
-.pion.camp-ennemi .halo { fill: rgba(255,84,50,.42); }
+.pion.camp-ennemis .halo { fill: rgba(255,84,50,.42); }
 .pion .corps { filter: drop-shadow(0 0 1.5px rgba(150,205,250,.95)); }
-.pion.camp-ennemi .pv-fig i { background: #d9482f; }
-.pion.camp-ennemi .corps { filter: drop-shadow(0 0 1.5px rgba(255,96,64,.95)); }
+.pion.camp-ennemis .pv-fig i { background: #d9482f; }
+.pion.camp-ennemis .corps { filter: drop-shadow(0 0 1.5px rgba(255,96,64,.95)); }
 .pion:is(.actif, .en-main) .halo { fill: rgba(255,226,166,.55); }
-.pion.camp-ennemi.actif .halo { fill: rgba(224,85,58,.5); }
+.pion.camp-ennemis.actif .halo { fill: var(--halo-ennemi); }
 .pion.cible .halo, .pion.ciblable .halo { fill: rgba(224,85,58,.6); }
 .pion:is(.actif, .en-main) .socle { stroke-width: 3.6; }
 .pion:is(.actif, .en-main)::before { content: ""; position: absolute; left: 50%; top: calc(130px - var(--haut) - 26px); width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: var(--or-eclat); box-shadow: 0 0 10px var(--halo-vif); animation: flotte 1s ease-in-out infinite; }
-.pion.camp-ennemi.actif::before { background: #e07a62; box-shadow: 0 0 10px var(--halo-ennemi); }
+.pion.camp-ennemis.actif::before { background: var(--ennemi-vif); box-shadow: 0 0 10px var(--halo-ennemi); }
 @keyframes flotte { 50% { transform: translateX(-50%) translateY(-5px) rotate(45deg); } }
 .pion .pv-fig { position: absolute; left: 31px; width: 38px; top: calc(130px - var(--haut)); height: 6px; background: #0d0806; box-shadow: 0 0 0 .8px rgba(233,220,192,.55); border-radius: 1px; }
 .pion .pv-fig i { display: block; height: 4px; margin: 1px; max-width: calc(100% - 2px); background: #6fae5a; transition: width .3s; }

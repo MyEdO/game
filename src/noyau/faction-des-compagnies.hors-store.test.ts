@@ -215,7 +215,7 @@ describe('#5474 — la save garde la faction d’une compagnie', () => {
   });
 
   it('#5587 — élague la faction inconnue d’un combattant de l’état, à tout chemin, et la nomme au joueur', () => {
-    const pnj = (id: string, faction: string) => combattantDeTest({ id, kind: 'ennemi', faction: faction as Id<'faction'> });
+    const pnj = (id: string, faction: string) => combattantDeTest({ id, camp: 'ennemis', faction: faction as Id<'faction'> });
     const texte = forgee((d) => {
       d.fichesDesPnj = [{ sceneId: 'place', fiche: pnj('garde', INCONNUE) }];
       d.travelPlan = { vehicle: pnj('coche', INCONNUE), diseasesAtStart: [] };

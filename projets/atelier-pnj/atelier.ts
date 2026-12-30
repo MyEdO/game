@@ -123,7 +123,6 @@ export {
   sceneEditee,
   type CharKey,
   type CodexItem,
-  type Equipe,
   type Faute,
   type CreatorDraft,
   type FicheDuPorteur,
@@ -492,7 +491,7 @@ export const figureDuPersonnage = memoParIdentite((ent: SceneEntity) => {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return undefined;
   const { portee, forme } = apparenceDuCombattant(c, catalogue());
-  return { portee, forme, camp: 'heros' as const };
+  return { portee, forme, camp: 'groupe' as const };
 });
 
 /** Les fautes de l'entité `ent` sous le catalogue de l'atelier (`fautesDeLEntite`). */

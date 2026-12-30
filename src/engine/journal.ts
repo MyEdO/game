@@ -28,7 +28,7 @@ import type {
   SommeilDeRune,
   IssueDeDefaut,
 } from './types';
-import type { AttackResult, IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
+import type { AttackResult, IncidentDuCoup, IssueDuCoup, IssueDuCamp, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
 import type { CritiqueDuCombattant } from './critical';
@@ -60,7 +60,7 @@ import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
 import type { Echelle } from '../geometry/grid';
-import type { AdvantageCamp, AdvantagePools } from './advantagePool';
+import type { CampDeLaRencontre } from './relations';
 import type { DiceSpec } from './dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
@@ -404,6 +404,12 @@ type Coup =
  *  de l'entrée. */
 export interface Designe { id: string; nom: string }
 
+/** Un camp désigné, et le `nom` que la partie lui donne, s'il en a un. */
+export interface CampDesigne { camp: CampDeLaRencontre; nom?: string }
+
+/** L'issue d'un camp d'une bataille à plus de deux camps. MyEdO/game#5210 */
+export interface IssueDUnCamp extends CampDesigne { issue: IssueDuCamp }
+
 /** Une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit. */
 export type EtapeDuSort =
   /** LDB 46 l.111 ; CRB 070 l.43 */
@@ -447,7 +453,7 @@ export type Nouvelle = Extract<FaitDuTour, { genre: 'prise' | 'issue' | 'accord'
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `guet` : les deux bouts de la route qu'elle y guette, MyEdO/game#7467 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
- *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982), à sa minute (`minute`, minute de jeu, MyEdO/game#6316), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
+ *  tient (`OuDuFait`), sur une route (`idDeRoute`, son id, MyEdO/game#5982) à sa minute (`minute`, minute de jeu, MyEdO/game#6316), et ses camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `vaincus`, ceux qu'elle met hors de lice quand plusieurs camps `vainqueurs` se battent encore, MyEdO/game#5210 ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010 ; `engages` : les membres à gages de ses compagnies ; `fouilles` : les compagnies qu'elle laisse fouiller le site du lieu, MyEdO/game#5215), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance ; `cause` : celle de sa mort,
  *  `CauseDuDeces`, absente d'une mort qui n'en dit aucune, MyEdO/game#7129), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
@@ -470,8 +476,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; camp?: true; travail?: true; approche?: { verbe: 'reperer' | 'infiltrer'; lieu: Designe }; assaut?: true; guet?: Designe | readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
-  | ({ genre: 'rencontre'; minute: number; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string })))
-  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; engages?: readonly Designe[]; fouilles?: readonly Designe[]; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
+  | ({ genre: 'rencontre'; minute: number; rixe?: true; camps: readonly (readonly Designe[])[] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { idDeRoute: string })))
+  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; vaincus?: readonly Designe[]; origine: number; engages?: readonly Designe[]; fouilles?: readonly Designe[]; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe; ancien?: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
@@ -946,7 +952,7 @@ export type RaisonDuRefus =
   | { motif: 'intrigueTropTot'; a: number }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
-  | { motif: 'enCombat'; effet: Effect['type'] }
+  | { motif: 'enCombat' | 'horsCombat'; effet: Effect['type'] }
   | { motif: 'regleEteinte'; regle: { id: RegleOptionnelleId } }
   | { motif: 'poseurAbsent' | 'leveeAuPlafond'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
@@ -1314,12 +1320,14 @@ export type MoyenDuDepart =
 export type JalonDeFlux =
   | { flux: 'combat'; moment: 'ouverture' }
   | { flux: 'combat'; moment: 'round'; round: number }
-  | { flux: 'combat'; moment: 'cloture'; issue: IssueDuGroupe }
+  | { flux: 'combat'; moment: 'cloture'; issue: IssueDuCamp; camps?: readonly IssueDUnCamp[] }
+  /** `camp` et `avec` s'allient, ou rompent. MyEdO/game#5275 */
+  | { flux: 'combat'; moment: 'alliance' | 'rupture'; camp: CampDesigne; avec: readonly CampDesigne[] }
   /** L'entrée de la réserve d'un camp. MyEdO/game#5215 */
-  | { flux: 'combat'; moment: 'reserve'; camp: 'groupe' | 'ennemis'; membres: readonly Designe[] }
+  | { flux: 'combat'; moment: 'reserve'; camp: CampDesigne; membres: readonly Designe[] }
   /** Ce que la partie garde du combat clos, hors de son journal : ses adversaires par nom, les morts et les hors de combat
    *  du camp du groupe. MyEdO/game#7558 */
-  | { flux: 'combat'; moment: 'bilan'; issue: IssueDuGroupe; adversaires: readonly { nom: string; nombre: number }[]; morts: readonly Designe[]; horsDeCombat: readonly Designe[] }
+  | { flux: 'combat'; moment: 'bilan'; issue: IssueDuCamp; camps?: readonly IssueDUnCamp[]; adversaires: readonly { nom: string; nombre: number }[]; morts: readonly Designe[]; horsDeCombat: readonly Designe[] }
   | { flux: 'interlude'; moment: 'ouverture'; semaines: number }
   | { flux: 'repos'; moment: 'ouverture'; jours: number }
   | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
@@ -1393,11 +1401,9 @@ export type CompteDeFlux =
   | { flux: 'marche'; quoi: 'penurie' | 'saturation'; port: Designe }
   | { flux: 'marche'; quoi: 'offre'; cargaison: CodexTarget; enc: number; remisePct: number }
   | { flux: 'marche'; quoi: 'demande'; cargaison: CodexTarget; port: Designe; delta: number; jours: number }
-  /** La réserve d'Avantage du `camp` que `par` alimente de `n`. MDG 16 l.13 */
-  | { flux: 'combat'; quoi: 'reserveAlimentee'; par: Designe; camp: AdvantageCamp; n: number; total: number }
-  /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
-   *  AA 11 l.44 */
-  | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
+  /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à la réserve du camp `faible` ou gagné ; `reserve` et `reste`,
+   *  les leurs après lui. AA 11 l.44 */
+  | { flux: 'combat'; quoi: 'domination'; camp: CampDesigne; faible: CampDesigne; pris: boolean; reserve: number; reste: number }
   /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.141, l.147 */
   | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
   /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 11 l.89-95 */

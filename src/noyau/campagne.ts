@@ -165,7 +165,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
       return [...tenues.map((tenue) => emplacement([tenue])), ...(reste && tenues.some(({ enPile }) => enPile.length > 0) ? [emplacement([], reste)] : [])];
     });
   };
-  const heros = membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && recoitEnPropre(h));
+  const heros = membresDeLaCompagnieDuGroupe(s).filter((h) => h.camp === 'groupe' && recoitEnPropre(h));
   return [
     ...heros.filter((h) => !compagnieTenante(s, h.id)).flatMap((h) => emplacements('heros', { heros: h.id }, h)),
     ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : emplacements('groupe', undefined).filter((e) => heros.length > 1 || e.tenues.length > 0)),

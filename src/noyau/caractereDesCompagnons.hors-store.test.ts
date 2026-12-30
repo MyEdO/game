@@ -22,7 +22,7 @@ const CAT = catalogue(true);
 
 /** Le groupe d'un joueur, `a`, qui a de quoi payer, et les recrues `ids` engagées à gages. */
 function groupe(ids: readonly string[], cat = CAT) {
-  const b = ouvrirLeBanc({ catalogue: cat, etat: { party: [withBourseMoney(combattantDeTest({ id: 'a', label: 'A', kind: 'heros' }), fromBrass(100_000), idsDeTest)] } });
+  const b = ouvrirLeBanc({ catalogue: cat, etat: { party: [withBourseMoney(combattantDeTest({ id: 'a', label: 'A', camp: 'groupe' }), fromBrass(100_000), idsDeTest)] } });
   for (const id of ids) b.getState().recruterLeHeros(engage(id, id.toUpperCase()), undefined, { aGages: true });
   const de = (id: string) => b.getState().party.find((h) => h.id === id)!;
   return { b, de, liens: (id: string) => (de(id).tirages ?? []).filter((x) => x.generateur.id === LIEN.id).map((x) => x.avec) };
@@ -56,7 +56,7 @@ describe('qui s’engage à gages', () => {
   });
 
   it('garde le caractère sous lequel il s’est présenté', () => {
-    const b = ouvrirLeBanc({ catalogue: CAT, etat: { party: [withBourseMoney(combattantDeTest({ id: 'a', kind: 'heros' }), fromBrass(100_000), idsDeTest)] } });
+    const b = ouvrirLeBanc({ catalogue: CAT, etat: { party: [withBourseMoney(combattantDeTest({ id: 'a', camp: 'groupe' }), fromBrass(100_000), idsDeTest)] } });
     const presente = { generateur: { id: CARACTERE.id }, des: { temoin: 4 } };
     b.getState().recruterLeHeros({ ...engage('m', 'M'), tirages: [presente] }, undefined, { aGages: true });
     expect(b.getState().party[1].tirages?.filter((x) => x.generateur.id === CARACTERE.id)).toEqual([presente]);

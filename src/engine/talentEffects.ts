@@ -136,7 +136,7 @@ export function determinationDe(hero: Combatant): number {
 }
 
 /** La réserve de `c` est-elle à l'IA : celle d'un héros est à son joueur, sa cadence automatique comprise. */
-export const reserveALIA = (c: Combatant): boolean => c.kind !== 'heros' || !!c.aiControlled;
+export const reserveALIA = (c: Combatant): boolean => c.camp !== 'groupe' || !!c.aiControlled;
 
 /** La notion qu'un producteur fait varier (`reserveVarieeSchema`). CRB 116 l.35 */
 export type ReserveVariee = z.output<typeof reserveVarieeSchema>;

@@ -67,7 +67,7 @@ describe('le seuil DÉCLARÉ à la porte voyage jusqu’à l’étape', () => {
  */
 describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le journal de COMBAT', () => {
   const PORTEUR: Combatant = blessuresSurLeProfil({
-    id: 'ilyanwe', label: 'Ilyanwe la Voilée', kind: 'heros',
+    id: 'ilyanwe', label: 'Ilyanwe la Voilée', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
@@ -82,7 +82,7 @@ describe('F — le dénouement d’un dé joué EN COMBAT se montre dans le jour
     spec: { n: 1, sides: 10 }, actorId: PORTEUR.id, seuil: DOME,
   })!;
 
-  const ADVERSAIRE: Combatant = { ...PORTEUR, id: 'adversaire', label: 'Adversaire', kind: 'ennemi', pos: { x: 5, y: 0 } };
+  const ADVERSAIRE: Combatant = { ...PORTEUR, id: 'adversaire', label: 'Adversaire', camp: 'ennemis', pos: { x: 5, y: 0 } };
 
   /** Le combat ouvert contre `ADVERSAIRE`, journal de combat vide. */
   const ouvrirCombat = () => banc.setState({

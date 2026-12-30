@@ -37,7 +37,7 @@ function banc(apprendre: (o: { lame: ItemInstance; cape: ItemInstance }, h: Retu
   const b = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
   const lame = don('epee', ['de-plaies-atroces', 'objet-vampirique', 'laid'], 'lame'), cape = don('cape-du-loup', [], 'cape');
   lame.magieEndormie = { category: 'qualities', id: 'objet-vampirique' };
-  const h = combattantDeTest({ id: 'anna', label: 'Anna', kind: 'heros', items: [{ ...lame, equipped: true }, { ...cape, equipped: true }], loadouts: [{ id: 'l', main: 'lame' }], activeLoadoutId: 'l' });
+  const h = combattantDeTest({ id: 'anna', label: 'Anna', camp: 'groupe', items: [{ ...lame, equipped: true }, { ...cape, equipped: true }], loadouts: [{ id: 'l', main: 'lame' }], activeLoadoutId: 'l' });
   apprendre({ lame: h.items![0], cape: h.items![1] }, h);
   recomputeLoadout(h, b.getState().catalogue);
   b.setState({ party: [h], screen: 'campaign' });

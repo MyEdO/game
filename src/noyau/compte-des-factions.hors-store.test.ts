@@ -139,7 +139,7 @@ function rencontreEnD(o: PartieAuGroupe, n: number, m: number) {
 }
 /** Rend au monde la rencontre en attente à l'issue `issue`, ses membres `morts` morts, ceux que `auteurs` nomme ayant mis
  *  hors de combat leurs victimes. */
-function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: readonly string[] = [], auteurs: Readonly<Record<string, string[]>> = {}) {
+function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issues: unknown }>['issues'][number], morts: readonly string[] = [], auteurs: Readonly<Record<string, string[]>> = {}) {
   const { journal: _, ...rapport } = structuredClone(rapportDeLaRencontre(o.partie.etat(), issue));
   for (const { heros } of rapport.compagnies.flatMap((c) => c.reserve)) {
     if (morts.includes(heros.id)) heros.dead = true;

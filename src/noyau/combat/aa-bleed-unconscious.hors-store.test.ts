@@ -22,9 +22,9 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
 
   function setup(mode: 'aa' | 'ldb' = 'aa') {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': mode }));
-    const H = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 0, y: 0 } });
+    const H = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 } });
     // Hors Mort Subite, donc en jeu à 0 PB : PNJ important (LDB 18 l.46), à Talent Chanceux (AA 07 l.67).
-    const E = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', pos: { x: 3, y: 0 }, important: true, talents: [{ talentId: 'chanceux', times: 1 }] });
+    const E = combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', pos: { x: 3, y: 0 }, important: true, talents: [{ talentId: 'chanceux', times: 1 }] });
     E.wounds = { ...E.wounds, current: 0 };
     const battle = {
       combatants: [E, H], order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, round: 1, action: null, selectedSpellId: null,

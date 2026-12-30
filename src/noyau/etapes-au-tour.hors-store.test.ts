@@ -487,7 +487,7 @@ describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
   }, 120_000);
 
   it('hors tour, aucune bête d’un réserviste du groupe, logé ou non, n’entre au repos ni à l’entretien', () => {
-    const heros = (id: string) => combattantDeTest({ id, kind: 'heros', label: id });
+    const heros = (id: string) => combattantDeTest({ id, camp: 'groupe', label: id });
     const banc = ouvrirLeBanc({ etat: { party: [heros('h1')], possessions: [bete('mule', 'h1'), bete('ane', 'r2'), bete('bouc', 'r3')] as never } });
     banc.setState((s: Jeu) => ({
       compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe

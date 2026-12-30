@@ -87,7 +87,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       }],
     });
     const banc = ouvrirLeBanc();
-    const pretre = combattantDeTest({ id: 'pretre-du-banc', kind: 'heros' });
+    const pretre = combattantDeTest({ id: 'pretre-du-banc', camp: 'groupe' });
     banc.setState({
       catalogue: catalogueDeLaPriere(),
       party: [pretre],

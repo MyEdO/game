@@ -18,9 +18,9 @@
 @keyframes gs-pas { 50% { transform: translateY(-5px); } }
 .gs-champ .pion .pv-fig { display: none; }
 .gs-champ .pion .socle { stroke: var(--gs-socle); stroke-width: 1.2; }
-.gs-champ .pion.camp-heros .socle { stroke: var(--gs-socle-heros); stroke-width: 3; }
-.gs-champ .pion.camp-ennemi:not(.abordable) .socle { stroke: var(--gs-socle-ennemi); stroke-width: var(--gs-trait-ennemi); }
-.gs-champ .pion.camp-heros.actif::before { display: none; }
+.gs-champ .pion.camp-groupe .socle { stroke: var(--gs-socle-heros); stroke-width: 3; }
+.gs-champ .pion.camp-ennemis:not(.abordable) .socle { stroke: var(--gs-socle-ennemi); stroke-width: var(--gs-trait-ennemi); }
+.gs-champ .pion.camp-groupe.actif::before { display: none; }
 .gs-champ .pion.abordable { cursor: pointer; }
 .gs-champ .pion.cle .socle { stroke: var(--gs-or); stroke-width: 3; }
 :where(.gs-champ) .pion .halo { fill: var(--gs-halo); }

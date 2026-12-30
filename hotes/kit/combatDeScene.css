@@ -27,7 +27,7 @@
 .gs-combat .gs-portes > .etat-porte { flex: 0 1 auto; min-width: 0; gap: 1px; }
 .gs-combat .etat-porte .sceau { width: 16px; height: 16px; }
 /* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
-.en-scene .pion.camp-heros .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.heros) .gs-jauge > i { background: var(--gs-vive); }
+.en-scene .pion.camp-groupe .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.groupe) .gs-jauge > i { background: var(--gs-vive); }
 /* ce que le combat demande */
 .gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; max-width: min(440px, 40%); font: 500 16px/21px Alegreya, serif; }
 

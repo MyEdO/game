@@ -55,7 +55,7 @@ const CAT = catalogueDuBanc();
 const etatDUnHote = (): EtatDeJeu & Record<string, unknown> => ({ ...etatInitialDuJeu(), camRot: 2, zoom: 1.8, reveler: true, sheetId: 'h', keyOverrides: { a: 'KeyA' } });
 
 /** Un héros minimal, porteur d'États. */
-const heros = (id: string, ...etats: string[]) => ({ id, label: id, kind: 'heros', conditions: etats.map((e) => ({ id: e, value: 1 })) });
+const heros = (id: string, ...etats: string[]) => ({ id, label: id, camp: 'groupe', conditions: etats.map((e) => ({ id: e, value: 1 })) });
 
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {} };
 
@@ -84,7 +84,7 @@ describe('lireSave — format courant', () => {
   });
 
   it('relit l’usure d’un Trait Armure temporisé et la perte d’une arme de Trait dans une rencontre', () => {
-    const fiche = combattantDeTest({ id: 'heros-usure', kind: 'heros' });
+    const fiche = combattantDeTest({ id: 'heros-usure', camp: 'groupe' });
     const banc = ouvrirLeBanc({ etat: { party: [fiche] } });
     const decor = testScene();
     const scene = avecRencontres(decor, [{
@@ -131,7 +131,7 @@ describe('lireSave — format courant', () => {
 
   it('refuse le format qui incluait les PA du Trait dans l’instantané d’armure', () => {
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-21T06:30:00.000Z');
-    const fiche = combattantDeTest({ kind: 'heros', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
+    const fiche = combattantDeTest({ camp: 'groupe', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
     const ancienPorteur = { ...fiche, armour: emptyArmour(2) };
     const ancienne = { ...save, version: '53cdffa19bea1f90', data: { ...save.data, party: [ancienPorteur] } };
     expect(lireSave(exporterLaSauvegarde(ancienne), null)).toBe('autreFormat');
@@ -153,7 +153,7 @@ describe('lireSave — format courant', () => {
     const arme = itemFromTrappingById(profil.id, idsDeTest, (id) => id === profil.id ? profil : undefined)!;
     expect(arme).toMatchObject({ trappingId: profil.id, shape: profil.shape, qualities: profil.qualities });
     const porteur = combattantDeTest({
-      kind: 'heros',
+      camp: 'groupe',
       items: [arme],
       details: { age: 24, yeux: [{ id: 'bleu', colonne: 'humain' }], cheveux: { label: 'Brun clair' } },
     });
@@ -174,12 +174,12 @@ describe('lireSave — reprise ou refus', () => {
   it('resérialise deux couleurs d’yeux dans leur ordre et garde une rangée répétée', () => {
     const hautElfe = combattantDeTest({
       id: 'haut-elfe',
-      kind: 'heros',
+      camp: 'groupe',
       details: { yeux: [{ id: 'bleu', colonne: 'haut-elfe' }, { id: 'noir', colonne: 'haut-elfe' }] },
     });
     const elfeSylvain = combattantDeTest({
       id: 'elfe-sylvain',
-      kind: 'heros',
+      camp: 'groupe',
       details: { yeux: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
     });
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }), '2026-11-21T06:30:00.000Z');

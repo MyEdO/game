@@ -48,7 +48,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { designeDuSujet, designeGaranti, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
-import type { IssueDuGroupe, ModLine } from '../engine/combat';
+import type { IssuesDesCamps, ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
@@ -2179,7 +2179,7 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssueDuGroupe }
+  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssuesDesCamps }
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   repriseDuRound?: never;
   ouvertureDuCombat?: never;

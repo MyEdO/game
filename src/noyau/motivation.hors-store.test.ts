@@ -237,7 +237,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
   /** L'incantation du sort `spellId` par le héros, son jet posé : ce qui lit ensuite sa Détermination. */
   const incanter = (metier: Parameters<typeof herosDeScenario>[1], motivation: string, spellId: string, reussi: boolean, zone: boolean): (() => number | undefined) => {
     const c = Object.assign(herosDeScenario(idsDeTest, metier), { resilience: 3, resolve: 0, motivation, pos: { x: 5, y: 5, z: 0 }, spells: [spellId] });
-    const ennemi = { ...blessuresSurLeProfil(herosDeScenario(idsDeTest, 'soldat')), id: 'ennemi', kind: 'ennemi' as const, pos: { x: 40, y: 40, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0) };
+    const ennemi = { ...blessuresSurLeProfil(herosDeScenario(idsDeTest, 'soldat')), id: 'ennemi', camp: 'ennemis' as const, pos: { x: 40, y: 40, z: 0 }, wounds: blessuresDeBase(40), advantage: elanFixe(0) };
     banc.setState({
       scene: undefined, party: [], gameTime: 10 * MINUTES_PER_DAY,
       battle: { combatants: [c, ennemi], order: [c.id, ennemi.id], baseOrder: [c.id, ennemi.id], turn: 0, round: 1, action: 'incantation', selectedSpellId: spellId, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [] },

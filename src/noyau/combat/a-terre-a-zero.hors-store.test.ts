@@ -46,7 +46,7 @@ function auSol(coeur: Coeur, verrou: ConditionLocks = {}) {
   }, { coeur, regles: {} });
   const banc = ouvrirLeBanc({ catalogue });
   const h = blesseDeTest(0, {
-    kind: 'heros', id: 'h', progression: coeur === '5e' ? '5e' : undefined,
+    camp: 'groupe', id: 'h', progression: coeur === '5e' ? '5e' : undefined,
     resolve: 1, fortune: 1, conditions: [{ id: etat.id, value: 1, ...verrou }],
   });
   banc.setState({ mode: 'battle', scene: emptyScene('scene-test'), battle: {

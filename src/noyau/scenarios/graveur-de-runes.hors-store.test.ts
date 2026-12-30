@@ -64,7 +64,7 @@ const frapper = (banc: Banc, heros: string, defaut = 10): string => {
     banc.actions.terminerLeTour();
     banc.reprendreTout();
   }
-  const orque = garanti(combat().combatants.find((c) => c.kind === 'ennemi'), 'enc-atelier', 'orque');
+  const orque = garanti(combat().combatants.find((c) => c.camp === 'ennemis'), 'enc-atelier', 'orque');
   const avant = combat().log.length;
   banc.actions.armerLIntention('charge');
   banc.actions.cliquerLaCase(orque.pos!, orque.id);

@@ -18,7 +18,7 @@ const CAT = catalogueAvec({ 'trappings.json': [objet('portee-de-test', 'portee')
 
 const lanceur = (mains: { main?: string; secondaire?: string }): Combatant => {
   const objetDe = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id });
-  const c = combattantDeTest({ id: 'l', kind: 'heros', items: [objetDe('portee-de-test'), objetDe('duree-de-test')], loadouts: [mains] as Combatant['loadouts'] });
+  const c = combattantDeTest({ id: 'l', camp: 'groupe', items: [objetDe('portee-de-test'), objetDe('duree-de-test')], loadouts: [mains] as Combatant['loadouts'] });
   recomputeLoadout(c, CAT);
   return c;
 };

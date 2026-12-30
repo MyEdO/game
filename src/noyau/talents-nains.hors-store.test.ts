@@ -55,7 +55,7 @@ describe('Les États d’un porteur', () => {
   it('Harponneur : le Coup Critique d’une arbalète loge son carreau, celui d’un arc une munition (DPG 21 l.109)', () => {
     const loge = (talentId: string | null, armeId: string) => {
       const banc = ouvrirLeBanc();
-      const tireur = porteur(talentId, 2, { id: 'tireur', kind: 'heros' });
+      const tireur = porteur(talentId, 2, { id: 'tireur', camp: 'groupe' });
       const cible = porteur(null, 1, { id: 'cible' });
       banc.setState({ party: [tireur, cible], battle: null });
       const w = arme(armeId);
@@ -100,7 +100,7 @@ describe('Les couverts et les armes', () => {
 describe('Courage liquide (DPG 21 l.127)', () => {
   it('le verre donne +10 en Force et en Endurance pour une heure ; le suivant prolonge sans s’ajouter', () => {
     const banc = ouvrirLeBanc();
-    const c = porteur('courage-liquide', 1, { id: 'buveur', kind: 'heros' });
+    const c = porteur('courage-liquide', 1, { id: 'buveur', camp: 'groupe' });
     banc.setState({ party: [c], battle: null, gameTime: 600 });
     const lu = () => [effectiveChar(c, 'force', cat), effectiveChar(c, 'endurance', cat), c.activeEffects?.map((e) => (e.duration.scale === 'clock' ? e.duration.until : null))];
     const [force, endurance] = lu() as number[];
@@ -119,15 +119,15 @@ function duel(talents: string[], armeId = 'hache-naine'): { banc: Banc; H: Comba
   H.talents = talents.map((talentId) => ({ talentId, times: 1 }));
   H.weapons = [arme(armeId)];
   H.characteristics = { ...H.characteristics, 'capacite-de-combat': 95 };
-  return { banc, H, E, autres: banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id) };
+  return { banc, H, E, autres: banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id) };
 }
 const vif = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 describe('Garde du roi (DPG 21 l.117)', () => {
   const autourDe = (gardes: number, niveau: number, over: Partial<Combatant> = {}) => {
     const scene = { ...testScene(), metresPerTile: 1 };
-    const allie = porteur(null, 1, { id: 'seigneur', kind: 'heros', pos: { x: 10, y: 10 } });
-    const garde = (i: number) => porteur('garde-du-roi', niveau, { id: `garde-${i}`, kind: 'heros', pos: { x: 11 + i, y: 10 }, ...over });
+    const allie = porteur(null, 1, { id: 'seigneur', camp: 'groupe', pos: { x: 10, y: 10 } });
+    const garde = (i: number) => porteur('garde-du-roi', niveau, { id: `garde-${i}`, camp: 'groupe', pos: { x: 11 + i, y: 10 }, ...over });
     const roster = [allie, ...Array.from({ length: gardes }, (_, i) => garde(i))];
     return { allie, auras: aurasDuCombat(scene, roster, [], [], cat) };
   };
@@ -142,7 +142,7 @@ describe('Garde du roi (DPG 21 l.117)', () => {
   });
   it.each([[0, []], [1, [-10]], [2, [-10]]])('%i garde(s) à portée : le jet de qui frappe l’allié prend %j', (gardes, attendu) => {
     const { allie, auras } = autourDe(gardes, 1);
-    const lignes = attackModifiers(porteur(null, 1, { id: 'e', kind: 'ennemi' }), { ...allie, passifsProjetes: auras.get(allie.id) }, arme('epee'), { kind: 'melee' }, cat).mods;
+    const lignes = attackModifiers(porteur(null, 1, { id: 'e', camp: 'ennemis' }), { ...allie, passifsProjetes: auras.get(allie.id) }, arme('epee'), { kind: 'melee' }, cat).mods;
     expect(lignes.map((l) => ('value' in l ? l.value : l))).toEqual(attendu);
   });
 });

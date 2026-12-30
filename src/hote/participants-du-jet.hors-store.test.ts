@@ -26,7 +26,7 @@ import { idDuTest, testOuvert } from '../noyau/testDeScene.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, kind: 'heros', characteristics: { dexterite } });
+const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { dexterite } });
 
 /** La rangée des participants que la fenêtre dessine. */
 const rangee = (): Choix => {
@@ -56,8 +56,8 @@ describe('réglage des participants à la fenêtre', () => {
 });
 
 describe('réglage de la voie à la fenêtre', () => {
-  const savant = combattantDeTest({ id: 'savant', label: 'savant', kind: 'heros', skills: [{ id: 'savoir', spec: 'reikland', advances: 40 }] as never });
-  const guide = combattantDeTest({ id: 'guide', label: 'guide', kind: 'heros', skills: [{ id: 'orientation', advances: 30 }] as never });
+  const savant = combattantDeTest({ id: 'savant', label: 'savant', camp: 'groupe', skills: [{ id: 'savoir', spec: 'reikland', advances: 40 }] as never });
+  const guide = combattantDeTest({ id: 'guide', label: 'guide', camp: 'groupe', skills: [{ id: 'orientation', advances: 30 }] as never });
   /** L'argument `valeur` du réglage de la voie : la voie retenue, et chaque voie offerte, nommée. */
   const laVoie = () => {
     const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@cascade#voie');
@@ -82,7 +82,7 @@ describe('réglage de la voie à la fenêtre', () => {
 });
 
 describe('réglage de la voie d’une séquence à deux Tests à voies : chaque étape n’offre et n’admet que les siennes', () => {
-  const porteur = (id: string, skills: unknown[]) => combattantDeTest({ id, label: id, kind: 'heros', skills: skills as never });
+  const porteur = (id: string, skills: unknown[]) => combattantDeTest({ id, label: id, camp: 'groupe', skills: skills as never });
   /** Les valeurs offertes par le réglage de la voie de la séquence. */
   const offertes = () => {
     const geste = (fenetreADessiner(banc.getState())?.gestes ?? []).find((g) => g.cle === 'jetRegler@cascade#voie');
