@@ -56,7 +56,7 @@ export type IssuesDuTour = readonly (IssueDuCamp | 'impasse')[];
  *  chaque camp a lu de son scénario (`introductions`, `introductionsDesCamps`) et l'issue de chacun (`issues`) ; une rencontre que plusieurs camps se
  *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`). MyEdO/game#5210
  *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. `victoire` : ce que joue la compagnie assaillie si elle l'emporte
- *  (`TrajetDuTour.victoire`), DSLF 114 l.6-83. MyEdO/game#7467 */
+ *  (`TrajetDuTour.victoire`), DSLF 114 l.6-75. MyEdO/game#7467 */
 export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number; victoire?: { compagnie: IdDeCompagnie; flow: Flow } }) & {
   camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][];
 })

@@ -86,7 +86,7 @@ export const MOTS_DU_VOYAGE = {
   testEtenduEnRoute: (o, cat) => t(`codex.op.testEtenduEnRoute.${o.par}`, {
     teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible,
   }) + `${o.reussite ? t('codex.op.testEtenduEnRoute.reussite', { suite: humanizeFlow(o.reussite, [], cat) }) : ''}`
-    + `${o.maladresse ? t(o.maladresse.remetAZero ? 'codex.op.testEtenduEnRoute.maladresseAZero' : 'codex.op.testEtenduEnRoute.maladresse', { maladresse: o.maladresse.ops.map((op) => humanizeOp(op, cat)).join(' ; ') }) : ''}`,
+    + `${o.maladresse ? t(o.maladresse.remetAZero ? 'codex.op.testEtenduEnRoute.maladresseAZero' : 'codex.op.testEtenduEnRoute.maladresse', { maladresse: o.maladresse.ops.map((op) => humanizeOp(op, cat)).join(' ; ') + (o.maladresse.remetAZero && o.maladresse.ops.length ? ', puis ' : '') }) : ''}`,
   enfoncerEnRoute: (o, cat) => t('codex.op.enfoncerEnRoute', { porte: o.label, be: o.doorBE, b: o.doorB, suite: humanizeFlow(o.reussite, [], cat) }),
   cederUneBete: (o, cat) => t('codex.op.cederUneBete', { taille: libelleDeValeur(sizeCategorySchema, o.taille), suite: humanizeFlow(o.sinon, [], cat) }),
   montureRetrouvee: () => t('codex.op.montureRetrouvee'),

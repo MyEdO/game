@@ -132,6 +132,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
+    // Une rencontre attend encore, derrière la séquence qu'a ouverte l'issue de la précédente. DSLF 114 l.6-75
+    if (get().tourDeCampagne!.rencontres.length) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     const pisteuse = prochainePisteuse(get());
     if (pisteuse) {
       prendreLaPiste(get, set, pisteuse);

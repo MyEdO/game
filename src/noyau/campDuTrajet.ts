@@ -2,7 +2,7 @@
  * L'ACTIVITÉ DE PLUS qu'un événement ou le camp du soir offre aux voyageurs, et le CAMP d'un trajet hors des routes : ce qui y est convenu, le
  * choix de chacun, sa bande et son bilan, puis ce que le soir y laisse : la nuit que l'Activité du camp a déjà jouée, les rations qui s'y
  * gâtent et le cru qui s'y mange, les pièges relevés au matin, et le jour de repos. Le
- * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 08 l.195 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-57
+ * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 08 l.195 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
  */
 import { activityById, type ActivityDef, type TravelActivityResult } from '../engine/activities';
 import { aggregateActivityOutcomes, fourrageDe, pireConsequence, guidesInferes, issueDuBilan } from '../engine/postesDEtape';
@@ -21,7 +21,7 @@ import type { Flow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { touchActors } from './combatOrParty';
-import type { VoyageursDuTrajet } from './compagnies';
+import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import type { ContagionSpec } from './contagion';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import type { Jeu } from './etat';
@@ -71,15 +71,21 @@ import { cleDuPoste, effetDuRole, postesOfferts } from './rolesDeMarche';
 
 type JeuAuCatalogue = Jeu & { catalogue: Catalogue };
 
-/** Le voyage hors des routes du trajet du héros `heroId`, quand ses Étapes finissent par un camp. DSLF 116 l.5 */
+/** Le voyage hors des routes du trajet que fait le héros `heroId`, réserviste en chemin compris, quand ses Étapes finissent par un camp. DSLF 116 l.5 */
 function natureAuCamp(s: JeuAuCatalogue, heroId: string): { plan: TrajetDEtape; nature: NonNullable<ReturnType<typeof enPleineNature>> } | undefined {
-  const plan = trajetDEtape(s, voyageursDuHeros(s, heroId));
+  const voyageurs = voyageursDuHeros(s, heroId);
+  if (!effectifDesVoyageurs(s, { compagnie: voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie }).some((h) => h.id === heroId)) return undefined;
+  const plan = trajetDEtape(s, voyageurs);
   const nature = plan && enPleineNature(s.worldMap, plan.routeId, plan.contourne, s.catalogue);
   return plan && nature?.activites?.camp ? { plan, nature } : undefined;
 }
 
-/** Les voyageurs du héros `heroId` ont-ils joué le camp de leur Étape : la nuit s'y juge, sans autre Test du camp. DSLF 119 l.33 */
-export const aCampeParActivite = (s: JeuAuCatalogue, heroId: string): boolean => natureAuCamp(s, heroId)?.plan.stage?.auCamp !== undefined;
+/** Les voyageurs du héros `heroId` ont-ils joué le camp de la nuit qui finit à l'aube du jour `day` (`jourDuCamp`), ou de celle du jour de
+ *  repos qui l'a suivi : elle s'y juge, sans autre Test du camp. DSLF 119 l.33, l.39 */
+export function aCampeParActivite(s: JeuAuCatalogue, heroId: string, day: number): boolean {
+  const { jourDuCamp, reposAuCamp } = natureAuCamp(s, heroId)?.plan.stage ?? {};
+  return jourDuCamp !== undefined && (day === jourDuCamp + 1 || (reposAuCamp === 'pris' && day === jourDuCamp + 2));
+}
 
 /** Ce que doit le héros `h` à manger cru le jour `jour` : l'exposition à la maladie du cru de son trajet (`maladieDuCru`) ; rien
  *  là où le camp n'offre pas de cuire. DSLF 117 l.13 ; DSLF 119 l.9 */
@@ -119,7 +125,7 @@ export function perdreDesRations(get: Get, set: Set, voyageurs: VoyageursDuTraje
   return pertes;
 }
 
-/** Les prises des pièges tendus au camp des `voyageurs` (`resolver: 'forage'`), que chaque piégeur relève à l'aube. DSLF 119 l.55 */
+/** Les prises des pièges tendus au camp des `voyageurs` (`resolver: 'forage'`), que chaque piégeur relève à l'aube. DSLF 119 l.47 */
 export function tendreLesPieges(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
   const { catalogue: cat, gameTime, compagnieDuGroupe } = get();
   const { results, auCamp } = garanti(trajetDEtape(get(), voyageurs)?.stage, 'auCamp', 'Étape en cours');
@@ -304,7 +310,7 @@ export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
  *  peut agir, puis son bilan. DSLF 116 l.5 ; MyEdO/game#8014 */
 export function ouvrirLeCamp(get: Get, set: Set, voyageurs: VoyageursDuTrajet): BuiltCascadeStep[] {
   if (!campDu(get(), voyageurs)) return [];
-  ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, auCamp: e.stage.results.length } } : e));
+  ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, auCamp: e.stage.results.length, jourDuCamp: dayIndex(get().gameTime) } } : e));
   const s = get();
   const heros = voyageursEnRoute(s, voyageurs).map((h) => h.id);
   if (!heros.length) return [];

@@ -105,7 +105,7 @@ export const TABLES = {
     opsDuPorteur: (get, set, p, done) => {
       if (done) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: String(p.outcome?.meta?.heroId), ops: p.outcome?.meta?.operationsDe as GameOp[] }], undefined, p.label));
     },
-    /** La `reussite` d'un Test étendu en chemin, sous celui qui l'a mené. DSLF 114 l.33-83 */
+    /** La `reussite` d'un Test étendu en chemin, sous celui qui l'a mené. DSLF 114 l.33-75 */
     suiteDuMeneur: (get, set, p, done) => {
       const { onSuccess, flowPorteur } = p.outcome?.meta ?? {};
       if (done && onSuccess) jouerFlowEntier(runFlow(get, set, onSuccess, p.label, { ...flowPorteur, heroId: p.meneur }));

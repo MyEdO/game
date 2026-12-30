@@ -19,6 +19,8 @@ import type { CharKey, Combatant } from '../engine/types';
 import { spawnEnemy } from './monde/spawn';
 import { bourseDeLaCotisation } from './bourseFlow';
 import { toBrass } from '../engine/money';
+import { garanti } from '../lib/garanti';
+import { garderPourLaVictoire } from './travelFlow';
 import { finishCombatEnd } from './combat/finDeCombat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -361,6 +363,16 @@ describe('les sites croisés en chemin — DSLF 114 l.6-83', () => {
     auTombeau(1, 2);
     expect(refusees().map((e) => e.sorte === 'sansObjet' && 'op' in e.raison && e.raison.op)).toEqual(['embuscadeDeRoute', 'aLaVictoireEnRoute']);
     expect([butins(), !!get().travelPlan?.interrupted]).toEqual([0, false]);
+  });
+
+  it('l’embuscade qu’une rencontre n’a pas trouvée ne prive pas la suivante de sa victoire', () => {
+    auTombeau(1, 1);
+    const evenement = garanti(get().travelPlan?.evenements?.[0] ?? get().travelPlan?.log?.flatMap((j) => j.events ?? [])[0], 'evenement', 'rencontre du jour');
+    const garder = (rencontres: number) => {
+      banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, evenements: Array.from({ length: rencontres }, () => evenement), land: { marchHeroes: [], sansEmbuscade: 1 } } }));
+      return garderPourLaVictoire(banc.getState, banc.setState, { kind: 'sequence', etapes: [] } as never);
+    };
+    expect([garder(1), garder(2)]).toEqual(['sansObjet', 'libre']);
   });
 
   it('un tombeau désert livre son butin aussitôt', () => {

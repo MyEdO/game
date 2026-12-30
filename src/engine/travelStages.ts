@@ -213,7 +213,7 @@ const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Ca
   rendement ?? garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
 
 /** Les personnes que nourrit le Test `test` du fourrage `f` (`rendementDuFourrage`), autant de fois à la réussite critique que le dit
- *  `facteurAuCritique`. LDB 09 l.562-564 ; CRB 030 l.25, l.27 ; DSLF 119 l.55 */
+ *  `facteurAuCritique`. LDB 09 l.562-564 ; CRB 030 l.25, l.27 ; DSLF 119 l.47 */
 export function forageYield(test: { success: boolean; sl: number; roll?: number }, f: Fourrage, cat: Catalogue): number {
   if (!test.success) return 0;
   const { aLaReussite, parDR } = rendementDuFourrage(f, cat);

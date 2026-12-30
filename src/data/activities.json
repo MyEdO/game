@@ -12777,6 +12777,7 @@
             "objet": {
               "id": "carte"
             },
+            "portee": "compagnie",
             "duTrajet": true
           },
           {
@@ -12784,6 +12785,7 @@
             "objet": {
               "id": "journal"
             },
+            "portee": "compagnie",
             "duTrajet": true
           },
           {
@@ -13219,6 +13221,30 @@
             "on": "groupe",
             "ops": [
               {
+                "op": "effetsDeclenches",
+                "effet": "route-eclairee",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "route-eclairee"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "durationHours": 36
+              },
+              {
                 "op": "effetDurable",
                 "effet": "route-eclairee",
                 "durationHours": 36
@@ -13228,7 +13254,7 @@
         }
       }
     ],
-    "maison": "DSLF 118 l.61 ne dit pas combien de temps vaut l’avertissement : un jour et demi, l’Étape de l’éclaireur et la suivante, ou la première rencontre défavorable. Il finit aussi avec elle quand aucun autre chemin ne l’évite."
+    "maison": "DSLF 118 l.61 ne dit pas combien de temps vaut l’avertissement : un jour et demi, l’Étape de l’éclaireur et la suivante, ou la première rencontre défavorable, et jamais au-delà du voyage. Il finit aussi avec elle quand aucun autre chemin ne l’évite."
   },
   {
     "id": "cueillir-en-pleine-nature",
@@ -13257,6 +13283,9 @@
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "approvisionnement"
+    },
     "tests": [
       {
         "skill": {
@@ -13346,6 +13375,9 @@
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "chasser-et-pecher"
+    },
     "tests": [
       {
         "skill": {
@@ -13487,6 +13519,9 @@
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "etablir-cartes"
+    },
     "tests": [
       {
         "skill": {
@@ -13513,6 +13548,30 @@
             "type": "ops",
             "on": "groupe",
             "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "etape-cartographiee",
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "effet": "etape-cartographiee"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "durationHours": 36
+              },
               {
                 "op": "effetDurable",
                 "effet": "etape-cartographiee",
@@ -13605,6 +13664,9 @@
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "monter-camp"
+    },
     "tests": [
       {
         "skill": {
@@ -13763,6 +13825,9 @@
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "rester-aux-aguets"
+    },
     "tests": [
       {
         "skill": {
@@ -13829,14 +13894,6 @@
       "voyage"
     ],
     "stageOutcome": "reposAuCamp",
-    "stake": [
-      {
-        "genre": "regle",
-        "titre": "Sans Test",
-        "effet": "un jour de plus passé au camp ; au matin qui suit, plus aucun État Exténué."
-      }
-    ],
-    "stakeForm": "descripteur",
     "maison": "Le jour de repos vaut pour tout le groupe, une seule fois quel que soit le nombre de ceux qui récupèrent. Le livre dit « get rid of any Fatigued Conditions » : tous leurs États Exténué partent au matin qui suit, sauf si le jour leur en donne un."
   },
   {
@@ -13875,6 +13932,9 @@
       }
     ],
     "jumelage": "alentours",
+    "weatherMod": {
+      "sec": -10
+    },
     "reussite": [
       {
         "op": "vivresAssures",
@@ -13939,7 +13999,7 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape."
+    "maison": "DSLF 118 l.69 remplit les réserves de toute l’expédition sans dire pour combien de temps : un jour, celui de l’Étape. Le temps sec y pèse comme à l’Approvisionnement, −10 : EDOC 08 l.68 le doit à l’eau plus difficile à trouver."
   },
   {
     "id": "cuisiner",
@@ -14223,12 +14283,15 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 127,
-      "note": "DSLF 119 l.53"
+      "note": "DSLF 119 l.43-49"
     },
     "icon": "scenario/piege",
     "contexts": [
       "voyage"
     ],
+    "tientLieuDe": {
+      "id": "pieger"
+    },
     "tests": [
       {
         "skill": {
@@ -14303,7 +14366,7 @@
         "page": 131
       }
     },
-    "maison": "DSLF 119 l.55 : « could result in double that » et « may result » se jouent toujours. Le prédateur se tire à la table « Bêtes en chasse », et vient le soir même. Le piège à animal exigé : LDB 09 l.562."
+    "maison": "DSLF 119 l.47 : « could result in double that » et « may result » se jouent toujours. Le prédateur se tire à la table « Bêtes en chasse », et vient le soir même. Le piège à animal exigé : LDB 09 l.562."
   },
   {
     "id": "deforestation",

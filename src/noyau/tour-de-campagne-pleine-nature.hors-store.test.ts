@@ -32,6 +32,7 @@ const table = (id: string) => idDeFixtureSousCatalogue('table', id, undefined, V
 const profil = (id: string) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE);
 const [BETES, RETARD, BUTIN] = [table('betes-de-fixture'), table('retard-de-fixture'), table('butin-de-fixture')];
 const [PORTE, EPREUVE, FAIM] = [table('porte-de-fixture'), table('epreuve-de-fixture'), table('faim-de-fixture')];
+const [GUET, AU_GUET] = [table('guet-de-fixture'), profil('profil-au-guet')];
 const [A_LA_PORTE, A_L_EPREUVE, A_LA_FAIM] = [profil('profil-a-la-porte'), profil('profil-a-l-epreuve'), profil('profil-a-la-faim')];
 const [AUX_BETES, AU_RETARD, AU_BUTIN] = [profil('profil-aux-betes'), profil('profil-au-retard'), profil('profil-au-butin')];
 const source = { book: 'deft-steps-light-fingers', page: 116 };
@@ -40,6 +41,7 @@ const surLeGroupe = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 
 const assaut = { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }] };
 const gain = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 100000 } }] } };
 const auVainqueur = { op: 'aLaVictoireEnRoute', flow: gain };
+const epreuve = { op: 'testEtenduEnRoute', par: 'groupe', characteristic: 'force', difficulty: 'tresFacile', label: 'Épreuve', drCible: 1, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: gain };
 
 beforeAll(() => {
   const biblio = bibliothequeDeLHote();
@@ -48,13 +50,13 @@ beforeAll(() => {
     'tables.json': [...BIBLIOTHEQUE['tables.json'] as readonly unknown[], ...([
       [BETES, { op: 'embuscadeDeRoute', surpris: false, bande: [{ id: DESTRIER, count: 1 }, { id: DESTRIER, count: 1, gabarits: [{ id: 'bete-territoriale' }] }] }], [RETARD, { op: 'jourDeRetard' }], [BUTIN, assaut, assaut, auVainqueur, auVainqueur],
       [PORTE, { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 0, doorB: 1, reussite: gain }],
-      [EPREUVE, { op: 'testEtenduEnRoute', par: 'groupe', characteristic: 'force', difficulty: 'tresFacile', label: 'Épreuve', drCible: 1, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: gain }],
+      [EPREUVE, epreuve], [GUET, assaut, { op: 'aLaVictoireEnRoute', flow: surLeGroupe(epreuve) }],
       [FAIM, { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [assaut, auVainqueur].map(surLeGroupe) } }, { op: 'jourDeRetard' }],
     ] as const).map(([id, ...ops]) => ({
       type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 10 }, nature: 'rencontre', stake: { key: { dataset: 'voyage', kind: 'rencontre-du-jour' } },
       entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 10, ops: [], consequence: { kind: 'sequence', etapes: ops.map(surLeGroupe) } }],
     }))],
-    'profils-de-voyage.json': [...BIBLIOTHEQUE['profils-de-voyage.json'] as readonly unknown[], ...([[AUX_BETES, BETES], [AU_RETARD, RETARD], [AU_BUTIN, BUTIN], [A_LA_PORTE, PORTE], [A_L_EPREUVE, EPREUVE], [A_LA_FAIM, FAIM]] as const).map(([id, t]) => ({
+    'profils-de-voyage.json': [...BIBLIOTHEQUE['profils-de-voyage.json'] as readonly unknown[], ...([[AUX_BETES, BETES], [AU_RETARD, RETARD], [AU_BUTIN, BUTIN], [A_LA_PORTE, PORTE], [A_L_EPREUVE, EPREUVE], [A_LA_FAIM, FAIM], [AU_GUET, GUET]] as const).map(([id, t]) => ({
       type: 'profils-de-voyage', id, label: id, source, saisons: ['printemps'], modificateurs: [], kmParEtape: { rule: 'voyage-etapes-km-par-etape' }, etapesMax: 4,
       agresseurs: { id: 'agresseurs-des-routes' }, milieuxDesRoutes: ['route'], enPleineNature: { cadence: { die: { n: 1, sides: 10 }, seuil: 1 }, tables: [t] },
     }))],
@@ -179,6 +181,25 @@ describe('la bande qui attaque au tour', () => {
       expect(avecSesReprises(r, r.partie.rendreLaRencontre(rapportDeLaRencontre(s, issue))).issue).toBe('appliquee');
       expect(Math.round((bourse() - avant) / 100000) * 100000).toBe(du);
       expect(r.partie.etat().tourDeCampagne!.rencontres).toEqual([]);
+    } finally { r.partie.fermer(); }
+  });
+
+  it('deux compagnies attaquées à la minute où la seconde arrive : ce que gagne la première se joue, puis la seconde se bat avant d’arriver', () => {
+    const { r } = enMarche(AU_GUET, { seconde: true });
+    try {
+      const ids = Object.keys(r.partie.etat().tourDeCampagne!.ordres);
+      aLaTable(r, ids);
+      resoudreAuSiege(r);
+      draineLeTour(r);
+      const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      const attaquees = () => get().tourDeCampagne!.rencontres.flatMap((x) => ('camps' in x ? [x.camps[0][0]] : []));
+      expect([...attaquees()].sort(), 'prémisse : deux rencontres en attente').toEqual([...ids].sort());
+      const [, seconde] = attaquees();
+      set((s) => ({ tourDeCampagne: { ...s.tourDeCampagne!, trajets: { ...s.tourDeCampagne!.trajets, [seconde]: { ...trajet(r, seconde), arrivee: s.gameTime } } } }));
+      expect(avecSesReprises(r, r.partie.rendreLaRencontre(rapportDeLaRencontre(get(), 'victoire'))).issue).toBe('appliquee');
+      expect(get().pendingCascade, 'prémisse : la victoire ouvre un Test').not.toBeNull();
+      draineLeTour(r);
+      expect([attaquees(), !!get().tourDeCampagne!.trajets[seconde]]).toEqual([[seconde], true]);
     } finally { r.partie.fermer(); }
   });
 

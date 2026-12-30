@@ -64018,7 +64018,7 @@
         "min": 2,
         "max": 2,
         "id": "nature-tumulus",
-        "label": "Tumulus",
+        "label": "Un tertre et ses pierres levées",
         "descRef": {
           "book": "deft-steps-light-fingers",
           "ch": "113",
@@ -64035,31 +64035,71 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "choix",
-          "invite": "Un tumulus se dresse à l’écart de votre route. L’explorer ?",
-          "options": [
+          "kind": "sequence",
+          "etapes": [
             {
-              "id": "oui",
-              "label": "L’explorer",
-              "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "groupe",
-                  "ops": [
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "entrees-de-tombeau"
-                      }
-                    }
-                  ]
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "histoire"
+                },
+                "difficulty": "facile",
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "savoir"
+                    },
+                    "duTrajet": true
+                  }
+                ],
+                "chacun": "unSuffit",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-tumulus",
+                    "entryId": "nature-tumulus",
+                    "entryCategory": "effectTableRows"
+                  }
                 }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
               }
             },
             {
-              "id": "non",
-              "label": "Passer au large"
+              "kind": "choix",
+              "invite": "Un tertre cerné de pierres levées se dresse à l’écart de votre route. L’explorer ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "L’explorer",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "tirageCommun",
+                          "table": {
+                            "id": "entrees-de-tombeau"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Passer au large"
+                }
+              ]
             }
           ]
         },
@@ -67479,7 +67519,7 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 121,
-      "note": "DSLF 114 l.63-76"
+      "note": "DSLF 114 l.63-75"
     },
     "maison": "La lourde pièce, de 4 d’Encombrement, est comptée à son prix ; le livre donne une arme magique ou des potions, au choix du MJ : l’arme",
     "die": {
@@ -67774,7 +67814,7 @@
                   "surpris": false,
                   "bande": [
                     {
-                      "id": "sorciere",
+                      "id": "envouteuse",
                       "count": 1
                     }
                   ]
@@ -67783,7 +67823,7 @@
             }
           }
         },
-        "maison": "Le livre ne chiffre pas la diplomatie qui l’apaise : Test de Charme Intermédiaire (+0), manqué, elle se défend"
+        "maison": "Le livre ne chiffre pas la diplomatie qui l’apaise : Test de Charme Intermédiaire (+0), manqué, elle se défend. Ses pouvoirs, que le livre laisse au MJ sauf un minimum, sont ceux de l’Envoûteuse"
       },
       {
         "min": 3,
@@ -68731,10 +68771,7 @@
                     "unite": "dr",
                     "contexte": "incantation",
                     "domains": [
-                      "dhar",
-                      "ruine",
-                      "peste",
-                      "ruse"
+                      "dhar"
                     ],
                     "durationMinutes": 60
                   },
@@ -68749,6 +68786,25 @@
                       }
                     ],
                     "durationMinutes": 60
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "chaosMagic": true,
+                    "bonus": 1,
+                    "durationHours": 1
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation"
+                    },
+                    "chaosMagic": true,
+                    "bonus": 1,
+                    "durationHours": 1
                   }
                 ]
               }
@@ -71146,7 +71202,7 @@
             }
           ]
         },
-        "maison": "Le groupe sort du nuage au bout d’un Round : 1 Blessure"
+        "maison": "Le groupe sort du nuage au bout d’un Round : 1 Blessure. Le livre écrit « Easy (+20) » : le modificateur imprimé vaut, Accessible (+20)"
       },
       {
         "min": 10,
@@ -71417,7 +71473,7 @@
             ]
           }
         },
-        "maison": "Le livre ne les compte pas : trois à cinq"
+        "maison": "Le livre ne les compte pas : trois à cinq. Le livre laisse au MJ leur accueil : qui entre est attaqué"
       },
       {
         "min": 5,
@@ -71457,7 +71513,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 6,
@@ -71498,7 +71555,7 @@
             ]
           }
         },
-        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage"
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 7,
@@ -71539,7 +71596,7 @@
             ]
           }
         },
-        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage"
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 8,
@@ -71853,7 +71910,7 @@
             ]
           }
         },
-        "maison": "Le livre ne les compte pas : trois à cinq"
+        "maison": "Le livre ne les compte pas : trois à cinq. Le livre laisse au MJ leur accueil : qui entre est attaqué"
       },
       {
         "min": 5,
@@ -71893,7 +71950,8 @@
               }
             ]
           }
-        }
+        },
+        "maison": "Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 6,
@@ -71939,7 +71997,7 @@
             ]
           }
         },
-        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage"
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 7,
@@ -71985,7 +72043,7 @@
             ]
           }
         },
-        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage"
+        "maison": "Le livre laisse au MJ le Fantôme ou le Spectre : le dé les partage. Le livre laisse au MJ son accueil : qui entre est attaqué"
       },
       {
         "min": 8,

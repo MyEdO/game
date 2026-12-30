@@ -224,7 +224,7 @@ export type TravelThen =
   | EmbuscadeDeRoute;
 /** L'embuscade d'une route ; la place de l'adversaire de la rencontre (`placeDeLAdversaire`) revient à la `bande` qui
  *  poursuit le groupe, sinon à celle que tirent les dangers de `route` ; `victoire` se joue quand le groupe la bat. MyEdO/game#7502 ;
- *  DSLF 114 l.6-83 */
+ *  DSLF 114 l.6-75 */
 export type EmbuscadeDeRoute = { kind: 'ambush'; scene: string; entry?: string; encounter: string; noSurprise: boolean | 'groupe'; route?: string; bande?: Bande; poursuite?: VerdictDePoursuite; victoire?: Flow };
 
 /** Récapitulatif d'un segment de voyage (audit M4), que la fenêtre `recitDeVoyage` tient à l'arrivée, à
@@ -366,8 +366,8 @@ export interface LandDayContext {
   marchHeroes: string[];
   /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
-  /** Une embuscade du jour n'a trouvé aucune rencontre sur la route : sa victoire est sans objet. */
-  sansEmbuscade?: true;
+  /** Le rang au jour (`rangDeLaRencontre`) de la rencontre dont l'embuscade n'a trouvé aucun adversaire sur la route : sa victoire est sans objet. */
+  sansEmbuscade?: number;
   /** Progression et état de l'attelage surfacé, relus à la clôture pour poser `kmDone` et l'allure (#270). */
   forcedPaceResult?: { km: number; hours: number };
 }
@@ -963,7 +963,12 @@ function runTravelDays(get: Get, set: Set): void {
       jouerLaJournee(get, set, [etapeDuCampDuSoir('groupe')], { title: t('step.campDuSoir'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return;
     }
-    if (plan.stage?.reposAuCamp === 'du') { resterAuCamp(get, set, recap); return; }
+    if (plan.stage?.reposAuCamp === 'du') {
+      // Le soir du camp, la nuit d'abord : le jour de repos est celui du matin qui vient. DSLF 119 l.39
+      if (heuresDeRoute(hoursTravelledToday(get())) > 0) openRouteHalt(get, set, route, []);
+      else resterAuCamp(get, set, recap);
+      return;
+    }
     if (plan.stage?.reposAuCamp === 'pris') { finirLeJourAuCamp(get, set); continue; }
     const party = get().party;
     const possede = vehiculeDuGroupeEnRoute(get());
@@ -1212,7 +1217,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   if (recapDay) recapDay.kmTo = get().travelPlan!.kmDone;
   // Arrivée recalculée depuis `plan.kmDone` À JOUR (posé au build sur le chemin synchrone, ci-dessus
   // sur le chemin différé) — source UNIQUE, sans champ `LandDayContext.arrived` figé au build.
-  const arrived = (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
+  // Le jour de repos dû ou pris au dernier camp se vit avant l'arrivée, qui suit son matin. DSLF 119 l.39
+  const arrived = !get().travelPlan?.stage?.reposAuCamp && (get().travelPlan?.km ?? 0) - (get().travelPlan?.kmDone ?? 0) < 1e-9;
   const interrompu = get().travelPlan!.interrupted;
   // Sans halte, le Test de marche forcée suit la journée, et sa clôture la finit. LDB 51 l.195 ; MyEdO/game#5859
   const marche = interrompu || arrived ? etapesDeLaMarche(get, ctx?.marchHeroes ?? []) : [];
@@ -1296,11 +1302,14 @@ export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpri
   const bande = attendUnAdversaire && rencontre?.bande.length ? rencontre.bande : undefined;
   const enDanger = attendUnAdversaire && !rencontre && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
   if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
-    ecrireLeJour(get, set, { sansEmbuscade: true });
+    ecrireLeJour(get, set, { sansEmbuscade: rangDeLaRencontre(get()) });
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
   return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
 }
+
+/** Le rang au jour de la rencontre en cours : le nombre d'événements qu'il a comptés (`noteEvent`). */
+const rangDeLaRencontre = (s: Pick<Jeu, 'travelPlan'>): number => s.travelPlan?.evenements?.length ?? 0;
 
 /** Écrit `patch` au jour de route en cours. */
 const ecrireLeJour = (get: Get, set: Set, patch: Pick<LandDayContext, 'interrupt' | 'sansEmbuscade'>): void => {
@@ -1309,7 +1318,7 @@ const ecrireLeJour = (get: Get, set: Set, patch: Pick<LandDayContext, 'interrupt
 };
 
 /** Le jour de route en cours garde `flow` pour la victoire sur l'embuscade qui attend : `gardee` ; `sansObjet` quand la route
- *  n'en a tenu aucune, `libre` quand rien ne l'appelait. DSLF 114 l.6-83 */
+ *  n'en a tenu aucune, `libre` quand rien ne l'appelait. DSLF 114 l.6-75 */
 export function garderPourLaVictoire(get: Get, set: Set, flow: Flow): 'gardee' | 'sansObjet' | 'libre' {
   const land = get().travelPlan?.land;
   const attendue = land?.interrupt;
@@ -1317,7 +1326,7 @@ export function garderPourLaVictoire(get: Get, set: Set, flow: Flow): 'gardee' |
     ecrireLeJour(get, set, { interrupt: { ...attendue, victoire: flowALaSuite(attendue.victoire, flow) } });
     return 'gardee';
   }
-  if (!land?.sansEmbuscade) return 'libre';
+  if (land?.sansEmbuscade !== rangDeLaRencontre(get())) return 'libre';
   ecrireLeJour(get, set, { sansEmbuscade: undefined });
   return 'sansObjet';
 }

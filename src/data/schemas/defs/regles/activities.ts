@@ -126,7 +126,9 @@ const doc = document(
     fourrage: methodeDeFourrageSchema.optional(),
     /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
     rendement: quantiteDuTestSchema.optional(),
-    /** Ce qui multiplie le rendement à la réussite critique. DSLF 119 l.55 */
+    /** L'Activité à la place de laquelle elle se joue : ce qui vise l'une, une Condition, vaut pour elle (`evalCondition`). DSLF 116 l.5 */
+    tientLieuDe: ref('activity').optional(),
+    /** Ce qui multiplie le rendement à la réussite critique. DSLF 119 l.47 */
     facteurAuCritique: z.number().int().min(2).optional(),
     /** DSLF 116 l.13 */
     jumelage: jumelageSchema.optional(),
@@ -258,6 +260,7 @@ const doc = document(
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
+    tientLieuDe: { label: 'Tient lieu de', hint: 'L’Activité à la place de laquelle elle se joue : ce qui aide ou gêne l’une vaut pour elle' },
     facteurAuCritique: { label: 'Rendement à la réussite critique', hint: 'Combien de fois le rendement ; absent, une fois' },
     jumelage: { label: 'Menée de front avec', hint: 'Un même voyageur peut mener de front deux Activités du même groupe hors des routes' },
     voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },

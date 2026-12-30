@@ -11,8 +11,17 @@ import { estRationCrue } from '../engine/provisions';
 import { testDeRecuperation } from '../engine/rest';
 import type { SkillInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { A_L_EAU, CAMPER, CARTO, RECUPERER, RIEN, banc, extenues, get, jouerLeJour, partir, plan, resultat, type Jouee } from './pleineNature.testkit';
+import { A_L_EAU, CAMPER, CARTO, RECUPERER, RIEN, banc, extenues, get, hanter, jouerLeJour, partir, plan, resultat, type Jouee } from './pleineNature.testkit';
+import { aCampeParActivite } from './campDuTrajet';
+import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
+import { finishCombatEnd } from './combat/finDeCombat';
+import { avecLaReserve } from './compagnies';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { porteurParId } from './monde/combatants';
 import { lireSave, snapshotSave } from './persistance/save';
+import { etapesDuCampDuGroupe } from './restFlow';
 
 beforeEach(() => { setCadence('manuel'); });
 
@@ -140,6 +149,17 @@ describe('Tenir un journal, DSLF 119 l.23-27', () => {
     expect(resultat('h').sl).toBe(1);
   });
 
+  it('la carte que porte un compagnon guide qui navigue', () => {
+    const naviguer = (porteurs: readonly string[]) => {
+      partir({ h: 'naviguer', k: A_L_EAU }, { objets: [{ trappingId: 'carte', spec: 'r1' }] });
+      banc.setState((s) => ({ party: s.party.map((h) => (porteurs.includes(h.id) ? h : { ...h, items: [] })) }));
+      jouerLeJour({ h: 30 });
+      return resultat('h').sl;
+    };
+    const [sans, sienne, sonCompagnon] = [naviguer([]), naviguer(['h']), naviguer(['k'])];
+    expect([sienne > sans, sonCompagnon]).toEqual([true, sienne]);
+  });
+
   it('le même soir, un seul le tient ; sans lire ni écrire, nul', () => {
     partir({ h: 'naviguer', k: A_L_EAU }, LETTRE);
     const jouees = jouerLeJour({ h: 20 }, { camp: { h: JOURNAL, k: 'renoncer' }, auCamp: { h: 1 } });
@@ -189,6 +209,87 @@ describe('la nuit du camp joué, DSLF 119 l.33-41', () => {
     };
     expect([naviguer(RIEN), naviguer({ h: 'renoncer', k: RECUPERER })]).toEqual([[3, 2], [3, 2]]);
   });
+});
+
+/** Joue ce qui se présente, étapes et nuits, tant que `reste` : chaque dé à 1, ou à `d100`, tiré quand il est vide. */
+const jouerTantQue = (reste: () => unknown, ...d100: [(number | undefined)?]) => {
+  for (let i = 0; i < 60 && reste(); i++) { if (get().pendingCascade) avanceEtapeCascade(get, () => (d100.length ? d100[0] : 1)); else if (get().pendingRest) get().fenetreValider('repos'); else banc.reprendreTout(); }
+};
+
+describe('le jour de repos et la nuit du camp', () => {
+  it('récupérer au dernier camp : le jour de repos se vit, puis le groupe arrive, DSLF 119 l.39', () => {
+    partir({ h: 'naviguer', k: A_L_EAU }, { km: 20, objets: [RATION, RATION, RATION] });
+    hanter(get().party, get());
+    jouerLeJour({ h: 1 }, { camp: { h: RECUPERER, k: 'renoncer' }, prix: { h: 1 } });
+    expect([plan().km - plan().kmDone, plan().stage?.reposAuCamp], 'prémisse : le chemin fait, le repos dû').toEqual([0, 'du']);
+    const soir = dayIndex(get().gameTime);
+    jouerTantQue(() => get().travelPlan);
+    expect([get().travelPlan, extenues()[0], extenues()[1] > 0, dayIndex(get().gameTime) - soir]).toEqual([null, 0, true, 2]);
+  });
+
+  it('une bête abattue le soir ne mange pas le jour de repos : la nuit d’abord, DSLF 119 l.39, l.55', () => {
+    /** Karl piège au dé `de`, Hilda récupère : le jour où le groupe repart, et ses kilomètres du jour de repos. */
+    const reprise = (de: number) => {
+      partir({ h: 'naviguer', k: A_L_EAU }, { objets: [PIEGE, RATION, RATION, RATION], avancees: [{ id: 'piegeage', characteristic: 'dexterite', advances: 10 } as SkillInstance], ambush: { scene: { id: 'plateau' }, encounter: 'rencontre' } } as never);
+      jouerLeJour({ h: 1 }, { camp: { h: RECUPERER, k: PIEGER }, auCamp: { k: de }, prix: { h: 1, k: 1 } });
+      const [soir, faits, coupe] = [dayIndex(get().gameTime), plan().kmDone, plan().interrupted];
+      if (coupe) {
+        get().fenetreFermer('recitDeVoyage');
+        naitreDOffice(get);
+        jouerTantQue(() => get().pendingCascade, undefined); // des dés égaux ne départageraient jamais l'Initiative
+        finishCombatEnd(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
+        jouerTantQue(() => get().pendingCascade);
+        get().fenetreFermer('victoire');
+        jouerTantQue(() => get().pendingCascade);
+        expect(get().battle, 'prémisse : le combat quitté').toBeNull();
+        get().reprendreLeVoyage();
+      }
+      jouerTantQue(() => plan().stage?.reposAuCamp === 'du');
+      const repos = dayIndex(get().gameTime) - soir;
+      jouerTantQue(() => plan().kmDone === faits);
+      return { coupe: !!coupe, jours: [repos, dayIndex(get().gameTime) - soir] };
+    };
+    const [paisible, battue] = [reprise(65), reprise(99)];
+    expect([paisible.coupe, battue.coupe], 'prémisse : le combat du soir').toEqual([false, true]);
+    expect(battue.jours).toEqual(paisible.jours);
+  });
+
+  it('le camp joué vaut sa nuit, et celle du jour de repos ; pas la suivante', () => {
+    partir({ h: 'naviguer', k: A_L_EAU });
+    jouerLeJour({}, { camp: RIEN });
+    const aube = garanti(plan().stage?.jourDuCamp, 'jourDuCamp', 'jour du camp') + 1;
+    const nuits = () => [0, 1, 2].map((n) => aCampeParActivite(get(), 'h', aube + n));
+    const sans = nuits();
+    banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, stage: { ...s.travelPlan!.stage!, reposAuCamp: 'pris' } } }));
+    expect([sans, nuits()]).toEqual([[true, false, false], [true, true, false]]);
+  });
+
+  it('un compagnon logé en ville n’est pas de ce camp ; celui qui suit le groupe, si', () => {
+    partir({ h: 'naviguer', k: A_L_EAU });
+    jouerLeJour({}, { camp: RIEN });
+    const membre = (id: string) => combattantDeTest({ id, camp: 'groupe', label: id, items: [] });
+    const crue = { ...garanti(itemFromTrappingById('ration', idsDeTest), 'ration', 'ration'), uid: 'crue', sauvage: true as const };
+    banc.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [
+      { heros: { ...membre('loge'), items: [crue] }, lieu: { noeud: { lieu: 'pa' }, depuis: 0 } as never }, { heros: membre('suit'), lieu: null },
+    ]) }));
+    const aube = garanti(plan().stage?.jourDuCamp, 'jourDuCamp', 'jour du camp') + 1;
+    expect(['h', 'loge', 'suit'].map((id) => aCampeParActivite(get(), id, aube))).toEqual([true, false, true]);
+    const [loge, suit] = ['loge', 'suit'].map((id) => garanti(porteurParId(get(), id), id, 'réserviste'));
+    expect(etapesDuCampDuGroupe(get, [suit, loge], aube).map((e) => e.meta?.campeurs)).toEqual([['loge']]);
+  });
+});
+
+it('l’avertissement de l’éclaireur et l’Étape cartographiée finissent avec le voyage, DSLF 118 l.55, l.61', () => {
+  const acquis = () => get().party.flatMap((h) => h.activeEffects ?? []).map((e) => e.effectId).filter((id) => id === 'route-eclairee' || id === 'etape-cartographiee');
+  for (const [poste, effet] of [['eclairer', 'route-eclairee'], [CARTO, 'etape-cartographiee']] as const) {
+    partir({ h: 'naviguer', k: poste }, { km: 30 });
+    jouerLeJour({ h: 10, k: 1 }, { camp: RIEN });
+    const [soir, tenus] = [get().gameTime, acquis()];
+    expect(tenus, `prémisse : ${effet}`).toContain(effet);
+    jouerLeJour({ h: 10, k: 95 }, { camp: RIEN });
+    jouerTantQue(() => get().travelPlan);
+    expect([get().travelPlan, get().gameTime - soir < 36 * 60, acquis()]).toEqual([null, true, []]);
+  }
 });
 
 /** Relève dans `vues` la Difficulté que la guérison du jour `jour` donne à chacun pendant ce jour. */

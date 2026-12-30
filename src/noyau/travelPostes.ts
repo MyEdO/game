@@ -155,6 +155,8 @@ export interface StageContext {
   integrite?: IntegriteDuLieu;
   /** Le nombre de résultats de la route à l'ouverture du camp : ceux du camp les suivent. Absent tant que nul camp n'est ouvert. DSLF 116 l.5 */
   auCamp?: number;
+  /** Le jour où ce camp s'est ouvert. DSLF 119 l.33 */
+  jourDuCamp?: number;
   /** Un guet du camp d'hier veille encore. DSLF 119 l.53 ; valeur maison */
   aguetsDeLaVeille?: true;
   /** Le jour de repos pris au camp : `du` au matin qui vient, `pris` une fois passé. DSLF 119 l.39 */
@@ -358,7 +360,7 @@ function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: Voyageurs
 /** Les étapes d'une BANDE de postes des `voyageurs` (`postes` : chaque héros et le poste qu'il tient), ids suffixés de
  *  `suffixe` : un jet par poste TESTÉ, ceux des jumeaux (`StagePosting.jumeau`) dans leur propre bande, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG.
- *  Au camp, qui reprend son Activité de la route a +1 DR. DSLF 118 l.27, l.57 */
+ *  Au camp, qui reprend son Activité de la route a les DR du profil (`drAuCamp`). DSLF 118 l.27, l.57 */
 export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly (readonly [Combatant, StagePosting])[], stage: StageContext, stages: number, suffixe: string): BuiltCascadeStep[] {
   const { weather } = stage;
   const { catalogue: cat } = get();
@@ -372,7 +374,8 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
   const subi = abriTrouve(stage.results) ? undefined : weather;
   const sousTente = partyHasTent(effectifDesVoyageurs(get(), voyageurs));
   const enRoute = stage.results.slice(0, stage.auCamp ?? 0);
-  const deuxFois: LigneDeDR[] = [{ label: t('tp.enRouteEtAuCamp'), dr: 1, famille: 'jet' }];
+  const drAuCamp = plan && enPleineNature(get().worldMap, plan.routeId, plan.contourne, cat)?.activites?.drAuCamp;
+  const deuxFois: LigneDeDR[] = drAuCamp === undefined ? [] : [{ label: t('tp.enRouteEtAuCamp'), dr: drAuCamp, famille: 'jet', ref: { category: 'reglesOptionnelles', id: 'voyage-en-pleine-nature' } }];
   const tenus = postes.flatMap(([hero, poste]) => activitesDuPoste(poste).flatMap((posting, rang) => {
     const def = activityById(posting.activityId, cat);
     if (!def) return [];

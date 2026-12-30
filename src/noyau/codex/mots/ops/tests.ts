@@ -35,14 +35,14 @@ export const MOTS_DES_TESTS = {
     if (o.comptePour !== undefined) return t('codex.op.deCompte', { de: String(o.comptePour).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
     return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte }) + prix + (o.cessible ? t('codex.op.jetonDInversion.cessible') : '');
   },
-  freeReroll: (o, cat) => o.tables ? t(o.enVoyage ? 'codex.op.relanceGratuite.tables.enVoyage' : 'codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('tables', { id }, undefined, cat)).join(', ') }) + (o.count === undefined ? '' : t('codex.op.relanceGratuite.nombre', { n: humanizeFormula(o.count, cat) })) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
+  freeReroll: (o, cat) => o.tables ? t(o.enVoyage ? 'codex.op.relanceGratuite.tables.enVoyage' : 'codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('effectTables', { id }, undefined, cat)).join(', ') }) + (o.count === undefined ? '' : t(typeof o.count === 'number' ? 'codex.op.relanceGratuite.nombre' : 'codex.op.relanceGratuite.quantite', { n: humanizeFormula(o.count, cat) })) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
     ? t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec.competence' : 'codex.op.relanceGratuite.competence', { noms: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') })
     : t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec' : 'codex.op.relanceGratuite'))
     + (o.domains ? t('codex.op.relanceGratuite.domaines', { domaines: listeEt(o.domains.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')
     + (o.max === undefined ? '' : t('codex.op.relanceGratuite.max', { max: deFormule(o.max, cat) }))
     + (o.aPorteeDeBras ? t('codex.op.relanceGratuite.aPorteeDeBras') : '')
     + (o.psychTypes ? t('codex.op.relanceGratuite.contre', { psychologies: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) : '')
-    + (o.enVoyage ? t('codex.op.relanceGratuite.enVoyage') : '') + (o.count === undefined ? '' : t('codex.op.relanceGratuite.nombre', { n: humanizeFormula(o.count, cat) }))
+    + (o.enVoyage ? t('codex.op.relanceGratuite.enVoyage') : '') + (o.count === undefined ? '' : t(typeof o.count === 'number' ? 'codex.op.relanceGratuite.nombre' : 'codex.op.relanceGratuite.quantite', { n: humanizeFormula(o.count, cat) }))
     + (o.attaque ? t('codex.op.relanceGratuite.attaque') : '') + (o.cadence ? t(o.cadence === 'round' ? 'codex.op.relanceGratuite.round' : 'codex.op.relanceGratuite.illimite') : '')
     + (o.cout ? t('codex.op.relanceGratuite.cout', { flow: humanizeFlow(o.cout, [], cat) }) : '')
     + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),

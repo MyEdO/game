@@ -171,6 +171,7 @@ import {
   verifierLeModDeTest,
   usageDeModificateurSchema,
 } from './valeursDOp';
+import { opModificateurDActiviteSchema, opVivresGatesSchema } from './opsDActivite';
 import {
   attenuationSubieSchema,
   testDeReperageSchema,
@@ -1503,30 +1504,8 @@ export const DECLARATIONS_D_OPS = {
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }).optional(), auFamilier: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional(), parTalent: z.literal(true).optional() })
     .refine((o) => (o.activites === undefined) === (o.auFamilier === true), { message: 'activiteOfferte : `activites` au héros, ou `auFamilier`, dont l’espèce dit les Activités.' })
     .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette || o.parTalent), { message: 'activiteOfferte : un familier n’a ni Entreprise ni ouvrage.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" }, parTalent: { label: "pour l’ouvrage qu’un Talent mène sans atelier" } }),
-  /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `skills` ni `talents`, tout tuteur ; `pctDuCout`, la
-   *  dépense de la Réputation (`coutDeReputation`). CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ;
-   *  MyEdO/game#7489 */
-  modificateurDActivite: nommerChamps(z.strictObject({
-    op: z.literal('modificateurDActivite'),
-    activites: refs('activity', { min: 1 }).optional(),
-    mod: z.number().int().optional(),
-    dr: z.number().int().optional(),
-    pctDuTuteur: z.number().int().optional(),
-    pctDuCout: z.number().int().optional(),
-    skills: refs('skill', { min: 1 }).optional(),
-    talents: refs('talent', { min: 1 }).optional(),
-    classes: refs('classe', { min: 1 }).optional(),
-    /** CRB 046 l.21 : l'Activité ne demande pas l'expert qu'elle exige (`ActivityDef.expert`). */
-    sansExpert: z.literal(true).optional(),
-    /** L'Activité se prend sans sa Classe : ni refus (`classGate`), ni Difficulté qu'elle durcit. DSLF 060 l.37 */
-    sansMalusDeClasse: z.literal(true).optional(),
-    /** Un maître accueille l'artisan à son atelier (`atelierAccessible`). DPG 33 l.7 */
-    atelierOffert: z.literal(true).optional(),
-    /** Consommé par la première Activité prise qu'il touche. DSLF 060 l.37, l.39 */
-    once: z.literal(true).optional(),
-    groupe: z.literal(true).optional(),
-  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined || v.pctDuCout !== undefined || v.sansExpert !== undefined || v.sansMalusDeClasse !== undefined || v.atelierOffert !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test), « pctDuTuteur » (prix du tuteur), « pctDuCout » (dépense de la Réputation), « sansExpert » (expert non exigé), « sansMalusDeClasse » (Classe non exigée) ou « atelierOffert » (atelier d’un maître).' }),
-  { op: { label: "opération" }, activites: { label: "Activités visées", hint: "Absentes : toute Activité", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, pctDuCout: { label: "variation de la dépense de Réputation (%)" }, sansExpert: { label: "sans l’expert exigé" }, sansMalusDeClasse: { label: "sans la Classe exigée" }, atelierOffert: { label: "à l’atelier d’un maître" }, once: { label: "une seule fois" }, skills: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  /** CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ; MyEdO/game#7489 */
+  modificateurDActivite: opModificateurDActiviteSchema,
   /** CRB 046 l.81 ; LDB 22 l.32 */
   depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 047 l.85 */
@@ -1539,14 +1518,8 @@ export const DECLARATIONS_D_OPS = {
    *  baisse sur les seules Étapes qui restent à ouvrir. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 34 l.9 ; LSS 37 l.22 */
   etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),
   /** Les rations des voyageurs du porteur se perdent, hors celles que le fourrage leur donne à l'Étape en cours, et leur
-   *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119. Bornée, l'op ne perd que ces
-   *  rations, sans gâter le trajet : `count` et une part par DR (`parDR`), les crues (`estRationCrue`) d'abord, ou toutes les crues (`toutLeCru`). DSLF 119 l.9-19 */
-  vivresGates: nommerChamps(z.strictObject({
-    op: z.literal('vivresGates'), count: z.number().int().min(1).optional(), parDR: perSLSchema.optional(), toutLeCru: z.literal(true).optional(),
-  }).refine((o) => !o.toutLeCru || (o.count === undefined && o.parDR === undefined), { path: ['toutLeCru'], message: 'vivresGates : tout le cru, ou un nombre de rations.' }), {
-    op: { label: "opération" }, count: { label: "rations perdues", hint: "Absentes, comme la part par DR et le cru : toutes, et la Faim se teste à chaque Étape" },
-    parDR: { label: "rations perdues par DR" }, toutLeCru: { label: "tout le cru, et lui seul" },
-  }),
+   *  Faim se teste à la fin de chaque Étape du trajet (`EtatDEtape.vivresGates`). Lustria 83 l.119 */
+  vivresGates: opVivresGatesSchema,
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
   /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`), que tend la `bande`

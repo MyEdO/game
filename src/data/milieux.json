@@ -85,34 +85,6 @@
             "id": "rester-aux-aguets"
           }
         }
-      },
-      {
-        "op": "testMod",
-        "amount": 1,
-        "unite": "dr",
-        "when": {
-          "kind": "all",
-          "of": [
-            {
-              "kind": "testDActivite",
-              "activite": {
-                "id": "chasser-en-pleine-nature"
-              }
-            },
-            {
-              "kind": "not",
-              "of": {
-                "kind": "testDActivite",
-                "activite": {
-                  "id": "chasser-en-pleine-nature"
-                },
-                "gibier": {
-                  "id": "gibier-poisson"
-                }
-              }
-            }
-          ]
-        }
       }
     ]
   },
@@ -225,45 +197,6 @@
           "activite": {
             "id": "rester-aux-aguets"
           }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": 1,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "cueillir-en-pleine-nature"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": -1,
-        "unite": "dr",
-        "when": {
-          "kind": "all",
-          "of": [
-            {
-              "kind": "testDActivite",
-              "activite": {
-                "id": "chasser-en-pleine-nature"
-              }
-            },
-            {
-              "kind": "not",
-              "of": {
-                "kind": "testDActivite",
-                "activite": {
-                  "id": "chasser-en-pleine-nature"
-                },
-                "gibier": {
-                  "id": "gibier-poisson"
-                }
-              }
-            }
-          ]
         }
       },
       {
@@ -397,45 +330,6 @@
             "id": "monter-camp"
           }
         }
-      },
-      {
-        "op": "testMod",
-        "amount": 1,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "cueillir-en-pleine-nature"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": 1,
-        "unite": "dr",
-        "when": {
-          "kind": "all",
-          "of": [
-            {
-              "kind": "testDActivite",
-              "activite": {
-                "id": "chasser-en-pleine-nature"
-              }
-            },
-            {
-              "kind": "not",
-              "of": {
-                "kind": "testDActivite",
-                "activite": {
-                  "id": "chasser-en-pleine-nature"
-                },
-                "gibier": {
-                  "id": "gibier-poisson"
-                }
-              }
-            }
-          ]
-        }
       }
     ],
     "maison": "Les clairières prennent la rangée « Light Woodland ». La table des distances ne nomme pas ce terrain : il va au pas des collines et des plaines, avec lesquelles il partage sa table d’événements."
@@ -522,31 +416,6 @@
           "kind": "testDActivite",
           "activite": {
             "id": "rester-aux-aguets"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": -1,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "cueillir-en-pleine-nature"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": 1,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "chasser-en-pleine-nature"
-          },
-          "gibier": {
-            "id": "gibier-poisson"
           }
         }
       },
@@ -672,59 +541,6 @@
             "id": "monter-camp"
           }
         }
-      },
-      {
-        "op": "testMod",
-        "amount": -2,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "cueillir-en-pleine-nature"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": -1,
-        "unite": "dr",
-        "when": {
-          "kind": "all",
-          "of": [
-            {
-              "kind": "testDActivite",
-              "activite": {
-                "id": "chasser-en-pleine-nature"
-              }
-            },
-            {
-              "kind": "not",
-              "of": {
-                "kind": "testDActivite",
-                "activite": {
-                  "id": "chasser-en-pleine-nature"
-                },
-                "gibier": {
-                  "id": "gibier-poisson"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": -2,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "chasser-en-pleine-nature"
-          },
-          "gibier": {
-            "id": "gibier-poisson"
-          }
-        }
       }
     ]
   },
@@ -774,17 +590,6 @@
           "kind": "testDActivite",
           "activite": {
             "id": "rester-aux-aguets"
-          }
-        }
-      },
-      {
-        "op": "testMod",
-        "amount": -1,
-        "unite": "dr",
-        "when": {
-          "kind": "testDActivite",
-          "activite": {
-            "id": "cueillir-en-pleine-nature"
           }
         }
       },

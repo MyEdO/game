@@ -21,7 +21,7 @@ import { avecLeTour } from './journal';
 export const lancerLesAssaillants = (set: SetFn, id: IdDeCompagnie, bande: Bande): void =>
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...tour.trajets[id]!, assaillants: [...tour.trajets[id]!.assaillants ?? [], ...bande] } } }));
 
-/** La compagnie `id` en marche joue `flow` une fois ses assaillants battus : vrai s'ils l'attendent. DSLF 114 l.6-83 */
+/** La compagnie `id` en marche joue `flow` une fois ses assaillants battus : vrai s'ils l'attendent. DSLF 114 l.6-75 */
 export function garderPourLaVictoireDuTour(get: Get, set: SetFn, id: IdDeCompagnie, flow: Flow): boolean {
   const trajet = get().tourDeCampagne?.trajets[id];
   if (!trajet?.assaillants) return false;

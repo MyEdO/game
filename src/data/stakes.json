@@ -6979,7 +6979,24 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 121,
-      "note": "DSLF 114 l.63-76"
+      "note": "DSLF 114 l.63-75"
+    }
+  },
+  {
+    "id": "etape-rencontre-tumulus",
+    "type": "stakes",
+    "label": "Un tertre — le reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : c’est un tumulus, une ancienne sépulture. Échec : rien ne dit ce qu’il cache.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.19"
     }
   },
   {
