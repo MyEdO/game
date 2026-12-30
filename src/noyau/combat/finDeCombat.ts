@@ -30,7 +30,7 @@ import { freeAttackSourcesOf, exposeChaqueJour } from '../triggeredEffects';
 import { maitriseLaMalepierre, malepierreItemOf } from '../../engine/magic';
 import { flattenFlow } from '../../engine/flowCore';
 import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
-import { campDeLInvoque, poserEnScene, survitALaRencontre } from '../summonFlow';
+import { poserEnScene, survitALaRencontre } from '../summonFlow';
 import { etapeDExposition, liesParLaCorruption } from '../corruptionFlow';
 import { degresDExposition, pireExposition, recoitLaCorruption } from '../../engine/corruption';
 import type { ExposureLevel } from '../../engine/corruption';
@@ -43,6 +43,7 @@ import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
 import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
 import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
@@ -62,7 +63,6 @@ import { ecrireLeCorpsDeLaBete, estVivante } from '../../engine/possession';
 import { detruireLaPossession } from '../possessionsFlow';
 import {
   auSeuilDeBlessures,
-  blocsAdversesAuCombat,
   finDUnCamp,
   finSi,
   introductionsDesCamps,
@@ -980,22 +980,6 @@ function jouerLesAttaquesDeFin(get: Get, set: SetFn): boolean {
   battle.attaquesDeFin = [...(battle.attaquesDeFin ?? []), ...frappes.map((f) => f.frappeurId)];
   poursuivreLesFrappes(get, set, { frappes, fin: [] });
   return true;
-}
-
-/** Les blocs adverses du groupe encore au combat (`blocsAdversesAuCombat`), ou où un invoqué renaîtra. SWC 06 l.85 */
-function adversesEnJeu(get: Get, battle: BattleState): CampDeLaRencontre[] {
-  const attendus = new Set<Camp>((battle.reconstitutions ?? []).flatMap(({ respawn, cancelFlag }) =>
-    (respawn && !(cancelFlag && get().flags[cancelFlag]) ? [blocDuCamp(battle, campDeLInvoque(battle, respawn.caster, respawn.summon.camp))] : [])));
-  const debout = blocsAdversesAuCombat(get(), battle, get().catalogue);
-  return CAMPS_ADVERSES.filter((bloc) => adverseAuGroupe(bloc) && (debout.includes(bloc) || attendus.has(bloc)));
-}
-
-/** Le groupe sorti, la bataille se finit-elle sans lui : au moins deux des blocs `adverses` s'y battent, et un joueur y tient un
- *  combattant (`bandeTenue`), ou aucun n'y a pris part. MyEdO/game#5210 */
-function seFinitSansLeGroupe(s: Jeu, battle: BattleState, adverses: readonly Camp[], cat: Catalogue): boolean {
-  if (adverses.length < 2) return false;
-  const tenus = battle.combatants.filter((c) => bandeTenue(s, c));
-  return tenus.length ? tenus.some((c) => adverses.includes(campOf(c)) && !isOutOfAction(c, cat)) : !!s.tourDeCampagne;
 }
 
 export function checkBattleOver(get: Get, set: SetFn): boolean {
