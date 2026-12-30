@@ -23,9 +23,9 @@ import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas
 import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
-import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
+import { entreeOuverte, groupeDuChoix } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specAuCatalogue, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { deElide, t } from '../i18n';
@@ -58,6 +58,8 @@ export interface SlotOption {
   wildcard: boolean;
   /** Joker RESTREINT : specs autorisées (« Fléau ou À deux mains »). */
   specOptions?: string[];
+  /** Le groupe de spécialisations où choisit ce joker : ses `specOptions` en sont les membres. LDB 08 l.140 ; LDB 09 l.502 */
+  groupe?: string;
   /** Joker qui couvre CHAQUE spécialisation de son pool, ou de `specOptions`, sans désignation (`choix: 'toutes'`). CRB 018 l.107 ; DPG 21 l.173 */
   toutes?: true;
 }
@@ -119,7 +121,8 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
       return [{ label, optionId: a.id, wildcard: true, specOptions }];
     }
     const bornees = specsBornees(category, a, cat);
-    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
+    const groupe = groupeDuChoix(a);
+    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(groupe === undefined ? {} : { groupe }), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
   if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
@@ -187,13 +190,15 @@ export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'niveau' 
 /** Une (id, spec) concrète est-elle couverte par CE slot (désignations ignorées) ? Compare par
  *  `optionId` STABLE — jamais par libellé (i18n-safe). Un joker exige une spec : Compétence `LDB 09 l.40`, Talent `LDB 10 l.17`.
  *  La spec d'un joker doit être ADMISE par l'entrée (`refusDeSpec`, le prédicat du schéma) et, pour un
- *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`). */
+ *  joker restreint ou une entrée FERMÉE (`entreeOuverte`), appartenir au pool du joker (`wildcardSpecs`) ; le joker d'un
+ *  groupe (`groupe`) d'une entrée ouverte admet aussi celle qu'aucune entrée du catalogue ne nomme. LDB 08 l.140 */
 export function slotCovers(slot: CareerSlot, optionId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return slot.options.some((o) => {
     if (o.optionId !== optionId) return false;
     if (!o.wildcard) return memeSpecialisation(o.spec, spec);
     if (spec == null || refusDeSpec(slot.kind, optionId, spec, cat) !== null) return false;
-    return (!o.specOptions && entreeOuverte(slot.kind, optionId, cat)) || wildcardSpecs(o, slot.kind, cat).includes(spec);
+    const libre = o.groupe === undefined ? !o.specOptions : !specAuCatalogue(slot.kind, optionId, spec, cat);
+    return (libre && entreeOuverte(slot.kind, optionId, cat)) || wildcardSpecs(o, slot.kind, cat).includes(spec);
   });
 }
 

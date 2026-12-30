@@ -12,6 +12,8 @@ import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const [ECHOUE, REUSSI] = ['echoue-de-la-fixture', 'reussi-de-la-fixture'];
 const AVANCEE = 'competence-avancee-de-la-fixture';
@@ -75,6 +77,31 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
   it('chacun prend sa meilleure voie, à la Difficulté de cette voie', () => {
     jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }] } as never), 'heros');
     expect(portes(), 'le faible, Agilité 30 et +20, réussit à 50 là où sa Force 20 échoue').toEqual([[REUSSI], [REUSSI]]);
+  });
+});
+
+describe('le Savoir du lieu (`duLieu`) se teste à la région où l’on se tient ; LDB 08 l.140', () => {
+  const REGION = regionDeTest('region-du-test');
+  const LIEU = lieuDeTest('lieu-du-test');
+  const auLieu = (savoir?: string) => banc.setState((s) => ({
+    ...avecLaPosition(s, { lieu: LIEU }),
+    worldMap: { id: 'w', label: 'W', routes: [], regions: [{ id: REGION, label: 'Région', savoir }], places: [{ id: LIEU, label: 'Lieu', region: { id: REGION }, pos: { x: 0, y: 0 }, scene: { id: 'scene' } }] },
+    party: s.party.map((h, i) => ({ ...h, characteristics: { ...h.characteristics, intelligence: 30 }, skills: [{ id: 'savoir', spec: i ? 'histoire' : 'reikland', characteristic: 'intelligence', advances: 30 }] })),
+  }) as never);
+  const duLieu = { skill: { id: 'savoir' }, duLieu: true, chacun: 'unSuffit' } as FlowTest;
+
+  it('seul celui qui a le Savoir de la région jette, à la valeur de ce Savoir', () => {
+    auLieu('reikland');
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: duLieu, reussite: poser(REUSSI, 'groupe'), echec: poser(ECHOUE, 'groupe') } as never, 'Lieu');
+    const rangees = banc.getState().pendingCascade?.participants[0].participants ?? [];
+    expect(rangees.map((r) => [r.id, r.target])).toEqual([['fort', 60]]);
+  });
+
+  it('sans Savoir déclaré à la région, nul ne peut le tenter : la branche échec, sans jet', () => {
+    auLieu();
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: duLieu, reussite: poser(REUSSI, 'groupe'), echec: poser(ECHOUE, 'groupe') } as never, 'Lieu');
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
   });
 });
 

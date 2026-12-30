@@ -38,6 +38,7 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { specsNommees } from '../data/schemas/catalogue/ids';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { retenirLeSort } from './grimoire';
 
@@ -310,7 +311,7 @@ export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skil
   return ajouts.flatMap((a): RefDesignee[] =>
     a.choix == null
       ? [{ id: a.id, ...(a.spec != null ? { spec: a.spec } : {}) }]
-      : wildcardSpecs({ optionId: a.id, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}) }, kind, cat).map((spec) => ({ id: a.id, spec })),
+      : wildcardSpecs({ optionId: a.id, specOptions: specsNommees(kind === 'skill' ? 'skills' : 'talents', a, cat) }, kind, cat).map((spec) => ({ id: a.id, spec })),
   );
 }
 

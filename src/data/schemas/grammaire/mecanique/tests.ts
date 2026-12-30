@@ -425,33 +425,42 @@ export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown },
   if (v.skill && v.characteristic) ctx.addIssue({ code: 'custom', path: ['characteristic'], message: 'Test « de X ou de Y » : chaque voie nomme sa Compétence OU sa Caractéristique, jamais les deux.' });
 }
 
+/** Le Savoir du lieu : la Compétence nue du sujet se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
+const duLieuSchema = z.literal(true);
+const LIBELLE_DU_LIEU = 'Savoir du lieu où l’on se tient';
+/** Un sujet `duLieu` est une Compétence nue : sans spécialisation, sans Caractéristique. */
+function exigeUneCompetenceNue(v: { skill?: unknown; characteristic?: unknown; duLieu?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.duLieu && (v.skill === undefined || (v.skill as { spec?: string }).spec !== undefined || v.characteristic !== undefined))
+    ctx.addIssue({ code: 'custom', path: ['duLieu'], message: '`duLieu` : le sujet est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le lieu spécialise.' });
+}
+
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
- *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`TrajetEnLecture.savoirs`). EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  du Test, ou (`duLieu`) une Compétence nue que le Test déplie en une voie par Savoir des régions où l'on se tient
+ *  (`MondeEnLecture.savoirs`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
-  duTrajet: z.literal(true).optional(),
+  duLieu: duLieuSchema.optional(),
 }).superRefine((v, ctx) => {
   nommerCeQueTesteLeJet(v, ctx);
   designeUneVoie(v, ctx);
-  if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
-    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
-}), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
+  exigeUneCompetenceNue(v, ctx);
+}), { ...metaDesChamps(jetSchema, { exigees: true }), duLieu: { label: LIBELLE_DU_LIEU } });
 
-/** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
+/** Le Savoir du lieu (`duLieu`), et les voies au choix, des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
  *  ZI 46 l.64 ; LDB 12 l.195 */
-const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
-const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
+const champsDesVoies = { duLieu: duLieuSchema.optional(), ou: z.array(voieDuTestSchema).min(1).optional() };
+const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { duLieu: { label: LIBELLE_DU_LIEU }, ou: { label: 'ou un Test de' } };
 
-/** Les champs qu'un Test à voies (`ou`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
+/** Les champs qu'un Test à voies (`ou`, `duLieu`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
 const CHAMPS_SANS_VOIES = ['crewTestType', 'vsStatus', 'vsGroups', 'opposed'] as const;
 
-/** Le Test « de X ou de Y » (`ou`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
+/** Le Test à voies (`ou`, `duLieu`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
 function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
-  if (v.ou === undefined) return;
+  exigeUneCompetenceNue(v, ctx);
+  if (v.ou === undefined && v.duLieu === undefined) return;
   for (const champ of CHAMPS_SANS_VOIES)
-    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test à voies : \`ou\` et \`duLieu\` excluent \`${champ}\`.` });
   designeUneVoie(v, ctx);
 }
 

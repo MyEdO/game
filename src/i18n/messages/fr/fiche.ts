@@ -308,7 +308,7 @@ export const fiche = {
   'ref.argument': 'ce que la fiche précise',
   'ref.argument.maladie': 'que la fiche précise',
   'ref.argument.symptome': 'que la fiche précise',
-  // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 050 l.9
+  // Le Savoir du lieu où l'on se tient, à un Test (`duLieu`). EDOC 050 l.9
   'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
   'ref.parmi': '{n} parmi :',

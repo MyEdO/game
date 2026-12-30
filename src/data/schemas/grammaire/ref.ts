@@ -722,7 +722,10 @@ export interface RefDesignee<I extends string = string> {
   /** Un id du catalogue de l'entrée, ou, pour une entrée ouverte, un texte libre (`entreeOuverte`, LDB 09 l.40). */
   spec?: TexteLibre;
 }
-export interface RefASpecialisation extends RefDesignee { choix?: true | string[] | 'toutes' }
+export interface RefASpecialisation extends RefDesignee { choix?: ChoixDeSpec }
+/** Ce qu'un emplacement laisse à choisir : tout le pool (`true`), une liste, un groupe que l'entrée nomme (`groupesDeSpecs`),
+ *  ou chacune (`'toutes'`). LDB 08 l.140 ; LDB 09 l.40 */
+export type ChoixDeSpec = true | string[] | { groupe: string } | 'toutes';
 
 /** La référence `ref` couvre-t-elle l'entrée `cible` du même id ? Sans `spec`, toutes ses
  *  Spécialisations ; avec `spec`, la sienne seule. LDB 09 l.44. PUR. */
@@ -811,7 +814,7 @@ export function declarationDeRefASpecialisation(noeud: unknown): { type: TypeEnt
 /** La spécialisation que désigne une référence. */
 export const specDesigneeSchema = z.string().min(1);
 /** L'emplacement de spécialisation qu'une référence laisse au choix. */
-const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
+const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(nommerChamps(z.strictObject({ groupe: z.string().min(1) }), { groupe: { label: 'groupe', texte: { regime: 'technique' as const } } }), { label: 'spécialisation d’un groupe' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
 
 /** Nœud `{ id, spec?, choix?, …extra }` + validation de la spécialisation, au `regime` du porteur. */
 function noeudASpecialisation<T extends TypeEntite>(
@@ -856,6 +859,12 @@ function noeudASpecialisation<T extends TypeEntite>(
         ctx.addIssue({ code: 'custom', message: unRegime(v.id) });
         return;
       }
+      if (aChoix && typeof v.choix === 'object' && 'groupe' in v.choix) {
+        const { groupe } = v.choix;
+        const groupes = specs.groupes(String(v.id));
+        if (!groupes.includes(groupe)) ctx.addIssue({ code: 'custom', path: ['choix', 'groupe'], message: `« ${groupe} » n'est aucun groupe de spécialisations de « ${String(v.id)} » (${groupes.join(', ') || 'elle n’en déclare aucun'}).` });
+        return;
+      }
       const candidats = aSpec ? [v.spec as string] : Array.isArray(v.choix) ? (v.choix as string[]) : [];
       const refus = candidats.map((c) => [c, specs.refus(String(v.id), c)] as const);
       // Une sentinelle masque le reste : l'auteur a écrit un emplacement là où il désignait.
@@ -872,7 +881,7 @@ function noeudASpecialisation<T extends TypeEntite>(
 }
 
 /**
- * Référence À SPÉCIALISATION : `{ id, spec }` XOR `{ id, choix: true | [ids] | 'toutes' }` — exactement UN des
+ * Référence À SPÉCIALISATION : `{ id, spec }` XOR `{ id, choix }` (`ChoixDeSpec`) — exactement UN des
  * deux régimes (une réf sans spécialisation est un `ref(type)` nu, ou un `refOuSpec(type)` quand le
  * site accepte les deux). L'entrée VISÉE doit d'abord être spécialisable, c'est-à-dire déclarer un
  * catalogue de specs (`estSpecialisable`) ; `spec`/`choix` sont ensuite validés contre ce catalogue

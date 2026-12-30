@@ -445,7 +445,7 @@ export function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' |
 export function etapesDeLaCommande(heroId: string, objet: Pick<ItemInstance, 'uid'>, artisans: CommandeDOuvrage['artisans'], des: SourceDeDes, cat: Catalogue): BuiltCascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
-    const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat);
+    const actor = executantDe(artisans[role], idDeLArtisan(objet, role), des, cat, []);
     const tenue = garanti(actor.skills.find((k) => (k.advances ?? 0) > 0 && !!skill && refCouvre(skill, k)), actor.id, 'Compétence de l’artisan');
     return { actor, test: competenceTenue(tenue), titre: stepDetail(dataLabel(label), dataLabel(actor.label)) };
   }, cat);

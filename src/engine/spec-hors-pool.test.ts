@@ -14,10 +14,9 @@ import type { Combatant, SkillInstance } from './types';
  * (résolution d'un id, `testValue` par spec, round-trip libellé→id, écran de référence) et n'est PAS
  * proposée d'office par le créateur/l'avancement (`LDB 09 l.40`).
  *
- * Étalon nominatif : `savoir/local` — `MCLB 20 l.107`, employée par 94 statblocs de `creatures.json`,
- * par aucune ligne de carrière/espèce (mesure du 2026-08-23, cf. la migration du même jour).
+ * Étalon nominatif : `savoir/ostermark`, employée par des statblocs, par aucune ligne de carrière ni d'espèce.
  */
-const HORS_POOL = { skillId: 'savoir', specId: 'local', label: 'Local' };
+const HORS_POOL = { skillId: 'savoir', specId: 'ostermark', label: 'Ostermark' };
 
 const hero = (skills: { id: string; advances: number; spec?: string }[]): Combatant =>
   ({
@@ -51,7 +50,7 @@ describe('#1342 L3 — spécialisation hors pool : valide partout, jamais propos
     expect(testValue(c, { skill: { id: HORS_POOL.skillId, spec: HORS_POOL.specId } })).toBe(52);
   });
 
-  it('un héros créé sur « Savoir (Local) » stocke l\'id de la spécialisation', () => {
+  it('un héros créé sur « Savoir (Ostermark) » stocke l\'id de la spécialisation', () => {
     const h = createHero({ idNeuf: idsDeTest,
       speciesId: 'humains-reiklander', careerId: 'erudit', label: 'É', seed: 7,
       specChoices: { [adresseDeCreation.carriereCompetence(7)]: HORS_POOL.specId }, // erudit : « Savoir (Au choix) »

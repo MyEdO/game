@@ -15351,7 +15351,9 @@
         "remise": 5,
         "skill": {
           "id": "savoir",
-          "spec": "region"
+          "choix": {
+            "groupe": "region"
+          }
         }
       }
     ],

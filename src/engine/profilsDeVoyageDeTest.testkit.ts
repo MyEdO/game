@@ -198,7 +198,7 @@ export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
     orientation: {
-      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duLieu: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },

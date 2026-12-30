@@ -7042,7 +7042,9 @@
               {
                 "de": {
                   "id": "signes-secrets",
-                  "spec": "guilde"
+                  "choix": {
+                    "groupe": "guilde"
+                  }
                 },
                 "par": {
                   "id": "savoir",

@@ -538,7 +538,7 @@ export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
@@ -574,7 +574,7 @@ export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...n
 
 /** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
  *  l.566 */
-export const savoirsDuLieu = (s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
+export const savoirsDuLieu = (s: Parameters<typeof ouSeTient>[0] & Partial<Pick<EtatDeJeu, 'worldMap'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
   savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s, compagnie))));
 
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la

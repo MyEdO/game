@@ -91,9 +91,9 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
    *     `{pick:1,of}`. Les tirages `{pick, table}` (#3916) et les emplacements
    *     `connueDuMaitre` (#7465) traversent ce témoin sans recodage.
    *     Aller-retour = identité sur chaque nœud réel.
-   *  2. Les seules VALEURS qui changent sont les 14 paires NOMMÉES ci-dessous (spéc imprimée au
+   *  2. Les seules VALEURS qui changent sont les 13 paires NOMMÉES ci-dessous (spéc imprimée au
    *     livre → id de catalogue) : chacune résout dans le catalogue de sa def, chacune est VIVANTE
-   *     dans la donnée, et aucune des 14 graphies d'origine n'y subsiste.
+   *     dans la donnée, et aucune des 13 graphies d'origine n'y subsiste.
    */
   type Graphie = Record<string, unknown>;
   /** Graphie CIBLE → graphie d'ORIGINE. */
@@ -102,13 +102,14 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     if ('of' in n) return { choice: (n.of as Graphie[]).map(versOrigine) };
     if ('id' in n) {
       if (n.choix === undefined) return n.spec === undefined ? { ref: { id: n.id } } : { ref: { id: n.id, spec: n.spec } };
+      if (!Array.isArray(n.choix) && n.choix !== true) return n;
       return n.choix === true ? { wildcard: { id: n.id } } : { wildcard: { id: n.id }, specOptions: n.choix };
     }
     return { HORS_VOCABULAIRE: n };
   };
   /** Graphie d'ORIGINE → graphie CIBLE, ENVELOPPE SEULE (la valeur de spéc n'est pas touchée). */
   const versCible = (n: Graphie): Graphie => {
-    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n || 'choix' in n) return n;
     if ('choice' in n) return { pick: 1, of: (n.choice as Graphie[]).map(versCible) };
     if ('ref' in n) {
       const r = n.ref as Graphie;
@@ -133,9 +134,8 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     return out;
   };
 
-  /** Spéc imprimée au livre → id de catalogue : les 14 SEULES valeurs que la migration a changées. */
+  /** Spéc imprimée au livre → id de catalogue : les 13 SEULES valeurs que la migration a changées. */
   const PAIRES_NOMMEES: { cat: 'skills' | 'talents'; def: string; imprime: string; id: string }[] = [
-    { cat: 'skills', def: 'signes-secrets', imprime: 'guilde-au-choix', id: 'guilde' },
     { cat: 'talents', def: 'bon-marcheur', imprime: 'Montagnes', id: 'montagnes' },
     { cat: 'talents', def: 'maitre-artisan', imprime: 'Fermiers', id: 'fermiers' },
     { cat: 'talents', def: 'sans-peur', imprime: 'Cavalerie', id: 'cavalerie' },
@@ -166,7 +166,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     expect(casses, casses.join('\n')).toEqual([]);
   });
 
-  it('les seules VALEURS changées sont les 14 paires NOMMÉES : chacune résout, est VIVANTE, et sa graphie d’origine a DISPARU', () => {
+  it('les seules VALEURS changées sont les 13 paires NOMMÉES : chacune résout, est VIVANTE, et sa graphie d’origine a DISPARU', () => {
     const specsDe = (n: Graphie): string[] => [
       ...(typeof n.spec === 'string' ? [n.spec] : []),
       ...(Array.isArray(n.choix) ? (n.choix as string[]) : []),

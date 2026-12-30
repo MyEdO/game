@@ -12,6 +12,7 @@ import {
   emplacementsOuverts,
   libelleDeLaValeur,
   porteurDuProfil,
+  rangDeLEmplacement,
   refusDesGabarits,
   valeursDeLEmplacement,
   type ChoixDeDotation,
@@ -60,11 +61,11 @@ function auProfilGardantLesAvances(sb: Statbloc, char: Statbloc['char']): Statbl
 function aLaCompetence(sb: Statbloc, c: CompetenceDAide, avances: (actuelles: number | undefined) => number): Statbloc {
   const k = caracteristiqueDeLaCompetence(c.id);
   const skills = [...(sb.skills ?? [])];
-  const i = skills.findIndex((s) => s.id === c.id && s.spec === c.spec);
+  const i = rangDeLEmplacement(skills, c);
   const actuelles = i >= 0 ? skills[i].value - valeur(sb.char, k) : undefined;
   const value = valeurDeLaCompetence(sb.char, c.id, avances(actuelles));
   if (i >= 0) skills[i] = { ...skills[i], value };
-  else skills.push({ id: c.id, ...(c.spec ? { spec: c.spec } : {}), value });
+  else skills.push({ ...c, value });
   return { ...sb, skills };
 }
 

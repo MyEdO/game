@@ -14,7 +14,7 @@ import { REGISTRE_DU_VOCABULAIRE_D_ART } from '../_vocabulaires-d-art.generated'
 import { norm } from '../../../lib/normalize';
 import { declarationDeFeuilleDId as declarationLue } from './interne/feuilles';
 import type { Catalogue } from '../catalogue/catalogue';
-import { entreeOuverte, marqueurDeLaForme, specPoseeEnJeu } from '../catalogue/marqueurs';
+import { entreeOuverte, groupesDeSpecsDe, marqueurDeLaForme, specPoseeEnJeu } from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { espaceDe, porteeDeLaFeuille, type PorteeLocale, type TypeEntite, TYPES } from './ref';
 
@@ -298,7 +298,7 @@ export function espacesDesignes(lire: LectureDIds): string[] {
 const SENTINELLE_DE_SPEC = /^au[\s-]+choix$/i;
 
 /** Pourquoi une spécialisation est refusée (`refusDeSpec`). */
-export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'horsCatalogue' | 'libelle';
+export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'groupe' | 'horsCatalogue' | 'libelle';
 
 /**
  * La spécialisation `spec` de l'entrée `id` de `type`, lue par `lire` sous `cat`, est-elle ADMISE, et sinon pourquoi — prédicat
@@ -307,7 +307,7 @@ export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'hors
  * Talent (`talentRefSchema`, `grammaire/reference.ts`). `LDB 09 l.40`, `LDB 08 l.140`.
  * `nonSpecialisable` (ni catalogue ni entrée ouverte),
  * `sentinelle` (un emplacement non désigné), `marqueur` (la forme d'un champ que l'entrée déclare par
- * un marqueur, `marqueurDeLaForme`), `horsCatalogue` (entrée FERMÉE, spec absente de son catalogue),
+ * un marqueur, `marqueurDeLaForme`), `groupe` (l'id ou le libellé d'un groupe où choisir, `groupesDeSpecsDe`), `horsCatalogue` (entrée FERMÉE, spec absente de son catalogue),
  * `libelle` (entrée OUVERTE, spec égale — aux marques, à la casse et aux blancs de bord près, `norm`, `src/lib/normalize.ts` —
  * au LIBELLÉ d'une spécialisation de son catalogue, qui se désigne par son id), ou `null` (admise).
  */
@@ -316,9 +316,10 @@ function refusDeSpec(lire: LectureDIds, cat: Catalogue, type: TypeEntite, id: st
   if (!estSpecialisable(lire, cat, type, id)) return 'nonSpecialisable';
   if (marqueurDeLaForme(type, id, spec, cat)) return 'marqueur';
   if (specAuCatalogue(lire, type, id, spec)) return null;
+  const saisie = norm(spec);
+  if (groupesDeSpecsDe(type, id, cat).some((g) => g.id === spec || norm(g.label) === saisie)) return 'groupe';
   if (!entreeOuverte(type, id, cat)) return 'horsCatalogue';
   if (catalogueSpecs(lire, type, id).length === 0) return null;
-  const saisie = norm(spec);
   return [...(lire(cleDesLibelles(cleDesSpecs(espaceDe(type), id))) ?? AUCUN_ID)].some((l) => norm(l) === saisie) ? 'libelle' : null;
 }
 
@@ -337,6 +338,8 @@ export function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string,
       const forme = marqueurDeLaForme(type, id, spec, cat);
       return `« ${spec} » est ${forme?.nature} de « ${id} » (catalogue des ${catalogue}, ${espace}) — il s'écrit en « ${forme?.champ} », jamais en spécialisation.`;
     }
+    case 'groupe':
+      return `« ${spec} » est un GROUPE de spécialisations de « ${id} » (catalogue des ${catalogue}, ${espace}) — ${admetChoix ? "il s'écrit « choix: { groupe } »" : 'ce champ DÉSIGNE une spécialisation'}.`;
     case 'horsCatalogue':
       return `« ${spec} » est absente des spécialisations de « ${id} » au catalogue des ${catalogue} (${espace}).`;
     case 'libelle':

@@ -52,7 +52,7 @@
             "skill": {
               "id": "savoir"
             },
-            "duTrajet": true
+            "duLieu": true
           }
         ],
         "difficulty": "intermediaire",
@@ -417,7 +417,7 @@
             "skill": {
               "id": "savoir"
             },
-            "duTrajet": true
+            "duLieu": true
           }
         ],
         "difficulty": "intermediaire",

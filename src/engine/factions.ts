@@ -105,6 +105,9 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contactEnJeu?: RefDeContact;
   /** Les intrigues ouvertes de la compagnie évaluée. HEPG 51 */
   readonly intrigues: readonly IntrigueEnLecture[];
+  /** Les spécialisations de Savoir des régions où se tient la compagnie évaluée, au lieu ou en route (`savoirsDuLieu`,
+   *  `noyau/worldMap.ts`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 */
+  readonly savoirs: readonly string[];
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }
@@ -181,13 +184,11 @@ export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, h
   return enVille.filter(({ service }) => quota(service) === undefined).map(({ ref }) => ref);
 }
 
-/** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
- *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`), et les spécialisations de Savoir que ces régions
- *  déclarent (`Region.savoir`), sans doublon. EDOC 050 l.9, EDOC 053 l.37 */
+/** Le trajet en cours que lisent les Conditions : sa route, et les ids des régions de sa lignée, de la plus interne à la
+ *  plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). */
 export interface TrajetEnLecture {
   readonly route: string;
   readonly regions: readonly string[];
-  readonly savoirs: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */

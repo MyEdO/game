@@ -249,14 +249,14 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   const pont = activeSeaPrecipitation(get);
   const s = get();
   const whenHolds = conditionsTenues(s);
-  const voies = voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []);
+  const voies = voiesDuTestDeFlux(node.test, cc.monde?.savoirs ?? []);
   const parle = entiteInterlocutrice(s);
   const enFace = parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     if (!decision.joue) return [];
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
-    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined);
+    const { skill, characteristic, value, ...situation } = testEnSituation(voies.length === 1 ? { ...node.test, ...voies[0] } : node.test, decision.sujet, cc, enFace && enFace.id !== actor.id ? enFace : undefined);
     const temps = tempsSubiPar(s, actor.id);
     const surLeDR = [...subis.modsDR, ...apports.surLeDR];
     const commun = { whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible] };

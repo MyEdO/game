@@ -1254,9 +1254,13 @@ describe('avancement() — l’emplacement d’avancement, vocabulaire CLOS', ()
     ['graphie MORTE `{wildcard}`', { wildcard: { id: 'sens-aiguise' } }, t, false],
     ['graphie MORTE `{choice}`', { choice: [{ ref: { id: 'sens-aiguise' } }] }, t, false],
     ['Talent OUVERT : spéc hors catalogue', { id: 'savoir-vivre', spec: 'plombiers' }, t, true],
-    ['Compétence : spéc de catalogue', { id: 'signes-secrets', spec: 'guilde' }, s, true],
+    ['Compétence : spéc de catalogue', { id: 'signes-secrets', spec: 'guilde-des-bateliers' }, s, true],
+    ['groupe de spécialisations du catalogue', { id: 'signes-secrets', choix: { groupe: 'guilde' } }, s, true],
+    ['groupe que la Compétence ne porte pas', { id: 'signes-secrets', choix: { groupe: 'region' } }, s, false],
+    ['id de groupe en guise de spécialisation, l’entrée fût-elle ouverte', { id: 'signes-secrets', spec: 'guilde' }, s, false],
+    ['groupe sur un Talent, qui n’en porte aucun', { id: 'savoir-vivre', choix: { groupe: 'guildes' } }, t, false],
     // `signes-secrets` est une entrée OUVERTE (`entreeOuverte`) : une spéc hors catalogue passe au
-    // schéma, y compris l'id `guilde-au-choix` fusionné dans `guilde` au commit 4. C'est la DONNÉE
+    // schéma, y compris l'ancienne graphie `guilde-au-choix`. C'est la DONNÉE
     // qui est gardée contre sa survivance (`src/data/refs-migrated.test.ts`), pas la porte.
     ['Compétence OUVERTE : spéc HORS catalogue', { id: 'signes-secrets', spec: 'guilde-au-choix' }, s, true],
     ['Compétence FERMÉE : spéc HORS catalogue', { id: 'art', spec: 'plombiers' }, s, false],

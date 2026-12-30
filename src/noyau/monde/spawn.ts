@@ -292,8 +292,8 @@ const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnEx
 /** Les Compétences et les Talents imprimés de la créature `c`, désignés pour le porteur `id` (`competencesDesignees`,
  *  `talentsDesignes`) : un choix du livre que l'auteur `extras` tranche (`specialisees`) l'est par lui. LDB 09 l.40 */
 function imprimesDesignes(c: CreatureData, id: string, extras: SpawnExtras | undefined, des: SourceDeDes, cat: Catalogue): { skills: SkillRefDesignee[]; talents: TalentRef[] } {
-  const skills = competencesDesignees(specialisees(c.skills, extras?.specialisations), `spec:${id}`, des, cat);
-  return { skills, talents: talentsDesignes(specialisees(c.talents, talentsEcrits(extras)) ?? [], skills, `spec:${id}`, des, cat) };
+  const skills = competencesDesignees(specialisees('skills', c.skills, extras?.specialisations ?? [], cat), `spec:${id}`, des, cat);
+  return { skills, talents: talentsDesignes(specialisees('talents', c.talents, talentsEcrits(extras), cat) ?? [], skills, `spec:${id}`, des, cat) };
 }
 /** Le profil `profil` sans `mods`. */
 const ote = (profil: Characteristics, mods: Partial<Record<CharKey, number>>): Characteristics => {

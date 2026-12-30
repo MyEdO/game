@@ -124,13 +124,14 @@ describe('40 Augmentations de carrière — plafond PAR Compétence (LDB 06 l.21
   // Basseronce) l'ajoute aussi (`grantCareerSkill`). C'est UNE Compétence (LDB 10 l.70, l.741, l.887 ;
   // LDB 11 l.206).
   const choixVoyageur = { [adresseDeCreation.especeTalent(4)]: { id: 'voyageur-aguerri' } };
+  const choixDuSavoir = { [adresseDeCreation.carriereCompetence(7)]: 'reikland' };
   it('10 Augmentations allouées à une Compétence donnent 10, même si un Talent l\'ajoute aussi', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'halflings-basseronce', careerId: 'intendant', label: 'x', seed: 1,
-      speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } }, cat);
-    expect(hero.skills.find((s) => s.id === 'savoir' && s.spec === 'region')?.advances).toBe(10);
+      speciesTalentChoices: choixVoyageur, specChoices: choixDuSavoir, skillAdvances: { 'savoir|reikland': 10 } }, cat);
+    expect(hero.skills.find((s) => s.id === 'savoir' && s.spec === 'reikland')?.advances).toBe(10);
   });
   it('le brouillon compte cette Compétence UNE fois', () => {
-    const d = { ...withCareer(withSpecies(newDraft(1, cat), 'halflings-basseronce'), 'intendant'), speciesTalentChoices: choixVoyageur, skillAdvances: { 'savoir|region': 10 } };
+    const d = { ...withCareer(withSpecies(newDraft(1, cat), 'halflings-basseronce'), 'intendant'), speciesTalentChoices: choixVoyageur, specChoices: choixDuSavoir, skillAdvances: { 'savoir|reikland': 10 } };
     expect(careerSkillEntries(d, cat).filter((c) => c.designee?.id === 'savoir')).toHaveLength(1);
     expect(careerAdvTotal(d, cat)).toBe(10);
   });

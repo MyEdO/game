@@ -1036,6 +1036,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** Le Savoir du lieu : la Compétence nue du Test se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
+  duLieu?: z.output<typeof flowTestDeSceneSchema>['duLieu'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Le dé que le Test vaut, sans jet ni relance, quand sa Condition est vraie. SWC 05 l.125 */

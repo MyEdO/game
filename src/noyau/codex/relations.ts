@@ -26,6 +26,7 @@ import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/gramm
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { specsNommees } from '../../data/schemas/catalogue/ids';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS } from '../../data/schemas/grammaire/sourcesDeSpecs';
@@ -185,7 +186,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
       const source = entreeDe('talents', ref.id, cat)?.specsSource;
       if (!source || !resoutEnEntree(source) || !sourceAuCatalogue(source)) continue;
       const categorie = categorieDeLEspace(baseDe(lireCleDEspace(SOURCES_DE_SPECS[source].univers)));
-      const nommees = [...(ref.spec ? [ref.spec] : []), ...(Array.isArray(ref.choix) ? ref.choix : [])];
+      const nommees = [...(ref.spec ? [ref.spec] : []), ...(specsNommees('talents', ref, cat) ?? [])];
       for (const by of referantsDe('careerLevels', niveau, cat)) for (const id of nommees) inverserVers(categorie, id, by, by.detail);
     }
   }

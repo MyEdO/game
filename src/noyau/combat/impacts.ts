@@ -101,7 +101,7 @@ export function impactsDus(get: Get, set: SetFn): BuiltCascadeStep[] {
     const step = caster && !isOutOfAction(caster, cat) ? monoStep({
       id: `guidageDeLImpact-${zone.id}`, kind: 'guidageDeLImpact', label: dataLabel(spell.label),
       groupe: { membres: [caster] },
-      test: attente.tests.map(({ difficulty = DIFFICULTE_PAR_DEFAUT, duTrajet: _, ...test }) => ({ test, difficulty })), difficulty: DIFFICULTE_PAR_DEFAUT,
+      test: attente.tests.map(({ difficulty = DIFFICULTE_PAR_DEFAUT, duLieu: _, ...test }) => ({ test, difficulty })), difficulty: DIFFICULTE_PAR_DEFAUT,
       stake: stakeRef('flux', 'impact-differe-test', undefined, cat),
       meta: { source: { kind: 'sort', id: spell.id }, zoneDImpact: zone.id },
     }, cat) : undefined;

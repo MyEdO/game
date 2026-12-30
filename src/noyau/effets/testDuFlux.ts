@@ -59,12 +59,13 @@ import { comptePorteursDeSuite, confierLaSuite } from './suites';
 export type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
 
 /** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
- *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` du trajet (`TrajetEnLecture.savoirs`), chacune
- *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
-export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): VoieDeFlux[] {
-  return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
-    ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
-    : [{ skill, characteristic }]).map((voie) => (difficulty ? { ...voie, difficulty } : voie)))];
+ *  du lieu (`duLieu`) déplié en un Savoir par spécialisation `savoirs` du lieu ou de la route (`MondeEnLecture.savoirs`),
+ *  chacune le sujet complet de son jet, à sa Difficulté quand elle en déclare une. LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
+export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou' | 'duLieu'>, savoirs: readonly string[]): VoieDeFlux[] {
+  const { skill, characteristic, duLieu } = test;
+  return [{ skill, characteristic, duLieu, difficulty: undefined }, ...(test.ou ?? [])].flatMap(({ duLieu: ici, difficulty, ...voie }) => (ici
+    ? savoirs.map((spec): VoieDeFlux => ({ skill: { id: garanti(voie.skill, 'duLieu', 'Compétence de la voie du lieu').id, spec }, characteristic: undefined }))
+    : [{ skill: voie.skill, characteristic: voie.characteristic }]).map((v) => (difficulty ? { ...v, difficulty } : v)));
 }
 
 /** Les lignes du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
@@ -115,7 +116,7 @@ export function preparerLeTestDeScene(
   const membres = groupe.filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
   // EDOC 050 l.9, EDOC 053 l.37
-  const voies = voiesDuTestDeFlux(spec, cc.monde?.trajet?.savoirs ?? []).map((sujet) => {
+  const voies = voiesDuTestDeFlux(spec, cc.monde?.savoirs ?? []).map((sujet) => {
     const test = { ...spec, ...sujet, monde: cc.monde, adversaire };
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
   });

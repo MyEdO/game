@@ -1,7 +1,15 @@
 /** Les contrôles de schéma qui lisent les catalogues : ce qu'ils lisent, et leurs dépendances déclarées. */
 import { z } from 'zod';
 import type { Catalogue } from '../catalogue/catalogue';
-import { admiseSansSpecialisation, entreeOuverte, type FormeDeMarqueur, marqueurDeLaForme, type MarqueurDe, porteLeMarqueur } from '../catalogue/marqueurs';
+import {
+  admiseSansSpecialisation,
+  entreeOuverte,
+  type FormeDeMarqueur,
+  groupesDeSpecsDe,
+  marqueurDeLaForme,
+  type MarqueurDe,
+  porteLeMarqueur,
+} from '../catalogue/marqueurs';
 import {
   catalogueDeLaFenetre,
   cleDuMarqueur,
@@ -33,6 +41,8 @@ type LecturesDeSpecialisations = {
   /** L'entrée exige-t-elle une spécialisation, désignée ou au choix ? LDB 09 l.36-40, l.250 */
   readonly exigeUneSpecialisation: (id: string) => boolean;
   readonly specAuCatalogue: (id: string, spec: string) => boolean;
+  /** Les ids des groupes de spécialisations de l'entrée (`groupesDeSpecsDe`). LDB 08 l.140 */
+  readonly groupes: (id: string) => readonly string[];
   readonly marqueurDeLaForme: (id: string, spec: string) => FormeDeMarqueur | undefined;
   readonly specDe: (id: string) => z.ZodType<string>;
 };
@@ -102,6 +112,7 @@ export function raffinementDeCatalogue<V = unknown>(
         estSpecialisable: (id) => lecturesCourantes().estSpecialisable(type, id),
         exigeUneSpecialisation: (id) => lecturesCourantes().estSpecialisable(type, id) && !admiseSansSpecialisation(type, id, catalogueDeLaFenetre()),
         specAuCatalogue: (id, spec) => lecturesCourantes().specAuCatalogue(type, id, spec),
+        groupes: (id) => groupesDeSpecsDe(type, id, catalogueDeLaFenetre()).map((g) => g.id),
         marqueurDeLaForme: (id, spec) => marqueurDeLaForme(type, id, spec, catalogueDeLaFenetre()),
         specDe: (id) => specDe(type, id),
       };

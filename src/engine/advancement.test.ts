@@ -273,7 +273,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     const h = completedHero(0);
     h.skills = [
       ...h.skills.slice(0, 7),
-      { id: 'savoir', spec: 'region', characteristic: 'intelligence', advances: 3 },
+      { id: 'savoir', spec: 'reikland', characteristic: 'intelligence', advances: 3 },
       { id: 'savoir', spec: 'remedes', characteristic: 'intelligence', advances: 4 },
     ] as Combatant['skills'];
     expect(isCareerLevelComplete(h, 1, opts)).toBe(false);
