@@ -2703,7 +2703,7 @@ function arreteLePilote(get: Get, st: CascadeStep, arret: NonNullable<ReprisePil
 /**
  * LA JOURNÉE DE ROUTE (#3534) — terre, fleuve et mer : ses étapes se jouent d'un trait par le pilote immédiat,
  * qui ne s'arrête qu'aux vrais choix (`attendUnVraiChoix`) ; `commandable` : selon les ordres du trajet, qui changent en
- * cours de journée (arrêt `'ordres'`, `suivreLesOrdres`). Le
+ * cours de journée (arrêt `'ordres'`, `travelFlow.suivreLesOrdres`). Le
  * jour allé au bout, son dénouement est la clôture de la cascade (`clotureDeCascade`), la même que celle d'une
  * journée reprise après un arrêt.
  */
@@ -2712,15 +2712,6 @@ export function jouerLaJournee(get: Get, set: Set, steps: CascadeStep[], ctx: Co
   const r = piloteImmediat(get, set, steps, c, 0, steps.length, {});
   if (!r?.clos) return;
   clotureDeCascade({ title: ctx.title, purpose: ctx.purpose, ...r.collectees, participants: r.steps, seq: r.seq, cursor: r.steps.length, piloteImmediat: repriseDe(c) });
-}
-
-/** La journée de route ouverte à la fenêtre suit les ordres que le trajet vient de prendre : commandée, son pilote la reprend
- *  à l'étape de son curseur, la première du premier jour comprise. #4173 */
-export function suivreLesOrdres(get: Get, set: Set): void {
-  const p = get().pendingCascade;
-  if (p?.piloteImmediat?.arret !== 'ordres' || !traverseeCommandee(get())) return;
-  set({ pendingCascade: null });
-  reprendreLePilote(get, set, { ...p, piloteImmediat: p.piloteImmediat });
 }
 
 /** Le pilote immédiat ALLÉ AU BOUT de son tableau : ses étapes, son compteur, les bornes que SES appliers

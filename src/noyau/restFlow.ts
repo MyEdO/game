@@ -121,6 +121,7 @@ import {
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { condCtx, payFromGroup, refusDuMontant } from './bourseFlow';
 import { traverseeCommandee } from './voyageCadence';
+import { nuitParDefaut, nuitRetenue, type NuitRetenue } from './nuitProposee';
 import type { EtatDesRangs } from './lieutenants';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -252,7 +253,7 @@ import { refuserGeste } from './refusVisible';
 import { garanti } from '../lib/garanti';
 import { libelleDuLitteral } from './libelles';
 import type { PlayerText } from '../i18n/playerText';
-import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
@@ -919,7 +920,7 @@ export const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageD
 
 /** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
  *  offre. */
-const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
+export const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
 export const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
 export const LIBELLES_DE_CHAMBRE = {
@@ -1029,7 +1030,7 @@ export function nourrituresDeTroupe(p: Pick<PendingRest, 'places' | 'couchages'>
 }
 
 /** Ce que la note d'une nuit lit d'elle. */
-type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'jours'>;
+export type PartsDeLaNuit = Pick<PendingRest, 'couchages' | 'quality' | 'perHero' | 'jours'>;
 
 /** Part de chaque héros vivant réglé dans la note du repos, par nuit × days, au prix de chaque couchage pris
  *  (`prixDuCouchage`) ; d'une chambre partagée, un sou du reste à chacun de ses premiers occupants (ingénierie). La somme
@@ -1129,48 +1130,6 @@ const refusDOuvrirLeRepos = (s: Jeu, hebergementId?: string): RaisonDuRefus | nu
  *  `refusDOuvrirLeRepos`. PUR. #5477 */
 export function gesteDuRepos(s: Jeu): GesteFermable {
   return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDOuvrirLeRepos(s) };
-}
-
-/** Les pitances offertes au dormeur `h` de la table `table`, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16 */
-const pitancesDeLaNuit = (s: Jeu & CatalogueDeLaPartie, nuit: Pick<PendingRest, 'places' | 'couchages' | 'jours'>, table: readonly Combatant[], h: Combatant): RestFood[] =>
-  (nuit.jours === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, table, s.catalogue));
-
-/** Le réglage que la nuit propose à chaque héros vivant du groupe, le premier dont les bourses couvrent la note : sous un
- *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
- *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
-function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>): PendingRest['perHero'] {
-  const { party, catalogue: cat } = s;
-  const vivants = party.filter((h) => !h.dead);
-  const chambre = chambreDeTroupe(nuit);
-  const chambres = chambre && appariementEnChambres(vivants, chambre);
-  const sansChambre = lodgingOptions(nuit);
-  const toits: ((h: Combatant) => RestLodging)[] = [
-    ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
-  ];
-  const pitances = vivants.map((h) => pitancesDeLaNuit(s, nuit, vivants, h));
-  const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
-  const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
-    Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
-  return nuits.find((perHero) => !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat))) ?? nuits[nuits.length - 1];
-}
-
-/** Ce qu'un trajet garde d'une nuit passée (`TravelPlan.nuit`), par dormeur ; sans pitance pour qui avait déjà mangé. */
-export type NuitRetenue = Record<string, { lodging: RestLodging; food?: RestFood }>;
-
-/** Le réglage de la dernière nuit du trajet, quand chaque voyageur vivant en retrouve le couchage ici et que les bourses
- *  couvrent la note : sa pitance s'il la retrouve, sinon la première offerte ; `null` : la nuit se propose neuve. #2533 */
-function nuitRetenue(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>): PendingRest['perHero'] | null {
-  const { party, catalogue: cat } = s;
-  const retenue = s.travelPlan?.nuit;
-  const vivants = party.filter((h) => !h.dead);
-  if (!retenue || !vivants.every((h) => retenue[h.id])) return null;
-  const perHero = Object.fromEntries(vivants.map((h) => {
-    const { lodging, food } = retenue[h.id];
-    const pitances = pitancesDeLaNuit(s, nuit, vivants, h);
-    return [h.id, { lodging, food: food && pitances.includes(food) ? food : pitances[0] }];
-  }));
-  const offerte = vivants.every((h) => couchagesDeLaNuit({ ...nuit, perHero }, party, h.id).some((c) => c.id === perHero[h.id].lodging && c.refus === null));
-  return offerte && !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat)) ? perHero : null;
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Sous les ordres du trajet

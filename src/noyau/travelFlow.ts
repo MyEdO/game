@@ -136,7 +136,8 @@ import {
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
-import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, suivreLesOrdres } from './cascade';
+import { jouerLaJournee, lireEnTable, pushStep, purposeDeLaCascadeEnCours, reprendreLePilote } from './cascade';
+import { traverseeCommandee } from './voyageCadence';
 import {
   choiceStep,
   monoStep,
@@ -321,7 +322,7 @@ export interface TravelPlan {
   orders?: import('./voyageCadence').VoyageOrders;
   /** Le réglage que chaque voyageur a pris à la dernière nuit du trajet : la halte suivante le repropose (`nuitRetenue`,
    *  `restFlow.ts`). MyEdO/game#2533 */
-  nuit?: import('./restFlow').NuitRetenue;
+  nuit?: import('./nuitProposee').NuitRetenue;
   /** Postes d'Activité de l'Étape : un héros → ≤1 Activité (EDOC 053). Initialisé depuis les rôles
    *  PERSISTANTS (`travelRole`) au départ, réutilisé chaque Étape (0 ré-assignation par jour). */
   postes?: Record<string, StagePosting>;
@@ -1521,6 +1522,15 @@ export function prendreLeRetardDesEtapes(get: Get, set: Set, n: number): EntreeD
 export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): RaisonDuRefus | null {
   if (s.battle) return { motif: 'enCombat', effet: 'openWorldMap' };
   return !s.worldMap ? { motif: 'sansCarte' } : positionDuGroupe(s) || s.travelPlan ? null : { motif: 'niLieuNiRoute' };
+}
+
+/** La journée de route ouverte à la fenêtre suit les ordres que le trajet vient de prendre : commandée, son pilote la reprend
+ *  à l'étape de son curseur, la première du premier jour comprise. #4173 */
+function suivreLesOrdres(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  if (p?.piloteImmediat?.arret !== 'ordres' || !traverseeCommandee(get())) return;
+  set({ pendingCascade: null });
+  reprendreLePilote(get, set, { ...p, piloteImmediat: p.piloteImmediat });
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {

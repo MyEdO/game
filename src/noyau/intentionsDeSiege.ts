@@ -20,7 +20,8 @@ import { VERBE_DE_SORTIE } from './sortieDeFenetre';
 import { VERBE_DE_VALIDATION } from './validationDeFenetre';
 import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { VERBE_DE_REGLAGE } from './reglagesDuJet';
-import { modaleActive } from './modalArbiter';
+import { HORS_MODAL, modaleActive } from './modalArbiter';
+import { targetingHolder } from './targetingHolder';
 import type { RaisonDuRefus } from '../engine/journal';
 
 export type Majuscule = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O' | 'P' | 'Q'
@@ -78,10 +79,13 @@ const fenetreJouee = (type: string, args: readonly unknown[]): unknown =>
   (VERBES_DE_LA_FENETRE.has(type) ? args[0] : VERBES_DE_JET_COOP.has(type) || type === VERBE_DE_REGLAGE ? 'cascade' : undefined);
 
 /** Le refus d'un geste venu d'une frontière sur une fenêtre que l'arbitre ne montre pas, une autre modale étant élue
- *  (`modaleActive`) ; `null` : aucune ne passe devant elle. MyEdO/game#4887 */
+ *  (`modaleActive`) ; `null` : aucune ne passe devant elle, ou le joueur la joue sur la carte, dont elle tient le ciblage
+ *  (`targetingHolder`). MyEdO/game#4887, #1016 */
 export function refusSousUneAutreFenetre(s: Jeu, type: string, args: readonly unknown[]): RaisonDuRefus | null {
   const jouee = fenetreJouee(type, args), elue = modaleActive(s);
-  return jouee === undefined || !elue || elue.key === jouee ? null : { motif: 'mainTenue' };
+  if (jouee === undefined || !elue || elue.key === jouee) return null;
+  const tenue = targetingHolder(s);
+  return tenue && HORS_MODAL.some((d) => d.key === jouee && d.pendingKey === tenue) ? null : { motif: 'mainTenue' };
 }
 
 /** L'intention `intention` telle que la joue la partie de `s` : la sortie de l'écran d'une bataille perdue contre un joueur
