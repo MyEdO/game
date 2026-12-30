@@ -48,8 +48,6 @@ export const CADRES = {
   'progression-gauche': [384, 136, 470, 420], 'progression-droite': [872, 136, 384, 420],
   etapes: [26, 12, 1228, 74], choix: [26, 96, 484, 532], detail: [527, 96, 370, 532], 'registre-des-etapes': [914, 96, 340, 472],
   'groupe-en-bande': [26, 640, 871, 68], 'pas-du-parcours': [914, 580, 272, 128],
-  /* la gestion et l'ouverture */
-  'colonne-gestion': [24, 136, 372, 560], affaire: [420, 76, 836, 620],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;
@@ -135,8 +133,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      le panneau n'en a pas (`plein`), sur celle du geste quand rien ne s'y décide (`corps-sans-geste`), le geste au pied */
   'colonne-droite/tete': [14, 20, 314, 48], 'colonne-droite/corps': [14, 74, 314, 262], 'colonne-droite/corps-sans-geste': [14, 74, 314, 312], 'colonne-droite/geste': [14, 346, 314, 40],
   'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232],
-  /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
-  'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
      surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */

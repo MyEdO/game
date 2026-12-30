@@ -1,5 +1,4 @@
 /** Dessine une vue de la page de gestion, et ce que la page en tient. */
-import { PAYSAGE_DU_SOIR } from '../../kit/paysage';
 import { monterLeGabarit } from '../../kit/gabarits';
 import { combatOuvert } from '../combatALEcran';
 import { cadreDe, texteDeLaConsigne, type Cadre } from './cadre';
@@ -57,14 +56,13 @@ function dessinerLaColonie(g: Gestion, v: Extract<Vue, { type: 'lieu' }>, c: Cad
 }
 
 function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: Cadre): void {
-  const { dessins } = g, dessus = c.message, seul = { sansCoin: true } as const;
+  const { dessins } = g, seul = { sansCoin: true } as const;
   switch (v.type) {
     case 'repos': return g.vue.replaceChildren();
     case 'accueil': return c.poser(monterLeGabarit('accueilDeScene', v, dessins), undefined, seul);
     case 'salon': return c.poser(monterLeGabarit('salonDeScene', v, dessins), undefined, seul);
     case 'table': return c.poser(monterLeGabarit('tableDeScene', v, dessins), undefined, seul);
     case 'faction': return c.poser(monterLeGabarit('factionDeScene', v, dessins), undefined, seul);
-    case 'recit': return c.poser(monterLeGabarit('recit', v.zones, dessins, { dessus, decor: v.surLaCarte ? '' : dessins.paysage(PAYSAGE_DU_SOIR) }));
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
     case 'lieu': return dessinerLaColonie(g, v, c);
     case 'panneau': return dessinerLePanneau(g, v, c);

@@ -55,15 +55,13 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
     : tenue.bandeDeLaSemaine.get(id) ?? chargerLeRoster(tenue.roster ?? null, etat(tenue).catalogue).find((e) => e.hero.id === id)?.hero);
   const dessins = dessinsDeLaPage(() => etat(tenue), horsPartie);
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
-  const barre = document.createElement('header');
-  section.prepend(barre);
   const route = document.createElement('div');
   section.append(route);
   const scene = document.createElement('div');
   section.prepend(scene);
   const voile = monterLeVoile(section);
   const seance: Seance = Object.assign(tenue, {
-    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, barre, route, voile,
+    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, route, voile,
     grandeScene: monterLEcranDeScene(scene, dessins, { cliquer: (cible, id) => marcher(seance, cible, id), vie }),
   });
   brancherLaSeance(seance);

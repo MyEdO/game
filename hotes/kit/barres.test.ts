@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from 'vitest';
 import type { DessinsDeLHote } from './elements';
-import { enTeteDuGroupe, type VueDeLaVisite } from './barres';
+import type { VueDeLaVisite } from './barres';
 import { monterLeGabarit } from './gabarits';
 import { poserLEcran } from './pose';
 
@@ -29,11 +29,4 @@ it('son échec s’annonce en alerte et garde le retour ; muette, il ne reste qu
   expect([barre.querySelector('[role="alert"]')?.textContent, document.activeElement === retour()]).toEqual(['Échec', true]);
   dire(null);
   expect([barre.children.length, barre.textContent]).toEqual([1, 'Retour à la carte']);
-});
-
-it('l’en-tête du groupe n’offre que ce que la page lui donne', () => {
-  barre.innerHTML = enTeteDuGroupe({ texte: 'En route' });
-  expect(barre.querySelector('button')).toBeNull();
-  barre.innerHTML = enTeteDuGroupe({ texte: 'Ubersreik', sortie: { libelle: 'Sortir', attrs: 'data-observer', icone: { trace: '' } } });
-  expect([...barre.querySelectorAll('button')].map((b) => b.dataset.observer)).toEqual(['']);
 });

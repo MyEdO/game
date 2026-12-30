@@ -11,7 +11,7 @@ const DESSINS = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
 };
 /** L'écran `dessus`, sans zone nommée. */
-const devant = (dessus: string) => monterLeGabarit('carnet', { 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] }, DESSINS, { dessus });
+const devant = (dessus: string) => monterLeGabarit('pageHorsScene', { page: dessus, fond: '' }, DESSINS);
 /** Un écran d'un seul cadre, sans zone nommée, devant un décor. */
 const annonce = (texte: string) => devant(ecran({ nom: 'Annonce', decor: DESSINS.paysage(), cadres: `<div class="fond">${texte}</div>` }));
 let racine: HTMLElement;
@@ -26,7 +26,7 @@ interface Etat { gauche?: string; cleGauche?: string; droite?: string; cleDroite
 const troisZones = ({ gauche = '', cleGauche = 'liste', droite = '', cleDroite = 'greta', menu = '' }: Etat = {}) => {
   const corps = (nom: string, cle: string, html: string) => `<div class="defile" data-zone-posee="${nom}" data-cle="${cle}">${html}</div>`;
   const dessus = ecran({ nom: 'Atelier', cadres: `<div data-zone-posee="menu">${menu}</div>${corps('gauche', cleGauche, gauche)}${corps('droite', cleDroite, droite)}` });
-  return monterLeGabarit('carnet', { 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] }, DESSINS, { dessus });
+  return monterLeGabarit('pageHorsScene', { page: dessus, fond: '' }, DESSINS);
 };
 const poser = (e: Etat, o?: OptionsDePose) => poserLEcran(racine, troisZones(e), o);
 const zone = (nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="${nom}"]`)!;
@@ -227,7 +227,7 @@ describe('la pose d’un écran', () => {
     expect(racine.querySelectorAll('.scene-fixe > [data-primitive="coins"] > [data-geste="menu"]')).toHaveLength(1);
     poserLEcran(racine, monterLeGabarit('lieuDeScene', { zones: {}, nouvelles: [], volet: 'surPlace', surface: '', refus: null }, DESSINS), { coin: rond });
     expect(racine.querySelectorAll('.gs-en-route > header > .gs-du-trajet > [data-geste="menu"]'), 'en scène, à droite de l’en-tête').toHaveLength(1);
-    const seule = monterLeGabarit('enTeteDuGroupe', { texte: 'En route' }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
+    const seule = monterLeGabarit('visite', { retour: 'En route', dit: null }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
     poserLEcran(racine, seule, { coin: rond });
     expect([racine.textContent, racine.querySelector('[data-geste]')], 'sans scène, aucun coin').toEqual(['En route', null]);
   });

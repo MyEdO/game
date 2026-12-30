@@ -1,17 +1,6 @@
-/** Les barres hors d'un écran plein : l'en-tête d'une partie de groupe sur ses panneaux, et les commandes posées sur une
- *  visite 3D. MyEdO/game#5236 */
-import { esc, gesteEnRond, jauge, plaque, type GesteEnRond } from './kit';
+/** Les commandes posées sur une visite 3D. MyEdO/game#5236 */
+import { esc, jauge, plaque } from './kit';
 import { glose } from './textes';
-
-/** L'en-tête en table. */
-export const EN_TETE_DU_GROUPE = { cadres: [], socle: [] } as const;
-
-/** Ce que l'en-tête montre : où en est la partie, et le
- *  rond qui la quitte. */
-export interface VueDeLEnTeteDuGroupe { texte: string; sortie?: GesteEnRond }
-
-export const enTeteDuGroupe = ({ texte, sortie }: VueDeLEnTeteDuGroupe): string =>
-  glose({ texte: esc(texte) }) + (sortie ? gesteEnRond(sortie) : '');
 
 /** La barre d'une visite en table. */
 export const VISITE = { cadres: [], socle: [] } as const;

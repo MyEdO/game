@@ -10,7 +10,6 @@ import type { RencontreEnScene } from '../../../src/hote/rencontreEnScene';
 import type { VueDeLAccueil } from '../../kit/accueilDeScene';
 import type { VueDeLaTable, VueDuSalon } from '../../kit/enLigneDeScene';
 import type { VueDeLaFaction } from '../../kit/factionDeScene';
-import type { monterLeGabarit } from '../../kit/gabarits';
 import type { GesteEnRond } from '../../kit/kit';
 import type { VueDuLieu } from '../../kit/lieuDeScene';
 import type { MondeAMontrer } from '../carte';
@@ -24,7 +23,6 @@ export interface Consigne { objectif: string; aide: string }
 
 export type Vue = { refus: string | null; menu?: MenuEnScene } & (
   | { type: 'repos' }
-  | { type: 'recit'; zones: Parameters<typeof monterLeGabarit<'recit'>>[1]; surLaCarte?: true }
   | { type: 'recitDeScene'; recit: RecitEnScene }
   | { type: 'accueil' } & Pick<VueDeLAccueil, 'zones'>
   | { type: 'faction' } & Omit<VueDeLaFaction, 'refus'>

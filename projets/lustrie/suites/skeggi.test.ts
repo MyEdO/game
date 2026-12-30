@@ -347,6 +347,8 @@ const DESSINS: DessinsDeLHote = {
   decor: { largeur: 100, hauteur: 64 },
 };
 
+/** La page de l'entrée ouverte du carnet `carnet`. */
+const pageDuCarnet = (carnet: ParentNode): HTMLElement => [...carnet.querySelectorAll<HTMLElement>('.gs-panneau')][1];
 /** Le HTML `html` d'un gabarit du kit, monté dans un document jsdom. */
 function dansLeDom(html: string): HTMLElement {
   const page = new JSDOM().window.document.createElement('main');
@@ -371,14 +373,14 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const z = zones(x);
       const service = z['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `service/${TABLEAU}`)!;
       const annonces = annoncesDuService(service, LIEU_DU_TABLEAU.label)!;
-      const tableau = dansLeDom(monterLeGabarit('carnet', annonces, DESSINS, { fermer: true }));
-      expect(tableau.querySelector('[data-piece="cartouche"]')?.textContent, 'le tableau et son lieu au cartouche').toContain(LIEU_DU_TABLEAU.label);
-      expect(tableau.querySelector(`#rail [data-id="offre/${CHASSE}"]`)?.textContent, 'l’annonce au rail').toBe(OFFRE.label);
-      const page = tableau.querySelector('#affaire')!;
+      const tableau = dansLeDom(monterLeGabarit('carnetDeScene', { zones: annonces, pressee: '', refus: null }, DESSINS));
+      expect(tableau.querySelector('header')?.textContent, 'le tableau et son lieu en tête').toContain(LIEU_DU_TABLEAU.label);
+      expect(tableau.querySelector(`[data-id="offre/${CHASSE}"]`)?.textContent, 'l’annonce à gauche').toBe(OFFRE.label);
+      const page = pageDuCarnet(tableau);
       const faction = entreeDe('factions', 'bande-du-sterk', cat)!.label;
       const effet = OFFRE.flow.kind === 'effet' && OFFRE.flow.effet.type === 'setObjective' ? OFFRE.flow.effet : null;
-      expect(page.querySelector('.bloc.recit')?.textContent, 'son récit').toBe(effet!.desc);
-      for (const texte of [faction, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.querySelector('.bloc.contrat')?.textContent).toContain(texte);
+      expect(page.textContent, 'son récit').toContain(effet!.desc);
+      for (const texte of [faction, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(page.textContent).toContain(texte);
       const prendre = page.querySelector<HTMLElement>('[data-jeu]')!;
       expect(prendre.textContent).toBe(t('lieu.prendre'));
       x.partie.envoyer(JSON.parse(prendre.dataset.jeu!) as never);
@@ -386,12 +388,12 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const services = zones(x)['fenetre.corps'].filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('service/'));
       expect(services.flatMap(offresDe), 'prise, sa seule annonce quitte le tableau, et le tableau l’écran du lieu').toEqual([]);
       const debut = Math.floor(s.gameTime / MINUTES_PER_DAY);
-      const carnet = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: 'objectif/chasse-au-butin' }));
-      expect(carnet.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
+      const carnet = dansLeDom(monterLeGabarit('carnetDeScene', { zones: zones(x), pressee: 'objectif/chasse-au-butin', refus: null }, DESSINS));
+      expect(carnet.querySelector('header')?.textContent).toContain(t('pont.carnet'));
       const pris = x.partie.etat().objectives.find((o) => o.id === 'chasse-au-butin')!;
-      expect(carnet.querySelector('#rail [data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
-      expect(carnet.querySelector('#affaire .bloc.recit')?.textContent, 'son récit sur la page').toBe(pris.texte);
-      const contrat = carnet.querySelector('#affaire .bloc.contrat')?.textContent;
+      expect(carnet.querySelector('[data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif à gauche, à son titre').toBe(pris.titre);
+      const contrat = pageDuCarnet(carnet).textContent;
+      expect(contrat, 'son récit sur la page').toContain(pris.texte);
       for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
     } finally {
       x.partie.fermer();

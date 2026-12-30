@@ -236,7 +236,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector('.gs-au-lieu [data-page]')).not.toBeNull();
   });
 
-  it('le carnet s’ouvre par sa pastille au gabarit du kit, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme par sa croix (#4411, #7160)', () => {
+  it('le carnet s’ouvre du lieu, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme (#4411, #7160)', () => {
     const dossier = structuredClone(narratif);
     dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });
     const [indice, cache] = dossier.indices;
@@ -250,26 +250,25 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       afficher();
     });
     afficher();
-    expect(racine.querySelector('[data-piece="affaire"]'), 'fermé, le carnet n’est que sa pastille').toBeNull();
+    expect(racine.querySelector('.gs-carnet'), 'fermé, le carnet n’est que son geste').toBeNull();
     racine.querySelector<HTMLElement>('[data-a="carnet"]')!.click();
-    expect(racine.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnetNouveau'));
-    const affaire = () => racine.querySelector<HTMLElement>('[data-piece="affaire"]')!;
+    expect(racine.querySelector('.gs-carnet h1')?.textContent).toContain(t('pont.carnetNouveau'));
+    const [rail, affaire] = [0, 1].map((k) => () => racine.querySelectorAll<HTMLElement>('.gs-carnet .gs-panneau')[k]);
     expect(affaire().textContent).toContain(indice.titre);
     expect(affaire().textContent).not.toContain(cache.titre);
     expect(affaire().textContent).not.toContain(indice.stades[1].prose);
-    expect(affaire().querySelector('.lu')?.textContent).toContain('Le rendez-vous est à minuit.');
-    expect(racine.querySelector('[data-piece="colonne-gestion"] .documents')?.textContent).toContain('Pli du soir');
+    expect(affaire().querySelector('.gs-indice')?.textContent).toContain('Le rendez-vous est à minuit.');
+    expect(rail().textContent).toContain('Pli du soir');
     const z = zonesDeLEtat(o.partie.etat(), null);
     const lu = z['carnet.affaires'].flatMap((a) => a.elements).find((x) => x.type === 'entite' && x.id === `indice/${indice.id}`);
     const titre = lu?.type === 'entite' ? lu.elements.find((x) => x.type === 'ligne' && x.id.startsWith('titre/')) : undefined;
     expect(titre?.type === 'ligne' && titre.page, 'le titre du stade lu porte le document qu’il nomme').toEqual(z['carnet.documents'].find((d) => d.id === 'document/pli'));
     affaire().querySelector<HTMLElement>('[data-id="epingle"]')!.click();
     expect(o.partie.etat().clues[indice.id].épinglé).toBe(true);
-    expect(racine.querySelector('[data-piece="colonne-gestion"] .rubrique-du-rail .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
     affaire().querySelector<HTMLElement>('[data-id="lecture"]')!.click();
     expect(affaire().querySelector('[data-id="lecture"]')).toBeNull();
-    racine.querySelector<HTMLElement>('[data-piece="fermer"]')!.click();
-    expect(racine.querySelector('[data-piece="affaire"]')).toBeNull();
+    racine.querySelector<HTMLElement>('[data-a="fermer-panneau"]')!.click();
+    expect(racine.querySelector('.gs-carnet')).toBeNull();
     expect(racine.querySelector('[data-a="carnet"]')).not.toBeNull();
   });
 

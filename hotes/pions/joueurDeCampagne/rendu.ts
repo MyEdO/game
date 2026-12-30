@@ -1,5 +1,5 @@
 /** Le rendu de la page de la séance : l'histoire en scène, la carte, le lieu. */
-import { type Entite, type Ligne, type Puce, ligne } from '../../../src/hote/elements';
+import { type Entite, type Ligne, type Puce } from '../../../src/hote/elements';
 import {
   EN_MEMOIRE,
   REPARTIR,
@@ -22,7 +22,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { apparenceDuGuide } from '../../../src/hote/guide';
 import { portraitDePnj } from '../page';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
-import { finDeCampagneEnScene, recitDeLaFenetre, recitEnScene } from '../../../src/hote/recit';
+import { finDeCampagneEnScene, recitEnScene } from '../../../src/hote/recit';
 import { HALTE_SLOT, lireLaSauvegarde, refusDeGarder } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { batailleLivree, momentsDeLaSemaine } from '../../../src/hote/momentsDeLaSemaine';
@@ -31,14 +31,10 @@ import { barreDuProjet, sousUnSeul } from './barre';
 import { alleger, auPied, laSemaineEnVue, montrerLaCreation, montrerLaFiche, montrerLesVoyageurs } from './compagnie';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { esc } from '../../kit/kit';
-import { glose } from '../../kit/textes';
-import { poserLEcran } from '../../kit/pose';
-import { monterLeGabarit } from '../../kit/gabarits';
 import { gainsDuGroupe } from '../../../src/hote/ecran/fenetreDeJet';
 import { reserveEnScene } from '../../../src/hote/reserveEnScene';
 import { elementDe, joue } from '../../kit/elements';
 import { textesDe } from '../../kit/epreuve';
-import { domainesDeLaPartie } from '../../../src/hote/domaines';
 import { COMMANDES, TOUCHES_DU_LIEU } from '../../kit/commandes';
 import {
   bandeEnScene,
@@ -85,7 +81,6 @@ const dernierDit = (seance: Seance): string | null => seance.journal.slice(seanc
 /** Le choix du niveau `choisi`, la semaine 0 finie ou passée, ce que le guide en conseille, ou en cours de partie. */
 const rendreLeNiveau = (seance: Seance, s: ReturnType<typeof etat>, choisi: string) => {
   const neuve = seance.semaineZero, guide = (neuve ?? seance).campagne.guide!;
-  seance.barre.replaceChildren();
   seance.route.hidden = true;
   seance.section.classList.add('en-scene');
   seance.afficher({ type: 'repos', refus: null });
@@ -104,7 +99,7 @@ export const rendre = (seance: Seance) => {
   const s = etat(seance);
   musique.jouer(musiqueDeLaTable(table(seance)));
   if (seance.niveauTenu) return rendreLeNiveau(seance, s, seance.niveauTenu);
-  const { lieu, disposition, monde, commerce, comptoir, depart, domaine, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
+  const { disposition, monde, commerce, comptoir, depart, domaine, duJet, zones: vue } = vueDeGestion(table(seance), seance.panneau, (_, jeu) => refusDuGeste(seance, jeu));
   const { ici, employeur } = groupeALaTable(table(seance));
   const lieuActuel = seance.joueur.lieu();
   if (seance.balade && !seance.section.hidden) {
@@ -118,9 +113,7 @@ export const rendre = (seance: Seance) => {
   }
   // En route, avec l'employeur du groupe, ou tant qu'une séquence se joue, la carte du monde, la
   // fenêtre qui tient la main posée dessus ; pendant l'interlude, c'est lui qu'elle garde derrière elle.
-  const dit = recitDeLaFenetre(s), aRepris = !!dit && s.partyWiped && !!lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
-  const recit = dit && aRepris
-    ? { ...dit, 'recit.titre': dit['recit.titre'].map((e) => ({ ...e, elements: [...e.elements, ligne('suite/halte', t('ecran.enScene.halte'))] })) } : dit;
+  const recit = recitEnScene(s), aRepris = !!recit && s.partyWiped && !!lireLaSauvegarde(seance.garde, seance.projet, HALTE_SLOT);
   const sequence = seance.calculDu || !!(s.pendingCascade || recit);
   const enMarche = employeur ? !disposition || disposition === 'ecranDuLieu' : !ici && !disposition;
   const enInterlude = !!s.interlude && sequence && !seance.calculDu && !recit && !seance.panneau;
@@ -134,7 +127,6 @@ export const rendre = (seance: Seance) => {
   const livree = seance.calculDu && !seance.panneau && !seance.visite && seJoueEnScene(seance) ? batailleLivree(s, seance.vecue) : null;
   if (livree) {
     const issue = livree.victoire ? 'victoire' : 'defaite';
-    seance.barre.replaceChildren();
     seance.route.hidden = true;
     seance.afficher({ type: 'repos', refus: null });
     return seance.grandeScene.enFond({ moment: { gravure: `moment-${issue}`, titre: t(`ecran.moment.${issue}`), sousTitre: livree.lieu, dits: [t(`ecran.moment.retour.${issue}`, { temps: tempsDuTour(s) })], suite: null } });
@@ -145,7 +137,6 @@ export const rendre = (seance: Seance) => {
   if (seance.panneau && 'fiche' in seance.panneau && vue['fiche.porteur'].length && (seJoueEnScene(seance) || auDepart || !commencee(seance))) return montrerLaFiche(seance, s, seance.panneau.fiche, vue);
   if (seance.panneau && (commencee(seance) ? seJoueEnScene(seance) && ici : auDepart)) {
     seance.grandeScene.enFond(null);
-    seance.barre.replaceChildren();
     seance.route.hidden = true;
     return seance.afficher({ type: 'panneau', zones: { ...vue, 'journal.lignes': [] }, disposition, refus: seance.refus, monde: null, duJet, ...auDevant(seance, s) });
   }
@@ -157,22 +148,17 @@ export const rendre = (seance: Seance) => {
     zones: { ...vue, 'journal.lignes': [], 'groupe.heros': vue['groupe.heros'].filter((h) => h.elements.some((e) => e.type === 'jet')), 'groupe.gestes': [], 'exploration.gestes': [], 'carnet.titre': [], 'carnet.affaires': [], 'carnet.documents': [] },
   };
   if (enInterlude) {
-    seance.barre.replaceChildren();
     return seance.afficher(fenetre);
   }
   if (!seance.route.hidden) {
-    seance.barre.replaceChildren();
     const suivie = employeur?.id ?? s.compagnieDuGroupe;
     seance.modele = surLaCarte(seance, monde!, suivie, vue['groupe.heros'], sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
     montrerLaCarte(seance, suivie, seJoueEnScene(seance) && !employeur);
     seance.recusDits ||= !sequence;
-    const enImages = seJoueEnScene(seance) ? recitEnScene(s) : null;
-    if (enImages) return seance.afficher({ type: 'recitDeScene', refus: seance.refus, recit: aRepris ? { ...enImages, suite: [...enImages.suite, t('ecran.enScene.halte')] } : enImages });
-    return seance.afficher(recit ? { type: 'recit', refus: seance.refus, zones: recit, surLaCarte: true } : sequence && !seance.calculDu ? fenetre : { type: 'repos', refus: null });
+    if (recit) return seance.afficher({ type: 'recitDeScene', refus: seance.refus, recit: aRepris ? { ...recit, suite: [...recit.suite, t('ecran.enScene.halte')] } : recit });
+    return seance.afficher(sequence && !seance.calculDu ? fenetre : { type: 'repos', refus: null });
   }
   const enCampagne = commencee(seance), faction = enCampagne ? undefined : seance.joueur.faction();
-  const aide = seance.garde.enMemoire() ? EN_MEMOIRE : 'Sauvegarde automatique.';
-  seance.barre.hidden = faction !== undefined && !seance.panneau;
   if (faction !== undefined && !seance.panneau) {
     const zones = seance.joueur.fondation(), quitter = { id: 'titre', libelle: seance.sortie.libelle, refus: null };
     const dits = [seance.refus, seance.garde.enMemoire() ? EN_MEMOIRE : null, ...seance.retirees.map((l) => l.texte)].filter(Boolean).join(' ') || null;
@@ -192,31 +178,19 @@ export const rendre = (seance: Seance) => {
   const appel = disposition !== 'ecranDuLieu' ? undefined : seance.visite ? { nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance) || null }
     : seance.lecture ? { nom: seance.sortie.libelle, attrs: 'data-observer' } : { nom: 'Tour suivant', attrs: 'data-tour' };
   const auLieu = enCampagne && !seance.panneau && disposition === 'ecranDuLieu';
-  // La composition du groupe et sa création tiennent l'écran : leur croix en sort.
-  if (!enCampagne) seance.barre.replaceChildren();
-  else {
-    poserLEcran(seance.barre, monterLeGabarit('enTeteDuGroupe', {
-      texte: 'Partie joueur · ' + (ici ?? 'En route') + ' · ' + aide,
-      ...(lieu ? {} : { sortie: observer(seance) }),
-    }, seance.dessins));
-  }
   // La page se tient toujours à l'écran du lieu : elle ne montre pas la scène où « Explorer » mène.
   const zones = { ...vue, 'journal.lignes': [...seance.journal, ...seance.enVisite], ...(disposition === 'ecranDuLieu' ? { 'fenetre.gestes': vue['fenetre.gestes'].filter((b) => b !== fermer) } : {}) };
   const recu = auLieu ? gainsDuGroupe(s, seance.recus.flatMap((r) => r.journal)).map((e) => ({ arrive: 'Reçu', dit: [e.nom, textesDe(e.elements)].filter(Boolean).join(' · ') })) : [];
   seance.recusDits ||= auLieu || !sequence;
-  if (lieu) return seance.afficher({
-    type: 'lieu', zones, refus: seance.refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
-    sortie: observer(seance), avis: seance.garde.enMemoire() ? glose({ texte: aide, variante: 'avertissement' }) : '',
-  });
   const quitter = observer(seance);
-  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, comptoir, depart, duJet, auLieu: { ...(seance.lecture || quitter.fermee ? {} : { sortie: { nom: quitter.libelle, attrs: quitter.attrs } }), appel, nouvelles: [...recu, ...(seance.garde.enMemoire() ? [{ arrive: aide, dit: '' }] : [])] } });
+  seance.afficher({ type: 'panneau', zones, disposition, refus: seance.refus, monde, commerce, comptoir, depart, duJet, auLieu: { ...(seance.lecture || quitter.fermee ? {} : { sortie: { nom: quitter.libelle, attrs: quitter.attrs } }), appel, nouvelles: [...recu, ...(seance.garde.enMemoire() ? [{ arrive: EN_MEMOIRE, dit: '' }] : [])] } });
 };
 /** L'écran de l'histoire du groupe : le choix de son origine puis de qui la vit, sa scène, puis la carte ou le carnet qu'il ouvre d'elle ;
  *  `false` : ce qui tient la main a son propre écran. MyEdO/game#7827 */
 const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depart: enVue, duJet, vue, ici, domaine }: Pick<ReturnType<typeof vueDeGestion>, 'disposition' | 'monde' | 'commerce' | 'depart' | 'duJet' | 'domaine'> & {
   s: ReturnType<typeof etat>; vue: ReturnType<typeof vueDeGestion>['zones']; ici: string | undefined;
 }): boolean => {
-  const posee = (v: Parameters<typeof seance.afficher>[0]) => { seance.barre.replaceChildren(); seance.route.hidden = true; seance.afficher(v); };
+  const posee = (v: Parameters<typeof seance.afficher>[0]) => { seance.route.hidden = true; seance.afficher(v); };
   const carnet = { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"', fermee: vue['carnet.titre'].length ? null : 'Rien au journal pour le moment.' };
   if (!commencee(seance)) {
     const { prets } = seance.campagne;

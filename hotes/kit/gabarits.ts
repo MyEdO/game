@@ -31,8 +31,7 @@ import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
-import { CARNET, carnet } from './carnet';
-import { barreDeLaVisite, EN_TETE_DU_GROUPE, enTeteDuGroupe, VISITE, type VueDeLaVisite, type VueDeLEnTeteDuGroupe } from './barres';
+import { barreDeLaVisite, VISITE, type VueDeLaVisite } from './barres';
 import { EN_ROUTE, enRoute, type VueEnRoute } from './enRoute';
 import {
   COMPTOIR,
@@ -130,8 +129,6 @@ export interface Gabarit {
  *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
  *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
- *  `carnet` : le carnet
- *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte.
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
@@ -139,7 +136,6 @@ const GABARITS_PAR_ZONES = {
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
-  carnet: CARNET,
   panneaux: PANNEAUX,
   etape: ETAPE,
   parcours: {
@@ -180,16 +176,16 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête, l'en-tête d'une partie de groupe, la barre d'une
+/** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête, la barre d'une
  *  visite, les écrans hors de la partie, la grande scène, la cité vue du camp, sa compagnie, la fiche d'un membre, son recrutement, son départ, sa semaine et le bilan qui la clôt, le comptoir d'une échoppe, le fond de ses fenêtres, les deux choix du départ d'un héros, la fenêtre d'un signalement, l'écran d'un panneau en route (`enRoute`), le lieu, les soins, le commerce, le chapitre et la carte du monde, la rencontre à préparer et les personnages d'un atelier nomment leurs
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
-  ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
+  ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR,
   visite: VISITE, accueilDeScene: HORS_DE_LA_PARTIE, annonceDeScene: HORS_DE_LA_PARTIE, pageHorsScene: HORS_DE_LA_PARTIE, factionDeScene: HORS_DE_LA_PARTIE, salonDeScene: HORS_DE_LA_PARTIE, tableDeScene: HORS_DE_LA_PARTIE, signalementDeScene: HORS_DE_LA_PARTIE, compendiumDeScene: HORS_DE_LA_PARTIE, enRoute: EN_ROUTE, lieuDeScene: LIEU_DE_SCENE, soinsDeScene: SOINS_DE_SCENE, commerceDeScene: COMMERCE_DE_SCENE, chapitreDeScene: CHAPITRE_DE_SCENE, carteDuMondeDeScene: CARTE_DU_MONDE_DE_SCENE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, domaineDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
   carnetDeScene: CARNET_DE_SCENE, compagnieDeScene: COMPAGNIE_DE_SCENE, reserveDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
-  comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite;
+  comptoir: VueDuComptoir; enTeteDuComptoir: Entete; visite: VueDeLaVisite;
   accueilDeScene: VueDeLAccueil;
   annonceDeScene: VueDeLAnnonce;
   pageHorsScene: VueDUnePageHorsScene;
@@ -361,7 +357,6 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
   if (montage[0] === 'comptoir') return tableauDuComptoir(montage[1], montage[2]);
   if (montage[0] === 'enTeteDuComptoir') return enTeteDuComptoir(montage[1], montage[2]);
-  if (montage[0] === 'enTeteDuGroupe') return enTeteDuGroupe(montage[1]);
   if (montage[0] === 'visite') return barreDeLaVisite(montage[1]);
   if (montage[0] === 'accueilDeScene') return accueilDeScene(montage[1], montage[2]);
   if (montage[0] === 'annonceDeScene') return annonceDeScene(montage[1], montage[2]);
@@ -418,7 +413,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
   if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
-  if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'panneaux') return panneaux(lues, d);
   if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
