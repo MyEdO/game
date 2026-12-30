@@ -135,7 +135,7 @@ const CLES: Record<string, string> = {
   "calendarWeekdays": 'd6999c398eb1da98',
   "calendarPhases": '06f42ede145518a6',
   "weather": '8d0caf6fd088004a',
-  "weatherConditions": 'de6ae6078edd292d',
+  "weatherConditions": 'fb222087b22be32a',
   "weatherTemperatures": 'c36032d40e3c6576',
   "raceAppearance": '42a66dc2ab19b49c',
   "pregens": '75ef39049b87be63',

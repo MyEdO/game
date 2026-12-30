@@ -677,10 +677,11 @@ export function enPleineNature(carte: WorldMap | null | undefined, route: string
   return profilDeVoyageDeLaRoute(carte, route, cat).enPleineNature;
 }
 
-/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ. */
+/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ, ni la rencontre de
+ *  l'Étape, que remplace le dé du jour (`deEnPleineNature`). DSLF 113 l.5 */
 const profilHorsDesRoutes = memoParIdentite((profil: EntreeDuDataset<'profilsDeVoyage'>): EntreeDuDataset<'profilsDeVoyage'> => {
   const activites = profil.enPleineNature?.activites;
-  return { ...profil, orientation: undefined, ...(activites ? { activites: activites.route } : {}) };
+  return { ...profil, orientation: undefined, cadence: undefined, tablesDEtape: undefined, ...(activites ? { activites: activites.route } : {}) };
 });
 
 /** Le profil de voyage d'un trajet sur la route `route`, prise à travers champs ou non (`contourne`) : celui de la route, ou ce

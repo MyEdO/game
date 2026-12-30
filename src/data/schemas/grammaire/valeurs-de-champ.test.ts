@@ -299,6 +299,7 @@ const NOMMES = [
   'rancon|enrolement',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
+  'route|alentours',
   'route|fleuve|mer|air|plongee',
   'tete|bras|corps|jambe',
   // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
@@ -619,6 +620,7 @@ const NOMMES = [
   'moitieDuMouvement',
   'nuit|voyage|flux|combat',
   'noise|magic',
+  'soignee|ordinaire|defectueuse',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 13 l.493 ; DSLF 079 l.25

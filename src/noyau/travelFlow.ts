@@ -312,7 +312,7 @@ export interface TravelPlan {
    *  pilote du jour joue tout jet d'office) ou JOUR-PAR-JOUR (une fenêtre par jet), lue par `traverseeCommandee` ;
    *  absents, jour par jour. */
   orders?: import('./voyageCadence').VoyageOrders;
-  /** Postes d'Activité de l'Étape : un héros → ≤1 Activité (EDOC 8). Initialisé depuis les rôles
+  /** Postes d'Activité de l'Étape : un héros → une Activité, ou deux de front (EDOC 8 ; DSLF 116 l.13). Initialisé depuis les rôles
    *  PERSISTANTS (`travelRole`) au départ, réutilisé chaque Étape (0 ré-assignation par jour). */
   postes?: Record<string, StagePosting>;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`), fixé au départ sous la règle `voyage-etapes`, jamais recalculé en
@@ -332,6 +332,8 @@ export interface TravelPlan {
   etapeDesBetes?: true;
   /** Le cumul de chaque Activité à Test étendu, par id. EDOC 08 l.161 ; DSLF 118 l.55 */
   extendedProgress?: Record<string, number>;
+  /** Le plus bas DR des Étapes réussies de chaque Activité à une réussite par Étape, par id. DSLF 118 l.57 */
+  moindreDR?: Record<string, number>;
   /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
    *  versé au `mod` de l'étape `etape-meteo` de la prochaine Étape ouverte (`etapesDuJour`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */

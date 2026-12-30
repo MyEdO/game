@@ -2,7 +2,7 @@ import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { tableTotale } from '../../../../lib/tableTotale';
-import { effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, palierDuJetSchema } from '../valeurs/enums';
+import { effetDurableSchema, ouvrageSchema, environnementDeSceneSchema, attackKindSchema, enumNomme, factureSchema, palierDuJetSchema } from '../valeurs/enums';
 import { favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
@@ -197,6 +197,8 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
   kind: nommerNoeud(z.literal('skill'), { nom: 'type' }),
   advances: nommerNoeud(z.number().optional(), { nom: 'augmentations' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
+  /** Celle du pays que traverse le trajet en cours (`TrajetEnLecture.savoirs`). DSLF 118 l.35 */
+  duTrajet: nommerNoeud(z.literal(true).optional(), { nom: 'du pays du trajet en cours' }),
 });
 
 /** `{ kind: 'talent' }` — un héros du groupe porte le Talent (Béni (Manann) : MDG 15 l.156). */
@@ -317,7 +319,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       window: creneauHoraireSchema(),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
     // EDOC 08 l.163 ; MDG 15 l.289 ; EDOC 13 l.363, l.493
-    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema.optional(), count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional(), provenance: provenanceDObjetSchema.optional() }).refine((c) => !!c.objet || !!c.provenance, { path: ['objet'], message: 'Condition « hasItem » : l’objet possédé, ou la provenance de n’importe quel objet.' }), { kind: { label: "type"  }, objet: { label: "objet", hint: "Absent : tout objet de cette provenance" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" }, provenance: { label: "pris au corps", hint: "Le lanceur doit tenir un exemplaire venu de la cible" } }), 'conditionDe', 'condition.hasItem')),
+    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema.optional(), count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional(), facture: factureSchema.optional(), provenance: provenanceDObjetSchema.optional() }).refine((c) => !!c.objet || !!c.provenance, { path: ['objet'], message: 'Condition « hasItem » : l’objet possédé, ou la provenance de n’importe quel objet.' }), { kind: { label: "type"  }, objet: { label: "objet", hint: "Absent : tout objet de cette provenance" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" }, facture: { label: "facture", hint: "Absente : toute facture" }, provenance: { label: "pris au corps", hint: "Le lanceur doit tenir un exemplaire venu de la cible" } }), 'conditionDe', 'condition.hasItem')),
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
       portee: porteeDeCotisationSchema.optional(),
@@ -416,7 +418,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
     // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.864, l.915 ; DSLF 118 l.17 ; DSLF 121 l.13-15
-    variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity'), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional() }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.testDActivite')),
+    variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity').optional(), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional(), /** DSLF 116 l.13 */ jumelee: z.literal(true).optional() }).refine((c) => (c.activite === undefined) === !!c.jumelee && (!c.jumelee || (c.gibier === undefined && c.milieux === undefined)), { path: ['activite'], message: 'Condition « testDActivite » : l’Activité nommée, ou toute Activité menée de front avec une autre (`jumelee`), l’une des deux.' }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, jumelee: { label: "menée de front avec une autre" } }), 'conditionDe', 'condition.testDActivite')),
     variante('Pendant un Round de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('roundDeCombat') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.roundDeCombat')),
     // `connues` : le porteur tient le Savoir d'une région de son lieu ou de sa route. CRB 021 l.452, l.530, l.732
     variante('Sur les eaux', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('surLesEaux'), voie: ref('voieDeDeplacement').optional(), connues: z.literal(true).optional() }), { kind: { label: "type" }, voie: { label: "voie", hint: "Absente : toutes les eaux" }, connues: { label: "connues du porteur", hint: "Il a le Savoir de la région" } }), 'conditionDe', 'condition.surLesEaux')),

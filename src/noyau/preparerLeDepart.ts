@@ -4,7 +4,7 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne/`).
  */
-import { activitesDeVoyage, activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, activitesDuPoste, activityById, refusCandidatActivite, type ActivityDef } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -266,12 +266,13 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
   const guides = testsAuDepart(profil).map((test) => testeurPrevu({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), cat));
   const avecVivres = postesDeLaRoute(s, voyageurs, route.id, contourne, 0) ?? {};
   const postes = postesDeLaRoute(s, voyageurs, route.id, contourne, aNourrir) ?? {};
+  const tient = (parmi: typeof postes, id: string, activite: string) => !!parmi[id] && activitesDuPoste(parmi[id]).some((p) => p.activityId === activite);
   const poste = (def: ActivityDef): PosteEnVue[] => {
-    const qui = Object.keys(postes).filter((id) => postes[id].activityId === def.id);
+    const qui = Object.keys(postes).filter((id) => tient(postes, id, def.id));
     const capables = membres.filter((h) => { const refus = refusCandidatActivite(h, def, cat); return refus === undefined || refus.motif === 'accesReserve'; });
     if (!qui.length && capables.length === membres.length) return [];
     return [{
-      activite: { id: def.id, nom: def.label }, qui: qui.length ? qui.map(nomDe) : capables.map((h) => h.label), fauteDeVivres: qui.length > 0 && qui.every((id) => avecVivres[id]?.activityId !== def.id),
+      activite: { id: def.id, nom: def.label }, qui: qui.length ? qui.map(nomDe) : capables.map((h) => h.label), fauteDeVivres: qui.length > 0 && qui.every((id) => !tient(avecVivres, id, def.id)),
       recruter: capables.length || !seRecrute(s, def.id) ? null : choix('poste', def.id),
     }];
   };

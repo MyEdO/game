@@ -78,8 +78,14 @@ export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } sati
 /** Taille d'agglomération d'un marché : la colonne de la table de Disponibilité (LDB 59 l.25-34). */
 export const settlementSchema = enumNomme({ village: 'village', ville: 'ville', cite: 'cité' });
 
-/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne. LDB 09 l.562-564 ;
- *  CRB 030 l.25, l.27 */
+/** La facture d'un objet, selon les Atouts et Défauts d'objet qu'il porte (`factureDe`, `engine/qualities/craftEconomy.ts`). LDB 60 l.11, l.42 */
+export const factureSchema = enumNomme({ soignee: 'avec un Atout, sans Défaut', ordinaire: 'sans Atout ni Défaut', defectueuse: 'avec un Défaut' });
+
+/** Les Activités de route qu'un même voyageur mène de front, deux du même groupe. DSLF 116 l.13 */
+export const jumelageSchema = enumNomme({ route: 'Trouver et tracer le chemin', alentours: 'Battre les alentours' });
+
+/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne, et son rendement quand il lui est propre.
+ *  LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
 export const methodeDeFourrageSchema = enumNomme({ recherche: 'Recherche de nourriture', chasse: 'Chasse et pêche', piegeage: 'Piégeage' });
 export type Settlement = z.output<typeof settlementSchema>;
 

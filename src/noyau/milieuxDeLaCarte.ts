@@ -303,6 +303,15 @@ export function ouEnChemin(s: EnChemin, compagnie: IdDeCompagnie = s.compagnieDu
   return portionDuTrajet(s, (jours[jours.length - 1]?.kmFrom ?? plan.kmDone) / plan.km, plan.kmDone / plan.km) ?? ou;
 }
 
+/** Les milieux de l'Étape de la compagnie `compagnie`, par défaut celle du groupe : hors des routes, le terrain de sa portion de
+ *  route (`terrainDuSite`) au lieu de tous ceux que la route traverse, et ses eaux ; sinon ceux de sa route (`milieuxAuSite`). PUR.
+ *  DSLF 117 l.20 */
+export function milieuxDeLEtape(s: EnChemin, route: string, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe): readonly string[] {
+  const milieux = milieuxAuSite(s.worldMap, { route }, cat);
+  const terrain = terrainDuSite(s.worldMap, ouEnChemin(s, compagnie), cat);
+  return terrain === undefined ? milieux : [terrain, ...milieux.filter((m) => m !== terrain && !terrainDuMilieu(m, cat))];
+}
+
 type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & EnChemin & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
 
 /** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`), sa portion de route sous

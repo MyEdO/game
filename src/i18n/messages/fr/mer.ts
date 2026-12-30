@@ -177,6 +177,8 @@ export const mer = {
   'tp.supplementChoix': 'Temps libre · {name} · Activité de voyage supplémentaire',
   'tp.postePrecise': '{activite} : {precision}',
   'tp.enjeuDePrise': '{gibier} : une prise au moins, une par {jours} j de nourriture que vaut le Test. Rien au pot commun.',
+  'tp.postesJumeaux': '{une} et {autre}',
+  'tp.postesJumeaux.effet': 'Deux Activités dans la même Étape : un malus à chacun des deux Tests.',
   'tp.supplementRenoncer': 'Renoncer à l’Activité supplémentaire',
   'port.reparationAutonome': 'Réparer nous-mêmes',
   'port.offreRemisee': '{label} (client suspect, −{pct} %)',

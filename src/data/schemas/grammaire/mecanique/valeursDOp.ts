@@ -262,7 +262,7 @@ export const termeDuRetraitSchema = enumNomme({ finDuTour: 'La fin de son tour',
 export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ aLaReussite: z.number().int().nonnegative(), parDR: perSLSchema }), {
   aLaReussite: { label: 'À la réussite', hint: 'La part que la réussite du Test accorde' },
   parDR: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
-}), { raison: 'la réduction d’une chute volontaire, les protégés du soin et le rendement du fourrage : seul le def des règles le compose', ticket: 6943 });
+}), { raison: 'la réduction d’une chute volontaire, les protégés du soin et le rendement du fourrage : les defs des règles et des Activités la composent', ticket: 6943 });
 
 /** Le terrain d'un `testMod` que nomme l'argument de l'instance du Trait. CRB 115 l.292 */
 export const terrainDeLArgument = structureDuDomaine(nommerChamps(z.strictObject({ choix: z.literal(true) }), {
