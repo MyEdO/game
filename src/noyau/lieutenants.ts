@@ -70,7 +70,7 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
 }
 
 /** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
+ *  LDB 09 l.533 ; LDB 85 l.59, l.142, l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
   francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
 

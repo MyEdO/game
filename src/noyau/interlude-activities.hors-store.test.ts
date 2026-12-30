@@ -44,10 +44,10 @@ describe('Activités d’interlude (LDB 23)', () => {
   function hero() { return banc.getState().party[0]; }
   function st() { return banc.getState().interlude!.perHero[hero().id]; }
 
-  it('Revenus : modale → jet → Appliquer crédite revenueBrass (crédit DIFFÉRÉ, LDB 23 l.191) et consomme l’Activité', () => {
+  it('Revenus : modale → jet → Appliquer crédite revenueBrass (crédit DIFFÉRÉ, LDB 23 l.189) et consomme l’Activité', () => {
     // RAW : « Sur un succès, vous gagnez l'argent indiqué » (LDB 08 l.110) ; l'argent « vous est
     // seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »
-    // (LDB 23 l.191) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.193).
+    // (LDB 23 l.189) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.191).
     // Neutralise un éventuel blocage d'événement pour CE test (on teste le flux, pas l'événement).
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2 };
@@ -94,9 +94,9 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(0);
   });
 
-  it('Artisanat : engager paie ¼ du prix (LDB 23 l.76) ; le Test étendu cumule ; l’achèvement crée l’objet qualifié', () => {
-    // RAW l.76 : « les matières premières […] coûteront un quart du prix de l'équipement, et devront
-    // être achetées avant le début de l'Activité » ; l.78 : « Test étendu de Métier » ; l.102 : « Chaque
+  it('Artisanat : engager paie ¼ du prix (LDB 23 l.74) ; le Test étendu cumule ; l’achèvement crée l’objet qualifié', () => {
+    // RAW l.74 : « les matières premières […] coûteront un quart du prix de l'équipement, et devront
+    // être achetées avant le début de l'Activité » ; l.76 : « Test étendu de Métier » ; l.100 : « Chaque
     // Activité […] vous permet d'effectuer un lancer pour votre Test étendu ».
     const h = hero();
     h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
@@ -141,7 +141,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(1);
   });
 
-  it('Banque, placement (LDB 23 l.168) : sans Indice choisi, un d10 de monde le tire et le dépôt se constitue à sa chute ; choisi, aucun dé ; refusé, ni dé ni débit', () => {
+  it('Banque, placement (LDB 23 l.166) : sans Indice choisi, un d10 de monde le tire et le dépôt se constitue à sa chute ; choisi, aucun dé ; refusé, ni dé ni débit', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 6 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
@@ -177,10 +177,10 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(4);
   });
 
-  it('Apprentissage particulier (LDB 23 l.66-72) : échec = PX et argent perdus « en vain » + acharnement +10 ; succès = Talent acquis', () => {
-    // RAW l.68 : « dépensant en vain des PX et de l'argent » ; l.72 : « Tentez un Test Difficile (-20)
+  it('Apprentissage particulier (LDB 23 l.64-70) : échec = PX et argent perdus « en vain » + acharnement +10 ; succès = Talent acquis', () => {
+    // RAW l.66 : « dépensant en vain des PX et de l'argent » ; l.70 : « Tentez un Test Difficile (-20)
     // […] Sur un succès, vous avez appris le Talent. Sinon […] gagnez un modificateur de +10 pour
-    // chaque tentative ratée ». Prix du tuteur (l.72) : « 2D10 pistoles d'argent par 100PX ».
+    // chaque tentative ratée ». Prix du tuteur (l.70) : « 2D10 pistoles d'argent par 100PX ».
     const h = hero();
     h.xp = 300;
     const itl = banc.getState().interlude!;
@@ -204,7 +204,7 @@ describe('Activités d’interlude (LDB 23)', () => {
       entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
     ]);
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
-    // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
+    // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.70).
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const reprise = activiteOuverte(banc.getState())!;
     expect([reprise.target, reprise.mods?.filter((m) => m.label === 'Acharnement').map((m) => m.value)]).toEqual([pa.target + 10, [10]]);
@@ -254,7 +254,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
-    hero().expertConnu = expertDeTest(); // LDB 23 l.184
+    hero().expertConnu = expertDeTest(); // LDB 23 l.182
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'orderInShops', objet: findTrappingById('dague')!.label, disponibilite: 'commune' });
@@ -271,7 +271,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().pendingOrders).toHaveLength(0);
   });
 
-  /** VDM 12 l.42 : le bâton enchanté « nécessite l'Activité Passer commande et coûte 15 CO », sans
+  /** VDM 73 l.5 : le bâton enchanté « nécessite l'Activité Passer commande et coûte 15 CO », sans
    *  porter de Disponibilité — le chemin d'EXÉCUTION doit l'accepter, pas seulement le catalogue.
    *  Contre-épreuve hors commerce (sans prix) sur le même chemin. */
   it('Passer commande : bâton enchanté (sans Disponibilité, 15 CO) accepté ; hors commerce refusé', () => {
@@ -280,7 +280,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
-    hero().expertConnu = expertDeTest(); // LDB 23 l.184
+    hero().expertConnu = expertDeTest(); // LDB 23 l.182
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante|feu');
     expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante|feu' }]);
@@ -293,7 +293,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(st().left).toBe(2); // aucun refus n'a consommé d'Activité
   });
 
-  it('Banque : le d100 du retrait d’une planque passe par la porte ; au-dessus de 10 les fonds reviennent APRÈS le gaspillage, à 10 ou moins ils sont perdus (LDB 23 l.170-172 ; CRB 048 l.64)', () => {
+  it('Banque : le d100 du retrait d’une planque passe par la porte ; au-dessus de 10 les fonds reviennent APRÈS le gaspillage, à 10 ou moins ils sont perdus (LDB 23 l.168-170 ; CRB 048 l.64)', () => {
     for (const [de, rendu] of [[11, 240], [10, 0]] as const) {
       const itl = banc.getState().interlude!;
       itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 2, retraitsBrass: 0 };
@@ -316,7 +316,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   });
 
   // Correction coordinateur (2b) : seam `onOwnTestFailed` du chemin JOUEUR HORS combat (Activité d'interlude).
-  it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 16 l.146, cas RAW cardinal)', () => {
+  it('Crampes abdominales : rater une Activité d’interlude → État Sonné (MSRC 56 l.9, cas RAW cardinal)', () => {
     const h = hero();
     h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
     const itl = banc.getState().interlude!;
@@ -400,7 +400,7 @@ describe('Activités d’interlude (LDB 23)', () => {
 });
 
 /**
- * #1874 C0 — le FM de palier 2 des Crampes (MSRC 16) jusqu'à SA CONSÉQUENCE, par le VRAI déclencheur
+ * #1874 C0 — le FM de palier 2 des Crampes (MSRC 53-56) jusqu'à SA CONSÉQUENCE, par le VRAI déclencheur
  * (Activité d'interlude ratée), avec QUATRE héros dont le malade n'est PAS le premier du groupe : la
  * branche d'échec pose À Terre sur le MALADE, et sur lui seul. La donnée n'est pas touchée — sa feuille
  * ne déclare pas de `on`, c'est la REPRISE qui sait sur qui la branche d'un Test SUBI tombe.

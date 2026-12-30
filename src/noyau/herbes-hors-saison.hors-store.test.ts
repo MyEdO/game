@@ -1,6 +1,6 @@
 /**
  * LA DISPONIBILITÉ D'UNE HERBE HORS SAISON (MyEdO/game#5491) : hors de ses saisons, une herbe se tient un cran plus rare
- * à l'étal, et une Exotique y est introuvable. MSRC 04 l.21
+ * à l'étal, et une Exotique y est introuvable. MSRC 07 l.9
  *
  * Carte, échoppe et herbes DÉCLARÉES par la suite ; le marché sans Disponibilité tient en stock toute marchandise
  * Commune, Limitée ou Rare et jamais une Exotique (LDB 59 l.15-34).
@@ -58,7 +58,7 @@ function enStock(mois: number): string[] {
   return (banc.getState().merchantStocks[ETAL]?.stock ?? []).map((l) => l.id).filter((id) => id === PRINTANIERE || id === COMMUNE);
 }
 
-describe('la Disponibilité d’une herbe hors saison (MSRC 04 l.21)', () => {
+describe('la Disponibilité d’une herbe hors saison (MSRC 07 l.9)', () => {
   it('en saison, l’étal tient l’herbe Rare et l’herbe Commune', () => {
     expect(enStock(2).sort()).toEqual([COMMUNE, PRINTANIERE].sort());
   });

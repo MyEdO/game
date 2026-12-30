@@ -1,0 +1,11 @@
+*Pages PDF 20*
+
+### <span id="page-19-0" data-folio="19"></span>**LES ROUTES**
+
+L'état du réseau routier de l'Empire doit beaucoup à l'empereur Wilhelm le Sage. Ayant entendu parler des vitesses de livraison extraordinaires offertes par le service de surveillance de l'Ostland utilisé le long de la frontière de Kislev et dans les Marches du Nord, Wilhelm décida de reproduire le système dans tout l'Empire. Dans un décret datant de 2453, un système de messagers impériaux fut créé pour faire circuler rapidement les nouvelles entre toutes les grandes villes de l'Empire, en particulier en temps de guerre, en complément de la Poste impériale. En réquisitionnant des chevaux frais dans les auberges relais tout au long du chemin, un messager pouvait aller des frontières de Kislev à Altdorf en six jours, et depuis le célèbre col du Feu Noir en seulement onze jours.
+
+Le décret de 2453 exigeait que les Domaines mettent à disposition une partie de la cavalerie des régiments d'État qu'ils étaient obligés de recruter. Naturellement, la noblesse de l'Empire a immédiatement demandé des exemptions, et beaucoup ont tout simplement ignoré la « requête ». Cependant, comme le système était raisonnable et que les coûts étaient faibles, de nombreux nobles acceptèrent de fournir des patrouilles pour leur région.
+
+Le décret fixait également des normes pour la taille et la qualité des grands axes de l'Empire. Les souverains de chaque Province sont responsables de l'entretien de toutes les routes importantes qui traversent leurs terres.
+
+Selon le décret de Wilhelm, une route impériale doit être large de six mètres (suffisamment pour permettre à deux chariots de passer sans encombre) et être faite de pierre dure, concassée et tassée pour fournir une surface ferme. Elle doit également être incurvée pour permettre à la pluie de s'écouler de chaque côté. Les routes qui longent les grands cours d'eau, comme la route de Talabheim à Altdorf, sont considérées comme des routes impériales, mais comme les cours d'eau supportent l'essentiel du trafic lourd, elles ont tendance à ne pas être entretenues correctement. La qualité attendue sur les plus grandes routes ne perdure souvent que sur quelques kilomètres au-delà des villes, puis elles sont ensuite considérées comme des routes principales.

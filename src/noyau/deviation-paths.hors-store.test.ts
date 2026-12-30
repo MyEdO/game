@@ -89,7 +89,7 @@ function castMissile(caster: Combatant, target: Combatant, spell: never, opts: {
 }
 
 // ── Projectile : la Déviation se lit sur la pièce, comme en mêlée ─────────────
-// LDB 63 l.13, l.30, l.32 ; LDB 48 l.399 ; #1595 c.6232294713.
+// LDB 63 l.13, l.30, l.32 ; LDB 48 l.397 ; #1595 c.6232294713.
 describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30, l.32 ; #1595 c.6232294713)', () => {
   beforeEach(() => seedBattleRng(99));
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
@@ -122,7 +122,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(voies(mk('groupe', 'T', { armour: uniformArmour(4) }), missileSpell({ domain: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
   });
 
-  it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
+  it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.275)', () => {
     const t = mk('groupe', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
       activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
     setBattle([mage('ennemis', 'e-mage'), t]);
@@ -146,7 +146,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
 
-  it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.399)", () => {
+  it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.397)", () => {
     const caster = mage('ennemis', 'e-mage');
     const sansDomaine = evaluateMissile(caster, mk('groupe', 'T', mailles()), missileSpell(), cr).woundsLost ?? 0;
     const { aPleinesPA, cible } = devie(mk('groupe', 'T', mailles()), missileSpell({ domain: { id: 'metal' } }));
@@ -186,11 +186,11 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
 });
 
 // ── Recompte à PA−n : les pas de Dégâts ne changent pas l'écart ────────────────
-describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 02 l.198)', () => {
+describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 10 l.198)', () => {
   const caster = mage('ennemis', 'C');
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 
-  // Les Blessures d'une touche Déviée se relisent à PA−n avec les MÊMES pas de Dégâts (`VDM 02 l.198`) :
+  // Les Blessures d'une touche Déviée se relisent à PA−n avec les MÊMES pas de Dégâts (`VDM 10 l.198`) :
   // l'écart PA−1 ne dépend pas des pas alloués.
   it('avec des pas de Dégâts alloués (Surincantation VDM) → même écart PA−1 qu\'à 0 pas', () => {
     setRule('magie-vdm-incantation', true);
@@ -437,13 +437,13 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
 });
 
 // ── Projectile : relance de la Localisation sous (B) ──────────────────────────
-// LDB 18 l.53, l.55 ; LDB 46 l.30 ; AA 07 l.36 ; #1595 c.6226467544.
+// LDB 18 l.53, l.55 ; LDB 46 l.30 ; AA 45 l.15 ; #1595 c.6226467544.
 describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18 l.53, l.55 ; #1595 c.6226467544)", () => {
   const GRAINE = 5;
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' })); seedBattleRng(GRAINE); });
 
-  /** Le Projectile sur une cible hors Mort subite (AA 07 l.67), un témoin garde le combat ouvert. */
+  /** Le Projectile sur une cible hors Mort subite (AA 45 l.45), un témoin garde le combat ouvert. */
   function projectile(over: Partial<Combatant>, critique: boolean): { touche: HitLocation; journal: CritiqueDuCombattant[] } {
     const caster = mage('groupe', 'h-mage');
     const t = mk('ennemis', 'e-cible', { talents: [{ talentId: 'chanceux', times: 1 }] as never, ...over });

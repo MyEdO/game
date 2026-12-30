@@ -1,5 +1,5 @@
-// RÉPARATION des PROFILS À PLAT d'un livre extrait (#7482) : un bloc de statistiques VO dont l'extraction a
-// soudé la rangée d'en-têtes (`M WS BS S T I Ag Dex Int WP Fel W`) et les douze valeurs en une suite de mots,
+// RÉPARATION des PROFILS À PLAT d'un livre extrait (#7482) : un bloc de statistiques dont l'extraction a
+// soudé la rangée d'en-têtes (`M WS BS S T I Ag Dex Int WP Fel W`, `M CC CT F E I Ag Dex Int FM Soc B`) et les douze valeurs en une suite de mots,
 // sur une ligne ou deux, le nom du porteur devant et ses rubriques derrière. Chaque profil redevient :
 //  — le nom du porteur en titre (son niveau s'il en a un, `####` sinon), rien s'il n'est pas sur la ligne ;
 //    un texte soudé devant le gras qui porte ce nom reste un paragraphe, avant le titre ;
@@ -24,8 +24,8 @@ import { estLigneDeTable } from '../../src/data/schemas/source/decoupe.ts'
 
 const COLONNES = 12
 const ANCRES = /<span[^>]*>\s*<\/span>/g
-/** Les douze en-têtes VO à plat, casse indifférente : `M`, les dix d'un schéma de progression, `W`. */
-const EN_TETE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${EN_TETES_DE_SCHEMA.filter(([c]) => c === 'WS').map((e) => ['M', ...e, 'W'].join('\\s+')).join('|')})(?![\\p{L}\\p{N}])`, 'iu')
+/** Les douze en-têtes à plat, casse indifférente : `M`, les dix d'un schéma de progression, `W` ou `B`. */
+const EN_TETE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${EN_TETES_DE_SCHEMA.map((e) => ['M', ...e, e[0] === 'WS' ? 'W' : 'B'].join('\\s+')).join('|')})(?![\\p{L}\\p{N}])`, 'iu')
 /** Une valeur imprimée : nombre, signe, fraction, parenthèse et appel de note admis (`-1/2`, `1(50)`, `0\*`), ou tiret seul. */
 const VALEUR = '(?:[+–−-]?\\d{1,3}(?:/\\d+|\\(\\d+\\))?(?:\\\\\\*|\\*(?!\\*))?(?![\\p{L}\\p{N}])|[–—−-](?=\\s|\\*|$))'
 const VALEURS = new RegExp(`^${VALEUR}(?:\\s+${VALEUR})*`, 'u')

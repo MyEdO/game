@@ -35,7 +35,7 @@ describe('species.json — espèce hors de la création', () => {
     expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20), mutationsDeLaRace: { id: 'nain' } })).toEqual(['0.mutationsDeLaRace']);
   });
 
-  it('une espèce hors de la création, et elle seule, fixe ses quotas de naissance (ADE3 68 l.41 ; VDM 13 l.424)', () => {
+  it('une espèce hors de la création, et elle seule, fixe ses quotas de naissance (ADE3 68 l.41 ; VDM 83 l.65)', () => {
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true })).toEqual(['0.naissance']);
     expect(fautes({ refChar: { id: 'humain' }, refCareer: { id: 'humain' }, baseChar: bases(20), naissance: NAISSANCE })).toEqual(['0.naissance']);
     expect(fautes({ ...ANIMALE, horsDeLaCreation: true, naissance: { plus5: 3, plus3: 3, talents: 'tous' } })).toEqual([]);

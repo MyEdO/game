@@ -1,6 +1,6 @@
 /**
  * Effets d'éditeur de SANTÉ rendus authorables (audit jouabilité §B) : imposer la Faim (LDB 18),
- * l'Exposition froid/chaleur (LDB 18), et ouvrir les jeux de taverne (NADJ 16). Chacun s'applique
+ * l'Exposition froid/chaleur (LDB 18), et ouvrir les jeux de taverne (NADJ 54). Chacun s'applique
  * via `applyEffects` et réutilise son moteur PUR existant (provisions / exposure / tavernFlow).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -34,7 +34,7 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(7);
 });
 
-describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
+describe('Effet inflictHunger (LDB 18 l.335-341)', () => {
   it('1 jour affamé → 1ᵉʳ échec : −10 en Force et en Endurance (via le pool de faim)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseF = effectiveChar(party[0], 'force');
@@ -58,7 +58,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     expect(after[1].wounds.current).toBeLessThan(before[1]);
   });
 
-  it('le 2ᵉ échec aggrave la Faim, puis le fait de Blessures dit la perte réelle (LDB 18 l.342)', () => {
+  it('le 2ᵉ échec aggrave la Faim, puis le fait de Blessures dit la perte réelle (LDB 18 l.340)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 2, target: 'heros', heroId: party[0].id }]);
@@ -73,7 +73,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     ]);
   });
 
-  it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Faim, sans Dégâts (l.342)', () => {
+  it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Faim, sans Dégâts (l.340)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', jours: 1, target: 'heros', heroId: party[0].id }]);
@@ -93,7 +93,7 @@ function commitRows(results: { roll: number; target: number; sl: number; success
 /** L'étape courante de la cascade ouverte. */
 const current = () => { const pc = banc.getState().pendingCascade!; return pc.participants[pc.cursor]; };
 
-describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAGUE (#1117 L3)', () => {
+describe('Effet exposureNight (LDB 18 l.324-332) — BANDE influençable par VAGUE (#1117 L3)', () => {
   it('froid → UNE bande (la 1ʳᵉ vague) portant le nombre TOTAL de vagues, une rangée par héros, AUCUN jet résolu', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
@@ -111,7 +111,7 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
     expect(banc.getState().party[0].wounds.current).toBe(beforeW); // aucune Blessure encaissée en silence
   });
 
-  it('chaleur → bande taguée kind "chaleur" ; SANS Possession lourde, la CONSÉQUENCE d’un échec pose Exténué + journal chaleur (l.330)', () => {
+  it('chaleur → bande taguée kind "chaleur" ; SANS Possession lourde, la CONSÉQUENCE d’un échec pose Exténué + journal chaleur (l.328)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     banc.getState().party[0].items = []; // aucune Possession lourde → conséquence IMMÉDIATE
@@ -127,7 +127,7 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
   });
 });
 
-describe('Exposition CHALEUR — annulation par délestage d’une Possession lourde (LDB 18 l.332)', () => {
+describe('Exposition CHALEUR — annulation par délestage d’une Possession lourde (LDB 18 l.330)', () => {
   const heavyItem: ItemInstance = { uid: 'sac-1', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 };
 
   it('avec une Possession lourde : AUCUNE conséquence immédiate ni ligne au journal, un CHOIX qui nomme l’objet est inséré', () => {
@@ -170,7 +170,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
-    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.330)
+    expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(true); // 1ᵉʳ échec chaleur (l.328)
     expect(faitsDe((out && out.applique) ?? []).filter((f) => f.genre === 'privation')).toEqual([{ genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 
@@ -190,12 +190,12 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     expect(wave1.meta?.wave).toBe(1);
     banc.setState({ journal: [] });
     commitRows([{ roll: 88, target: wave1.participants![0].target, sl: drFixe(-4), success: verdictFixe(false) }]);
-    // Ce 2ᵉ Test GENUINE est donc le 1ᵉʳ échec RÉEL (l.330 : −10 Int/FM + Exténué), PAS le 2ᵉ.
+    // Ce 2ᵉ Test GENUINE est donc le 1ᵉʳ échec RÉEL (l.328 : −10 Int/FM + Exténué), PAS le 2ᵉ.
     expect(privationsDuJournal()).toEqual([{ genre: 'privation', cible: party[0].id, camp: 'groupe', besoin: 'chaleur', valeur: 1 }]);
   });
 });
 
-describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
+describe('Effet inflictThirst (LDB 18 l.338, miroir de la Faim)', () => {
   it('1 jour assoiffé → 1ᵉʳ échec : −10 Intelligence/FM/Sociabilité (via le pool de soif)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const baseInt = effectiveChar(party[0], 'intelligence');
@@ -218,7 +218,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     expect(after[1].wounds.current).toBeLessThan(before[1]);
   });
 
-  it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Soif, sans Dégâts (l.340)', () => {
+  it('journalise l’affliction : le 1ᵉʳ échec fait tomber le héros dans la Soif, sans Dégâts (l.338)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', jours: 1, target: 'heros', heroId: party[0].id }]);
@@ -251,7 +251,7 @@ describe('Effet inflictPsychology (Peur/Terreur scénique, LDB 21) — BANDE INF
   });
 });
 
-describe('Effet setVessel (navire de campagne, MDG 13-15)', () => {
+describe('Effet setVessel (navire de campagne, MDG 59-81)', () => {
   beforeEach(() => banc.setState({ vessel: undefined }));
 
   it('dote le groupe du navire choisi (state.vessel posé, Moral par défaut, coque intacte)', () => {
@@ -338,7 +338,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(v.crew).toEqual([{ role: 'timonier', count: 1 }]);
   });
 
-  it('saboteurDR hors [-5,0] → clampé (MDG 14 l.45-47)', () => {
+  it('saboteurDR hors [-5,0] → clampé (MDG 72 l.40-42)', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', saboteurDR: -9 }]);
     expect(banc.getState().vessel?.saboteurDR).toBe(-5);
@@ -364,7 +364,7 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
   });
 });
 
-describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-124)', () => {
+describe('Op `jauge` sur la cible `navire` (MDG 79 l.5-46)', () => {
   const HUMEUR = 'humeur-de-manann';
   const jouer = (o: Extract<GameOp, { op: 'jauge' }>): void => { applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'navire', ops: [o] }]); };
   const compter = (id: string): void => { jouer({ op: 'jauge', jauge: { id: HUMEUR }, facteur: { id } }); draineCascade(banc.getState); };
@@ -383,7 +383,7 @@ describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-124)', () => {
     expect(banc.getState().journal).toEqual([{ sorte: 'consequencePerdue', source: { libelle: nomDeSource(undefined) }, absent: 'navire' }]);
   });
 
-  it('un facteur compte une fois : le second ne change rien et le dit (l.85)', () => {
+  it('un facteur compte une fois : le second ne change rien et le dit (MDG 79 l.7)', () => {
     compter('petit-sacrifice');
     expect(humeur()).toEqual({ score: 5, appliques: { 'petit-sacrifice': 5 } });
     compter('petit-sacrifice');
@@ -391,7 +391,7 @@ describe('Op `jauge` sur la cible `navire` (MDG 15 l.83-124)', () => {
     expect(raison()).toEqual({ op: 'jauge', jauge: HUMEUR, facteur: 'petit-sacrifice', cause: 'dejaCompte' });
   });
 
-  it('les sacrifices ne se cumulent pas : après un grand, un petit n’ajoute rien et le dit (l.85)', () => {
+  it('les sacrifices ne se cumulent pas : après un grand, un petit n’ajoute rien et le dit (MDG 79 l.7)', () => {
     compter('grand-sacrifice');
     const { score } = humeur();
     expect(score).toBeGreaterThan(5);
@@ -439,7 +439,7 @@ describe('Effet openPort (#93 — MÊME chemin que l’accostage en mer)', () =>
   });
 });
 
-describe('Effet openTavernGames (NADJ 16)', () => {
+describe('Effet openTavernGames (NADJ 54-69)', () => {
   it('option active → ouvre la modale (state tavernGames posé)', () => {
     banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });

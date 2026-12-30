@@ -1,5 +1,5 @@
 /**
- * Sorts de Magie mineure (LDB 10 l.715) : les producteurs de la création (`noyau/creation/defauts.ts`,
+ * Sorts de Magie mineure (LDB 10 l.711) : les producteurs de la création (`noyau/creation/defauts.ts`,
  * `PettySpellsSection`) lisent la sous-liste de la feuille
  * `idDe('spell', 'mineure')` (`idsDeLaSousListe`), jamais un filtre `famille` recopié (#1988).
  */

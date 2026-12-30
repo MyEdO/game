@@ -22,9 +22,9 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
  * #1318 E4/C-γ — la règle de COMPTAGE d'une séquelle vit sur SON entrée de `traumas.json`
  * (`TraumaFiche.cumul`) ; le moteur applique la règle déclarée sans énumérer aucune séquelle.
  * Un axe par test : `portee`, `unite`, `parPalier`, `escalade` (mode `remplace` ET `ajoute`).
- * RAW : LDB 18 l.247 (dents, « pour chaque paire… 1 Point de Sociabilité », « 1d10 dents » l.213 des
- * tables), l.251 (doigts, « 4 doigts ou plus → règle de la main tranchée »), l.273/277 (2 yeux/oreilles),
- * l.281 (« pour chaque orteil perdu, −1 Agilité et −1 Capacité de Combat »).
+ * RAW : LDB 18 l.245 (dents, « pour chaque paire… 1 Point de Sociabilité », « 1d10 dents » l.211 des
+ * tables), l.249 (doigts, « 4 doigts ou plus → règle de la main tranchée »), l.271/275 (2 yeux/oreilles),
+ * l.279 (« pour chaque orteil perdu, −1 Agilité et −1 Capacité de Combat »).
  */
 const C = (traumas: SequelleNeuve[]): Combatant =>
   (blessuresSurLeProfil({
@@ -39,7 +39,7 @@ const pose = (id: string, loc: HitLocation, n?: number): SequelleNeuve => {
 };
 
 describe('AXE `portee` — le regroupement est celui que l’entrée DÉCLARE', () => {
-  it('`localisation` (doigts, l.251 « cette main ») : les deux bras restent DEUX séquelles', () => {
+  it('`localisation` (doigts, l.249 « cette main ») : les deux bras restent DEUX séquelles', () => {
     const c = C([pose('doigt-ampute', 'brasG'), pose('doigt-ampute', 'brasD'), pose('doigt-ampute', 'brasD')]);
     consolidateAmputations(c, cat);
     const doigts = (c.traumas ?? []).filter((t) => t.traumaId === 'doigt-ampute');
@@ -48,7 +48,7 @@ describe('AXE `portee` — le regroupement est celui que l’entrée DÉCLARE', 
     expect(doigts.find((t) => t.location === 'brasD')!.count).toBe(2);
   });
 
-  it('`localisation` (orteils, l.281) : chaque jambe garde SA séquelle — les zones restent identifiables', () => {
+  it('`localisation` (orteils, l.279) : chaque jambe garde SA séquelle — les zones restent identifiables', () => {
     const c = C([pose('orteil-ampute', 'jambeG'), pose('orteil-ampute', 'jambeD')]);
     consolidateAmputations(c, cat);
     const orteils = (c.traumas ?? []).filter((t) => t.traumaId === 'orteil-ampute');
@@ -59,7 +59,7 @@ describe('AXE `portee` — le regroupement est celui que l’entrée DÉCLARE', 
     expect(traumaCharPenalties(c, 'capacite-de-combat', cat).reduce((s, n) => s + n, 0)).toBe(-2);
   });
 
-  it('`porteur` (dents, l.247) : une seule séquelle, quelle que soit la Localisation d’origine', () => {
+  it('`porteur` (dents, l.245) : une seule séquelle, quelle que soit la Localisation d’origine', () => {
     const c = C([pose('dents-perdues', 'tete', 3), pose('dents-perdues', 'tete', 2)]);
     consolidateAmputations(c, cat);
     const dents = (c.traumas ?? []).filter((t) => t.traumaId === 'dents-perdues');
@@ -82,14 +82,14 @@ describe('AXE `unites` — la QUANTITÉ est déclarée par la LIGNE de Critique,
 });
 
 describe('AXE `parPalier` — l’effet est l’op déclarée, à l’échelle du nombre de paliers', () => {
-  it('dents : palier de 2 (l.247 « pour chaque paire ») — 1 dent = rien, 3 = −1 Soc, 4 = −2 Soc', () => {
+  it('dents : palier de 2 (l.245 « pour chaque paire ») — 1 dent = rien, 3 = −1 Soc, 4 = −2 Soc', () => {
     const fiche = traumaFicheById('dents-perdues', cat);
     expect(traumaCumulOps(fiche, 1)).toEqual([]);
     expect(traumaCumulOps(fiche, 3)).toEqual([{ op: 'charMod', characteristic: 'sociabilite', mod: -1 }]);
     expect(traumaCumulOps(fiche, 4)).toEqual([{ op: 'charMod', characteristic: 'sociabilite', mod: -2 }]);
   });
 
-  it('orteils : palier de 1 (l.281) — 3 orteils = −3 Ag ET −3 CC', () => {
+  it('orteils : palier de 1 (l.279) — 3 orteils = −3 Ag ET −3 CC', () => {
     const ops = traumaCumulOps(traumaFicheById('orteil-ampute', cat), 3);
     expect(ops).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -3 });
     expect(ops).toContainEqual({ op: 'charMod', characteristic: 'capacite-de-combat', mod: -3 });
@@ -98,12 +98,12 @@ describe('AXE `parPalier` — l’effet est l’op déclarée, à l’échelle d
   it('les ops de BASE (non palières) survivent au comptage : l’œil garde sa perte de sens', () => {
     const ops = traumaCumulOps(traumaFicheById('oeil-perdu', cat), 2);
     expect(ops).toContainEqual({ op: 'senseLoss', sense: 'vue' });
-    expect(ops).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' }); // −5 par orbite vide (l.273)
+    expect(ops).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' }); // −5 par orbite vide (l.271)
   });
 });
 
 describe('AXE `escalade` — seuil + mode déclarés par l’entrée', () => {
-  it('`remplace` (doigts → main tranchée, l.251) : au seuil, les doigts DISPARAISSENT au profit de la main', () => {
+  it('`remplace` (doigts → main tranchée, l.249) : au seuil, les doigts DISPARAISSENT au profit de la main', () => {
     const c = C([pose('doigt-ampute', 'brasD', 4)]);
     const log = consolidateAmputations(c, cat);
     expect((c.traumas ?? []).some((t) => t.traumaId === 'doigt-ampute')).toBe(false);
@@ -123,7 +123,7 @@ describe('AXE `escalade` — seuil + mode déclarés par l’entrée', () => {
     expect(faitsDe(consolidateAmputations(c, cat))).toEqual([{ genre: 'sequelle', cible: 'c', camp: 'groupe', fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } }]);
   });
 
-  it('`ajoute` (oreilles → Surdité, l.277) : la séquelle comptée SURVIT à l’escalade', () => {
+  it('`ajoute` (oreilles → Surdité, l.275) : la séquelle comptée SURVIT à l’escalade', () => {
     const c = C([pose('oreille-perdue', 'tete'), pose('oreille-perdue', 'tete')]);
     consolidateAmputations(c, cat);
     expect((c.traumas ?? []).find((t) => t.traumaId === 'oreille-perdue')!.count).toBe(2);

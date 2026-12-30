@@ -1,11 +1,11 @@
 /**
  * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep`
- * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (son site `runCastFlow`
+ * (EDOC 103 l.9-15), pour la feuille `on:'target'` NON-missile (son site `runCastFlow`
  * dans `applyCast`, `src/noyau/combat/resolutionDuSort.ts`). Passe par le VRAI flux de commit
  * (réglage `incantation.surincantationDuree` + `jetValider('incantation')`, comme la modale) — AUCUN `extras`/`ctx` forgé à la main : si
  * le site d'appel omet `overcastDurationSteps`, ce test doit ÉCHOUER.
  *
- * Le jet sur le Tableau est DÉCLINABLE (l.276 « vous POUVEZ ») — le réglage `incantation.jetsDeTable` borne le
+ * Le jet sur le Tableau est DÉCLINABLE (EDOC 103 l.15 « vous POUVEZ ») — le réglage `incantation.jetsDeTable` borne le
  * nombre de jets sans jamais raccourcir la prolongation de durée (couplage ASYMÉTRIQUE).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -30,7 +30,7 @@ let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
-  it('2 pas alloués (modale, réglage `incantation.surincantationDuree`) → 3 octrois sur le Tableau ET durée ×3, « à la fois » (EDOC 13 l.276)', () => {
+  it('2 pas alloués (modale, réglage `incantation.surincantationDuree`) → 3 octrois sur le Tableau ET durée ×3, « à la fois » (EDOC 103 l.15)', () => {
     const W = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 3 });
     W.talents = [...(W.talents ?? []), { talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     W.spells = ['allure-demoniaque'];
@@ -58,7 +58,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     const heroAfter = banc.getState().battle?.combatants.find((c) => c.id === heroC.id) ?? banc.getState().party.find((h) => h.id === heroC.id)!;
     const octrois = (heroAfter.activeEffects ?? []).filter((e) => e.grantedTrait || e.grantedMutation);
     expect(octrois).toHaveLength(3); // 1 + 2 pas de Durée — PAS 1 (preuve du câblage)
-    // « À la fois » (EDOC 13 l.276) : le MÊME pas prolonge aussi la durée (×(1+2)=×3), portée par
+    // « À la fois » (EDOC 103 l.15) : le MÊME pas prolonge aussi la durée (×(1+2)=×3), portée par
     // CHAQUE ActiveEffect posé par ce lancement.
     for (const e of octrois) expect(e.duration).toEqual({ scale: 'rounds', left: 12 }); // (Bonus Soc. 4) × 3
   });
@@ -84,7 +84,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
     return heroC.id;
   };
 
-  it('2 pas alloués, 1 jet CHOISI (réglage `incantation.jetsDeTable`) → 2 octrois ET durée toujours ×3 (déclinable, EDOC 13 l.276)', () => {
+  it('2 pas alloués, 1 jet CHOISI (réglage `incantation.jetsDeTable`) → 2 octrois ET durée toujours ×3 (déclinable, EDOC 103 l.15)', () => {
     const heroId = setup();
     banc.getState().jetRegler('cascade', 'jetsDeTable', 1, idDeLIncantation(banc.getState()));
     expect(incantationEnCours(banc.getState())!.chosenTableRolls).toBe(1);
@@ -109,7 +109,7 @@ describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerS
   });
 });
 
-describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
+describe('Allure démoniaque de Tzeentch — EDOC 100 l.20, EDOC 103 l.15', () => {
   const SORT = 'allure-demoniaque';
   const SORT_DE_FEU = 'couronne-de-flammes';
   const SORT_DE_VIE = 'ecorce';

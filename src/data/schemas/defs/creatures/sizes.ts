@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 12 l.27-35 ; LDB 15 l.12 ; SWC 05 l.11 */
+/** CRB 115 l.206-272 ; LDB 85 l.358-401 ; CRB 115 l.246-252 ; MDG 54 l.27-35 ; LDB 15 l.12 ; SWC 05 l.11 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -54,7 +54,7 @@ const doc = document(
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
     value: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
     provenanceDeLaValeur: provenanceDeValeurSchema,
-    /** Absent : aucune possession n'a de version à la Taille de son porteur. ADE II 02 l.748 ; CRB 087 l.56 */
+    /** Absent : aucune possession n'a de version à la Taille de son porteur. ADE II 12 l.106 ; CRB 087 l.56 */
     versionDePossession: versionDePossession.optional(),
     /** Absent : aucune menace ne se dose selon la Taille. CRB 040 l.11, l.15-21 */
     dosage: dosage.optional(),

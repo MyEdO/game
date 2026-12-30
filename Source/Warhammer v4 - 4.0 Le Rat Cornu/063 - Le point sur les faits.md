@@ -149,11 +149,11 @@ Une fois le score calculé, consultez le tableau des Résultats de la plaidoirie
 
 | Score       | Résultat                 | Conséquences                                                                                                                                        |
 |-------------|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| 5 ou plus   | Plaidoyer<br>irréfutable | Soutien de Katarina, Boris<br>et Prunkvoll. 250 CO de<br>ressources. 3 rencontres évitées.<br>L'attitude des Middenheimers<br>augmente de 2 points. |
-| 3 à 4       | Plaidoyer<br>convaincant | Soutien de Katarina et Boris.<br>200 CO de ressources.<br>2 rencontres évitées. L'attitude<br>des Middenheimers augmente<br>de 1 point.             |
-| 0 à 2       | Plaidoyer<br>médiocre    | Soutien de Katarina et Boris.<br>150 CO de ressources.<br>1 rencontre évitée.                                                                       |
-| -1 à -3     | Plaidoyer douteux        | Soutien de Katarina. 100 CO<br>de ressources.                                                                                                       |
-| -4 ou moins | Classé sans suite        | Soutien de Katarina. 50 CO<br>de ressources. L'attitude des<br>Middenheimers baisse de<br>1 point.                                                  |
+| 5 ou plus   | Plaidoyer irréfutable    | Soutien de Katarina, Boris et Prunkvoll. 250 CO de ressources. 3 rencontres évitées. L'attitude des Middenheimers augmente de 2 points.             |
+| 3 à 4       | Plaidoyer convaincant    | Soutien de Katarina et Boris. 200 CO de ressources.<br>2 rencontres évitées. L'attitude des Middenheimers augmente de 1 point.                      |
+| 0 à 2       | Plaidoyer médiocre       | Soutien de Katarina et Boris. 150 CO de ressources.<br>1 rencontre évitée.                                                                          |
+| -1 à -3     | Plaidoyer douteux        | Soutien de Katarina. 100 CO de ressources.                                                                                                          |
+| -4 ou moins | Classé sans suite        | Soutien de Katarina. 50 CO de ressources. L'attitude des Middenheimers baisse de 1 point.                                                           |
 
 #### **Soutien**
 

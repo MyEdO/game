@@ -14,7 +14,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { METRES_PER_LEVEL } from './monde/relief';
 
-/** `c` rate son Athlétisme, et sa Structure sans Blessures restantes ne lui fait aucun Dégât. AA 10 l.127 */
+/** `c` rate son Athlétisme, et sa Structure sans Blessures restantes ne lui fait aucun Dégât. AA 77 l.35 */
 const ilTombera = (c: Combatant, S: Combatant): void => {
   Object.assign(c, { skills: [], characteristics: { ...c.characteristics, agilite: 1 } });
   S.wounds.current = 0;

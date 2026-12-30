@@ -1,6 +1,6 @@
 /**
  * Emprise sur les animaux en combat, au cœur `4e` et à son témoin `5e`, et l'interdit d'attaquer que pose l'op
- * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.208 ;
+ * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.206 ;
  * LDB 21 l.33 ; RM 48 l.257-259
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';

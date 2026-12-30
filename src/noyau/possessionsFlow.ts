@@ -114,7 +114,7 @@ export function renommerLaPossession(get: Get, set: Set, uid: string, label: str
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, la mise en selle d'une
  *  bête (`monter`, `descendre`, #4804) ou à l'attelage d'un véhicule possédé (`atteler`, `deteler`, #6875), ou l'ordre de la
- *  forcer malgré ses séquelles (`forcer`, `menager`). EDOC 07 l.159, l.167 */
+ *  forcer malgré ses séquelles (`forcer`, `menager`). EDOC 043 l.24, l.32 */
 export type GesteDePossession =
   | { kind: 'laisser' }
   | { kind: 'reprendre' }
@@ -162,7 +162,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; VDM 13 l.374 ; MyEdO/game#7465
+  // ADE3 70 l.49 ; VDM 83 l.15 ; MyEdO/game#7465
   abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
@@ -188,7 +188,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
     },
   },
-  // EDOC 07 l.159, l.231-249 ; SWC 05 l.161
+  // EDOC 043 l.24, EDOC 044 l.50-68 ; SWC 05 l.161
   atteler: {
     condition: (p, s, { vehiculeUid }) => {
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
@@ -227,7 +227,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
 };
 
 /** Ce qui empêche `p` de se mettre à l'attelage d'aucun véhicule : elle n'est pas avec le groupe, n'est pas une bête en état de tirer, est
- *  trop petite, déjà attelée ou montée. EDOC 07 l.159, l.231-249 */
+ *  trop petite, déjà attelée ou montée. EDOC 043 l.24, EDOC 044 l.50-68 */
 function refusDeTirer(p: Possession, s: EtatDesPossessions, cat: Catalogue): RaisonDuRefus | null {
   if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
   if (p.nature !== 'bete' || !possessionRideable(p, cat)) return { motif: 'pasAttelable' };
@@ -329,7 +329,7 @@ export function remiserLaPossession(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
 }
 
-/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
 export function laisserLesVehiculesCasses(get: Get, set: Set): void {
   const casses = partyLandPossessions(get()).filter((p): p is VehiculePossede => p.nature === 'vehicule' && resteSurPlace(get(), p, get().catalogue));
   for (const p of casses) {
@@ -374,7 +374,7 @@ export function quitterLaSelle(get: Get, set: Set, uid: string): void {
     b.uid === uid && b.nature === 'bete' ? { ...b, sansCavalier: true } : b);
 }
 
-/** Met la bête `uid` à l'attelage du véhicule `vehiculeUid`. EDOC 07 l.231-249 ; #6875 */
+/** Met la bête `uid` à l'attelage du véhicule `vehiculeUid`. EDOC 044 l.50-68 ; #6875 */
 export function attelerLaBete(get: Get, set: Set, uid: string, vehiculeUid: string): void {
   gesteDePossession(get, set, uid, { kind: 'atteler', vehiculeUid }, () => (b) => (b.uid === uid && b.nature === 'bete' ? { ...b, atteleeA: vehiculeUid } : b));
 }
@@ -385,20 +385,20 @@ export function detelerLaBete(get: Get, set: Set, uid: string): void {
 }
 
 /** Le propriétaire force la bête `uid` malgré ses séquelles ; hors voyage, elle en paie aussitôt le prix du jour, en voyage
- *  sur la route (`etapeDesBetesMenees`). EDOC 07 l.159, l.167 ; MyEdO/game#7478 */
+ *  sur la route (`etapeDesBetesMenees`). EDOC 043 l.24, l.32 ; MyEdO/game#7478 */
 export function forcerLaBete(get: Get, set: Set, uid: string): void {
   if (!gesteDePossession(get, set, uid, { kind: 'forcer' }, () => (b) =>
     b.uid === uid && b.nature === 'bete' ? { ...b, forcage: { ...b.forcage, ordre: true } } : b)) return;
   if (!get().travelPlan) payerLePrixDuJour(get, set, uid);
 }
 
-/** Le propriétaire ménage la bête `uid` : ses séquelles lui interdisent de nouveau ce qu'elles interdisent. EDOC 07 l.159, l.167 */
+/** Le propriétaire ménage la bête `uid` : ses séquelles lui interdisent de nouveau ce qu'elles interdisent. EDOC 043 l.24, l.32 */
 export function menagerLaBete(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'menager' }, () => (b) =>
     b.uid === uid && b.nature === 'bete' ? { ...b, forcage: sansLOrdre(b.forcage) } : b);
 }
 
-/** Ce qui reste du forçage quand l'ordre tombe : le jour de son dernier prix. EDOC 07 l.159 */
+/** Ce qui reste du forçage quand l'ordre tombe : le jour de son dernier prix. EDOC 043 l.24 */
 export const sansLOrdre = (f: (Possession & { nature: 'bete' })['forcage']): typeof f => (f?.paye === undefined ? undefined : { paye: f.paye });
 
 const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
@@ -429,7 +429,7 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
 }
 
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 13 l.672 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);

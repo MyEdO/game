@@ -18,7 +18,7 @@ import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import type { InterludeHeroState } from './etat';
 import { INTERLUDE_PURPOSE } from './budget';
 
-/** Retrait d'un dépôt de Mécénat (ACE 12 l.57-65) : le dépôt est SOLDÉ, le rendu suit la bande du Test
+/** Retrait d'un dépôt de Mécénat (ACE 93 l.57-65) : le dépôt est SOLDÉ, le rendu suit la bande du Test
  *  d'Évaluation (« profit de 20 % » / investissement / moitié / perte). */
 export function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDepot, payoutPct: number, source: SourceDuFait): EntreeDuJournal[] {
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
@@ -38,7 +38,7 @@ export function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDep
 export interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
 
 /** Prend le gain des Revenus de `h`, comme le dit `prise` (`revenusAPrendre`), crédité après le gaspillage (`prendreLeGain`), et
- *  dit les modificateurs de la période qui y pèsent. LDB 08 l.110-118 ; LDB 22 ; LDB 23 l.191 ; CRB 048 l.143-155 ;
+ *  dit les modificateurs de la période qui y pèsent. LDB 08 l.110-118 ; LDB 22 ; LDB 23 l.189 ; CRB 048 l.143-155 ;
  *  Lustria 88 l.52 ; ADE3 09 l.31 */
 export function gagnerLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise: PriseDesRevenus): ResolverResult {
   const revenus = revenusAPrendre(get(), h, pct, prise);

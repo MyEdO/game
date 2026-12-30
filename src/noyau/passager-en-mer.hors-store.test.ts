@@ -1,4 +1,4 @@
-/** Le passage payé en mer, à bord d'un navire marchand. LDB 51 l.178-189 ; MDG 15 l.57-76 ; MyEdO/game#7983 */
+/** Le passage payé en mer, à bord d'un navire marchand. LDB 51 l.178-189 ; MDG 78 l.56-75 ; MyEdO/game#7983 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

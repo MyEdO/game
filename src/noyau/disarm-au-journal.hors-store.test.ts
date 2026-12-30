@@ -90,7 +90,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   });
 });
 
-// AA 07 l.117
+// AA 46 l.49
 describe('Main ensanglantée : l’arme qui glisse est nommée au journal', () => {
   it('Échec du Test de Dextérité : la ligne de disarm suit la ligne du Test, en conséquence', () => {
     const orque = mk({ id: 'o', label: 'Orque', pos: { x: 2, y: 1 }, characteristics: { ...CHARS, dexterite: 0 }, handGates: [{ main: 'main', tantQue: 'hemorragique' }], weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });

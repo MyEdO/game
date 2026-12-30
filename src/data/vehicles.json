@@ -29,7 +29,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -159,7 +159,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -229,7 +229,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -299,7 +299,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -861,7 +861,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -963,7 +963,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1037,7 +1037,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1142,7 +1142,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1244,7 +1244,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -1418,7 +1418,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.90"
+      "note": "MDG 54 l.89"
     },
     "alsoIn": [
       {
@@ -1570,7 +1570,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.92"
+      "note": "MDG 54 l.91"
     },
     "alsoIn": [
       {
@@ -1751,7 +1751,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.93"
+      "note": "MDG 54 l.92"
     },
     "alsoIn": [
       {
@@ -1990,7 +1990,7 @@
         }
       ]
     },
-    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 07), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 12 l.128, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 12 l.135), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m. Mâts : un par 25 m de long, que le livre ne compte pas.",
+    "maison": "EER 066 l.89 imprime un seul Mouvement, à l’échelle fluviale (EER 066 l.7 renvoie à MSRC 26), et une seule longueur : la longueur maritime reprend les 35 m. Profil maritime, non imprimé : rangée « Moyenne » (21-35 m) de MDG 55 l.21, avirons principaux (M 5), voile secondaire (M 6 − 2 = 4 ; MDG 55 l.28), 8 membres d’équipage à la voile, Manœuvre sans modificateur. Avirons : les 28 rameurs du plein banc (EER 066 l.5, l.81) valent équipage minimum et équipage du navire. Spécialisation de Voile « Chaland », celle du bateau de patrouille, pour « Voile (Bateau de patrouille) » (EER 066 l.31). Empreinte de 4 cases, celle des navires de 35 m. Mâts : un par 25 m de long, que le livre ne compte pas.",
     "enc": 180,
     "voies": [
       {
@@ -2064,9 +2064,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.94"
+      "note": "MDG 54 l.93"
     },
-    "maison": "LDB 51 tarife la barque et la barge, aucun livre le passage en mer : une place à bord d’un knarr marchand coûte 2 sous par mille, un peu plus que la barque au kilomètre. Valeur révisable, MyEdO/game#7983. Disponibilité que le livre n’imprime pas : le navire marchand le moins cher du livre, Limité comme l’esquif (MSRC 07 l.172-178).",
+    "maison": "LDB 51 tarife la barque et la barge, aucun livre le passage en mer : une place à bord d’un knarr marchand coûte 2 sous par mille, un peu plus que la barque au kilomètre. Valeur révisable, MyEdO/game#7983. Disponibilité que le livre n’imprime pas : le navire marchand le moins cher du livre, Limité comme l’esquif (MSRC 32 l.21-27).",
     "purchase": {
       "price": {
         "gold": 60,
@@ -2245,7 +2245,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.95"
+      "note": "MDG 54 l.94"
     },
     "purchase": {
       "price": {
@@ -2255,7 +2255,7 @@
       },
       "availability": "rare"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -2412,7 +2412,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.96"
+      "note": "MDG 54 l.95"
     },
     "purchase": {
       "price": {
@@ -2422,7 +2422,7 @@
       },
       "availability": "rare"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -2557,7 +2557,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.97"
+      "note": "MDG 54 l.96"
     },
     "purchase": {
       "price": {
@@ -3619,7 +3619,7 @@
       "N": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-360 -800 720 880\"><path d=\"M-30.6 -62.5L-53.7 -51.5L-81.6 -39.6L-92.3 -34.2L-95.5 -31L-92.6 -6.8L-89.7 -12.7L-85.2 -17.8L-73.6 -26.9L-59.9 -35.3L-30.3 -50.6L-7 -61.3L9.9 -67.6L27.9 -72.9L37.9 -75L49.4 -76.4L53.1 -101.2L41 -97.2L20.5 -88.2Z\" fill=\"#2a1c11\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M77.5 -89L73.1 -101.9L53.1 -101.2L49.4 -76.4L68 -74.1L72.8 -64.7Z\" fill=\"#4a3521\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-59.9 -35.2L-73.6 -26.9L-85.1 -17.9L-89.7 -12.7L-92.7 -6.8L-66.4 6.4L-54.4 4.8L-44.2 2.6L-26.2 -3.2L-9.5 -10L6.2 -17.4L28.6 -28.7L42.6 -36.6L55.2 -44.9L60.9 -49.4L65.9 -54L70 -59L72.9 -64.6L68 -74.1L49.1 -76.5L37.9 -75L27.9 -72.9L9.7 -67.6L-7 -61.3L-30.3 -50.6Z\" fill=\"#9a8562\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"-25.2,-10.8 58.9,-52.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><polyline points=\"-33.6,-15 50.5,-57.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><polyline points=\"-42.1,-19.2 42.1,-61.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><polyline points=\"-50.5,-23.4 33.6,-65.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><polyline points=\"-58.9,-27.6 25.2,-69.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><polyline points=\"-95.4,-31 -92.2,-34.2 -87.3,-36.9 -81.6,-39.6 -75.2,-42.3 -68.3,-45.1 -61.1,-48.2 -53.7,-51.4 -46.1,-54.9 -38.4,-58.6 -30.6,-62.4 -22.8,-66.4 -14.7,-70.5 -6.4,-74.8 2.1,-79.1 11,-83.6 20.4,-88.1 30.3,-92.7 41,-97.1 53.2,-101.2 73.1,-101.7\" fill=\"none\" stroke=\"#8a6a42\" stroke-width=\"2.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-95.5 -31L-92.6 -6.6L-66.4 6.4L-54.4 4.8L-44.2 2.6L-34.9 -0.2L-17.6 -6.6L6.2 -17.4L35.8 -32.6L55.2 -44.9L65.9 -54L70.1 -59.1L72.9 -64.6L77.5 -89L73.1 -101.7L53.3 -101.3L41.1 -97.2L30.4 -92.8L11.1 -83.7L-46.1 -54.9L-87.3 -37L-92.1 -34.3Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M15.8 -61.6L0 -53.7L15.8 -45.8L31.5 -53.7Z\" fill=\"#6e5a3c\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-0.1 -53.7L-0.1 -47.8L15.7 -40L15.8 -45.8Z\" fill=\"#5a4a34\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M31.6 -47.8L31.6 -53.7L15.7 -45.8L15.7 -39.9Z\" fill=\"#3a2f20\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-0.1 -53.6L-0.1 -47.8L15.7 -39.9L31.6 -47.8L31.6 -53.7L15.8 -61.6Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-8.4 -39.8L-8.4 -45L-18.9 -45L-36.8 -36.1L-26.3 -30.8Z\" fill=\"#3a2a1b\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-8.4 -39.8L-26.3 -30.8L-26.2 -21.6L-8.4 -30.5Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-26.2 -21.5L-26.2 -30.8L-36.9 -36.1L-36.9 -26.8Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-36.9 -36L-36.9 -26.8L-26.2 -21.5L-8.4 -30.5L-8.4 -45L-18.9 -45Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-10.1 11.2L-17.9 14.2L-26.1 17L-34.6 19.4L-43.8 21.5L-53.7 23L-53.8 41.9L-35.7 36.8L-12 27.3L22.9 10.1L35.1 3.3L46.5 -4L56.4 -12L60.4 -16.4L63.4 -21.7L68.6 -43.9L65.8 -37.6L61.6 -32.1L56.7 -27.1L51.2 -22.4L45.4 -18L39.3 -13.9L32.8 -10L26.2 -6.2L19.4 -2.7L12.3 0.9L5 4.5L-2.5 7.9ZM72.2 -69.8L67.6 -62.8L62.2 -56.5L56.2 -50.7L49.8 -45.4L43.1 -40.5L36.1 -35.9L28.9 -31.7L21.4 -27.7L13.9 -23.9L6.2 -20.3L-1.6 -16.9L-9.5 -13.9L-17.7 -11.3L-26.2 -9.1L-35.2 -7.5L-44.7 -6.4L-55.2 -6.2L-54.2 13.3L-44 12.2L-34.7 10.5L-26 8.3L-17.8 5.8L-16.3 5.2L-16.3 0.2L-16.8 0.4L-14.1 -2.6L-8.6 -5.4L-11.5 -2.3L-11.5 3.5L-9.8 2.9L-2.1 -0.3L4.6 -3.3L4.6 -8.6L4.1 -8.4L6.8 -11.4L12.3 -14.2L9.4 -11L9.4 -5.6L12.9 -7.3L20.2 -11L24.3 -13.1L24.3 -18.6L23.8 -18.3L26.5 -21.3L32 -24.1L29.1 -21L29.1 -15.8L34 -18.6L40.6 -22.7L42.4 -23.9L42.4 -29.7L42 -29.5L44.6 -32.5L50.2 -35.3L47.3 -32.1L47.3 -27.3L53 -31.8L58.6 -36.9L63.6 -42.3L67.9 -48.3L70.9 -55.2L75.3 -77.7Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M56.7 -27.1L61.6 -32.1L65.8 -37.6L68.6 -43.9L70.9 -55.2L67.9 -48.3L63.6 -42.3L58.6 -36.9L53 -31.8L47.3 -27.3L47.3 -23L42.4 -20.6L42.4 -23.9L40.6 -22.7L34 -18.6L29.1 -15.8L29.1 -11.8L24.3 -9.4L24.3 -13.1L20.2 -11L12.9 -7.3L9.4 -5.6L9.4 -1.9L4.6 0.5L4.6 -3.3L-2.1 -0.3L-9.8 2.9L-11.5 3.5L-11.5 6.9L-16.3 9.3L-16.3 5.2L-17.8 5.8L-26 8.3L-34.7 10.5L-44 12.2L-54.2 13.3L-53.7 23L-43.8 21.5L-34.6 19.4L-26.1 17L-17.9 14.2L-10.1 11.2L-2.5 7.9L5 4.5L12.3 0.9L19.4 -2.7L26.2 -6.2L32.8 -10L39.3 -13.9L45.4 -18L51.2 -22.4ZM56.2 -50.7L62.2 -56.5L67.6 -62.8L72.2 -69.8L75.3 -77.7L77.6 -89.3L74.1 -80.6L69.3 -73.2L63.8 -66.5L51.1 -54.7L37 -44.7L14.2 -32.3L-1.5 -25.4L-9.5 -22.4L-26.4 -18L-35.5 -16.6L-45.2 -15.9L-55.8 -16L-55.2 -6.2L-44.7 -6.4L-35.2 -7.5L-26.2 -9.1L-17.7 -11.3L-9.5 -13.9L-1.6 -16.9L6.2 -20.3L13.9 -23.9L21.4 -27.7L28.9 -31.7L36.1 -35.9L43.1 -40.5L49.8 -45.4Z\" fill=\"#2e2015\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-95.5 -31.1L-89 21.5L-87.1 32.3L-64.7 43.6L-65.3 23.5L-68 -17.4Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-53.8 41.9L-53.7 23L-65.3 23.5L-64.7 43.6ZM-65.9 13.4L-54.2 13.3L-55.2 -6.2L-67.4 -7.1Z\" fill=\"#553b24\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-65.3 23.6L-53.7 23L-54.2 13.3L-65.9 13.3ZM-67.4 -7L-55.2 -6.2L-55.8 -16L-68.1 -17.4Z\" fill=\"#402d1c\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M42.4 -20.6L47.3 -23L47.3 -32.1L42.4 -29.7ZM24.3 -9.4L29.1 -11.8L29.1 -21L24.3 -18.6ZM9.4 -1.9L9.4 -11L4.6 -8.6L4.6 0.5ZM-16.3 9.3L-11.5 6.9L-11.5 -2.3L-16.3 0.2Z\" fill=\"#1b1512\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M42 -29.5L47.5 -32.3L50.2 -35.3L44.6 -32.5ZM23.8 -18.3L29.4 -21.1L32 -24.1L26.5 -21.3ZM4.1 -8.4L9.6 -11.2L12.3 -14.2L6.8 -11.4ZM-16.8 0.4L-11.2 -2.4L-8.6 -5.4L-14.1 -2.6Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"-64.7,33.6 -53.5,32.5 -43.7,30.6 -34.7,28.2 -26.3,25.5 -18.3,22.6 -10.6,19.4 -3.1,16 4.2,12.6 11.5,9 18.4,5.5 25,2.1 31.5,-1.5 37.7,-5.2 43.6,-9 49.3,-13.1 54.6,-17.4 59.4,-22 63.4,-27 66.2,-32.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><polyline points=\"-65.2,23.5 -53.8,22.9 -43.8,21.4 -34.7,19.4 -26.1,16.9 -18,14.2 -10.2,11.1 -2.5,7.9 4.9,4.4 12.3,0.9 19.4,-2.7 26.2,-6.3 32.8,-10 39.2,-13.9 45.4,-18 51.2,-22.4 56.6,-27.1 61.5,-32.1 65.7,-37.7 68.5,-43.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><polyline points=\"-65.9,13.3 -54.2,13.2 -44.1,12.1 -34.8,10.5 -26.1,8.3 -17.8,5.7 -9.9,2.8 -2.2,-0.4 5.4,-3.8 12.9,-7.4 20.1,-11 27.1,-14.7 33.9,-18.6 40.6,-22.7 46.9,-27.1 52.9,-31.8 58.5,-36.9 63.6,-42.4 67.9,-48.4 70.8,-55.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><polyline points=\"-66.6,3.1 -54.7,3.5 -44.4,2.8 -35,1.5 -26.2,-0.4 -17.8,-2.8 -9.7,-5.6 -1.9,-8.6 5.8,-12 13.4,-15.6 20.8,-19.4 28,-23.2 35,-27.3 41.8,-31.6 48.4,-36.3 54.5,-41.3 60.3,-46.7 65.6,-52.6 70,-59.1 73.1,-66.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><polyline points=\"-67.3,-7.1 -55.3,-6.2 -44.8,-6.5 -35.2,-7.5 -26.3,-9.2 -17.8,-11.3 -9.6,-14 -1.6,-17 6.1,-20.3 13.8,-23.9 21.4,-27.7 28.8,-31.7 36,-36 43,-40.5 49.8,-45.4 56.1,-50.8 62.1,-56.6 67.5,-62.9 72.1,-69.8 75.3,-77.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><polyline points=\"-68.1,-17.3 -55.8,-16 -45.2,-15.8 -35.5,-16.5 -26.4,-17.9 -17.8,-19.9 -9.5,-22.4 -1.4,-25.3 6.4,-28.6 14.2,-32.3 21.9,-36.1 29.6,-40.2 37,-44.7 44.2,-49.5 51.1,-54.6 57.7,-60.3 63.8,-66.4 69.4,-73.1 74.2,-80.6 77.5,-89 73.1,-101.7\" fill=\"none\" stroke=\"#8a6a42\" stroke-width=\"2.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-95.5 -31.1L-90.4 11L-87.1 32.3L-64.6 43.6L-53.8 41.9L-35.7 36.8L-11.9 27.2L29.1 6.7L46.5 -4L56.4 -12L60.4 -16.4L63.4 -21.7L66.3 -33L77.6 -89.3L74.1 -80.6L69.3 -73.2L63.8 -66.5L51.1 -54.7L37 -44.7L21.9 -36.2L6.4 -28.7L-9.5 -22.4L-26.4 -18L-35.5 -16.6L-45.2 -15.9L-55.8 -16L-68.1 -17.4Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polyline points=\"-64,43.8 -53.2,42.1 -43.7,39.8 -35,37 -26.8,34 -18.9,30.8 -11.3,27.5 -4,24 3.3,20.5 10.4,17 17.2,13.6 23.6,10.3 29.8,6.9 35.9,3.5 41.7,-0.1 47.2,-3.9 52.4,-7.8 57.1,-11.9 61.2,-16.4 64,-21.4 60.6,-29.7\" fill=\"none\" stroke=\"#c9d6d2\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><path d=\"M54.6 -30.6L60.8 -27.2L57.5 -29.2L73.8 -105.4L71.1 -106.8Z\" fill=\"#553d26\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M76.2 -104.1L73.8 -105.4L57.5 -29.2L60.8 -27.2Z\" fill=\"#2e2015\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M54.6 -30.6L61.1 -27.2L76.2 -104.1L71.1 -106.8Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"73.1\" y1=\"-134.8\" x2=\"91.5\" y2=\"-178.3\" stroke=\"#15131a\" stroke-width=\"7.5\" stroke-linecap=\"round\"/><line x1=\"73.1\" y1=\"-134.8\" x2=\"91.5\" y2=\"-178.3\" stroke=\"#8f6f47\" stroke-width=\"2.7\" stroke-linecap=\"round\"/><line x1=\"73.7\" y1=\"-134.6\" x2=\"92.1\" y2=\"-178\" stroke=\"#5a4129\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M65 -147.2L65.1 -132.9L75.1 -134.8L75.2 -149.2ZM44.7 -129.1L54.9 -131L54.9 -145.3L44.6 -143.4ZM82.9 -131L86.8 -129.1L86.8 -143.5L82.8 -138.2ZM35 -141.2L25.1 -139.1L25.2 -132.1L31.1 -129.1L31.1 -126.1L35 -127ZM75.1 -128.1L75.2 -123.1L75.2 -113.8L79.1 -118.8L79.1 -133.3ZM71 -108.9L71 -123.3L66.6 -118.3L66.7 -104Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M79.1 -133.3L81.7 -131.6L82.8 -133.1L82.8 -138.2L83.9 -139.7L75.1 -144L75.1 -134.8ZM38.8 -111L38.8 -120.1L31 -124L31 -114.8ZM54.5 -103L54.5 -112.3L46.7 -116.2L46.7 -106.9Z\" fill=\"#b3a37a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M65 -132.9L65.1 -142.1L54.9 -140.2L54.9 -131ZM44.7 -129.1L44.7 -138.2L35 -136.1L35 -127ZM25.2 -132.1L25.2 -134L22.6 -133.4L23.2 -133.1ZM82.9 -133.3L81.7 -131.6L82.9 -131ZM71 -108.9L75.2 -113.7L75.2 -123.1L71 -118.2ZM66.7 -113.3L62.5 -108.4L62.5 -99.1L66.7 -104Z\" fill=\"#85785a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M75.2 -113.7L62.5 -99.1L62.5 -71.7L75.1 -86.2L86.8 -101.6L86.8 -129Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M15.4 -95.2L62.5 -71.6L62.5 -99L15.4 -122.6Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M31 -114.8L31.1 -129.1L15.4 -137L15.4 -122.7L23.2 -124.4L23.2 -118.7ZM46.7 -106.9L46.8 -121.3L38.8 -125.3L38.8 -110.8ZM54.5 -103L62.5 -99L62.5 -113.5L54.5 -117.4Z\" fill=\"#7a3327\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M75.2 -134.9L31.1 -126.1L31.1 -124L38.8 -120.1L38.8 -125.3L46.8 -121.3L46.8 -116.1L54.5 -112.3L54.5 -117.4L62.5 -113.5L62.5 -108.4L66.6 -113.2L66.6 -118.3L71 -123.3L71 -118.2L75.1 -122.9L75.1 -128.1L78.9 -133ZM79.1 -119L86.8 -129L79.1 -132.9ZM23.2 -124.4L15.2 -122.6L23.2 -118.7Z\" fill=\"#9a8562\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"23.2,-118.7 31.1,-114.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"23.2,-105 31.1,-101.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"31.1,-114.8 38.9,-110.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"31.1,-101.1 38.9,-97.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"38.9,-110.9 46.7,-107\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"38.9,-97.2 46.7,-93.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"46.7,-107 54.6,-103\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"46.7,-93.3 54.6,-89.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"54.6,-103 62.4,-99.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"54.6,-89.3 62.4,-85.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"62.4,-99.1 66.7,-104\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"62.4,-85.4 66.7,-90.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"66.7,-104 70.9,-108.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"66.7,-90.3 70.9,-95.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"70.9,-108.9 75.2,-113.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"70.9,-95.2 75.2,-100.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"75.2,-113.8 79,-118.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"75.2,-100.1 79,-105.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"79,-118.9 82.9,-123.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"79,-105.1 82.9,-110.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"82.9,-123.9 86.7,-129\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"82.9,-110.2 86.7,-115.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"15.4,-122.6 23.2,-118.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"15.4,-108.9 23.2,-105\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><path d=\"M15.4 -137L15.4 -95.2L62.3 -71.5L75.1 -86.2L86.8 -101.6L86.8 -143.5L83.9 -139.7L75.2 -144L75.2 -149.2L65 -147.2L64.9 -142.1L54.9 -140.2L54.9 -145.3L44.6 -143.4L44.6 -138.2L35 -136.1L35 -141.2L25.1 -139.1L25.1 -134L22.6 -133.4Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M55.7 -221L34.7 -129.1M55.7 -221L29.4 -126.5M55.7 -221L24.2 -123.9M48 -187.3L44.2 -185.4M45.6 -176.6L40.5 -174.1M43.1 -165.9L36.8 -162.7M40.7 -155.2L33.1 -151.4M38.2 -144.4L29.4 -140.1\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38.8 -240.7L55.3 -245.5L68.4 -242L67 -253.3L54.9 -256.5L40.1 -253.8ZM63.8 -273.9L67 -253.4L76.6 -244.1L76 -257.5L77.1 -270.4Z\" fill=\"#bcae89\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M54.9 -256.5L67 -253.3L63.8 -273.9L37.5 -280.8L39.5 -267L40.1 -253.8Z\" fill=\"#d3c6a3\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M78.4 -230.2L76.6 -244.2L67 -253.4L68.4 -242Z\" fill=\"#948768\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"63.9,-273.8 65.1,-263.6 67.1,-253.4 68.5,-242.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"50.7,-277.2 53,-266.8 54.9,-256.6 55.3,-245.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><path d=\"M37.5 -280.8L39.5 -267L40.1 -253.8L38.8 -240.7L55.3 -245.5L68.4 -242L78.4 -230.2L76.6 -244.2L76 -257.4L77.1 -270.4Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M42.4 -171L24.9 -166.3L22.8 -149L41.8 -155.7ZM73.3 -153.2L71.9 -168L58.1 -171.6L58.5 -157.1ZM81.4 -174.9L83.8 -160.1L94 -147.9L92.4 -165.8L92.7 -182.8L94.5 -199.7L79.6 -203.6L79.9 -189.3Z\" fill=\"#7a3327\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M58.6 -157.1L58.1 -171.6L42.4 -171L41.7 -155.7ZM71.9 -168L83.8 -160.1L81.4 -175.1L79.9 -189.2L79.7 -203.6L64.9 -207.5L66.7 -194.2Z\" fill=\"#bcae89\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M42.5 -171L41.3 -185.5L35.4 -215.3L20.7 -219.1L23.6 -201L25.3 -183.4L24.9 -166.2ZM58.1 -171.6L71.9 -168L66.7 -194.2L64.9 -207.5L50.1 -211.4L55.9 -184.8Z\" fill=\"#8f4334\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M50.3 -211.3L35.4 -215.3L41.3 -185.5L42.4 -171L58.1 -171.6L55.9 -184.8Z\" fill=\"#d3c6a3\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M71.9 -168L73.3 -153.2L85.9 -144L83.8 -160.1Z\" fill=\"#948768\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M83.8 -160.1L85.9 -144.1L96.6 -129.5L94 -148.1Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"79.7,-203.5 80,-189.2 81.5,-175 83.9,-160.2 86,-144.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"64.9,-207.4 66.8,-194.2 69.4,-181.4 71.9,-168 73.3,-153.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"50.2,-211.3 53,-197.8 56,-184.9 58.1,-171.6 58.6,-157.1\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"35.5,-215.2 38.6,-200.1 41.3,-185.6 42.5,-171.1 41.8,-155.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><path d=\"M20.7 -219.1L23.6 -201L25.3 -183.4L24.9 -166.3L22.8 -149L41.8 -155.7L58.6 -157.1L73.3 -153.2L85.9 -144L96.6 -129.5L94 -148.1L92.4 -165.8L92.7 -182.8L94.5 -199.7Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"78.3\" y1=\"-270\" x2=\"36.3\" y2=\"-281.1\" stroke=\"#15131a\" stroke-width=\"6.5\" stroke-linecap=\"round\"/><line x1=\"78.3\" y1=\"-270\" x2=\"36.3\" y2=\"-281.1\" stroke=\"#8f6f47\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><line x1=\"78.5\" y1=\"-270.4\" x2=\"36.4\" y2=\"-281.5\" stroke=\"#5a4129\" stroke-width=\"0.9\" stroke-linecap=\"round\"/><line x1=\"97\" y1=\"-199\" x2=\"18.2\" y2=\"-219.7\" stroke=\"#15131a\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"97\" y1=\"-199\" x2=\"18.2\" y2=\"-219.7\" stroke=\"#8f6f47\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><line x1=\"97.1\" y1=\"-199.5\" x2=\"18.3\" y2=\"-220.3\" stroke=\"#5a4129\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><line x1=\"55.7\" y1=\"-119.3\" x2=\"55.7\" y2=\"-285\" stroke=\"#15131a\" stroke-width=\"8.2\" stroke-linecap=\"round\"/><line x1=\"55.7\" y1=\"-119.3\" x2=\"55.7\" y2=\"-285\" stroke=\"#8f6f47\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><line x1=\"56.6\" y1=\"-119.3\" x2=\"56.6\" y2=\"-285\" stroke=\"#5a4129\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><path d=\"M55.7 -221L66.2 -113.3M55.7 -221L61 -110.7M55.7 -221L55.7 -108.1M59.6 -181.5L55.7 -179.6M60.8 -169L55.7 -166.4M62 -156.4L55.7 -153.3M63.3 -143.9L55.7 -140.1M64.5 -131.3L55.7 -126.9\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50.8 -231.1L55.7 -230.1L60.7 -231.1L62.8 -233.7L60.8 -236.1L55.7 -237.2L50.7 -236.1L48.7 -233.7Z\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M55.7 -218.5L55.7 -230.1L50.8 -231.1L48.6 -233.8L50.7 -221L52.3 -219.1Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M62.9 -233.8L60.7 -231.1L55.7 -230.1L55.7 -218.5L59.1 -219.1L60.7 -221Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M48.6 -233.8L50.7 -221L52.3 -219.1L55.7 -218.5L59.1 -219.1L60.7 -221L62.9 -233.8L60.8 -236.1L55.7 -237.2L50.7 -236.1Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/><polyline points=\"55.7,-233.6 90.9,-176.9\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M52 -285.3L48.4 -284.3L41 -277.1L37.3 -276.1L33.6 -277.5L33.6 -271.1L37.4 -268.8L40.9 -269L48.4 -274.4L52 -274.6L55.8 -272.3L55.8 -283.9Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M33.6 -277.5L33.6 -271.1L37.4 -268.8L40.9 -269L48.4 -274.4L52 -274.6L55.8 -272.3L55.8 -283.9L52 -285.3L48.4 -284.3L41 -277.1L37.3 -276.1Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><polyline points=\"52.4,-66.3 -9.4,-22.4\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-55.4,-94.8 -61,-48.2\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-6.3 -207.1L-38.9 -58.3M-6.3 -207.1L-45.7 -55M-6.3 -207.1L-52.4 -52M-6.3 -207.1L-59 -49.1M-18.3 -152.6L-25.6 -149.2M-22.1 -135.2L-31.8 -130.7M-25.9 -117.8L-37.9 -112.3M-29.7 -100.5L-44.1 -93.9M-33.5 -83.1L-50.2 -75.4\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-13.4 -248.2L2.3 -247.6L1 -266.6L-13.3 -267.8L-29.8 -264.4L-31.8 -242.4ZM-4.5 -301.8L1 -266.6L13.3 -260.8L23.7 -250.2L22.9 -272.5L24.5 -294.2Z\" fill=\"#bcae89\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-4.5 -301.8L-33.5 -309.5L-30.6 -286.6L-29.8 -264.3L-13.3 -267.8L1 -266.6Z\" fill=\"#d3c6a3\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M23.7 -250.2L13.3 -260.8L1 -266.6L2.3 -247.6L15.5 -240.6L26.3 -227Z\" fill=\"#948768\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"10,-298 11,-279.4 13.4,-260.8 15.5,-240.6\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-4.5,-301.8 -1.8,-284.1 1,-266.6 2.4,-247.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-18.9,-305.6 -15.7,-286.4 -13.3,-267.8 -13.4,-248.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><path d=\"M-33.5 -309.5L-30.6 -286.6L-29.8 -264.4L-31.8 -242.4L-13.4 -248.2L2.3 -247.6L15.5 -240.6L26.3 -227L23.6 -250.3L22.9 -272.5L24.5 -294.2Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-11.6 -104.9L7.3 -102.6L24.3 -95.4L21.9 -120.7L11.3 -125L14.9 -110.2L-1 -114.4L-0.6 -128L-11.7 -129.6L-31.1 -128.1L-52.4 -122.7L-55.5 -94.7L-32.5 -102.3ZM49.5 -180.2L13.4 -189.7L15.3 -166.6L21.9 -120.7L36.1 -110.4L48.7 -95.9L46.5 -124.8L46.9 -152.6Z\" fill=\"#bcae89\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M15.3 -166.6L13.4 -189.7L-58.5 -208.6L-54.2 -179.3L-51.8 -150.7L-52.4 -122.6L-31.1 -128.1L-11.7 -129.6L-0.6 -128L-0.3 -140.6L-10.2 -134.1L-15.8 -170.8L-2.9 -159.9L-11.2 -187.3L4.6 -183.1L5.2 -158L14.3 -162.8L19.9 -126.1L7.9 -138.9L11.3 -125L21.9 -120.7Z\" fill=\"#d3c6a3\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M21.9 -120.7L24.3 -95.5L39.3 -83.3L52.5 -66.1L48.7 -96.1L36.1 -110.4Z\" fill=\"#948768\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-10.2 -134.1L-0.3 -140.6L-1 -114.4L14.9 -110.2L7.9 -138.9L19.9 -126.1L14.3 -162.8L5.2 -158L4.6 -183.1L-11.2 -187.3L-2.9 -159.9L-15.8 -170.8Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"31.5,-184.9 31.4,-160.3 33,-135.8 36.2,-110.4 39.4,-83.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"13.5,-189.6 15.4,-166.6 18.5,-144.1 22,-120.8 24.3,-95.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-4.5,-194.3 -1.2,-171.7 2.7,-149.7 6,-127.2 7.4,-102.7\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-22.4,-199.1 -18.3,-175.5 -14.2,-152.7 -11.7,-129.6 -11.6,-105\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-40.4,-203.8 -36,-178 -32.4,-153 -31.1,-128.1 -32.5,-102.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><path d=\"M-58.5 -208.6L-54.2 -179.3L-51.8 -150.7L-52.4 -122.7L-55.5 -94.7L-32.5 -102.3L-11.6 -104.9L7.3 -102.6L24.3 -95.4L39.3 -83.3L52.5 -66.1L48.7 -96.1L46.5 -124.8L46.9 -152.6L49.5 -180.2Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"26.4\" y1=\"-293.6\" x2=\"-35.4\" y2=\"-309.9\" stroke=\"#15131a\" stroke-width=\"6.7\" stroke-linecap=\"round\"/><line x1=\"26.4\" y1=\"-293.6\" x2=\"-35.4\" y2=\"-309.9\" stroke=\"#8f6f47\" stroke-width=\"1.9\" stroke-linecap=\"round\"/><line x1=\"26.6\" y1=\"-294.1\" x2=\"-35.3\" y2=\"-310.4\" stroke=\"#5a4129\" stroke-width=\"0.9\" stroke-linecap=\"round\"/><line x1=\"53.2\" y1=\"-179.1\" x2=\"-62.2\" y2=\"-209.6\" stroke=\"#15131a\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"53.2\" y1=\"-179.1\" x2=\"-62.2\" y2=\"-209.6\" stroke=\"#8f6f47\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><line x1=\"53.4\" y1=\"-179.7\" x2=\"-62\" y2=\"-210.1\" stroke=\"#5a4129\" stroke-width=\"1.1\" stroke-linecap=\"round\"/><line x1=\"-6.3\" y1=\"-36.8\" x2=\"-6.3\" y2=\"-334\" stroke=\"#15131a\" stroke-width=\"9.3\" stroke-linecap=\"round\"/><line x1=\"-6.3\" y1=\"-36.8\" x2=\"-6.3\" y2=\"-334\" stroke=\"#8f6f47\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><line x1=\"-5.2\" y1=\"-36.8\" x2=\"-5.2\" y2=\"-334\" stroke=\"#5a4129\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M-6.3 -207.1L13.7 -32M-6.3 -207.1L6.8 -28.8M-6.3 -207.1L-0.1 -25.8M-6.3 -207.1L-7.2 -23.2M1 -142.9L-6.6 -139.7M3.3 -122.5L-6.7 -118.2M5.7 -102.1L-6.8 -96.7M8 -81.6L-6.9 -75.3M10.3 -61.2L-7.1 -53.8\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-11.3 -217.3L-6.3 -216.2L-1.3 -217.3L0.8 -219.8L-1.3 -222.3L-6.3 -223.3L-11.3 -222.3L-13.4 -219.8Z\" fill=\"#8a6a42\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M-6.4 -204.6L-6.3 -216.2L-11.3 -217.3L-13.5 -219.9L-11.3 -207.1L-9.7 -205.2Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M0.9 -219.9L-1.3 -217.3L-6.4 -216.2L-6.4 -204.6L-2.9 -205.2L-1.3 -207.1Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M-13.5 -219.9L-11.3 -207.1L-9.7 -205.2L-6.4 -204.6L-2.9 -205.2L-1.3 -207.1L0.9 -219.9L-1.3 -222.3L-6.3 -223.3L-11.3 -222.3Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/><polyline points=\"-6.3,-220.8 55.7,-130.7\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"-6.3,-311.1 55.7,-227.9\" fill=\"none\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-13.1 -318.8L-6.2 -315.6L-6.2 -332.9L-13 -334.7ZM-26.5 -327.4L-26.5 -313.9L-19.7 -318.2L-19.7 -332.9ZM-40 -319.8L-40 -309L-33.2 -309.6L-33.2 -321.7Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-19.7 -318.2L-13 -318.8L-13 -334.8L-19.7 -332.9ZM-26.5 -327.4L-33.2 -321.7L-33.2 -309.6L-26.5 -313.9ZM-40 -319.8L-46.8 -321.7L-46.8 -312.1L-40 -309Z\" fill=\"#85785a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-46.8 -312.1L-40 -309L-33.2 -309.6L-19.8 -318.2L-13.1 -318.8L-6.2 -315.6L-6.2 -332.9L-13 -334.8L-19.7 -332.9L-33.3 -321.7L-40 -319.8L-46.8 -321.7Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"-60.5\" y1=\"-80.6\" x2=\"-60.5\" y2=\"-198.3\" stroke=\"#15131a\" stroke-width=\"7.7\" stroke-linecap=\"round\"/><line x1=\"-60.5\" y1=\"-80.6\" x2=\"-60.5\" y2=\"-198.3\" stroke=\"#8f6f47\" stroke-width=\"2.9\" stroke-linecap=\"round\"/><line x1=\"-59.7\" y1=\"-80.6\" x2=\"-59.7\" y2=\"-198.3\" stroke=\"#5a4129\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M-41 -114.5L-45.1 -119.5L-47.5 -115.8L-51.2 -112.5ZM-53 -125.7L-62.7 -131.6L-66.6 -117.1L-71.7 -102.9L-61.5 -108.9L-56.5 -117.1ZM-73.9 -137L-86.7 -142.5L-86.7 -142.5L-89.5 -113.3L-92.3 -84.2L-82 -94.4L-77.5 -115.6Z\" fill=\"#7a3327\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-45 -119.5L-40.9 -114.2L-40.8 -114.3L-45.4 -124.6ZM-62.7 -131.6L-53 -125.7L-52.9 -136.1L-56.9 -148.9L-65 -166.4L-62.1 -147.9ZM-72.3 -159.7L-72.9 -183.3L-81 -200.7L-86.7 -142.4L-73.9 -137Z\" fill=\"#8f4334\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-56.6 -117L-61.5 -108.9L-51.2 -112.5L-47.5 -115.8L-45.1 -119.5L-53 -125.7ZM-77.6 -115.5L-82 -94.4L-71.7 -102.9L-66.6 -117.1L-62.7 -131.6L-73.9 -137Z\" fill=\"#bcae89\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-45.3 -124.6L-48.9 -131.7L-56.9 -148.9L-52.9 -136.1L-53 -125.7L-45 -119.5ZM-72.3 -159.7L-73.9 -137L-62.7 -131.6L-62.1 -147.9L-64.9 -166.1L-72.9 -183.3Z\" fill=\"#d3c6a3\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"-49,-131.7 -45.5,-124.9 -45.1,-119.6 -47.7,-115.8 -51.3,-112.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-57,-148.9 -53.1,-136.4 -53,-125.8 -56.6,-117.1 -61.5,-109\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-65,-166.1 -62.1,-148 -62.8,-131.7 -66.7,-117 -71.8,-102.9\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><polyline points=\"-73,-183.3 -72.4,-159.6 -74,-137.1 -77.6,-115.6 -82,-94.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"0.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.35\"/><path d=\"M-92.3 -84.2L-82 -94.4L-71.7 -102.9L-61.5 -108.9L-51.2 -112.5L-40.7 -114.5L-81 -200.7Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"-41\" y1=\"-114.5\" x2=\"-81\" y2=\"-200.5\" stroke=\"#15131a\" stroke-width=\"6.7\" stroke-linecap=\"round\"/><line x1=\"-41\" y1=\"-114.5\" x2=\"-81\" y2=\"-200.5\" stroke=\"#8f6f47\" stroke-width=\"1.9\" stroke-linecap=\"round\"/><line x1=\"-40.6\" y1=\"-114.7\" x2=\"-80.5\" y2=\"-200.7\" stroke=\"#5a4129\" stroke-width=\"0.9\" stroke-linecap=\"round\"/><path d=\"M-55.9 -12.7L-36.9 -17.5L-20.4 -23.4L2.3 -33.6L2.3 -61L-12.6 -54.2L-28.5 -47.9L-37 -45L-56 -40.3L-73.4 -35L-73.4 -7.4ZM-9.7 -37.1L-16.1 -33.9L-16.1 -45.5L-9.7 -48.7ZM-33.8 -38.6L-27.4 -41.8L-27.4 -30.2L-33.8 -27ZM-47.4 -24.4L-53.8 -21.2L-53.8 -32.8L-47.4 -36Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-65.4 -80.6L-78.1 -72.7L-83.8 -68.4L-89 -63.9L-93.3 -58.9L-103.8 -50.3L-73.3 -35L-56 -40.3L-37 -45L-28.5 -47.9L-12.6 -54.2L2.4 -61L-51.7 -88.1Z\" fill=\"#9a8562\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-103.9 -50.3L-103.9 -22.7L-73.4 -7.5L-73.3 -35ZM-102.5 -41.5L-97.8 -39.1L-97.8 -27.6L-102.5 -29.9ZM-90.2 -23.7L-94.8 -26.1L-94.8 -37.7L-90.2 -35.3ZM-87.2 -33.8L-82.5 -31.5L-82.5 -19.9L-87.2 -22.3ZM-79.6 -18.5L-79.6 -30L-74.9 -27.7L-74.9 -16.1Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-9.7 -37.1L-9.7 -48.7L-16.1 -45.5L-16.1 -33.9ZM-47.4 -36L-53.8 -32.8L-53.8 -21.2L-47.4 -24.4Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-102.5 -41.5L-102.5 -29.9L-97.8 -27.6L-97.8 -39.1ZM-90.2 -35.3L-94.8 -37.7L-94.8 -26.1L-90.2 -23.7ZM-82.5 -19.9L-82.5 -31.5L-87.2 -33.8L-87.2 -22.3ZM-74.9 -16.1L-74.9 -27.7L-79.6 -30L-79.6 -18.5Z\" fill=\"#c9a94e\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-33.8 -27L-27.4 -30.2L-27.4 -41.8L-33.8 -38.6Z\" fill=\"#6b5a2c\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-103.9 -50.2L-103.9 -22.7L-73.4 -7.4L-55.9 -12.7L-37 -17.5L-28.5 -20.3L-12.7 -26.7L2.3 -33.6L2.3 -61.1L-51.7 -88.1L-65.4 -80.6L-78.1 -72.7L-83.8 -68.4L-89 -63.9L-93.3 -58.9Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M-77 -97.7L-73.4 -100L-73.4 -109.2L-77 -106.8ZM-84 -101.8L-84 -92.6L-80.6 -95.2L-80.6 -104.4ZM-87.2 -90L-87.2 -99.1L-90.1 -96.3L-90.1 -87.2ZM-94.9 -81.5L-92.7 -84.2L-92.7 -93.4L-94.9 -90.2ZM-102.5 -85.2L-100.9 -84.5L-100.9 -86.3ZM-26.5 -81.6L-26.5 -72.4L-26.5 -72.3L-21.6 -74.1L-21.6 -83.4ZM-31.5 -79.8L-36.6 -78.1L-36.6 -68.8L-31.5 -70.5ZM-47.6 -65.7L-42 -67.2L-42 -76.5L-47.6 -75ZM-59.9 -63.3L-53.5 -64.4L-53.5 -73.7L-59.9 -72.6ZM-75.5 -57.3L-67.6 -60.3L-67.6 -69.6L-75.5 -66.5Z\" fill=\"#85785a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-73.4 -100.1L-66 -96.4L-65.9 -110.6L-73.4 -114.4ZM-58.6 -92.7L-51.3 -89L-51.2 -103.3L-58.7 -107ZM-36.6 -83.2L-36.5 -81.7L-36.4 -95.9L-43.9 -99.6L-43.9 -85.3L-38.5 -82.6ZM-26.5 -81.6L-21.6 -83.4L-21.6 -88.5L-29.1 -92.2L-29.1 -85.7L-26.5 -86.7ZM-91.3 -65.3L-91.2 -79.6L-107 -87.5L-107 -73.1ZM-75.5 -57.3L-75.4 -71.7L-83.4 -75.7L-83.4 -61.3Z\" fill=\"#7a3327\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-80.7 -109.4L-80.6 -95.2L-77 -97.7L-77 -112ZM-87.3 -104.1L-87.2 -99.1L-87.2 -90L-84 -92.6L-84 -106.9ZM-92.7 -84.2L-90.1 -87.2L-90.1 -101.5L-92.8 -98.4ZM-100.9 -84.5L-94.9 -81.5L-94.9 -95.3L-101 -91.3ZM-31.6 -84.9L-31.5 -70.5L-26.5 -72.3L-26.5 -86.7ZM-42 -67.2L-36.6 -68.8L-36.6 -83.2L-42.1 -81.6ZM-53.5 -64.4L-47.6 -65.7L-47.6 -80.1L-53.7 -78.8ZM-67.8 -74.7L-67.6 -69.6L-67.6 -60.3L-59.9 -63.3L-59.9 -77.7Z\" fill=\"#55241a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-58.7 -101.9L-66 -105.6L-66 -96.4L-58.7 -92.7ZM-43.9 -94.5L-51.3 -98.2L-51.3 -89L-43.9 -85.3ZM-36.4 -81.6L-32.2 -79.5L-31.6 -79.7L-31.6 -84.9L-29.1 -85.7L-29.1 -87.1L-36.5 -90.8ZM-91.3 -74.5L-91.3 -65.2L-83.4 -61.3L-83.4 -70.5Z\" fill=\"#b3a37a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-53.7 -73.7L-53.7 -78.8L-47.6 -80.1L-47.6 -75L-42.1 -76.4L-42.1 -81.6L-38.5 -82.6L-73.4 -100.1L-87.3 -89.9L-92.8 -84.1L-94.7 -81.4L-91.2 -79.6L-91.2 -74.4L-83.4 -70.5L-83.4 -75.7L-75.4 -71.7L-75.4 -66.6L-67.8 -69.6L-67.8 -74.7L-59.9 -77.7L-59.9 -72.6ZM-36.4 -81.6L-36.6 -78.1L-32.2 -79.5Z\" fill=\"#9a8562\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-31.6 -70.5L-47.6 -65.7L-59.9 -63.3L-75.5 -57.3L-75.5 -33.3L-60 -39.3L-42.1 -43.2L-21.6 -50.1L-21.6 -74.1Z\" fill=\"#3f2c1a\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-107 -49.1L-75.5 -33.3L-75.5 -57.3L-107 -73.1ZM-98.6 -63.2L-98.6 -51.6L-105 -54.9L-105 -66.4ZM-94.5 -61.2L-88.1 -57.9L-88.1 -46.4L-94.5 -49.6ZM-84 -44.3L-84 -55.9L-77.6 -52.7L-77.6 -41.1Z\" fill=\"#6e4f30\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-98.6 -51.6L-98.6 -63.2L-105 -66.4L-105 -54.9ZM-88.1 -46.4L-88.1 -57.9L-94.5 -61.2L-94.5 -49.6ZM-77.6 -41.1L-77.6 -52.7L-84 -55.9L-84 -44.3Z\" fill=\"#c9a94e\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polyline points=\"-99.1,-69.2 -91.2,-65.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-99.1,-57.2 -91.2,-53.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-91.2,-65.3 -83.3,-61.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-91.2,-53.3 -83.3,-49.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-83.3,-61.3 -75.4,-57.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-83.3,-49.3 -75.4,-45.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-75.4,-57.4 -67.7,-60.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-75.4,-45.4 -67.7,-48.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-67.7,-60.4 -60,-63.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-67.7,-48.4 -60,-51.4\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-60,-63.4 -53.6,-64.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-60,-51.4 -53.6,-52.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-53.6,-64.5 -47.7,-65.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-53.6,-52.5 -47.7,-53.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-47.7,-65.8 -42,-67.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-47.7,-53.8 -42,-55.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-42,-67.2 -36.7,-68.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-42,-55.2 -36.7,-56.8\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-36.7,-68.8 -31.5,-70.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-36.7,-56.8 -31.5,-58.5\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-31.5,-70.5 -26.5,-72.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-31.5,-58.5 -26.5,-60.3\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-26.5,-72.3 -21.7,-74.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-26.5,-60.3 -21.7,-62.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><polyline points=\"-107,-73.1 -99.1,-69.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.9\"/><polyline points=\"-107,-61.1 -99.1,-57.2\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.55\"/><path d=\"M-107 -87.5L-107 -49.1L-75.5 -33.3L-60 -39.3L-42.1 -43.2L-21.6 -50.1L-21.6 -88.5L-29.1 -92.2L-29.2 -87.1L-36.4 -90.7L-36.4 -95.9L-43.9 -99.6L-43.9 -94.5L-51.1 -98.1L-51.2 -103.3L-58.7 -107L-58.7 -101.9L-65.9 -105.5L-65.9 -110.6L-73.4 -114.4L-73.4 -109.2L-77 -106.9L-77 -112L-80.7 -109.4L-80.7 -104.3L-83.9 -101.8L-84 -106.9L-87.3 -104.1L-87.3 -99L-90.1 -96.4L-90.1 -101.5L-92.8 -98.4L-92.8 -93.2L-94.8 -90.3L-94.9 -95.3L-101 -91.3L-101 -86.2L-102.5 -85.3Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><line x1=\"-92.3\" y1=\"-71.6\" x2=\"-92.3\" y2=\"-93.3\" stroke=\"#15131a\" stroke-width=\"6.2\" stroke-linecap=\"round\"/><line x1=\"-92.3\" y1=\"-71.6\" x2=\"-92.3\" y2=\"-93.3\" stroke=\"#4a4747\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"-91.9\" y1=\"-71.6\" x2=\"-91.9\" y2=\"-93.3\" stroke=\"#2b292b\" stroke-width=\"0.7\" stroke-linecap=\"round\"/><path d=\"M-95.2 -103.2L-95.6 -103.9L-95.6 -91.4L-94.6 -89.6L-91.3 -89.3L-91.3 -102.7Z\" fill=\"#c9a94e\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-91.9 -108.6L-93.1 -108.3L-96.3 -105.3L-95.2 -103.2L-91.2 -102.7L-88.1 -104L-89.3 -106.2Z\" fill=\"#5a5757\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-91.3 -89.4L-89 -90.5L-89 -103.8L-91.3 -102.7Z\" fill=\"#8f7430\" stroke=\"#15131a\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M-96.3 -105.3L-95.6 -103.9L-95.6 -91.4L-94.6 -89.6L-91.3 -89.3L-89 -90.5L-89 -103.8L-88.1 -104L-89.3 -106.2L-91.9 -108.7L-93.1 -108.3Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M-80.8 41.2L-74.5 38.1L-80.4 -18.4L-85.7 -9Z\" fill=\"#2e2015\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-82.4 40.5L-80.8 41.3L-85.7 -9L-87.3 -9.7Z\" fill=\"#553d26\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-80.4 -18.5L-82 -19.3L-87.3 -9.7L-85.7 -8.9Z\" fill=\"#6b5133\" stroke=\"#15131a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M-87.3 -9.7L-82.4 40.5L-80.8 41.3L-74.5 38.1L-80.4 -18.6L-82 -19.3Z\" fill=\"none\" stroke=\"#15131a\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>"
     },
     "sommetDesVues": -346,
-    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 07 l.172-178). Mâts : un par 25 m de long, que le livre ne compte pas."
+    "maison": "Disponibilité que le livre n’imprime pas : un navire marchand ou un drakkar, Rare comme la grande barge (MSRC 32 l.21-27). Mâts : un par 25 m de long, que le livre ne compte pas."
   },
   {
     "id": "galere-de-guerre",
@@ -3629,7 +3629,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.98"
+      "note": "MDG 54 l.97"
     },
     "purchase": {
       "price": {
@@ -3639,7 +3639,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -3853,7 +3853,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.99"
+      "note": "MDG 54 l.98"
     },
     "purchase": {
       "price": {
@@ -3863,7 +3863,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4041,7 +4041,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.100"
+      "note": "MDG 54 l.99"
     },
     "purchase": {
       "price": {
@@ -4051,7 +4051,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4214,7 +4214,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.101"
+      "note": "MDG 54 l.100"
     },
     "purchase": {
       "price": {
@@ -4224,7 +4224,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4402,7 +4402,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.102"
+      "note": "MDG 54 l.101"
     },
     "purchase": {
       "price": {
@@ -4412,7 +4412,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4572,7 +4572,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.103"
+      "note": "MDG 54 l.102"
     },
     "purchase": {
       "price": {
@@ -4582,7 +4582,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4870,7 +4870,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.104"
+      "note": "MDG 54 l.103"
     },
     "purchase": {
       "price": {
@@ -4880,7 +4880,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -4994,7 +4994,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 93,
-      "note": "MDG 12 l.105"
+      "note": "MDG 54 l.104"
     },
     "purchase": {
       "price": {
@@ -5004,7 +5004,7 @@
       },
       "availability": "exotique"
     },
-    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 07 l.172-178).",
+    "maison": "Disponibilité que le livre n’imprime pas : un navire de guerre ou d’outre-mer, Exotique comme le bateau de patrouille (MSRC 32 l.21-27).",
     "voies": [
       {
         "voie": {
@@ -5242,7 +5242,7 @@
       "page": 76,
       "note": "SWC 05 l.25"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 10,
     "chargement": 16,
     "traction": {
@@ -5339,7 +5339,7 @@
       "page": 79,
       "note": "SWC 05 l.143-149"
     },
-    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 20 et altitude maximum de 1500 pieds : ceux du gyrocoptère, le livre n’en imprime aucun. Sa « small bolt thrower » est l’Œil d’Aigle, la seule que sert un homme seul ; douze carreaux.",
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 20 et altitude maximum de 1500 pieds : ceux du gyrocoptère, le livre n’en imprime aucun. Sa « small bolt thrower » est l’Œil d’Aigle, la seule que sert un homme seul ; douze carreaux.",
     "enc": 10,
     "traction": {
       "par": "animaux",
@@ -5456,7 +5456,7 @@
       "page": 79,
       "note": "SWC 05 l.143-149"
     },
-    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 8, celui de la bête qui le tire.",
+    "maison": "Nom français maison. Char léger dont il garde les chiffres (SWC 05 l.25) ; sa Contenance de navire est le chargement du char, sa longueur de 3 m et sa Manœuvrabilité 0 sont des valeurs maison. EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Mouvement 8, celui de la bête qui le tire.",
     "enc": 10,
     "traction": {
       "par": "animaux",
@@ -5561,7 +5561,7 @@
       "page": 76,
       "note": "SWC 05 l.26"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 20,
     "chargement": 24,
     "traction": {
@@ -5655,7 +5655,7 @@
       "page": 76,
       "note": "SWC 05 l.27"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 15,
     "chargement": 24,
     "traction": {
@@ -5754,7 +5754,7 @@
       "page": 76,
       "note": "SWC 05 l.28"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 25,
     "chargement": 24,
     "traction": {
@@ -5853,7 +5853,7 @@
       "page": 76,
       "note": "SWC 05 l.29"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette.",
     "enc": 50,
     "chargement": 32,
     "traction": {
@@ -5947,7 +5947,7 @@
       "page": 60,
       "note": "TOS 24 l.29"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
     "enc": 15,
     "chargement": 26,
     "traction": {
@@ -6036,7 +6036,7 @@
       "page": 60,
       "note": "TOS 24 l.30"
     },
-    "maison": "EDOC 07 l.190 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
+    "maison": "EDOC 044 l.9 range les chars parmi les charrettes : la Pénalité de Couvert et la table de coque sont celles de la charrette. Le livre n’imprime aucun prix : il ne se vend pas.",
     "enc": 20,
     "chargement": 30,
     "traction": {
@@ -6222,7 +6222,7 @@
         }
       ]
     },
-    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 12 l.226-234). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
+    "maison": "Nom français maison. TOS 24 l.46 imprime « Armoured » sans matériau : Blindage de bronze, le plus léger des deux (MDG 56 l.32-39). Empreinte de 4 cases, celle des navires de 50 m. Douze carreaux par pièce. TOS 24 n’imprime pas de prix : le navire ne s’achète pas.",
     "voies": [
       {
         "voie": {
@@ -7612,7 +7612,7 @@
         }
       ]
     },
-    "maison": "La table imprime une Contenance de 600 et 30 mètres de long (DPG 30 l.44), le texte 800 et 30 pieds (l.71, l.73) : la table vaut. Le couvert de ses bords bas est celui de la barge fluviale (AA 10 l.23).",
+    "maison": "La table imprime une Contenance de 600 et 30 mètres de long (DPG 30 l.44), le texte 800 et 30 pieds (l.71, l.73) : la table vaut. Le couvert de ses bords bas est celui de la barge fluviale (AA 76 l.15).",
     "purchase": {
       "price": {
         "gold": 500,
@@ -9811,7 +9811,7 @@
       },
       "availability": "rare"
     },
-    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus. Mâts : un par 25 m de long, que le livre ne compte pas."
+    "maison": "Disponibilité et Encombrement non imprimés, ni la longueur et le Mouvement à l’échelle fluviale : ceux de la Grande barge (MSRC 26), le Mouvement un cran au-dessus. Mâts : un par 25 m de long, que le livre ne compte pas."
   },
   {
     "id": "navire-dragon",
@@ -11148,11 +11148,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 33,
-      "note": "MDG 04 l.142-150"
+      "note": "MDG 21 l.31-39"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -11164,7 +11164,7 @@
         }
       ]
     },
-    "maison": "Le livre n’imprime ni prix ni Encombrement : elle ne s’achète pas, et pèse à bord ce que pèse la foreuse naine, l’autre machine de métal à quatre places. Profondeur sûre : 112,5 m, en pieds. Un navire la met à l’eau et la remonte au bout d’un câble. Le livre ne dit pas comment sa coque se répare : comme celle d’un véhicule, par le Métier de l’Ingénieur qui la sert (EDOC 07 l.351-355). #7491",
+    "maison": "Le livre n’imprime ni prix ni Encombrement : elle ne s’achète pas, et pèse à bord ce que pèse la foreuse naine, l’autre machine de métal à quatre places. Profondeur sûre : 112,5 m, en pieds. Un navire la met à l’eau et la remonte au bout d’un câble. Le livre ne dit pas comment sa coque se répare : comme celle d’un véhicule, par le Métier de l’Ingénieur qui la sert (EDOC 047 l.42-46). #7491",
     "enc": 60,
     "voies": [
       {

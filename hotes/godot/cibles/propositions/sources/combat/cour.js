@@ -96,7 +96,7 @@ const poserSurLeChamp = () => document.querySelectorAll('#ui [data-sur]').forEac
 // Partagé avec la page de rendu, chargée avant ce script.
 Object.assign(globalThis, { poserSurLeChamp });
 const GOBELIN = VAR === 'seconde' ? [11, 9] : VAR === 'montee' ? MONTURE : [12, -1];
-/* AA 10 l.169, l.171 : la case que le curseur survole, centre de l'aire du tir indirect */
+/* AA 78 l.35, l.37 : la case que le curseur survole, centre de l'aire du tir indirect */
 const IMPACT = [14, 6];
 const SUJET = BERTA_JOUE ? BERTA : HEROS;
 const CIBLES = FIN || est('round', 'determination', 'retirer', 'siege') ? [] : est('seconde', 'tirRapide') ? [ORC, GOBELIN] : VAR === 'montee' ? [GOBELIN] : SURVOL || ETAT === 'jet' ? [ORC] : [];
@@ -285,7 +285,7 @@ if (!PERDU) {
 }
 if (VAR !== 'victoire') {
   objet(...ORC, (g, p) => pion(g, p, { genre: 'orc', camp: 'ennemis', cible: CIBLES.includes(ORC) || (!CALME && !est('determination', 'retirer', 'montee', 'siege')), pv: PV_ORC / 14 }));
-  /* LDB 14 l.180 : le couple monté, le cavalier en selle sur sa monture */
+  /* LDB 14 l.178 : le couple monté, le cavalier en selle sur sa monture */
   if (VAR === 'montee') objet(...GOBELIN, (g, [x, y]) => {
     el(g, 'ellipse', { cx: x, cy: y, rx: 48, ry: 22, fill: '#e0553a', opacity: .5, filter: 'url(#f6)' });
     cheval(g, [x, y]);

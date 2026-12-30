@@ -130,7 +130,7 @@ describe('la porte en combat (#6097)', () => {
   });
 });
 
-describe('les volets d’une croisée (MDG 12 l.364)', () => {
+describe('les volets d’une croisée (MDG 56 l.168)', () => {
   /** La pièce (1,1) aux volets clos au nord, le héros devant. */
   function devantLesVolets(battle: boolean) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });

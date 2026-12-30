@@ -102,7 +102,7 @@ function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
   expect({ misPar: v.misHorsDeCombatPar, onSlain: aMisHorsDeCombat(v), onKill: aTue(a), fait: a.misHorsDeCombat })
     .toEqual({ misPar: a.id, onSlain: true, onKill: true, fait: [v.id] });
 }
-/** Projectile arcane de test (LDB 46 l.101) : Dégâts 8 + DR + BFM. */
+/** Projectile arcane de test (LDB 46 l.104) : Dégâts 8 + DR + BFM. */
 const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
 
 const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
@@ -160,7 +160,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
 });
 
 describe('#5347 — les autres chemins à auteur connu', () => {
-  it('le Tir de zone (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
+  it('le Tir de zone (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 42 l.5', () => {
     const { H, E, T } = duel('ennemis');
     E.important = true;
     E.wounds.current = 1;
@@ -187,7 +187,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expectHorsDeCombatPar(E, H);
   });
 
-  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
+  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.250', () => {
     const { H, E } = duel('ennemis');
     E.wounds = blessuresDeBase(8, 8, E);
     g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], duration: { scale: 'rounds', left: 3 }, casterId: H.id, perRound: surLOccupant(
@@ -268,7 +268,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expectHorsDeCombatPar(E, H);
   });
 
-  it('le premier sang (NADJ 06 l.175) : la cible touchée sort de la rencontre, l’auteur est l’attaquant', () => {
+  it('le premier sang (NADJ 21 l.125) : la cible touchée sort de la rencontre, l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemis');
     E.important = true;
     E.wounds = blessuresDeBase(40, 40, E);

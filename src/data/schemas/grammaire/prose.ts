@@ -22,6 +22,7 @@ import { PROSE_INLINE_TOLEREE } from './prose-inline';
 import { PROSES_NOMMEES, type CheminProseDeScene, type ProseNommee } from './champs-prose-de-scene';
 import { nommerChamps, metaDesChamps, type MetaDesChamps } from './meta';
 import { estObjet } from '../../../lib/objet.mjs';
+import { tableTotale } from '../../../lib/tableTotale';
 
 export const META_PROSE = { desc: { label: 'texte' }, descRef: { label: 'adresse du texte' } };
 export const META_ADAPTE_DE = { adapteDe: { label: 'adapté de' } };
@@ -40,9 +41,11 @@ export function declarationProseNommee(noeud: unknown): ProseNommee | undefined 
   return declaration ? PROSES_NOMMEES[declaration.chemin] : undefined;
 }
 
+const TEXTES_REQUIS = tableTotale(Object.values(PROSES_NOMMEES).map((d) => d.champ), (champ) => z.string().regex(/\S/, `${champ} vide.`));
+
 export function proseNommee<S extends z.ZodRawShape, C extends CheminProseDeScene>(schema: z.ZodObject<S>, chemin: C): z.ZodObject<z.util.Extend<S, z.util.Writeable<ChampsNommes<C>>>> {
   const definition = PROSES_NOMMEES[chemin];
-  const texte = definition.presence === 'requis' ? z.string().regex(/\S/, `${definition.champ} vide.`) : z.string().optional();
+  const texte = definition.presence === 'requis' ? TEXTES_REQUIS[definition.champ] : z.string().optional();
   const champs = (definition.porteur === 'adresse' ? { ...champsProse(), ...champAdapteDe() } : {
     [definition.champ]: texte,
     source: sourceRefSchema.optional(),

@@ -87,11 +87,11 @@ describe('Détermination « ignorer modifs de critique » (LDB 17 l.60) annule l
  *   - Retirez un État : si vous retirez l'État à Terre, regagnez 1 Point de Blessure lorsque vous vous
  *     mettez debout. »
  * Aucun ne touche une MALADIE : le canal `maladie` n'est dans AUCUN annulateur. Ce qu'une dépense peut
- * faire pour un malade, c'est suspendre le SYMPTÔME qui porte un État (LDB 20 l.170), jamais lever ses
+ * faire pour un malade, c'est suspendre le SYMPTÔME qui porte un État (LDB 20 l.164), jamais lever ses
  * pénalités continues.
  */
 describe('la Détermination ne lève AUCUNE pénalité de MALADIE (LDB 17 l.59-61)', () => {
-  // Fièvre (LDB 20 l.170) = −10 aux Tests Physiques/Sociaux ; `characteristics` requis (le collecteur itère ses clés).
+  // Fièvre (LDB 20 l.164) = −10 aux Tests Physiques/Sociaux ; `characteristics` requis (le collecteur itère ses clés).
   const sick = () => C({ characteristics: { force: 30, sociabilite: 30 } as never, diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] } as never] });
   it('actif : fièvre = −10 aux Tests de Force, la Force elle-même intacte', () => {
     expect(passiveTestMod(sick(), 'force')).toBe(-10);

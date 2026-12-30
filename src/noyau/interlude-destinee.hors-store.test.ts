@@ -98,7 +98,7 @@ describe('Destinée (CRB 021 l.203)', () => {
   });
 });
 
-describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
+describe('tirer sa prédiction (LDB 10 l.313 ; CRB 021 l.203)', () => {
   it.each([
     [undefined, 'destinee', 'tableau-des-destinees'],
     ['5e', TALENT, TABLE],

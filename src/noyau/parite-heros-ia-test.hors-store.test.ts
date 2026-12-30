@@ -123,7 +123,7 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
     });
   });
 
-  it('Main ensanglantée (Test de Dextérité Accessible, AA 07 l.117)', () => {
+  it('Main ensanglantée (Test de Dextérité Accessible, AA 46 l.49)', () => {
     const { H, E } = jumeauxSonnes();
     H.handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');

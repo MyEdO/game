@@ -190,7 +190,7 @@ describe('`offresDEtablissementSchema` — l’offre d’un établissement n’a
   });
 });
 
-describe('le nombre d’Étapes d’une route est une valeur de scénario tracée (EDOC 8 l.23)', () => {
+describe('le nombre d’Étapes d’une route est une valeur de scénario tracée (EDOC 050 l.5)', () => {
   const avecEtapes = (provenances: Record<string, { maison: string }>) => carte((c) => Object.assign(c.routes[LIBRE], { etapes: 3, provenances }));
 
   it('posé sans provenance, il est refusé', () => {

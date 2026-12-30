@@ -16,7 +16,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Trait « Contagieux (Type) » — EDO App.2 l.228-230 : « La créature héberge la maladie indiquée, et
+ * Trait « Contagieux (Type) » — EDO 82 l.59-61 : « La créature héberge la maladie indiquée, et
  * elle peut la transmettre au toucher. Dans ce cas, la victime doit tester s'il y a Contraction, mais
  * le Test est de 2 niveaux plus difficile que la normale. Si la maladie est contractée, son incubation
  * est changée en “Instantanée”. » 100 % DONNÉE (traits.json : effet onHit → op `exposeDisease`
@@ -34,7 +34,7 @@ const mk = (p: Partial<Combatant> = {}): Combatant =>
 
 const get = (() => ({ battle: { combatants: [] } })) as never;
 
-describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', () => {
+describe('Contagieux (Type) — transmission au toucher (EDO 82 l.59-61)', () => {
   it('touche SANS perte de PB → exposition quand même (« au toucher », ≠ Infecté), avec shift −2 + instant', () => {
     const atk = mk({ traits: [{ id: 'contagieux', arg: 'fievre-du-rongeur' }] as never });
     const vic = mk({ id: 'v', camp: 'groupe' });

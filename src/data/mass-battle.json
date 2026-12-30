@@ -7,7 +7,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 82,
-      "note": "ADE II 08 l.34, « Théâtre de guerre » — Remarque de PUISSANCE DE BATAILLE"
+      "note": "ADE II 27 l.20, « Théâtre de guerre » — Remarque de PUISSANCE DE BATAILLE"
     }
   },
   "powerEstimate": [
@@ -20,7 +20,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.22-32, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
+        "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       }
     },
     {
@@ -32,7 +32,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.22-32, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
+        "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       }
     },
     {
@@ -45,9 +45,9 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.22-32, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
+        "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
-      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
+      "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     },
     {
       "id": "avantagee",
@@ -59,9 +59,9 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.22-32, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
+        "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
-      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
+      "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     },
     {
       "id": "ecrasante",
@@ -73,9 +73,9 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.22-32, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
+        "note": "ADE II 27 l.8-18, « Théâtre de guerre » — PUISSANCE DE BATAILLE"
       },
-      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
+      "maison": "Seuil maison (ADE II 27 l.10, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     }
   ],
   "mightModifiers": [
@@ -111,7 +111,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : Armure portée au corps de 1 ou moins ET meilleure arme +4 ou moins, chez tous les membres ; un OU rendrait Mal équipée toute troupe à l'arme simple (+4)."
     },
@@ -157,9 +157,9 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
-      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
+      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de ADE II 27 l.34, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "lanceurs-de-sorts",
@@ -199,7 +199,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : un membre du Groupe Magie (sorciers, vampires) ou porteur du Talent Béni ou Invocation (prêtres)."
     },
@@ -272,7 +272,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
@@ -313,7 +313,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
@@ -335,7 +335,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
@@ -357,7 +357,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
@@ -379,7 +379,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
@@ -401,7 +401,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
-        "note": "ADE II 08 l.36-46, « Théâtre de guerre » — Modificateurs de Puissance"
+        "note": "ADE II 27 l.22-32, « Théâtre de guerre » — Modificateurs de Puissance"
       },
       "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     }
@@ -428,7 +428,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 89,
-        "note": "ADE II 08 l.284, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
+        "note": "ADE II 29 l.175, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
       }
     },
     {
@@ -440,7 +440,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 89,
-        "note": "ADE II 08 l.285, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
+        "note": "ADE II 29 l.176, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
       }
     },
     {
@@ -452,7 +452,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 89,
-        "note": "ADE II 08 l.286, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
+        "note": "ADE II 29 l.177, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
       }
     },
     {
@@ -464,7 +464,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 89,
-        "note": "ADE II 08 l.287, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
+        "note": "ADE II 29 l.178, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
       }
     },
     {
@@ -476,7 +476,7 @@
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 89,
-        "note": "ADE II 08 l.288, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
+        "note": "ADE II 29 l.179, « Théâtre de guerre » — BARRICADES ET PROTECTIONS TYPIQUES"
       }
     }
   ],
@@ -546,7 +546,7 @@
         "label": "Tempête",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -561,7 +561,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.313, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.204, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "occupants": [
           {
@@ -693,7 +693,7 @@
         "label": "Pièges",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -708,7 +708,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.314, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.205, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "occupants": [
           {
@@ -875,7 +875,7 @@
         "label": "Armes de siège",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -890,7 +890,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.315, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.206, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "finDeRound": {
           "kind": "test",
@@ -941,7 +941,7 @@
         "label": "Influence corruptrice",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -956,7 +956,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.316, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.207, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "finDeRound": {
           "kind": "test",
@@ -1044,7 +1044,7 @@
         "label": "Nuage toxique",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1059,7 +1059,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.317, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.208, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "visibilite": {
           "id": "brouillard"
@@ -1157,7 +1157,7 @@
         "label": "Broussailles gênantes",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1172,7 +1172,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.318, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.209, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "occupants": [
           {
@@ -1207,7 +1207,7 @@
         "label": "Rivière",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1222,7 +1222,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.319, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.210, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "bande": {
           "metres": 4,
@@ -1313,7 +1313,7 @@
         "label": "Brasier",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1328,7 +1328,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.320, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.211, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "occupants": [
           {
@@ -1393,7 +1393,7 @@
         "label": "Retour à la vie",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1408,7 +1408,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.321, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.212, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "releve": true,
         "fin": {
@@ -1425,7 +1425,7 @@
         "label": "Peur",
         "descRef": {
           "book": "archives-de-l-empire-2",
-          "ch": "08",
+          "ch": "29",
           "parts": [
             {
               "kind": "cellule",
@@ -1440,7 +1440,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 90,
-          "note": "ADE II 08 l.322, « Théâtre de guerre » — Facteurs environnementaux"
+          "note": "ADE II 29 l.213, « Théâtre de guerre » — Facteurs environnementaux"
         },
         "puissance": -10,
         "fin": {

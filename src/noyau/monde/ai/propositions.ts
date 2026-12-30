@@ -72,7 +72,7 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
 /** Les gestes offerts par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
- *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397 */
+ *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 10 l.113 ; VDM 33 l.165 */
 export function proposerLesGestesOfferts(ia: Choix): void {
   for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
@@ -120,7 +120,7 @@ export function proposerSaPriere(ia: Choix): void {
   }, 0);
   if (valeur > 0) ia.candidates.push(aLaPart({ action: { kind: 'prier' }, kind: 'prier', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: '', coord: null }, survieSurPlace(ia)));
 }
-/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.128-132) :
+/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.131-135) :
  *  l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de l'incantation. L'une et l'autre s'escomptent par la
  *  survie du lanceur (`survieSurPlace`). */
 export function proposerLesSorts(ia: Choix): void {
@@ -145,7 +145,7 @@ export function proposerLesSorts(ia: Choix): void {
   }
 }
 /** Une arme de tir à recharger (`reloadNeeded`), une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
- *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.33 */
+ *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.333 ; CRB 086 l.296 ; LDB 21 l.33 */
 export function proposerLaRecharge(ia: Choix): void {
   if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0 && (!ia.tirsRetenus.length || ia.hasMeleeWeapon)) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
   ia.candidates.push({ action: { kind: 'rechargement' }, kind: 'rechargement', utility: 0, targetId: '', coord: null });
@@ -178,7 +178,7 @@ export function proposerLaMelee(ia: Choix): void {
     }
   }
 }
-/** AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300. */
+/** AA 77 l.3-7, AA 78 l.5 ; ADE II 29 l.140, l.149, l.183, l.187-191. */
 export function proposerLesAssauts(ia: Choix): void {
   for (const { cible, attaque, approche, poussee } of ia.attaquesDeStructure) {
     const targetId = cible.id;
@@ -198,7 +198,7 @@ export function proposerLesAssauts(ia: Choix): void {
     }
   }
 }
-/** LDB 10 l.767-773 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
+/** LDB 10 l.763-769 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
  *  −10 aux défenses, poids d'ingénierie. */
 export function proposerLesDeuxArmes(ia: Choix): void {
   const paire = ia.input.paireDesDeuxArmes;
@@ -244,7 +244,7 @@ export function proposerLaReposition(ia: Choix): void {
     if (gain > 0) ia.candidates.push({ action: { kind: 'deplacement', to, thenTargetId: refEnemy.id }, kind: 'deplacement', utility: gain, targetId: refEnemy.id, coord: to });
   }
 }
-/** SERVIR UNE PIÈCE DE SIÈGE (MDG 12) : un combattant adjacent à un emplacement/coque portant un poste NON
+/** SERVIR UNE PIÈCE DE SIÈGE (MDG 54-58) : un combattant adjacent à un emplacement/coque portant un poste NON
  *  servi peut en devenir le chef (l'arme de siège lui est octroyée ; Action gratuite, LDB 13 l.106, puis l'IA re-décide).
  *  Utilité NEUTRE (0) : c'est une PRÉPARATION (comme Recharger), choisie SEULEMENT faute d'attaque/approche jouable ce
  *  tour. Un frénétique ne sert pas (LDB 21 l.33). */

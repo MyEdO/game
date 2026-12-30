@@ -29,8 +29,9 @@ export const COMPENDIUM = {
 } as const satisfies Gabarit;
 
 type Role = (typeof COMPENDIUM)['cadres'][number]['role'];
-/** Les attributs d'une pièce du Compendium à son rôle : son nom, son rect de la scène fixe. */
-const aSonRole = (role: Role) => `id="${role}" data-piece="${role}" ${place(CADRES[role])}`;
+/** Les attributs d'une pièce du Compendium à son rôle : son nom, son rect de la scène fixe ; sous la barre, elle prend la
+ *  hauteur que la vue gagne. */
+const aSonRole = (role: Role) => `id="${role}" data-piece="${role}" ${place(CADRES[role])}${role === 'barre-du-compendium' ? '' : ' data-etire="hauteur"'}`;
 
 /** Ce que le kit écrit lui-même au Compendium. */
 const MOTS = {

@@ -1,6 +1,6 @@
 /**
  * Une bataille à trois camps : l'alliance d'ouverture, sa rupture et une alliance neuve en cours de combat, et ce que chacune
- * change au ciblage, à l'IA, à l'Avantage et à l'issue (MyEdO/game#5210 ; MyEdO/game#5275). Réserves : AA 11 l.11-13.
+ * change au ciblage, à l'IA, à l'Avantage et à l'issue (MyEdO/game#5210 ; MyEdO/game#5275). Réserves : AA 84 l.11-13.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';

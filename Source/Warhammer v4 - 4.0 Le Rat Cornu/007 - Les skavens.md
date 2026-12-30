@@ -26,8 +26,4 @@ Le Conseil des Treize se trouve au sommet de la société skaven. Il est compos�
 
 **Malepierre**
 
-La malepierre est très prisée par les skavens, car elle alimente leur économie, leur technologie, leur
-
-sorcellerie et prolonge même leur durée de vie, à condition d'être préparée et consommée avec soin. Cette pierre dure et cristalline ressemble à de l'obsidienne ébréchée. Elle brille d'une lueur verte maladive qui se reflète sur sa surface vitreuse et se
-
-réfracte dans ses profondeurs (voir **WFJDR**, p. 233 et 237). Les spécialistes de la magie postulent que cette matière maudite pénètre dans le monde par les portes du Chaos et qu'elle se forme lorsque l'énergie magique se concentre et stagne, se solidifiant en une forme brute du Chaos. Beaucoup supposent que la plus petite des deux lunes du monde, Morrslieb, est entièrement composée de malepierre.
+La malepierre est très prisée par les skavens, car elle alimente leur économie, leur technologie, leur sorcellerie et prolonge même leur durée de vie, à condition d'être préparée et consommée avec soin. Cette pierre dure et cristalline ressemble à de l'obsidienne ébréchée. Elle brille d'une lueur verte maladive qui se reflète sur sa surface vitreuse et se réfracte dans ses profondeurs (voir **WFJDR**, p. 233 et 237). Les spécialistes de la magie postulent que cette matière maudite pénètre dans le monde par les portes du Chaos et qu'elle se forme lorsque l'énergie magique se concentre et stagne, se solidifiant en une forme brute du Chaos. Beaucoup supposent que la plus petite des deux lunes du monde, Morrslieb, est entièrement composée de malepierre.

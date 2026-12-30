@@ -2,8 +2,8 @@
  * Surincantation jugée par le NOYAU (#3059) : ce qu'un hôte sans écran (hôte texte, invité) envoie à
  * les réglages de Surincantation (`incantation.surincantation…`) passent par la même règle que ce que la modale propose (`overcastAxesFor`,
  * `castOvercastBudget`). Le jet se pose par ses coutures : `jetLancer('incantation')`, puis `jetImposerLeResultat('incantation')`.
- * Axes : `LDB 47 l.15`, `l.17`, `l.27`, `l.28` ; `LDB 41 l.21-27` ; `LDB 42 l.11` ; `VDM 02 l.199`.
- * Budget : `LDB 47 l.17`, `l.21` ; `LDB 46 l.31`, `l.156`. Décision #3059 (issuecomment-6452965421).
+ * Axes : `LDB 47 l.15`, `l.17`, `l.27`, `l.28` ; `LDB 41 l.21-27` ; `LDB 42 l.11` ; `VDM 10 l.199`.
+ * Budget : `LDB 47 l.17`, `l.21` ; `LDB 46 l.31`, `l.159`. Décision #3059 (issuecomment-6452965421).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -119,7 +119,7 @@ describe('Surincantation — axes jugés par le noyau pour CE sort', () => {
 });
 
 describe('Surincantation — Portée chiffrée et Cible « Vous »', () => {
-  it('la Portée reste extensible, les Cibles non (`LDB 47 l.15`, `VDM 02 l.199`)', () => {
+  it('la Portée reste extensible, les Cibles non (`LDB 47 l.15`, `VDM 10 l.199`)', () => {
     for (const id of ['portail-d-ombre', 'oeil-de-l-aigle']) {
       const spell = findSpellById(id)!;
       expect(spell, id).toMatchObject({ range: { kind: 'distance' }, target: { kind: 'self' } });
@@ -161,7 +161,7 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
       expect(allouer(p, 'duration', 20)).toBe(0);
     }, {}, 11);
   });
-  it('« Puissance totale » sous `magie-vdm-incantation` : les dizaines paient l’écart au NI, puis les pas (`VDM 02 l.55`)', () => {
+  it('« Puissance totale » sous `magie-vdm-incantation` : les dizaines paient l’écart au NI, puis les pas (`VDM 10 l.55`)', () => {
     lancer(FIXTURES.puissanceVdm, (p) => {
       const res = incantationEnCours(p.etat())!.result!;
       expect(res, 'le double 88 réussit sous le NI 5').toMatchObject({ cast: false, isCritical: true });
@@ -170,7 +170,7 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
       expect(allouer(p, 'duration', 20)).toBe(res.sl + 8 - 5);
     }, {}, 88, { 'magie-vdm-incantation': true });
   });
-  it('Sort dissipé : ni lancé, ni budget, ni plan de l’IA (`LDB 46 l.156`)', () => {
+  it('Sort dissipé : ni lancé, ni budget, ni plan de l’IA (`LDB 46 l.159`)', () => {
     lancer(FIXTURES.critique, (p) => {
       const pc = incantationEnCours(p.etat())!;
       const L = p.etat().party.find((c) => c.id === pc.casterId)!;

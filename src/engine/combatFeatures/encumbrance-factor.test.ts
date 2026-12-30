@@ -1,9 +1,9 @@
 /**
- * `encumbranceFactor` (ADE II 2 l.746-750) — capacité de race/créature MULTIPLIANT (Bonus de Force +
+ * `encumbranceFactor` (ADE II 12 l.104-108) — capacité de race/créature MULTIPLIANT (Bonus de Force +
  * Bonus d'Endurance) avant l'ajout additif de Costaud (`talentFormule`). Le porteur DONNÉE est le
  * Trait racial `ogre` (`traits.json`, capabilities.encumbranceFactor:2, lu par `traitEncumbranceFactor`,
- * `talentEffects.ts`) — le talent optionnel « Massif » (`archives-de-l-empire-2` l.241-257) est un mécanisme
- * DISTINCT (choix de Taille), pas le porteur de la règle inconditionnelle ADE II 2 l.748. `maxEncumbrance`
+ * `talentEffects.ts`) — le talent optionnel « Massif » (`archives-de-l-empire-2` ADE II 08 l.140-156) est un mécanisme
+ * DISTINCT (choix de Taille), pas le porteur de la règle inconditionnelle ADE II 12 l.106. `maxEncumbrance`
  * (`items/charge.ts`) compose le PLUS GRAND facteur des Traits portés (`traitEncumbranceFactor`) — ce test
  * prouve le cœur PUR `maxEncumbranceFactor` ET l'intégration
  * bout-en-bout sur une créature réelle du registre (`ogre`).
@@ -15,7 +15,7 @@ import { findCreatureById } from '../../data';
 import { bonus } from '../characteristics';
 import type { Combatant } from '../types';
 
-describe('encumbranceFactor (ADE II 2 l.748) — facteur MULTIPLICATIF sur BF+BE', () => {
+describe('encumbranceFactor (ADE II 12 l.106) — facteur MULTIPLICATIF sur BF+BE', () => {
   it('0 excédent : sans capacité, facteur = 1 (aucun effet)', () => {
     expect(maxEncumbranceFactor([])).toBe(1);
     expect(maxEncumbranceFactor([{}])).toBe(1);

@@ -156,7 +156,7 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     expect(st.pendingCascade).toBeNull();
   });
 
-  it('jet généreux : le reliquat de Course reste dépensable en segments après l’arrivée (l.80)', () => {
+  it('jet généreux : le reliquat de Course reste dépensable en segments après l’arrivée (LDB 15 l.41)', () => {
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);

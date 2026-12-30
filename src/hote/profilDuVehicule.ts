@@ -1,4 +1,4 @@
-/** La ligne de profil d'un véhicule ou d'un navire possédé à sa fiche. MDG 12 l.52 ; SWC 05 l.45 ; EDOC 07 l.231-243 ; EW 16 l.17 */
+/** La ligne de profil d'un véhicule ou d'un navire possédé à sa fiche. MDG 54 l.51 ; SWC 05 l.45 ; EDOC 044 l.50-62 ; EW 16 l.17 */
 import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { dossierDuBien } from '../noyau';

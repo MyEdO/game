@@ -70,7 +70,7 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
     expect(availabilitySchema.options).toEqual([...AVAILABILITIES]);
   });
 
-  it('`harvestRaritySchema` = les paliers canon + le 5ᵉ palier RAW `Unique` (`ZI 13 l.286`)', () => {
+  it('`harvestRaritySchema` = les paliers canon + le 5ᵉ palier RAW `Unique` (`ZI 46 l.36`)', () => {
     expect(harvestRaritySchema.options).toEqual([...AVAILABILITIES, 'unique']);
   });
 

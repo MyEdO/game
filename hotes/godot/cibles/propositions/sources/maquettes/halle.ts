@@ -1,7 +1,7 @@
 /**
  * La halle (#4411) : la page des services de Kemperbad ouverte sur son marché de cargaison. Les offres sont les
  * négociants de la halle, les porteurs du groupe attendent au premier plan ; la page de droite compose l'achat ou
- * traite le lot choisi (MSRC 13 l.26-180) (`../../commerce.md`, sections `halle-achat`, `halle-vente`). État
+ * traite le lot choisi (MSRC 40 l.25-176) (`../../commerce.md`, sections `halle-achat`, `halle-vente`). État
  * `la-main` : la halle vue du siège d'un invité, l'achat composé par l'hôte, ses gestes fermés ; chaque héros dit qui le
  * joue (`../../outils.md`, section `coop-la-main`).
  */

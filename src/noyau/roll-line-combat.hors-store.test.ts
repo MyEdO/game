@@ -39,7 +39,7 @@ import { fixtureText } from '../i18n/fixtureText';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /**
@@ -93,7 +93,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
   } as never);
 }
 
-describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LDB 62 l.335 ; LDB 16 l.86-101)', () => {
+describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LDB 62 l.333 ; LDB 16 l.86-101)', () => {
   it('cible = valeur du Test, États et effet char-qualifié compris ; l’écart base→cible intégralement nommé', () => {
     const tireur = hero({
       id: 'tir', label: 'Tireur', conditions: ETAT, activeEffects: effetCT,
@@ -183,7 +183,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     expect(inexplique(row), 'aucune chip « autres »').toBe(0);
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.64)', (disease) => {
+  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.62)', (disease) => {
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 
@@ -405,7 +405,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
   });
 
   /**
-   * MATRICE du mode plafonné (`LDB 14 l.91-96`) — les six régimes de la règle, jugés sur TROIS
+   * MATRICE du mode plafonné (`LDB 14 l.89-94`) — les six régimes de la règle, jugés sur TROIS
    * grandeurs : la cible que le combat applique, la DIFFICULTÉ que la ligne annonce, et l'écart
    * base→cible intégralement nommé. Les plafonds sont lus de la POLICY
    * (`combat-plafond-bonus-difficulte`/`-malus`, règles optionnelles), jamais écrits en dur : un jeu de
@@ -485,7 +485,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     expect(inexplique({ ...l })).toBe(0);
   });
 
-  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.91-96)', () => {
+  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.89-94)', () => {
     for (const { mods } of MATRICE) {
       const spec: Parameters<typeof rollLine>[0] = { difficulty: 'intermediaire', valeur: 60, surLaCible: mods, plafond: 'difficultes' };
       const { difficulty, difficultyCombined, difficultyParts } = rollLine(spec);
@@ -689,7 +689,7 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
 
 /**
  * INVARIANT DE SÉPARABILITÉ (#1153) — la partition des modificateurs en DEUX familles (entrées de la
- * table plafonnées / modificateurs du jeteur hors plafond) est un ARBITRAGE #1218 : `LDB 14 l.95`
+ * table plafonnées / modificateurs du jeteur hors plafond) est un ARBITRAGE #1218 : `LDB 14 l.93`
  * énonce la combinaison sans dire d'où vient chaque modificateur. C'est cet arbitrage qui autorise le
  * monteur à couper la ligne en deux (Difficulté composée d'un côté, chips du jeteur de l'autre), et
  * `combineMods` qui l'applique. Une combinaison qui mordrait AUSSI les mods du jeteur laisserait le

@@ -1,7 +1,7 @@
 /**
  * Les options de Surincantation à prix fixe, de bout en bout par les verbes du jeu : le lanceur les prend et les rend
  * (`jetRegler('incantation', 'optionsDeSurincantation', …)`) dans le budget commun, le Sort joue ce qu'elles changent et
- * leur prix se paie une fois au lancement ; une option « chaque » se prend plusieurs fois. LDB 47 l.15-17 ; VDM 02 l.203
+ * leur prix se paie une fois au lancement ; une option « chaque » se prend plusieurs fois. LDB 47 l.15-17 ; VDM 10 l.203
  */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -452,7 +452,7 @@ describe('Une option « chaque » se prend plusieurs fois (LDB 47 l.17 ; LDB 43 
       .toEqual([20, [3], 3]);
   });
 
-  it('deux lancers ne se somment pas : le meilleur reste (LDB 46 l.119 ; LDB 40 l.19)', () => {
+  it('deux lancers ne se somment pas : le meilleur reste (LDB 46 l.122 ; LDB 40 l.19)', () => {
     for (const s of [CUMUL, CUMUL_PRIERE]) {
       const { banc, acteur } = ouvrirLeCombat();
       for (const fois of [2, 1]) {

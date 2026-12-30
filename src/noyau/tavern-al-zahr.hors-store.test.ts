@@ -1,5 +1,5 @@
 /**
- * L'AL-ZAHR (NADJ 16 l.17) — jeu de MISE : la famille (5) du socle de séquence (mise, pot, abandon,
+ * L'AL-ZAHR (NADJ 55 l.7) — jeu de MISE : la famille (5) du socle de séquence (mise, pot, abandon,
  * élimination) jouée de bout en bout par le noyau, sur le banc. Patron `tavern-middenball.hors-store.test.ts` : la partie se
  * déroule via `drain()`, qui pose les dés des tours du héros (étape à TABLE, 2d10) et tranche ses
  * choix. Les tours des habitués se résolvent sans fenêtre, côté monde.
@@ -177,12 +177,12 @@ describe('Al-zahr — les effets de pot (famille 5, socle)', () => {
   it('la donnée porte la règle : dés, plage de cible et manches par joueur', () => {
     const jeu = findTavernGameById('al-zahr')!;
     expect(jeu.pot).toBeTruthy();
-    expect(formatDice(deDeLaTableTiree(jeu.pot!)), 'NADJ 16 l.17').toBe('2d10');
+    expect(formatDice(deDeLaTableTiree(jeu.pot!)), 'NADJ 55 l.7').toBe('2d10');
     expect(jeu.pot!.targetRange).toEqual({ min: 7, max: 15 });
     expect(jeu.pot!.rows.map((r) => r.potEffectId)).toEqual([
       'quitte-la-manche', 'remise-ou-abandon', 'cible-ou-passe', 'reprend-mise', 'rafle-le-pot',
     ]);
-    // La règle est rendue SANS coupe : la dernière phrase du RAW (l.17) est là.
+    // La règle est rendue SANS coupe : la dernière phrase du RAW (NADJ 55 l.7) est là.
     expect(jeu.desc?.startsWith('**Jeu :** chaque joueur ajoute une mise égale au pot.')).toBe(true);
     expect(jeu.desc?.endsWith('la possibilité de lancer les dés en premier.')).toBe(true);
   });
@@ -202,7 +202,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(get().sequence).toBeNull();
   });
 
-  it('ABANDON en cours de manche (l.17) : FERMÉ « entre deux manches » — tour du héros, pli dû, fenêtre d’un autre héros ; on n’en sort que par le pli', () => {
+  it('ABANDON en cours de manche (NADJ 55 l.7) : FERMÉ « entre deux manches » — tour du héros, pli dû, fenêtre d’un autre héros ; on n’en sort que par le pli', () => {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as [Combatant, Combatant];
     banc.setState({ party: [a, b] });
@@ -240,7 +240,7 @@ describe('Al-zahr — la partie au store', () => {
     expect((get().sequence?.chargeUtile as { manche?: number } | undefined)?.manche, 'la manche suivante s’ouvre').toBe(2);
   });
 
-  it('ABANDON à la fenêtre d’OUVERTURE (l.17) : rien n’est encore misé — la manche n’est pas jouée, la partie est perdue', () => {
+  it('ABANDON à la fenêtre d’OUVERTURE (NADJ 55 l.7) : rien n’est encore misé — la manche n’est pas jouée, la partie est perdue', () => {
     const a = tableDeJeu();
     const avant = toBrass(bourseOf(get().party[0]));
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
@@ -276,7 +276,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(get().tavernGames!.result!.resultat.rounds).toBe(1);
   });
 
-  it('la MISE puis la CIBLE (l.17) : l’ouverture ne prend rien ; sa clôture prélève la mise de chacun, puis la cible est annoncée', () => {
+  it('la MISE puis la CIBLE (NADJ 55 l.7) : l’ouverture ne prend rien ; sa clôture prélève la mise de chacun, puis la cible est annoncée', () => {
     const a = tableDeJeu();
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const payload = () => get().sequence!.chargeUtile as { pot?: number; net?: Record<string, number>; seats?: unknown[]; mises?: Record<string, number>; target?: number | null };
@@ -296,7 +296,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(journal[mise + 1], 'puis la cible').toEqual({ sorte: 'geste', acteur: { id: a.id, nom: a.label }, geste: { verbe: 'annoncerLeNombre', nombre: 9 } });
   });
 
-  it('REPRISE au-delà de sa mise (l.17) : Σ mises = pot à chaque instant, et l’interruption ANNULE la manche', () => {
+  it('REPRISE au-delà de sa mise (NADJ 55 l.7) : Σ mises = pot à chaque instant, et l’interruption ANNULE la manche', () => {
     const a = tableDeJeu();
     seedBattleRng(3);
     const avant = toBrass(bourseOf(get().party[0]));
@@ -444,7 +444,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(get().journal).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
   });
 
-  it('le tour se tire au dé de la donnée, 2d10 : naturels de 2 à 20, porté par la seule table (NADJ 16 l.17 ; #1667)', () => {
+  it('le tour se tire au dé de la donnée, 2d10 : naturels de 2 à 20, porté par la seule table (NADJ 55 l.7 ; #1667)', () => {
     const a = tableDeJeu();
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const cibleStep = get().pendingCascade!.participants[get().pendingCascade!.cursor];

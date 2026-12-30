@@ -1,8 +1,8 @@
 /**
- * Fin de combat — un effet actif sort du combat pour sa Durée restante (LDB 46 l.93, CRB 070 l.27) :
+ * Fin de combat — un effet actif sort du combat pour sa Durée restante (LDB 46 l.96, CRB 070 l.27) :
  * `finalizeBattle` le rend au groupe par `carryOverState`, et ses Rounds s'écoulent hors combat
  * (LDB 13 l.45-47, `outOfCombatUpkeep`). À l'expiration, la donnée qu'il porte (`grantedMutation`,
- * `grantedTrait` — Allure démoniaque, EDOC 13 l.270-276) se détache par `removeActiveEffects`.
+ * `grantedTrait` — Allure démoniaque, EDOC 103 l.9-15) se détache par `removeActiveEffects`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';

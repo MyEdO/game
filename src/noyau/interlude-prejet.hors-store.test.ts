@@ -4,7 +4,7 @@
  * Difficulté, modificateurs —, et chacun vaut l'oracle figé de la fiche ; une Activité dont le héros ne peut tenter
  * aucune voie est refusée à l'ouverture, et le dit. Préparation de bataille : l'étape posée porte le Soutien et le
  * Test combiné.
- * LDB 09 l.30, LDB 12 l.187-206, LDB 23 l.66-72, LDB 23 l.197, ADE II 8 l.65-106
+ * LDB 09 l.30, LDB 12 l.187-206, LDB 23 l.64-70, LDB 23 l.195, ADE II 28 l.9-50
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -77,7 +77,7 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   'recherche-universitaire': (b, id) => ({ spellId: cleDuSortAApprendre(learnableSpells(héros(b, id)).find((x) => x.cost > 0)!) }),
 };
 
-/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197 ;
+/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.195 ;
  *  Revenus et Réputation sur la Compétence de gain du soldat, LDB 08 l.110). */
 const ORACLES: Record<string, { test: string; valeur: number; difficulte: Difficulty }> = {
   revenus: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'accessible' },
@@ -158,7 +158,7 @@ describe('Pré-jet d’Activité — le volet affiche le Test que le geste pose'
   });
 });
 
-describe('Activité d’offre — le Test que son Flow pose, porté par le héros qui la pratique (LDB 23 l.197 ; ADE II 09 l.33)', () => {
+describe('Activité d’offre — le Test que son Flow pose, porté par le héros qui la pratique (LDB 23 l.195 ; ADE II 34 l.11)', () => {
   it('convalescence : Calme Très Difficile, jeté par le Vétéran, sans pré-jet d’Activité', () => {
     const h = vétéran();
     const b = banc([h]);
@@ -170,7 +170,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
   });
 
   /** Le Test que le Flow de l'Activité de Classe pose au Vétéran (soldat, Guerriers), plus dur d'un Niveau hors de sa
-   *  Classe (LDB 23 l.197), couvert par les Activités de Guerrier (AA 12 l.5). */
+   *  Classe (LDB 23 l.195), couvert par les Activités de Guerrier (AA 85 l.5). */
   const DE_CLASSE: [string, boolean, { skill: { id: string; spec?: string } }, number, Difficulty][] = [
     ['dernieres-nouvelles', false, { skill: { id: 'ragot' } }, 36, 'complexe'],
     ['observer-une-cible', false, { skill: { id: 'perception' } }, 29, 'complexe'],
@@ -178,7 +178,7 @@ describe('Activité d’offre — le Test que son Flow pose, porté par le héro
     ['alcatani', false, { skill: { id: 'commandement' } }, 41, 'complexe'],
     ['fanmaris', true, { skill: { id: 'projectiles', spec: 'arc' } }, 36, 'complexe'],
   ];
-  /** Le Test que le Flow d'une Activité hors Classe pose au Vétéran. LDB 09 l.97 ; VDM 03 l.487 */
+  /** Le Test que le Flow d'une Activité hors Classe pose au Vétéran. LDB 09 l.97 ; VDM 19 l.24 */
   const HORS_CLASSE: typeof DE_CLASSE = [
     ['mendier', false, { skill: { id: 'charme' } }, 41, 'intermediaire'],
     ['augure', true, { skill: { id: 'augure' } }, 41, 'intermediaire'],
@@ -230,7 +230,7 @@ describe('Pré-jet d’Activité — la voie retenue est TENTABLE (LDB 09 l.30)'
   });
 });
 
-describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du Test (LDB 23 l.72)', () => {
+describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du Test (LDB 23 l.70)', () => {
   it('après une tentative ratée : Agilité 37, Difficile, +10 nommé', () => {
     const { b, h } = ouvrir('learn');
     b.actions.jetLancer('cascade', idDeLActivite(b.getState()));
@@ -247,7 +247,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
   });
 });
 
-describe('Préparation de bataille — l’étape posée porte le Soutien et le Test combiné (ADE II 8 l.75-102 ; LDB 12 l.187-206)', () => {
+describe('Préparation de bataille — l’étape posée porte le Soutien et le Test combiné (ADE II 28 l.19-46 ; LDB 12 l.187-206)', () => {
   it('Planification soutenue par le Second : Savoir (Guerre) soutenu, la ligne nomme le Soutien', () => {
     const instruit = (h: Combatant, advances: number) => { h.skills.push({ id: 'savoir', spec: 'guerre', characteristic: 'intelligence', advances } as never); return h; };
     const meneur = instruit(vétéran(), 10);
@@ -276,7 +276,7 @@ describe('Préparation de bataille — l’étape posée porte le Soutien et le 
     b.actions.ouvrirLInterlude(4);
     tirerSansEffet(b.getState);
     b.actions.amorcerLaBataille({ puissanceAlliee: 40 + (i % 30), puissanceEnnemie: 55, plannedRounds: 3 });
-    // Réservoir de modificateur posé, comme un Repérage réussi le pose (ADE II 8 l.100).
+    // Réservoir de modificateur posé, comme un Repérage réussi le pose (ADE II 28 l.44).
     if (i % 2) b.setState((s) => ({ massBattle: { ...s.massBattle!, planningBonus: 20 } }));
     const ecarts: string[] = [];
     for (const { def } of battlePrepEntries(b.getState().massBattle!)) {

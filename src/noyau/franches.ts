@@ -1,7 +1,7 @@
 /**
  * LES COMPAGNIES FRANCHES (MyEdO/game#7860) : une compagnie de mercenaires se loue entière, avec son capitaine et ses hommes, pour un contrat daté
  * (`Compagnie.franche`), à une faction ou à la compagnie d'un joueur qu'elle `sert`. Ce qu'en écrivent un contrat neuf et sa fin, et ce qu'elle coûte.
- * AA 04 l.32, l.57, l.88-92
+ * AA 19 l.11, AA 21 l.5, l.35-39
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -29,7 +29,7 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 /** La règle des compagnies franches, enjeu de leurs Tests. */
 export const REGLE_DES_FRANCHES = { kind: 'regle', id: 'compagnies-franches' } as const satisfies EffectSource;
 
-/** Les semaines d'un contrat. Valeur maison. AA 04 l.57 */
+/** Les semaines d'un contrat. Valeur maison. AA 21 l.5 */
 export const SEMAINES_DU_CONTRAT = 8;
 
 /** Qui emploie une compagnie franche : une faction, ou la compagnie d'un joueur. */
@@ -79,7 +79,7 @@ export function changerDEmployeur(get: Get, set: Set, id: IdDeCompagnie, e: Empl
 }
 
 /** La licence de lever des mercenaires au lieu où se tient la compagnie franche `c`, pour l'employeur `e` : `libre`, nul seigneur ni conseil de ville n'y règne, ou c'est lui ;
- *  `payante` ; `refusee` à un ennemi. PUR. AA 04 l.88-92 */
+ *  `payante` ; `refusee` à un ennemi. PUR. AA 21 l.35-39 */
 export function licencePour(s: EnJeu, c: Compagnie, e: Employeur): 'libre' | 'payante' | 'refusee' {
   const lieu = c.position?.lieu;
   const seigneur = lieu === undefined ? undefined : factionDuTenant(s, lieu);
@@ -91,6 +91,6 @@ export function licencePour(s: EnJeu, c: Compagnie, e: Employeur): 'libre' | 'pa
 }
 
 /** Ce que coûte à la compagnie `id` d'engager la franche `c` : une semaine d'avance, et autant pour la licence où il en faut une ; prolongé, le contrat n'en demande pas. PUR.
- *  Valeur maison. AA 04 l.57, l.88 */
+ *  Valeur maison. AA 21 l.5, l.35 */
 export const prixDeLEngagement = (s: EnJeu, id: IdDeCompagnie, c: Compagnie): Money =>
   fromBrass(toBrass(semaineDesEpees(s, c.id)) * (estLibre(c) && licencePour(s, c, { compagnie: id }) === 'payante' ? 2 : 1));

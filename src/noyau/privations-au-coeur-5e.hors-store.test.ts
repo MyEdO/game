@@ -1,4 +1,4 @@
-/** CRB 037 l.63-67 et 038 l.210, LDB 18 l.338-342 */
+/** CRB 037 l.63-67 et 038 l.210, LDB 18 l.336-340 */
 import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -30,7 +30,7 @@ import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'core-rulebook-5e', page: 170 };
-/** LDB 10 l.139 ; CRB 021 l.620 */
+/** LDB 10 l.137 ; CRB 021 l.620 */
 const BROUET = {
   id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, test: null, specs: [],
   passive: [{ op: 'subsisterAvecPeu' }],
@@ -124,9 +124,9 @@ describe('Faim et soif au cœur 5e', () => {
   });
 });
 
-describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
+describe('Brouet sous chaque cœur (LDB 10 l.137 ; CRB 021 l.620)', () => {
   const livreDuBanc = livreDe(catalogueDuBanc());
-  /** EDOC 08 l.145 ; LDB 09 l.560 */
+  /** EDOC 053 l.19 ; LDB 09 l.558 */
   const FOURRAGE = {
     id: 'fourrage-de-test', type: 'activities', label: 'Fourrage de test', icon: 'action/consommer', contexts: ['voyage'],
     source: { book: 'livre-de-base', page: 131 }, tests: [{ skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'recherche',

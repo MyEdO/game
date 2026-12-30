@@ -24,7 +24,7 @@ export const refusDuBackground: VerdictDeGeste = (s) => (s.battle ? { motif: 'ba
 export const refusDuTirageDeFiche = (s: Pick<Jeu, 'battle' | 'pendingCascade'>): RaisonDuRefus | null =>
   refusDuBackground(s) ?? (s.pendingCascade ? { motif: 'mainTenue' } : null);
 
-/** Refus d'une dépense de PX : la raison affichée, ou `null`. LDB 05 l.907 */
+/** Refus d'une dépense de PX : la raison affichée, ou `null`. LDB 06 l.589 */
 export const refusDepensePx: VerdictDeGeste = (s) => (s.battle ? { motif: 'xpInCombat' } : null);
 
 /** Refus de rompre une Faveur due en plein combat : parité de l'écran d'avant, sans appui au Source. */

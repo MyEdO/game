@@ -8,7 +8,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * DÔME (`LDB 47 l.410`) — la sauvegarde qu'une ZONE octroie, sous la main du joueur.
+ * DÔME (`LDB 47 l.408`) — la sauvegarde qu'une ZONE octroie, sous la main du joueur.
  *
  * Trois choses à VOIR ici, qu'aucune autre scène ne mettait sous la main :
  *  - un TIR venu de l'EXTÉRIEUR sur la protégée → la sauvegarde tombe et le journal la NOMME ;
@@ -71,10 +71,10 @@ export const scenario: TestScenario = {
   order: 20,
   category: 'magie',
   icon: 'scenario/magie',
-  // LDB 47 l.410
+  // LDB 47 l.408
   title: 'Dôme — la sauvegarde octroyée par une zone',
   tests:
-    // LDB 47 l.410
+    // LDB 47 l.408
     'Le Dôme OCTROIE un Trait, il n’est pas une sauvegarde à part : son Indice vient de '
     + 'la DONNÉE du sort et rejoint le collecteur unique des sauvegardes « 1d10 ≥ Indice » '
     + '(`wardSaves`), au même site que Démoniaque/Protection. À voir : un TIR de l’extérieur ouvre la '
@@ -83,6 +83,6 @@ export const scenario: TestScenario = {
   partyNote: 'Ilyanwe (Haute Sorcière, 4 sorts posés par la scène — le Dôme en tête) · Berta (Soldat), la protégée',
   construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene() }),
   autoCombat: 'enc-dome',
-  // Les gobelins tiennent jusqu'au dernier : la déroute d'une bande (`noyau/deroute.ts`) ne coupe pas ce qu'il y a à voir. MSRC 14 l.163-165
+  // Les gobelins tiennent jusqu'au dernier : la déroute d'une bande (`noyau/deroute.ts`) ne coupe pas ce qu'il y a à voir. MSRC 43 l.72-74
   rules: { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 },
 };

@@ -9,7 +9,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { garanti } from '../lib/garanti';
 import type { HitLocation, Main } from '../engine/types';
 
-// Désarmement sans bras désigné : la main tirée à la porte des jets. AA 07 l.144 ; #7583
+// Désarmement sans bras désigné : la main tirée à la porte des jets. AA 46 l.75 ; #7583
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

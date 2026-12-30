@@ -1,6 +1,6 @@
 /**
  * L'armure prise à autrui va, gêne ou ne va pas (#7468) : son essayage au premier port, sa table par matière, ses
- * mesures d'un porteur à l'autre. ADE3 22 l.11-33 ; ADE II 02 l.750
+ * mesures d'un porteur à l'autre. ADE3 22 l.11-33 ; ADE II 12 l.108
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
@@ -163,7 +163,7 @@ describe('l’armure d’un vaincu (ADE3 22 l.11-31)', () => {
     expect([g.refus(), g.chez('a', 'cotte-de-mailles')]).toMatchObject([{ motif: 'armureNeVaPas' }, { equipped: false, mesures: { essais: {} } }]);
   });
 
-  it('de naissance à la Taille d’un autre, elle joue sa pénalité, sans essayage (ADE II 02 l.750)', () => {
+  it('de naissance à la Taille d’un autre, elle joue sa pénalité, sans essayage (ADE II 12 l.108)', () => {
     const g = duVaincu(objet('cotte-de-mailles', { sizeFor: 'grande' }), { size: 'grande' });
     expect(g.porter('cotte-de-mailles')).toEqual([]);
     expect(g.chez('a', 'cotte-de-mailles')!.equipped).toBe(true);
@@ -311,7 +311,7 @@ describe('sans la règle, et sous le cœur 5e', () => {
   });
 });
 
-describe('la fonte des règles rapides (LDB 63 l.95-103)', () => {
+describe('la fonte des règles rapides (LDB 63 l.93-101)', () => {
   it('deux pièces ne fondent que sous les mêmes mesures, que garde l’armure d’une pièce', () => {
     const piece = (id: string, mesures?: ItemInstance['mesures']) => ({ ...objet(id), ...(mesures ? { mesures } : {}) });
     const mesures = { pour: { id: 'vaincu', taille: 'moyenne' as const }, essais: {} };

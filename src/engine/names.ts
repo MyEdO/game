@@ -1,6 +1,6 @@
 /**
  * Génération de noms de personnage — pur, RNG injecté. Pools : les documents de race (`src/data/races.json`).
- * LDB 05 l.621-645 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382
+ * LDB 06 l.305-329 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -9,8 +9,8 @@ import type { SourceDeDes } from './dice';
 import { t } from '../i18n';
 
 /** La banque de noms d'usage de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
- *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 05 l.621-633 ;
- *  NADJ 15 l.55-72 ; ADE II 02 l.325-382 ; TOS 41 l.9-28 */
+ *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 06 l.305-317 ;
+ *  NADJ 51 l.55-72 ; ADE II 08 l.224-281 ; TOS 41 l.9-28 */
 function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
   reservoirs: readonly (readonly string[])[];
   nomAuxRangs: (rangs: readonly number[]) => string;
@@ -34,14 +34,14 @@ function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProce
   const prenoms = sex === 'F' ? pool.femaleFirstNames : pool.maleFirstNames;
   const suffixes = pool.lastNameSuffixes?.[sex];
   if (!pool.lastNames.length && suffixes?.length) {
-    // LDB 05 l.627-633
+    // LDB 06 l.311-317
     const parents = [...pool.maleFirstNames, ...pool.femaleFirstNames].filter((p) => !p.includes(' '));
     return banque(' ', prenoms, parents, suffixes);
   }
   return banque(' ', prenoms, pool.lastNames);
 }
 
-/** La banque du nom complet de la race `race` au sexe `sex` : celle d'usage, puis ses noms de clan. LDB 05 l.641-645 ;
+/** La banque du nom complet de la race `race` au sexe `sex` : celle d'usage, puis ses noms de clan. LDB 06 l.325-329 ;
  *  GMI 01 l.3-26 */
 export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof banqueDUsage> {
   const usage = banqueDUsage(race, sex, cat);

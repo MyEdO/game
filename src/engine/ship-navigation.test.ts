@@ -6,7 +6,7 @@ const source = { book: 'livre-de-progression-du-temoin', page: 1 };
 type Mode = 'plus2' | 'plus1' | 'normal' | 'minus1' | 'half';
 const bande = (mode: Mode, min: number | null, max: number | null) => ({ id: mode, mode, min, max, desc: `bande ${mode}`, source });
 
-/** La table de Progression déclarée : les 5 issues de MDG 13 l.68-75, bornées par `seuilPlus1`. */
+/** La table de Progression déclarée : les 5 issues de MDG 61 l.32-39, bornées par `seuilPlus1`. */
 const progression = (seuilPlus1 = 1) => catalogueDeTest({
   'naval-progression.json': {
     id: 'progression-du-temoin', type: 'naval-progression', label: 'Progression du témoin',
@@ -22,12 +22,12 @@ const progression = (seuilPlus1 = 1) => catalogueDeTest({
 const cat = progression();
 
 /**
- * PROGRESSION & MANŒUVRE d'un navire (MDG 13 « Navigation maritime ») — couche PURE, book-agnostic
+ * PROGRESSION & MANŒUVRE d'un navire (MDG 59 « Navigation maritime ») — couche PURE, book-agnostic
  * (le « Personnage à la barre » + Test de Navigation Voile/Ramer est partagé avec le Compagnon de Mort
  * sur le Reik ch.5, fluvial). Le Test de Manœuvre = Test de Navigation modifié par la Caractéristique Man
- * du bateau (l.119). La table de Progression (l.68-75) traduit le DR en déplacement effectif.
+ * du bateau (MDG 62 l.9). La table de Progression (MDG 61 l.32-39) traduit le DR en déplacement effectif.
  */
-describe('progressionMovement — table de Progression (MDG 13 l.68-75)', () => {
+describe('progressionMovement — table de Progression (MDG 61 l.32-39)', () => {
   it('DR → déplacement effectif (M+2 / M+1 / M / M−1 / M÷2 arrondi à l’inférieur)', () => {
     expect(progressionMovement(5, 4, cat)).toBe(7); // 4 ou plus → M+2
     expect(progressionMovement(5, 9, cat)).toBe(7);
@@ -47,7 +47,7 @@ describe('progressionMovement — table de Progression (MDG 13 l.68-75)', () => 
   });
 });
 
-describe('resolveShipManeuver — Test de Manœuvre = Navigation + Man du bateau (MDG 13 l.119)', () => {
+describe('resolveShipManeuver — Test de Manœuvre = Navigation + Man du bateau (MDG 62 l.9)', () => {
   it('DR final = DR de Navigation + Man + extraDR ; déplacement et libellé lus à la Progression au DR final', () => {
     const r = resolveShipManeuver(2, 5, 1, undefined, cat); // 2 + 1 = 3
     expect(r).toEqual({ dr: 3, movement: 6, label: 'bande plus1' }); // 1 à 3 → M+1

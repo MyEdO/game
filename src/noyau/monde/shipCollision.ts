@@ -1,5 +1,5 @@
 /**
- * COLLISION / ÉPERONNAGE appliqué (MDG 13 l.422-463) — couche STATE mince au-dessus du résolveur PUR
+ * COLLISION / ÉPERONNAGE appliqué (MDG 66 l.3-44) — couche STATE mince au-dessus du résolveur PUR
  * `engine/collision.ts` : (1) mapper une coque-`Combatant` en `CollisionShip`, (2) appeler `resolveCollision`,
  * (3) APPLIQUER les Dégâts à chaque coque via `applyOps` (op `wounds`, qui en fait la mitigation).
  */
@@ -25,14 +25,14 @@ function toCollisionShip(hull: Combatant, voie: string | undefined, struck?: Col
 /**
  * Applique une collision entre `causer` (qui percute) et `victim`, frappée en `opts.struck` : résout
  * (`resolveCollision`, PUR) puis applique les Dégâts bruts de CHAQUE coque sur sa Localisation Coque via l'op `wounds`,
- * qui en fait la mitigation (Bonus d'Endurance, PA de coque, `extraAP`). Mute les deux coques. Renvoie le geste `percuter` suivi des faits des deux coques, et les Dégâts résolus. MDG 13 l.442-462
+ * qui en fait la mitigation (Bonus d'Endurance, PA de coque, `extraAP`). Mute les deux coques. Renvoie le geste `percuter` suivi des faits des deux coques, et les Dégâts résolus. MDG 66 l.23-43
  */
 export function applyShipCollision(
   causer: Combatant, victim: Combatant, voie: string | undefined, opts: { frontal?: boolean; ramProue?: boolean; struck?: CollisionShip['struck'] }, idNeuf: FabriqueDId,
 ): { lines: EntreeDuJournal[]; causer: CollisionDamage; victim: CollisionDamage } {
   const res = resolveCollision(toCollisionShip(causer, voie), toCollisionShip(victim, voie, opts.struck), opts);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: causer.id, nom: nomDe(causer) }, { verbe: 'percuter', cible: { id: victim.id, nom: nomDe(victim) }, ...(opts.frontal ? { deFront: true as const } : {}) })];
-  // Dégâts sur la Coque (l.464), mitigés DANS l'op : BE + PA de coque + extraAP (armorBonus situationnel).
+  // Dégâts sur la Coque (MDG 67 l.3), mitigés DANS l'op : BE + PA de coque + extraAP (armorBonus situationnel).
   lines.push(...applyOps(victim, [{ op: 'wounds', amount: res.victim.damage, ignoreTB: false, ignoreAP: false, extraAP: res.victim.armorBonus }], { idNeuf, auteurId: causer.id }));
   lines.push(...applyOps(causer, [{ op: 'wounds', amount: res.causer.damage, ignoreTB: false, ignoreAP: false, extraAP: res.causer.armorBonus }], { idNeuf, auteurId: null }));
   return { lines, causer: res.causer, victim: res.victim };

@@ -1,0 +1,192 @@
+*Pages PDF 2-3*
+
+# <span id="page-1-0" data-folio="1"></span><span id="page-2-0" data-folio="2"></span>SOMMAIRE
+
+**L'ENNEMI INTÉRIEUR**
+
+- CHAPITRE 1 : ON RECHERCHE : AVENTURIERS COURAGEUX … 11
+- Début de l'aventure … 11
+- L'auberge « La Diligence » … 11
+- L'approche de l'auberge … 13
+- La diligence … 13
+- Dans l'auberge … 13
+- Les PNJ … 14
+- Une partie de cartes ? … 16
+- Le voyage … 17
+- Debout là-dedans ! … 17
+- Un léger contretemps … 19
+- Le voyage commence … 19
+- Conclusion … 20
+- PNJ … 20
+- CHAPITRE 2 : ERREUR SUR LA PERSONNE … 24
+- Du sang sur la route … 24
+- Hurlements dans le vent … 26
+- Visite sur les lieux du massacre … 26
+- Le sosie … 26
+- L'arrivée de la loi … 26
+- L'auberge des Sept Rayons … 28
+- Un médecin fort à propos … 29
+- Conclusion … 29
+- PNJ … 29
+- CHAPITRE 3 : LE CŒUR DE L'EMPIRE … 32
+- Aventure dans la capitale … 32
+- Quelque chose de pourri à Altdorf … 32
+- L'arrivée à Altdorf … 33
+- Arrêtez ! Au voleur ! … 34
+- Le prince Hergard von Tasseninck … 34
+- Bienvenue à Altdorf, Herr Lieberung … 35
+- Le chasseur de primes … 35
+- Un vieil ami … 35
+- La rue aux Cent Tavernes … 36
+- Le prédicateur exalté … 36
+- L'auberge du Batelier … 37
+- L'homme en noir … 37
+- Hourra pour Henri … 37
+- Des projectiles dans la nuit … 38
+- Conclusion … 40
+- PNJ … 40
+- CHAPITRE 4 : SUR LA ROUTE DE BÖGENHAFEN… … 43
+- Meurtre dans la nuit … 43
+- Quitter Altdorf … 43
+- Voyage vers Weissbruck … 44
+- Le canal de Weissbruck … 44
+- Weissbruck … 45
+- L'auberge de la Trompette … 46
+- Mais qu'est-ce que ça veut dire ? … 48
+- Voyage jusqu'à Bögenhafen … 49
+- Conclusion … 49
+- PNJ … 50
+- CHAPITRE 5 : LE FAUX HÉRITAGE … 52
+- Bögenhafen … 52
+- La carte … 52
+- L'arrivée à Bögenhafen … 52
+- La visite aux juristes … 52
+- L'impasse … 52
+- C'est un piège ! … 52
+- Conclusion … 54
+- CHAPITRE 6 : LA SCHAFFENFEST … 55
+- Faire un tour à la Schaffenfest … 55
+- Animer la Schaffenfest … 55
+- Le Guet … 56
+- Événements optionnels … 56
+- Les démonstrations médicales … 56
+- Diseurs de bonne aventure … 56
+- Événements aléatoires … 58
+- Emplacements principaux … 60
+- Le ring de lutte … 60
+- Le marché aux bestiaux … 61
+- Les lices … 62
+- Le tribunal des fêtes et les piloris … 63
+- La Zoocopée du docteur Malthusius … 64
+- Conclusion … 65
+- PNJ … 65
+- CHAPITRE 7 : DANS LES TÉNÈBRES … 70
+- Entrer dans les égouts … 70
+- S'aventurer dans les égouts … 70
+- Se déplacer dans les égouts … 70
+- Les égouts et les couleurs … 71
+- Vue, ouïe et odorat … 71
+- Rencontres facultatives … 72
+- Événements aléatoires … 72
+- Emplacements principaux … 74
+- Lieu d'entrée du gobelin … 74
+- Porte des Piques Croisées … 74
+- Cadavre de Gottri … 75
+- Tuyaux d'évacuation … 75
+- Canal à ciel ouvert … 75
+- Temple secret … 75
+- Au sortir des égouts … 77
+- Aller se coucher … 77
+- Conclusion … 77
+- PNJ … 77
+- CHAPITRE 8 : CHASSER LES OMBRES … 80
+- L'enquête commence ! … 80
+- Par où commencer ? … 80
+- Un dessus pour le dessous … 80
+- Planques … 80
+- Évènements … 80
+- Jour 1 … 80
+- Jour 2 … 81
+- Jour 3 - Le jour précédant le rituel … 83
+- Jour 4 - Le jour du rituel … 83
+- Emplacements principaux … 84
+- Le Tribunal des Fêtes … 84
+- Les appartements de Richter … 84
+- L'hôtel de ville … 85
+- Retour dans les égouts … 87
+- Les Piques Croisées … 87
+- Les bureaux de Steinhäger … 88
+- L'Adel Ring … 90
+- L'entrepôt n°4 de Steinhäger … 92
+- La Schaffenfest … 92
+- La caserne du Guet … 92
+- Les temples … 92
+- Les guildes … 94
+- La Truite d'Or … 95
+- L'heure du rituel approche … 96
+- Conclusion … 96
+- PNJ … 96
+- CHAPITRE 9 : L'HEURE FATIDIQUE … 100
+- Déclencher le rituel … 100
+- Une visite inattendue … 100
+- Le message … 100
+- Un horrible meurtre … 101
+- Pris au piège ! … 102
+- S'enfuir de la maison … 102
+- Une chose après l'autre … 103
+- Un incident flamboyant … 103
+- L'Ostendamm … 103
+- L'Entrepôt 17 … 104
+- L'Entrepôt 13 … 104
+- L'instant critique … 104
+- Derniers préparatifs … 104
+- La consécration … 105
+- Le rituel … 105
+- Faire échouer le rituel … 106
+- Le rituel est interrompu … 106
+- Le rituel est achevé … 107
+- Conclusion … 109
+- PNJ … 111
+
+**APPENDICE**
+
+- UN GUIDE DE BÖGENHAFEN … 118
+- Bögenhafen de nos jours … 118
+- Dirigeants … 118
+- Le Conseil municipal … 118
+- Les Guildes … 119
+- Les maisons de marchands … 119
+- Bögenhafen : Guide du visiteur … 120
+- L'Adel Ring … 120
+- Altstadt … 123
+- Le Quartier des artisans … 125
+- Bögenseite … 126
+- La Dreieckeplatz … 127
+- La Göttenplatz … 129
+- La Fosse … 132
+- Teuerberg … 134
+- Les murs et au-delà … 137
+- Le Duché de Saponatheim … 139
+- Le comté de Kleinwald … 140
+- La baronnie de Stürmdunkel … 141
+- Cultes sombres et gangs miteux … 141
+- Le Nez Sanglant … 141
+- Les Brochets Noirs … 142
+- L'Œil Vigilant … 142
+- NOUVELLES RÈGLES … 144
+- PNJ … 144
+- Créez le vôtre … 144
+- Les accents de l'Empire … 144
+- Portes et serrures … 145
+- Serrures … 145
+- Portes … 145
+- Maladie et infection … 145
+- Litanie de la Pestilence … 145
+- Symptômes … 145
+- Nouveaux Traits de créatures … 147
+- Mutations … 147
+- Traits de créature … 147
+- DOCUMENTS ET AIDES DE JEUX … 149
+- Le Calendrier Impérial (CI) … 149
+- Jours … 149
+- Mois … 149

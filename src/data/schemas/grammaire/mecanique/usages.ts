@@ -2,7 +2,6 @@ import { nommerChamps, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { listeCle } from '../collection-cle';
 import { outillageSchema } from '../outillage';
-import { structureDuDomaine } from '../interne/domaine';
 import { cibleEtendueSchema } from '../valeurs/plages';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
 import { difficultySchema } from '../valeurs/difficulte';
@@ -18,7 +17,7 @@ import { REGIMES_DES_HEROS_VISES, REGIMES_DE_MANOEUVRE } from './regimes';
 import type { effetDeclencheSur } from './fabrique';
 
 /** Durée commune des effets d'une rangée, tirée une fois à l'application (`dureeDuCtx`, `engine/ops/contexte.ts`). CRB 070 l.177 */
-export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const dureeDeRangeeSchema = nommerChamps(z.strictObject({
   durationRounds: formulaSinSchema.optional(),
   durationMinutes: formulaSinSchema.optional(),
   durationHours: formulaSinSchema.optional(),
@@ -26,15 +25,14 @@ export const dureeDeRangeeSchema = structureDuDomaine(nommerChamps(z.strictObjec
   durationRounds: { label: 'en Rounds', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   durationMinutes: { label: 'en minutes', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   durationHours: { label: 'en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-}), { raison: 'la durée d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
+});
 
 /** L'aire autour du lanceur où se tire la cible du Sort que la rangée lance. TT 11 l.70 */
-export const sortAuHasardSchema = structureDuDomaine(nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } }),
-  { raison: 'le Sort qu’un contrecoup détourne : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7695 });
+export const sortAuHasardSchema = nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema }), { radiusM: { label: 'rayon en mètres', hint: 'Lanceur compris' } });
 
 /** L'aire autour du lanceur où jouent les opérations et le Test de la rangée. CRB 070 l.173, l.196, l.207, l.209 ; TOS 27 l.40, l.43 ;
  *  TT 11 l.65, l.72-73, l.78, l.81, l.84 */
-export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const autourDuLanceurSchema = nommerChamps(z.strictObject({
   radiusM: formulaSinSchema,
   centreCompris: z.literal(true).optional(),
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
@@ -48,37 +46,37 @@ export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObj
   parmi: { label: 'parmi ceux où' },
   auLanceur: { label: 'opérations sur le lanceur', hint: 'Jouées d’abord, en plus de celles de l’aire' },
   siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
-}), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
+});
 /** Le Flow que joue le symptôme d'une maladie : son `contractDisease` sans maladie vise la sienne (régime `maladieDuSymptome`). */
 export const flowDuSymptomeSchema: z.ZodType<FlowAuteur> = mecaniqueDe({ maladieDuSymptome: 'admis' }).flow;
 /** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
- *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */
-export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+ *  Localisation. LDB 20 l.170 ; CRB 039 l.179-181 */
+export const perteLocaliseeSchema = nommerChamps(z.strictObject({
   test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }),
   aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
   aLaPerte: luSansStore(flowDuSymptomeSchema),
-  symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+  symptomesDeLaLocalisation: z.array(nommerChamps(z.strictObject({
     symptom: idDe('symptome'),
     jusquALaPerte: z.literal(true).optional(),
-  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
+  }), { symptom: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } })).optional(),
 }), {
   test: { label: 'Test quotidien' },
   aLaLocalisation: { label: 'À la Localisation', hint: 'Joué une fois, quand la Localisation tombe' },
   aLaPerte: { label: 'À la perte', hint: 'Joué quand les échecs dépassent le Bonus d’Endurance ; sans effet à la Localisation, le symptôme tombe' },
   symptomesDeLaLocalisation: { label: 'Symptômes de la Localisation', hint: 'Rejoignent la maladie quand la Localisation tombe ; « jusqu’à la perte » survit à la guérison' },
-}), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
+});
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
  *  feuille, les ops des héros visés s'y jouent sur son buveur et celles du walker par ses crochets (`applyLeafOps`), en
  *  combat comme en scène, et son Test
  *  porte des voies au choix. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, opsDuWalkerDeCombat: 'admis', opsDifferees: 'admis', voiesDuTest: 'admis', dureeDeLaSource: 'admis' }).flow;
-/** MSRC 04 l.77-93 ; ZI 13 l.450 */
+/** MSRC 09 l.7-23 ; ZI 47 l.19 */
 export const preparationDObjetSchema = nommerChamps(z.strictObject({
   id: preparationSchema,
   consumable: flowDeConsommableSchema.optional(),
   consumableDuration: consumableDurationSchema.optional(),
   dose: periodeDeDoseSchema.optional(),
-  /** ZI 13 l.586 */
+  /** ZI 47 l.151 */
   dosesParUsage: z.number().int().min(1).optional(),
 }), {
   id: { label: 'Préparation' },
@@ -90,8 +88,8 @@ export const preparationDObjetSchema = nommerChamps(z.strictObject({
 const effetsDeLaLectureSchema = flowDeConsommableSchema.optional();
 const metaDesEffetsDeLaLecture = { effects: { label: 'Effets à l’usage réussi' } };
 /** Le Sort que lance un objet : lu par un Test de Langue (parchemin), ou lancé `sansTest` (anneau de sort), celui de sa fiche
- *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 04 l.418-422, l.459-467 ;
- *  VDM 12 l.61-67 ; SHP 06 l.23 ; DPG 34 l.441-443 */
+ *  (`spell`) ou de sa spécialisation ; ou les runes d'une famille, frappées sur l'objet posé. ADE II 21 l.416-420, l.457-465 ;
+ *  VDM 74 l.9-15 ; SHP 06 l.23 ; DPG 34 l.441-443 */
 export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerChamps(z.strictObject({
   talent: ref('talent'),
   langue: specDe('skill', 'langue'),
@@ -130,7 +128,7 @@ export const lectureDeSortSchema = z.union([variante('Lu par un Test', nommerCha
   outillage: { label: 'Outils en possession' },
 }))]);
 /** Un usage du prisme de pouvoir posé au lieu : le Test étendu de son porteur, et le Vent qu'il isole ; sans lui, il échange
- *  celui que le lieu favorise. VDM 03 l.775-787 */
+ *  celui que le lieu favorise. VDM 21 l.154-166 */
 export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   voie: enumNomme({ attirer: 'Isoler un Vent d’une source de Dhar', alterer: 'Changer un Vent en un autre' }),
   test: testFixeSchema,
@@ -142,7 +140,7 @@ export const refractionDObjetSchema = nommerChamps(porteurDeTestFixe(z.strictObj
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   de: { label: 'Vent réfracté', hint: 'Absent : celui que le lieu favorise, échangé contre celui du porteur' },
 });
-/** VDM 12 l.75-79 */
+/** VDM 74 l.23-27 */
 export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   talent: ref('talent'),
   outil: ref('trapping'),

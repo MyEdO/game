@@ -1,6 +1,6 @@
 /**
  * Une Caractéristique que le profil d'origine note « – » (MyEdO/game#5912) : ni parcours, ni passif, ni effet ne la font
- * exister, son Test échoue d'office sous la règle maison, et sa copie en statbloc la garde. LDB 77 l.109 ; LDB 85 l.142 ;
+ * exister, son Test échoue d'office sous la règle maison, et sa copie en statbloc la garde. LDB 77 l.107 ; LDB 85 l.142 ;
  * CRB 115 l.70
  */
 import { describe, expect, it } from 'vitest';

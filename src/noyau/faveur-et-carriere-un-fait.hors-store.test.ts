@@ -2,7 +2,7 @@
  * Faveurs et carrière, des données (#4574, #6952) : sur le flux réel, chaque issue d'une Faveur est l'entrée `faveur`, le
  * Niveau de carrière qu'une rupture, l'absence de Revenus ou les devoirs du rang coûtent est le fait `niveauDeCarriere`,
  * et le Standing perdu aux devoirs du rang le fait `standing` à sa raison ; aucune ligne rédigée par le noyau.
- * LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206
+ * LDB 23 l.33, l.137-149 ; CRB 048 l.19-25, l.206
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,10 +23,10 @@ import { dePoseDe } from '../engine/journal.testkit';
 /** Une carrière de fixture d'un Niveau, au Statut Argent 2. */
 const ARGENTIER = 'argentier-de-fixture';
 
-/** La carrière de fixture, et la règle maison de la rumeur déclarée par la suite, réglée sur `active`. LDB 23 l.141 */
+/** La carrière de fixture, et la règle maison de la rumeur déclarée par la suite, réglée sur `active`. LDB 23 l.139 */
 const catalogueDeLaRumeur = (active: boolean) => catalogueDeTest({
   'reglesOptionnelles.json': [{
-    type: 'reglesOptionnelles', id: 'faveur-rumeur-se-repand', label: 'Rumeur de fixture', ref: 'LDB 23 l.141', group: 'Activités', kind: 'flag', default: true,
+    type: 'reglesOptionnelles', id: 'faveur-rumeur-se-repand', label: 'Rumeur de fixture', citation: 'LDB 23 l.139', group: 'Activités', kind: 'flag', default: true,
   }],
   'careers.json': [{ id: ARGENTIER, type: 'careers', label: 'Argentier de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('5e') }],
   'careerLevels.json': [{
@@ -55,7 +55,7 @@ function rompre(banc: Banc, h: Combatant, favorId: string): EntreeDuJournal[] {
   return journal;
 }
 
-describe('Faveur rompue (LDB 23 l.141 ; CRB 048 l.206) : la rupture, puis le Niveau de carrière perdu', () => {
+describe('Faveur rompue (LDB 23 l.139 ; CRB 048 l.206) : la rupture, puis le Niveau de carrière perdu', () => {
   const rompue = (h: Combatant) => ({ sorte: 'faveur', issue: 'rompue', nom: nomDe(h), niveau: 'majeure', owedTo: CREANCIER } as const);
 
   /** MUTATION : `raison: 'sansRevenus'` posée par `breakFavor` (`noyau/favorFlow.ts`) — rouge. */
@@ -85,7 +85,7 @@ describe('Faveur rompue (LDB 23 l.141 ; CRB 048 l.206) : la rupture, puis le Niv
   });
 });
 
-describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de carrière que coûtent les devoirs du rang (LDB 23 l.33, l.147-149 ; CRB 048 l.19-25)', () => {
+describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de carrière que coûtent les devoirs du rang (LDB 23 l.33, l.145-147 ; CRB 048 l.19-25)', () => {
   const CARRIERE = 'carriere-du-rang-de-fixture';
   const CATALOGUE = catalogueAvec({
     'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du rang de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('5e') }],

@@ -58,7 +58,7 @@ export function cleanTitle(t) {
 // --- ARTEFACT d'extraction : jugé sur le CONTENU, jamais sur le titre de fichier (#1279) ---
 
 // Marker nomme un fichier de découpe d'après la PREMIÈRE ancre HTML qu'il y rencontre : un chapitre
-// entier peut s'appeler `_GoBack` ou `_Hlk18182212` (ex. `NADJ 17 - _GoBack.md`, suite du chapitre 16).
+// entier peut s'appeler `_GoBack` ou `_Hlk18182212`.
 // Le nom de fichier est une ancre Marker, jamais un verdict : l'artefact se juge au CONTENU.
 //
 // Le VRAI artefact a une signature de CONTENU, posée par l'extraction elle-même : le fichier ne
@@ -111,18 +111,16 @@ export function catalogChaptersOf(docs) {
 // Découpe le texte d'un fichier-chapitre en sections `[{ title, lo, hi, enfoui, isIntro }]` (`lo`/`hi` =
 // lignes 1-based, `hi` EXCLUSIF), au niveau de heading `splitLevel` (2/3/4, #604 `niveauDeSection`) — les
 // boundaries retenues sont TOUS les headings de niveau `[2, splitLevel]` (CASCADE, pas le seul niveau
-// dominant) : un livre H3-dominant (ex. NADJ) porte aussi de vrais titres H2 sœurs (`NADJ 16` : « LA
-// BÊTE… », « LE TORCHON TREMPÉ » sont H2, entrelacés avec des jeux H3 comme « MIDDENBALL » l.113) — les
+// dominant) : un livre H3-dominant (ex. NADJ) porte aussi de vrais titres H2 sœurs, entrelacés avec des H3 — les
 // ignorer les ferait absorber comme du texte de la section H3 précédente, un second masquage silencieux.
 // `enfoui` : le titre porte l'ornement `•` (marque d'un titre de CHAPITRE dans la source — normalement
 // rendu en H1) ET ce heading n'est PAS le premier du fichier (le premier heading orné = le titre du
-// CHAPITRE COURANT lui-même, faux positif ; validé sur `ADE I 02/03/05/06/07/08`, `ADE II 01/03/04/08/09`
-// : tous à la ligne 3-5 du fichier). ⚠ Un enfoui n'est PAS une section sœur de celles qui suivent : c'est
+// CHAPITRE COURANT lui-même, faux positif, à la ligne 3-5 du fichier). ⚠ Un enfoui n'est PAS une section sœur de celles qui suivent : c'est
 // un titre de CHAPITRE rétrogradé, donc les boundaries normales qui le suivent lui appartiennent (ce sont
 // SES sous-sections), au même titre que « Le dressage » appartient à « LE COMBAT MONTÉ » (H1). Sa plage
 // s'étend jusqu'au PROCHAIN enfoui du fichier (nouveau chapitre embarqué), ou à défaut jusqu'à la fin du
 // fichier — jamais juste jusqu'à la prochaine boundary littérale (#454 : sans cette règle,
-// `AA 09 l.191` se réduit à 4 lignes de titre au lieu des ~311 lignes réelles, et absorbe à tort 10
+// `AA 71 l.3` se réduit à 4 lignes de titre au lieu des ~311 lignes réelles, et absorbe à tort 10
 // sous-sections comme sœurs). `splitLevel` vaut 2 par défaut.
 export function sectionsOf(text, splitLevel = 2) {
   const lines = text.split('\n')
@@ -139,7 +137,7 @@ export function sectionsOf(text, splitLevel = 2) {
     // Frontières : niveaux [2, splitLevel] comme d'habitude, PLUS tout titre H1 ORNÉ (`•`) qui n'est
     // PAS le premier heading du fichier. Le `•` marque un titre de CHAPITRE (rendu H1 dans la source) ;
     // un tel titre APRÈS le titre propre du fichier = un chapitre VOISIN qui a « bavé » à l'extraction
-    // Marker (ex. `# • LE GRAND HOSPICE •` folio 68, en queue de `ADE II 04`, appartient à `ADE II 05`).
+    // Marker.
     // Sans cette frontière, ses sous-sections H2 (« DES HAVRES DE REPOS ») comptent à tort comme des
     // trous de règle du chapitre courant ; ajoutée, `isEnfoui` (ci-dessous, même critère `•`) les absorbe
     // dans la plage du chapitre enfoui. Le `!isFirst` protège le titre H1 propre du fichier (jamais une

@@ -1,9 +1,9 @@
 /**
  * L'OCCUPANT D'UN OBJET (ops `empriseDeLOccupant`, `sortDeLOccupant`) : une créature enfermée dans l'objet, jamais un
- * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 04 l.179
+ * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 21 l.177
  */
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';

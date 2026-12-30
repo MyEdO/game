@@ -2,7 +2,7 @@
  * Fin de durée (#6043) : l'op `atExpiry` pose un effet actif de la durée du contexte, dont le Flow se joue quand il
  * s'achève — frontière de Round franchie par le vrai chemin (`franchirLeTour`, `avancerLeTemps` hors combat), purge
  * d'horloge (`avancerLeTemps`) ou Dissipation (`dissiperLeSort`) —, à la cadence de jet : étape de cascade pour un héros,
- * inline pour un PNJ ; son journal suit la ligne de fin d'effet. LDB 71 l.20 ; VDM 08 l.328 ; LDB 46 l.160
+ * inline pour un PNJ ; son journal suit la ligne de fin d'effet. LDB 71 l.20 ; VDM 51 l.90 ; LDB 46 l.163
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -182,7 +182,7 @@ describe('fin de durée — un héros en bataille la vit une fois, sur sa copie 
   });
 });
 
-describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 l.160 ; VDM 08 l.518)', () => {
+describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 l.163 ; VDM 51 l.280)', () => {
   it('Dissiper le sort : l’effet part, sa fin se joue juste après l’entrée de Dissipation atteinte', () => {
     const { heros, ennemi } = ouvrirLeCombat();
     heros.skills = [...heros.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }];
@@ -202,7 +202,7 @@ describe('fin de durée — un sort dissipé s’achève et joue sa fin (LDB 46 
   });
 });
 
-describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration de sa durée (VDM 08 l.328)', () => {
+describe('fin de durée — un sort réel, lancé, joue sa fin à l’expiration de sa durée (VDM 51 l.90)', () => {
   it('Danse du désespoir : la cible qui échoue reçoit Exténué au terme des (BFM) Rounds du lanceur, pas avant', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); // le lanceur, resté seul, ne fuit pas
     const { heros, ennemi } = ouvrirLeCombat();

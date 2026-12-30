@@ -25,7 +25,7 @@ describe('les machines de siège d’un camp (MyEdO/game#7632)', () => {
     expect(machinesDe(possessions, hommes(2)).map((m) => m.uid)).toEqual(['pos-1']);
   });
 
-  it('une enceinte se force avec une machine à l’Atout Siège et la moitié de son équipe au moins ; ADE II 08 l.233', () => {
+  it('une enceinte se force avec une machine à l’Atout Siège et la moitié de son équipe au moins ; ADE II 29 l.124', () => {
     expect([2, 3, 6].map((n) => forceLEnceinte([BELIER], n, CAT))).toEqual([false, true, true]);
     expect(forceLEnceinte([machine('b', 'baliste-ade2')], 12, CAT), 'baliste : sans l’Atout Siège').toBe(false);
   });

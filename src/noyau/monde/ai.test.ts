@@ -88,7 +88,7 @@ describe("IA d'ennemi (chooseEnemyAction, pure)", () => {
     expect(chooseEnemyAction(input(e, [h]))).toEqual({ kind: 'melee', targetId: 'h' });
   });
 
-  it('Allonge « Très longue » : frappe une cible à 2 cases sans se déplacer (RAW-3, LDB 62 l.163)', () => {
+  it('Allonge « Très longue » : frappe une cible à 2 cases sans se déplacer (RAW-3, LDB 62 l.161)', () => {
     const PIKE: Weapon = { label: 'Pique', type: 'melee', damage: { plusBF: true, flat: 2 }, reach: 'Très longue', qualities: [] };
     const e = mk('e', 'ennemis', { x: 5, y: 5 }, { weapons: [PIKE] });
     const h = mk('h', 'groupe', { x: 5, y: 7 }); // 2 cases
@@ -267,7 +267,7 @@ describe('IA — contact plein : celui qui n’a pas de place attend derrière l
 });
 
 describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {
-  // LDB 62 l.335 ; LDB 14 l.78
+  // LDB 62 l.333 ; LDB 14 l.78
   const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'];
   const pistolet = (uid: string, hand: 'main' | 'secondaire', loaded: boolean): Weapon =>
     ({ label: 'Pistolet', uid, hand, hands: 1, type: 'distance', damage: { plusBF: false, flat: 8 }, range: 20, reload: 1, loaded, qualities: [] });
@@ -287,7 +287,7 @@ describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {
   });
 });
 
-describe('IA — Maniement de deux armes (LDB 10 l.767-773)', () => {
+describe('IA — Maniement de deux armes (LDB 10 l.763-769)', () => {
   const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'];
   const pistolet = (uid: string, hand: 'main' | 'secondaire'): Weapon =>
     ({ label: 'Pistolet', uid, hand, hands: 1, type: 'distance', damage: { plusBF: false, flat: 8 }, range: 20, reload: 1, loaded: true, qualities: [] });

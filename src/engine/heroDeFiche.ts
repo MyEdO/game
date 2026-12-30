@@ -138,8 +138,8 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   }
 
   const absente = CHAR_KEYS.find((k) => (fiche.initiales[k] || fiche.charAdvances[k]) && sansCaracteristique({ species: fiche.speciesId }, k, cat));
-  if (absente) return { refus: { motif: 'ficheCaracteristiqueInexistante', ref: absente } }; // LDB 77 l.109
-  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.491) : retirés AVANT l'acquisition, dont le
+  if (absente) return { refus: { motif: 'ficheCaracteristiqueInexistante', ref: absente } }; // LDB 77 l.107
+  // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 145 l.449) : retirés AVANT l'acquisition, dont le
   // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
@@ -166,7 +166,7 @@ export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuPr
 
 /** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
  *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`apportsDesTalents`), Augmentations
- *  comprises (LDB 05 l.463) ; lève sur la faute de `refusDeLaFiche`. */
+ *  comprises (LDB 06 l.147) ; lève sur la faute de `refusDeLaFiche`. */
 export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const acquis = acquisDeLaFiche(fiche, cat);
   if ('refus' in acquis) throw new Error(`Fiche « ${fiche.id} » : ${texteDeLaFaute(acquis.refus)}`);

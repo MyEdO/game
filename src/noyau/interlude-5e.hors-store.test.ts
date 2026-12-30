@@ -282,7 +282,7 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
   });
 });
 
-describe('Clôture sous la règle `argent-a-gaspiller` : le gaspillage et les Revenus dits par le fait d’argent de chaque héros, à leur source (LDB 23 l.15, l.191)', () => {
+describe('Clôture sous la règle `argent-a-gaspiller` : le gaspillage et les Revenus dits par le fait d’argent de chaque héros, à leur source (LDB 23 l.15, l.189)', () => {
   it('120 sous gaspillés par h1, 50 sous de Revenus pour h2 : le journal reçoit EXACTEMENT ces deux faits d’argent', () => {
     const h1 = { ...heros('soldat', 1), id: 'h1' };
     const h2 = { ...withBourseMoney(heros('soldat', 1), { gold: 0, silver: 0, brass: 0 }, idsDeTest), id: 'h2', label: 'H2' };

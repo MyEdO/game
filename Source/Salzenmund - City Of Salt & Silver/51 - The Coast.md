@@ -22,9 +22,7 @@ Two offshore islands lie a few miles from the mainland. Lugern is covered by for
 
 The Cult of Manann are sworn to hunt the followers of Stromfels and put an end to their cruelties. The Stormguard are the vanguard against this enemy — an order of priests dedicated to uncovering and destroying cults of Stromfels. Their temple is hidden in a cove between Hargendorf and Broghur in Eiger Bay. Stormguard priestess Boeld Heller is pursuing the Brethren of the Storm Reaver, in particular the cult leader. She suspects that he or she is a person of good standing in Salzenmund but knows no more than that.
 
-## **The Klauhügel Peninsula**
-
-## **and Drosselspule Bay**
+## **The Klauhügel Peninsula and Drosselspule Bay**
 
 The Klauhügel Peninsula is the elevated headland where the River Salz carves a deep fjord to the sea and emerges at Neues Emskrank. East of the peninsula is a flat stretch of coastline encompassing Drosselspule Bay. The water is choked with copious tangles of kelp that attract fish and gulls in great numbers. Superstitious fishermen believe the weed hides a sunken city swallowed up by the sea in one night, perhaps a grand Elven city destroyed during the War of Vengeance.
 

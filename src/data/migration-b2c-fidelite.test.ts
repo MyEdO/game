@@ -13,7 +13,7 @@
  *     de réussite peuplée, `si` imbriqué, clé de jet en plus) rougit ICI, même si personne ne
  *     rejoue le script. Le `crewTarget` (QUI encaisse) reste au PORTEUR, jamais dans le nœud.
  *
- * Périmètre : les Critiques de coque (`critiques-de-coque.json`). Le coup SANS jet (`crewHit.ops`, Rames fluviales MSRC 07 l.82) se
+ * Périmètre : les Critiques de coque (`critiques-de-coque.json`). Le coup SANS jet (`crewHit.ops`, Rames fluviales MSRC 29 l.39) se
  * dé-migre en `onFail` — c'est la conséquence CERTAINE, qui portait ce nom menteur avant le lot.
  */
 import { describe, it, expect } from 'vitest';
@@ -26,12 +26,12 @@ const FICHIER = 'critiques-de-coque.json';
 /**
  * Cardinaux de la migration (sa table `CARDINAUX`) — recopiés ici pour que le test les EXIGE.
  * RECALÉS le 2026-09-04 : la migration B3-2b-a (#1657) a donné son coup à `gouvernail-fluvial`
- * (MSRC 07 l.86, +1 certain) et à 6 rangées MDG qui ne portaient leur Test qu'en prose `note`
- * (MDG 13 l.728/l.732/l.734/l.736/l.749/l.754 — +6 épreuves à l'Athlétisme, donc +6 `skill`), et la
+ * (MSRC 29 l.43, +1 certain) et à 6 rangées MDG qui ne portaient leur Test qu'en prose `note`
+ * (MDG 70 l.77/l.81/l.83/l.85/l.97/l.102 — +6 épreuves à l'Athlétisme, donc +6 `skill`), et la
  * CIBLE est devenue REQUISE (`crewTarget` = `crewHit`) ; puis B3-2b-c a donné le sien aux 5 rangées
- * du GRÉEMENT (MDG 13 l.709/l.712/l.713/l.715/l.716 — +5 épreuves à l'Athlétisme, donc +5 `skill`,
- * dont l'échec fait TOMBER : op `fall`, hauteur au livre MDG 13 l.682) ; puis #7491 les 3 coups certains des véhicules
- * routiers (EDOC 07 l.343, l.347), et la fuite et l'explosion de chaque moteur (MDG 12 l.328-351 ; MSRC 12 l.261-265),
+ * du GRÉEMENT (MDG 70 l.59/l.62/l.63/l.65/l.66 — +5 épreuves à l'Athlétisme, donc +5 `skill`,
+ * dont l'échec fait TOMBER : op `fall`, hauteur au livre MDG 70 l.33) ; puis #7491 les 3 coups certains des véhicules
+ * routiers (EDOC 047 l.34, l.38), et la fuite et l'explosion de chaque moteur (MDG 56 l.132-155 ; MSRC 39 l.254-258),
  * puis les 5 coups certains des incidents d'un engin à vapeur (EW 17 l.24-40) ; puis #7421 l'épreuve du pont d'un aéronef (EER 014 l.83).
  */
 const CARDINAUX = { crewHit: 29, epreuves: 17, certains: 12, crewTarget: 29, characteristic: 4, skill: 13 };

@@ -8,12 +8,12 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.94"
+      "note": "MSRC 29 l.51"
     },
-    "maison": "MSRC 07 l.94 gate le Critique de Superstructure sur « si le bateau dispose d'une cale » sans imprimer de Trait naval ; la cale rejoint le catalogue des Traits navals (hôte UNIQUE de `ship.traits`) plutôt qu'un champ `ship.cale` jumeau. ASSIGNATION : la barge fluviale seule — MSRC 07 l.5 en fait « une barge commerciale » et MSRC 10 l.90 dit du navire marchand qu'il est « doté d'une cale pour le stockage des marchandises » ; MSRC 07 l.70 EXCLUT la barque (« un bateau ouvert (comme une barque) »), et le livre ne tranche pour aucune autre coque. #1657",
+    "maison": "MSRC 29 l.51 gate le Critique de Superstructure sur « si le bateau dispose d'une cale » sans imprimer de Trait naval ; la cale rejoint le catalogue des Traits navals (hôte UNIQUE de `ship.traits`) plutôt qu'un champ `ship.cale` jumeau. ASSIGNATION : la barge fluviale seule — MSRC 26 l.5 en fait « une barge commerciale » et MSRC 37 l.91 dit du navire marchand qu'il est « doté d'une cale pour le stockage des marchandises » ; MSRC 29 l.27 EXCLUT la barque (« un bateau ouvert (comme une barque) »), et le livre ne tranche pour aucune autre coque. #1657",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -55,7 +55,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -81,7 +81,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -115,7 +115,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -141,7 +141,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -192,7 +192,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -271,7 +271,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -418,7 +418,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
+            "maison": "« un mois » (MDG 56 l.37) : les mois impériaux durent 32 ou 33 jours (EDO 84 l.57-83) ; 32 = 4 semaines de 8 jours (MDG 80 l.5)."
           }
         ]
       },
@@ -430,7 +430,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -490,7 +490,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
+            "maison": "« un mois » (MDG 56 l.37) : les mois impériaux durent 32 ou 33 jours (EDO 84 l.57-83) ; 32 = 4 semaines de 8 jours (MDG 80 l.5)."
           }
         ]
       },
@@ -502,7 +502,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -555,7 +555,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -646,7 +646,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -675,7 +675,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -718,7 +718,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -780,7 +780,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -841,7 +841,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -892,7 +892,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -983,7 +983,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -1034,7 +1034,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -1091,7 +1091,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1125,7 +1125,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1136,7 +1136,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1166,7 +1166,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "11",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -1181,9 +1181,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 88,
-      "note": "MDG 11 l.17"
+      "note": "MDG 51 l.17"
     },
-    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 11). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait)."
+    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 51). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait)."
   },
   {
     "id": "murs-blindes",
@@ -1225,7 +1225,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1259,7 +1259,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1277,7 +1277,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1329,11 +1329,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 64,
-      "note": "MSRC 12 l.21"
+      "note": "MSRC 39 l.21"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1391,7 +1391,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1425,7 +1425,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1436,7 +1436,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1491,7 +1491,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1525,7 +1525,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1536,7 +1536,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1548,7 +1548,7 @@
         }
       ]
     },
-    "maison": "Hauteur d’allège maison du pourtour : 1 m, la « hauteur de taille pour un personnage humain » de MSRC 12 l.111, enjambée à mi-vitesse (LDB 15 l.55)."
+    "maison": "Hauteur d’allège maison du pourtour : 1 m, la « hauteur de taille pour un personnage humain » de MSRC 39 l.107, enjambée à mi-vitesse (LDB 15 l.55)."
   },
   {
     "id": "allegement",
@@ -1587,7 +1587,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1621,7 +1621,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1632,7 +1632,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1683,7 +1683,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       },
@@ -1717,7 +1717,7 @@
             "vehicules": [
               "grande-barge"
             ],
-            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 12 l.54-135) — extrapolation MAISON du dernier palier."
+            "maison": "Bande ouverte au-delà de la grande barge (~25 m) : RAW muet passé ce point (MSRC 39 l.53-131) — extrapolation MAISON du dernier palier."
           }
         ]
       }
@@ -1728,7 +1728,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1773,7 +1773,7 @@
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -1883,7 +1883,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 58,
-      "note": "SWC 03 l.1142-1148"
+      "note": "SWC 03 l.1134-1140"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -1899,7 +1899,7 @@
         }
       ]
     },
-    "maison": "Les navires du High Elf Player’s Guide en sont gréés d’office : leur Mouvement imprimé les compte déjà, ils ne portent donc pas l’Amélioration (SWC 03 l.1148)."
+    "maison": "Les navires du High Elf Player’s Guide en sont gréés d’office : leur Mouvement imprimé les compte déjà, ils ne portent donc pas l’Amélioration (SWC 03 l.1140)."
   },
   {
     "id": "balancier",
@@ -1945,7 +1945,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 58,
-      "note": "SWC 03 l.1150-1154"
+      "note": "SWC 03 l.1142-1146"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -1961,7 +1961,7 @@
         }
       ]
     },
-    "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1152-1154)."
+    "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1144-1146)."
   },
   {
     "id": "a-demi-reel",

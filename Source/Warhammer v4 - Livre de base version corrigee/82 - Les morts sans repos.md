@@ -134,8 +134,6 @@ Comme les squelettes, les zombies sont des créatures mortes-vivantes réanimée
 Perturbant, Territorial
 
 
-<span id="page-332-0" data-folio="331"></span>
-
-# MORTS TOURMENTÉS
+# <span id="page-332-0" data-folio="331"></span>MORTS TOURMENTÉS
 
 Toutes les créatures mortes-vivantes avec le Trait Fabriqué sont magiquement maintenues « en vie » par des forces sombres magiques. Il s'agit soit d'automates décérébrés, réanimés par un nécromancien, soit de ceux ramenés à la non-vie quelque part par *Shyish*, le Vent magique de la Mort, ou *Dhar*, la vile Magie noire. Ils se rassemblent et végètent, transformant la mort en quelque chose de nouveau.

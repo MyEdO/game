@@ -1,4 +1,4 @@
-/** LE DÉCOR qu'un sort agrandit (op `agrandirLeDecor`), à son échelle dans la scène (`SceneEntity.echelle`). VDM 06 l.339-349 */
+/** LE DÉCOR qu'un sort agrandit (op `agrandirLeDecor`), à son échelle dans la scène (`SceneEntity.echelle`). VDM 39 l.98-108 */
 import type { OpsCtx } from '../engine/ops/contexte';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';

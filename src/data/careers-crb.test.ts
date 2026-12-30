@@ -86,7 +86,7 @@ describe('le Tableau des Carrières suit le cœur de la partie (LDB 05 l.214-299
     expect([auJet(colonne, jet, SOUS_5E), auJet(colonne, jet, SOUS_4E)]).toEqual([[crb], [ldb]]);
   });
 
-  // MDG 09 l.9 ; CRB 013 l.77-84
+  // MDG 39 l.9 ; CRB 013 l.77-84
   it.each([
     ['humain', 61, 74], ['nain', 68, 78], ['halfling', 69, 82], ['haut-elfe', 64, 80], ['elfe-sylvain', 79, 79],
   ])('sous cœur 5e, les Côtiers prennent la place exacte des Riverains : %s, %i-%i', (colonne, min, max) => {

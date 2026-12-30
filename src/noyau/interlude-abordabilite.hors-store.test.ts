@@ -3,7 +3,7 @@
  * et Réputation sont refusés, ET le disent, quand les PX ou la bourse PERSONNELLE du héros ne suivent pas :
  * avant le dé du tuteur si la bourse est sous son prix le plus bas (le dé ne s'ouvre pas), après sa pose
  * sinon, et à la confirmation avant tout débit. Rien n'est débité, aucune Activité consommée.
- * LDB 23 l.66-72, l.132-136, l.228-234
+ * LDB 23 l.64-70, l.130-134, l.226-232
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -193,7 +193,7 @@ describe('Mécénat — hors de son lieu', () => {
   });
 });
 
-describe('Réputation — le Standing gagné vaut pour la PROCHAINE aventure, pas pour l’interlude (LDB 23 l.234)', () => {
+describe('Réputation — le Standing gagné vaut pour la PROCHAINE aventure, pas pour l’interlude (LDB 23 l.232)', () => {
   it('Réputation réussie puis Revenus et seconde Réputation dans le même interlude : Standing de carrière', () => {
     const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h] } });
@@ -229,7 +229,7 @@ function apresUneReputation(success: boolean, sl: number): { banc: Banc; heroId:
   return { banc, heroId: h.id };
 }
 
-describe('Réputation — le Standing se pose à la clôture, pour l’aventure qui suit (LDB 23 l.234)', () => {
+describe('Réputation — le Standing se pose à la clôture, pour l’aventure qui suit (LDB 23 l.232)', () => {
   it('succès : après la clôture, le Statut effectif porte +1 et la Condition « au moins Argent 2 » le voit', () => {
     const { banc } = apresUneReputation(true, 3);
     banc.actions.fenetreValider('interlude');

@@ -67,7 +67,7 @@ describe('sheetAlarms', () => {
     const key = `maladie-${MALADIE}`;
     expect(sheetAlarms(hero, undefined, catalogueA)).toEqual([{ key, label: 'Maladie A' }]);
     expect(sheetAlarms(hero, undefined, catalogueB)).toEqual([{ key, label: 'Maladie B' }]);
-    expect(sheetAlarms(hero, undefined, catalogueVide)).toEqual([{ key, label: MALADIE }]);
+    expect(() => sheetAlarms(hero, undefined, catalogueVide)).toThrow(`« ${MALADIE} »`);
     const vue = empreinteDeFiche(hero, undefined, catalogueA);
     expect(atterritSurEtat(hero, vue, undefined, catalogueA)).toBe(false);
     expect(atterritSurEtat(hero, vue, undefined, catalogueB)).toBe(true);

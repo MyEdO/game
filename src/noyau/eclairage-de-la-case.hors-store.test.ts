@@ -234,7 +234,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect(parMode(CAT_5E, scene('jour'), assaillant)).toEqual({ parade: [], esquive: [] });
   });
 
-  it('l’Esquive d’un cavalier garde sa ligne ; sans attaquant (Désengagement), l’Esquive seule, même dans le noir (LDB 14 l.184 ; LDB 15 l.49)', () => {
+  it('l’Esquive d’un cavalier garde sa ligne ; sans attaquant (Désengagement), l’Esquive seule, même dans le noir (LDB 14 l.182 ; LDB 15 l.49)', () => {
     const cavalier = pareur({ mountId: 'h' });
     expect(parMode(CAT_4E, scene('jour'), assaillant, cavalier)).toEqual({ parade: [], esquive: [-20] });
     expect(parMode(CAT_4E, scene('tenebres'), assaillant, cavalier)).toEqual({ parade: [-20], esquive: [-20] });
@@ -291,7 +291,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);
   });
 
-  it('la 2ᵉ frappe à deux armes fige les lignes de défense de son jet : après +1 DR, la Parade du défenseur reste Difficile dans le noir (LDB 10 l.773 ; LDB 14 l.79 ; LDB 12 l.40)', () => {
+  it('la 2ᵉ frappe à deux armes fige les lignes de défense de son jet : après +1 DR, la Parade du défenseur reste Difficile dans le noir (LDB 10 l.769 ; LDB 14 l.79 ; LDB 12 l.40)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
     const arme = (uid: string, hand: 'main' | 'secondaire'): Weapon => ({ ...EPEE, uid, label: uid, hand });
     const heros = mk('h', 5, { camp: 'groupe', weapons: [arme('m', 'main'), arme('o', 'secondaire')], fortune: 2, engagedWith: ['f'], characteristics: { 'capacite-de-combat': 50, agilite: 30 } });

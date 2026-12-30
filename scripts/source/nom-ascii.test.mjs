@@ -24,6 +24,9 @@ test('table fermée — une ligne, un cas', () => {
   assert.equal(nomAscii("14 - Les Vents a lœuvre.md"), '14 - Les Vents a loeuvre.md')
   assert.equal(nomAscii('Œuvre'), 'OEuvre')
   assert.equal(nomAscii('ægis / Ægis'), 'aegis / AEgis')
+  assert.equal(nomAscii('61 - Großgrundbesitz.md'), '61 - Grossgrundbesitz.md')
+  assert.equal(nomAscii('45 - Kirkjugarður Langskipa.md'), '45 - Kirkjugardur Langskipa.md')
+  assert.equal(nomAscii('Ðorn'), 'Dorn')
   assert.equal(nomAscii('15 - Part Two- Howl if You Need Me￼.md'), '15 - Part Two- Howl if You Need Me.md')
   // combinants : é À Ö ç î ô ä è ê â
   assert.equal(nomAscii('07 - Carrières.md'), '07 - Carrieres.md')

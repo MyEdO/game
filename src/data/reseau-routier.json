@@ -9,11 +9,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.11 — normes du décret de Wilhelm le Sage (2453)."
+      "note": "EDOC 032 l.11 — normes du décret de Wilhelm le Sage (2453)."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "032",
       "parts": [
         {
           "kind": "blocs",
@@ -36,11 +36,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.15 — section « Routes principales »."
+      "note": "EDOC 033 l.5 — section « Routes principales »."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "033",
       "parts": [
         {
           "kind": "blocs",
@@ -61,11 +61,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.19 — section « Routes secondaires »."
+      "note": "EDOC 034 l.5 — section « Routes secondaires »."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "034",
       "parts": [
         {
           "kind": "blocs",
@@ -90,11 +90,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 20,
-      "note": "EDOC 06 l.65 — section « Auberges relais »."
+      "note": "EDOC 039 l.5 — section « Auberges relais »."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "039",
       "parts": [
         {
           "kind": "blocs",
@@ -116,18 +116,18 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 20,
-      "note": "EDOC 06 l.55 — section « Les Lignes Rochet » ; la surcote de 10 % est l.57."
+      "note": "EDOC 038 l.5 — section « Les Lignes Rochet » ; la surcote de 10 % est l.7."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "038",
       "parts": [
         {
           "kind": "blocs",
           "sec": "les-lignes-rochet",
           "secOcc": 1,
           "b0": 0,
-          "b1": 3,
+          "b1": 2,
           "sum": "ea87747f74635e6e"
         }
       ]
@@ -141,7 +141,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.28 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.10 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -152,7 +152,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.29 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.11 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -163,18 +163,18 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 20,
-      "note": "EDOC 06 l.47 — section « Les Diligences de la Tour du Roc »."
+      "note": "EDOC 037 l.5 — section « Les Diligences de la Tour du Roc »."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "037",
       "parts": [
         {
           "kind": "blocs",
           "sec": "les-diligences-de-la-tour-du-roc",
           "secOcc": 1,
           "b0": 0,
-          "b1": 2,
+          "b1": 1,
           "sum": "38fa3f2370ebbb74"
         }
       ]
@@ -188,7 +188,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.31 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.13 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -199,7 +199,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.32 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.14 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -210,7 +210,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.33 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.15 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -221,7 +221,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 19,
-      "note": "EDOC 06 l.34 — liste des compagnies de diligences de l'Empire."
+      "note": "EDOC 035 l.16 — liste des compagnies de diligences de l'Empire."
     }
   },
   {
@@ -232,18 +232,18 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 20,
-      "note": "EDOC 06 l.41 — section « Les Diligences des Quatre Saisons » (hors de la liste l.27-34)."
+      "note": "EDOC 036 l.5 — section « Les Diligences des Quatre Saisons » (hors de la liste EDOC 035 l.9-16)."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "06",
+      "ch": "036",
       "parts": [
         {
           "kind": "blocs",
           "sec": "les-diligences-des-quatre-saisons",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
+          "b1": 0,
           "sum": "2125d8aba5fa4cc2"
         }
       ]
@@ -261,11 +261,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 40,
-      "note": "EDOC 10 l.30 — section « Postes de péage » ; tarif l.32."
+      "note": "EDOC 059 l.7 — section « Postes de péage » ; tarif l.9."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "059",
       "parts": [
         {
           "kind": "blocs",
@@ -277,7 +277,7 @@
         }
       ]
     },
-    "maison": "MyEdO/game#7624 : l’espacement et le tarif prennent le milieu des bornes du livre (EDOC 10 l.30-32). Qui marche ou chevauche sans pouvoir payer contourne les postes à travers champs, plus lentement ; un véhicule ne le peut pas (EDOC 10 l.30). Les postes sont compris dans le billet d’un passage."
+    "maison": "MyEdO/game#7624 : l’espacement et le tarif prennent le milieu des bornes du livre (EDOC 059 l.7-9). Qui marche ou chevauche sans pouvoir payer contourne les postes à travers champs, plus lentement ; un véhicule ne le peut pas (EDOC 059 l.7). Les postes sont compris dans le billet d’un passage."
   },
   {
     "id": "peage-fluvial",
@@ -290,11 +290,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 24,
-      "note": "MSRC 06 l.44-48 — un péage tous les 30 à 50 km."
+      "note": "MSRC 23 l.9-13 — un péage tous les 30 à 50 km."
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "06",
+      "ch": "23",
       "parts": [
         {
           "kind": "blocs",
@@ -308,7 +308,7 @@
         }
       ]
     },
-    "maison": "MyEdO/game#7624 : 45 sous de cuivre par mètre de coque, entre les bornes du livre : d’une poignée de pistoles à une couronne pour une petite barge, jusqu’à 6 ou 7 couronnes pour les plus grands bateaux (MSRC 06 l.48)."
+    "maison": "MyEdO/game#7624 : 45 sous de cuivre par mètre de coque, entre les bornes du livre : d’une poignée de pistoles à une couronne pour une petite barge, jusqu’à 6 ou 7 couronnes pour les plus grands bateaux (MSRC 23 l.13)."
   },
   {
     "id": "peage-de-l-ecluse-du-stir",
@@ -319,11 +319,11 @@
     "source": {
       "book": "mort-sur-le-reik",
       "page": 55,
-      "note": "MSR 06 l.42"
+      "note": "MSR 40 l.5"
     },
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "06",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -346,11 +346,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.240 — droits d’entrée des non-résidents."
+      "note": "EDOC 027 l.7 — droits d’entrée des non-résidents."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "05",
+      "ch": "027",
       "parts": [
         {
           "kind": "blocs",
@@ -362,7 +362,7 @@
         }
       ]
     },
-    "maison": "MyEdO/game#7624 : le livre ne dit pas le tarif : celui du poste de péage (EDOC 10 l.32), par jambe. Qui n’a pas de quoi le payer y laisse ce qu’il a. Les compagnies de la faction qui tient la ville n’en doivent rien : elles y résident (EDOC 05 l.240)."
+    "maison": "MyEdO/game#7624 : le livre ne dit pas le tarif : celui du poste de péage (EDOC 059 l.9), par jambe. Qui n’a pas de quoi le payer y laisse ce qu’il a. Les compagnies de la faction qui tient la ville n’en doivent rien : elles y résident (EDOC 027 l.7)."
   },
   {
     "id": "patrouille-routiere",
@@ -379,11 +379,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 39,
-      "note": "EDOC 10 l.11 — section « Patrouilles routières » ; la phrase reprend l.17, l'encadré « LES JUSTICIERS » (l.13-15) la coupant."
+      "note": "EDOC 057 l.5 — section « Patrouilles routières »."
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "10",
+      "ch": "057",
       "parts": [
         {
           "kind": "blocs",
@@ -391,15 +391,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "5dcb30c85cb07651"
-        },
-        {
-          "kind": "blocs",
-          "sec": "les-justiciers",
-          "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "2a9dda1afbcce99b"
+          "sum": "ee33c7accc59fb75"
         }
       ]
     }

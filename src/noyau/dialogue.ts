@@ -52,7 +52,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
-/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
+/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 45 l.147 */
 const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'revelerLesObjectifs', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
 
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
@@ -112,7 +112,7 @@ export interface TestAnnonce {
   drCible?: number;
   /** Les chances du plus apte d'obtenir ce qu'il demande, en pour cent, quand réussir n'y suffit pas ou n'y est pas nécessaire. */
   chances?: number;
-  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
+  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 21 l.496 */
   interlocuteur?: true;
   /** Nul du groupe ne peut le tenter (`refusHorsDePortee`). */
   refus?: RaisonDuRefus;
