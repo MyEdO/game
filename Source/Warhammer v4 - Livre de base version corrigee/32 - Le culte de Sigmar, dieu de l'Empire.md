@@ -1,6 +1,6 @@
-*Pages PDF 213*
+*Pages PDF 212-213*
 
-# **LE CULTE DE SIGMAR, DIEU DE L'EMPIRE**
+# <span id="page-211-0" data-folio="210"></span>**LE CULTE DE SIGMAR, DIEU DE L'EMPIRE**
 
 <span id="page-212-0" data-folio="211"></span>**Siège du Pouvoir :** Altdorf, Reikland **Chef du Culte :** le Grand Théogoniste
 

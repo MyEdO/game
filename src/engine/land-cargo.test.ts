@@ -101,7 +101,7 @@ const cargaisons: NonNullable<LivreDeTest['cargoes.json']> = [
   { id: 'commerce-terre', type: 'cargoes', voie: 'terre', label: 'Commerce', echangeable: false, tradeHub: true, source },
 ];
 
-/** MSRC 13 l.71-78 */
+/** MSRC 40 l.69-76 */
 const colonne = (saison: Colonne['saison'], maximums: readonly number[]): Colonne => ({
   id: 'cargaisons-terre-' + saison,
   type: 'cargaisons-aleatoires',
@@ -132,7 +132,7 @@ const catalogueDuCommerce = ({
 });
 const cat = catalogueDuCommerce();
 
-// Exemples canoniques de l'Index géographique du Reikland (MSRC 13 l.164-174).
+// Exemples canoniques de l'Index géographique du Reikland (MSRC 40 l.160-170).
 const grunburg: LandMarketProfile = { taille: 3, richesse: 2, produits: ['commerce-terre'] };      // Ville, Richesse Moyenne
 const kemperbad: LandMarketProfile = { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal', 'vin-eau-de-vie'], wineBonusEchelons: 2 };
 const hameau: LandMarketProfile = { taille: 1, richesse: 1, produits: ['subsistance'] };
@@ -172,34 +172,34 @@ it('relit le barème, le Commerce, le Vin et le Ragot dans le catalogue transmis
   expect(mesure(cat)).toEqual(a);
 });
 
-describe('Commerce terrestre MSRC 13 — ACHAT (l.22-131)', () => {
-  it('disponibilité : (Taille + Richesse) × 10 % — Grünburg = 50 % (l.164)', () => {
+describe('Commerce terrestre MSRC 40 — ACHAT (MSRC 40 l.21-128)', () => {
+  it('disponibilité : (Taille + Richesse) × 10 % — Grünburg = 50 % (MSRC 40 l.160)', () => {
     expect(availabilityPct(grunburg, cat)).toBe(50);
     expect(availabilityPct(hameau, cat)).toBe(20);
   });
 
-  it('taille de cargaison : (Taille+Richesse) × [d100 arrondi dizaine sup.] — Grünburg d100 46 → 50 × 5 = 250 (l.168)', () => {
+  it('taille de cargaison : (Taille+Richesse) × [d100 arrondi dizaine sup.] — Grünburg d100 46 → 50 × 5 = 250 (MSRC 40 l.164)', () => {
     expect(rollCargoQuantity(grunburg, auxDes(seq(46))).enc).toBe(250); // Grünburg a « Commerce » mais NE tire PAS sa Richesse du Commerce → pas d'inversion
     // Centre tirant sa Richesse du Commerce (`commerceRichesse`) : on inverse le d100 (36 → 63) et on garde
-    // le plus grand arrondi (l.40-42) — 70.
+    // le plus grand arrondi (MSRC 40 l.39-41) — 70.
     const centre: LandMarketProfile = { taille: 3, richesse: 2, produits: ['commerce-terre'], commerceRichesse: true };
     expect(rollCargoQuantity(centre, auxDes(seq(36))).enc).toBe(350); // max(40, 70) × 5
     // Hameau (hors commerce) : pas d'inversion — 36 → 40 × 2 = 80.
     expect(rollCargoQuantity(hameau, auxDes(seq(36))).enc).toBe(80);
   });
 
-  it('type de cargaison par SAISON (l.71-78) : d100 65 au printemps → Vin (l.166)', () => {
+  it('type de cargaison par SAISON (MSRC 40 l.69-76) : d100 65 au printemps → Vin (MSRC 40 l.162)', () => {
     expect(rollRandomLandCargo('printemps', auxDes(seq(65)), cat).id).toBe('vin-eau-de-vie');
     expect(rollRandomLandCargo('automne', auxDes(seq(20)), cat).id).toBe('vivres');
     expect(rollRandomLandCargo('ete', auxDes(seq(90)), cat).id).toBe('laine-terre');
   });
 
-  it('prix de base par saison (l.84-91), en CO par point d’Enc : Métal = 8 CO les 10 Enc → 0,8 ; Vivres = 0,25 en automne → 0,025', () => {
+  it('prix de base par saison (MSRC 40 l.82-89), en CO par point d’Enc : Métal = 8 CO les 10 Enc → 0,8 ; Vivres = 0,25 en automne → 0,025', () => {
     expect(landCargoBasePrice(findCargoById('metal', cat)!, 'automne', hameau, auxDes(seq()), cat).basePrice).toBe(0.8);
     expect(landCargoBasePrice(findCargoById('vivres', cat)!, 'automne', hameau, auxDes(seq()), cat).basePrice).toBe(0.025);
   });
 
-  it('qualité SECRÈTE du Vin (l.91, l.97-104) : d10 6 → Bon = 3 CO les 10 Enc → 0,3 par point d’Enc ; Kemperbad +2 échelons', () => {
+  it('qualité SECRÈTE du Vin (MSRC 40 l.89, MSRC 40 l.95-102) : d10 6 → Bon = 3 CO les 10 Enc → 0,3 par point d’Enc ; Kemperbad +2 échelons', () => {
     expect(rollWineQuality(auxDes(seq(6)), 0, cat)).toMatchObject({ roll: 6, label: 'Bon', price: 0.3 });
     // Kemperbad : +2 échelons — d10 4 (Moyen, idx 2) → idx 4 = Excellent (6 CO les 10 Enc).
     expect(landCargoBasePrice(findCargoById('vin-eau-de-vie', cat)!, 'printemps', kemperbad, auxDes(seq(4)), cat).basePrice).toBe(0.6);
@@ -207,12 +207,12 @@ describe('Commerce terrestre MSRC 13 — ACHAT (l.22-131)', () => {
     expect(landCargoBasePrice(findCargoById('vin-eau-de-vie', cat)!, 'printemps', grunburg, auxDes(seq(6)), cat).basePrice).toBe(0.3);
   });
 
-  it('Test d’Évaluation du Vin : Intermédiaire, ou Accessible avec Résistance à l’alcool ≥ 50 (l.95)', () => {
+  it('Test d’Évaluation du Vin : Intermédiaire, ou Accessible avec Résistance à l’alcool ≥ 50 (MSRC 40 l.93)', () => {
     expect(wineEvalDifficulty(30, cat)).toBe('intermediaire');
     expect(wineEvalDifficulty(50, cat)).toBe('accessible');
   });
 
-  it('Révélation de la qualité du Vin (l.95) : succès → vraie qualité ; échec → fausse indication décalée du DR', () => {
+  it('Révélation de la qualité du Vin (MSRC 40 l.93) : succès → vraie qualité ; échec → fausse indication décalée du DR', () => {
     const bon = rollWineQuality(auxDes(seq(6)), 0, cat).qualite;
     expect([bon.rang, bon.libelles[bon.rang]]).toEqual([3, 'Bon']);
     expect(wineEvalReveal(bon, true, 2)).toBe(3);
@@ -223,32 +223,32 @@ describe('Commerce terrestre MSRC 13 — ACHAT (l.22-131)', () => {
     expect(wineEvalReveal(superieur, false, -2)).toBe(3);
   });
 
-  it('Marchandage : marchand 2d10+30 (l.129) ; lot partiel +10 %, mini 10 Enc (l.131)', () => {
+  it('Marchandage : marchand 2d10+30 (MSRC 40 l.126) ; lot partiel +10 %, mini 10 Enc (MSRC 40 l.128)', () => {
     expect(rollMerchantSkill(auxDes(seq(6, 4)), cat)).toBe(40); // 6+4+30
     expect(partialSurchargePct(cat)).toBe(10);
     expect(minCargoEnc(cat)).toBe(10);
   });
 });
 
-describe('Commerce terrestre MSRC 13 — VENTE (l.133-160)', () => {
-  it('Demande : Taille × 10 (+30 si Commerce) — Kemperbad = 60 % (l.172)', () => {
+describe('Commerce terrestre MSRC 40 — VENTE (MSRC 40 l.130-156)', () => {
+  it('Demande : Taille × 10 (+30 si Commerce) — Kemperbad = 60 % (MSRC 40 l.168)', () => {
     expect(sellDemandTarget(kemperbad, cat)).toBe(60); // 3×10 + 30 (commerce)
     expect(sellDemandTarget(hameau, cat)).toBe(10);    // 1×10, pas de commerce
   });
 
-  it('Mise à prix par Indice de richesse — Kemperbad, Prospère (4), à 105 % du prix de base (MSRC 13 l.174, #1664)', () => {
+  it('Mise à prix par Indice de richesse — Kemperbad, Prospère (4), à 105 % du prix de base (MSRC 40 l.170, #1664)', () => {
     expect(sellOfferPct(kemperbad, cat)).toBe(105);
     expect(sellOfferPct(hameau, cat)).toBe(50);
     expect(sellOfferPct(grunburg, cat)).toBe(80);
   });
 
-  it('bradage : moitié du prix de base à un Lieu « Commerce » (l.160), sinon impossible', () => {
+  it('bradage : moitié du prix de base à un Lieu « Commerce » (MSRC 40 l.156), sinon impossible', () => {
     expect(landDumpingPct(grunburg, cat)).toBe(50);
     expect(landDumpingPct(hameau, cat)).toBeNull();
   });
 });
 
-describe('Commerce terrestre MSRC 13 — dé des tables (l.97, l.283 ; #1667)', () => {
+describe('Commerce terrestre MSRC 40 — dé des tables (MSRC 40 l.95, MSRC 40 l.275 ; #1667)', () => {
   it('la qualité du vin et la rumeur se tirent au `die` VIVANT de leur table', () => {
     const autre = catalogueDuCommerce({
       documentDuCommerce: {
@@ -261,8 +261,8 @@ describe('Commerce terrestre MSRC 13 — dé des tables (l.97, l.283 ; #1667)', 
   });
 });
 
-describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
-  it('une rangée du Tableau des rumeurs porte son id, unique, et désigne au moins un bien (l.283)', () => {
+describe('Commerce terrestre MSRC 40 — RUMEURS (MSRC 40 l.172-295)', () => {
+  it('une rangée du Tableau des rumeurs porte son id, unique, et désigne au moins un bien (MSRC 40 l.275)', () => {
     const { desc: _desc, ...sansTexte } = document.rumeurs.entries[0];
     const cellule = { kind: 'cellule', sec: 'section-de-fixture', secOcc: 1, row: '01-05', col: 'Rumeur', sum: '0123456789abcdef' };
     const rangee = { ...sansTexte, descRef: { book: source.book, ch: '13', parts: [cellule] } };
@@ -277,7 +277,7 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
     expect([biensDeLaRumeur(rum, 'demande'), biensDeLaRumeur(rum, 'offre')]).toEqual([rum.biens, undefined]);
   });
 
-  it('board CROSS-LIEU (l.180) : le prix double UNIQUEMENT au Lieu désigné, pour le bien visé et la compagnie qui l’a entendue', () => {
+  it('board CROSS-LIEU (MSRC 40 l.176) : le prix double UNIQUEMENT au Lieu désigné, pour le bien visé et la compagnie qui l’a entendue', () => {
     const [porteur, autre] = ['compagnie-a', 'compagnie-b'];
     const board: RumeurDePrix[] = [
       { genre: 'prix', porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 3 },

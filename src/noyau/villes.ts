@@ -1,7 +1,7 @@
 /**
  * LES VILLES GOUVERNÉES (MyEdO/game#7769), lues et écrites : quel gouvernement administre un lieu, les héros qui y siègent, sa caisse, et
  * ses délibérations ouvertes, une affaire du catalogue ou l'élection à un siège, avec la position de chaque voix. SEUL écrivain de
- * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 10 l.27-34 ; EDOC 05 l.238-240
+ * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 74 l.9-16 ; EDOC 027 l.5-7
  */
 import type { DeliberationEnCours, EtatDeVille, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -69,7 +69,7 @@ export const recettes = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'o
 export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
   Math.round((recettes(s, lieu, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
-/** Les ouvriers qu'emploie aux rues la ville `lieu` : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2303 */
+/** Les ouvriers qu'emploie aux rues la ville `lieu` : aucun, si elle les a laissées (`rues`). PUR. MCLB 30 l.38 */
 export const ouvriersDe = (s: VilleEnJeu, lieu: IdDeLieu, rues: SoinDesRues = 'tenues'): number =>
   (rues === 'laissees' ? 0 : ouvriersDesRues(habitantsDe(s, lieu), regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 
@@ -92,7 +92,7 @@ export const coutDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, issue: Affaire['issu
   return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie) : 0);
 };
 
-/** Les affaires qu'un élu propose : celles qui ne naissent pas d'elles-mêmes, hors de celles qui bâtissent quand les lieux ne s'administrent pas (`laRegie`). PUR. EDO 10 l.27 */
+/** Les affaires qu'un élu propose : celles qui ne naissent pas d'elles-mêmes, hors de celles qui bâtissent quand les lieux ne s'administrent pas (`laRegie`). PUR. EDO 74 l.9 */
 export const affairesAProposer = (s: VilleEnJeu): Affaire[] =>
   collectionDuCatalogue('affairesDeVille', catalogueDu(s)).filter((a) => !a.when && (laRegie(s) || !a.issues.some((i) => i.effects?.construit)));
 

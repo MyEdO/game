@@ -59,8 +59,8 @@ const cat = catalogueDeTest({
   },
 });
 
-describe('Puissance de Bataille — estimation (ADE II 08 l.34)', () => {
-  it('normalisation (l.34) : retirer 10 aux deux jusqu\'à ≤ 100 ; décidé si écart brut > 100', () => {
+describe('Puissance de Bataille — estimation (ADE II 27 l.20)', () => {
+  it('normalisation (ADE II 27 l.20) : retirer 10 aux deux jusqu\'à ≤ 100 ; décidé si écart brut > 100', () => {
     expect(normalizeMights(50, 50)).toEqual({ allie: 50, ennemi: 50, decided: false });
     expect(normalizeMights(120, 40)).toEqual({ allie: 100, ennemi: 20, decided: false }); // −20 des deux
     const r = normalizeMights(150, 30);
@@ -77,8 +77,8 @@ const membre = (over: SurchargeDeCombattant = {}, catalogue = cat) => buildActor
 const membres = (n: number, over: SurchargeDeCombattant = {}) => Array.from({ length: n }, () => membre(over));
 const cc = (v: number) => ({ characteristics: { 'capacite-de-combat': v } });
 
-describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
-  it('l.48 : Chevaliers (Bien équipés, Vétérans) et paysans contre orcs (Vétérans) et gobelins, de taille similaire : 50 contre 40', () => {
+describe('Puissance de départ de deux camps (ADE II 27 l.10-34)', () => {
+  it('ADE II 27 l.34 : Chevaliers (Bien équipés, Vétérans) et paysans contre orcs (Vétérans) et gobelins, de taille similaire : 50 contre 40', () => {
     const chevalier = membre({ ...cc(50), items: [armure(3)] });
     const paysan = membre({ items: [armure(0)] });
     const orc = membre(cc(50));
@@ -127,7 +127,7 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
       .toEqual({ allie: 30, ennemi: 20, decided: false });
   });
 
-  it('un écart brut de plus de 100 décide l’issue (l.34)', () => {
+  it('un écart brut de plus de 100 décide l’issue (ADE II 27 l.20)', () => {
     const geants = [membre({ ...cc(65), size: 'monstrueuse', items: [armure(3)] }), membre(cc(50)), membre()];
     expect(puissancesDeDepart([membre({ items: [armure(0)] })], geants, cat)).toEqual({ allie: 0, ennemi: 100, decided: true });
   });
@@ -142,7 +142,7 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
   });
 });
 
-describe('Test spectaculaire de Puissance (l.120)', () => {
+describe('Test spectaculaire de Puissance (ADE II 29 l.11)', () => {
   it('réduction = 10 + DR, minimum 5', () => {
     expect(mightReduction(0)).toBe(10);
     expect(mightReduction(3)).toBe(13);
@@ -152,7 +152,7 @@ describe('Test spectaculaire de Puissance (l.120)', () => {
   });
 });
 
-describe('Discours inspirant (l.71)', () => {
+describe('Discours inspirant (ADE II 28 l.15)', () => {
   it('Difficulté depuis l\'écart de Puissance, arrondi au pas déclaré (la dizaine)', () => {
     expect(roundToStep(23, 10)).toBe(20);
     expect(roundToStep(-24, 10)).toBe(-20);
@@ -168,10 +168,10 @@ describe('Discours inspirant (l.71)', () => {
   });
 });
 
-describe('« Tenez votre position » — Point de rupture (l.161-163)', () => {
+describe('« Tenez votre position » — Point de rupture (ADE II 29 l.52-54)', () => {
   const hold = { breakpoint: 10, maxRounds: 5, enemyBonusPerHold: 10 };
 
-  it('bonus d\'opposition cumulatif : +10 par Round DÉJÀ tenu (l.163)', () => {
+  it('bonus d\'opposition cumulatif : +10 par Round DÉJÀ tenu (ADE II 29 l.54)', () => {
     expect(holdEnemyBonus(hold, 0)).toBe(0);
     expect(holdEnemyBonus(hold, 1)).toBe(10);
     expect(holdEnemyBonus(hold, 3)).toBe(30);
@@ -205,14 +205,14 @@ describe('« Tenez votre position » — Point de rupture (l.161-163)', () => {
     expect(st.next.broken).toBe(true);
   });
 
-  it('5 Rounds écoulés → écrasement même si le Point de rupture n\'a pas atteint le seuil (l.163)', () => {
+  it('5 Rounds écoulés → écrasement même si le Point de rupture n\'a pas atteint le seuil (ADE II 29 l.54)', () => {
     const st = resolveHoldRound({ breakpoint: 0, held: 4, broken: false }, hold, 0);
     expect(st.next.broken).toBe(true); // 5ᵉ Round (held+1 = 5 = maxRounds)
     expect(st.next.breakpoint).toBe(0);
   });
 });
 
-describe('Rassemblement (l.122)', () => {
+describe('Rassemblement (ADE II 29 l.13)', () => {
   it('guérit DR + Bonus d\'Endurance (DR négatif borné à 0)', () => {
     expect(rallyHealAmount(3, 4)).toBe(7);
     expect(rallyHealAmount(0, 4)).toBe(4);
@@ -220,7 +220,7 @@ describe('Rassemblement (l.122)', () => {
   });
 });
 
-describe('Issue de la bataille (l.124) & aléa (l.309)', () => {
+describe('Issue de la bataille (ADE II 29 l.15) & aléa (ADE II 29 l.200)', () => {
   it('l\'armée à la plus haute Puissance gagne', () => {
     expect(battleOutcome(30, 20)).toBe('allie');
     expect(battleOutcome(10, 40)).toBe('ennemi');

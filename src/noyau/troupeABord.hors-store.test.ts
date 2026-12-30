@@ -1,7 +1,7 @@
 /**
  * LES HOMMES EN NOMBRE À BORD (MyEdO/game#7672) : la troupe de la compagnie du groupe embarque avec lui : elle prend les places du
  * navire, mange et boit la cale, prête ses bras et peut mourir en mer ; un marin passe de l'équipage à la troupe ou à un lieu, et
- * retour, au même métier. MDG 12 l.21 ; MDG 14 l.11, l.55, l.238, l.293-302
+ * retour, au même métier. MDG 54 l.21 ; MDG 72 l.7, l.50, MDG 76 l.5, MDG 77 l.11-20
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
@@ -53,7 +53,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
     expect(shipboardSouls(banc.getState()).troupe, 'sans navire, elle marche').toBe(0);
   });
 
-  it('ses bras comblent le manque d’équipage (MDG 14 l.55)', () => {
+  it('ses bras comblent le manque d’équipage (MDG 72 l.50)', () => {
     const coque = navireVise(banc.getState())!.coque;
     const manque = () => shipUndercrew(banc.getState, coque, []).dr;
     expect(manque()).toBeLessThan(0);
@@ -61,7 +61,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
     expect(manque()).toBeCloseTo(0);
   });
 
-  it('une manne nourrit la troupe comme l’équipage (MDG 14 l.238)', () => {
+  it('une manne nourrit la troupe comme l’équipage (MDG 76 l.5)', () => {
     soldats(5);
     banc.setState((s) => ({ vessel: { ...s.vessel!, provisions: [] } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'navire', ops: [{ op: 'provisions', jours: 2, vivre: { id: PRESERVEE } }] } as never]);

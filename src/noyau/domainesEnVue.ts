@@ -51,7 +51,7 @@ function entreprise(s: Etat, ref: RefDeLieu) {
 }
 
 /** Les marques agissantes de l'établissement `bati` au niveau `niveau`, ses aménagements qui servent (`amenagementSert`), et ses gens absents jusqu'à l'interlude suivant, comptés par marque ; au
- *  MJ, les gens d'un poste à part sous chaque Conscience professionnelle. AA 09 l.450-471 ; ADE3 09 l.27 */
+ *  MJ, les gens d'un poste à part sous chaque Conscience professionnelle. AA 74 l.186-206 ; ADE3 09 l.27 */
 function marquesEnVue(s: Etat, bati: PlaceService, niveau: number) {
   const cat = catalogueDu(s);
   const mj = estLeMJ(s);

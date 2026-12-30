@@ -107,7 +107,7 @@ const manquesDArgs = [
   ...NOMS_DE_FAMILLE.filter((f) => !FAMILLES_LUES.includes(f)).map((f) => `args.familles.${f} — famille de la fiche qu’aucune lentille ne lit`),
 ].filter(Boolean)
 if (manquesDArgs.length) {
-  log(`ARRÊT : ${manquesDArgs.length} argument(s) manquant(s) — ${manquesDArgs.join(' · ')} ; lanceur : node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --worktree <abs> --date <AAAA-MM-JJ>`)
+  log(`ARRÊT : ${manquesDArgs.length} argument(s) manquant(s) — ${manquesDArgs.join(' · ')} ; lanceur : node scripts/raw/workflow-args.mjs dossier-de-chapitre <ABBR> <NN> --fichiers <NN>[-<NN>] --worktree <abs> --date <AAAA-MM-JJ>`)
   return { verdict: 'ARRÊT', manques: manquesDArgs, livre: LIVRE, chapitre: CHAPITRE, trous: null, corrections: [], synthese_markdown: '', agents: { lecture: 0, completude: 0, total: 0 } }
 }
 

@@ -114,12 +114,12 @@ describe('option `magie-vdm-environnementale` — entrée du registre', () => {
     expect(def?.group).toBe('Magie');
     expect(def?.kind).toBe('flag');
     expect(def?.default).toBe(false);
-    expect(def?.ref).toMatch(/^VDM 14/);
+    expect(def?.citation).toMatch(/^VDM 85 l\.16/);
     expect(OPTIONAL_RULES.filter((r) => r.id === RULE)).toHaveLength(1);
   });
 });
 
-describe('champs du chapitre VDM 14 livrés avec les lecteurs', () => {
+describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
   it('les bornes, le dé de Round et les justifications de lieu sont déclarés', () => {
     const mod = (id: string) => findArcanePhenomenonById(id)?.testMods?.[0];
     expect(mod('jonction-tellurique')).toMatchObject({ dr: 1, drMax: 3 });
@@ -168,7 +168,7 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
     expect(TESTS.map((test) => dr(id, auDomaine(domaine), test))).toEqual([0, 0, 0]);
   });
 
-  it('un Sort d’Arcane commun y compte au Domaine de son lanceur (LDB 47 l.309)', () => {
+  it('un Sort d’Arcane commun y compte au Domaine de son lanceur (LDB 47 l.307)', () => {
     const lance = (spec: string) => dr('empreint-de-ghur', sort('arme-aethyrique'), 'incantation', 'reussite', lanceur('magie-des-arcanes', spec));
     expect([lance('bete'), lance('feu')]).toEqual([1, 0]);
   });

@@ -4,7 +4,7 @@ import type { ContagionSpec } from '../contagion';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Cloture } from './cloture';
 
-/** LDB 18 l.296 ; MSRC 16 l.95 ; CRB 021 l.203 */
+/** LDB 18 l.294 ; MSRC 55 l.38 ; CRB 021 l.203 */
 export interface PasDeNuit { debut: number; fin: number; minuit: boolean }
 
 /** Ce que `etapesDuSommeil` joue après les Tests de la nuit réglée. */

@@ -3,14 +3,14 @@
 /**
  * COUVERTURE d'une suite de fourchettes `{min, max}` — invariant PARTAGÉ des tables que
  * `findTableEntry` (`src/engine/tables.ts`) lit : le domaine est couvert EXACTEMENT une fois, sans
- * trou ni chevauchement. Rend la liste des écarts (vide = conforme), à verser dans le refus NOMINATIF
+ * trou ni chevauchement, chaque borne haute un ENTIER. Rend la liste des écarts (vide = conforme), à verser dans le refus NOMINATIF
  * de la def appelante.
  *
  * ORDRE INERTE : les fourchettes sont triées par `min` avant mesure — les deux bornes étant
  * authorées, réordonner les rangées au Codex ne change RIEN au tirage, et ne doit donc rien refuser.
  * `jusqua: 'ouverte'` = la dernière fourchette n'a PAS de plafond (`max: null`, cf. la bande
  * « 71 et + », LDB 07 l.70) ; sinon la borne haute exacte est exigée. `depuis: 'ouverte'` = la
- * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 14 l.199) ; sinon la borne basse
+ * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 74 l.68) ; sinon la borne basse
  * exacte est exigée.
  */
 export function ecartsDeCouverture<F extends { min?: number | null; max?: number | null }>(
@@ -37,6 +37,7 @@ export function ecartsDeCouverture<F extends { min?: number | null; max?: number
       return ecarts;
     }
     if (typeof f.min === 'number' && f.max < f.min) ecarts.push(`${nom(f)} finit (${f.max}) avant de commencer (${f.min})`);
+    if (!Number.isInteger(f.max)) ecarts.push(`${nom(f)} finit à ${f.max}, qui n'est pas un entier`);
     attendu = f.max + 1;
   }
   if (jusqua !== 'ouverte' && attendu !== jusqua + 1) {

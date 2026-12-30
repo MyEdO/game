@@ -6,7 +6,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692-700"
+      "note": "MDG 70 l.43-51"
     },
     "localisation": {
       "id": "cargaison"
@@ -134,7 +134,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.703-716"
+      "note": "MDG 70 l.53-66"
     },
     "localisation": {
       "id": "greement"
@@ -699,7 +699,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 119,
-      "note": "MDG 13 l.719-742"
+      "note": "MDG 70 l.68-91"
     },
     "localisation": {
       "id": "coque"
@@ -1200,7 +1200,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.745-754"
+      "note": "MDG 70 l.93-102"
     },
     "localisation": {
       "id": "avirons"
@@ -1460,7 +1460,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.756-764"
+      "note": "MDG 70 l.104-112"
     },
     "localisation": {
       "id": "equipements"
@@ -1628,7 +1628,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.313-351"
+      "note": "MDG 56 l.117-155"
     },
     "localisation": {
       "id": "moteur"
@@ -1801,7 +1801,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.76-78"
+      "note": "MSRC 29 l.33-35"
     },
     "localisation": {
       "id": "greement"
@@ -1873,7 +1873,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.80-82"
+      "note": "MSRC 29 l.37-39"
     },
     "localisation": {
       "id": "avirons"
@@ -1949,7 +1949,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.84-86"
+      "note": "MSRC 29 l.41-43"
     },
     "localisation": {
       "id": "gouvernail"
@@ -1996,7 +1996,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.88-90"
+      "note": "MSRC 29 l.45-47"
     },
     "localisation": {
       "id": "coque"
@@ -2028,7 +2028,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.92-94"
+      "note": "MSRC 29 l.49-51"
     },
     "localisation": {
       "id": "superstructure"
@@ -2089,7 +2089,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.255-265"
+      "note": "MSRC 39 l.248-258"
     },
     "maison": "Le retrait du charbon (d10 Rounds) et le refroidissement (20 + d10 minutes) d’une Rupture du réservoir se comptent en une seule durée, un Round valant une minute de voyage. #7491",
     "localisation": {
@@ -2285,9 +2285,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 29,
-      "note": "EDOC 07 l.336-338"
+      "note": "EDOC 047 l.27-29"
     },
-    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491",
+    "maison": "EDOC 044 l.72-105, EDOC 047 l.34-46 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.44), à l’atelier d’une ville comme elles (l.42). #7491",
     "localisation": {
       "id": "harnachement"
     },
@@ -2342,9 +2342,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.341-343"
+      "note": "EDOC 047 l.32-34"
     },
-    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (l.255). #7491",
+    "maison": "EDOC 044 l.72-105, EDOC 047 l.34-46 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.44), à l’atelier d’une ville comme elles (l.42). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (EDOC 044 l.74). #7491",
     "localisation": {
       "id": "roues"
     },
@@ -2416,9 +2416,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.341-343"
+      "note": "EDOC 047 l.32-34"
     },
-    "maison": "EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (l.255). #7491 La cargaison répandue (l.343) est perdue ; les objets se ramassent et restent au véhicule. #7491",
+    "maison": "EDOC 044 l.72-105, EDOC 047 l.34-46 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.44), à l’atelier d’une ville comme elles (l.42). Une roue de secours se pose partout, sans outils, par Conduite d’attelage ou Métier (EDOC 044 l.74). #7491 La cargaison répandue (EDOC 047 l.34) est perdue ; les objets se ramassent et restent au véhicule. #7491",
     "localisation": {
       "id": "roues"
     },
@@ -2507,9 +2507,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.345-347"
+      "note": "EDOC 047 l.36-38"
     },
-    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 047 l.38), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 044 l.72-105, EDOC 047 l.34-46 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.44), à l’atelier d’une ville comme elles (l.42). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
     "localisation": {
       "id": "chargement"
     },
@@ -2565,9 +2565,9 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.345-347"
+      "note": "EDOC 047 l.36-38"
     },
-    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 07 l.253-286, l.343-355 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.353), à l’atelier d’une ville comme elles (l.351). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 047 l.38), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491 EDOC 044 l.72-105, EDOC 047 l.34-46 veut un Test de Métier (Charpentier) ou d’une Compétence voisine, sans Difficulté ni durée pour une avarie : Intermédiaire (+0) et une heure, comme les Blessures (l.44), à l’atelier d’une ville comme elles (l.42). #7491 Un lot de cargaison touché perd autant de points d’Encombrement que ces Dégâts ; un objet prend 1 Dégât. #7491",
     "localisation": {
       "id": "chargement"
     },

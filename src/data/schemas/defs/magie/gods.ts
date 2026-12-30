@@ -43,9 +43,9 @@ const doc = document(
     associatedSkills: refs('skill', { min: 1 }),
     /** LDB 40 l.25-31 */
     commandements: listeCle(commandementSchema, 'id').optional(),
-    /** LDB 40 l.97 */
+    /** LDB 40 l.95 */
     penitences: listeCle(acteReconnuSchema, 'id').optional(),
-    /** LDB 40 l.84, l.93 */
+    /** LDB 40 l.84, l.91 */
     serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),

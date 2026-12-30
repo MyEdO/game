@@ -20,7 +20,7 @@ const ENC = 'enc-ouverture';
 const BLESSE: Ops = [{ op: 'wounds', amount: 3 }];
 const SURPRIS: Ops = [{ op: 'condition', id: { id: 'surpris' }, value: 1 }];
 
-/** Deux Rounds de Surprise, qu'un corps à corps abrège pour tout le camp. EDO 02 l.83 */
+/** Deux Rounds de Surprise, qu'un corps à corps abrège pour tout le camp. EDO 16 l.9 */
 const DISTRAIT: Ops = [{
   op: 'effetsDeclenches', effet: 'tout-a-son-affaire', durationRounds: 2,
   effects: [
@@ -55,7 +55,7 @@ function ouvrir(ops: Ops): { banc: Banc; H: Combatant; mutant: (i: number) => Co
 const surpris = (c: Combatant) => hasCondition(c, 'surpris');
 const roundSuivant = (banc: Banc) => { franchirLeRound(banc, []); lancerLeRoundDu(banc); };
 
-describe('ce qu’un membre subit à l’ouverture de la rencontre (EDO 02 l.27, l.83)', () => {
+describe('ce qu’un membre subit à l’ouverture de la rencontre (EDO 14 l.17 ; EDO 16 l.9)', () => {
   it('ses Blessures déjà perdues, lui seul', () => {
     const { mutant } = ouvrir(BLESSE);
     expect([0, 2].map((i) => mutant(i).wounds.max - mutant(i).wounds.current)).toEqual([3, 0]);

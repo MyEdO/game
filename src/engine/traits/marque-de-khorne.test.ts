@@ -7,7 +7,7 @@ import { groupesDe, hiddenGroupsOf } from '../groups';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
 
-/** Câblage du Trait « Marque de Khorne » (MDG 07 l.250-252, #516) — chaque canal RAW prouvé isolément.
+/** Câblage du Trait « Marque de Khorne » (MDG 34 l.56-58, #516) — chaque canal RAW prouvé isolément.
  *  `psychTraits` est ici dérivé EXPLICITEMENT (`parsePsychTraits`, la même dérivation que `spawn.ts` au
  *  spawn d'une créature) — `effectivePsychTraits` ne fait que LIRE le champ déjà posé. */
 
@@ -58,14 +58,14 @@ describe('Marque de Khorne — câblage (#516)', () => {
     expect(castBlockedBy(bearer(), 'priere')).toBeNull(); // scope RAW : Langue/Focalisation seules
   });
 
-  // Exemption dissipation (MDG 07 l.250) : STRUCTURELLE — `dissiperLeSort` ne
+  // Exemption dissipation (MDG 34 l.56) : STRUCTURELLE — `dissiperLeSort` ne
   // consulte jamais `castBlockedBy` (`src/engine/magic.ts`) ; rien à poser en donnée, rien à tester ici.
 
   it('Groupe « khorne » : `capabilities.grantGroups` expose le porteur au ciblage (#516, réfutation 2a)', () => {
     expect(groupesDe({ traits: [{ id: 'marque-de-khorne' }] })).toContain('khorne');
   });
 
-  it('Réciproque (MDG 07 l.250) : un suivant de Slaanesh éprouve Animosité envers le porteur VISIBLE (#516, réfutation 2b/2c)', () => {
+  it('Réciproque (MDG 34 l.56) : un suivant de Slaanesh éprouve Animosité envers le porteur VISIBLE (#516, réfutation 2b/2c)', () => {
     // Statbloc Slaanesh (Démonette, ouvertement suivante) portant l'Animosité réciproque en donnée.
     const slaaneshFollower = {
       id: 'slaanesh-1', name: 'Démonette', camp: 'ennemis', groups: [],
@@ -76,7 +76,7 @@ describe('Marque de Khorne — câblage (#516)', () => {
     expect(trig).toEqual({ type: 'animosite', cible: ciblePsy.groupe('khorne'), sourceId: 'khorne-1', indice: undefined });
   });
 
-  it('Réciproque : COUPÉE si la Marque est dissimulée (`hidden`, arbitrage maison MDG 07 l.250)', () => {
+  it('Réciproque : COUPÉE si la Marque est dissimulée (`hidden`, arbitrage maison MDG 34 l.56)', () => {
     const slaaneshFollower = {
       id: 'slaanesh-1', name: 'Démonette', camp: 'ennemis', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('khorne') }],

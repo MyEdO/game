@@ -1,4 +1,4 @@
-/** Les services du port ouvert. Les devis et les refus sont ceux des gestes à quai. MDG 12 à 15, MyEdO/game#6506 */
+/** Les services du port ouvert. Les devis et les refus sont ceux des gestes à quai. MDG 54-81, MyEdO/game#6506 */
 import { porteursDeLaCotisation } from './bourseFlow';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -17,7 +17,7 @@ export interface CompositionAQuai { embauche?: { role: string; recrues: number }
 
 /** L'avitaillement du navire de campagne `vessel` au lieu du groupe (`devisDAvitaillement`) : les vivres et l'eau là où
  *  le quai les vend, le matériel de bord et l'armement à remplacer, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore, et le devis de ce que
- *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER 014 l.43, l.79 */
+ *  `compose` y prépare. PUR. MDG 76 l.5-18 ; EER 014 l.43, l.79 */
 export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel, { vivres: quantites = {}, tonneaux = 0, carburants: pleins = {} }: Omit<CompositionAQuai, 'embauche'> = {}) {
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);
@@ -62,7 +62,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, { embauche, .
       reparation: { prix: toMoney({ gold: chantier.reparationGold }), refus: chantier.refusReparation },
       groupe: chantier.refusReparationParLeGroupe,
       carenage: { prix: toMoney({ gold: chantier.carenageGold }), refus: chantier.refusCarenage },
-      ameliorations: ameliorationsAuChantier(vessel, porteurs, refusAQuai(s), port.ref, cat).map(({ traitId, modele, label, enc, gold, refus }) => ({
+      ameliorations: ameliorationsAuChantier(vessel, porteurs, refusAQuai(s), port.navalPort?.id, cat).map(({ traitId, modele, label, enc, gold, refus }) => ({
         id: modele === undefined ? traitId : `${traitId}/${modele}`, args: modele === undefined ? [traitId, 1] as const : [traitId, 1, modele] as const, nom: label, enc, prix: gold === null ? null : toMoney({ gold }), refus,
       })),
     },

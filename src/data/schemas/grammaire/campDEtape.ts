@@ -6,9 +6,9 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref } from './ref';
-import { structureDuDomaine } from './interne/domaine';
 
-export const campDEtapeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Le camp d’une Étape. */
+export const campDEtapeSchema = nommerChamps(z.strictObject({
   drOffert: z.number().int().min(1),
   soinPar: ref('skill'),
-}), { drOffert: { label: 'DR offerts' }, soinPar: { label: 'Compétence qui soigne' } }), { raison: 'le camp d’une Étape, que seule l’Activité de voyage compose', ticket: 7490 });
+}), { drOffert: { label: 'DR offerts' }, soinPar: { label: 'Compétence qui soigne' } });

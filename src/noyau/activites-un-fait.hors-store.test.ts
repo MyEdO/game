@@ -2,7 +2,7 @@
  * Le budget d'Activités de la période, des données (#7083) : la rangée d'intermède qui en ôte une est, au dénouement de
  * groupe, le fait `activites` du héros sous le libellé de la rangée ; le devoir elfique, le fait `activites` posé une fois,
  * à l'ouverture de l'intermède, sous l'entité que la donnée lui donne.
- * LDB 22 l.52 ; LDB 23 l.54-56 ; CRB 048 l.35
+ * LDB 22 l.52 ; LDB 23 l.52-54 ; CRB 048 l.35
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -68,7 +68,7 @@ describe('une rangée d’intermède qui ôte une Activité : le fait du budget,
   });
 });
 
-describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB 23 l.54-56 ; CRB 048 l.35)', () => {
+describe('le devoir elfique : le fait du budget, une fois, à l’ouverture (LDB 23 l.52-54 ; CRB 048 l.35)', () => {
   /** MUTATION : `valeur: -1` du devoir remplacé par `valeur: 1` dans `ouvrirLInterlude` (`noyau/interlude/ouverture.ts`) — rouge. */
   it('un elfe au LDB, trois semaines : −1 Activité sous la règle optionnelle, à l’ouverture', () => {
     const h0 = combattantDeTest({ id: 'h1', label: 'Elrin', camp: 'groupe', species: ELFES });

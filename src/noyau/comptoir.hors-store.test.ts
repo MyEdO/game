@@ -1,6 +1,6 @@
 /**
  * Le comptoir : un achat nomme d'avance qui le reçoit, qui le porte aussitôt s'il y gagne ; ce qui n'est pas en rayon se commande au nom d'un
- * membre, dont la semaine paie la fabrication ; une recherche par semaine. MyEdO/game#7875 ; LDB 23 l.178-184 ; CRB 048 l.78-84
+ * membre, dont la semaine paie la fabrication ; une recherche par semaine. MyEdO/game#7875 ; LDB 23 l.176-182 ; CRB 048 l.78-84
  */
 import { describe, expect, it } from 'vitest';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';

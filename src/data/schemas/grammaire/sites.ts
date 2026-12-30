@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
 import { rangeeDeSite } from '../catalogue/sites';
 import { troupeDeCreaturesSchema } from './effectif';
-import { structureDuDomaine } from './interne/domaine';
 import { listeSansCle } from './liste-sans-cle';
 import {
   metaDesChamps,
@@ -23,7 +22,7 @@ const PROSE: ContexteProse = { type: 'sites', exigeProse: true };
 
 /** Une rangée : ce qu'est devenu le site et les Activités qui le fouillent ; répétable, elle compte une défense
  *  (`defense` de l'Activité). Lustria 84 l.44, l.50 ; MyEdO/game#7129 */
-export const rangeeDeSiteSchema = structureDuDomaine(nommerChamps(proseAdressable(affinerAvecCatalogues(z.strictObject({
+export const rangeeDeSiteSchema = nommerChamps(proseAdressable(affinerAvecCatalogues(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
@@ -51,13 +50,10 @@ export const rangeeDeSiteSchema = structureDuDomaine(nommerChamps(proseAdressabl
   gravure: { label: 'Gravure', hint: 'L’image en plein écran que montre la fouille' },
   maison: { label: 'arbitrage maison' },
   ...META_PROSE,
-}), {
-  raison: 'Seul le catalogue des sites déclare la rangée d’une table à fouiller.',
-  ticket: 5274,
 });
 
 /** Site à fouiller de ce lieu : sa rangée connue, ou la table où le dé la tire. Lustria 84 l.9-11, l.44 ; MyEdO/game#5274 */
-export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
+export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   rangee: z.string().min(1).optional(),
   table: ref('tableDeSites').optional(),
   repli: ref(LIEUX_DE_LA_CARTE).optional(),
@@ -75,21 +71,15 @@ export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatal
   table: { label: 'Table tirée', hint: 'La table où le dé choisit un site sans rangée connue.' },
   repli: { label: 'Lieu de repli après une défaite' },
   surPiste: { label: 'Sur la piste d’une autre expédition' },
-}), {
-  raison: 'Seule la carte pose un site sur un lieu et désigne son repli dans la portée des lieux de cette carte.',
-  ticket: 6500,
 });
 
 /** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, 85 l.27-51 ;
  *  MyEdO/game#7442 */
-export const adversairesDuSiteSchema = structureDuDomaine(
-  listeSansCle(z.array(troupeDeCreaturesSchema).min(1)),
-  { raison: 'Seule l’activité écrit la garde ou la poursuite d’un site, en troupes de créatures.', ticket: 7442 },
-);
+export const adversairesDuSiteSchema = listeSansCle(z.array(troupeDeCreaturesSchema).min(1));
 
 /** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, 85 l.27-51 ;
  *  MyEdO/game#6501 */
-export const poursuiteDuPillageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const poursuiteDuPillageSchema = nommerChamps(z.strictObject({
   prises: refs('trapping', { min: 1 }),
   croissance: ref('croissance').optional(),
   expedition: z.literal(true).optional(),
@@ -101,7 +91,4 @@ export const poursuiteDuPillageSchema = structureDuDomaine(nommerChamps(z.strict
   expedition: { label: 'Attendre la prochaine entrée sur un site' },
   territoire: { label: 'Ne poursuit pas hors du territoire du site', hint: 'Lustria 85 l.27, l.33' },
   releve: { label: 'Une autre réponse après une défaite', hint: 'Lustria 85 l.51' },
-}), {
-  raison: 'Seule l’activité de poursuite déclare les prises qui la déclenchent et le moment où elle doit être résolue.',
-  ticket: 6505,
 });

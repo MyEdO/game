@@ -60,7 +60,7 @@ const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
  * aucune prose écrite au call-site (cliquet 3, `player-text-ratchet.test.ts`), et un test ne s'exempte
  * pas d'une règle qu'il sert. */
 const JEU_OPTION = 'Bras de fer';
-/** La rangée de la table de changement de cap qu'une dérive tire (MDG 13 l.321-330). */
+/** La rangée de la table de changement de cap qu'une dérive tire (MDG 64 l.18-27). */
 const RANGEE_DE_CAP = 'Le navire pique vers la côte.';
 
 const SEQUENCE: Site[] = [
@@ -288,10 +288,10 @@ const V8C3: Site[] = [
     apres: refLabel('skills', { id: 'survie-en-exterieur' }),
   },
   {
-    // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.321 écrit « bâbord ».
-    site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.321)',
+    // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 64 l.18 écrit « bâbord ».
+    site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 64 l.18)',
     avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
-    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
+    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
 ];
 
@@ -312,14 +312,14 @@ const V8C4: Site[] = [
     apres: t('prov.wasting', { name: HEROS3 }),
   },
   {
-    // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 7 l.56), le navire
-    // de mer des « avirons » (MDG 13 l.573-580). La localisation est commune, le document fluvial se nomme.
-    site: 'critiques-de-coque.json — les Critiques fluviaux des « avirons » se disent « Rames » (MSRC 7 l.56)',
+    // DIVERGENCE PAR LIVRE PRÉSERVÉE : la barque fluviale a des « rames » (MSRC 29 l.15), le navire
+    // de mer des « avirons » (MDG 68 l.11-18). La localisation est commune, le document fluvial se nomme.
+    site: 'critiques-de-coque.json — les Critiques fluviaux des « avirons » se disent « Rames » (MSRC 29 l.15)',
     avant: 'Critiques fluviaux — Rames',
     apres: dataLabel(entreeDe('critiquesDeCoque', 'navire-fluvial-avirons', catalogueDuBanc())?.label),
   },
   {
-    site: 'localisations-de-coque.json — la MÊME Localisation en MER reste « avirons » (MDG 13 l.573-580)',
+    site: 'localisations-de-coque.json — la MÊME Localisation en MER reste « avirons » (MDG 68 l.11-18)',
     avant: 'avirons',
     apres: refLabel('localisationsDeCoque', { id: 'avirons' }),
   },
@@ -383,7 +383,7 @@ const V8C5: Site[] = [
     apres: traitArgSkeleton({ indice: { label: 'Indice' }, specsSource: 'damageTypes', range: true })!,
   },
   {
-    site: 'hote/document.ts — la coque coule corps et biens (MDG 13 l.672)',
+    site: 'hote/document.ts — la coque coule corps et biens (MDG 70 l.23)',
     avant: `${'La Mouette'} sombre corps et biens.`,
     apres: t('wreck.sinks', { ship: 'La Mouette' }),
   },
@@ -417,7 +417,7 @@ const V8C5: Site[] = [
     apres: talentMaxLabel({ bonusOf: 'force' }),
   },
   {
-    site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.177)',
+    site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.180)',
     avant: `Domaine précédent (${'Feu'}) pas assez maîtrisé : ${12}/20 Améliorations Focalisation, ${3}/8 Sorts`,
     apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3, sorts: 8, augmentations: 20 }, catalogueDuBanc()),
   },

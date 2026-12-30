@@ -1,6 +1,6 @@
 /**
  * Les privations de nourriture et d'eau jouées sans fenêtre : le Test que l'entretien diffère, puis les dés que l'échec
- * demande (`deDuProchainEchec`), tirés sur le `rng` du test. LDB 18 l.338-342 ; CRB 037 l.63-67
+ * demande (`deDuProchainEchec`), tirés sur le `rng` du test. LDB 18 l.336-340 ; CRB 037 l.63-67
  */
 import type { Combatant, UpkeepDeferTest } from './types';
 import { rollDice, type RNG } from './dice';

@@ -41,8 +41,8 @@ const tirer = (banc: Banc) => {
   draineCascade(banc.getState);
 };
 
-describe('pièce que sert l’équipage abstrait (MDG 14 l.39)', () => {
-  it('sa bordée dépense un coup de son coffre et la décharge (MDG 12 l.412-426)', () => {
+describe('pièce que sert l’équipage abstrait (MDG 72 l.34)', () => {
+  it('sa bordée dépense un coup de son coffre et la décharge (MDG 57 l.45-59)', () => {
     const banc = monter(4);
     tirer(banc);
     const [poste] = vif(banc, 'navire').postes!;
@@ -59,7 +59,7 @@ describe('pièce que sert l’équipage abstrait (MDG 14 l.39)', () => {
     draineCascade(banc.getState);
     const { battle } = banc.getState();
     expect(battle!.crewActed?.navire).toContain('m1');
-    expect(battle!.acted, 'l’Action du navire reste (MDG 14 l.37)').toBe(false);
+    expect(battle!.acted, 'l’Action du navire reste (MDG 72 l.32)').toBe(false);
     expect(vif(banc, 'navire').postes![0].reloadProgress).toBeGreaterThan(0);
     expect(offre()?.porteur.id).toBe('m2');
   });
@@ -90,7 +90,7 @@ describe('explosion de Salve d’une pièce que sert l’équipage abstrait (DPG
   });
 });
 
-describe('portée minimale d’une pièce de bord (ADE II 8 l.251-253)', () => {
+describe('portée minimale d’une pièce de bord (ADE II 29 l.142-144)', () => {
   const minimale = { piece: { minRangeBand: 'courte' as const, range: 200 } };
   it('trop près, la bordée est refusée et le dit', () => {
     const banc = monter(1, minimale);

@@ -1,7 +1,7 @@
 /**
  * LE GROUPE À BORD DE SON NAVIRE (MyEdO/game#5155) : en route sur l'eau il se tient dans la scène de son navire, parmi l'équipage
  * embauché, chacun à sa fiche : le chirurgien y veille les malades (MyEdO/game#5150), un membre tiré au sort y subit toute la feuille
- * d'un événement, et tous défendent le pont à l'abordage. LDB 09 l.265 ; MDG 13 l.419 ; MDG 14 l.293-302 ; MDG 15 l.135-168
+ * d'un événement, et tous défendent le pont à l'abordage. LDB 09 l.265 ; MDG 65 l.68 ; MDG 77 l.11-20 ; MDG 79 l.56-89
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -144,7 +144,7 @@ describe('la scène du trajet est celle du navire (#5155)', () => {
     expect(get().enSceneDepuis).toBe(depart);
   });
 
-  it('l’équipage ne compte auprès du groupe que sur le navire en route, jamais sur une route de terre (ADE II 04 l.168)', () => {
+  it('l’équipage ne compte auprès du groupe que sur le navire en route, jamais sur une route de terre (ADE II 21 l.168)', () => {
     set({ party: get().party.slice(0, 1) });
     appareiller();
     const [heros] = get().party;
@@ -202,7 +202,7 @@ describe('le soignant de bord (#5150, LDB 09 l.265)', () => {
   });
 });
 
-describe('un membre du bord tiré au sort subit toute la feuille de l’événement (MDG 15 l.144, l.148)', () => {
+describe('un membre du bord tiré au sort subit toute la feuille de l’événement (MDG 79 l.65, l.69)', () => {
   it.each(['infestation-de-rats', 'infestation-de-rats-geants'])('%s : les attaques blessent un marin à sa fiche, sa blessure revient au registre', (id) => {
     auLarge(navire({ crew: [{ role: 'mousse', count: 40 }] }));
     set({ party: get().party.slice(0, 1) });
@@ -221,7 +221,7 @@ describe('un membre du bord tiré au sort subit toute la feuille de l’événem
   });
 });
 
-describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13 l.419)', () => {
+describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 65 l.68)', () => {
   const notres = () => Object.keys(get().battle?.gensDuBord ?? {}).map((id) => garanti(inBattleId(get().battle, id), id, 'marin au combat'));
   const hostiles = () => get().battle!.combatants.filter((c) => c.camp === 'ennemis' && !isInanimate(c));
   const tomber = (corps: readonly Combatant[]) => { for (const c of corps) c.dead = true; };
@@ -251,7 +251,7 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13
     expect(scene!.id).not.toBe(scene0);
     expect(battle!.over).toBeFalsy();
   });
-  it('les deux coques sont amarrées bord à bord : aucune ne manœuvre pendant l’abordage (MSRC 14 l.161)', async () => {
+  it('les deux coques sont amarrées bord à bord : aucune ne manœuvre pendant l’abordage (MSRC 43 l.70)', async () => {
     aborder();
     await ouvrir();
     const battle = get().battle!, coques = battle.combatants.filter(isInanimate);
@@ -290,7 +290,7 @@ describe('à l’abordage, l’équipage embauché se bat sur notre pont (MDG 13
     expect(get().battle!.over?.groupe).toBe('defaite');
   });
 
-  it('plus de la moitié des siens perdus, ceux d’en bas comptés, le groupe fuit et sa relève ne monte plus (MSRC 14 l.165)', async () => {
+  it('plus de la moitié des siens perdus, ceux d’en bas comptés, le groupe fuit et sa relève ne monte plus (MSRC 43 l.74)', async () => {
     aborder([{ role: 'mousse', count: 2 * vague() }]);
     await ouvrir();
     const heros = get().party.map((h) => inBattleId(get().battle, h.id)!);

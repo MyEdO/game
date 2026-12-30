@@ -1,5 +1,5 @@
 /** Les lignes de carrière d'un héros : cinq niveaux, une carrière qui en prolonge une autre, un niveau alternatif. LDB 07 l.111-148 ;
- *  LDB 23 l.33 ; EDO 11 l.19 ; #7492 */
+ *  LDB 23 l.33 ; EDO 79 l.15 ; #7492 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contexteDeChangement } from './depenseDePx';

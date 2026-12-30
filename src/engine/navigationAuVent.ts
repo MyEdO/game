@@ -1,4 +1,4 @@
-/** LE VENT EN MER et ce que la température du jour y coûte. MDG 13 l.202-224, l.249-305 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
+/** LE VENT EN MER et ce que la température du jour y coûte. MDG 63 l.43-65, l.89-140 ; MDG 56 l.53-71 ; MSRC 39 l.133 */
 import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -17,13 +17,13 @@ export type WindAspect = z.output<typeof windAspectSchema>;
 /** Cellule du tableau EFFET DU VENT : % voiles / % autres, ou Encalminé / Affaler / Virement de bord. */
 export type WindEffectCell = EntreeDuDataset<'vents'>['effet'][WindAspect];
 
-/** La section du vent (`sea-navigation.json › vent`) : sa variation, sa rose, ses effets sur les voiles. MDG 13 l.249-293 */
+/** La section du vent (`sea-navigation.json › vent`) : sa variation, sa rose, ses effets sur les voiles. MDG 63 l.89-130 */
 export const sectionDuVent = (cat: Catalogue) => garanti(cat['sea-navigation.json'], 'sea-navigation.json', 'document').vent;
 
-/** Les forces de vent, de la plus faible à la plus forte. MDG 13 l.271 */
+/** Les forces de vent, de la plus faible à la plus forte. MDG 63 l.108 */
 export const windForces = memoParIdentite((cat: Catalogue): Id<'forceDeVent'>[] => degresDeLAxe('vent', cat).map((v) => v.id));
 
-/** MDG 13 l.252-254 */
+/** MDG 63 l.92 */
 export const VENT_DOMINANT: WindDirection = 'ouest';
 const OPPOSEE: Record<WindDirection, WindDirection> = { nord: 'sud', sud: 'nord', est: 'ouest', ouest: 'est' };
 /** La direction opposée à `dir`. PUR. */
@@ -37,10 +37,10 @@ export function windAspect(heading: WindDirection, windFrom: WindDirection): Win
 }
 
 /** Gréement du navire modulant l'EFFET DU VENT : `clinfoc` = tableau ALTERNATIF de l'Amélioration Clinfoc
- *  (MDG 12 l.258-266) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
+ *  (MDG 56 l.63-71) ; `greement` = Gréement de course (MSRC 39 l.133), DELTA sur le tableau STANDARD. */
 export type SailRigging = 'none' | 'clinfoc' | 'greement';
 
-/** MDG 13 l.273-285 ; MDG 12 l.248-266 ; MSRC 12 l.137 */
+/** MDG 63 l.110-122 ; MDG 56 l.53-71 ; MSRC 39 l.133 */
 export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none', cat: Catalogue): WindEffectCell {
   const vent = degreDuCiel('vent', force, cat);
   const std = vent.effet[aspect];
@@ -56,19 +56,19 @@ export function windEffect(force: string, aspect: WindAspect, rigging: SailRiggi
 /** M effectif d'un navire sous le vent (l.274 : « ajoutés au M du bateau … avant d'appliquer tout autre
  *  modificateur ») : `null` = les voiles n'avancent pas (Encalminé, ou Affaler les voiles). `vent` : la colonne de
  *  la propulsion (`propulsions.json`), Encalminé et Affaler aux seules voiles ; sans elle, aucun effet. Arrondi au plus
- *  proche, plancher 0. MSRC 12 l.255. PUR. */
+ *  proche, plancher 0. MSRC 39 l.248. PUR. */
 export function windAdjustedM(baseM: number, cell: WindEffectCell, vent: EntreeDuDataset<'propulsions'>['vent']): number | null {
   if (vent === 'voiles' && (cell.encalmine || cell.affaler)) return null;
   const pct = { voiles: cell.pctSail, autres: cell.pctOther, sans: 0 }[vent ?? 'sans'] ?? 0;
   return Math.max(0, Math.round(baseM * (1 + pct / 100)));
 }
 
-/** MDG 13 l.202-224 ; MDG 14 l.242 */
+/** MDG 63 l.43-65 ; MDG 76 l.9 */
 export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProcessus()): number {
   return degreDuCiel('temperature', temp, cat).litresParJour ?? regle('mer-eau-litres-mediane', cat);
 }
 
-/** MDG 13 l.107/202-224 */
+/** MDG 61 l.68 ; MDG 63 l.43-65 */
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = degreDuCiel('temperature', temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;

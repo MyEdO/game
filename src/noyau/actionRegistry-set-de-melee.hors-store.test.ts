@@ -1,7 +1,7 @@
 /**
  * Le gate `set-de-melee` de la Charge sur un porteur SANS set (statbloc de créature) : `setDeMelee`, `actionRegistry.ts`.
  *  · LDB 15 l.35 : « Si vous Chargez, votre action doit être un Test de Corps à corps pour attaquer un adversaire. »
- *  · LDB 14 l.155 : « Un Test de Corps à corps (Bagarre) réussi pour un combat à mains nues se gère exactement comme
+ *  · LDB 14 l.153 : « Un Test de Corps à corps (Bagarre) réussi pour un combat à mains nues se gère exactement comme
  *    n'importe quel autre Test de Combat » — les Mains nues de l'arsenal (`LDB 62 l.28`) portent ce Test.
  */
 import { describe, it, expect } from 'vitest';
@@ -24,7 +24,7 @@ describe('set-de-melee — porteur sans set (statbloc de créature)', () => {
     expect(gate(creature([armeDeTest('dague'), unarmedWeapon()])).ok).toBe(true);
   });
 
-  it('un tireur dont l’arsenal porte les Mains nues charge, et frappe à mains nues (LDB 14 l.155)', () => {
+  it('un tireur dont l’arsenal porte les Mains nues charge, et frappe à mains nues (LDB 14 l.153)', () => {
     expect(gate(creature([armeDeTest('arc'), unarmedWeapon()])).ok).toBe(true);
   });
 

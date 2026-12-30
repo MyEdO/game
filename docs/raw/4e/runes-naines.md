@@ -412,7 +412,7 @@ Dans les tables de runes, la colonne DR est le nombre de DR du Test étendu ; le
 > « At the end of the adventure, if your nominated enemy is slain, you may nominate a new target against whom you bear a Blood Grudge. » — DPG 34 l.53
 
 - *Slayer* : le livre donne pour exemples de types les Démons, les Morts-vivants, les Dragons, les Gobelins et les Elfes (DPG 34 l.103).
-- *Alaric the Mad* : la VF ajoute le Bonus d'Endurance à ce que l'arme ignore (ACE 05 l.708) ; la VF prime.
+- *Alaric the Mad* : la VF ajoute le Bonus d'Endurance à ce que l'arme ignore (ACE 33 l.89) ; la VF prime.
 - *Cleaving* : même +1 Dégât en VF ; l'épée VF qui la porte ignore aussi des PA (LRCC 71 l.31), voir l'ambiguïté à [Runes nommées par les livres VF](#runes-nommées-par-les-livres-vf).
 
 > « Once drawn, the weapon's blade bursts into flames, providing 20 yards of illumination, and inflicting 1 *Ablaze* Condition on enemies it inflicts damage upon. A weapon with two or three Runes of Fire can be used to make ranged attacks using Ballistic Skill, with a Range equal to the wielder's Willpower Bonus, and the *Blast 4* Quality. This attack deals no Damage, but inflicts 1 *Ablaze* Condition for each Rune of Fire. » — DPG 34 l.39
@@ -758,7 +758,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 
 ## Runes nommées par les livres VF
 
-**Source :** MDG 06 l.247-265, EER 010 l.539-541, EER 084 l.447-453, ACE 05 l.708, LRCC 71 l.25-31, MDG 01 l.63, MDG 06 l.175, ADE I 04 l.125, ADE I 05 l.349, ADE I 05 l.390, ADE I 05 l.410-414, ACE 08 l.30, ACE 08 l.53
+**Source :** MDG 29 l.116-134, EER 010 l.539-541, EER 084 l.447-453, ACE 33 l.89, LRCC 71 l.25-31, MDG 06 l.27, MDG 29 l.46, ADE I 23 l.48, ADE I 30 l.59, ADE I 30 l.100, ADE I 30 l.120-124, ACE 69 l.17, ACE 69 l.40
 
 ### Règle
 
@@ -769,7 +769,7 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 | Rune de Vitesse | = |
 | Rune de Frappe | = |
 
-(MDG 06 l.251-257)
+(MDG 29 l.120-126)
 
 | Rune | DR pour la graver |
 |---|---|
@@ -792,31 +792,31 @@ Sept runes gravées sur des objets nommés, avec un effet et sans aucun DR (moti
 | Rune de Clairvoyance | = |
 | Rune de Vision Lointaine | = |
 
-(MDG 06 l.259-265)
+(MDG 29 l.128-134)
 
 #### Les runes › Que plus personne ne sait graver
 
 - **Sur Ghal-Maraz** : *Rune maîtresse de Bris de crânes de Smednir*, *Rune de Tuegobelin*, *Rune de Courage* et *Rune de Brise-Sort*. (EER 084 l.449, EER 084 l.450, EER 084 l.452, EER 084 l.453)
-- **Sur les médaillons des Forgerons des runes impériaux** : *Rune de Distance*. (ADE I 04 l.125)
+- **Sur les médaillons des Forgerons des runes impériaux** : *Rune de Distance*. (ADE I 23 l.48)
 
 ### Preuves
 
-Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les livres VF : Rune). *Master Rune* s'y traduit *rune maîtresse* (ACE 05 l.708, EER 084 l.449, MDG 01 l.63) ou *Rune majeure* (LRCC 71 l.27).
+Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les livres VF : Rune). *Master Rune* s'y traduit *rune maîtresse* (ACE 33 l.89, EER 084 l.449, MDG 06 l.27) ou *Rune majeure* (LRCC 71 l.27).
 
 **Même rune, avec un effet VF.** Le rapprochement tient au nom que porte la même phrase dans l'édition VO du livre, aussi au dépôt. L'effet VF prime sur DPG :
 
 | Rune VF | Rune VO | Effet VF | Écart avec DPG | Réf |
 |---|---|---|---|---|
-| Rune de Vitesse | *Rune of Speed* | +10 en Initiative quand le porteur attaque avec l'arme | DPG : tant que l'arme est portée en combat (DPG 34 l.65) | MDG 06 l.251-253 |
-| Rune de Frappe | *Rune of Striking* | +10 en Capacité de Combat quand le porteur attaque avec l'arme | DPG : +10 à la Compétence de Corps à corps (DPG 34 l.71) | MDG 06 l.255-257 |
-| Rune de Clairvoyance | *Rune of Clear Sight* | voir à travers brouillard et brume ; les brumes magiques restent opaques et se teintent de vert | DPG : pas de teinte verte (DPG 34 l.183) | MDG 06 l.259-261 |
-| Rune de Vision Lointaine | *Rune of Far Sight* | vue jusqu'à un mille et demi, ligne de vue libre | DPG : 1 mile (DPG 34 l.195) | MDG 06 l.263-265 |
+| Rune de Vitesse | *Rune of Speed* | +10 en Initiative quand le porteur attaque avec l'arme | DPG : tant que l'arme est portée en combat (DPG 34 l.65) | MDG 29 l.120-122 |
+| Rune de Frappe | *Rune of Striking* | +10 en Capacité de Combat quand le porteur attaque avec l'arme | DPG : +10 à la Compétence de Corps à corps (DPG 34 l.71) | MDG 29 l.124-126 |
+| Rune de Clairvoyance | *Rune of Clear Sight* | voir à travers brouillard et brume ; les brumes magiques restent opaques et se teintent de vert | DPG : pas de teinte verte (DPG 34 l.183) | MDG 29 l.128-130 |
+| Rune de Vision Lointaine | *Rune of Far Sight* | vue jusqu'à un mille et demi, ligne de vue libre | DPG : 1 mile (DPG 34 l.195) | MDG 29 l.132-134 |
 | Rune de Feu | *Rune of Fire* | toute cible touchée reçoit 1 État *En flammes* | DPG : cible blessée ; éclairage et attaque à distance en plus (DPG 34 l.39) | EER 010 l.541, EER 084 l.451 |
-| Rune maîtresse d'Alaric le Fou | *Master Rune of Alaric the Mad* | ni Bonus d'Endurance ni PA ne réduisent les Dégâts ; le Trait Protection s'applique | DPG : le Bonus d'Endurance s'applique (DPG 34 l.79) | ACE 05 l.708 |
+| Rune maîtresse d'Alaric le Fou | *Master Rune of Alaric the Mad* | ni Bonus d'Endurance ni PA ne réduisent les Dégâts ; le Trait Protection s'applique | DPG : le Bonus d'Endurance s'applique (DPG 34 l.79) | ACE 33 l.89 |
 | Rune de découpe | *Rune of Cleaving* | +5 Dégâts au lieu de +4 | aucun sur les Dégâts : +1 (DPG 34 l.15) ; l'épée VF ignore en plus les PA qui ne sont pas de gromril | LRCC 71 l.31 |
 | Rune majeure d'inflexibilité | *Master Rune of Adamant* | +10 Endurance tant que le bouclier est en la possession du porteur | DPG : inverser le jet de Blessure critique (DPG 34 l.161), sans rapport | LRCC 71 l.27 |
 
-« L'épée porte la rune maîtresse d'Alaric le Fou. Ne soustrayez pas le Bonus d'Endurance ou les Points d'Armure (y compris les armures magiques et le Trait de créature Armure) des dégâts infligés par le Croc runique du Solland. » (ACE 05 l.708)
+« L'épée porte la rune maîtresse d'Alaric le Fou. Ne soustrayez pas le Bonus d'Endurance ou les Points d'Armure (y compris les armures magiques et le Trait de créature Armure) des dégâts infligés par le Croc runique du Solland. » (ACE 33 l.89)
 
 « De plus, une *Rune majeure d'inflexibilité* orne ce bouclier, accordant à son porteur +10 Endurance tant qu'il est en sa possession. » (LRCC 71 l.27)
 
@@ -824,7 +824,7 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 
 **Ambiguïté.** La phrase sur les PA a pour sujet *Elle*, la rune ou la lame (LRCC 71 l.31). Deux *Runes of Cleaving* ne donnent que +2 Dégâts en LSS 51 l.45, et ignorer des PA y est le fait de la *Rune of Cutting* : le pouvoir se lit comme propre à l'épée von Haffenhof.
 
-**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 05 l.390, ACE 08 l.53) ; Rune de Verrouillage, *Locking* (ADE I 05 l.410) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 05 l.414, MDG 06 l.175) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 01 l.63) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 05 l.349, ACE 08 l.30). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 05 l.349 lui donne la lumière d'une lanterne, que porte l'objet `cristal-de-lumiere`. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 06 l.175), quand DPG la dit cramoisie (DPG 34 l.295).
+**Même rune, nommée sans règle.** Rune de Tuevermine, *Verminkill* (ADE I 30 l.100, ACE 69 l.40) ; Rune de Verrouillage, *Locking* (ADE I 30 l.120) ; Rune de Détection des Ennemis, *Enemy Detection* (ADE I 30 l.124, MDG 29 l.46) ; rune maîtresse de bannissement du Chaos, *Expel Chaos* (MDG 06 l.27) ; Rune de Lumière, *Rune of Light* de LSS (ADE I 30 l.59, ACE 69 l.17). Leur effet se prend dans DPG, sauf la dernière, qui n'y a pas d'entrée ; ADE I 30 l.59 lui donne la lumière d'une lanterne, que porte l'objet `cristal-de-lumiere`. À Kazad Ungorhafnaz, la lueur de la Détection des Ennemis change de couleur selon le peuple (MDG 29 l.46), quand DPG la dit cramoisie (DPG 34 l.295).
 
 **Runes VF distinctes**, malgré un nom proche :
 
@@ -834,7 +834,7 @@ Aucun livre VF ne donne de DR ni de règle de gravure (motif cherché dans les l
 | Rune de Courage | +2 DR aux Tests de Calme contre *Peur* et *Terreur* | la VO l'appelle *Stalwart* ; *Courage* est une rune de protection (DPG 34 l.279-283), *the Stalwart* une rune d'ingénierie (DPG 34 l.403-407) | EER 084 l.452 |
 | Rune de Brise-Sort | -2 DR au Test d'Incantation d'un sort nuisible qui vise le porteur ou l'inclut dans sa Zone d'Effet | rune d'arme passive ; *Spellbreaking* est un talisman qu'on active pour un Test de dissipation (DPG 34 l.215-219) | EER 084 l.453 |
 | Rune maîtresse de Bris de crânes de Smednir | +40 au score d'un Coup Critique à la tête | aucune entrée de DPG ni de LSS | EER 084 l.449 |
-| Rune de Distance | parler à plus de 100 milles, dix minutes | aucune entrée de DPG ni de LSS | ADE I 04 l.125 |
+| Rune de Distance | parler à plus de 100 milles, dix minutes | aucune entrée de DPG ni de LSS | ADE I 23 l.48 |
 
 Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`](equipement.md).
 
@@ -844,7 +844,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.265, MSRC 13 l.95
+**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.761, LDB 10 l.1022, LDB 60 l.30, LDB 46 l.159, LSS 25 l.37, MDG 29 l.134, MSRC 40 l.93
 
 Quarante-sept points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
@@ -853,13 +853,13 @@ Quarante-sept points que les livres ne règlent pas, décidés pour le jeu les 2
 - Ce que DPG suppose : un Test de Force Mentale pour dissiper, avec une portée (DPG 34 l.219, l.361), et il renvoie pour cela au livre de base (DPG 21 l.145, DPG 26 l.43).
 - Ce que le livre de base dit : une baisse de DR, et rien sur la dissipation.
 
-« Vous êtes très résistant à la magie. Le DR de tout Sort vous affectant est réduit de 2 par point que vous possédez dans ce Talent. » (LDB 10 l.1026)
+« Vous êtes très résistant à la magie. Le DR de tout Sort vous affectant est réduit de 2 par point que vous possédez dans ce Talent. » (LDB 10 l.1022)
 
 Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une baisse de DR.
 
-- Le Contre-sort dont la portée se reprend (LDB 46 l.156), voir [Dissipation / Contre-sort](magie.md#dissipation--contre-sort) :
+- Le Contre-sort dont la portée se reprend (LDB 46 l.159), voir [Dissipation / Contre-sort](magie.md#dissipation--contre-sort) :
 
-« Si un Sort vous cible, ou vise un point que vous pouvez voir à une distance en mètres égale à votre Force Mentale, vous pouvez opposer le Test d'Incantation avec **Langue (Magick)**, car vous chantez un Contre-sort. » (LDB 46 l.156)
+« Si un Sort vous cible, ou vise un point que vous pouvez voir à une distance en mètres égale à votre Force Mentale, vous pouvez opposer le Test d'Incantation avec **Langue (Magick)**, car vous chantez un Contre-sort. » (LDB 46 l.159)
 
 **2. Support voisin d'une forme** (*maison*). L'écart que DPG laisse au MJ (DPG 33 l.33) est admis pour un support voisin de la forme, avec -20 aux Tests de *Runesmithing*. Les trois exemples du livre en sont : la lance pour une rune d'arme, la cape pour un talisman, le canon à flammes pour une rune d'ingénierie. Le livre ne chiffre pas son *negative modifier*.
 
@@ -885,7 +885,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **13. Le tir de feu** (*maison*). L'attaque à distance de la *Rune of Fire* se joue à la Capacité de Tir seule, sans Compétence de Projectiles, et ne se recharge pas. Un coup au Corps à corps ne pose qu'un État *En flammes*, quel que soit le nombre de runes (DPG 34 l.39).
 
-**14. Une arme qui en vaut deux** (*maison*). La vraie paire d'un porteur passe avant l'arme de la *Rune of Fury*. Seule, cette arme donne les deux frappes, la seconde avec la pénalité de main secondaire. Elle n'ouvre que le Talent, et sa ligne « Tests » compte à ces deux frappes (DPG 34 l.45-47, LDB 10 l.765). Au cœur 5e, la frappe que le Talent offre : [`../5e/combat.md`](../5e/combat.md#two-weapon-fighting--le-combat-à-deux-armes).
+**14. Une arme qui en vaut deux** (*maison*). La vraie paire d'un porteur passe avant l'arme de la *Rune of Fury*. Seule, cette arme donne les deux frappes, la seconde avec la pénalité de main secondaire. Elle n'ouvre que le Talent, et sa ligne « Tests » compte à ces deux frappes (DPG 34 l.45-47, LDB 10 l.761). Au cœur 5e, la frappe que le Talent offre : [`../5e/combat.md`](../5e/combat.md#two-weapon-fighting--le-combat-à-deux-armes).
 
 **15. Le Sort gêné** (*maison*). La *Rune of Warding* pèse sur l'incantation d'un Sort nuisible qui vise le porteur, ni sur une Prière ni sur une Zone d'Effet : le livre nomme la magie qui le prend pour cible (DPG 34 l.231). La Rune de Brise-Sort compte aussi les Zones d'Effet qui l'incluent (EER 084 l.453) : son malus s'applique à la pose, quand on sait qui s'y trouve, et ceux de plusieurs porteurs s'ajoutent.
 
@@ -903,7 +903,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **22. La serrure sous rune** (*maison*). Dans la zone, nul ne peut tenter de Test de Crochetage, le porteur et ses alliés compris. À deux runes, les sorts Serrure ouverte et Invitation n'y peuvent plus être lancés. Enfoncer la porte ou le coffre reste permis : la rune garde la serrure, pas le bois. L'essai de Dextérité d'un non spécialiste (LDB 09 l.168) est un crochetage, donc fermé lui aussi. À trois runes, la clé n'ouvre plus rien pour qui se tient dans la zone, et le graveur y défait serrures, loquets et barres sans Test ni Action, pas une corde. La zone se juge là où se tient qui ouvre. Son plus proche descendant n'ouvre rien : aucune parenté n'est suivie (DPG 34 l.301).
 
-**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 13 l.95), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts. À deux runes, un leurre magique ne passe plus à ses yeux pour l'un des siens ou pour un double ; à trois, il apprend, à l'ouverture de son tour, le Sort de l'illusion qu'il a en Ligne de Vue. Un vin altéré et une fausse pièce n'ont pas de procédé écrit : trois runes n'en disent rien de plus qu'une (DPG 34 l.189).
+**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 40 l.93), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts. À deux runes, un leurre magique ne passe plus à ses yeux pour l'un des siens ou pour un double ; à trois, il apprend, à l'ouverture de son tour, le Sort de l'illusion qu'il a en Ligne de Vue. Un vin altéré et une fausse pièce n'ont pas de procédé écrit : trois runes n'en disent rien de plus qu'une (DPG 34 l.189).
 
 **23 bis. Le métal et la gemme d'un objet** (*maison*). La Découverte lit la matière que nomme la fiche de l'objet ou du décor, l'alliage de ses Qualités, et l'or, l'argent et le laiton des pièces d'une bourse. Un objet de métal dont rien ne dit la matière est d'acier, comme pour le Sort qui sent le métal (ISS 10 l.55). Un gisement de la carte du monde n'est à 6 mètres de personne : il ne la fait pas luire (DPG 34 l.289).
 
@@ -913,7 +913,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **26. La machine cachée** (*maison*). Elle ne peut être ni vue, ni visée, ni prise pour cible d'un sort par l'autre camp. Son premier tir la montre pour le reste de la rencontre, touché ou manqué (DPG 34 l.425).
 
-**27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 06 l.265). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
+**27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 29 l.134). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
 
 **28. Profaner les morts** (*maison*). C'est prendre le bien d'un vaincu, ou réussir un sort du Domaine de la Nécromancie. Celui qui reçoit le butin prend les flammes. Dépecer une bête et fouiller un corps de décor n'en sont pas (DPG 34 l.313).
 

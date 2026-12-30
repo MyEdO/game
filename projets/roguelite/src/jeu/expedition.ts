@@ -533,7 +533,7 @@ function releverLesMorts(e: PartieDuRoguelite, annoncer = true): string[] {
 
 /** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
  *  déjà mis hors de la rencontre (sortie `destin`) et celui qui a fui (sortie `fuite`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
- *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-33 */
+ *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-32 */
 function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'issue' | 'destinDepense' | 'sorties'>): string[] {
   const lignes = [issue.issue === 'fuite' ? 'Le groupe a fui. Le butin de l’expédition est perdu.' : 'Le groupe est submergé. Le butin de l’expédition est perdu.'];
   const groupe = herosDuGroupe(e);

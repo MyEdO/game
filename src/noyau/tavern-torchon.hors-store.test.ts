@@ -1,6 +1,6 @@
 /**
  * Le jeu à lanceurs, joué sur le jeu de fixture `TORCHON_DE_FIXTURE` : le tour d'un lanceur contre un danseur tiré au
- * sort, le barème lu sur le DR net, la sanction du raté et le balayage final. NADJ 16 l.109-111
+ * sort, le barème lu sur le DR net, la sanction du raté et le balayage final. NADJ 64 l.5-7
  */
 import { stacks } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -159,7 +159,7 @@ beforeEach(() => {
   banc.setState({ battle: null, pendingCascade: null, sequence: null } as never);
 });
 
-describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
+describe('Le torchon trempé (NADJ 64 l.5-7)', () => {
   it('construit le barème depuis 0 jusqu’à une borne haute ouverte, dans tout ordre', () => {
     const table = [...TORCHON_DE_FIXTURE.table].reverse();
     expect(parserSousCatalogue(schema, versDisque([{ ...TORCHON_DE_FIXTURE, table }]), catalogue).success).toBe(true);
@@ -193,7 +193,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(payload()!.throwers).toHaveLength(24);
   });
 
-  it('le danseur visé se tire parmi les 11 du cercle, avant le lancer (NADJ 16 l.111)', () => {
+  it('le danseur visé se tire parmi les 11 du cercle, avant le lancer (NADJ 64 l.7)', () => {
     const party = heros(1);
     capterLeRecit();
     jouer(party);
@@ -278,7 +278,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(pinte.target).toBe(testValue(get().party[0], { skill: { id: 'resistance-a-l-alcool' } }));
   });
 
-  it('RATÉ : la pinte s’ouvre dans la MÊME fenêtre, et son échec se compte et enivre (l.111)', () => {
+  it('RATÉ : la pinte s’ouvre dans la MÊME fenêtre, et son échec se compte et enivre (NADJ 64 l.7)', () => {
     const party = partie(1);
     poseLancer(0, 5, -2);
     expect(sanctionsDe(party[0].id), 'le pot non vidé se compte').toEqual([
@@ -313,7 +313,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(res.resultat.dr.adversaire).toBeLessThan(0);
   });
 
-  /** NADJ 16 l.111 : c'est l'ÉTAT du personnage qui répond, sans borne de partie. */
+  /** NADJ 64 l.7 : c'est l'ÉTAT du personnage qui répond, sans borne de partie. */
   it('BALAYAGE : un lanceur DÉJÀ ivre en arrivant ne compte pas parmi les trop sobres', () => {
     partie(1, { activeEffects: [effetDIvresseDeTest(3, 'piece-tourne')] });
     poseLancer(7, 1);

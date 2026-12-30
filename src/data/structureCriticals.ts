@@ -6,12 +6,12 @@ import type * as critiquesDeStructure from './schemas/defs/combat/structure-crit
  * Blessures critiques sur une STRUCTURE — Aux Armes « Tableau des Blessures critiques sur une Structure »
  * (p.120), transcrites verbatim. 3ᵉ FAMILLE du modèle de coque, alignée sur `critiques-de-coque.json`
  * (navire) et `problemes-vehicule.json` (véhicule) : le RAW dit lui-même que Structure / Véhicule /
- * Navire suivent le MÊME patron Endurance/Blessures + table de Critiques (AA 10 l.13/116).
+ * Navire suivent le MÊME patron Endurance/Blessures + table de Critiques (AA 76 l.7, AA 77 l.24).
  *
  * Un Critique de Structure est tiré sur un d100 (double + ≥25 % des PB retirés, ou tout coup à 0 PB).
  * Champs :
  *  - `wounds` : Blessures SUPPLÉMENTAIRES perdues par la Structure (`0` pour une Blessure Triviale « T »,
- *    AA 07 l.77-79 ; `null` quand la Structure est `destroyed`).
+ *    AA 46 l.11-13 ; `null` quand la Structure est `destroyed`).
  *  - `trivial` : Blessure Triviale (« T ») — n'inflige aucune Blessure et ne compte pas vers la destruction.
  *  - `destroyed` : « Effondrement » → la Structure entière s'écroule.
  *  - `note` : effets verbatim sur les PERSONNES (Dégâts = Bonus d'Endurance, Tests d'Athlétisme, couvert,

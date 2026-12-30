@@ -1,11 +1,11 @@
 /**
- * CÂBLAGE de l'ANATOMIE D'UN RITUEL (`VDM 02 l.377-393`) — de la donnée committée jusqu'à la fiche.
+ * CÂBLAGE de l'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) — de la donnée committée jusqu'à la fiche.
  *
- * Un Rituel EST un Sort (`VDM 02 l.363`) : il vit dans `spells.json` et se résout comme un Sort
- * (`l.379`). Ce qu'il imprime EN PLUS, ce sont les rubriques de `SpellData.ritual`. Un champ n'est
+ * Un Rituel EST un Sort (`VDM 12 l.5`) : il vit dans `spells.json` et se résout comme un Sort
+ * (`VDM 12 l.21`). Ce qu'il imprime EN PLUS, ce sont les rubriques de `SpellData.ritual`. Un champ n'est
  * admis au schéma qu'avec un CONSOMMATEUR : la fiche Codex des Sorts (`noyau/codex/categories/magie.ts`,
  * prouvée par `src/noyau/codex/codex-rituel-rubriques.test.ts`) pour les rubriques de prose,
- * `eligibleTalent` (`engine/grimoire.ts`) pour la LISTE de Domaines de la rubrique **Type** (`l.381`).
+ * `eligibleTalent` (`engine/grimoire.ts`) pour la LISTE de Domaines de la rubrique **Type** (`VDM 12 l.23`).
  * Ce test part de la donnée réelle et assène le résultat sur ce consommateur : débrancher
  * `arcaneDomainsOf` le rend rouge.
  */
@@ -87,7 +87,7 @@ describe('NI — la nature Rituel mord sur les modificateurs de la donnée commi
 });
 
 /**
- * Rubrique **Type** (`VDM 02 l.381`) : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
+ * Rubrique **Type** (`VDM 12 l.23`) : « Un lanceur de sorts qui ne pratique pas l'un des Domaines
  * listés ne peut pas y prendre part. » La restriction est une LISTE — un Rituel ouvert à cinq
  * Domaines reste interdit au sixième.
  */
@@ -120,8 +120,8 @@ describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part',
   });
 
   /**
-   * « N'importe quel Domaine sombre » (`VDM 02 l.414`) : la catégorie est celle du chapitre de
-   * Magie noire du Livre de base (`LDB 50`, cf. `LDB 47 l.309`) — Démonologie et Nécromancie.
+   * « N'importe quel Domaine sombre » (`VDM 12 l.56`) : la catégorie est celle du chapitre de
+   * Magie noire du Livre de base (`LDB 50`, cf. `LDB 47 l.307`) — Démonologie et Nécromancie.
    */
   it('« N’importe quel Domaine sombre » se résout aux deux Domaines du chapitre de Magie noire', () => {
     const pierre = rituel('corrompre-une-pierre-gardienne');
@@ -143,9 +143,9 @@ describe('Type — la LISTE de Domaines admis gouverne qui peut y prendre part',
 });
 
 /**
- * Rubrique **PX d'apprentissage** (`VDM 02 l.383`) : « Un lanceur de sorts peut acquérir un Rituel
+ * Rubrique **PX d'apprentissage** (`VDM 12 l.25`) : « Un lanceur de sorts peut acquérir un Rituel
  * en dépensant le nombre de PX indiqués. » Le nombre EST celui de la rubrique — pas les bandes de
- * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.681-687).
+ * Bonus d'Intelligence des Sorts de Domaine (LDB 10 l.679-685).
  */
 describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', () => {
   it('chaque Rituel apprenable coûte SES PX, jamais la bande d’Arcane', () => {
@@ -171,7 +171,7 @@ describe('PX d’apprentissage — le nombre imprimé gouverne le coût réel', 
   });
 
   /**
-   * `VDM 02 l.398`/`l.400` : « **NI :** 50 (25) », « **PX d'apprentissage :** 200 (100) », la
+   * `VDM 12 l.40`/`l.42` : « **NI :** 50 (25) », « **PX d'apprentissage :** 200 (100) », la
    * rubrique **Type** désignant « les lanceurs de sorts qui pratiquent l'un des Domaines suivants :
    * Sorcellerie, Démonologie, Nécromancie ou Chaos ». La clause vise le LANCEUR.
    */

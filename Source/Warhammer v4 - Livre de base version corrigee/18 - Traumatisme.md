@@ -46,7 +46,7 @@ Plutôt que de vous embêter avec les Blessures critiques et les morts lentes, i
 Lorsque votre cible subit plus de Dégâts qu'elle ne possède de Points de Blessure, elle meurt de façon dramatique ou gagne immédiatement l'État *Inconscient*. À vous de choisir. La Mort subite est pratique lorsque vous avez affaire à des adversaires peu importants, comme des brigands, des cultistes, des animaux sauvages, et elle ne devrait normalement pas être utilisée ni pour les PJ ni pour les PNJ importants.
 
 
-# V
+#
 
 # TABLEAUX DE CRITIQUES
 
@@ -183,9 +183,7 @@ Pour calculer enfin les Dégâts non Critiques d'une Attaque, utilisez la nouvel
 | 00 | Bassin fracassé | Mort | Le coup fracasse votre bassin, coupant une jambe et atteignant la seconde. Vous mourez instantanément à cause du choc traumatique. |
 
 
-<span id="page-180-0" data-folio="179"></span>
-
-# MAINS GUÉRISSEUSES
+# <span id="page-180-0" data-folio="179"></span>MAINS GUÉRISSEUSES
 
 Les Blessures critiques sont généralement très graves, et si vous voulez survivre à vos périples à travers le Vieux Monde, il est recommandé de porter une armure et d'avoir, parmi vos compagnons, au moins quelqu'un qui dispose de compétences ou de Sorts de soin, et peut-être même des Compétences en chirurgie. Si ce n'est pas le cas, il est fort probable que vous mourriez de vos blessures ou d'une infection avant d'atteindre le prochain campement.
 

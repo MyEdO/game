@@ -55,7 +55,7 @@ const facteursJoues = (): string[] => faitsDuJournal().flatMap((f) => (f.genre =
 /** La coque que visent les faits du navire de campagne. */
 const coqueDuNavire = () => garanti(navireVise(banc.getState()), 'navire', 'navire de campagne').coque;
 const jaugeDuBord = () => jaugeDuMoral(banc.getState().catalogue);
-/** Le Moral, un de ses facteurs et son palier le plus bas, tels qu'un fait les désigne. MDG 14 l.199 */
+/** Le Moral, un de ses facteurs et son palier le plus bas, tels qu'un fait les désigne. MDG 74 l.68 */
 const moral = () => ({ id: jaugeDuBord().id, nom: jaugeDuBord().label });
 const facteur = (id: string) => ({ id, nom: facteurDeLaJauge(jaugeDuBord(), id).label });
 const palierDuBas = () => { const { id, label } = palierDeLaJauge(jaugeDuBord(), 0)!; return { id, nom: label }; };
@@ -74,7 +74,7 @@ function sansEncadrement(): void {
 }
 
 /**
- * Navire de campagne PERSISTANT (MDG 14) : le Moral de l'équipage est recalculé une fois par SEMAINE
+ * Navire de campagne PERSISTANT (MDG 71-77) : le Moral de l'équipage est recalculé une fois par SEMAINE
  * par l'entretien quotidien (`tickCampaignVesselWeek`), avec la même garde anti-double-comptage que les rations.
  */
 beforeEach(() => {
@@ -106,7 +106,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
     })]);
   });
 
-  it('C3 — un recalcul à deux facteurs : un dé et un fait par facteur, le total cumulé, la bande atteinte sur le dernier (MDG 14 l.143, l.187-202)', () => {
+  it('C3 — un recalcul à deux facteurs : un dé et un fait par facteur, le total cumulé, la bande atteinte sur le dernier (MDG 74 l.13, l.56-71)', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 60, notes: ['pas-de-paie', 'capitaine-lache'] }) } });
     const coque = coqueDuNavire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -117,7 +117,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
     ]);
   });
 
-  it('C3 — un delta de Moral qui franchit une bande : son fait de jauge, la bande atteinte (MDG 14 l.110, l.187-202)', () => {
+  it('C3 — un delta de Moral qui franchit une bande : son fait de jauge, la bande atteinte (MDG 73 l.55, MDG 74 l.56-71)', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 60 }) } });
     const coque = coqueDuNavire();
     expect(varierLaJaugeDuNavire(banc.getState, banc.setState, coque, jaugeDuBord(), -12)).toEqual([
@@ -126,7 +126,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
     expect(moralDe(banc.getState().vessel).score).toBe(48);
   });
 
-  it('#1652 — le facteur « nourriture-biscuits-de-mer » tire −1d10 au recalcul hebdomadaire, au dé de son catalogue (MDG 14 l.143, l.166)', () => {
+  it('#1652 — le facteur « nourriture-biscuits-de-mer » tire −1d10 au recalcul hebdomadaire, au dé de son catalogue (MDG 74 l.13, l.36)', () => {
     const vessel = { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ notes: ['nourriture-biscuits-de-mer'] }) };
     const a = banc.getState().catalogue;
     const b = catalogueDeTest({
@@ -153,7 +153,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
   });
 });
 
-describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 l.172, l.208 ; règle maison `mer-moral-maladie-contagieuse-a-bord`)', () => {
+describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 74 l.42, MDG 75 l.7 ; règle maison `mer-moral-maladie-contagieuse-a-bord`)', () => {
   const MALADIE = 'maladie-fait-rage';
   /** Le premier Personnage du groupe porte `maladie` (incubation et durée en jours), puis une semaine passe. */
   function uneSemaineMalade(maladie: string, incubation: number): void {
@@ -200,7 +200,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   });
 });
 
-describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.178)', () => {
+describe('#7282 — les officiers du bord et le Moral (MDG 74 l.13, l.24, l.39, l.48)', () => {
   const [POUR_10, POUR_30, POUR_50] = ['un-officier-pour-10', 'moins-un-officier-pour-30', 'moins-un-officier-pour-50'];
   const mousses = (count: number, ...autres: string[]) => [{ role: 'mousse', count }, ...autres.map((roleId) => ({ role: roleId, count: 1 }))];
 
@@ -225,7 +225,7 @@ describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.16
   });
 });
 
-describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait rage au sein de l’équipage » (MDG 14 l.172)', () => {
+describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait rage au sein de l’équipage » (MDG 74 l.42)', () => {
   const MALADIE = 'maladie-fait-rage';
   const equipage = () => porteursABord(banc.getState, banc.setState).find((p) => p.id === WORLD_STEP_OWNER);
   /** L'équipage collectif contracte `maladie` par la couture de bord (incubation de `incubationJours` quand elle est
@@ -270,7 +270,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   });
 });
 
-describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture à l’entretien, CADENCE AUTO', () => {
+describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture à l’entretien, CADENCE AUTO', () => {
   // En cadence Auto, la paie se résout SEULE (régulière par défaut, #216) ;
   // en cadence Manuelle ou Rapide un équipage salarié convoque le Conseil de bord (#229, ci-dessous).
   beforeEach(() => { setCadence('auto'); sansEncadrement(); });
@@ -283,11 +283,11 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
     return facteursJoues();
   };
 
-  it('le navire de campagne manque de bras : « L’équipage manque de bras » (−1d10) joue au recalcul (MDG 14 l.55, l.160)', () => {
+  it('le navire de campagne manque de bras : « L’équipage manque de bras » (−1d10) joue au recalcul (MDG 72 l.50, MDG 74 l.30)', () => {
     expect(facteursDeLaSemaine(6)).toEqual(['pas-de-paie', 'manque-de-bras']);
   });
 
-  it('son minimum atteint, le héros compté : aucun Manque de bras (MDG 13 l.77)', () => {
+  it('son minimum atteint, le héros compté : aucun Manque de bras (MDG 61 l.41)', () => {
     expect(facteursDeLaSemaine(7)).toEqual(['pas-de-paie']);
   });
 
@@ -309,7 +309,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
     jouerLEntretien();
     const jourHuit = mesure();
     expect(jourHuit).toEqual({ bourse: bourseInitiale - 288, moral: { score: expect.any(Number), depuis: minutesParSemaine() }, paies: 1 });
-    expect(jourHuit.moral.score).toBeGreaterThan(75); // MDG 14 l.158
+    expect(jourHuit.moral.score).toBeGreaterThan(75); // MDG 74 l.28
     expect(banc.getState().vessel!.wagesOwed).toBeUndefined();
 
     chargerSurLeBanc(banc, sauverLeBanc(banc));
@@ -446,7 +446,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
   });
 });
 
-describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque semaine franchie se règle', () => {
+describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque semaine franchie se règle', () => {
   beforeEach(sansEncadrement);
   // Un saut de N semaines règle N semaines, comme N sauts d'une semaine : même solde, mêmes recalculs.
   /** Un recalcul par semaine : la paie du mousse y joue son seul facteur de Moral. */
@@ -523,7 +523,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
     expect(suite).toEqual(['paid', 'paid', 'paid', 'cannotPay', 'recalc', 'recalc', 'recalc', 'recalc']);
   });
 
-  it('un navire posé par `setVessel` ne doit rien des semaines d’avant sa pose (MDG 14 l.143)', () => {
+  it('un navire posé par `setVessel` ne doit rien des semaines d’avant sa pose (MDG 74 l.13)', () => {
     setCadence('auto');
     banc.setState({ gameTime: campaignStart(), lastUpkeepDay: dayIndex(campaignStart()) });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'esquif' }, crew: [{ role: 'mousse', count: 2 }] }]);
@@ -545,7 +545,7 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
   });
 });
 
-describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — seuil du palier de Moral', () => {
+describe('Désertion à la relâche à terre ACCORDÉE (MDG 74 l.61-71) — seuil du palier de Moral', () => {
   const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 40 }), crew: [{ role: 'mousse', count: 15 }] } });
 
   /** Joue les dés de la relâche accordée sur `rng`. */
@@ -560,7 +560,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
-    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
+    expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 54 l.21-37)
     // même graine → même compte (déterminisme)
     lowVessel();
     relacher(makeRNG(1));
@@ -593,7 +593,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
   });
 });
 
-it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 14 l.293-302 ; MDG 15 l.160, l.244)', () => {
+it('une perte anonyme prend les marins à intervalle égal depuis le rang tombé, chacun une fois (MDG 77 l.11-20 ; MDG 79 l.81, l.164)', () => {
   const vessel = {
     uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(),
     crew: [{ role: 'timonier', count: 2 }], recueillisSansSolde: [{ role: 'navigateur', count: 1 }],

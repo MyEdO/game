@@ -53,19 +53,22 @@ test('#1739 : chaque entrée porte EXACTEMENT son jeu de clés — une clé inco
 
 // La PLAGE est lue au LIVRE et COPIÉE par les outils : c'est donc ICI, et nulle part ailleurs, que
 // sa cohérence se juge. Le livre est un PAVAGE de ses pages : les fichiers se suivent sans trou, et
-// deux voisins PARTAGENT au plus UNE page (la section suivante qui n'ouvre pas la sienne).
+// deux voisins PARTAGENT au plus UNE page (la section suivante qui n'ouvre pas la sienne), sauf deux
+// sections ouvertes sur la même page dont les tables se suivent à la page d'après (LDB 36 à 38).
 test('#1739 : les plages pavent le livre — débuts croissants, aucun trou, au plus UNE page partagée', () => {
   const fautes = []
   for (const id of IDS) {
     const l = decoupeDe(id)
+    let fin = 0
     if (l[0].page !== 1) fautes.push(`${id} — le premier fichier ouvre p.${l[0].page}, pas p.1`)
     l.forEach((e, i) => {
       if (e.pageFin < e.page) fautes.push(`${id} #${i + 1} — pageFin ${e.pageFin} avant page ${e.page}`)
+      fin = Math.max(fin, e.pageFin)
       const s = l[i + 1]
       if (!s) return
       if (s.page <= e.page && s.page !== e.page) fautes.push(`${id} #${i + 2} — début ${s.page} avant ${e.page}`)
-      if (s.page !== e.pageFin && s.page !== e.pageFin + 1) {
-        fautes.push(`${id} #${i + 2} — début p.${s.page} pour une fin précédente p.${e.pageFin} : ${s.page > e.pageFin + 1 ? 'TROU' : 'recouvrement de plus d’une page'}`)
+      if (s.page !== e.page && s.page !== fin && s.page !== fin + 1) {
+        fautes.push(`${id} #${i + 2} — début p.${s.page} pour une fin précédente p.${fin} : ${s.page > fin + 1 ? 'TROU' : 'recouvrement de plus d’une page'}`)
       }
     })
   }
@@ -139,9 +142,9 @@ test('#1739 : tout titre de fichier survit à `nomAscii` sans changer', () => {
 // livre sans onglet imprimé, son absence ne dit rien.
 const ROMAIN = new RegExp(motifOnglet.chiffre)
 
-test('#1739 : le chiffre d’onglet est l’étiquette imprimée — un romain, ou `A` suivi d’un romain (onglet d’annexe)', () => {
-  const lus = ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV', '', 'A', 'AA', 'IA', 'IIII', 'B']
-  assert.deepEqual(lus.filter((x) => ROMAIN.test(x)), ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV'])
+test('#1739 : le chiffre d’onglet est l’étiquette imprimée — un romain, `A` suivi d’un romain (onglet d’annexe), ou `A1` (EDO, PDF 116)', () => {
+  const lus = ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV', 'A1', '', 'A', 'A2', 'AA', 'IA', 'IIII', 'B']
+  assert.deepEqual(lus.filter((x) => ROMAIN.test(x)), ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV', 'A1'])
 })
 
 test('#1739 : `onglets` est déclaré — un tableau non vide, ou `null`', () => {

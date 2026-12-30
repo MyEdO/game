@@ -1,4 +1,4 @@
-/** Les réparations d'un véhicule possédé à sa fiche : ce qui s'y répare et comment, puis les gestes, en route et à l'atelier. EDOC 07 l.351-355 */
+/** Les réparations d'un véhicule possédé à sa fiche : ce qui s'y répare et comment, puis les gestes, en route et à l'atelier. EDOC 047 l.42-46 */
 import { t } from '../i18n';
 import { humanizeRefus, type dossierDuBien } from '../noyau';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

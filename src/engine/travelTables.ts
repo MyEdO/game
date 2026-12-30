@@ -1,4 +1,4 @@
-/** EDOC 07 l.150-174/259-264 */
+/** EDOC 043 l.15-39, EDOC 044 l.78-83 */
 import { deDeLaTableTiree, type DeDeTable, type PorteurDeDe } from './tables';
 import { type RangeeDe } from '../data/schemas/rangees';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -11,11 +11,11 @@ import type { z } from 'zod';
 import type { Allure } from './mountTravel';
 import type { Possession } from './possession';
 
-/** Rangée des Incidents de monte. EDOC 07 l.150-174 */
+/** Rangée des Incidents de monte. EDOC 043 l.15-39 */
 export type IncidentDeMonte = RangeeDe<typeof incidentsDeMonte>;
-/** Rangée des Problèmes de véhicule. EDOC 07 l.259-264 */
+/** Rangée des Problèmes de véhicule. EDOC 044 l.78-83 */
 export type ProblemeDeVehicule = RangeeDe<typeof problemesDeVehicule>;
-/** Séquelle d'un Incident de monte, lue par `engine/mountTravel.ts`. EDOC 07 l.157-174 */
+/** Séquelle d'un Incident de monte, lue par `engine/mountTravel.ts`. EDOC 043 l.22-39 */
 export type MountIncidentEffects = z.output<typeof sequelleDeMonteSchema>;
 
 /** Dé AUTHORÉ des Incidents de monte (`incidents-monture.json`, `die`), lu VIVANT à l'appel. */
@@ -36,13 +36,13 @@ const problemesDeVehiculeDe = (cat: Catalogue) => {
 /** Ce que les séquelles d'une bête lisent d'elle : leurs ids et l'ordre de son maître. */
 export type BeteAuxSequelles = Pick<Extract<Possession, { nature: 'bete' }>, 'mountInjuries' | 'forcage'>;
 
-/** Les Incidents de monte dont la bête `p` porte la séquelle, dans l'ordre où ils sont venus. EDOC 07 l.157-174 */
+/** Les Incidents de monte dont la bête `p` porte la séquelle, dans l'ordre où ils sont venus. EDOC 043 l.22-39 */
 export const sequellesDeLaBete = (p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): IncidentDeMonte[] =>
   (p.mountInjuries ?? []).flatMap((id) => entreeDe('incidentsMonture', id, cat) ?? []);
 
 /** Ce que les séquelles de la bête `p` lui interdisent ensemble : un cavalier, une charge, plus que la moitié de la marche,
  *  plus que chacune des `allures` imposées. Une séquelle à prix ou à suite (`siForcee`) n'interdit rien à la bête forcée.
- *  EDOC 07 l.157-174 */
+ *  EDOC 043 l.22-39 */
 export function interditsDesSequelles(p: BeteAuxSequelles, cat: Catalogue = catalogueDuProcessus()): { cavalier: boolean; charge: boolean; moitieDeLaMarche: boolean; allures: Allure[] } {
   const pesent = sequellesDeLaBete(p, cat).flatMap(({ mount }) => (mount && !(p.forcage?.ordre && mount.siForcee) ? [mount] : []));
   return {

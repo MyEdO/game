@@ -35,7 +35,7 @@ describe('dataset — la famille COMMANDE la branche de résolution', () => {
     expect(avecNI).toEqual([]);
   });
 
-  it('une Prière n’est pas dissipable ; un Sort arcanique l’est (`LDB 46 l.156`)', () => {
+  it('une Prière n’est pas dissipable ; un Sort arcanique l’est (`LDB 46 l.159`)', () => {
     const dissipables = spells.filter((s) => FAMILLES_PRIERE.includes(s.famille) && isDispellableSpell(s));
     expect(dissipables.map((s) => s.id)).toEqual([]);
     expect(spells.filter((s) => s.famille === 'arcane').every((s) => isDispellableSpell(s))).toBe(true);

@@ -69,7 +69,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   bus.emit(EVT.SCENE_DIRTY);
   const meneur = meneurDuMonde(get());
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
-  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.373-380
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 27 l.122-129
   if (meneur && !memeCase(from, pt)) emettreLeDeplacement(get, set, meneur);
   eclairerLesPassages(get, set);
   checkTriggers(get, set, marche ? from : undefined);
@@ -169,7 +169,7 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
   return 'refus' in tour ? refusDuTour(tour) : null;
 }
 
-/** Ce qui défend au mobile du monde de manier des volets : en combat, une Action qu'il n'a plus à donner. MDG 12 l.364 */
+/** Ce qui défend au mobile du monde de manier des volets : en combat, une Action qu'il n'a plus à donner. MDG 56 l.168 */
 export function refusDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
   const actif = s.battle && activeCombatant(s.battle);
   return actif ? refusActionIndisponible(s.battle!, actif, catalogueDu(s)) ?? refusVerrouDAction(actif, catalogueDu(s)) ?? refusPriereImposee(actif) : null;

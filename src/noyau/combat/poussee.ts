@@ -31,7 +31,7 @@ import { openWaterExposure } from '../effets/exposition';
 
 /** Le crochet d'`applyOps` qui JOUE l'op `push` (`OpsCtx.onPoussee`) : la cible recule en ligne à l'opposé du lanceur, est
  *  traînée vers lui, à son contact au plus (`pullToward`), ou suit le cap que l'op fixe (`pushAway`, `poserLeRecul`). Hors combat, seul un décor glisse, qu'arrêtent le
- *  groupe et les personnes de la scène ; porté par la scène (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465 ; TOS 19 l.60 ; HEPG 46 l.205 */
+ *  groupe et les personnes de la scène ; porté par la scène (`porteParLaScene`), rien ne bouge ni n'est heurté. LDB 47 l.477 ; VDM 39 l.186 ; VDM 45 l.230 ; TOS 19 l.60 ; HEPG 46 l.205 */
 export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
   return {
     onPoussee: (op, metres, cible, ctx) => {

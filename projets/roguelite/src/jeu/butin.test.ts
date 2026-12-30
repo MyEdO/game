@@ -149,7 +149,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     expect(bourses(restes())).toEqual(auHameau);
   });
 
-  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
+  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-32)', () => {
     const cas = new Set<string>();
     // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas, un
     // combat gagné passé.

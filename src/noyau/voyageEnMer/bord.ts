@@ -1,7 +1,7 @@
 /**
  * LA SCÈNE DU NAVIRE DE CAMPAGNE : le groupe s'y tient en route avec les gens de son bord (`gensDuBord`), et son pont est le
  * lieu de ce qui s'y joue, rencontres comprises (`abordage.ts`). Un navire à ponts flotte sur l'eau, chacun sur ses ponts ;
- * tout autre pose le plancher de son pont. MDG 12 l.286 ; MDG 14 l.293-302
+ * tout autre pose le plancher de son pont. MDG 56 l.91 ; MDG 77 l.11-20
  */
 import { rectangleDesPonts, estUnNavireAPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -62,7 +62,7 @@ const casesDesPonts = memoParIdentite((scene: Scene) => memoParIdentite((cat: Ca
 }));
 
 /** LE PONT PRINCIPAL du navire posé `navire` : ses cases à ciel ouvert les plus basses au-dessus de la flottaison, à l'étage qui
- *  en porte le plus ; vide pour un navire dont `scene` ne pose pas les ponts. PUR. MDG 12 l.286 */
+ *  en porte le plus ; vide pour un navire dont `scene` ne pose pas les ponts. PUR. MDG 56 l.91 */
 export function pontPrincipal(scene: Scene, navire: string, cat: Catalogue): CaseDuPont[] {
   const decouvertes = (casesDesPonts(scene)(cat).get(navire) ?? []).filter((c) => c.aCiel && c.hauteur > 0);
   const basses = decouvertes.filter((c) => c.hauteur === Math.min(...decouvertes.map((d) => d.hauteur)));
@@ -110,7 +110,7 @@ const abordsDe = (scene: Scene, navire: string, cat: Catalogue): Pick<CaseDuPont
 };
 
 /** `scene` où des planches d'abordage mènent du navire `a` (`abordsDe`) à `b`, posé au nord : chacune suit une
- *  colonne, au-dessus de l'eau, sa pente praticable à pied (`STEP_MAX_M`). PUR. MDG 13 l.419 */
+ *  colonne, au-dessus de l'eau, sa pente praticable à pied (`STEP_MAX_M`). PUR. MDG 65 l.68 */
 export function jeterLesPlanches(scene: Scene, a: string, b: string, cat: Catalogue): Scene {
   const posee = sceneEnJeu(scene, cat);
   const [de, vers] = [abordsDe(posee, a, cat), abordsDe(posee, b, cat)];
@@ -193,7 +193,7 @@ function disperses<T>(liste: readonly T[]): T[] {
   return Array.from({ length: 2 ** bits }, (_, i) => rang(i)).flatMap((i) => (i < liste.length ? [liste[i]] : []));
 }
 
-/** Le membre du bord `poste` soigne-t-il les malades du bord : son rôle a la Guérison. LDB 09 l.265 ; MDG 14 l.293-302 */
+/** Le membre du bord `poste` soigne-t-il les malades du bord : son rôle a la Guérison. LDB 09 l.265 ; MDG 77 l.11-20 */
 const soigneABord = (poste: PosteDuBord, cat: Catalogue): boolean =>
   !('homme' in poste) && !!entreeDe('crewRoles', poste.role, cat)?.skills.some(({ id }) => id === HEAL_SKILL);
 
@@ -236,7 +236,7 @@ export function reposerLaSceneDuBord(s: Pick<Jeu, 'vessel' | 'scene'>, cat: Cata
 
 /** Le groupe en route sur le navire de campagne se tient dans la scène de son navire, tel qu'il est au départ, où il entre s'il n'y est pas : depuis la
  *  minute où il y monte, ou, au retour d'un abordage, celle où il s'y tenait déjà (`Jeu.enSceneDepuis`). Rend `MAIN_RENDUE`
- *  quand son arrivée ouvre une séquence, qui fait attendre la route. MDG 14 l.293-302 ; #5155 */
+ *  quand son arrivée ouvre une séquence, qui fait attendre la route. MDG 77 l.11-20 ; #5155 */
 export function embarquer(get: Get, set: SetFn): SignalDeSuite {
   const { vessel, travelPlan, scene, gameTime, enSceneDepuis, catalogue } = get();
   if (!vessel || !coqueDuNavireDeCampagne(travelPlan, vessel)) return undefined;

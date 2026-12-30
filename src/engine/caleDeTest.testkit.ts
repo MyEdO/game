@@ -1,4 +1,4 @@
-/** Fixtures de la cale du navire : des lots de vivres datés, lus par vivre. MDG 14 l.238, l.245-252 */
+/** Fixtures de la cale du navire : des lots de vivres datés, lus par vivre. MDG 76 l.5, l.11-18 */
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { LotDeVivres } from './provisions';
 

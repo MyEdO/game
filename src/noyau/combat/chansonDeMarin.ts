@@ -1,6 +1,6 @@
 /**
  * LA CHANSON DE MARIN en étape de la cascade : le Test du chanteur, la chanson réglée avant le dé (`cascade.chanson`), son
- * effet sur l'équipage. MDG 09 l.32-40
+ * effet sur l'équipage. MDG 39 l.32-40
  */
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -35,7 +35,7 @@ import {
 import type { BuiltCascadeStep } from '../stepBrand';
 import { gacherLaVisee } from '../visee';
 
-/** L'étape du Test de `chanteur` qui entonne `chanson` à bord de `ship`. MDG 09 l.34-38 */
+/** L'étape du Test de `chanteur` qui entonne `chanson` à bord de `ship`. MDG 39 l.34-38 */
 function etapeDeChanson(get: Get, ship: string, chanteur: Combatant, chanson: string, id = idDansLaSequence(get, CHANSON_KIND)): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   return monoStep({
@@ -48,7 +48,7 @@ function etapeDeChanson(get: Get, ship: string, chanteur: Combatant, chanson: st
 }
 
 /** Ouvre le Test de la chanson de `ship` (`etapeDeChanson`) : `chanson`, à défaut la première que connaît son chanteur
- *  (`chanteurDuNavire`). Rien quand le quart a eu la sienne. MDG 09 l.32-40 */
+ *  (`chanteurDuNavire`). Rien quand le quart a eu la sienne. MDG 39 l.32-40 */
 export function ouvrirLaChanson(get: Get, set: SetFn, ship: Combatant, chanson?: string): void {
   const { battle, catalogue, gameTime } = get();
   const chanteur = battle && !quartChante(ship, gameTime) ? chanteurDuNavire(ship, battle, catalogue) : undefined;
@@ -59,7 +59,7 @@ export function ouvrirLaChanson(get: Get, set: SetFn, ship: Combatant, chanson?:
   ouvrirLEtape(get, set, step, tr('fenetre.chansonDeMarin'));
 }
 
-/** L'étape courante de la chanson se refait pour `chanson`, à son id (`chansonsDuChanteur`). MDG 09 l.32-36 */
+/** L'étape courante de la chanson se refait pour `chanson`, à son id (`chansonsDuChanteur`). MDG 39 l.32-36 */
 export function poserLaChanson(get: Get, set: SetFn, chanson: string): void {
   const etape = etapeDeLaChanson(get());
   const chanteur = inBattleId(get().battle, etape?.actorId ?? '');
@@ -68,7 +68,7 @@ export function poserLaChanson(get: Get, set: SetFn, chanson: string): void {
 }
 
 /** Les chansons au choix de l'étape courante, celle qu'elle entonne retenue ; `null` : le chanteur n'en connaît pas deux.
- *  MDG 09 l.32-36 */
+ *  MDG 39 l.32-36 */
 export function fenetreDeLaChanson(s: Jeu & Partial<CatalogueDeLaPartie>): { chanson: ChoixNomme } | null {
   const chansons = chansonsDuChanteur(s);
   if (chansons.length < 2) return null;
@@ -82,7 +82,7 @@ export function fenetreDeLaChanson(s: Jeu & Partial<CatalogueDeLaPartie>): { cha
 }
 
 /** Applique le Test de la chanson jeté `step` : son effet sur l'équipage (`applyShantyToCrew`), à défaut le quart consommé.
- *  MDG 09 l.36-40 ; CRB 036 l.175 */
+ *  MDG 39 l.36-40 ; CRB 036 l.175 */
 export function appliquerLaChanson(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la chanson');
   const ship = garanti(inBattleId(battle, String(step.meta?.navire)), step.id, 'navire de la chanson');

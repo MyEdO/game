@@ -50,10 +50,10 @@ Les guerriers du clan Treecherik sont plus enclins aux querelles internes que la
 
 Les Vils surineux, et plus généralement le clan Treecherik, rendent malgré eux un grand service au clan Eshin. Leur réputation de querelleurs et de complotistes les uns envers les autres constitue une couverture idéale pour les assassins du clan Eshin, qui peuvent infiltrer les rangs des Treecherik pour se déplacer dans la société skaven sans se faire remarquer. Les alliances changent si rapidement et si facilement au sein de ce clan que peu d'entre eux remarquent l'apparition d'une nouvelle recrue. Les agents du clan Eshin sont donc rarement démasqués par les guerriers du clan Treecherik. Ces assassins attendent le moment opportun pour sortir des rangs et planter leur lame dans n'importe quelle cible ennemie, qu'elle soit skaven ou non.
 
-|                                                               | INFILTRÉS DU CLAN ESHIN |    |    |    |    |    |    |    |    |    |    |
-|---------------------------------------------------------------|-------------------------|----|----|----|----|----|----|----|----|----|----|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                         |    |    |    |    |    |    |    |    |    | B  |
-| 5                                                             | 55                      | 55 | 40 | 40 | 50 | 60 | 50 | 40 | 40 | 35 | 24 |
+| INFILTRÉS DU CLAN ESHIN |     |     |     |     |     |     |     |     |     |     |     |
+|-------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M                       | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 5                       | 55  | 55  | 40  | 40  | 50  | 60  | 50  | 40  | 40  | 35  | 24  |
 
 **Compétences :** Athlétisme 70, Corps à corps (Base) 65, Discrétion (Rurale 70, Souterrains 70, Urbaine 70), Esquive 70, Projectiles (Lancer) 65
 

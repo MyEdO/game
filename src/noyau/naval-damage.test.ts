@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 const GET = (() => ({ battle: undefined })) as never;
 const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 
-/** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.571-580 ; MSRC 07 l.48-58 */
+/** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 68 l.9-18 ; MSRC 29 l.7-17 */
 const localisation = (vehicleId: string, de: number, table = 'navire') => {
   const id = garanti(tableDeLocalisationDeNavire(entreeDe('tablesDeCoque', table, catalogueDuProcessus()), rigDuNavire(findVehicleById(vehicleId)!)), vehicleId, 'table de Localisation');
   return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
@@ -29,7 +29,7 @@ const localisation = (vehicleId: string, de: number, table = 'navire') => {
 /**
  * EXEMPLE bout-en-bout du modèle naval (sans `resolveAttack` — branché à la dalle combat) : un coup
  * sur un navire suit la MÊME chaîne qu'un Combattant, du gréement au naufrage.
- *   rig (donnée hull) → tablesDeLocalisationDeNavire (MDG 13) → lireCritiqueDeNavire (data + GameOp) → applyOps
+ *   rig (donnée hull) → tablesDeLocalisationDeNavire (MDG 59-70) → lireCritiqueDeNavire (data + GameOp) → applyOps
  *   → État data-driven (etats.json) → endOfRound (pipeline commun) → cumul → coule à l'Endurance.
  */
 describe('Modèle naval — chaîne complète rig → localisation → Critique → État → naufrage', () => {
@@ -74,7 +74,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     expect(crit.ops).toEqual([]);
   });
 
-  it('chaque gréement lit sa colonne, sur la table maritime et sur la fluviale (MDG 13 l.571-580 ; MSRC 07 l.48-58)', () => {
+  it('chaque gréement lit sa colonne, sur la table maritime et sur la fluviale (MDG 68 l.9-18 ; MSRC 29 l.7-17)', () => {
     const colonnes = (table?: string) => (['coracle', 'cogue', 'langskip'] as const).map((v) => [1, 15, 21, 66, 100].map((de) => localisation(v, de, table)));
     expect(colonnes()).toEqual([
       ['equipage', 'avirons', 'coque', 'equipements', 'cargaison'],

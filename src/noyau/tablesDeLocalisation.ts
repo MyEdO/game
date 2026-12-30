@@ -25,7 +25,7 @@ const tableDesLieux = (lieux: readonly HitLocation[]): TableStepDef => {
 };
 
 /** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
- *  LDB 20 l.176 */
+ *  LDB 20 l.170 */
 export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>([
   [TABLES_DE_MEMBRE.jambe, tableDesLieux(['jambeG', 'jambeD'])],
   [TABLES_DE_MEMBRE.membre, tableDesLieux(['brasG', 'brasD', 'jambeG', 'jambeD'])],
@@ -44,7 +44,7 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
 const idDeLaColonne = (table: string, colonne: string): string => `localisation-${table}-${colonne}`;
 
 /** L'id tirable de la localisation d'un coup sur une coque : sa table, à la colonne de son gréement ou du côté `cote` de
- *  l'attaque ; `undefined` sans tirage, ou sans colonne à lire. MDG 13 l.571-580 ; MSRC 07 l.48-58 ; EER 014 l.49-58 */
+ *  l'attaque ; `undefined` sans tirage, ou sans colonne à lire. MDG 68 l.9-18 ; MSRC 29 l.7-17 ; EER 014 l.49-58 */
 export function tableDeLocalisationDeNavire(
   table: EntreeDuDataset<'tablesDeCoque'> | undefined, greement: ShipRig | null, cote: z.output<typeof coteDeCoqueSchema> = 'cote',
 ): string | undefined {
@@ -53,7 +53,7 @@ export function tableDeLocalisationDeNavire(
   return colonne ? idDeLaColonne(table.id, colonne) : undefined;
 }
 
-/** Les localisations de coque, une table tirable par table et par colonne. MDG 13 l.571-580 ; MSRC 07 l.48-58 ; EER 014 l.53-58 */
+/** Les localisations de coque, une table tirable par table et par colonne. MDG 68 l.9-18 ; MSRC 29 l.7-17 ; EER 014 l.53-58 */
 export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
   for (const { id: table, tirage } of collectionDuCatalogue('tablesDeCoque', cat)) {

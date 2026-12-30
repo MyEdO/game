@@ -42,7 +42,7 @@ export function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Ele
 
 /** Le recrutement au poste `r.poste` d'un départ : ceux qui s'engagent ici, en entités (`candidat/<id>`), leur
  *  métier et leur Compétence, leurs gages et leur engagement, fermé de sa raison ; l'affiche (`affiche`), son titre, son
- *  annonce, ses gages et sa pose ; puis le retour au matériel. EDO 01 l.204-218 ; MyEdO/game#5602 */
+ *  annonce, ses gages et sa pose ; puis le retour au matériel. EDO 09 l.127-141 ; MyEdO/game#5602 */
 export function recrutement(r: RecrutementEnVue, cat: Catalogue): Element[] {
   const { affiche } = r;
   return [

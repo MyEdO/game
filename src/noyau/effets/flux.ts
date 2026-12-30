@@ -63,7 +63,7 @@ export const serieDuVote = (step: Pick<CascadeStep, 'id' | 'actorId'>): string =
  * `options` par défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de
  * `suite`, en joue l'agrégat : la feuille de la première option sur ceux qui l'ont prise, ou, au vote unanime
  * (`flowUnanime`), l'option que tous ont prise, sinon la dernière ; à chacun (`flowDeChacun`), la
- * sienne. `false` sans votant. MDG 15 l.154 ; ADE3 09 l.139 ; HEPG 49 l.45
+ * sienne. `false` sans votant. MDG 79 l.75 ; ADE3 09 l.139 ; HEPG 49 l.45
  */
 export function demanderLesVolontaires(
   get: Get, set: SetFn, votants: readonly Combatant[], question: string,

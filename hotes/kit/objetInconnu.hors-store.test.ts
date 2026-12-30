@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Un objet que le groupe n'a pas identifié ne montre de lui, à aucun écran, que ce qu'on en sait ; ce qu'un Test apprend s'y
- *  montre. ADE II 04 l.41-52 ; LDB 10 l.336 ; LDB 59 l.41 ; MyEdO/game#7305 */
+ *  montre. ADE II 21 l.41-52 ; LDB 10 l.334 ; LDB 59 l.41 ; MyEdO/game#7305 */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';

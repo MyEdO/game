@@ -1,6 +1,6 @@
 /**
  * Le Renversement au jeu réel, cœur 4e : à l'attaque il s'arme et prend l'Avantage au lieu des Dégâts ; en défense il laisse la
- * place à la Riposte déclarée. LDB 10 l.1012, l.1037 ; #4801
+ * place à la Riposte déclarée. LDB 10 l.1008, l.1033 ; #4801
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -20,7 +20,7 @@ import { PASSE } from './laissezPasser.testkit';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe('Renversement (LDB 10 l.1012)', () => {
+describe('Renversement (LDB 10 l.1008)', () => {
   function duel(): { banc: Banc; vif: (c: Combatant) => Combatant; H: Combatant; E: Combatant } {
     const banc = ouvrirLeBanc({ catalogue: DUEL_4E });
     banc.getState().ensemencerLeTirage(3);

@@ -1,4 +1,4 @@
-/** La traversée rapide et son interruption par une embuscade. MDG 15 l.21-37 */
+/** La traversée rapide et son interruption par une embuscade. MDG 78 l.21-37 */
 import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -42,10 +42,10 @@ import { freshState, get, set, banc, troisHeros, stepCascade, mjAuSiege1, poserL
 
 poserLeBancDeMer();
 
-describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C.16)', () => {
+describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C.16)', () => {
   beforeEach(freshState);
 
-  /** La Rude épreuve et son palier, aux dés du meilleur voyage. MDG 15 l.30-37 */
+  /** La Rude épreuve et son palier, aux dés du meilleur voyage. MDG 78 l.30-37 */
   function driveFast(): void {
     const p = get().pendingCascade;
     expect(p?.purpose).toBe('test');
@@ -194,7 +194,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().vessel!.waterLitres).toBe(1000 - 18 * 3 * 7);
   });
 
-  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage (MDG 12 l.21 ; MDG 14 l.287)', () => {
+  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage (MDG 54 l.21 ; MDG 77 l.5)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, crew: [] } }); // 3 héros, 0 inscrit
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
@@ -204,7 +204,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   const FRAIS = 'nourriture-courses-journee', PRESERVEE = 'ration-nourriture-preservee', BISCUITS = 'ration-biscuits-de-mer';
   const cale = (v: Record<string, number>) => lotsDeCale(v, get().gameTime);
 
-  it('#245 — l’équipage mange les vivres de cale ; la cale vide → facteur de Moral « famine » (MDG 14 l.179)', () => {
+  it('#245 — l’équipage mange les vivres de cale ; la cale vide → facteur de Moral « famine » (MDG 74 l.49)', () => {
     // 15 PNJ × 7 jours = 105 rations requises. Vivres de cale 20 + 20 + 10 = 50 < 105 → les derniers jours sans rien.
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 20, [PRESERVEE]: 20, [BISCUITS]: 10 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
@@ -214,7 +214,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(v).notes).toContain('famine');
   });
 
-  it('dernier jour nourri en partie → « nourriture-insuffisante » remplace la famine notée (MDG 14 l.171, l.179)', () => {
+  it('dernier jour nourri en partie → « nourriture-insuffisante » remplace la famine notée (MDG 74 l.41, l.49)', () => {
     // Avant le dernier repas de l'équipage, 108 rations mangées : il en reste 5 pour 15 bouches.
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 113 }), jauges: moralDeTest({ notes: ['famine'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
@@ -222,7 +222,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(get().vessel).notes).toEqual(['nourriture-insuffisante']);
   });
 
-  it('#245 — l’équipage mange le frais, puis la nourriture préservée, puis les biscuits de mer (MDG 14 l.238, l.263)', () => {
+  it('#245 — l’équipage mange le frais, puis la nourriture préservée, puis les biscuits de mer (MDG 76 l.5, l.29)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 70, [PRESERVEE]: 100, [FRAIS]: 30 }), jauges: moralDeTest({ notes: ['nourriture-insuffisante'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
@@ -234,7 +234,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
   // 15 PNJ × 7 jours et 3 héros × 7 jours = 126 rations ; le dernier repas de l'équipage (15 rations, avant les 3 des
   // héros du jour d'arrivée) fait la nourriture du recalcul. #4453
-  it('#1652 — dernier jour couvert par les seuls biscuits de mer → facteur « nourriture-biscuits-de-mer » (MDG 14 l.166)', () => {
+  it('#1652 — dernier jour couvert par les seuls biscuits de mer → facteur « nourriture-biscuits-de-mer » (MDG 74 l.36)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 50, [BISCUITS]: 100 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
@@ -243,7 +243,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(v).notes).toEqual(['nourriture-biscuits-de-mer']);
   });
 
-  it('#1652 — dernier jour mêlé (nourriture préservée puis biscuits) → aucun facteur de nourriture (MDG 14 l.166)', () => {
+  it('#1652 — dernier jour mêlé (nourriture préservée puis biscuits) → aucun facteur de nourriture (MDG 74 l.36)', () => {
     // Avant le dernier repas de l'équipage, 108 rations mangées : il prend les 7 dernières préservées et 8 biscuits.
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [PRESERVEE]: 115, [BISCUITS]: 70 }), jauges: moralDeTest({ notes: ['nourriture-biscuits-de-mer'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
@@ -253,7 +253,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(v).notes).toBeUndefined();
   });
 
-  it('#1652 — les biscuits finis avant l’arrivée → « famine » seule, les deux facteurs s’excluent (MDG 14 l.166, l.179)', () => {
+  it('#1652 — les biscuits finis avant l’arrivée → « famine » seule, les deux facteurs s’excluent (MDG 74 l.36, l.49)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [BISCUITS]: 100 }), jauges: moralDeTest({ notes: ['nourriture-biscuits-de-mer'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
@@ -262,28 +262,28 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(moralDe(v).notes).toEqual(['famine']);
   });
 
-  it('#4058 — frais pour tout l’effectif chaque jour → « nourriture-au-dessus-des-rations » (MDG 14 l.156)', () => {
+  it('#4058 — frais pour tout l’effectif chaque jour → « nourriture-au-dessus-des-rations » (MDG 74 l.26)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 130, [BISCUITS]: 50 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     expect(moralDe(get().vessel).notes).toEqual(['nourriture-au-dessus-des-rations']);
   });
 
-  it('#4058 — frais épuisé, dernier jour aux biscuits → « nourriture-biscuits-de-mer » remplace le facteur du frais (MDG 14 l.156, l.166)', () => {
+  it('#4058 — frais épuisé, dernier jour aux biscuits → « nourriture-biscuits-de-mer » remplace le facteur du frais (MDG 74 l.26, l.36)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 30, [BISCUITS]: 100 }), jauges: moralDeTest({ notes: ['nourriture-au-dessus-des-rations'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     expect(moralDe(get().vessel).notes).toEqual(['nourriture-biscuits-de-mer']);
   });
 
-  it('#4058 — dernier jour mêlé (frais puis préservée) → aucun facteur de nourriture (MDG 14 l.156)', () => {
+  it('#4058 — dernier jour mêlé (frais puis préservée) → aucun facteur de nourriture (MDG 74 l.26)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 100, [PRESERVEE]: 50 }), jauges: moralDeTest({ notes: ['nourriture-au-dessus-des-rations'] }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     expect(moralDe(get().vessel).notes).toBeUndefined();
   });
 
-  describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 14 l.238)', () => {
+  describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 76 l.5)', () => {
     /** Les faits des vivres pourris jetés de la cale. */
     const pourris = () => get().journal.flatMap((e) => (e.sorte === 'fait' && e.source?.libelle === t('upkeep.sourceVivresPourris') ? [e.fait] : []));
 
@@ -321,7 +321,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
   });
 
-  it('scorbut : une traversée de 40 jours aux biscuits teste chaque porteur au 30e jour, une fois, avant l’accostage (MDG 14 l.230 ; MDG 15 l.25 ; #4454)', () => {
+  it('scorbut : une traversée de 40 jours aux biscuits teste chaque porteur au 30e jour, une fois, avant l’accostage (MDG 75 l.29 ; MDG 78 l.25 ; #4454)', () => {
     const debut = get().gameTime;
     const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: milles }] }, vessel: { ...get().vessel!, ...benign, provisions: cale({ [BISCUITS]: (15 + get().party.length) * 40 }) } });
@@ -341,7 +341,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().pendingShoreLeave).toBeTruthy();
   });
 
-  it('scorbut : des comptes décalés font arrêter la traversée au multiple de 30 de chaque porteur, jusqu’au jour de l’accostage (MDG 14 l.230 ; #4454)', () => {
+  it('scorbut : des comptes décalés font arrêter la traversée au multiple de 30 de chaque porteur, jusqu’au jour de l’accostage (MDG 75 l.29 ; #4454)', () => {
     const debut = get().gameTime;
     const milles = 65 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     const [premier, ...autres] = get().party;
@@ -367,7 +367,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().travelPlan).toBeNull();
   });
 
-  it('scorbut : sans cale suivie, les héros mangent leurs biscuits portés et la traversée s’arrête à leur 30e jour (MDG 14 l.230 ; #4454 ; #4453)', () => {
+  it('scorbut : sans cale suivie, les héros mangent leurs biscuits portés et la traversée s’arrête à leur 30e jour (MDG 75 l.29 ; #4454 ; #4453)', () => {
     const debut = get().gameTime;
     const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     const biscuits = () => Array.from({ length: 40 }, () => itemFromTrappingById(BISCUITS, idsDeTest)!);
@@ -385,7 +385,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().travelPlan).toBeNull();
   });
 
-  describe('#4453 — à bord en mer, un Personnage mange à la cale (arbitrage 2026-11-22 ; MDG 14 l.238 ; LDB 18 l.342)', () => {
+  describe('#4453 — à bord en mer, un Personnage mange à la cale (arbitrage 2026-11-22 ; MDG 76 l.5 ; LDB 18 l.340)', () => {
     const rations = (n: number) => Array.from({ length: n }, () => itemFromTrappingById('ration', idsDeTest)!);
     const sacs = () => get().party.map((h) => rationCount(h));
     const regimes = () => get().party.map((h) => h.regimeDeBord?.joursSansVivreFrais);
@@ -479,7 +479,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       );
     });
 
-    it('à terre après une arrivée tonneaux à sec : l’eau du pays désaltère, aucune Soif (LDB 18 l.340)', () => {
+    it('à terre après une arrivée tonneaux à sec : l’eau du pays désaltère, aucune Soif (LDB 18 l.338)', () => {
       set({ party: get().party.map((h) => ({ ...h, items: rations(2) })), vessel: { ...get().vessel!, waterLitres: 0 } });
       get().avancerLeTemps(MINUTES_PER_DAY);
       expect(get().party.map((h) => h.thirst)).toEqual([undefined, undefined, undefined]);
@@ -520,7 +520,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     // Une journée aux biscuits, chaque porteur à 29 jours sans frais : l'équipage atteint 30 au repas du soir, les héros
-    // au repas du jour d'arrivée ; chacun fait son Test une fois, ce jour-là, avant l'accostage. MDG 14 l.230
+    // au repas du jour d'arrivée ; chacun fait son Test une fois, ce jour-là, avant l'accostage. MDG 75 l.29
     it.each(['rapide', 'jourParJour'] as const)('la cadence (%s) ne change pas le Test de scorbut du jour d’arrivée, ni n’en double un', (cadence) => {
       const mois = { joursSansVivreFrais: 29, joursDeSoupe: 0 };
       set({

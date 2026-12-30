@@ -4,7 +4,7 @@ import { pullToward, pushAway, sensDepuis } from './path';
 import type { Scene } from './scene';
 
 /**
- * Jalon 2.6 — géométrie des déplacements forcés : Poussée (LDB 47 l.479 « repoussées de BFM
+ * Jalon 2.6 — géométrie des déplacements forcés : Poussée (LDB 47 l.477 « repoussées de BFM
  * mètres », recul en ligne jusqu'à l'obstacle) ; la Téléportation réutilise flyReachable
  * (déjà testé) + le mode 'teleportation' de cliquerLaCase.
  */
@@ -20,7 +20,7 @@ const scene = (w: number, h: number, walls: string[] = []): Scene => {
   } as unknown as Scene;
 };
 
-describe('pushAway — recul en ligne (Poussée, LDB 47 l.479)', () => {
+describe('pushAway — recul en ligne (Poussée, LDB 47 l.477)', () => {
   it('repousse de N cases dans le sens donné', () => {
     const s = scene(10, 10);
     expect(pushAway(s, sensDepuis({ x: 2, y: 5 }, { x: 4, y: 5 }), { x: 4, y: 5 }, 2, { blocked: new Set() }))

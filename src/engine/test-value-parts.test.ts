@@ -304,7 +304,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
     expect(canalCharMod).toEqual(canalSkillMod); // MÊME octroyeur ⇒ MÊME nom, quel que soit le canal
   });
 
-  it('D1 bis — la Faim renvoie à sa règle (LDB 18 l.342)', () => {
+  it('D1 bis — la Faim renvoie à sa règle (LDB 18 l.340)', () => {
     const affame = hero({ characteristics: { force: 40 } as Combatant['characteristics'], hunger: { days: 3, tests: 0, failures: 2 } } as Partial<Combatant>);
     expect(volatileCharLines(affame, 'force').map((l) => [l.label, l.ref])).toEqual([[refLabel('regles', refDeRegle('faim-et-soif')), refDeRegle('faim-et-soif')]]);
   });

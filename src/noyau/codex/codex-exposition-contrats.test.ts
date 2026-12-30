@@ -12,7 +12,8 @@ import { categoryByKey, CODEX } from './registry';
  * (`CODEX_SPECS satisfies Record<CleCodex, …>`, `_cles-de-dataset.generated.ts`). Les contrats de la
  * dérivation seule : `src/data/schemas/exposition-contrats.test.ts`.
  *  (b bis) aucune catégorie vide sous chacun des cœurs ;
- *  (c) exempt ∧ exposé = ROUGE, nominatif.
+ *  (c) exempt ∧ exposé = ROUGE, nominatif ;
+ *  (d) la fiche unique d'un document unique porte l'id de ce document (#1564).
  */
 
 describe('exposition Codex — contrats de la dérivation (#1472)', () => {
@@ -42,5 +43,17 @@ describe('exposition Codex — contrats de la dérivation (#1472)', () => {
       [...fautifs, ...exemptsAvecCles.map((f) => `${f} : exempté ET porteur de \`codex.keys\``)],
       'Document(s) à la fois EXEMPTÉ et EXPOSÉ au Codex — trancher : exposer (retirer l’exempt) ou retirer les clés.',
     ).toEqual([]);
+  });
+
+  it('(d) la fiche unique d’un document unique porte l’id de son document (#1564)', () => {
+    const cat = catalogueDuProcessus();
+    const fiches = SCHEMA_DEFS.flatMap(({ file, exposition }) => {
+      const { codex, edit } = exposition ?? {};
+      if (!codex || !('keys' in codex) || !edit || !('object' in edit)) return [];
+      const [fiche, ...autres] = categoryByKey(codex.keys[0], bibliothequeDe(cat), cat)!.items;
+      return autres.length ? [] : [{ file, fiche: fiche.id, document: (cat as unknown as Record<string, { id: string }>)[file].id }];
+    });
+    expect(fiches.length).toBeGreaterThan(10);
+    expect(fiches.filter((x) => x.fiche !== x.document)).toEqual([]);
   });
 });

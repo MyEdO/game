@@ -39,7 +39,7 @@ import { refusDeReussiteSansObjet } from './cibles';
 /** Refus de retirer le dépôt `depotId` : la planque n'attend que le tirage, l'investissement consomme une
  *  Activité de son dépositaire et ne se retire pas au Nouveau Monde (`refusDInvestir`), le Mécénat s'ouvre comme son
  *  Activité (`refusDOuvertureDActivite` : lieu et Test d'Évaluation tentable compris). Verdict UNIQUE de `bankWithdraw`
- *  et de l'écran ; `null` pour un dépôt absent, que le geste ignore. LDB 23 l.168-170, ACE 12 l.47-49 ; LDB 09 l.30 ;
+ *  et de l'écran ; `null` pour un dépôt absent, que le geste ignore. LDB 23 l.166-168, ACE 93 l.47-49 ; LDB 09 l.30 ;
  *  Lustria 88 l.9 */
 export function refusDeRetrait(s: EtatDInterlude, depotId: IdDeDepot): RaisonDuRefus | null {
   const dep = (s.bank ?? []).find((d) => d.uid === depotId);
@@ -54,7 +54,7 @@ export function refusDeRetrait(s: EtatDInterlude, depotId: IdDeDepot): RaisonDuR
 
 /** Refus d'une séance de l'artefact en cours `ouvrage` de `h` : l'Activité `def`, ses rôles (`refusDesRoles`), l'ingrédient choisi que
  *  `h` ne porte plus (`ingredientsDeLaSeance`), puis l'Activité que l'associé y dépense, de son propre
- *  catalogue. ADE II 04 l.98 */
+ *  catalogue. ADE II 21 l.98 */
 export function refusDeLaSeance(s: EtatDInterlude, h: Combatant, def: ActivityDef, ouvrage: string, c: Pick<CompositionDActivite, 'associe' | 'ingredient'>, conclue: boolean): RaisonDuRefus | null {
   const refus = refusDeLActivite(s, h.id, def) ?? refusDesRoles(s, h, def, ouvrage, c, conclue)
     ?? (c.ingredient !== undefined && !ingredientsDeLaSeance(h, catalogueDu(s)).some(({ uid }) => uid === c.ingredient) ? { motif: 'choixAFaire' as const, choix: 'ingredient' as const } : null);
@@ -63,7 +63,7 @@ export function refusDeLaSeance(s: EtatDInterlude, h: Combatant, def: ActivityDe
 }
 
 /** Refus d'un Talent qu'Apprentissage particulier ne peut pas enseigner au héros : inconnu, ou hors de
- *  `learnableTalents`. LDB 23 l.68 */
+ *  `learnableTalents`. LDB 23 l.66 */
 export function refusDuTalentAApprendre(h: Combatant, cle: IdDeTalentAApprendre, cat: Catalogue): RaisonDuRefus | null {
   const talent = parseRefKey(cle);
   if (!entreeDe('talents', talent.id, cat)) return { motif: 'talentInconnu' };
@@ -76,7 +76,7 @@ export function refusDuTalentAApprendre(h: Combatant, cle: IdDeTalentAApprendre,
 
 /** Refus de l'Apprentissage particulier `activiteId`, ouvert (`refusDeLActivite`), AVANT le tirage du tuteur : Talent à apprendre, PX, puis
  *  une bourse sous le tuteur le MOINS cher (`refusDuTuteurAuPlusBas`). Le tirage se juge après. Verdict UNIQUE du geste
- *  et du volet. LDB 23 l.66-72 */
+ *  et du volet. LDB 23 l.64-70 */
 export function refusDApprentissage(s: EtatDInterlude, heroId: string, activiteId: string, talent: IdDeTalentAApprendre): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   if (!h) return null;
@@ -95,7 +95,7 @@ export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Cat
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
  *  héros qui n'en connaît pas, sans modificateur de la période qui l'en dispense (`sansExpert`) ni offre de la période qui
- *  la lui ouvre chez l'artisan (`offreDe`), ni commande chez un artisan connu (`commande-au-comptoir`, MyEdO/game#7875). LDB 23 l.184 ; CRB 048 l.80, l.216 ; CRB 046 l.21 ;
+ *  la lui ouvre chez l'artisan (`offreDe`), ni commande chez un artisan connu (`commande-au-comptoir`, MyEdO/game#7875). LDB 23 l.182 ; CRB 048 l.80, l.216 ; CRB 046 l.21 ;
  *  CRB 047 l.49 */
 export function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef, avancee: boolean): RaisonDuRefus | null {
   if (h.expertConnu || (def.resolver === 'commande' && regle('commande-au-comptoir', catalogueDu(s))) || !(def.expert === 'requis' || (def.expert === 'pourAvancee' && avancee))) return null;
@@ -104,7 +104,7 @@ export function refusDExpert(s: EtatDInterlude, h: Combatant, def: ActivityDef, 
 }
 
 /** Refus de l'Entraînement `activiteId`, ouvert (`refusDeLActivite`), AVANT le tirage du tuteur : option hors carrière, expert, PX, puis une
- *  bourse sous le tuteur le MOINS cher (`refusDuTuteurAuPlusBas`). Verdict UNIQUE du geste et du volet. LDB 23 l.132-136 */
+ *  bourse sous le tuteur le MOINS cher (`refusDuTuteurAuPlusBas`). Verdict UNIQUE du geste et du volet. LDB 23 l.130-134 */
 export function refusDEntrainement(s: EtatDInterlude, heroId: string, activiteId: string, cle: IdDEntrainement): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   if (!h) return null;
@@ -119,8 +119,8 @@ export function refusDEntrainement(s: EtatDInterlude, heroId: string, activiteId
  *  une marque de son établissement qui l'interdit (`refusDeLaMarque`), Activité fermée, d'un livre d'une autre édition que celle du héros ; puis, de l'entrée d'offre, l'expert qu'elle exige (`refusDExpert`) et le refus de l'offre
  *  prise par le héros (`refusDeLOffre`) ; de l'entrée à résolveur, hors catalogue ou sans compétence, hors de ce lieu,
  *  préalable de la Dissension. D'une bête, d'abord, hors des Activités de son espèce (`activitesDuFamilier`). L'offre de la
- *  période (`offreDe`) ouvre l'Activité où que soit le groupe. LDB 09 l.30, LDB 23 l.5, l.197 ; CRB 116 l.3-35 ;
- *  VDM 02 l.781-790 */
+ *  période (`offreDe`) ouvre l'Activité où que soit le groupe. LDB 09 l.30, LDB 23 l.5, l.195 ; CRB 116 l.3-35 ;
+ *  VDM 13 l.17-26 */
 export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: ActivityDef, voie: VoieDesRevenus & VoieDeLOffre = {}): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const possession = possessionEnJeu(s, heroId);
@@ -149,8 +149,8 @@ export function refusDeLActivite(s: EtatDInterlude, heroId: string, def: Activit
  *  cible (`ciblesDActivite`), aucune voie que le héros puisse tenter (`preJetDActivite`), puis une réussite sans objet.
  *  Avant le choix de sa cible (`choisie` faux), seule une cible qui manque au héros la ferme, et ce qui suit la cible
  *  attend qu'elle soit choisie. Verdict UNIQUE de l'Activité composée (`refusDeLaComposition`), du retrait de Mécénat et
- *  des volets : une Activité que le verdict ouvre, le geste l'ouvre. LDB 09 l.30, LDB 23 l.5, ACE 12, ADE II 4,
- *  ADE II 09 l.33 */
+ *  des volets : une Activité que le verdict ouvre, le geste l'ouvre. LDB 09 l.30, LDB 23 l.5, ACE 93, ADE II 4,
+ *  ADE II 34 l.11 */
 export function refusDOuvertureDActivite(s: EtatDInterlude, heroId: string, def: ActivityDef, opts: CiblesChoisies = {}, choisie = true): RaisonDuRefus | null {
   const voie = def.resolver === 'income' && !choisie && opts.sourceId === undefined && opts.identite === undefined ? voieAvantLeChoix(s, heroId, def) : opts;
   const h = herosDe(s, heroId);

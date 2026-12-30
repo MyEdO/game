@@ -1,7 +1,7 @@
 /**
  * LE CRITIQUE D'UN NAVIRE À LA PORTE : sa Localisation, sa rangée, puis chaque dé que la rangée demande, une étape par
  * dé ; la rangée s'applique au dernier tombé, et le Critique suivant de la file s'ouvre derrière elle. Une chaîne pour la
- * bataille, la traversée et l'escale. MDG 13 l.566-582, l.654-700 ; MSRC 07 l.48-94 ; EER 014 l.49-103 ; #6389
+ * bataille, la traversée et l'escale. MDG 68 l.4-20, MDG 70 l.5-51 ; MSRC 29 l.7-51 ; EER 014 l.49-103 ; #6389
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { seDeplace } from '../engine/coque';
@@ -87,7 +87,7 @@ export interface CoupSurLaCoque {
 type TeteDeCritique = (NonNullable<DerivationDeTouche['emplacement']> & Pick<OpDeCritique, 'rangee'>) | 'aTirer' | 'parDefaut';
 type OpDeCritique = Extract<GameOp, { op: 'shipCritical' }>;
 
-/** Les `n` têtes de file qu'ouvre l'op `op`. MDG 15 l.142 ; MDG 13 l.714 */
+/** Les `n` têtes de file qu'ouvre l'op `op`. MDG 79 l.63 ; MDG 70 l.64 */
 export const tetesDeLOp = ({ localisation: location, rangee }: OpDeCritique, n: number): TeteDeCritique[] =>
   Array.from({ length: Math.round(n) }, () => (location === 'aleatoire' ? 'aTirer' as const : { id: location.id, ...(rangee ? { rangee } : {}) }));
 
@@ -101,7 +101,7 @@ export interface FileDeCritiques {
   file: readonly TeteDeCritique[];
   /** Le côté de la coque d'où vient l'attaque, quand l'auteur de la file le connaît. EER 014 l.49 */
   cote?: Parameters<typeof tableDeLocalisationDeNavire>[2];
-  /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
+  /** L'équipage n'encaisse rien de cette file. MDG 78 l.48-50 */
   equipageEpargne?: true;
   coup?: CoupSurLaCoque;
   /** De la tête : le coup à l'Équipage retombé sur elle, le dé de sa rangée, les dés que la rangée a demandés. */
@@ -113,7 +113,7 @@ export interface FileDeCritiques {
 /** L'id tirable des Critiques du document `document`. */
 const tableDesCritiques = (document: string): string => `critique-de-coque-${document}`;
 
-/** Les tables de Critique de coque à dé, une par document. MDG 13 l.662, l.692-764 */
+/** Les tables de Critique de coque à dé, une par document. MDG 70 l.13, l.43-112 */
 const tablesDesCritiques = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
   documentsDeCritiques(cat).flatMap(({ document, tirage }): [string, TableStepDef][] => (tirage ? [[tableDesCritiques(document.id), {
     label: dataLabel(document.label),
@@ -137,11 +137,11 @@ function coqueDeLaFile(get: Get, { coqueId }: FileDeCritiques): { coque: Combata
 }
 
 /** Ceux que les Éclats peuvent atteindre à bord de `coque` sans fiche en jeu : sur le navire de campagne ses inscrits et la troupe
- *  du groupe, à leur poste, sur un autre des marins que nul registre ne tient. MDG 13 l.582, l.666 */
+ *  du groupe, à leur poste, sur un autre des marins que nul registre ne tient. MDG 68 l.20, MDG 70 l.17 */
 const aBordSansFiche = (etat: ReturnType<Get>, coque: Combatant, deCampagne: boolean, equipage: readonly Combatant[]): (MembreEmbarque | undefined)[] =>
   (deCampagne ? membresExposes(etat) : Array.from({ length: anonymesDuNavire(coque, equipage, etat.catalogue) }, () => undefined));
 
-/** Les Éclats de la rangée `rangee` atteignent le `membre` du bord (`jouerSurUnMembreDuBord`). MDG 13 l.666 */
+/** Les Éclats de la rangée `rangee` atteignent le `membre` du bord (`jouerSurUnMembreDuBord`). MDG 70 l.17 */
 const eclatsSurUnMembre = (get: Get, set: Set, membre: MembreEmbarque, eclats: GameOp[], auteurId: string | null, rangee: string): Applique =>
   jouerSurUnMembreDuBord(get, set, membre, (c) =>
     applyOps(c, eclats, { idNeuf: get().forgerUnId, auteurId, effectId: rangee, catalogue: get().catalogue, now: get().gameTime, ...crochetsDeBlessure(get, set) }));
@@ -285,7 +285,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     } });
     applique.push(...viderLaCaleHorsBataille(get, set, coque, neufs));
   }
-  // MDG 13 l.696-700 ; EDOC 07 l.343
+  // MDG 70 l.47-51 ; EDOC 047 l.34
   if ((vessel && deCampagne) || chargement.length) {
     const ops = structuredClone(crit.ops);
     poserLesDes(ops, des);
@@ -326,7 +326,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     ? moteursDuNavire(coque, cat).map(({ id }) => ({ id })) : [];
   const suite = suiteDeLaFile(f, [...(crit.deuxFois ? [{ id: critiques.document.localisation.id }] : []), ...ebranles, ...(crit.critiquesA ?? []).map((id) => ({ id })), ...enPlus, ...reste]);
   applique.push(...ouvrirLesCritiques(get, set, crit.deuxFois ? { ...suite, de: f.de } : suite));
-  // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 12 l.331-350
+  // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 56 l.135-154
   if (!battle && travelPlan?.vehicle === coque && moteurAtteint) cloturer(get, set, undefined, [{ verbe: 'secourirLaCoque', meta: { hullId: coque.id, urgence: true } }]);
   return applique;
 }
@@ -334,7 +334,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
 /** Un élément du chargement : un lot de cargaison, ou un objet, par son uid. */
 type ElementDuChargement = { lot: string } | { objet: string };
 
-/** Les éléments que porte le véhicule possédé `uid` ; aucun pour une autre coque. EDOC 07 l.347. PUR. */
+/** Les éléments que porte le véhicule possédé `uid` ; aucun pour une autre coque. EDOC 047 l.38. PUR. */
 function elementsDuChargement(s: Pick<Jeu, 'possessions'>, uid: string): ElementDuChargement[] {
   const p = possessionEnJeu(s, uid);
   return p?.nature !== 'vehicule' ? [] : [
@@ -342,7 +342,7 @@ function elementsDuChargement(s: Pick<Jeu, 'possessions'>, uid: string): Element
   ];
 }
 
-/** `degats` Dégâts à l'`element` du chargement de `coque` : un lot perd autant d'Encombrement, un objet s'use d'un Dégât. EDOC 07 l.347 */
+/** `degats` Dégâts à l'`element` du chargement de `coque` : un lot perd autant d'Encombrement, un objet s'use d'un Dégât. EDOC 047 l.38 */
 function toucherLeChargement(get: Get, set: Set, coque: Combatant, element: ElementDuChargement, degats: number, source: SourceDuFait): Applique {
   const { catalogue: cat, possessions } = get();
   if (degats <= 0) return [];
@@ -361,7 +361,7 @@ function toucherLeChargement(get: Get, set: Set, coque: Combatant, element: Elem
 }
 
 /** Le Test d'équipage `testType` manqué brise ce qu'un Critique de `coque` a fragilisé, quand il l'est d'autant de DR que sa rangée le
- *  dit (`rupture`) ; déjà brisé, il ne rompt plus. MDG 13 l.725 */
+ *  dit (`rupture`) ; déjà brisé, il ne rompt plus. MDG 70 l.74 */
 export function rompreAuTestManque(get: Get, set: Set, coque: Combatant, testType: string, { success, sl }: { success: boolean; sl: number }): Applique {
   const { catalogue: cat, forgerUnId, gameTime } = get();
   if (success) return [];
@@ -377,7 +377,7 @@ export function rompreAuTestManque(get: Get, set: Set, coque: Combatant, testTyp
   return applique;
 }
 
-/** Qui grimpe à la station `station` de `coque` court le risque que ses Critiques y mettent (`aLaMontee`), un dé à la porte. MDG 13 l.707 */
+/** Qui grimpe à la station `station` de `coque` court le risque que ses Critiques y mettent (`aLaMontee`), un dé à la porte. MDG 70 l.57 */
 export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Combatant, station: string): void {
   const { catalogue: cat } = get();
   for (const cle of new Set(critiquesEnVigueur(coque.critEntriesSuffered))) {
@@ -393,7 +393,7 @@ export function risquerLaMontee(get: Get, set: Set, coque: Combatant, marin: Com
 }
 
 /** Qui s'occupe du moteur que `localisation` frappe quand nul n'en tient la station : le meilleur de l'équipage apte à la
- *  Compétence que ce moteur demande. MDG 12 l.328 ; MDG 14 l.39 ; MSRC 12 l.261 */
+ *  Compétence que ce moteur demande. MDG 56 l.132 ; MDG 72 l.34 ; MSRC 39 l.254 */
 function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation: string, cat: Catalogue): Combatant | undefined {
   const moteur = moteursDuNavire(coque, cat).find((m) => m.id === localisation);
   const aptes = equipageApte(equipage);
@@ -402,7 +402,7 @@ function mecanicienDOffice(coque: Combatant, equipage: Combatant[], localisation
 }
 
 /** Le Test de la Compétence `teste` sur la coque `coqueId`, manqué sur un double ou un Échec Stupéfiant, tire un Critique à
- *  chaque moteur qui la demande. MDG 12 l.313 ; MSRC 12 l.255 */
+ *  chaque moteur qui la demande. MDG 56 l.117 ; MSRC 39 l.248 */
 function eprouverLeMoteur(get: Get, set: Set, coqueId: string, teste: RefDesignee, { reussi, sl, roll }: { reussi: boolean; sl: number; roll: number }): Applique {
   const { catalogue: cat } = get();
   const coque = coqueParId(get(), coqueId);
@@ -415,7 +415,7 @@ const suiteDeLaFile = ({ coqueId, auteurId, cote, equipageEpargne }: FileDeCriti
   file, ...(coqueId === undefined ? {} : { coqueId }), ...(auteurId === undefined ? {} : { auteurId }), ...(cote ? { cote } : {}), ...(equipageEpargne ? { equipageEpargne } : {}),
 });
 
-/** La tête de la file, tombée sur l'Équipage. MDG 13 l.582 ; MDG 15 l.49-51 ; MSRC 07 l.70 */
+/** La tête de la file, tombée sur l'Équipage. MDG 68 l.20 ; MDG 78 l.48-50 ; MSRC 29 l.27 */
 function critiqueSurLEquipage(get: Get, set: Set, f: FileDeCritiques, localisation: string): Applique {
   const reste = f.file.slice(1);
   const visee = coqueDeLaFile(get, f);
@@ -445,7 +445,7 @@ function poursuivre(get: Get, set: Set, step: CascadeStep, suite: (f: FileDeCrit
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    /** MDG 56 l.117 ; MSRC 39 l.248 */
     eprouverLeMoteur: (get, set, { coqueId, teste, reussi, sl, roll }) => {
       journaliser(get, set, eprouverLeMoteur(get, set, coqueId, teste, { reussi, sl, roll }), 'etat', { actorId: coqueId });
     },
@@ -457,7 +457,7 @@ export const TABLES = {
       ouvrirLesCritiques(get, set, { ...f, de: garanti(step.table?.result, step.id, 'Critique tiré').die })),
     deDuCritiqueDeNavire: (get, set, step) => poursuivre(get, set, step, (f) =>
       ouvrirLesCritiques(get, set, { ...f, des: { ...f.des, [String(step.meta?.opsDeCle)]: garanti(step.de?.result, step.id, 'dé du Critique').total } })),
-    /** MDG 13 l.676-686, l.707 */
+    /** MDG 70 l.27-37, l.57 */
     risqueDeChute: (get, set, step) => {
       const { catalogue, forgerUnId } = get();
       const marin = actorIn(get(), step.actorId ?? '');

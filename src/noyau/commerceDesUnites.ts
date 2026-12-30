@@ -81,8 +81,8 @@ function articleDeLaPossession(p: Possession, cat: Catalogue): (CatalogEntry & R
 export interface UniteAVendre { hero: Combatant; bien: Possession; gain: Money; refus: RaisonDuRefus | null }
 
 /** Ce que coûterait la remise en état de la coque `p` à son chantier : ses Blessures, rafistolées comprises, les heures de ses avaries chez
- *  l'artisan d'une ville, son carénage, et ce que valent de moins les pièces de ses postes que celles de sa fiche. MDG 13 l.150-159, l.637-649 ;
- *  MSRC 7 l.109-111 ; EDOC 07 l.351-355 ; DPG 28 l.25 */
+ *  l'artisan d'une ville, son carénage, et ce que valent de moins les pièces de ses postes que celles de sa fiche. MDG 62 l.40-49, MDG 69 l.3-15 ;
+ *  MSRC 30 l.5-7 ; EDOC 047 l.42-46 ; DPG 28 l.25 */
 function coutDeLaCoque(p: Possession, cat: Catalogue): number {
   if (p.nature !== 'navire' && p.nature !== 'vehicule') return 0;
   const { missing, current } = blessuresDeCoqueARestaurer(p, cat);

@@ -55,11 +55,11 @@ function trancher(banc: Banc, H: Combatant, issue: Issue): void {
 
 /** Les effets d'un coup sur les autres : ce que le montage pose, ce qu'un coup qui porte laisse, ce que laisse un coup évité. */
 const EFFETS: Record<string, { regles?: Parameters<typeof catalogueDuBanc>[0]; poser?: (d: ReturnType<typeof duel>) => void; arme?: Weapon; lire: (d: ReturnType<typeof duel>) => unknown; porte: unknown; evite: unknown }> = {
-  'l’Avantage de la touche, le Renversement connu mais non armé (LDB 14 l.219 ; LDB 10 l.1012)': {
+  'l’Avantage de la touche, le Renversement connu mais non armé (LDB 14 l.217 ; LDB 10 l.1008)': {
     poser: ({ H, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; poserLElan(H, 3); },
     lire: ({ banc, E }) => elanDe(vivant(banc, E.id)), porte: 1, evite: 0,
   },
-  'l’Avantage de groupe de la touche, le Renversement connu mais non armé (AA 13 l.92-98)': {
+  'l’Avantage de groupe de la touche, le Renversement connu mais non armé (AA 86 l.87-93)': {
     regles: { 'combat-aa-avantage-groupe': true },
     poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { groupe: 3, ennemis: 1 }; },
     lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { groupe: 3, ennemis: 2 }, evite: { groupe: 3, ennemis: 1 },
@@ -92,7 +92,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
   }
 
   for (const groupe of [false, true]) {
-    it.each([['eviter', 1], ['survivre', 0], ['accepter', 1]] as const)(`l’échange perdu par E, dont le Critique tue H, garde son issue${groupe ? ', réserves de camp' : ''} (LDB 14 l.3, l.219) : %s`, (issue, deH) => {
+    it.each([['eviter', 1], ['survivre', 0], ['accepter', 1]] as const)(`l’échange perdu par E, dont le Critique tue H, garde son issue${groupe ? ', réserves de camp' : ''} (LDB 14 l.3, l.217) : %s`, (issue, deH) => {
       const { banc, H, E } = duel({ 'combat-aa-avantage-groupe': groupe });
       for (const c of [H, E]) c.characteristics['capacite-de-combat'] = 60;
       poserLElan(E, 3);
@@ -106,11 +106,11 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       trancher(banc, H, issue);
       if (gagnees) expect([reserves(), elanDe(vivant(banc, H.id))], 'l’issue de l’échange reste').toEqual([gagnees, gagnees.groupe]);
       else expect([elanDe(vivant(banc, E.id)), elanDe(vivant(banc, H.id))]).toEqual([0, deH]);
-      if (issue === 'eviter') expect(vivant(banc, H.id).gainedAdvThisRound, 'il a gagné un Avantage ce Round (LDB 14 l.219)').toBe(true);
+      if (issue === 'eviter') expect(vivant(banc, H.id).gainedAdvThisRound, 'il a gagné un Avantage ce Round (LDB 14 l.217)').toBe(true);
     });
   }
 
-  it.each([['eviter'], ['survivre']] as const)('H, qui attaque et perd l’échange, évite le Critique de la parade, pas la perte de ses Avantages (LDB 14 l.219) : %s', (issue) => {
+  it.each([['eviter'], ['survivre']] as const)('H, qui attaque et perd l’échange, évite le Critique de la parade, pas la perte de ses Avantages (LDB 14 l.217) : %s', (issue) => {
     const { banc, H, E } = duel();
     for (const c of [H, E]) c.characteristics['capacite-de-combat'] = 60;
     poserLElan(H, 3);
@@ -120,7 +120,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     expect(elanDe(vivant(banc, H.id))).toBe(0);
   });
 
-  it.each([['survivre'], ['accepter']] as const)('une perte de E pendant le coup lui ôte l’Avantage pour de bon (LDB 14 l.219) : %s', (issue) => {
+  it.each([['survivre'], ['accepter']] as const)('une perte de E pendant le coup lui ôte l’Avantage pour de bon (LDB 14 l.217) : %s', (issue) => {
     const { banc, H, E } = duel();
     poserLElan(E, 3);
     E.wounds.current = 40;
@@ -132,7 +132,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     expect([vivant(banc, E.id).wounds.current < 40, elanDe(vivant(banc, E.id))]).toEqual([true, 0]);
   });
 
-  it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.773 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
+  it.each([[0, null, 1], [1, 'eviter', 0], [1, 'survivre', 1]] as const)('la seconde arme qui tue d’office un Inconscient vaut son Avantage (LDB 10 l.769 ; LDB 16 l.113) : Destin %s, %s', (fate, issue, gagne) => {
     const { banc, H, E } = duel({ 'combat-cible-inconsciente': 'mort-auto' }, fate);
     poserLEtat(H, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
     const res = { hit: true, autoKill: true, attackerRoll: 12, netSL: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
@@ -231,7 +231,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     expect(vivant(banc, E.id).wounds.current).toBeLessThan(40);
   });
 
-  /** H chante, T sous l'effet de sa Chanson. MDG 09 l.38 */
+  /** H chante, T sous l'effet de sa Chanson. MDG 39 l.38 */
   const chant = (d: ReturnType<typeof duel>) => {
     d.H.singingShanty = { shantyId: 'chant-de-test', label: 'Chant' } as never;
     d.T.activeEffects = [{ label: 'Chant', bonus: 0, duration: { scale: 'permanent' }, effectId: 'chant-de-test' }] as never;
@@ -245,7 +245,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
     expect(!!vivant(banc, H.id).singingShanty).toBe(!!restent);
   });
 
-  it('la Chanson de marin prend fin aux Dégâts d’un Sort (MDG 09 l.38)', () => {
+  it('la Chanson de marin prend fin aux Dégâts d’un Sort (MDG 39 l.38)', () => {
     const { banc, H, E, T } = chant(duel());
     H.wounds.current = 12;
     applyCast(banc.getState, banc.setState, PASSE, E, [H], SORT_A_DEGATS, { ...INCANTATION_CRITIQUE, isCritical: false }, false);

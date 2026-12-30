@@ -1,5 +1,5 @@
 /** Le Critique d'une Structure et son Effondrement : ce qu'ils font à la Structure, à qui s'y tient ou s'y abrite, et aux pièces
- *  qu'elle porte. AA 10 l.112-127 */
+ *  qu'elle porte. AA 77 l.20-35 */
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CritiqueDeStructureDu } from '../pendings/coup';
@@ -41,11 +41,11 @@ type CoupAuxOccupants = NonNullable<Rangee['victimes']>[number];
 /** Un Personnage atteint, et la hauteur dont il tombe quand la Structure n'est plus là pour la mesurer, 0 s'il se pose. */
 interface Atteint { c: Combatant; metres?: number }
 
-/** AA 10 l.116-127 */
+/** AA 77 l.24-35 */
 export const STRUCTURE_CRIT_TABLE = 'structure-criticals';
 
 /** Ouvre à la porte le Critique de Structure de `target`, au dépassement `overkill` du coup ; l'applier
- *  `critiqueDeStructure` l'applique une fois son dé tombé. AA 10 l.112-127 ; AA 07 l.36 ; LDB 18 l.17 */
+ *  `critiqueDeStructure` l'applique une fois son dé tombé. AA 77 l.20-35 ; AA 45 l.15 ; LDB 18 l.17 */
 export function ouvrirLeCritiqueDeStructure(get: Get, set: SetFn, target: Combatant, overkill: number, du: Omit<CritiqueDeStructureDu, 'structureId'> = {}): void {
   const { catalogue } = get();
   pushTable(set, {
@@ -56,7 +56,7 @@ export function ouvrirLeCritiqueDeStructure(get: Get, set: SetFn, target: Combat
   });
 }
 
-/** Ceux que porte la passerelle au-dessus de `structure`, au sol. AA 10 l.118-127 */
+/** Ceux que porte la passerelle au-dessus de `structure`, au sol. AA 77 l.26-35 */
 function surLaStructure(get: Get, structure: Combatant): Combatant[] {
   const { battle, scene, catalogue: cat } = get();
   const tuiles = scene && structure.structureEdge ? parapetTilesAbove(scene, structure.structureEdge, cat) : [];
@@ -65,7 +65,7 @@ function surLaStructure(get: Get, structure: Combatant): Combatant[] {
 
 const estUnPersonnage = (c: Combatant): boolean => !c.dead && !c.outOfRencontre && !isInanimate(c) && !isEngin(c);
 
-/** Ceux que `structure` abrite de l'auteur du coup. AA 10 l.23, l.118-127 */
+/** Ceux que `structure` abrite de l'auteur du coup. AA 76 l.15 ; AA 77 l.26-35 */
 function derriereLaStructure(get: Get, { structureEdge: a }: Combatant, auteurId: string | null): Combatant[] {
   const { battle, scene, catalogue: cat } = get();
   const seg = scene && a && structureAt(scene, a.x, a.y, a.side, a.z);
@@ -75,11 +75,11 @@ function derriereLaStructure(get: Get, { structureEdge: a }: Combatant, auteurId
   return battle.combatants.filter((c) => c.id !== de.id && c.pos && structureAbrite(scene, seg, { ...de, pos }, { ...c, pos: c.pos }, cat));
 }
 
-/** L'épreuve de `coup`, enjeu posé à sa `rangee` ; sans épreuve, `undefined`. AA 10 l.116-127 */
+/** L'épreuve de `coup`, enjeu posé à sa `rangee` ; sans épreuve, `undefined`. AA 77 l.24-35 */
 export const epreuveDesOccupants = ({ test }: CoupAuxOccupants, rangee: Rangee['id'], cat: Catalogue): CoupAuxOccupants['test'] =>
   test && { ...test, test: poserEnjeu(test.test, combatStakeRef('structure-coup-aux-siens', { entryId: rangee, entryCategory: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE }, cat)) };
 
-/** Frappe `atteints` du coup de rang `rang` de `rangee` : ses Formules lues sur `structure`, puis son épreuve. AA 10 l.116-127 */
+/** Frappe `atteints` du coup de rang `rang` de `rangee` : ses Formules lues sur `structure`, puis son épreuve. AA 77 l.24-35 */
 function frapper(get: Get, set: SetFn, structure: Combatant, rangee: Rangee, rang: number, atteints: readonly Atteint[], auteurId: string | null): EntreeDuJournal[] {
   const { catalogue, forgerUnId, gameTime: now } = get();
   const coup = garanti(rangee.victimes?.[rang], rangee.id, 'coup aux occupants');
@@ -97,7 +97,7 @@ function frapper(get: Get, set: SetFn, structure: Combatant, rangee: Rangee, ran
   });
 }
 
-/** Joue sur `atteints`, par place, les coups de `rangee` : un seul Personnage se tire à la porte (`debrisDeStructure`). AA 10 l.116-127 */
+/** Joue sur `atteints`, par place, les coups de `rangee` : un seul Personnage se tire à la porte (`debrisDeStructure`). AA 77 l.24-35 */
 function jouerLesCoups(get: Get, set: SetFn, structure: Combatant, rangee: Rangee, atteints: Partial<Record<CoupAuxOccupants['places'][number], readonly Atteint[]>>, auteurId: string | null): EntreeDuJournal[] {
   return (rangee.victimes ?? []).flatMap(({ places, auHasard }, rang) => {
     const vus = places.flatMap((p) => atteints[p] ?? []);
@@ -113,7 +113,7 @@ function jouerLesCoups(get: Get, set: SetFn, structure: Combatant, rangee: Range
   });
 }
 
-/** Le Personnage que le dé des débris a désigné les reçoit. AA 10 l.120 */
+/** Le Personnage que le dé des débris a désigné les reçoit. AA 77 l.28 */
 export const debrisDeStructure: CascadeApplier = (get, set, step) => {
   const { catalogue, battle } = get();
   const { structureId, rangee, rang, auteurId } = garanti(step.meta?.debris, step.id, 'débris de Structure');
@@ -125,7 +125,7 @@ export const debrisDeStructure: CascadeApplier = (get, set, step) => {
   return { applique };
 };
 
-/** `piece` tombe hors service sur la surface `to`. AA 10 l.125, l.127 */
+/** `piece` tombe hors service sur la surface `to`. AA 77 l.33, l.35 */
 function laisserTomberLaPiece(scene: Scene, piece: Combatant, to: Pt, cat: Catalogue): EntreeDuJournal {
   const nom = nomDe(piece);
   placeCombatant(piece, scene, to, cat);
@@ -133,7 +133,7 @@ function laisserTomberLaPiece(scene: Scene, piece: Combatant, to: Pt, cat: Catal
   return { sorte: 'pieceTombee', nom };
 }
 
-/** La Limite d'Encombrement de `structure` tombe de moitié : les pièces de `dessus` qui la dépassent tombent. AA 10 l.125 */
+/** La Limite d'Encombrement de `structure` tombe de moitié : les pièces de `dessus` qui la dépassent tombent. AA 77 l.33 */
 function reduireLaLimite(get: Get, structure: Combatant, dessus: readonly Combatant[]): EntreeDuJournal[] {
   const { scene, catalogue: cat } = get();
   const limite = structure.limiteDEncombrement ?? entreeDe('structures', structure.creatureId, cat)?.encLimit;
@@ -145,13 +145,13 @@ function reduireLaLimite(get: Get, structure: Combatant, dessus: readonly Combat
 
 /** Applique à `target` la rangée que son Critique de Structure a tirée au dé effectif `die`, et ce qu'elle fait à ses occupants et
  *  à son couvert ; rend le Critique, puis ce qu'il a appliqué. Qui est sur la Structure qui s'effondre subit sa part à
- *  l'Effondrement (`collapseStructure`). AA 10 l.112-127 */
+ *  l'Effondrement (`collapseStructure`). AA 77 l.20-35 */
 export function appliquerLeCritiqueDeStructure(get: Get, set: SetFn, target: Combatant, die: number, auteurId: string | null): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const { critique, wounds } = lireCritiqueDeStructure(die, catalogue);
   const rangee = garanti(entreeDe('structureCriticals', critique.rangee.id, catalogue), critique.rangee.id, 'rangée de Critique de Structure');
-  if (!critique.triviale) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 07 l.79
-  if (critique.effondree) target.effondree = true; // AA 10 l.127
+  if (!critique.triviale) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 46 l.13
+  if (critique.effondree) target.effondree = true; // AA 77 l.35
   const lignes: EntreeDuJournal[] = wounds > 0 ? applyOps(target, [{ op: 'wounds', amount: wounds }], { idNeuf: forgerUnId, auteurId, catalogue }) : [];
   const dessus = surLaStructure(get, target);
   const couvert = derriereLaStructure(get, target, auteurId).map((c) => ({ c }));
@@ -162,7 +162,7 @@ export function appliquerLeCritiqueDeStructure(get: Get, set: SetFn, target: Com
   return [{ sorte: 'critiqueDeStructure', critique }, ...lignes.map((l) => ({ ...l, rattache: true as const }))];
 }
 
-/** Effondrement d'une STRUCTURE (AA 10 l.127) : sa brèche s'ouvre (`structureDown`), sa passerelle cède, et elle quitte la bataille.
+/** Effondrement d'une STRUCTURE (AA 77 l.35) : sa brèche s'ouvre (`structureDown`), sa passerelle cède, et elle quitte la bataille.
  *  Qui était dessus se retrouve sur la surface d'en dessous et subit la rangée Effondrement, sa chute mesurée avant la brèche ; les
  *  pièces y tombent hors service. Appelée par le balayage de `checkBattleOver`, APRÈS le `set` qui réécrit `battle` depuis sa
  *  capture. */

@@ -444,7 +444,7 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
 
 /** Les sorts que les Talents du porteur lui ouvrent, chacun sous chaque Domaine où il peut le retenir (`learnableSpells`), et que
  *  son maître connaît s'il les tient de lui, y compris les gratuits ; `id`, sa clé d'achat (`cleDuSortAApprendre`). Le geste
- *  décide du refus. VDM 13 l.284 */
+ *  décide du refus. VDM 82 l.104 */
 export function offresDeSort(s: Jeu & EtatDAvancement, hero: Combatant) {
   const cat = catalogueDu(s);
   const plusieurs = domainesPratiques(hero, cat).length > 1;

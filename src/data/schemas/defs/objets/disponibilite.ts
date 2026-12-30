@@ -12,7 +12,7 @@ import { LIBELLES_DE_TAILLE } from '../../defs-scenes/worldmap';
 export const file = 'disponibilite.json';
 export const famille = 'config';
 
-/** Un indice de Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : la clé de la table `colonneParTaille`. */
+/** Un indice de Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 40 l.43-49 : la clé de la table `colonneParTaille`. */
 const tailleDeLieuSchema = enumNomme(tableTotale(Object.keys(LIBELLES_DE_TAILLE), (taille) => LIBELLES_DE_TAILLE[Number(taille)]));
 
 const ratioSchema = nommerChamps(z.strictObject({ give: z.number(), get: z.number() }), { give: { label: 'donné' }, get: { label: 'reçu' } });

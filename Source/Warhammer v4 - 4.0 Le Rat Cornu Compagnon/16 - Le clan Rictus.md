@@ -47,9 +47,7 @@ Plus lourdes et plus fortes que les guerriers des clans moyens, les vermines de 
 
 **Traits :** Arme (Lance) +8, Armure 3, Vision nocturne
 
-**Possessions :** lance\*, bouclier, armure de mailles
-
-légèrement moins rouillée
+**Possessions :** lance\*, bouclier, armure de mailles légèrement moins rouillée
 
 \* qu'il peut aussi utiliser à une main
 

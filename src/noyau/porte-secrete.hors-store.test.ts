@@ -19,8 +19,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * PORTE SECRÈTE — `EDO 08 l.404` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
- * de Perception Complexe (-10) »), `LDB 09 l.399`. Tant qu'elle n'est pas révélée, l'arête n'est PAS
+ * PORTE SECRÈTE — `EDO 58 l.241` (« Cette porte ne peut être découverte qu'après la réussite d'un Test
+ * de Perception Complexe (-10) »), `LDB 09 l.397`. Tant qu'elle n'est pas révélée, l'arête n'est PAS
  * une porte pour le jeu (`porteEnJeu`) : elle bloque comme un mur, ne s'offre pas, ne s'enrôle pas.
  */
 const SECRET = { difficulty: 'complexe', face: 'les-deux' } as const;
@@ -49,7 +49,7 @@ describe('porte secrète — schéma (refus au parse)', () => {
     expect(msg({ x: 0, y: 0, side: 'N', door: true, window: true })).toEqual(['window: fenêtre (`window`) sur une porte (`door: true`) — une arête est porte OU croisée']);
   });
 
-  it('`secret` exige sa difficulté (LDB 12 l.137) et sa face découvrable (EDO 07 l.263)', () => {
+  it('`secret` exige sa difficulté (LDB 12 l.137) et sa face découvrable (EDO 51 l.106)', () => {
     const chemins = (v: unknown) => (wallSegSchema.safeParse(v).error?.issues ?? []).map((i) => i.path.join('.'));
     expect(chemins({ ...SECRETE, secret: { face: 'porteuse' } })).toEqual(['secret.difficulty']);
     expect(chemins({ ...SECRETE, secret: { difficulty: 'complexe' } })).toEqual(['secret.face']);
@@ -149,7 +149,7 @@ describe('porte secrète — effet `setDoor { revealed }`', () => {
   });
 });
 
-describe('porte secrète — enrôlement de sa Structure au combat (AA 10 l.94-102)', () => {
+describe('porte secrète — enrôlement de sa Structure au combat (AA 77 l.3-11)', () => {
   /** Lance un combat sur la fixture munie d'une porte secrète portant une Structure. */
   function structuresEnrolees(reveler: boolean): number {
     const s = structuredClone(testScene());

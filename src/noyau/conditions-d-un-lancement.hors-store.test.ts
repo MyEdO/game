@@ -1,8 +1,8 @@
 /**
  * Ce qui ferme un lancement avant son jet, la même porte (`refusDIncanter`, `castTargetBlock`) pour la barre, l'IA, le hors
  * combat et le siège invité : le sort encore actif, sa Condition de lancement, son usage unique ; et ce qu'un lancement manqué
- * joue. LDB 46 l.119, l.156 ; LDB 40 l.16-19 ; VDM 02 l.118, l.391 ; CRB 065 l.17 ; LDB 43 l.91, l.115 ; LDB 42 l.86 ;
- * EDOC 13 l.370
+ * joue. LDB 46 l.122, l.159 ; LDB 40 l.16-19 ; VDM 10 l.118, VDM 12 l.33 ; CRB 065 l.17 ; LDB 43 l.91, l.115 ; LDB 42 l.86 ;
+ * EDOC 103 l.109
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, findTraitById, type SpellData, type TraitData } from '../data';
@@ -93,7 +93,7 @@ const lancer = (spell: SpellData, lanceur: Combatant, cible: Combatant) => { jou
 const enInterieur = (oui: boolean) => banc.setState({ scene: { ...s().scene!, ambiance: oui ? 'interieur' : 'jour' } as never });
 const motifs = (spell: SpellData, lanceur = H, cible = E) => refusDuLancer(s(), lanceur, cible, spell)?.motif ?? null;
 
-describe('un lanceur n’a qu’un exemplaire actif d’un sort (LDB 46 l.119)', () => {
+describe('un lanceur n’a qu’un exemplaire actif d’un sort (LDB 46 l.122)', () => {
   it.each(['buff', 'pions', 'zone', 'invocation', 'priere'] as const)('%s : relancé, il est refusé avant le jet avec son motif ; un autre lanceur le pose', (cle) => {
     const cible = cle === 'zone' ? H : E;
     expect(motifs(SORTS[cle], H, cible)).toBeNull();
@@ -190,7 +190,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   });
 });
 
-describe('ce que les Conditions lisent (VDM 07 l.366 ; LDB 43 l.91 ; VDM 02 l.326)', () => {
+describe('ce que les Conditions lisent (VDM 45 l.131 ; LDB 43 l.91 ; VDM 11 l.63)', () => {
   const tient = (c: Combatant, condition: Condition) => evalCondition(condition, combatConditionCtx(c, { caster: c, now: s().gameTime, catalogue: CAT }), CAT);
   const compare = (field: string, op: string, value: number) => ({ kind: 'compare', subject: { who: 'target', field }, op, value }) as Condition;
 
@@ -230,7 +230,7 @@ describe('ce que les Conditions lisent (VDM 07 l.366 ; LDB 43 l.91 ; VDM 02 l.32
   });
 });
 
-describe('ce qu’un lancement manqué joue (LDB 43 l.91 ; EDOC 13 l.519)', () => {
+describe('ce qu’un lancement manqué joue (LDB 43 l.91 ; EDOC 104 l.128)', () => {
   const marques = () => [stacks(H, COND.assourdi), stacks(E, COND.aveugle)];
   it.each([
     ['échoué sur une Maladresse', MALADROIT, [1, 1]],

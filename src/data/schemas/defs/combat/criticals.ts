@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** LDB 18 l.53 ; AA 07 l.40+79 ; CRB 038 l.100-198. */
+/** LDB 18 l.53 ; AA 45 l.19, AA 46 l.13 ; CRB 038 l.100-198. */
 import { z } from 'zod';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
 import { document } from '../../grammaire/document';
@@ -57,13 +57,13 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
     recoveryPenalty: { label: 'pénalité de récupération' },
   })
     .optional(),
-  // LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175.
+  // LDB 18 l.114/118/143/145/148/175 ; AA 46 l.51/78/80/83/105.
   // CRB 038 l.163+166+169+190
   bleedOnReinjury: nommerChamps(z.strictObject({
     amount: z.number(), label: z.string(),
     sur: enumNomme({ blessures: 'Blessures', degats: 'Dégâts avant absorption' }).optional(),
   }), { amount: { label: 'quantité' }, label: { label: 'libellé' }, sur: { label: 'réouverture sur' } }).optional(),
-  // LDB 18 l.71 ; AA 07 l.96.
+  // LDB 18 l.71 ; AA 46 l.29.
   onRepeat: nommerChamps(z
     .strictObject({
       traumas: refs('trauma').optional(),
@@ -84,7 +84,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
     test: { label: 'Test' },
   })
     .optional(),
-  // LDB 18 l.304.
+  // LDB 18 l.302.
   onHealGrant: nommerChamps(z.strictObject({ scar: idDe('trauma', SANS_CONVALESCENCE), whenClear: refs('etat') }), { scar: { label: 'cicatrice' }, whenClear: { label: 'États à retirer' } }).optional(),
 }), {
   perRound: { label: 'par Round' },
@@ -96,7 +96,7 @@ export const critEscalationSchema = nommerChamps(z.strictObject({
   onHealGrant: { label: 'octroi après guérison' },
 });
 
-/** LDB 18, AA 07 et CRB 038 l.100-198. La rangée adresse sa prose ou porte le texte historique. */
+/** LDB 18, AA 42-46 et CRB 038 l.100-198. La rangée adresse sa prose ou porte le texte historique. */
 export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
@@ -110,7 +110,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   lethal: z.boolean().optional(),
   amputation: nommerChamps(z.strictObject({
     flow: flowSchema,
-    // LDB 18 l.171 ; AA 07 l.171.
+    // LDB 18 l.171 ; AA 46 l.101.
     timing: z.literal('postEncounter').optional(),
   }), {
     flow: { label: 'déroulement' },
@@ -148,20 +148,20 @@ const CATEGORIES = {
 const jeux = enumNomme({ ldb: 'Livre de base 4e', aa: 'Aux Armes', crb: 'Livre de base 5e' });
 type Table = Omit<TableTiree, 'entries'> & { jeu: z.output<typeof jeux>; entries: readonly z.output<typeof rangee>[] };
 
-// LDB 18 l.80+126+153+183 ; AA 07 l.105+131+157+183 ; CRB 038 l.123+148+173+198.
+// LDB 18 l.80+126+153+183 ; AA 46 l.38+63+88+113 ; CRB 038 l.123+148+173+198.
 const verifierLePlafond = couvertureDeclareeDuDe<Table>(file, (table) => table.jeu === 'ldb' ? 'fermee' : 'ouverte', 'borne-haute');
 
 const doc = document(
   'criticals',
   famille,
   {
-    /** LDB 18 ; AA 07 ; CRB 038. */
+    /** LDB 18 ; AA 42-46 ; CRB 038. */
     jeu: jeux,
     /** LDB 76 l.21. */
     localisation: critTableSchema,
   },
   {
-    jeu: { label: 'Système de règles', hint: 'ldb = Traumatisme (LDB 18) ; aa = approche alternative (AA 07) ; crb = Livre de base 5e (CRB 038)' },
+    jeu: { label: 'Système de règles', hint: 'ldb = Traumatisme (LDB 18) ; aa = approche alternative (AA 42-46) ; crb = Livre de base 5e (CRB 038)' },
     localisation: { label: 'Localisation', hint: 'Famille de Localisation couverte par ce tableau' },
   },
   {
@@ -171,7 +171,7 @@ const doc = document(
       },
     },
   },
-  // LDB 18 l.53 ; AA 07 l.32 ; CRB 038 l.45.
+  // LDB 18 l.53 ; AA 45 l.11 ; CRB 038 l.45.
   {
     rangee,
     deDeTirage: true,

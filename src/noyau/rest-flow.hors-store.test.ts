@@ -1,7 +1,7 @@
 import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * Modale de REPOS (noyau/restFlow) : offre par lieu/zone, choix PAR HÉROS (couchage + pitance,
- * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.327-334). UNE NUIT comme
+ * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.325-332). UNE NUIT comme
  * PLUSIEURS passent par une CHAÎNE de cascades séquentielles influençables (#347, `openRestNight`/
  * `continueRestNights`) — chaque jet = une étape, verrouillée à « Valider » avant le suivant, chaque
  * nuit reconstruite APRÈS que la précédente ait été validée (jamais de jet pré-résolu). Le moteur de
@@ -134,7 +134,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // Coût : 1 chambre privée (couvre 2, ici 1 occupant) 10 pa + 1 repas 1 pa = 132 sc.
     banc.getState().fenetreValider('repos');
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(480 - 120 - 12);
-    // Nuit UNIQUE → CASCADE (plus de bilan) : la récupération, puis le camp de celui qui dort dehors (LDB 09 l.554).
+    // Nuit UNIQUE → CASCADE (plus de bilan) : la récupération, puis le camp de celui qui dort dehors (LDB 09 l.552).
     expect(banc.getState().pendingRest).toBeNull();
     const cas = banc.getState().pendingCascade!;
     // UNE fenêtre « Récupération » (#1117 L3), une RANGÉE par héros à soigner (8/12 PB).
@@ -170,7 +170,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants.map((s) => s.kind), 'le camp vient après la récupération de la nuit (LDB 16 l.92)').toEqual(['recuperation', 'campement']);
-    expect([cas.participants[1].actorId, cas.participants[1].difficulty], 'LDB 09 l.554').toEqual(['h1', 'intermediaire']);
+    expect([cas.participants[1].actorId, cas.participants[1].difficulty], 'LDB 09 l.552').toEqual(['h1', 'intermediaire']);
     // L'Exposition n'est insérée qu'au dernier Test du camp (dépendance) — absente avant.
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false);
     const seen = walkCascadeAbriFails(); // camps ratés → campement exposé
@@ -202,19 +202,19 @@ describe('ouvrirLeRepos / choix par héros', () => {
     expect(jeteursAuChoix(banc.getState).retenu).toBe('h2');
   });
 
-  it('camp par beau temps : le Test se fait à chaque camp, un succès nourrit son testeur et un campeur de plus par DR (LDB 09 l.554)', () => {
+  it('camp par beau temps : le Test se fait à chaque camp, un succès nourrit son testeur et un campeur de plus par DR (LDB 09 l.552)', () => {
     expect(nuitAuCamp('beau', { h1: 40 }), 'cible 50 : DR 1').toEqual([['campement', 'h1', 'accessible']]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['h1', 1], ['h2', 1]]);
   });
 
-  it('camp sous la pluie : le campeur que le Test abrite ne subit aucune Exposition, l’autre joue les deux Tests de sa nuit (LDB 09 l.554 ; LDB 18 l.328)', () => {
+  it('camp sous la pluie : le campeur que le Test abrite ne subit aucune Exposition, l’autre joue les deux Tests de sa nuit (LDB 09 l.552 ; LDB 18 l.326)', () => {
     expect(nuitAuCamp('pluie', { h1: 30, h2: 100 }), 'h1 réussit à DR 0, h2 échoue').toEqual([
       ['campement', 'h1', 'intermediaire'], ['campement', 'h2', 'intermediaire'], ['campement-resistance', 'h2', 'intermediaire'],
       ['exposition-nocturne', 'h2', 'intermediaire'], ['exposition-nocturne', 'h2', 'intermediaire'],
     ]);
   });
 
-  it('camp sous la tempête : l’abrité garde la cadence difficile, l’autre l’extrême (LDB 18 l.328 ; règles maison `exposition-tests-nuit-*`)', () => {
+  it('camp sous la tempête : l’abrité garde la cadence difficile, l’autre l’extrême (LDB 18 l.326 ; règles maison `exposition-tests-nuit-*`)', () => {
     const etapes = nuitAuCamp('pluie-diluvienne', { h1: 10, h2: 100 });
     expect(etapes.filter(([kind]) => kind === 'campement')).toEqual([['campement', 'h1', 'difficile'], ['campement', 'h2', 'difficile']]);
     const tests = (id: string) => etapes.filter(([kind, qui]) => kind === 'exposition-nocturne' && qui === id).length;
@@ -295,7 +295,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
     banc.setState({
       party: [solo], battle: null, pendingRest: null, scene: emptyScene('scene-test', 10, 10),
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
-      gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 14)
+      gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 71-77)
     });
     creditBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(1);
@@ -347,7 +347,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'h1');
     banc.getState().fenetreValider('repos');
 
-    // Nuit 1 (jour 1→2) : le Test de Faim tombe (l.417 : tous les 2 jours) — étape NON pré-résolue.
+    // Nuit 1 (jour 1→2) : le Test de Faim tombe (LDB 18 l.340 : tous les 2 jours) — étape NON pré-résolue.
     expect(banc.getState().pendingRest).toBeNull(); // basculé en cascade, plus de bilan
     const cas1 = banc.getState().pendingCascade!;
     expect(cas1.purpose).toBe('night');
@@ -360,20 +360,20 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     failCurrent();
     banc.getState().jetValider('cascade');
     expect(banc.getState().party[0].hunger!.tests).toBe(1);
-    expect(banc.getState().party[0].hunger!.failures).toBe(1); // 1er échec (l.422)
+    expect(banc.getState().party[0].hunger!.failures).toBe(1); // 1er échec (LDB 18 l.340)
 
-    // Le camp de la nuit 1, manqué : aucune ration (LDB 09 l.554).
+    // Le camp de la nuit 1, manqué : aucune ration (LDB 09 l.552).
     while (banc.getState().pendingCascade?.restNights?.nightsLeft === 3) avanceEtapeCascade(banc.getState, () => 99);
 
     // Nuit 2 (jour 2→3) : la chaîne a enchaîné SEULE (dispatchCascadeDone → continueRestNights) — la
     // cascade de la nuit SUIVANTE s'ouvre automatiquement (jamais un bilan silencieux entre les deux).
     const cas2 = banc.getState().pendingCascade!;
-    // jour 2→3 : days%2 != 0 → pas de Test de Faim cette nuit-ci (cadence RAW, l.422), le camp seul.
+    // jour 2→3 : days%2 != 0 → pas de Test de Faim cette nuit-ci (cadence RAW, LDB 18 l.340), le camp seul.
     expect(cas2.restNights?.nightsLeft).toBe(2);
     expect(cas2.participants.map((s) => s.kind)).toEqual(['campement']);
   });
 
-  it('trois nuits au logis, sa pitance comprise : chaque nuit nourrit, aucun jour de faim ni Test (LDB 18 l.337-343)', () => {
+  it('trois nuits au logis, sa pitance comprise : chaque nuit nourrit, aucun jour de faim ni Test (LDB 18 l.335-341)', () => {
     expect(momentDeLaRecuperation(banc.getState().catalogue), 'la récupération du LDB').toBe('apresLeSommeil');
     banc.setState({ party: [hero({ id: 'h1', label: 'Hilda' })], scene: emptyScene('scene-test', 10, 10), pendingRest: null });
     const depart = banc.getState().gameTime;
@@ -409,7 +409,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
 
     expect(banc.getState().pendingCascade).toBeNull(); // toute la chaîne close, aucune reste pendante
     const h = banc.getState().party[0];
-    expect(h.hunger!.tests).toBe(2); // Tests aux jours 2 et 4 (l.422 : tous les 2 jours)
+    expect(h.hunger!.tests).toBe(2); // Tests aux jours 2 et 4 (LDB 18 l.340 : tous les 2 jours)
     expect(h.hunger!.failures).toBe(2); // les 2 Tests, forcés à l'échec → escalade au 2ᵉ échec
   });
 });
@@ -566,7 +566,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
   });
 });
 
-describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
+describe('Contagion de proximité (LDB 20 l.200 ; MDG 75 l.7)', () => {
   const verole = () => contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) }, banc.getState().catalogue)!;
 
   const aube = () => {

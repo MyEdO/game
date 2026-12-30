@@ -90,7 +90,7 @@ export function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Com
 }
 
 /** Les Peurs auxquelles `c` est sujet, hors celles d'un combattant dont il ignore la Peur (`psychImmuneToFrom`). LDB 21 l.25, l.41 ;
- *  VDM 11 l.386 */
+ *  VDM 69 l.148 */
 export function peursDe(battle: BattleState, c: Combatant, cat: Catalogue): PsychAffliction[] {
   return (c.psychState ?? []).filter((p) => {
     const source = inBattleId(battle, p.sourceId);
@@ -116,7 +116,7 @@ function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: Sou
     .filter((source) => !immunise || forceLImmunite(c, source, cat));
   if (immunise && !sources.length) return null;
   const neuves = sources.flatMap((source): SourceNeuve[] => {
-    const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 13 l.25
+    const src = fearSourceFor(c, source, riderFearSize(battle, c)); // AA 86 l.25
     const id = idDeSource(source);
     if (!src || sourceDejaAffrontee(c, id) || epargneParAlliance(c, source, src.kind, cat)) return [];
     return [{ source, id, label: libelleDeSource(source), ...src }];
@@ -162,7 +162,7 @@ function autresSourcesDuTestUnique(get: Get, c: Combatant, cp: CombatPsychDecl):
 }
 
 export function dueDeSource(c: Combatant, n: SourceNeuve, cat: Catalogue): PsychDue {
-  return { kind: n.kind, sourceId: n.id, groupes: groupesDeSource(n.source, cat), sourceName: n.label, indice: n.indice, prevDR: 0, sansPeur: sansPeurFace(c, n.kind, n.source) }; // LDB 10 l.1051
+  return { kind: n.kind, sourceId: n.id, groupes: groupesDeSource(n.source, cat), sourceName: n.label, indice: n.indice, prevDR: 0, sansPeur: sansPeurFace(c, n.kind, n.source) }; // LDB 10 l.1047
 }
 
 /** Le nom de la source `id` d'une Peur portée : parmi les sources de la passe, sinon au roster (combattant hors de
@@ -197,7 +197,7 @@ function retestsCibles(c: Combatant, sources: readonly SourceEnVue[], round: num
 }
 
 /** Tests de Psychologie dus à `c` au DÉBUT du Round `round`. Terreur : LDB 21 l.54-56 ; Peur neuve face à
- *  Sans Peur : LDB 10 l.1051, #3045 ; re-test : LDB 21 l.48 ; premier Test d'un Trait ciblé : LDB 21 l.9.
+ *  Sans Peur : LDB 10 l.1047, #3045 ; re-test : LDB 21 l.48 ; premier Test d'un Trait ciblé : LDB 21 l.9.
  *  Pur de lecture. */
 export function collectRoundStartPsych(get: Get, c: Combatant, round: number): PsychDue[] {
   const l = lecturePsy(get, c);
@@ -316,7 +316,7 @@ export const combatPsychBands = (cat: Catalogue) => makeBandFactory<CombatPsychD
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeCombat', icon, label,
     psychologieDeCombat: d,
-    contexte: 'psych', // ADE II 09 l.33 ; LDB 21 l.9
+    contexte: 'psych', // ADE II 34 l.11 ; LDB 21 l.9
     // L'enjeu descend à l'AFFLICTION affrontée : ses conséquences lui sont propres (`psychResolution`
     // lit `failCondition`/`failAmount`/`becomes` de SON entrée), donc son texte vit sur SON entrée.
     stake: combatStakeRef('combat-psychologie', { entryId: d.kind, values: { indice: d.indice } }, cat),
@@ -395,7 +395,7 @@ export function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp:
   // LDB 17 l.59
   if (immune) return [];
   const res = psychResolution(cp.kind);
-  // LDB 21 l.25 ; LDB 10 l.1051
+  // LDB 21 l.25 ; LDB 10 l.1047
   const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité

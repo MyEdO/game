@@ -34,7 +34,7 @@ export interface EquipComparison {
 }
 
 const trendOf = (n: number): Trend => (n > 0 ? 'up' : n < 0 ? 'down' : 'same');
-/** La qualité qui donne ses PA à un bouclier sous `cat` (`parryAP` ou `paDeBouclier`), son Indice et son libellé. LDB 62 l.296 ;
+/** La qualité qui donne ses PA à un bouclier sous `cat` (`parryAP` ou `paDeBouclier`), son Indice et son libellé. LDB 62 l.294 ;
  *  CRB 087 l.32-40 */
 function protection(w: Parameters<typeof resolveQualities>[0], cat: Catalogue): { indice: number; libelle: string } | undefined {
   const p = qualiteACapacite(w, 'parryAP', cat) ?? qualiteACapacite(w, 'paDeBouclier', cat);
@@ -69,7 +69,7 @@ export function compareEquip(
       { label: 'Dégâts', current: cur ? damageString(cur.damage) : (baseline ? `${damageString(baseline)} (mains nues)` : '—'), next: item.damage ? damageString(item.damage) : '—', trend: trendOf(damageScore(item.damage) - damageScore(curDmg)) },
     ];
     if (item.kind === 'melee') {
-      // Rien de tenu → base = mains nues, comme pour les Dégâts (Allonge Personnelle, LDB 62 l.28/l.158).
+      // Rien de tenu → base = mains nues, comme pour les Dégâts (Allonge Personnelle, LDB 62 l.28/l.156).
       const curReach = cur ? cur.reach ?? null : mainsNues?.reach ?? null;
       const cr = reachRankOf(curReach), nr = reachRankOf(item.reach);
       // Une Allonge hors de l'axe (« Variable », LDB 62 l.31) ou absente ne se compare pas : aucun sens affirmé.

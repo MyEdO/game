@@ -175,11 +175,11 @@
     "sinon": {
       "id": "licencier-des-hommes"
     },
-    "maison": "L’impôt paie le Guet et les services de la ville (EDOC 05 l.238) ; ce qu’elle fait quand il n’y suffit plus est une valeur maison révisable.",
+    "maison": "L’impôt paie le Guet et les services de la ville (EDOC 027 l.5) ; ce qu’elle fait quand il n’y suffit plus est une valeur maison révisable.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   },
   {
@@ -272,7 +272,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   },
   {
@@ -492,7 +492,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   },
   {
@@ -543,7 +543,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   },
   {
@@ -595,7 +595,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   },
   {
@@ -645,7 +645,7 @@
     "source": {
       "book": "middenheim",
       "page": 104,
-      "note": "MCLB 02 l.2303"
+      "note": "MCLB 30 l.38"
     }
   },
   {
@@ -711,7 +711,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 16,
-      "note": "EDOC 05 l.238-240"
+      "note": "EDOC 027 l.5-7"
     }
   }
 ]

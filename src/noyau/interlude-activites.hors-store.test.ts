@@ -3,7 +3,7 @@
  * (`creerPartie`) ouvre un interlude, pose ses dés d'Événement et dépense les Activités de son héros. Un
  * geste qui consomme une Activité est refusé, ET le dit, pendant le tirage (LDB 22 l.5) comme quand il
  * n'en reste plus (LDB 23 l.5) ; engager un Artisanat et retirer une planque n'en consomment pas
- * (LDB 23 l.76, l.170) : seul le tirage les refuse.
+ * (LDB 23 l.74, l.168) : seul le tirage les refuse.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -112,7 +112,7 @@ describe('refusDActivite — un geste qui consomme une Activité', () => {
 });
 
 describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
-  it('pratiquer l’Artisanat : engager un Artisanat reste PERMIS sans Activité restante (LDB 23 l.76)', () => {
+  it('pratiquer l’Artisanat : engager un Artisanat reste PERMIS sans Activité restante (LDB 23 l.74)', () => {
     const { banc, heroId } = sansActivite();
     pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' });
     expect(banc.getState().party[0].ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
@@ -124,7 +124,7 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
     expect(banc.getState().party[0].ouvrages).toBeUndefined();
   });
 
-  it('retirerDeLaBanque (planque) : retirer reste PERMIS sans Activité restante (LDB 23 l.170)', () => {
+  it('retirerDeLaBanque (planque) : retirer reste PERMIS sans Activité restante (LDB 23 l.168)', () => {
     const { banc, heroId } = sansActivite();
     banc.actions.retirerDeLaBanque('depot-planque');
     draineCascade(banc.getState);
@@ -138,7 +138,7 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
   });
 });
 
-describe('menerLActionDeBataille — la préparation de bataille est MENÉE par le héros nommé (ADE II 8 l.65)', () => {
+describe('menerLActionDeBataille — la préparation de bataille est MENÉE par le héros nommé (ADE II 28 l.9)', () => {
   it('meneur sans Activité restante : refusé et dit, sans repli sur un autre héros, rien n’est consommé', () => {
     const veteranne = veteran();
     const compagnon = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Compagnon', seed: 1602 }), { gold: 1, silver: 0, brass: 0 }, idsDeTest);

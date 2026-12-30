@@ -1,5 +1,5 @@
 /**
- * Fiche du Codex d'une Activité. À Compétence libre (`freeSkill`, EDOC 8 l.172) : la liste ÉDITÉE se lit
+ * Fiche du Codex d'une Activité. À Compétence libre (`freeSkill`, EDOC 053 l.46) : la liste ÉDITÉE se lit
  * sur la fiche, une rangée-référence par Compétence, comme la liste `skills` du Test posté. De fourrage :
  * la prose et la source du cœur joué. CRB 030 l.25-27
  */

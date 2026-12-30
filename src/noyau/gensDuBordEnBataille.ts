@@ -1,7 +1,7 @@
 /**
  * LES GENS DU BORD EN BATAILLE : l'équipage embauché et la troupe du groupe défendent le pont du navire de campagne aux côtés
  * des héros, par vagues, joués par l'IA, chacun avec sa fiche (`membreDuBord`), et reviennent à leur registre au terme de la
- * rencontre. MDG 13 l.419 ; #5155
+ * rencontre. MDG 65 l.68 ; #5155
  */
 import type { Combatant } from '../engine/types';
 import { isOutOfAction } from '../engine/conditions';

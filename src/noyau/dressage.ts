@@ -28,7 +28,7 @@ type BetePossedee = Extract<Possession, { nature: 'bete' }>;
 export const disciplinesDeDressage = (catalogue: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('traits', catalogue).filter((t) => t.disciplineDeDressage);
 
-/** Une bête aux Traits `acquis` peut-elle apprendre `discipline` : elle ne l'a pas, et a le dressage préalable. AA 09 l.84 */
+/** Une bête aux Traits `acquis` peut-elle apprendre `discipline` : elle ne l'a pas, et a le dressage préalable. AA 68 l.21 */
 const sApprend = (discipline: ReturnType<typeof disciplinesDeDressage>[number], acquis: ReadonlySet<string>): boolean =>
   !acquis.has(discipline.id) && (!discipline.prerequisDeDressage || acquis.has(discipline.prerequisDeDressage.id));
 
@@ -39,7 +39,7 @@ export const specialisationDeLaBete = (bete: BetePossedee, catalogue: Catalogue 
     : bete.ref.custom.specialisationDeDressage;
 
 /** Les bêtes du héros `h` là où est le groupe ; sous `auFamilier`, celles dont l'espèce entreprend des Activités
- *  (`activitesDuFamilier`), les familiers créés. VDM 02 l.787-790 ; VDM 13 l.528 */
+ *  (`activitesDuFamilier`), les familiers créés. VDM 13 l.23-26 ; VDM 83 l.169 */
 export function animauxDuHeros(s: EtatDesBetes & Partial<CatalogueDeLaPartie>, h: Pick<Combatant, 'id'>, { auFamilier = false } = {}): BetePossedee[] {
   return s.possessions.filter((p): p is BetePossedee =>
     p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p)
@@ -57,7 +57,7 @@ export function disciplinesLibres(bete: BetePossedee, cat: Catalogue, propre?: s
 
 /** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre
  *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
- *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.130 ; LDB 85 l.100-118 ;
+ *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.128 ; LDB 85 l.100-118 ;
  *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
 export function ciblesDeDressage(s: EtatDesBetes, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
   const cat = catalogueDuProcessus();
@@ -88,7 +88,7 @@ export function devoirLaSemaine(set: Set, uid: string, avec: string, jours: numb
   set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid && p.nature === 'bete' ? { ...p, harmonie: { avec, jours: -jours } } : p)) }));
 }
 
-/** La discipline que la bête du héros apprend, son dé de bonus ouvert dans la fenêtre `purpose`. LDB 23 l.130 ; LDB 85 l.106 ;
+/** La discipline que la bête du héros apprend, son dé de bonus ouvert dans la fenêtre `purpose`. LDB 23 l.128 ; LDB 85 l.106 ;
  *  CRB 048 l.49 ; CRB 115 l.338 ; ADE3 69 l.13. `duree` : les jours de l'Activité qui l'apprend, dus avant l'harmonie
  *  dont la discipline est le prérequis (`harmoniserLesBetes`). ADE3 70 l.7 */
 export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage, purpose: Parameters<typeof pushDie>[2] = 'interlude', duree = 0): EntreeDuJournal[] {

@@ -75,7 +75,7 @@ describe('remplirJusquAuTirage (#518 — recette DEV)', () => {
   });
 });
 
-describe('la carrière du brouillon : celles qu’il offre au choix, sous l’un ou l’autre remplacement (LDB 05 l.208 ; MDG 09 l.9)', () => {
+describe('la carrière du brouillon : celles qu’il offre au choix, sous l’un ou l’autre remplacement (LDB 05 l.208 ; MDG 39 l.9)', () => {
   const humain = (swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), 'humains-reiklander'), swap);
 
   it('la validation admet une carrière de la portion avec ou sans le remplacement, refuse une carrière fermée à l’espèce', () => {
@@ -115,7 +115,7 @@ describe('le brouillon complété par les défauts s’engage, pour chaque carri
   });
 });
 
-describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.715)', () => {
+describe('les sorts de Magie mineure du brouillon complété (LDB 10 l.711)', () => {
   it('un sort choisi hors des premiers ouverts se garde, le quota se complète des premiers ouverts', () => {
     const sorcier = withCareerTalent(withCareer(withSpecies(newDraft(4242, cat), 'humains-reiklander'), 'sorcier'), { id: 'magie-mineure' });
     const ouverts = choixDeSortsDuBrouillon(sorcier, cat)[0].offerts;

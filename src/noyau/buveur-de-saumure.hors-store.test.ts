@@ -1,5 +1,5 @@
 /**
- * Buveur de saumure : la gerbe qui rouille le métal et aveugle sans blesser, et la pinte d'eau de mer de chaque jour. MDG 07 l.206 ; #8058
+ * Buveur de saumure : la gerbe qui rouille le métal et aveugle sans blesser, et la pinte d'eau de mer de chaque jour. MDG 34 l.13 ; #8058
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { armourPhysiqueAt } from '../engine/armourBypass';

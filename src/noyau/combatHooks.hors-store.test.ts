@@ -25,7 +25,7 @@ describe('combatHooks — hooks de cycle de vie posés (`TablesDuJeu.crochetsDeC
     let appels = 0;
     const livre: LivreDeTest = {
       'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: 'combat-frappe-mortelle',
-        label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false }],
+        label: 'Frappe Mortelle', citation: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false }],
     };
     const actif = catalogueDeTest({ ...livre, regles: { 'combat-frappe-mortelle': true } });
     const inactif = catalogueDeTest(livre);

@@ -6,10 +6,10 @@ import type { TestScenario } from './_shared';
 import type { Scene, SceneEntity } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-// MSRC 07 l.78
+// MSRC 29 l.35
 const CREW = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')] as const;
 
-/** Le groupe de la vitrine, ses deux membres d'équipage postés sur le pont. MSRC 07 l.78 */
+/** Le groupe de la vitrine, ses deux membres d'équipage postés sur le pont. MSRC 29 l.35 */
 const groupe = (idNeuf: FabriqueDId): Combatant[] =>
   groupeVitrineDeScenario(idNeuf).map((h) => (CREW.includes(h.id as (typeof CREW)[number]) ? { ...h, station: 'pont' } : h));
 
@@ -22,7 +22,7 @@ const TIREURS = ['pirate-3', 'pirate-4', 'pirate-5'] as const;
 const pirate = (id: string, x: number, y: number, corps: Partial<SceneEntity>): SceneEntity =>
   ({ id, kind: 'personnage', pos: { x, y }, z: PONT, facing: 'S', ...corps });
 
-// MSRC 14 l.155, l.159-165 ; EDO 11 l.91. Valeurs d'adaptation (#6523) : 4 rangées d'eau entre les ponts ; « axé sur le
+// MSRC 43 l.64, l.68-74 ; EDO 80 l.13. Valeurs d'adaptation (#6523) : 4 rangées d'eau entre les ponts ; « axé sur le
 // combat » lu comme la classe Guerriers (soldat, tueur) ; aucun grappin coincé ; Vieth lanceur ; deux arcs et une
 // arbalète aux tireurs ; les pirates sur le pont à ciel ouvert de leur barge, les tireurs à la proue et à la poupe ; le groupe
 // sur le pont supérieur de la sienne, le pont principal libre pour les cordes.

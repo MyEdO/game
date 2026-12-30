@@ -1,6 +1,6 @@
 /**
  * LES RENFORTS QU'UNE BATAILLE FAIT ENTRER À SON BALAYAGE : la vague d'abordage d'une coque, la relève des gens du bord, la
- * réserve du scénario. MDG 13 l.419 ; MDG 15 l.141, l.147
+ * réserve du scénario. MDG 65 l.68 ; MDG 79 l.62, l.68
  */
 import type { BattleState } from '../etat';
 import type { Get } from '../flowTypes';

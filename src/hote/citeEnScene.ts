@@ -3,9 +3,32 @@
  * ce qu'il rapporte ; celui que l'on choisit, dit en pastilles, et ce qui s'y ordonne. Lecteur PUR.
  */
 import {
-  argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, fromBrass, humanizeOp, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
+  argentEnMots,
+  campEnVue,
+  catalogueDu,
+  compagnieParId,
+  entreeDe,
+  libelleDe,
+  refLabelSousCatalogue,
+  fromBrass,
+  humanizeOp,
+  humanizeRefus,
+  iconeDeLObjet,
+  jourImperial,
+  joursDuTour,
+  MINUTES_PER_DAY,
+  objectifEnTete,
+  objectifsDeLaPartie,
+  toDate,
+  type CampEnVue,
+  type Catalogue,
+  type CompagnieDuPlan,
+  type GesteFermable,
+  type Jeu,
+  type LieuVuDuCamp,
+  type PlanMisEnPage,
   lieuDuNoeud,
-  type CampEnVue, type Catalogue, type CompagnieDuPlan, type EclaireurAuLieu, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
+  type EclaireurAuLieu,
 } from '../noyau/index';
 import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
@@ -50,7 +73,7 @@ const DANGERS = { mineure: 'ecran.cite.danger.corruption.mineure', moderee: 'ecr
 /** Combien d'objets d'un tirage se nomment avant de se compter. */
 const OBJETS_NOMMES = 4;
 
-const objetEnMots = ({ objet, n }: { objet: string; n: number }, cat: Catalogue): string => nomEtNombre({ nom: entreeDe('trappings', objet, cat)?.label ?? objet, nombre: n });
+const objetEnMots = ({ objet, n }: { objet: string; n: number }, cat: Catalogue): string => nomEtNombre({ nom: refLabelSousCatalogue('trappings', { id: objet }, undefined, cat), nombre: n });
 function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): string {
   const noms = [...new Set(objets.map((o) => objetEnMots(o, cat)))], reste = noms.length - OBJETS_NOMMES;
   return reste > 1 ? t('ecran.cite.autres', { noms: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms);
@@ -64,7 +87,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme }: LieuVuDuCamp, cat: 
     gains: apports.flatMap((a) => {
       switch (a.genre) {
         case 'bourse': return [bon('ressource/bourse', t('ecran.cite.gain.argent'), t('ecran.cite.gain.semaine', { gain: argentEnMots(fromBrass(a.sous)) }))];
-        case 'objet': return [bon(deLObjet(a.objet), entreeDe('trappings', a.objet, cat)?.label ?? a.objet, t('ecran.cite.gain.semaine', { gain: a.n }))];
+        case 'objet': return [bon(deLObjet(a.objet), refLabelSousCatalogue('trappings', { id: a.objet }, undefined, cat), t('ecran.cite.gain.semaine', { gain: a.n }))];
         case 'tirage': return a.objets.length ? [bon(deLObjet(a.objets[0].objet), t('ecran.cite.gain.hasard'), tirageEnMots(a.objets, cat))] : [];
         case 'avantage': return [bon('interface/etoile', t('ecran.cite.gain.bande'), a.ops.map((o) => humanizeOp(o, cat)).join(', '))];
         default: return [];
@@ -77,7 +100,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme }: LieuVuDuCamp, cat: 
     }),
     dangers: [
       ...apports.flatMap((a) => (a.genre === 'exposition' ? [mal('navigation/mutation', t('ecran.cite.danger.corruption'), t(DANGERS[a.niveau]))]
-        : a.genre === 'hostilite' ? [{ icone: ecuDe(a.faction, cat), nom: entreeDe('factions', a.faction, cat)?.label ?? a.faction, valeur: t('ecran.cite.danger.ennemi'), mal: true }] : [])),
+        : a.genre === 'hostilite' ? [{ icone: ecuDe(a.faction, cat), nom: libelleDe('factions', a.faction, cat), valeur: t('ecran.cite.danger.ennemi'), mal: true }] : [])),
       ...(magie.rateGrave ? [mal('interface/attention', t('ecran.cite.danger.rates'), t('ecran.cite.danger.rates.effet'))] : []),
     ],
   };
@@ -187,7 +210,7 @@ function campChoisi(vue: CampEnVue, monde: PlanMisEnPage, noms: ReadonlyMap<stri
 function quartierChoisi(s: Partie, monde: PlanMisEnPage, l: LieuVuDuCamp, noms: ReadonlyMap<string, string>, cat: Catalogue): QuartierChoisi {
   const nom = noms.get(l.id) ?? l.id, maFaction = entreeDe('factions', compagnieParId(s, s.compagnieDuGroupe)?.faction, cat);
   const { peril } = l, fouille = peril && l.gestes.some((g) => g.ordre === 'sortir')
-    ? [{ icone: iconeDeLObjet({ trappingId: peril.objet }, cat), nom: entreeDe('trappings', peril.objet, cat)?.label ?? peril.objet, valeur: t('ecran.cite.fouille.chances', { fouille: peril.sansBataille, victoire: peril.victoire }) }] : [];
+    ? [{ icone: iconeDeLObjet({ trappingId: peril.objet }, cat), nom: refLabelSousCatalogue('trappings', { id: peril.objet }, undefined, cat), valeur: t('ecran.cite.fouille.chances', { fouille: peril.sansBataille, victoire: peril.victoire }) }] : [];
   const route = l.mene.length && !l.ferme && !l.sien ? [{ icone: 'outil-de-carte/chemin', nom: listeEt(l.mene.map((id) => noms.get(id) ?? id)) }] : [];
   return {
     id: l.id, titre: nom, tenant: l.sien ? t('ecran.cite.aVous') : l.treve ? t('ecran.cite.treve') : null,

@@ -1,5 +1,5 @@
 /**
- * Le jeu à lanceurs de fixture et le catalogue de taverne qui le porte : la forme du Torchon trempé (NADJ 16 l.109-111),
+ * Le jeu à lanceurs de fixture et le catalogue de taverne qui le porte : la forme du Torchon trempé (NADJ 64 l.5-7),
  * à sa prose, ses rangées et sa sanction nommées en fixture.
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

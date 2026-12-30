@@ -72,6 +72,17 @@ export function catalogueBranche(): Catalogue | null {
   return lireLeCatalogue?.() ?? null;
 }
 
+/** Ce que rend `lire`, joué sous le catalogue `cat` à la place de celui de la partie branchée, qui revient ensuite. */
+export function lireSousLeCatalogue<T>(cat: Catalogue, lire: () => T): T {
+  const avant = lireLeCatalogue;
+  lireLeCatalogue = () => cat;
+  try {
+    return lire();
+  } finally {
+    lireLeCatalogue = avant;
+  }
+}
+
 /** Signale les règles `regles` du catalogue branché : les mémos clés sur les règles se recalculent (`bumperLesRegles`)
  *  si elles diffèrent des dernières signalées. */
 export function signalerLesRegles(regles: Readonly<Record<string, unknown>>): void {

@@ -31,14 +31,14 @@ import { effrayerDuBruit } from './entreeDansLAura';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue } from './arme';
 
-/** « Plein air » réussi à l'Étape du jour : la nuit n'a pas d'Exposition due au mauvais temps (EDOC 08 l.141). */
+/** « Plein air » réussi à l'Étape du jour : la nuit n'a pas d'Exposition due au mauvais temps (EDOC 053 l.15). */
 export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
 /** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du lieu (`meteoDuLieu`), la Tente qui
  *  l'abrite et le nombre de Tests qu'elle laisse ; en mer, la journée les a joués (`jouerLaTemperatureDuJour`).
- *  #2533 c.6071899887 ; LDB 18 l.328 ; MDG 13 l.202-224 */
+ *  #2533 c.6071899887 ; LDB 18 l.326 ; MDG 63 l.43-65 */
 export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
 } {
@@ -55,25 +55,25 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
 }
 
 /** Pose sur chaque combattant de `entrants`, à son entrée en combat, le ciel que subit le lieu (`meteoDuLieu`), source de
- *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 08 l.82 ; MDG 13 l.185 */
+ *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 052 l.35 ; MDG 63 l.26 */
 export function estamperLeCiel(get: Get, set: SetFn, entrants: readonly string[]): void {
   const battle = get().battle;
   const ciel = meteoDuLieu(get()).subi;
   if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => (entrants.includes(c.id) ? { ...c, ciel } : c)) } });
 }
 
-/** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 08 l.82 ; ISS 14 l.19 */
+/** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 052 l.35 ; ISS 14 l.19 */
 const poudreGateeParLeTemps = (temps: NonNullable<MeteoDuLieu['temps']>, objet: Pick<ItemInstance, 'etat'> | undefined, cat: Catalogue): boolean =>
   weatherPowderUseless(temps, cat) && !entreeDe('etatsDObjet', objet?.etat?.id, cat)?.aLAbri;
 
 /** Le temps `temps` rend-il l'arme à distance `arme`, faite de `objet`, inutilisable : toute arme (`weatherRangedUseless`), ou la poudre
- *  (`poudreGateeParLeTemps`). EDOC 08 l.76, l.82, l.127 */
+ *  (`poudreGateeParLeTemps`). EDOC 052 l.31, l.35, l.80 */
 export function tirEmpecheParLeTemps(temps: MeteoDuLieu['temps'], arme: Weapon | ItemInstance, objet: ItemInstance | undefined, cat: Catalogue): boolean {
   return temps !== undefined && (weatherRangedUseless(temps, cat) || (poudreGateeParLeTemps(temps, objet, cat) && groupeAPoudre(groupeDeLArme(arme, cat), cat) && !enJet(arme, cat)));
 }
 
 /** Les pièces du navire `ship` prêtes à faire feu, celles du bord `side` s'il est dit (`bearingPostes`), que le temps du lieu
- *  laisse tirer (`tirEmpecheParLeTemps`). SOURCE UNIQUE de la bordée. MDG 14 l.128 */
+ *  laisse tirer (`tirEmpecheParLeTemps`). SOURCE UNIQUE de la bordée. MDG 73 l.73 */
 export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['side']): ShipPoste[] {
   const cat = catalogueDu(get());
   const { temps } = meteoDuLieu(get());
@@ -81,7 +81,7 @@ export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['sid
 }
 
 /** À l'entrée en combat de `entrants`, le temps du lieu gâte leur poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
- *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 08 l.82 ; Lustria 83 l.56 */
+ *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 052 l.35 ; Lustria 83 l.56 */
 export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn, entrants: readonly string[]): void {
   const { battle, campaignNarratif } = get();
   const cat = catalogueDu(get());
@@ -102,7 +102,7 @@ export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: Se
 }
 
 /**
- * Éclairs de la pluie diluvienne (EDOC 8 l.82, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
+ * Éclairs de la pluie diluvienne (EDOC 052 l.35, #341) : à l'OUVERTURE d'un combat sous un temps du lieu
  * (`meteoDuLieu`) qui porte `lightningNervous` en donnée `weather.json`, chaque créature au Trait
  * Nerveux est effrayée UNE fois (une seule ouverture de combat par embuscade). MÊME dispatcher que le coup
  * d'arme à feu (bruits forts) : le tonnerre est un bruit fort → `startleCause:'noise'`, donc une
@@ -121,14 +121,14 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  *
  * Un geste combiné (Charge, rejoindre-puis-attaquer) s'aperçoit depuis sa case d'ARRIVÉE : les
  * appelants passent un attaquant `{ ...actif, pos: destination }`. Or l'environnement du Test se lit
- * sur `battle.combatants` — Surnombre (`LDB 14 l.110`), Empoignade, occupants de la Ligne de Vue, monture :
+ * sur `battle.combatants` — Surnombre (`LDB 14 l.108`), Empoignade, occupants de la Ligne de Vue, monture :
  * sans substitution, l'attaquant y reste à sa case de DÉPART et ne se compte pas au contact de sa
  * propre cible, si bien que l'aperçu annonce un palier que le jet contredit (mesuré 2026-08-23,
  * #1411 P2-D : survol « Intermédiaire (+0) », modale « Accessible (+20) »).
  *
  * Substitution PAR ID, à l'identité près : quand l'attaquant EST déjà l'objet du combat, le `battle`
  * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place). Sa monture, qui
- * partage sa case, l'y suit. LDB 14 l.179
+ * partage sa case, l'y suit. LDB 14 l.177
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
   const actuel = inBattleId(battle, attacker.id);

@@ -180,9 +180,7 @@ Gagnez +DR Points de Chance. Pour chaque +2 DR, gagnez +1 Point de Chance suppl�
 
 **Durée :** (Bonus d'Initiative) Rounds
 
-Gagnez +1 Point de Destin. Si ce Point de Destin n'a pas été
-
-utilisé à la fin de la Durée du Sort, il est perdu.
+Gagnez +1 Point de Destin. Si ce Point de Destin n'a pas été utilisé à la fin de la Durée du Sort, il est perdu.
 
 ### **Maudit**
 
@@ -679,9 +677,7 @@ Vous invoquez de délicats brins d'*Ulgu* dans l'esprit de votre cible, faisant 
 Vous créez un Portail d'Ombre d'*Ulgu* à travers l'Aethyr. Vous disparaissez de votre emplacement actuel et apparaissez immédiatement à une distance en mètres pouvant être égale jusqu'à votre Force Mentale. Tous les ennemis *Engagés* avec vous au moment de votre disparition ou réapparition gagnent l'État *Surpris*.
 
 
-<span id="page-254-0" data-folio="253"></span>
-
-# **Le Domaine de la Vie**
+# <span id="page-254-0" data-folio="253"></span>**Le Domaine de la Vie**
 
 
 

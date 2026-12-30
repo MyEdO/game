@@ -84,7 +84,7 @@ describe('journée commandée parquée sur une décision : le jour clos garde le
   it('la bande résolue à la reprise arrive au PV de la halte', () => {
     set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'commande' })! });
     const h = get().party[0];
-    const bande = buildBand(get, { stake: { authored: 'Le Test.' }, id: 'bande-pv', kind: 'equipage-orientation', label: fixtureText('Orientation'), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne: { test: { skill: { id: 'equipage-orientation' }, characteristic: 'intelligence' } } }] })!;
+    const bande = buildBand(get, { stake: { authored: 'Le Test.' }, id: 'bande-pv', kind: 'equipage-orientation', label: fixtureText('Orientation'), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne: { test: { skill: { id: 'orientation' }, characteristic: 'intelligence' } } }] })!;
     const decision: CascadeStep = { id: 'decision', kind: cleDeFixture('progression-choix-test'), label: fixtureText('Décision'), options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] };
     expect(runCascadeImmediate(get, set, [decision, bande], { title: fixtureText('Jour'), purpose: 'travelDay', rowSurface: 'pv' })).toBeUndefined();
 
@@ -136,7 +136,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
   });
 
-  it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 13 l.761) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
+  it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 70 l.109) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
     seedBattleRng(1);
     setDesFixes(true);
     // Un héros reste debout après l'Ouragan : le groupe demeure viable jusqu'à la halte. LDB 18 l.15
@@ -292,7 +292,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     'tous sauf un à 0 Blessure, À terre': (h: Combatant, i: number) => (i > 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
     'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
   } as const;
-  it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {
+  it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 72 l.34, MDG 61 l.30, LDB 18 l.15)', () => {
     for (const cadence of CADENCES) for (const [chute, tomber] of Object.entries(CHUTES)) {
       const cas = `${cadence}, ${chute}`;
       jourOuLaTableTire('ouragan', cadence);
@@ -387,7 +387,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   it('Présage NOMMÉ d’avance (albatros, feu bleu ; réussi, raté) : le Test de Prière s’ouvre sous le jour en vol, puis le jour reprend, une seule Météo du jour, compteur retiré', () => {
     const prierManann = (x: CascadeStep) => !!x.stake && 'key' in x.stake && x.stake.key?.kind === 'mer-priere-manann';
-    // Signe de l'écart d'Humeur de Manann selon l'issue (`sea-events.json`, MDG 15 l.156, l.172).
+    // Signe de l'écart d'Humeur de Manann selon l'issue (`sea-events.json`, MDG 79 l.77, l.93).
     const signes = { 'presage-divin-albatros': { reussi: 0, rate: -1 }, 'presage-divin-feu-bleu': { reussi: 1, rate: 0 } } as const;
     for (const cadence of CADENCES) for (const [presage, signe] of Object.entries(signes)) for (const issue of ['reussi', 'rate'] as const) {
       const cas = `${cadence}, ${presage}, ${issue}`;
@@ -497,7 +497,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       monterLeJour(1, cadence, { forcedEventId: 'bateau-endommage' });
       const hotes = new Set<string>();
       const releve = () => { for (const c of [get().pendingCascade, ...get().suspendedCascades]) if (c?.participants.some(estBande)) hotes.add(c.purpose); };
-      lesDesA(3, 15, () => { // MDG 13 l.571-580
+      lesDesA(3, 15, () => { // MDG 68 l.9-18
         runSeaDay(get, set);
         releve();
         for (let i = 0; i < 80 && get().pendingCascade; i++) { expect(journeesVivantes().length).toBeLessThanOrEqual(1); unPas(); releve(); }

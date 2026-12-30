@@ -62,7 +62,7 @@ describe('Risque cargaison — tronc PUR (#327 lot D)', () => {
     expect(spoilCargoByEnc([], 5).pertes).toEqual([]);
   });
 
-  it('gaterLesLotsNonEtanches : l’eau gâte chaque lot entier, sauf l’étanche (MDG 13 l.670 ; MSRC 7 l.105)', () => {
+  it('gaterLesLotsNonEtanches : l’eau gâte chaque lot entier, sauf l’étanche (MDG 70 l.21 ; MSRC 29 l.61)', () => {
     const lots = [lot('vin-eau-de-vie', 8), lot('sel', 6), lot('laine-terre', 3)];
     const r = gaterLesLotsNonEtanches(lots, get().catalogue);
     expect(r.lots).toEqual([lots[0]]);
@@ -238,7 +238,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().journal).toContainEqual(entreeDeNarration(t('sv.boardingStart', { ship: 'Cogue pirate' })));
   });
 
-  it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 12)', () => {
+  it('fuir → la poursuite porte le navire hostile posé par `openPirateHail`, à son M de conception (Cogue : M 5, MDG 54-58)', () => {
     set({ travelPlan: { interrupted: true, vehicle: coque('cogue'), sea: { lines: [], heading: 'est', weather: { vent: 'brise-fraiche', visibilite: 'degage' }, windFrom: 'ouest', boarding: { shipRef: 'cogue', crewRef: 'humain', count: 25, label: 'La Dent de Manann' } } } as never } as never);
     startCascade(get, set, { title: fixtureText('Cogue pirate'), purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'fuir', 'merPiratesSommation');
@@ -246,7 +246,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     expect(get().travelPlan!.sea!.crisis).toMatchObject({ kind: 'poursuite', label: 'La Dent de Manann', foeM: 5 });
   });
 
-  it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 13 l.375)', () => {
+  it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 65 l.25)', () => {
     const voileDe = (id: string) => entreeDe('creatures', id, get().catalogue)?.skills?.find((s) => s.id === 'voile')?.value;
     expect(voileDe('humain')).toBeUndefined();
     const cas: [string | undefined, number | undefined][] = [['jaego-roth', voileDe('jaego-roth')], [undefined, voileSansProfil(get().catalogue)]];

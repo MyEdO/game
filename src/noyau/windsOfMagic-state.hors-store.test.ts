@@ -1,5 +1,5 @@
 /**
- * #491 — Option « Vents Tourbillonnants » (LDB 46 l.179-189), câblage STATE : tirage à l'ouverture du
+ * #491 — Option « Vents Tourbillonnants » (LDB 46 l.182-192), câblage STATE : tirage à l'ouverture du
  * combat (`tirerLesVents`), re-tirage au Round (grain `round`, `combat/roundHooks.ts`),
  * mod injecté aux Tests d'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation (`focaliserLeSort`), détection Seconde vue.
  * Le moteur PUR (table, `hasSecondeVue`) est couvert par `engine/windsOfMagic.test.ts`.
@@ -67,7 +67,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     expect(banc.getState().battle!.windsOfMagic).toBeUndefined();
   });
 
-  it('le Test de Perception des Vents joue son issue : réussi, il reconnaît la Motivation du héros, à l’ouverture comme au Round (LDB 46 l.179-189 ; LDB 17 l.81)', () => {
+  it('le Test de Perception des Vents joue son issue : réussi, il reconnaît la Motivation du héros, à l’ouverture comme au Round (LDB 46 l.182-192 ; LDB 17 l.81)', () => {
     const reperes: PoseDe = (e) => (e.kind === 'ventsReperes' ? 1 : undefined);
     const determination = (): number | undefined => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!.resolve;
     reglerLaPartie('vents-tourbillonnants', 'round');
@@ -165,7 +165,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     return banc.getState().pendingCascade?.participants.find((st) => st.kind === 'focalisation')?.target;
   }
 
-  it("le mod s'applique aussi au Test de Focalisation (LDB 46 l.179-189)", () => {
+  it("le mod s'applique aussi au Test de Focalisation (LDB 46 l.182-192)", () => {
     reglerLaPartie('vents-tourbillonnants', 'scene');
     expect(focusTargetWith(30)).toBe(focusTargetWith(0)! + 30);
   });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gods, cultIds, blessingsOf, miraclesOf, findGodById, godLabel, SPEC_SOURCES } from './index';
+import { gods, cultIds, blessingsOf, miraclesOf, findGodById, SPEC_SOURCES } from './index';
 import { validateDataset } from './schemas/validate';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { slugId } from './schemas/slug';
@@ -64,15 +64,13 @@ describe('Cultes (dataset gods.json, façade data, éditable au Codex)', () => {
     expect(cultIds()).toEqual(expect.arrayContaining(dieux.filter((g) => g.miracles.length > 0 || g.prieresAuChoix).map((g) => g.id)));
     expect(aspects.filter((g) => cultIds().includes(g.id))).toEqual([]);
   });
-  it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte, godLabel son libellé ; culte inconnu → [] / l’id', () => {
+  it('façade : blessingsOf/miraclesOf rendent les IDS de sort du culte ; culte inconnu → []', () => {
     for (const g of gods) {
       expect(findGodById(g.id), g.id).toBe(g);
       expect(blessingsOf(g.id), g.id).toEqual(g.blessings);
       expect(miraclesOf(g.id), g.id).toEqual(g.miracles);
-      expect(godLabel(g.id), g.id).toBe(g.label);
     }
     expect(blessingsOf('inexistant-xyz')).toEqual([]);
     expect(miraclesOf('inexistant-xyz')).toEqual([]);
-    expect(godLabel('inexistant-xyz')).toBe('inexistant-xyz');
   });
 });

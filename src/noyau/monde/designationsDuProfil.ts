@@ -73,7 +73,7 @@ export const specialisees = <T extends RefASpecialisation>(list: readonly T[] | 
  *  valeur imprimée est la valeur de TEST FINALE (présentation des statblocs de PNJ — ex. Eusapia
  *  Balacañon, MSR Compagnon p.48) → avances = valeur − Caractéristique de la Compétence (inverse
  *  de LDB 09 : Test = Caractéristique + avances). Les avances se calculent sur le profil IMPRIMÉ —
- *  un profil retouché ensuite (carac. aléatoires LDB 77 l.109, Taille) garde les mêmes avances.
+ *  un profil retouché ensuite (carac. aléatoires LDB 77 l.107, Taille) garde les mêmes avances.
  *  Entrée sans valeur chiffrée : ignorée (rien d'inventé). Réf STRUCTURÉE `SkillRef` (id stable +
  *  valeur imprimée), jamais un parsing de chaînes. */
 export function skillsFromBook(list: readonly SkillRef[] | undefined, printedChars: Characteristics, seed: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): SkillInstance[] {

@@ -61,11 +61,14 @@ export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' 
 /** La polarité d'une Qualité (`qualities.json`), et celle qu'une op fait choisir (`poserDesQualites`). LDB 60 l.9, l.42 */
 export const polariteSchema = enumNomme({ atout: 'Atout', defaut: 'Défaut' });
 
-/** La classification écologique d'une scène. LDB 48 l.690 ; CRB 028 l.80 */
+/** Ce qu'une Qualité qualifie. LDB 60 l.9 ; LDB 62 l.215, l.307 ; LDB 63 l.66 */
+export const sousTypeDeQualiteSchema = enumNomme({ arme: 'Arme', armure: 'Armure', objet: 'Objet', particularite: 'Particularité', boisson: 'Boisson' });
+
+/** La classification écologique d'une scène. LDB 48 l.686 ; CRB 028 l.80 */
 export const environnementDeSceneSchema = enumNomme({ rural: 'Rural', urbain: 'Urbain', sauvage: 'Sauvage' });
 export type EnvironnementDeScene = z.output<typeof environnementDeSceneSchema>;
 
-/** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.387, l.395 */
+/** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 57 l.21, l.29 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
 export type FamilleDEngin = z.infer<typeof familleDEnginSchema>;
 
@@ -78,12 +81,12 @@ export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } sati
 /** Taille d'agglomération d'un marché : la colonne de la table de Disponibilité (LDB 59 l.25-34). */
 export const settlementSchema = enumNomme({ village: 'village', ville: 'ville', cite: 'cité' });
 
-/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne. LDB 09 l.562-564 ;
+/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne. LDB 09 l.560-562 ;
  *  CRB 030 l.25, l.27 */
 export const methodeDeFourrageSchema = enumNomme({ recherche: 'Recherche de nourriture', chasse: 'Chasse et pêche', piegeage: 'Piégeage' });
 export type Settlement = z.output<typeof settlementSchema>;
 
-/** Une lésion dont la convalescence se compte en jours (`Trauma.kind`, membre remis en place). LDB 18 l.120, l.202, l.222 */
+/** Une lésion dont la convalescence se compte en jours (`Trauma.kind`, membre remis en place). LDB 18 l.120, l.200, l.220 */
 export const lesionEnConvalescenceSchema = enumNomme({ fracture: 'fracture', dechirure: 'déchirure', luxation: 'articulation déboîtée' });
 
 /** Contexte de Test d'une source d'inversion (`ContexteDeTest`, LDB 12 l.42). */
@@ -119,7 +122,7 @@ export const contexteDeTestSchema = enumNomme({
   contact: 'pour toucher un adversaire',
   /** DPG 34 l.143 */
   oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
-  /** LDB 10 l.765 */
+  /** LDB 10 l.761 */
   desDeuxArmes: 'en frappant des deux armes',
   etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
@@ -155,13 +158,13 @@ export const contexteDeTestSchema = enumNomme({
   jeuDeCartes: 'à un jeu de cartes',
 } satisfies Record<ContexteDeTest, string>);
 
-/** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.273-285 ; HEPG 51 l.197-208 */
+/** L'issue d'un Test. LDB 12 l.11 ; MDG 80 l.11-23 ; HEPG 51 l.197-208 */
 export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
 /** Le palier d'un jet (`palierDuJet`, `engine/tests.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
 export const palierDuJetSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
 
-/** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
+/** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 93 l.60-62). */
 export const amateurSchema = enumNomme({
   amateurDArt: 'amateur d’art',
   amateurDeTheatre: 'amateur de théâtre',
@@ -201,7 +204,7 @@ export const maniementSchema = enumNomme({
 });
 export type Maniement = z.infer<typeof maniementSchema>;
 
-/** LDB 18 l.192-224 ; RM 48 l.273 */
+/** LDB 18 l.190-222 ; RM 48 l.273 */
 export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'majeure' });
 
 /**
@@ -212,7 +215,7 @@ export const graviteDeFractureSchema = enumNomme({ mineur: 'mineure', majeur: 'm
 export const symptomSeveritySchema = enumNomme({ moderee: 'Modérée', grave: 'Grave' });
 
 /** Variante de Cible qu'un type de psychologie CIBLÉ admet (`psychology.json`, `targets`) : un Groupe
- *  (LDB 21 l.19), un individu (LDB 21 l.75 ; EDOC 11 l.646). Son libellé nomme la variante dans les refus. #3045 */
+ *  (LDB 21 l.19), un individu (LDB 21 l.75 ; EDOC 078 l.31). Son libellé nomme la variante dans les refus. #3045 */
 export const varianteDeCibleSchema = enumNomme({ groupe: 'un Groupe', individu: 'une personne' });
 export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 
@@ -222,13 +225,13 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 const PORTEES_D_ASSAUT = { melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' } as const;
 export const porteeDAssautSchema = enumNomme(PORTEES_D_ASSAUT);
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
-/** L'attaque dont `issueDuTest` donne l'issue : sa portée, ou l'Empoignade déclarée. VDM 09 l.361 */
+/** L'attaque dont `issueDuTest` donne l'issue : sa portée, ou l'Empoignade déclarée. VDM 57 l.125 */
 export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 'pour empoigner' });
 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
- *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
+ *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 76 l.15. `cannotDefend` : `true`
  *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `skills` : LDB 48 l.35 ;
- *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.542. `elan` : CRB 074 l.91. `gratuites` :
+ *  VDM 27 l.242. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 104 l.151. `elan` : CRB 074 l.91. `gratuites` :
  *  CRB 067 l.436. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
@@ -321,7 +324,7 @@ export const dir8Schema = enumNomme({
 } satisfies Record<Dir8, string>);
 
 /** Les tables de CIBLES : chaque rangée désigne un Groupe (`groups.json`), la Cible tirée d'un Trait ciblé ou d'une
- *  Qualité à argument. EDOC 12 l.170 ; ADE II 04 l.118-133 */
+ *  Qualité à argument. EDOC 084 l.119 ; ADE II 21 l.118-133 */
 export const tablesDeCiblesSchema = enumNomme({ obsessions: 'le Tableau des Obsessions', 'creature-aleatoire': 'le Tableau de créature aléatoire' });
 export type TableDeCibles = z.infer<typeof tablesDeCiblesSchema>;
 
@@ -337,10 +340,10 @@ export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPO
 /** Les ouvrages qu'un effet vise à part des créatures (`Combatant.bodyShape`). HEPG 42 l.229 */
 export const ouvrageSchema = enumNomme({ structure: 'bâtiment ou ouvrage', engin: 'machine de guerre', vehicule: 'véhicule' });
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; LDB 42 l.199 ; VDM 15 l.320 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.672, l.959 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ; DSLF 018 l.25 ;
- *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; TOS 20 l.9 ; TOS 21 l.21 ; HEPG 17 l.42 ; HEPG 48 l.29 ; HEPG 49 l.45 ; LDB 40 l.75, l.83, l.85 ; Middenheim 04 l.22 ; ZI 02 l.60 ; HEPG 44 l.195 ; HEPG 45 l.55, l.69, l.77, l.149 ; HEPG 46 l.243 ; CRB 072 l.114-120 ; TT 11 l.136 ; EDOC 08 l.192-226 ; EDOC 09 l.23 ; EDOC 13 l.368, l.543 ; VDM 07 l.453 ; LRCC 23 l.57, l.143, l.349, l.399, l.457, l.497 ; DSLF 113 l.45 ; EDO 02 l.83 ; ADE II 02 l.267-269 */
+ *  CRB 047 l.89 ; LDB 42 l.197 ; VDM 97 l.86 ; DSLF 059 l.29 ; ADE II 21 l.449 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 10 l.113 ; ZI 47 l.235, ZI 49 l.97 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ; DSLF 018 l.25 ;
+ *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; TOS 20 l.9 ; TOS 21 l.21 ; HEPG 17 l.42 ; HEPG 48 l.29 ; HEPG 49 l.45 ; LDB 40 l.75, l.83, l.85 ; Middenheim 38 l.22 ; ZI 11 l.25 ; HEPG 44 l.195 ; HEPG 45 l.55, l.69, l.77, l.149 ; HEPG 46 l.243 ; CRB 072 l.114-120 ; TT 11 l.136 ; EDOC 054 l.13-47 ; EDOC 055 l.15 ; EDOC 103 l.107, EDOC 104 l.151 ; VDM 45 l.218 ; LRCC 23 l.57, l.143, l.349, l.399, l.457, l.497 ; DSLF 113 l.45 ; EDO 16 l.9 ; ADE II 08 l.166-168 */
 export const effetDurableSchema = enumNomme({ 'vice-assouvi': 'Vice assouvi', 'en-manque': 'En manque', 'vice-au-grand-jour': 'Vice au grand jour', 'acide-sur-l-armure': 'Acide sur l’armure', 'fievre-dessechante': 'Fièvre desséchante', 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'cri-bestial': 'Cri bestial', 'bande-du-recherche': 'Sa bande avec lui', 'bourse-pleine': 'Bourse qui semble pleine', 'offrande-a-la-nature': 'A fait une offrande à la nature', 'bourse-vide': 'Bourse qui semble vide', 'bete-en-fuite': 'Bête en fuite', battue: 'Battu', 'cape-enduite': 'Cape enduite', 'bourbier-d-abattement': 'Bourbier d’abattement', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'domaine-tire': 'Domaine tiré ce Round', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'receleur-indique': 'Receleur indiqué', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'nuits-hantees': 'Nuits hantées', 'poison-persistant': 'Poison persistant', 'membres-geles': 'Membres gelés', 'paumes-violettes': 'Paumes violettes', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'sang-bouillant': 'Sang bouillant', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', 'parle-aux-betes': 'Parle avec les bêtes', 'ordre-a-vue': 'Ordres donnés à vue', 'parle-aux-oiseaux': 'Parle avec les oiseaux', 'parle-aux-morts': 'Parle avec les morts', 'parle-a-la-nature': 'Parle avec les esprits d’un arbre ou d’une rivière', 'toutes-les-langues': 'Comprend toutes les langues', 'bonne-impression': 'Bonne impression', 'bonnes-adresses': 'Connaît les bonnes adresses', medisances: 'Médisances', 'vole-sur-la-route': 'Volé sur la route', recommandation: 'Recommandé', 'gratitude-promise': 'Gratitude promise', 'souvenir-efface': 'Souvenir effacé', 'style-de-combat': 'Style de combat', 'ferveur-rituelle': 'Ferveur rituelle', 'fureur-rituelle': 'Fureur rituelle', 'songes-corrupteurs': 'Songes corrupteurs', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'masque-enchante': 'Sous l’effet d’un masque enchanté', 'sceptre-qui-se-recharge': 'Son sceptre se recharge', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition', 'tente-par-un-appat': 'Tenté par un appât', 'obsession-1': 'Obsession : un échec', 'obsession-2': 'Obsession : deux échecs', 'obsession-3': 'Obsession : trois échecs', 'obsession-4': 'Obsession : quatre échecs', 'sans-ambition-courte': 'Sans Ambition à court terme', 'hors-de-son-corps': 'Hors de son corps', 'sans-trace': 'Ne laisse aucune trace', 'foule-acquise': 'Foule acquise', 'oreille-d-une-foule': 'Oreille d’une foule', 'haine-redoublee': 'Haine redoublée', 'coup-furieux': 'Premier coup furieux du tour', 'localisation-frappee': 'Localisation frappée', 'frenesie-tenace': 'Frénésie que rien ne calme', 'pieges-reperes': 'Pièges repérés', 'chair-de-troll': 'Chair de troll', 'nuage-embrase': 'Nuage embrasé', 'penitence-due': 'Pénitence due', excommunie: 'Excommunié', 'chasse-par-son-dieu': 'Chassé par son dieu', 'hurlement-de-la-bete-surmonte': 'Hurlement de la Bête surmonté', 'bave-gluante': 'Couvert de bave gluante', champichaman: 'Sous l’effet d’un champichaman', 'morsure-du-crane-pourpre': 'Morsure de l’araignée crâne-pourpre', 'pris-de-panique': 'Pris de panique', 'objets-magiques-reveles': 'Objets magiques révélés', 'releve-des-morts': 'Relevé d’entre les morts', 'egare-dans-un-mirage': 'Égaré dans un mirage', 'mene-dans-un-mirage': 'Mené dans un mirage', 'offrande-de-vaul': 'Offrande faite à Vaul', 'meditation-des-cadai': 'Méditation des Cadai faite aujourd’hui', 'esprit-domine-le-corps': 'L’esprit domine le corps', 'sanctuaire-ouvert': 'Sanctuaire ouvert', 'veille-des-flammes': 'Veille des flammes', 'oeil-de-la-tempete': 'L’œil de la tempête', 'sanctuaire-de-l-esprit': 'Sanctuaire de l’esprit', 'etude-de-hoeth': 'Étude de Hoeth', 'etude-recente': 'Étude de Hoeth encore fraîche', envoute: 'Envoûté', 'sourd-au-chant': 'Insensible au chant', 'sagesse-de-hoeth': 'Empli de la sagesse de Hoeth', 'brumes-tournoyantes': 'Caché dans la brume', 'brume-effrayante': 'Porté par une brume effrayante', 'cadence-ecoutee': 'N’a rien remarqué de sa cadence', 'cadence-remarquee': 'A remarqué sa cadence étrange', 'augure-morrslieb': 'Augure : Morrslieb', 'augure-morrslieb-inverse': 'Augure : Morrslieb inversé', 'augure-morr': 'Augure : Morr', 'augure-morr-inverse': 'Augure : Morr inversé', 'augure-ulric': 'Augure : Ulric', 'augure-ulric-inverse': 'Augure : Ulric inversé', 'augure-la-tour': 'Augure : La Tour', 'augure-la-tour-inverse': 'Augure : La Tour inversé', 'augure-sigmar': 'Augure : Sigmar', 'augure-sigmar-inverse': 'Augure : Sigmar inversé', 'augure-le-marteau-legendaire': 'Augure : Le Marteau Légendaire', 'augure-le-marteau-legendaire-inverse': 'Augure : Le Marteau Légendaire inversé', 'augure-verena': 'Augure : Verena', 'augure-verena-inverse': 'Augure : Verena inversé', 'augure-blitzbeil': 'Augure : Blitzbeil', 'augure-blitzbeil-inverse': 'Augure : Blitzbeil inversé', 'augure-le-donjon': 'Augure : Le Donjon', 'augure-le-donjon-inverse': 'Augure : Le Donjon inversé', 'augure-le-demon': 'Augure : Le Démon', 'augure-le-demon-inverse': 'Augure : Le Démon inversé', 'brule-par-la-pluie-toxique': 'Brûlé par la pluie toxique', 'fige-dans-sa-fourrure': 'Figé dans sa fourrure', 'yeux-pleins-de-cendres': 'Yeux pleins de cendres', 'expose-par-un-vetement-souille': 'Exposé par un vêtement souillé', 'stigmates-du-rat-cornu': 'Stigmates du Rat Cornu', 'beni-par-le-rat-cornu': 'Béni par le Rat Cornu', 'tout-a-son-affaire': 'Tout à son affaire', 'reserve-d-eau-de-mer': 'Réserve d’eau de mer' });
-/** L'état posé à la terre, à l'eau ou à la table d'un lieu (`EtatDeJeu.etatsPosesDesLieux`). RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; CRB 072 l.91 ; ADE3 64 l.21 */
+/** L'état posé à la terre, à l'eau ou à la table d'un lieu (`EtatDeJeu.etatsPosesDesLieux`). RM 48 l.67 ; LDB 48 l.708 ; LDB 49 l.20 ; CRB 072 l.91 ; ADE3 64 l.21 */
 export const LIBELLES_DES_ETATS_POSES = { garantie: 'Récolte garantie', pourrie: 'Cultures pourries', sterile: 'Terre stérile', 'eau-saine': 'Eau saine', 'eau-croupie': 'Eau croupie', 'vivres-gates': 'Vivres d’auberge gâtés' } as const;
 export const etatPoseAuLieuSchema = enumNomme(LIBELLES_DES_ETATS_POSES);
 /** Un état posé à un lieu (`etatPoseAuLieuSchema`). */
@@ -356,20 +359,20 @@ export const drunkennessOutcomeSchema = enumNomme({
 /** L'id d'un effet durable (`effetDurableSchema`). */
 export type EffetDurableId = z.infer<typeof effetDurableSchema>;
 
-/** Ce que le vainqueur du Test opposé d'une Empoignade peut faire (`grapple.json`). LDB 14 l.161 ; VDM 04 l.483 ; VDM 11 l.507 */
+/** Ce que le vainqueur du Test opposé d'une Empoignade peut faire (`grapple.json`). LDB 14 l.159 ; VDM 27 l.230 ; VDM 69 l.269 */
 export const LIBELLES_DES_ISSUES_D_EMPOIGNADE = { degats: 'dégâts', empetrer: 'entraver', liberer: 'se libérer', etrangler: 'étrangler', dissoudre: 'dissoudre le cuir' } as const;
 export const issueDEmpoignadeSchema = enumNomme(LIBELLES_DES_ISSUES_D_EMPOIGNADE);
 
-/** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
+/** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.96 ; RM 48 l.443 */
 export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 
-/** Ce qu'un combattant conduit refuse de son conducteur : l'ordre très dangereux, ou celui qui le blesserait directement. VDM 08 l.548 ;
+/** Ce qu'un combattant conduit refuse de son conducteur : l'ordre très dangereux, ou celui qui le blesserait directement. VDM 51 l.310 ;
  *  DSLF 022 l.13 */
 export const prudenceDuConduitSchema = enumNomme({ danger: 'un ordre très dangereux', blessure: 'un ordre qui le blesserait directement' });
 /** Qui joue le tour d'un combattant qu'un sort invoque ou range au camp du lanceur. LDB 48 l.68 ; PDTC 27 l.137 */
 export const conduiteDuCombattantSchema = enumNomme({ lanceur: 'par le lanceur', soi: 'de lui-même' });
 
-/** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 ; DPG 34 l.219, l.383, l.437 */
+/** `Recharge` (`src/engine/recharge.ts`). ADE II 21 l.463-466 ; DPG 34 l.219, l.383, l.437 */
 export const rechargeSchema = z.union([nommerChamps(z.strictObject({
   usages: z.int().min(1).optional(),
   heures: z.int().min(1),
@@ -384,10 +387,10 @@ export const rechargeSchema = z.union([nommerChamps(z.strictObject({
   aventure: { label: 'Par aventure' },
 })]);
 
-/** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
+/** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.324-332 ; CRB 037 l.55-59 */
 export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
 
-/** MSRC 04 l.79-93 ; ZI 13 l.450, l.586, l.720-727 ; TOS 20 l.9 */
+/** MSRC 09 l.9-23 ; ZI 47 l.19, l.151, l.281-288 ; TOS 20 l.9 */
 export const preparationSchema = enumNomme({
   cru: 'Cru',
   infusion: 'Infusion',

@@ -137,7 +137,7 @@ function aurasCouvrant<T extends { radiusM: number }>(
 }
 
 /** Le tir de `weapon` contre `target` est-il arrêté : sous une garde qui le couvre et non `attacker` (`aurasCouvrant`), ou sous celle qu'il porte
- *  (`arrowWard`) ? Tout tir hors de ses `saufGroupes`, ou les projectiles organiques. LDB 47 l.356 ; DSLF 079 l.61 */
+ *  (`arrowWard`) ? Tout tir hors de ses `saufGroupes`, ou les projectiles organiques. LDB 47 l.354 ; DSLF 079 l.61 */
 export function wardedAgainst(
   combatants: Combatant[],
   attacker: Combatant,
@@ -150,7 +150,7 @@ export function wardedAgainst(
   return gardes.some((sauf) => (sauf ? !sauf.some((g) => g === weapon.subType) : organicProjectile(weapon)));
 }
 
-/** Les Traits que les Dômes couvrant la cible lui OCTROIENT (LDB 47 l.410) — la charge de l'aura est
+/** Les Traits que les Dômes couvrant la cible lui OCTROIENT (LDB 47 l.408) — la charge de l'aura est
  *  de la DONNÉE (`domeWard.ward`, posé par l'op du sort), lue par le MÊME collecteur de sauvegardes
  *  que les traits propres du porteur (`engine/traits/dispatch.wardSaves`). */
 export function domeWardTraits(
@@ -176,10 +176,10 @@ const estUnCoupRecu = (res: Pick<AttackResult, 'hit' | 'sansPrise'>): boolean =>
 
 /** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
- *  (Dôme `LDB 47 l.410` : aucune contre une mêlée qui n'est pas magique), celles que ses effets lui donnent contre cette `source`
- *  (`traitsContre`, `LDB 48 l.262`), lues par UN SEUL collecteur d'Indices
- *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 04 l.368`,
- *  `l.370`, `l.395`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
+ *  (Dôme `LDB 47 l.408` : aucune contre une mêlée qui n'est pas magique), celles que ses effets lui donnent contre cette `source`
+ *  (`traitsContre`, `LDB 48 l.260`), lues par UN SEUL collecteur d'Indices
+ *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 21 l.366`,
+ *  `ADE II 21 l.368`, `l.393`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
  *  d'où elle vient. */
 export function seuilsDeSauvegarde(
   combatants: Combatant[],
@@ -193,7 +193,7 @@ export function seuilsDeSauvegarde(
 ): SeuilDeSauvegarde[] {
   const coup = { projectileMagique: attaque === 'magique', magique: source.magique };
   const octroyes = attaque === 'melee' && !source.magique ? [] : domeWardTraits(combatants, attacker, target, scene);
-  // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
+  // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.408) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
   // qui a déjà le Trait) n'offrent pas deux dés : UN seul par id de Trait, au meilleur Indice, la
   // PROVENANCE restant celle de la première source vue. Deux Traits DISTINCTS (Démoniaque + Protection)
@@ -259,7 +259,7 @@ export function ouvrirLaFenetreDuDestin(get: Get, set: SetFn, p: NonNullable<Jeu
 
 /**
  * POUSSE l'étape de SAUVEGARDE (#1508) — FABRIQUE UNIQUE des chemins de touche
- * (coup physique, touche sans jet, manœuvre, Projectile magique et Sort non projectile, ADE II 04 l.479) : même étape, même lecture, un seul endroit à changer.
+ * (coup physique, touche sans jet, manœuvre, Projectile magique et Sort non projectile, ADE II 21 l.477) : même étape, même lecture, un seul endroit à changer.
  *
  * AUCUNE gate de possession sur le TIRAGE, comme pour la table d'un Critique : l'étape est poussée pour
  * TOUT porteur (héros, PNJ, démon) et c'est le SOCLE qui décide de la fenêtre — un porteur qu'aucun siège
@@ -283,7 +283,7 @@ export function pousserSauvegarde(set: SetFn, porteurId: string, seuils: SeuilDe
 }
 
 /** POUSSE l'étape du dé que l'objet porté `absorption.objet` retranche des Blessures du coup de `suite`, tiré par son
- *  porteur. ADE II 04 l.481 */
+ *  porteur. ADE II 21 l.479 */
 export function pousserAbsorption(set: SetFn, porteurId: string, { objet, dice }: AbsorptionDUnObjet, suite: SauvegardeSuite): void {
   pushDie(set, {
     id: `absorption-${porteurId}`, kind: 'absorption', icon: 'journal/critique',
@@ -318,7 +318,7 @@ export function organicProjectile(w: Weapon): boolean {
 }
 
 /** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
- *  Sort. ADE II 04 l.479 */
+ *  Sort. ADE II 21 l.477 */
 export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catalogue): SeuilDeSauvegarde[] {
   if (!sortAttaqueSaCible(sort, cat) || !isDispellableSpell(sort)) return [];
   return passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
@@ -326,7 +326,7 @@ export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catal
 }
 
 /** Les seuils des Traits que ses effets donnent à `cible` contre `source` (`traitsContre`), un par Trait, au meilleur Indice :
- *  la sauvegarde d'un Sort sans Projectile et d'une manœuvre. LDB 48 l.262 ; CRB 071 l.153 */
+ *  la sauvegarde d'un Sort sans Projectile et d'une manœuvre. LDB 48 l.260 ; CRB 071 l.153 */
 export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Catalogue): SeuilDeSauvegarde[] {
   if (incomingDamageNullified(cible, source, cat)) return [];
   const traits = traitsContre(cible, source, cat);
@@ -336,7 +336,7 @@ export function seuilsContre(cible: Combatant, source: SourceDeDegats, cat: Cata
   });
 }
 
-/** L'objet porté de `cible`, chargé, qui retranche un dé des Blessures de l'attaque qu'elle subit. ADE II 04 l.481 */
+/** L'objet porté de `cible`, chargé, qui retranche un dé des Blessures de l'attaque qu'elle subit. ADE II 21 l.479 */
 export function absorptionDeLaCible(etat: Pick<Jeu, 'campaignNarratif' | 'gameTime'>, cible: Combatant, cat: Catalogue): AbsorptionDUnObjet | undefined {
   const resoudre = objetDuNarratif(etat.campaignNarratif, cat);
   for (const { op, objet } of attenuationsSubies(cible, 'blessures', cat)) {
@@ -347,7 +347,7 @@ export function absorptionDeLaCible(etat: Pick<Jeu, 'campaignNarratif' | 'gameTi
   return undefined;
 }
 
-/** La touche ignore-t-elle le Bonus d'Endurance de `porteur` : par son arme, ou par le Sort qui la porte ? ACE 05 l.708 ; LDB 46 l.101 */
+/** La touche ignore-t-elle le Bonus d'Endurance de `porteur` : par son arme, ou par le Sort qui la porte ? ACE 33 l.89 ; LDB 46 l.104 */
 function ignoreLeBE({ weapon, attacker, res, spell }: Pick<LectureDeTouche, 'weapon' | 'attacker' | 'res' | 'spell'>, porteur: Combatant, cat: Catalogue): boolean {
   return spell ? !!spell.ignoreBE : mitigationDuCoup(weapon, porteur, res.location, attacker, cat).be === 'ignore';
 }
@@ -359,7 +359,7 @@ function ignoreLeBE({ weapon, attacker, res, spell }: Pick<LectureDeTouche, 'wea
 type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
- *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1012, l.1037 */
+ *  `null` sinon, comme pour une frappe passive. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1008, l.1033 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   const { attacker, weapon, attaque } = l;
   if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
@@ -372,7 +372,7 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
 }
 
-/** Perturbante : la prévision du recul (`reculPerturbant`), que l'après-coup joue (`SUITES_DU_MODE`). LDB 62 l.272-274 */
+/** Perturbante : la prévision du recul (`reculPerturbant`), que l'après-coup joue (`SUITES_DU_MODE`). LDB 62 l.270-272 */
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
   const recul = reculPerturbant(etat, attacker, target, meters, catalogueDu(etat));
@@ -417,7 +417,7 @@ function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDu
 }
 
 /** Renversement : le Test opposé gagné, la touche renonce à ses Dégâts, et son Avantage prend celui de l'adversaire
- *  (`avantageDuCoup`) ; sans rien à prendre, elle garde les deux. LDB 10 l.1012 ; AA 13 l.98 */
+ *  (`avantageDuCoup`) ; sans rien à prendre, elle garde les deux. LDB 10 l.1008 ; AA 86 l.93 */
 function renversement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (!res.defenderDetail || res.advantageTo !== 'attaquant' || !renversementAPrendre(etat.battle, attacker, target, catalogueDu(etat))) return null;
   return { issue: { genre: 'renversement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [] };
@@ -436,7 +436,7 @@ export interface HitModifierCtx {
    *  lisent (Bouclier anti-flèches, Perturbante) sont alors hors de leur cas. */
   weapon?: Weapon;
   /** NATURE de l'attaque, la seule que les modifiers interrogent : une règle qui vise les attaques
-   *  magiques ou à distance (LDB 47 l.410) ne se lit pas sur `weapon.type`, qu'un Projectile magique
+   *  magiques ou à distance (LDB 47 l.408) ne se lit pas sur `weapon.type`, qu'un Projectile magique
    *  n'a pas. */
   attaque: TypeDAttaque;
   res: AttackResult;
@@ -449,10 +449,10 @@ export interface HitModifierCtx {
   /** LA PORTE du choix du Destin avant les Dégâts (CRB 025 l.25) : l'appelant ouvre la fenêtre de Destin de la cible sur
    *  la touche `res` et SUSPEND sa résolution avant toute mutation. Canal REQUIS, comme `ouvrirSauvegarde`. #6166 */
   ouvrirLeDestin: (res: AttackResult) => void;
-  /** LA PORTE du dé que l'objet de la cible retranche des Blessures (ADE II 04 l.481) : l'appelant pousse l'étape de dé
+  /** LA PORTE du dé que l'objet de la cible retranche des Blessures (ADE II 21 l.479) : l'appelant pousse l'étape de dé
    *  sur la touche `res` et SUSPEND sa résolution. Canal REQUIS, comme `ouvrirSauvegarde`. */
   ouvrirAbsorption: (absorption: AbsorptionDUnObjet, res: AttackResult) => void;
-  /** LA PORTE du Test de la cible qui amortit un coup d'arme (VDM 11 l.288) : l'appelant pousse l'étape sur la touche `res` et
+  /** LA PORTE du Test de la cible qui amortit un coup d'arme (VDM 69 l.50) : l'appelant pousse l'étape sur la touche `res` et
    *  SUSPEND sa résolution. Absente d'un Projectile, qu'aucun Test n'amortit. */
   ouvrirLeTestDAmorti?: (op: AmortiParTest, res: AttackResult) => void;
   /** Le Projectile magique qui porte cette touche. */
@@ -586,7 +586,7 @@ export function hitModifiers(): readonly HitModifier[] {
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
+      // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ etat, attacker, target, res }) => {
@@ -599,7 +599,7 @@ export const TABLES = {
     },
     {
       // SITE UNIQUE de la sauvegarde (Démoniaque LDB 85 l.98, Protection LDB 85 l.278, le Trait qu'un Dôme
-      // octroie, LDB 47 l.410, l'objet porté, ADE II 04 l.368) : un seul collecteur d'Indices, quelle que soit la
+      // octroie, LDB 47 l.408, l'objet porté, ADE II 21 l.366) : un seul collecteur d'Indices, quelle que soit la
       // provenance. Ce modifier ne ROULE RIEN (#1508) : il DÉCLARE ses seuils à la porte, qui pousse l'étape
       // de dé pour TOUT porteur (`pousserSauvegarde`) ; la touche revient ici avec sa sauvegarde
       // DÉCIDÉE (`res.sauvegarde`), et c'est ce champ qui interdit un second dé quand le même coup repasse
@@ -635,7 +635,7 @@ export const TABLES = {
       },
     },
     {
-      // VDM 11 l.288 : le coup d'arme qui touche ; la touche revient ici amortie (`res.amortiParTest`).
+      // VDM 69 l.50 : le coup d'arme qui touche ; la touche revient ici amortie (`res.amortiParTest`).
       id: 'coup-amorti-par-test',
       order: 15,
       toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
@@ -661,7 +661,7 @@ export const TABLES = {
       },
     },
     {
-      // ADE II 04 l.481 : la touche qui inflige des Blessures à la cible. Avant Martyr et le mode de touche, qui écrivent ;
+      // ADE II 21 l.479 : la touche qui inflige des Blessures à la cible. Avant Martyr et le mode de touche, qui écrivent ;
       // l'objet ne se dépense que sur la touche qu'ils laissent passer.
       id: 'absorption-d-un-objet',
       order: 30,
@@ -717,7 +717,7 @@ export const TABLES = {
     {
       // Le mode de touche armé (`Combatant.modeDeTouche`) : la Melee Attack qui le porte (`modeDeLaTouche`) le
       // consomme, réussie ou non ; touchée, elle renonce à ses Dégâts pour l'effet du mode, le Coup Critique demeurant
-      // (#1595 c.6221792068 Q2 ; CRB 036 l.74). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.191, l.195
+      // (#1595 c.6221792068 Q2 ; CRB 036 l.74). LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.191, l.195
       id: 'mode-de-touche',
       order: 50,
       toucher: (l) => {

@@ -1,10 +1,10 @@
-/** ADE II 03 l.36-63. */
+/** ADE II 18 l.9-36. */
 import { z } from 'zod';
 import { document, sousTirage } from '../../grammaire/document';
 import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
-import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageEntiereSchema } from '../../grammaire/valeurs/plages';
+import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
 
@@ -14,25 +14,25 @@ export const famille = 'config';
 export const rangee = nommerChamps(proseAdressable(z.strictObject({
   id: z.string(),
   label: z.string(),
-  ...plageEntiereSchema.shape,
+  ...plageSchema.shape,
   signe: z.string().optional(),
   classique: z.string().optional(),
   ascendant: z.string().optional(),
   dates: z.string().optional(),
   dieux: z.string().optional(),
   appearance: z.string().optional(),
-  /** Effet du signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38) — `GameOp[]`, jamais de la prose : la
+  /** Effet du signe aux ATTRIBUTS DE DÉPART (ADE II 18 l.11) — `GameOp[]`, jamais de la prose : la
    *  clé porte le nom du CONCEPT qu'elle contient (`ops`, comme `drunkenness`/`traumas`/les
    *  Critiques), et la langue unique `applyOps`/`GameOpEditor` la lit sans exception d'atelier.
    *  Désignateur : `createHero` (`engine/character.ts`), via `appliquerLesOpsDeNaissance` (`engine/creation.ts`). */
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
-  /** ADE II 03 l.63. */
+  /** ADE II 18 l.36. */
   sub: plageDeSousTirageSchema.optional(),
   source: sourceRefSchema,
 }), { type: 'stars', exigeProse: false }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  ...metaDesChamps(plageEntiereSchema, { exigees: true }),
+  ...metaDesChamps(plageSchema, { exigees: true }),
   signe: { label: 'Signe' },
   classique: { label: 'Nom classique' },
   ascendant: { label: 'Ascendant' },
@@ -48,14 +48,14 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   source: { label: 'source' },
 });
 
-/** Les champs de la rangée imprimée, que ses variantes ne répètent pas. ADE II 03 l.42-63 */
+/** Les champs de la rangée imprimée, que ses variantes ne répètent pas. ADE II 18 l.15-36 */
 const CHAMPS_DE_LA_RANGEE = ['signe', 'classique', 'ascendant', 'dates', 'dieux', 'appearance', 'desc'] as const;
 
 const doc = document(
   'stars',
   famille,
   {
-    // ADE II 3 l.63
+    // ADE II 18 l.36
     sub: sousTirage,
   },
   {
@@ -65,7 +65,7 @@ const doc = document(
     edit: { niche: { categories: { stars: 'entries' } } },
   },
   {
-    // ADE II 3 l.42
+    // ADE II 18 l.15
     rangee,
     deDeTirage: true,
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
