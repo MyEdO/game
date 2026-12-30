@@ -57,7 +57,7 @@ import type { CatalogueDeLaPartie } from '../../../src/noyau/machinerieDuNoyau';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
 import { zonesDuTour } from '../../../src/hote/ecran/tour';
 import { fenetreADessiner } from '../../../src/hote/gestes';
-import { ligneDeLObjectif } from '../../../src/hote/objectif';
+import { lignesDeLObjectif } from '../../../src/hote/objectif';
 import { tenirLaBataille } from '../../../src/hote/bataillePartagee';
 import { campEnVue } from '../../../src/hote/campDuCombattant';
 import { terrainEnVue } from '../../../src/hote/projection';
@@ -372,7 +372,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.battle!.scenario!.reserve, `la réserve, au siège ${siege}`).toEqual(sienne ? reserve : undefined);
       const recu = JSON.stringify({ ...vue.battle, scenario: vue.battle!.scenario!.reserve });
       expect(enReserve.map((id) => recu.includes(JSON.stringify(id)))).toEqual(enReserve.map(() => sienne));
-      expect(ligneDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
+      expect(lignesDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
       expect(phrases.map((phrase) => JSON.stringify([vue.journal, vue.pendingCascade, vue.suspendedCascades]).includes(phrase)), `l’introduction du siège ${siege}`).toEqual(phrases.map((_, k) => k === rang));
     }
     finirParLOrdinateur(d);

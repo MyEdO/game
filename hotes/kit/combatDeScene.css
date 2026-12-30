@@ -26,10 +26,28 @@
 .gs-combat .gs-portes { position: absolute; inset: 0 0 auto; height: 43px; display: flex; align-items: flex-end; padding-left: 1px; }
 .gs-combat .gs-portes > .etat-porte { flex: 0 1 auto; min-width: 0; gap: 1px; }
 .gs-combat .etat-porte .sceau { width: 16px; height: 16px; }
-/* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
+/* la vie d'un des vôtres, du vert de vos pages ; de l'or pour qui n'est d'aucun camp ; celle de l'adversaire garde son rouge */
 .en-scene .pion.camp-groupe .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.groupe) .gs-jauge > i { background: var(--gs-vive); }
-/* ce que le combat demande */
-.gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; max-width: min(440px, 40%); font: 500 16px/21px Alegreya, serif; }
+.en-scene .pion.camp-neutre .pv-fig > i, .gs-combat .gs-ordre .rang:has(.portrait.neutre) .gs-jauge > i { background: var(--gs-or); }
+/* ce que le combat demande : le scénario, ce qui le gagne, où l'on en est, ce qui survient */
+.gs-combat .gs-objectif { position: absolute; left: 16px; top: 82px; width: max-content; max-width: min(380px, 40%); font: 400 15px/20px "Alegreya Sans", sans-serif; }
+.gs-combat .gs-objectif > h3 { margin: 0; font: 700 17px/24px "Alegreya Sans", sans-serif; }
+.gs-objectif > p { margin: 0; }
+.gs-objectif > .gs-compteurs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 0; padding: 0; list-style: none; }
+.gs-combat .gs-compteurs > li { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
+.gs-compteurs > li > svg { flex: none; width: 28px; height: 28px; margin-right: 2px; }
+.gs-compteurs i { box-sizing: border-box; width: 13px; height: 13px; border: 2px solid var(--gs-os-2); border-radius: 50%; background: rgba(var(--gs-noir), .7); }
+.gs-compteurs b { font: 700 24px/28px "Alegreya Sans", sans-serif; }
+.gs-compteurs > .alerte > b { color: var(--gs-perte); }
+.gs-compteurs i:is(.reussite, .echec) { border-color: rgb(var(--gs-noir)); outline: 1px solid var(--gs-os); }
+.gs-compteurs i.reussite { background: var(--gs-vive); }
+.gs-compteurs i.echec { border-radius: 2px; background: var(--gs-socle-ennemi); rotate: 45deg; scale: .85; }
+.gs-compteurs > .echec > i.neutre { border-color: var(--gs-socle-ennemi); border-radius: 2px; rotate: 45deg; scale: .85; }
+.gs-compteurs i.blason { width: 24px; height: 28px; border: 0; background: none; }
+.gs-compteurs .ecu { --bord: var(--gs-socle-ennemi); width: 24px; height: 28px; }
+.gs-combat .gs-objectif > .evenement { display: flex; align-items: center; gap: 6px; margin-top: 4px; pointer-events: auto; }
+.gs-objectif > .evenement > svg { flex: none; width: 24px; height: 24px; }
+.gs-objectif > .neuf { font-weight: 700; }
 
 /* la chronique : son bouton au rang du menu, ses deux dernières lignes dessous ; ouverte, sa feuille */
 .gs-combat .gs-journal { position: absolute; right: 16px; top: 12px; width: 320px; pointer-events: none; }
@@ -50,7 +68,7 @@
 .gs-combat .gs-liste .gs-ligne em { font-style: normal; color: var(--gs-or); }
 
 /* au pied : qui joue et ce qui lui reste, puis ses médaillons, chacun son objet peint : son attaque, ses emplacements rapides, ses autres gestes, la fin de son tour */
-.gs-console { --m: 58px; --g: 84px; position: absolute; inset: auto 0 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(150px, 1fr) auto auto auto minmax(150px, 1fr); align-items: center; gap: 4px 14px; padding: 40px 20px max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(var(--gs-fond), .95) 44px); }
+.gs-console { --m: 44px; --g: 60px; position: absolute; inset: auto 0 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(150px, 1fr) auto auto auto minmax(150px, 1fr); align-items: center; gap: 4px 12px; padding: 32px 20px max(10px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(var(--gs-fond), .95) 44px); }
 .gs-actif > h2 { font-size: 26px; white-space: nowrap; }
 .gs-actif > .ennemi { color: var(--gs-perte); }
 .gs-actif > .gs-reste { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 22px; font: 400 15px/20px "Alegreya Sans", sans-serif; }
@@ -60,7 +78,7 @@
 .gs-combat .gs-medaillon > .de-magie { width: 112%; height: 112%; margin: -6%; }
 .gs-combat .gs-medaillon > .gs-touche { position: absolute; right: -4px; bottom: -4px; min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; color: var(--gs-os-2); }
 .gs-combat .gs-medaillon.vide { border: 1.5px solid var(--gs-rond); border-radius: 50%; background: rgba(var(--gs-fond), .5); filter: none; }
-.gs-combat .gs-geste { display: grid; justify-items: center; gap: 7px; font: 600 15px/17px "Alegreya Sans", sans-serif; text-align: center; }
+.gs-combat .gs-geste { display: grid; justify-items: center; gap: 5px; font: 600 14px/16px "Alegreya Sans", sans-serif; text-align: center; }
 .gs-combat :is(.gs-geste, #fin > button):not([aria-disabled="true"]):hover > .gs-medaillon, .gs-combat button.gs-medaillon:hover { transform: translateY(-2px); }
 .gs-combat :is(.gs-medaillon.tenu, .gs-geste.tenu > .gs-medaillon, #fin.pleine .gs-medaillon) { filter: drop-shadow(0 0 2px var(--gs-lueur)) drop-shadow(0 0 7px var(--gs-lueur)); }
 .gs-combat .gs-medaillon.vide.tenu { border-color: var(--gs-lueur); filter: none; }
@@ -68,22 +86,22 @@
 .gs-combat :is(.gs-geste, .gs-medaillon)[aria-disabled="true"], .gs-combat #fin > [aria-disabled="true"] { filter: grayscale(.85); opacity: .5; }
 .gs-attaque .gs-medaillon, .gs-combat #fin .gs-medaillon { width: var(--g); height: var(--g); }
 .gs-attaque .objet-peint { width: 100%; height: 100%; clip-path: circle(47%); }
-.gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 76px); align-items: start; gap: 4px; }
+.gs-console > .gs-rapides { display: grid; grid-template-columns: repeat(6, 62px); align-items: start; gap: 4px; }
 .gs-rapides > .case-r { display: grid; justify-items: center; }
-.gs-combat .gs-rapides .gs-geste { gap: 5px; font: 500 13px/14px "Alegreya Sans", sans-serif; hyphens: auto; }
+.gs-combat .gs-rapides .gs-geste { gap: 4px; font: 500 12.5px/13px "Alegreya Sans", sans-serif; hyphens: auto; }
 .gs-combat .gs-rapides .gs-geste > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .gs-console > .gs-gestes-du-tour { display: flex; align-items: flex-start; gap: 14px; }
-.gs-gestes-du-tour > .gs-geste { max-width: 92px; }
-.gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: calc(var(--m) + 42px); }
+.gs-gestes-du-tour > .gs-geste { max-width: 76px; }
+.gs-console > :is(.gs-rapides, .gs-gestes-du-tour) { min-height: calc(var(--m) + 34px); }
 .gs-combat #fin { position: relative; display: block; justify-self: end; pointer-events: auto; }
-.gs-combat > #fin { --g: 84px; position: absolute; right: 20px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
-.gs-combat #fin > button { display: grid; justify-items: center; gap: 7px; font: 600 15px/17px "Alegreya Sans", sans-serif; white-space: nowrap; }
+.gs-combat > #fin { --g: 60px; position: absolute; right: 20px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+.gs-combat #fin > button { display: grid; justify-items: center; gap: 5px; font: 600 14px/16px "Alegreya Sans", sans-serif; white-space: nowrap; }
 .gs-combat #fin.pleine > button { color: var(--gs-or-vif); }
 .gs-combat #fin > .bulle-refus { top: auto; bottom: calc(100% + 11px); text-shadow: none; }
 .gs-combat #fin > .bulle-refus::before { top: auto; bottom: -5px; }
 /* les autres gestes, tous en vue */
 .gs-combat > .gs-liste:has(.gs-autres) { width: 540px; }
-.gs-combat .gs-autres { --m: 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); align-items: start; gap: 16px 6px; padding: 14px 14px 18px; }
+.gs-combat .gs-autres { --m: 48px; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); align-items: start; gap: 16px 6px; padding: 14px 14px 18px; }
 .gs-combat .gs-autres > .gs-geste { font: 500 14px/15px "Alegreya Sans", sans-serif; }
 .gs-combat .gs-ligne > .objet-peint { flex: none; width: 34px; height: 34px; margin-right: 12px; }
 .gs-combat .gs-ligne > .de-magie { width: 42px; height: 42px; margin: 0 8px 0 -4px; }
@@ -111,11 +129,12 @@
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-tete-du-combat { flex-wrap: wrap; right: 16px; gap: 4px 12px; }
   .gs-combat #round { flex: 0 0 100%; font-size: 24px; line-height: 52px; }
-  .gs-combat .gs-objectif { left: 96px; right: 124px; top: 12px; max-width: none; display: flex; align-items: center; min-height: 52px; font-size: 15px; line-height: 17px; }
+  .gs-combat .gs-objectif { left: 14px; right: 14px; top: 138px; width: auto; max-width: none; font-size: 14px; line-height: 17px; }
+  .gs-combat .gs-objectif > h3 { font-size: 16px; line-height: 19px; }
   .gs-combat .gs-journal { width: auto; }
   .gs-combat .gs-journal > p { display: none; }
   .gs-combat > .gs-chronique { inset: 66px 12px auto; width: auto; max-height: calc(100% - 350px); }
-  .gs-console { --m: clamp(32px, 10vw, 46px); --g: clamp(56px, 17.6vw, 80px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 10px; padding: 40px 14px max(14px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console { --m: clamp(30px, 9vw, 40px); --g: clamp(50px, 14.4vw, 62px); grid-template-columns: auto minmax(108px, 1fr) auto auto; gap: 12px 10px; padding: 40px 14px max(14px, env(safe-area-inset-bottom, 0px)); }
   .gs-console > .gs-actif { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
   .gs-actif > h2 { font-size: 23px; overflow: hidden; text-overflow: ellipsis; }
   .gs-console > .gs-gestes-du-tour { flex-direction: column; align-items: center; gap: 8px; }
@@ -136,7 +155,7 @@
 @media (max-width: 1100px) and (orientation: landscape), (max-height: 500px) {
   .gs-combat .gs-journal > p { display: none; }
   .gs-combat .gs-journal { width: auto; }
-  .gs-console { --m: 40px; --g: 58px; grid-template-columns: minmax(88px, 1fr) auto auto auto auto; gap: 6px 12px; padding: 24px 14px max(8px, env(safe-area-inset-bottom, 0px)); }
+  .gs-console { --m: 36px; --g: 50px; grid-template-columns: minmax(88px, 1fr) auto auto auto auto; gap: 6px 12px; padding: 24px 14px max(8px, env(safe-area-inset-bottom, 0px)); }
   .gs-console > .gs-rapides { grid-template-columns: repeat(6, 60px); gap: 0; }
   .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
   .gs-combat .gs-geste, .gs-combat #fin > button { gap: 5px; font-size: 12.5px; line-height: 13px; }

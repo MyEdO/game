@@ -98,6 +98,12 @@ export type EtatDuCamp = Pick<Jeu, 'possessions' | 'battle' | 'scene'> & Paramet
 const campAttendu = (s: EtatDuCamp, battle: BattleState, camp: CampDeLaRencontre, cat: Catalogue): boolean =>
   !!reserveDuCamp(s, battle, camp, cat) || renfortAVenir(s, battle, camp, cat);
 
+/** Les combattants engagés des blocs `blocs` (`estEngageDuCamp`), et ceux d'entre eux qui ne tiennent plus leur camp (`tientSonCamp`). MyEdO/game#5215 */
+export function pertesDesBlocs(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, blocs: readonly Camp[], cat: Catalogue): { engages: number; tombes: number } {
+  const tiennent = blocs.flatMap((bloc) => battle.combatants.filter((c) => estEngageDuCamp(s, c, bloc, cat)).map((c) => tientSonCamp(s, c, bloc, cat)));
+  return { engages: tiennent.length, tombes: tiennent.filter((tient) => !tient).length };
+}
+
 /** Les blocs adverses du groupe qui ont encore quelqu'un au combat : un des leurs debout (`tientSonCamp`), ou un de leurs camps
  *  attendu (`campAttendu`). MyEdO/game#5210 */
 export const blocsAdversesAuCombat = (s: EtatDuCamp, battle: BattleState, cat: Catalogue): CampDeLaRencontre[] =>

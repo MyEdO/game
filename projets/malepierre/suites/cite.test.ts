@@ -93,8 +93,9 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
 
   it('chaque quartier à portée se reconnaît à ce qu’on y gagne d’abord : la malepierre, un trésor, un métier, puis l’argent ; une bande n’y est que de passage, sans danger dit', () => {
     const o = campagneDe('clan-eshin');
-    const gain = (id: string) => { const { menaces, lignes } = cite(o, id).choisi; return (menaces[0]?.tresors[0] ?? lignes[0])?.nom; };
-    expect([gain('fosse'), gain('palais'), gain('artisans'), gain('pont')]).toEqual([expect.stringMatching(/Malepierre \(brute\)$/), 'Couronne de commandement', 'Les ateliers', '6 couronnes']);
+    const gains = (id: string) => { const { menaces, lignes } = cite(o, id).choisi; return [menaces[0]?.tresors[0]?.nom ?? null, lignes[0].nom]; };
+    expect(['fosse', 'artisans', 'pont'].map(gains)).toEqual([['Égorgeuse', expect.stringMatching(/Malepierre \(brute\)$/)], [null, 'Les ateliers'], [null, '6 couronnes']]);
+    expect(gains('palais')[0]).toBe('Couronne de commandement');
     const { lieux } = cite(o);
     for (const l of lieux.filter((x) => x.etat === 'offert')) expect(l.gain, l.id).toMatch(/./);
     expect(lieux.filter((l) => l.etat !== 'offert').map((l) => l.gain)).toEqual(expect.not.arrayContaining([expect.any(String)]));

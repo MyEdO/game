@@ -22,6 +22,7 @@ import { listeEt, t } from '../i18n';
 import { batisConnus, batisDeLaScene, type BatiEnVue } from './batisEnVue';
 import { aretesConnues } from './aretesConnues';
 import { texteDeLaRevelation } from './journalDesRevelations';
+import { iconeDeLaPersonne } from './objectif';
 import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { avecSigne } from '../lib/avecSigne';
@@ -868,14 +869,12 @@ export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battl
   return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
-/** L'icône de la personne d'un scénario : à délivrer, ou à ramener. */
-const PERSONNE_ATTACHEE = 'action/se-liberer' satisfies IconId, PERSONNE_A_RAMENER = 'objet/couronne' satisfies IconId;
 
 /** L'enseigne de `c` au scénario de `battle` ; `null` d'un combattant que rien n'y met en jeu. */
 function insigneDuScenario(etat: EtatPourLaProjection, battle: NonNullable<Jeu['battle']>, c: Combatant, cat: Catalogue): InsigneDuScenario | null {
   if (estLaPersonneDuScenario(battle, c)) {
-    const { escorte, lien } = battle.scenario!.personne!, guide = escorte ? actorIn(etat, escorte) : undefined;
-    return { icone: lien?.tient ? PERSONNE_ATTACHEE : PERSONNE_A_RAMENER, nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
+    const personne = battle.scenario!.personne!, { escorte } = personne, guide = escorte ? actorIn(etat, escorte) : undefined;
+    return { icone: iconeDeLaPersonne(personne), nombre: 1, meneur: guide ? campEnVue(etat, guide) : null };
   }
   const portes = objetsDuScenarioPortes(battle, c);
   return portes.length ? { icone: iconeDeLObjet(portes[0], cat), nombre: portes.length, meneur: null } : null;

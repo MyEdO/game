@@ -82,7 +82,7 @@ describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
     expect(dessine([]).querySelector('.but, .nom-du-but')).toBeNull();
   });
 
-  it('l’objet à prendre se peint debout sur sa case, sans son nom, un lieu tenu porte le sien', () => {
+  it('l’objet à prendre se montre en pastille, sans son nom, un lieu tenu porte le sien', () => {
     const but = (icone: string | null): TerrainEnVue['buts'][number] => ({ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Coffre', objets: icone ? [{ icone, pos: [0, 0, 0] }] : [] });
     const peint = (icone: string | null) => dessinerLePlateau(terrainDeTest({ w: 1, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts: [but(icone)], cases: [{ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const }] })).svg;
     expect([peint('objet/sac'), peint(null)].map((svg) => [svg.includes('objet-du-but'), svg.includes('>Coffre</text>')])).toEqual([[true, false], [false, true]]);

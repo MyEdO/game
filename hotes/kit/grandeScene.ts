@@ -33,6 +33,8 @@ export interface MembreEnScene extends Pick<MarcheurEnScene, 'id' | 'nom' | 'vie
 export interface VueDeLaGrandeScene {
   scene: EnScene;
   equipe: readonly MembreEnScene[];
+  /** La bourse, en haut, quand la semaine se compte. */
+  bourse: Parameters<typeof bourseDeScene>[0] | null;
   /** Les gestes au pied : ceux que le projet y montre, puis ce qui range les autres. */
   pied: readonly (OutilDeScene | GroupeDeScene)[];
   /** Ce qui mène au but : le départ vers son lieu, ce qu'il coûte, ou, sur place, qui aborder. */
@@ -64,8 +66,8 @@ export const filDeLHistoire = ({ ambition, but }: Pick<EnScene, 'ambition' | 'bu
   (but ? `<div class="gs-fil"><div class="gs-but"${but.texte ? ` data-bulle="${esc(but.texte)}"` : ''}>${esc(but.titre)}</div></div>` : ambition ? `<div class="gs-fil"><div class="gs-ambition">${esc(ambition)}</div></div>` : '');
 
 /** Où en est le groupe, au-dessus des gestes rangés : sa bourse, puis son Ambition. */
-export const affairesDuGroupe = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, bourse: Parameters<typeof bourseDeScene>[0] | null, d: DessinsDeLHote): string =>
-  `${bourse ? bourseDeScene(bourse, d) : ''}${but && ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}`;
+export const affairesDuGroupe = ({ ambition, but }: Pick<EnScene, 'ambition' | 'but'>, bourse: Parameters<typeof bourseDeScene>[0], d: DessinsDeLHote): string =>
+  `${bourseDeScene(bourse, d)}${but && ambition ? `<div class="gs-ambition">${esc(ambition)}</div>` : ''}`;
 
 /** Le premier mot d'un nom, que porte le portrait ; sa bulle le dit entier. */
 const prenom = (nom: string): string => nom.split(' ')[0];
@@ -129,6 +131,7 @@ export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {
   const recentes = `<div class="gs-nouvelles" role="status">${nouvelles.map((n) => `<p>${esc(n)}</p>`).join('')}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${refus && v.remede ? outilsDeScene([v.remede]) : ''}</div>`;
   return `<div class="gs-chrome${parle ? ' parle' : ''}">
     ${v.fenetre ? '' : filDeLHistoire(scene)}
+    ${libre && v.bourse ? bourseDeScene(v.bourse, d) : ''}
     ${v.fenetre && !parle ? recentes : ''}
     ${parle ? conversation(parle, v.trouvaille, recentes, d) : libre ? `<div class="gs-au-pied">${recentes}${membresAuPied(equipe, d)}
     <div class="gs-lieu">${scene.lieu === null ? '' : `<h1>${esc(scene.lieu)}</h1>`}<p>${esc(scene.quand)}</p>${v.choix ? `<div class="gs-de-la-semaine">${v.choix.titre ? `<h3>${esc(v.choix.titre)}</h3>` : ''}<div>${v.choix.cartes.map((a) => carteDeScene(a, d)).join('')}</div></div>` : ''}${v.mener ? appelDeScene({ ...v.mener, precision: v.mener.precisions.join(' · ') }) : ''}${barreDeScene(pied, d)}</div></div>` : ''}

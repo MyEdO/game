@@ -142,9 +142,12 @@ function enCombat({ zones, scene, objet, porteur, section, page, ouvrir }: Lue):
   };
 }
 
-/** Une possession, une Faveur, un Contact : son nom, puis ce que sa page en dit. */
-const tuileDuBouton = (b: Bouton): string => tuileDeScene({
-  nom: b.page?.nom ?? b.libelle, precision: (b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur].filter(Boolean).join(' ')] : e.type === 'jauge' ? [`${e.libelle} ${e.texte}`] : [])).join(' · '),
+/** Le dessin de l'icône que portent les éléments `els`. */
+const signeDe = (els: readonly Element[], d: DessinsDeLHote): string => { const i = els.find((e) => e.type === 'icone'); return i ? peinture(i.icone, d) : ''; };
+
+/** Une possession, une Faveur, un Contact : son dessin, son nom, puis ce que sa page en dit. */
+const tuileDuBouton = (b: Bouton, d: DessinsDeLHote): string => tuileDeScene({
+  signe: signeDe(b.page?.elements ?? [], d), nom: b.page?.nom ?? b.libelle, precision: (b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur].filter(Boolean).join(' ')] : e.type === 'jauge' ? [`${e.libelle} ${e.texte}`] : [])).join(' · '),
   attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse,
 });
 
@@ -166,7 +169,7 @@ function auSac({ scene, section, page, deroule }: Lue, d: DessinsDeLHote): Page 
       }).join('')}</div>`;
     }
     if (e.id === 'panoplies') return h3(e.nom) + entites(e.elements).map(rangee).join('') + outilsDeScene(boutons(e.elements).map((b) => gesteDe(b)));
-    return h3(e.nom) + (butin && e.id === 'vrac' ? poseDuButin(butin, deroule === butin.id) : '') + (tuiles(boutons(e.elements).map(tuileDuBouton)) || `<p>${MOTS.vide}</p>`);
+    return h3(e.nom) + (butin && e.id === 'vrac' ? poseDuButin(butin, deroule === butin.id) : '') + (tuiles(boutons(e.elements).map((b) => tuileDuBouton(b, d))) || `<p>${MOTS.vide}</p>`);
   };
   const rang = (e: Entite) => ['porte', 'vrac'].indexOf(e.id) >>> 0;
   const biens = entites(section('possessions')), mentions = puces(section('possessions'));
@@ -301,10 +304,10 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   return panneauDeScene({ titre: v.nom, sousTitre: sous, corps, pied, cle: `${cle}/${objet}/${deroule}` }, d);
 }
 
-/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là), et `appel` dessous. */
-interface Places { pied: string; mesures: string; onglets: string; page: Page; panneau: string; replier: string | null; appel: string; cle: string }
-const auxPlaces = ({ pied, mesures, onglets, page, panneau, replier, appel, cle }: Places): string =>
-  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div><div class="gs-a-droite${replier === null ? ' d-office' : ''}">${replier ? `<button type="button" class="gs-replier" aria-label="${MOTS.fermer}" ${replier}>×</button>` : ''}${panneau}${appel}</div>`;
+/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là ; `auPlan` : son seul geste), et `appel` dessous. */
+interface Places { pied: string; mesures: string; onglets: string; page: Page; panneau: string; replier: string | null; auPlan?: boolean; appel: string; cle: string }
+const auxPlaces = ({ pied, mesures, onglets, page, panneau, replier, auPlan, appel, cle }: Places): string =>
+  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div><div class="gs-a-droite${replier === null ? ' d-office' : auPlan ? ' au-plan' : ''}">${replier ? `<button type="button" class="gs-replier" aria-label="${MOTS.fermer}" ${replier}>×</button>` : ''}${panneau}${appel}</div>`;
 
 /** Le dossier du bien `bien` (`dossier/<uid>`) aux places de la fiche : ses volets en onglets, son profil et ses jauges sous son dessin. */
 function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): string {
@@ -354,7 +357,7 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   const ouvertAuVolet = scene.arme ?? objet;
   const cle = `${porteur.id}/${ouverte?.o}`;
   return auxPlaces({
-    cle, appel, replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
+    cle, appel, auPlan: !v.pressee && !!plan && ouverte?.o === 'progression', replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
     mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, 7)
       + (reserves.length ? `<dl class="gs-reserves">${reserves.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : ''),
     onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),

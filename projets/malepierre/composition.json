@@ -3450,7 +3450,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -2
+        "count": -2
        }
       },
       {
@@ -3504,7 +3504,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -2
+        "count": -2
        }
       },
       {
@@ -3562,7 +3562,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -3
+        "count": -3
        }
       },
       {
@@ -3616,7 +3616,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -2
+        "count": -2
        }
       },
       {
@@ -3670,7 +3670,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -2
+        "count": -2
        }
       },
       {
@@ -3724,7 +3724,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -2
+        "count": -2
        }
       },
       {
@@ -3783,7 +3783,7 @@
         "objet": {
          "id": "malepierre-brute"
         },
-        "nombre": -3
+        "count": -3
        }
       },
       {
@@ -23149,7 +23149,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "hache-naine-en-gromril",
        "epee-en-gromril",
@@ -23310,7 +23310,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "camouflarbre",
        "feu-liquide",
@@ -23346,7 +23346,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "long-sommeil",
        "baiser-de-la-vouivre",
@@ -23354,7 +23354,7 @@
       ]
      },
      {
-      "nombre": 1,
+      "count": 1,
       "parmi": [
        "potion-de-puissance",
        "potion-de-vol",
@@ -23483,7 +23483,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "epee-en-ithilmar",
        "dague-en-ithilmar",
@@ -23545,7 +23545,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "baton-enchante",
        "baguette-de-jade",
@@ -23902,7 +23902,7 @@
     },
     "raretes": [
      {
-      "nombre": 2,
+      "count": 2,
       "parmi": [
        "anneau-de-coups",
        "coiffe-de-maille-silencieuse",
@@ -23913,7 +23913,7 @@
       ]
      },
      {
-      "nombre": 1,
+      "count": 1,
       "parmi": [
        "porte-bonheur",
        "cor-de-guerre",

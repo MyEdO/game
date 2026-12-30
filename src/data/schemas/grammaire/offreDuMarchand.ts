@@ -41,12 +41,12 @@ export const tarifSchema = nommerChamps(z.strictObject({
 /** Les tarifs propres d'un marchand, un par objet. */
 export const tarifsSchema = listeCle(tarifSchema, { nom: 'objet', de: (x) => x.objet.id });
 
-/** Un tirage de raretés à chaque réassort : `nombre` objets distincts de `parmi`, un exemplaire de chacun. Valeur maison MyEdO/game#5215 */
+/** Un tirage de raretés à chaque réassort : `count` objets distincts de `parmi`, un exemplaire de chacun. Valeur maison MyEdO/game#5215 */
 export const raretesSchema = listeSansCle(z.array(structureDuDomaine(nommerChamps(z.strictObject({
-  nombre: z.number().int().positive(),
+  count: z.number().int().positive(),
   parmi: refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID }),
-}).refine((r) => r.nombre <= r.parmi.length, { path: ['nombre'], message: 'Un tirage n’expose pas plus d’objets qu’il n’en compte.' }), {
-  nombre: { label: 'exposés à la fois' },
+}).refine((r) => r.count <= r.parmi.length, { path: ['count'], message: 'Un tirage n’expose pas plus d’objets qu’il n’en compte.' }), {
+  count: { label: 'exposés à la fois' },
   parmi: { label: 'parmi ces objets' },
 }), { raison: 'Le tirage des raretés d’un étal appartient à l’archétype de marchand.', ticket: 5215 })).min(1));
 

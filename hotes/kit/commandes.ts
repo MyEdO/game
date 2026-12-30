@@ -19,7 +19,7 @@ export const COMMANDES = {
   noms: { touche: 'V', icone: 'interface/oeil', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },
   lieu: { touche: 'E', icone: 'scenario/village', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H, K et B pour les suivants' },
   quartiers: { touche: 'L', icone: 'repos/chez-soi', nom: 'Vos quartiers', usage: 'dans une campagne à la semaine, passer dans un quartier que vous tenez, sans y perdre la semaine' },
-  interlude: { touche: 'R', icone: 'repos/campement', nom: 'Rester au camp cette semaine', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
+  interlude: { touche: 'R', icone: 'repos/campement', nom: 'Rester au camp', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
   reserve: { touche: 'X', icone: 'objet/sac', nom: 'Réserve', usage: 'dans une campagne à la semaine, voir ce que votre bande a mis de côté, et s’en servir' },
   journee: { touche: 'N', icone: 'temps/heure', nom: 'Passer la journée', usage: 'dans une campagne au jour, laisser passer un jour sur place' },
   tenir: { touche: 'U', icone: 'scenario/siege', nom: 'Tenir le lieu', usage: 'commander les hommes, les travaux et les chefs du lieu où vous êtes' },

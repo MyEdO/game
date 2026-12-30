@@ -19,15 +19,23 @@ import {
 } from '../noyau/index';
 import { pluriel, t } from '../i18n';
 
-/** Une bande croisée : son nom, ses combattants debout, celui qui la mène d'abord, combien ils sont et ce qu'elle fait là ; `neutre` : elle ne se bat pas avec le groupe. */
-export interface BandeEnFace { id: string; nom: string; membres: string[]; neutre: boolean; combien: string; presence: string }
-/** `siens` : les combattants du groupe, leur meneur d'abord ; `reponse` : ce que répond la bande à qui il a proposé l'alliance. */
-export interface RencontreEnScene { lieu: string; reponse: string | null; vous: string; siens: string[]; bandes: BandeEnFace[] }
+/** Ce qu'on lit d'une bande d'un coup d'œil : un dessin, un mot, et la phrase que dit son survol. */
+export interface SigneDeBande { icone: string; nom: string; dit: string }
+/** Une bande croisée : son nom, ses combattants debout, celui qui la mène d'abord, et ses signes : combien ils sont, ce qu'elle fait là ; `neutre` : elle ne se bat pas avec le groupe. */
+export interface BandeEnFace { id: string; nom: string; membres: string[]; neutre: boolean; signes: SigneDeBande[] }
+/** `lieu` : où l'on se croise, absent quand chaque bande entre chez le groupe et dit où ; `siens` : les combattants du groupe, leur meneur d'abord, et `combien` ils sont ; `reponse` : ce que répond la bande à qui il a proposé l'alliance. */
+export interface RencontreEnScene { lieu?: string; reponse: string | null; combien: SigneDeBande; siens: string[]; bandes: BandeEnFace[] }
 
 const PRESENCES = {
-  defend: 'ecran.rencontre.defend', envahit: 'ecran.rencontre.envahit', garde: 'ecran.rencontre.garde', tient: 'ecran.rencontre.tient', fouille: 'ecran.rencontre.fouille', passe: 'ecran.rencontre.passe',
-  neutre: 'ecran.rencontre.neutre',
+  defend: 'action/se-defendre', envahit: 'drapeau/hostilite', garde: 'action/se-defendre', tient: 'action/se-defendre', fouille: 'interface/rechercher', passe: 'voyage/a-pied', neutre: 'marchand/marche-conclu',
 } as const satisfies Record<PresenceAuCroisement, string>;
+
+/** Ce que la bande fait là, au lieu `lieu`. */
+const signeDePresence = (presence: PresenceAuCroisement, lieu: string): SigneDeBande =>
+  ({ icone: PRESENCES[presence], nom: t(`ecran.rencontre.${presence}`, { lieu }), dit: t(`ecran.rencontre.${presence}.dit`, { lieu }) });
+
+/** Combien ils sont, et qui les mène. */
+const signeDuNombre = (n: number, dit: string): SigneDeBande => ({ icone: 'nautique/equipage', nom: String(n), dit });
 
 /** Les combattants debout de la compagnie `compagnie`, son `chef` d'abord. */
 const debout = (etat: Jeu, compagnie: string, chef: string | undefined): string[] =>
@@ -37,10 +45,10 @@ const debout = (etat: Jeu, compagnie: string, chef: string | undefined): string[
 export function rencontreEnScene(etat: Jeu): RencontreEnScene | null {
   const etape = fenetreDuJeu(etat)?.etape, croisee = bandesCroisees(etat, etape) ?? bandesQuiEnvahissent(etat, etape);
   return croisee ? {
-    lieu: croisee.lieu, reponse: etape && litLaReponse(etape) ? etape.label ?? null : null, vous: t('ecran.rencontre.vous', { n: croisee.siens }), siens: debout(etat, etat.compagnieDuGroupe, chefDeBande(etat, etat.compagnieDuGroupe)?.id),
+    ...(croisee.bandes.some(({ presence }) => presence !== 'envahit') && { lieu: croisee.lieu }), reponse: etape && litLaReponse(etape) ? etape.label ?? null : null, combien: signeDuNombre(croisee.siens, t('ecran.rencontre.vous', { n: croisee.siens })), siens: debout(etat, etat.compagnieDuGroupe, chefDeBande(etat, etat.compagnieDuGroupe)?.id),
     bandes: croisee.bandes.map(({ lieu, bande, effectif, chef, presence }) => ({
-      id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre', presence: t(PRESENCES[presence], { lieu }),
-      combien: t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' }),
+      id: bande.id, nom: bande.label, membres: debout(etat, bande.id, chef?.id), neutre: presence === 'neutre',
+      signes: [signeDuNombre(effectif, t(chef ? 'ecran.rencontre.chef' : 'ecran.rencontre.combien', { n: effectif, s: pluriel(effectif), chef: chef?.nom ?? '' })), signeDePresence(presence, lieu)],
     })),
   } : null;
 }

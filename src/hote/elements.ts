@@ -49,6 +49,7 @@ import type {
   SessionDuCompendium,
   UniteDElan,
 } from '../noyau/index';
+import type { Banniere } from './campDuCombattant';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { EtatPourLaProjection } from './projection';
@@ -63,6 +64,10 @@ export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
 /** Le ton d'un élément : `neutre`, le style propre du contrôle ; une variation du thème (`TONS_DU_THEME`) ; `ferme`, la
  *  valeur lue d'un contrôle refusé, qui se montre fermée avec lui. */
 export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
+
+/** Une chose comptée : son ton, `neutre` pour celle qui reste à prendre ; et, quand la bataille oppose plus de deux camps, le camp
+ *  adverse `sien` qui la tient et l'écu de sa faction. */
+export interface Jeton { ton: Ton; sien?: Banniere['camp']; blason?: Blason }
 
 /** Une ligne de texte. `detail` : ce qu'elle tait, montré à la demande ; `touche` : la touche qu'elle imprime sans la
  *  jouer (la case libre d'un emplacement rapide). */
@@ -80,6 +85,12 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. */
   tour?: { round: number; tour: number | null; tours: number };
+  /** Le compte que le texte dit, un jeton par chose comptée. */
+  jetons?: Jeton[];
+  /** Le jeton du camp adverse que le compte concerne seul. */
+  de?: Jeton;
+  /** Ce qui reste de ce que le texte dit, et qui décroît. */
+  reste?: number;
   /** Le gain que le texte dit dans sa phrase, signé. */
   gain?: string;
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */

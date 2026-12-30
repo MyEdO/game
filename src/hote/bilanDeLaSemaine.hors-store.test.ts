@@ -106,10 +106,19 @@ describe('le bilan de la semaine', () => {
       { genre: 'prise', lieu: { id: 'le-puits', nom: 'Le puits' }, tenant: adverse },
     ]);
     expect(bande).toEqual([
-      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'nouveau tenant : Guilde des marchands', mal: true }),
+      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'perdu', dit: 'Nouveau tenant : Guilde des marchands', mal: true }),
       expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
     ]);
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
+  });
+
+  it('ce que fouille une autre bande tient en son écu et le lieu, sa phrase au survol ; deux autres qui se croisent n’en disent rien', () => {
+    const [x, y] = [{ id: 'la-guilde', nom: 'Guilde des marchands' }, { id: 'la-ligue', nom: 'La Ligue' }];
+    const { ailleurs } = bilan([], () => [
+      { genre: 'croisement', lieu: TOUR, compagnies: [x, y], fouilles: [x, y] },
+      ...[x, y].map((compagnie) => ({ genre: 'fouille' as const, compagnie, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } })),
+    ]);
+    expect(ailleurs).toEqual([x, y].map(({ nom }) => ({ icone: 'creature/cornes', nom: 'Fouille : La tour de l’Horloge', dit: expect.stringContaining(nom) })));
   });
 
   it('chaque ligne des comptes nomme sa cause', () => {

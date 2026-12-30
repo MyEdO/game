@@ -15,7 +15,6 @@ import { carteEnScene } from '../../../src/hote/carteEnScene';
 import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
-import { affairesDuGroupe } from '../../kit/grandeScene';
 import { barreDuProjet } from './barre';
 import { semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';
 
@@ -83,7 +82,7 @@ export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: 
       ...barreDuProjet([], [
         ['journal', { ...COMMANDES.journal, attrs: 'data-ouvrir="carnet"' }],
         ['compagnie', { ...COMMANDES.compagnie, ...seance.commandes.compagnie, attrs: 'data-ouvrir="compagnie"' }],
-      ], affairesDuGroupe({ ambition, but }, null, seance.dessins)),
+      ], ''),
     ],
     remede: !lue && cite.choisi.aAlleger ? alleger(cite.choisi.aAlleger) : null, attente: seance.calculDu ? semaineQuiPasse(s) : null, refus: seance.refus,
   });

@@ -973,14 +973,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
 
   changerLeCoffre: {
     group: 'Récompenses', label: libelleEffet('changerLeCoffre'), icon: 'ressource/bourse',
-    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, nombre: 1 }),
-    refusDOuverture: (e, s, porteurId) => (e.nombre < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.nombre) : null),
+    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, count: 1 }),
+    refusDOuverture: (e, s, porteurId) => (e.count < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.count) : null),
     apply: (e, env) => {
       const refus = EFFECT_HANDLERS.changerLeCoffre.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
       const compagnie = compagnieDuPorteur(env.get(), env.porteurId);
-      changerLeCoffre(env.set, compagnie, e.objet.id, e.nombre);
-      direLeCoffre(env.get, compagnie, e.objet.id, e.nombre);
+      changerLeCoffre(env.set, compagnie, e.objet.id, e.count);
+      direLeCoffre(env.get, compagnie, e.objet.id, e.count);
     },
   },
 
