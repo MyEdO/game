@@ -1458,7 +1458,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat), ...duChaos(spell, cat),
     extendedDrTarget: ni,
-    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { rituel, apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }
@@ -1472,6 +1472,6 @@ export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: stri
   if (!pc || !etape || !lanceur) return;
   const { canal: _canal, ...meta } = etape.meta ?? {};
   const choix = canauxOuverts(lanceur, { id: String(meta.sort) }).includes(domaine) ? { canal: domaine } : { domaine };
-  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id });
+  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id, rituel: etape.meta?.rituel });
   if (refaite) poserLaCourante(get, set, refaite);
 }

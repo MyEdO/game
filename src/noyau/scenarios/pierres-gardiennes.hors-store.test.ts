@@ -10,6 +10,9 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { jouerLeRound, testEtendu } from '../testEtendu.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../incantation.testkit';
+import { reglerLaPartie } from '../reglesDeLaPartie.testkit';
+import { conditionTenue } from '../combat/incantation';
+import { applyEffects } from '../effets/effets';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { magieDuLieu } from '../magieDuLieu';
 import { emptyScene } from '../monde/scene';
@@ -174,6 +177,35 @@ describe('La ligne de force coupée (VDM 02 l.426)', () => {
 
   it('l’Atténuation empêche la jonction de se saturer (VDM 14 l.167)', () => {
     expect(surLaLigne([LIGNE, 'pierre-gardienne-attenuation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-attenuation']);
+  });
+
+  it('la Saturation ne se propage pas à une pierre d’Isolation (VDM 14 l.173)', () => {
+    expect(surLaLigne([LIGNE, 'pierre-gardienne-isolation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-isolation']);
+  });
+});
+
+describe('La Saturation du lieu avance (VDM 14 l.179, l.212, l.260)', () => {
+  const AN = 400 * MINUTES_PER_DAY;
+  const palier = (b: Banc) => magieDuLieu(b.getState(), morwen(b)).saturationLevelId;
+  const attendre = (b: Banc, minutes: number) => b.setState((s) => ({ gameTime: s.gameTime + minutes }));
+
+  it('une Amplification posée par Rituel hors d’une ligne monte le palier d’un an sur l’autre, au Test comme à la Condition', () => {
+    const b = ouvrir(LIGNE, ATTRACTION);
+    reglerLaPartie('magie-vdm-environnementale', true);
+    accomplir(b, CREER, { propriete: 'amplification', choix: ['toutes'] });
+    applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, retire: [LIGNE] }] }] as never);
+    const tient = () => conditionTenue(b.getState(), morwen(b), { kind: 'phenomene', saturation: ['elevee'] });
+    attendre(b, AN - MINUTES_PER_DAY);
+    expect([palier(b), tient()]).toEqual([undefined, false]);
+    attendre(b, 2 * MINUTES_PER_DAY);
+    expect([palier(b), tient()]).toEqual(['elevee', true]);
+  });
+
+  it('sans la règle optionnelle, rien ne bouge', () => {
+    const b = ouvrir('ligne-de-force-naturelle');
+    reglerLaPartie('magie-vdm-environnementale', false);
+    attendre(b, 5 * AN);
+    expect(palier(b)).toBeUndefined();
   });
 });
 

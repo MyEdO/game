@@ -8,7 +8,7 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { environmentNIMods, environmentWidensCrit, lieuChange, lignesDuLieu, modDR, phenomeneEnCours } from './magicEnvironment';
+import { environmentNIMods, environmentWidensCrit, lieuChange, lignesDuLieu, modDR, palierDuLieu, phenomeneEnCours } from './magicEnvironment';
 import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
@@ -31,6 +31,7 @@ import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { campaignStart, daysPerYear, MINUTES_PER_DAY } from './clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -525,9 +526,51 @@ describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
     expect(change([{ id: REFRACTION }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toBeUndefined();
   });
 
+  it('revenu, un phénomène reprend le temps qu’il a déjà passé au lieu (VDM 14 l.179)', () => {
+    const AMPLIFICATION = 'pierre-gardienne-amplification';
+    const otee = change([{ id: AMPLIFICATION, des: 40 }], { retire: [AMPLIFICATION] });
+    expect(otee).toEqual([{ id: AMPLIFICATION, des: 40, jusquA: 100 }]);
+    expect(lieuChange(otee, { pose: { id: AMPLIFICATION } }, 500, 500, cat)).toEqual([{ id: AMPLIFICATION, pose: true, des: 440 }]);
+  });
+
   it('un phénomène posé joue sans la règle optionnelle de son entrée, un phénomène d’auteur non ; ses couleurs bornent l’Amplification', () => {
     const sort = (domaine: string) => ({ id: 's', domain: { id: domaine } });
     const dr = (domaine: string, occ: object) => lignesDuLieu(sort(domaine), 'incantation', 'toujours', { phenomena: [{ id: 'pierre-gardienne-amplification', ...occ }] }, undefined, cat).map((l) => l.dr);
     expect([dr('feu', {}), dr('feu', { pose: true }), dr('feu', { pose: true, ventsDeMagie: ['mort'] }), dr('mort', { pose: true, ventsDeMagie: ['mort'] })]).toEqual([[], [2], [], [2]]);
+  });
+});
+
+describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.179, l.212, l.258-272)', () => {
+  const livre = livreDe(catalogueDuProcessus());
+  const cat = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: true } });
+  const AN = daysPerYear(cat) * MINUTES_PER_DAY, MOIS = AN / 12, DEBUT = campaignStart(cat);
+  type Occ = NonNullable<Parameters<typeof palierDuLieu>[0]['phenomena']>[number];
+  const palier = (saturationLevelId: string | undefined, phenomena: Occ[], apres: number, c = cat) => palierDuLieu({ saturationLevelId, phenomena }, DEBUT + apres, c);
+  const [NATURELLE, ARTIFICIELLE, AMPLI, JONCTION, TEMPETE] = ['ligne-de-force-naturelle', 'ligne-de-force-artificielle', 'pierre-gardienne-amplification', 'jonction-saturee', 'tempete-de-magie'].map((id) => ({ id }));
+
+  it.each<[string, string | undefined, Occ[], number, string | undefined]>([
+    ['une ligne naturelle, presque un an', 'normale', [NATURELLE], AN - 1, 'normale'],
+    ['une ligne naturelle, un an', 'normale', [NATURELLE], AN, 'elevee'],
+    ['un lieu sans palier déclaré part du palier sans effet', undefined, [NATURELLE], AN, 'elevee'],
+    ['une ligne naturelle, vingt ans : le dernier palier', 'normale', [NATURELLE], 20 * AN, 'corrompue'],
+    ['une ligne artificielle va au Vortex', 'extreme', [ARTIFICIELLE], AN, 'elevee'],
+    ['le Vortex n’évacue qu’une fois', 'extreme', [ARTIFICIELLE, { id: 'grand-vortex' }], AN, 'elevee'],
+    ['les deux lignes s’annulent', 'normale', [NATURELLE, ARTIFICIELLE], 5 * AN, 'normale'],
+    ['l’Amplification hors ligne', 'normale', [AMPLI], AN, 'elevee'],
+    ['l’Amplification sur une ligne', 'normale', [AMPLI, NATURELLE], AN, 'elevee'],
+    ['la ligne coupée au bout d’un an, l’Amplification part de là', 'normale', [AMPLI, { ...ARTIFICIELLE, jusquA: DEBUT + AN }], 2 * AN, 'normale'],
+    ['la jonction saturée, un mois, la ligne artificielle bouchée', 'normale', [JONCTION, ARTIFICIELLE], MOIS, 'elevee'],
+    ['le plancher tient : dix ans de Vortex, puis deux mois de jonction', 'normale', [{ ...ARTIFICIELLE, jusquA: DEBUT + 10 * AN }, { ...JONCTION, des: DEBUT + 10 * AN }], 10 * AN + 2 * MOIS, 'elevee'],
+    ['ce qui a cessé laisse la Saturation acquise', 'normale', [{ ...JONCTION, des: DEBUT, jusquA: DEBUT + MOIS }], AN, 'elevee'],
+    ['une Tempête survenue, aussitôt', 'normale', [{ ...TEMPETE, des: DEBUT + 5 }], 5, 'elevee'],
+    ['une Tempête que la scène déclare, dont elle a dit le palier', 'normale', [TEMPETE], AN, 'normale'],
+    ['un phénomène à venir', 'normale', [{ ...NATURELLE, des: DEBUT + 2 * AN }], AN, 'normale'],
+  ])('%s', (_cas, depart, phenomenes, apres, attendu) => {
+    expect(palier(depart, phenomenes, apres)).toBe(attendu);
+  });
+
+  it('sans la règle optionnelle, le palier déclaré ne bouge pas, phénomène posé compris', () => {
+    const sans = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: false } });
+    expect(palier('normale', [{ ...NATURELLE, pose: true }], 5 * AN, sans)).toBe('normale');
   });
 });

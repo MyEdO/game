@@ -1304,6 +1304,7 @@
         }
       ],
       "singleWind": true,
+      "daemonsDoubled": true,
       "saturation": {
         "levelsPerMonth": 1,
         "source": {

@@ -342,11 +342,11 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
   }
 }
 
-/** Le lanceur emploie son composant, la malepierre qu'il porte et le parchemin qu'il lit ; rend `true` quand un composant a servi.
- *  LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69, l.742 */
+/** Le lanceur emploie son composant, la malepierre qu'il porte et le parchemin qu'il lit ; rend `true` quand un composant a servi, dont
+ *  ceux qu'a payés un Rituel. LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165, l.385 ; VDM 12 l.61-69, l.742 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, reglages, lignes }: Lancement): boolean {
   if (reglages.garanti) return false;
-  const composant = isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
+  const composant = reglages.rituel ? !!spell.ritual?.composants?.length : isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));
   if (isSort) faimALIncantation(get, set, caster, spell, composant, lignes);
   const malepierre = res.malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, res.malepierreConsumed, cat);

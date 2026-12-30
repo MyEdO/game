@@ -111,7 +111,7 @@ const blessuresDe = (vies: readonly { blessures: number }[]): number => vies.red
 /** Les composants du Rituel `sort`, ou ceux de sa sorte, en prix que paie son lanceur `lanceur` ; les pièces d'une créature sont celles de
  *  l'espèce `espece`. VDM 02 l.385, l.434, l.450, l.720 */
 function composantsDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, { creature: espece, sorte }: Pick<RituelEnCours, 'creature' | 'sorte'> = {}): PrixResolu {
-  const prix = resoudreLePrix(s, { montant: { brass: 0 }, objets: sorteDuRituel(sort, { sorte })?.composants ?? sort.ritual?.composants ?? [], payeur: 'heros' }, lanceur.id);
+  const prix = resoudreLePrix(s, { montant: { brass: 0 }, objets: rituelAuxChoix(sort, { sorte }).ritual?.composants ?? [], payeur: 'heros' }, lanceur.id);
   const deLEspece = (o: ObjetsDuPrix): boolean => espece !== undefined && o.spec === undefined && entreeDe('trappings', o.objet, catalogueDu(s))?.specsSource === 'creatures';
   return { ...prix, objets: prix.objets.map((o) => (deLEspece(o) ? { ...o, spec: espece } : o)) };
 }

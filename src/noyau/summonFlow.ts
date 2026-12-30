@@ -40,7 +40,7 @@ import { emitCombatEvent } from './combatEvents';
 import { touchActors } from './combatOrParty';
 import { ecrireLesZones, garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
 import { placeZoneFromOp } from './combat/coup';
-import { sceneDuLieu } from './magieDuLieu';
+import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
@@ -62,15 +62,12 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { TIME_COST } from '../engine/timeCost';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
+import { phenomenesOuverts } from '../engine/magicEnvironment';
+import { fichesDuGroupe } from '../engine/optionsDuChoix';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { effetAgissant, suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
-import {
-  chebyshev,
-  distanceEntre,
-  porteeEnCases,
-  enUnites,
-} from '../engine/grid';
+import { chebyshev, distanceEntre, porteeEnCases, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { distinguerLesHomonymes, nomDe } from '../engine/nom';
@@ -235,13 +232,16 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
   (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
-/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`). DSLF 060 l.49 */
+/** Combien répondent à `summon`, les gens d'un poste moins nombreux de tous ceux qui n'y répondent pas (`sourdsALAppel`), les démons d'un Sort deux fois plus là où une
+ *  faille du lieu les double. DSLF 060 l.49 ; VDM 14 l.266 */
 function effectifAppele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts): number {
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = bienDuPoste(get, caster, summon);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
   const parDR = summon.countParDR && { ...summon.countParDR, amount: valeurAuDR(summon.countParDR.amount, caster, opts, get().catalogue) };
-  return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque);
+  const doubles = opts.spellId !== undefined && 'creature' in summon && phenomenesOuverts(magieDuLieu(get(), caster), get().catalogue).some(({ phenomene }) => phenomene.daemonsDoubled)
+    && fichesDuGroupe('demon', get().catalogue).some(({ id }) => id === summon.creature.id);
+  return Math.max(0, valeurDeLInvocation(get, caster, summon.count, opts) + slBonus(opts, parDR) - manque) * (doubles ? 2 : 1);
 }
 
 /** Les ids que `idDe` donne aux créatures de `summon`, nées sans dé ; `null` quand leur fiche du bestiaire en demande : ils tombent

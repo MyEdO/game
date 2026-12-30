@@ -53,6 +53,7 @@ import { PSY, difficulteDEntreeEnFrenesie } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
+import { rituelAuxChoix } from './surincantation';
 import { moveReachFor, enCourant, tileKey, tileFromKey, arretSurLeChemin } from '../monde/path';
 import type { Pt } from '../monde/path';
 import { bus, EVT } from '../bus';
@@ -294,10 +295,10 @@ export function jetNaturelDeFocalisation(
   };
 }
 
-/** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`).
- *  HEPG 35 l.29 ; EDOC 13 l.416 */
+/** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`),
+ *  sous les choix de son Rituel (`meta.rituel`). HEPG 35 l.29 ; EDOC 13 l.416 */
 export function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
-  const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
+  const sort = rituelAuxChoix(garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé'), step.meta?.rituel);
   const { domaine, canal } = step.meta ?? {};
   return { ...sort, ...(domaine ? { domain: { id: String(domaine) } as SpellData['domain'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }

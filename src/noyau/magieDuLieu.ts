@@ -5,7 +5,7 @@
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { lieuChange, phenomeneEnCours, type ChangementDuLieu, type MagicEnvironment } from '../engine/magicEnvironment';
+import { lieuChange, palierDuLieu, phenomeneEnCours, type ChangementDuLieu, type MagicEnvironment } from '../engine/magicEnvironment';
 import { entreeDeRefus } from '../engine/journal';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
@@ -62,7 +62,7 @@ function ecrireLaMagie(set: Set, s: Jeu, id: string, magie: Scene['magie']): voi
 
 /** La scène de la pierre gardienne la plus proche du lieu du groupe sur la ligne de force `ligne`, en amont ou en aval : la magie coule vers
  *  l'ouest de la carte, où est le Grand Vortex (valeur maison, #6925). En amont, aucune quand elle est de celles qui empêchent une jonction de
- *  se saturer. VDM 02 l.426 ; VDM 14 l.148, l.167, l.204 */
+ *  se saturer ou où ne se propage pas la Saturation. VDM 02 l.426 ; VDM 14 l.152, l.167, l.173, l.204 */
 function megalitheVoisin(s: Jeu & { readonly catalogue: Catalogue }, { ligne, sens }: NonNullable<ChangementDuLieu['voisin']>): string | undefined {
   const { worldMap: carte, catalogue: cat } = s, ici = lieuDuGroupe(s);
   if (!carte || !ici) return undefined;
@@ -71,7 +71,7 @@ function megalitheVoisin(s: Jeu & { readonly catalogue: Catalogue }, { ligne, se
     const vers = (noeuds.get(p.id)?.pos.x ?? x) - x;
     if (p.scene.id === ici.scene.id || (sens === 'amont' ? vers <= 0 : vers >= 0)) return [];
     const phenomenes = phenomenesDeLaScene(s, p.scene.id), fiches = phenomenes.flatMap((o) => findArcanePhenomenonById(o.id, cat) ?? []);
-    return phenomenes.some((o) => o.id === ligne.id) && fiches.some((f) => f.kind === 'pierre-gardienne') ? [{ scene: p.scene.id, tempere: fiches.some((f) => f.saturation?.preventsJonctionSaturee) }] : [];
+    return phenomenes.some((o) => o.id === ligne.id) && fiches.some((f) => f.kind === 'pierre-gardienne') ? [{ scene: p.scene.id, tempere: fiches.some((f) => f.saturation?.preventsJonctionSaturee || f.saturation?.blocksPropagation) }] : [];
   })[0];
   return la && !(sens === 'amont' && la.tempere) ? la.scene : undefined;
 }
@@ -120,13 +120,13 @@ function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: C
 }
 
 /**
- * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`) et de tout site (`siteDeLActivite`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * L'état magique du lieu de `etat`, au palier de Saturation où l'a mené le temps (`palierDuLieu`), vide hors de toute scène (`sceneDuLieu`) et de tout site (`siteDeLActivite`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
  * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
  * tient dans ce rayon de sa case. TT 11 l.444
  */
 export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos' | 'gameTime'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
-  const declare = sceneDuLieu(etat)?.magie ?? siteDeLActivite(etat, lanceur) ?? {};
-  const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) } : declare;
+  const magie = sceneDuLieu(etat)?.magie, declare = magie ?? siteDeLActivite(etat, lanceur) ?? {}, saturationLevelId = magie && palierDuLieu(magie, etat.gameTime, catalogueDu(etat));
+  const lieu = declare.phenomena ? { ...declare, ...(saturationLevelId === undefined ? {} : { saturationLevelId }), phenomena: declare.phenomena.filter((o) => phenomeneEnCours(o, etat.gameTime) && dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [
     ...effetsAgissants(lanceur).filter((e) => !e.phenomene?.auLieu),

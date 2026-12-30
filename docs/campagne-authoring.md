@@ -488,6 +488,9 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
+Sous cette règle, le palier déclaré vaut au début de la partie, puis `palierDuLieu` le fait avancer avec le temps, selon la
+`saturation` des phénomènes du lieu : déclarez-les ensemble (une ligne de force naturelle le monte, une artificielle le baisse).
+
 ## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,

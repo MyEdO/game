@@ -77,13 +77,13 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
 export const sorteDuRituel = (spell: Pick<SpellData, 'ritual'>, rituel: Pick<RituelEnCours, 'sorte'> | undefined) =>
   (rituel?.sorte === undefined ? undefined : spell.ritual?.sortes?.find((x) => x.id === rituel.sorte));
 
-/** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée et aux effets
- *  de sa sorte. VDM 02 l.446-464, l.567, l.620, l.718 */
+/** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée, aux effets et aux
+ *  composants de sa sorte. VDM 02 l.434-464, l.567, l.620, l.718 */
 export function rituelAuxChoix<S extends SpellData>(spell: S, rituel: Pick<RituelEnCours, 'cn' | 'sorte'> | undefined): S {
-  const { duration, effects } = sorteDuRituel(spell, rituel) ?? {};
+  const { duration, effects, composants } = sorteDuRituel(spell, rituel) ?? {};
   const cn = spell.cn === null ? rituel?.cn : undefined;
-  return duration === undefined && effects === undefined && cn === undefined ? spell
-    : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }) };
+  return duration === undefined && effects === undefined && composants === undefined && cn === undefined ? spell
+    : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }), ...(composants && spell.ritual ? { ritual: { ...spell.ritual, composants } } : {}) };
 }
 
 /** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 12 l.48 ; VDM 02 l.620 */
