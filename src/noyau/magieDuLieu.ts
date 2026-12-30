@@ -12,7 +12,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { valeurSansTirage } from '../engine/formule';
 import { porteeEnCases } from '../engine/grid';
 import { echelleDe } from '../geometry/grid';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { sceneDuLieu as sceneDeLaPlace } from './monde/registreDesScenes';
 import { lieuxALaRonde } from './milieuxDeLaCarte';
@@ -53,13 +53,19 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   return enScene && !etat.interlude ? etat.scene : null;
 }
 
+/** L'état magique du site où `lanceur` accomplit son Rituel entre deux aventures (`InterludeHeroState.site`). VDM 02 l.775 */
+function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment | undefined {
+  const site = etat.interlude?.perHero[lanceur.id]?.site;
+  return site && entreeDe('activities', site.activite, catalogueDu(etat))?.sites?.find((x) => x.id === site.id)?.etatMagique;
+}
+
 /**
- * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
+ * L'état magique du lieu de `etat`, vide hors de toute scène (`sceneDuLieu`) et de tout site (`siteDeLActivite`). S'y ajoutent les phénomènes que l'op `phenomene` a posés ou
  * neutralisés pour `lanceur`, ou pour tout le lieu sur l'un des présents ; un phénomène à `radiusM` n'y vaut que pour un lanceur qui se
  * tient dans ce rayon de sa case. TT 11 l.444
  */
 export function magieDuLieu(etat: EtatDuLieu & Pick<Jeu, 'battle' | 'party' | 'partyPos'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment {
-  const declare = sceneDuLieu(etat)?.magie ?? {};
+  const declare = sceneDuLieu(etat)?.magie ?? siteDeLActivite(etat, lanceur) ?? {};
   const lieu = declare.phenomena ? { ...declare, phenomena: declare.phenomena.filter((o) => dansSonRayon(etat, o, lanceur)) } : declare;
   const presents = etat.battle?.combatants ?? etat.party;
   const effets = [

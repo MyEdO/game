@@ -53,6 +53,7 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from './catalogueDu';
+import { isOutOfAction } from './conditions';
 import type { RaisonDuRefus } from './journal';
 import {
   dansLeCreneau,
@@ -384,6 +385,8 @@ export interface FaitsDuLieu {
   readonly milieux: readonly string[];
   /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui. HEPG 47 l.228 ; Lustria 53 l.136 */
   readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde']) => readonly string[];
+  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 02 l.647 */
+  readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
   readonly foeInLoS: boolean;
@@ -834,7 +837,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
-    case 'phenomene': return cond.est.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
+    case 'phenomene': {
+      const palier = faitLu(ctx, cond.kind, 'saturation');
+      return !!cond.saturation?.some((id) => id === palier) || !!cond.est?.some((id) => faitLu(ctx, cond.kind, 'phenomenes')?.(cond.kmALaRonde).includes(id));
+    }
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'parCeSort': {
@@ -943,7 +949,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (who) return !!pnj && (sort ? isSpellActive(sort.id, undefined, [pnj], [], cat) : id !== undefined && effetAgit(pnj, id, surLeSort?.id));
       return matchParty(ctx, 'any', (m) => (sort ? isSpellActive(sort.id, undefined, [m], [], cat) : id !== undefined && effetAgit(m, id, surLeSort?.id)));
     }
-    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1)));
+    case 'talent': {
+      const cadre = cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx;
+      const porte = (m: MembreDuGroupe): boolean => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec }) && (t.times ?? 1) >= (cond.rang ?? 1));
+      if (cond.nombre === undefined) return matchParty(cadre, cond.who ?? 'any', porte);
+      return (cadre.party ?? []).filter((m) => m.id !== ctx.caster?.id && !m.dead && !isOutOfAction(m, cat) && porte(m)).length >= cond.nombre;
+    }
     case 'sorts': return matchParty(ctx, cond.who ?? 'any', (m) => (cond.domain ? domainSpellsKnown({ ...m, spells: m.spells?.filter((id) => !cond.hors?.some((x) => x === id)) }, cond.domain.id, cat) : (m.spells ?? []).filter((id) => cond.spells?.some((x) => x === id)).length) >= cond.min);
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'race': return matchParty(ctx, cond.who ?? 'any', (m) => entreeDe('species', m.species, cat)?.refChar.id === cond.id);

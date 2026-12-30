@@ -60,6 +60,8 @@ export interface InterludeHeroState {
   favorProgress?: string[];
   /** L'Activité que le héros compose (`fenetreChoisir('interlude', …)`), que le choix `pratiquer` conclut. */
   composition?: CompositionDActivite;
+  /** Où le héros accomplit son Rituel : le site `id` de l'Activité `activite` (`ActivityDef.sites`), lu par `magieDuLieu`. VDM 02 l.775 */
+  site?: { activite: ActivityDef['id']; id: string };
   /** A fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
   aBanque?: true;
 }

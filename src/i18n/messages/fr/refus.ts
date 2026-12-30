@@ -794,6 +794,7 @@ export const refus = {
   'refus.rituelNoSelection': '{qui} : aucun Rituel à accomplir, ni appris ni lu dans un grimoire.',
   'refus.rituelSansBete': '{sort} : {qui} n’a auprès de lui aucune bête que ce Rituel puisse viser.',
   'refus.rituelSansFamilier': '{sort} : aucun Domaine de {qui} ne crée de familier.',
+  'refus.rituelHorsDomaine': '{sort} : aucun Talent de {qui} ne lui ouvre ce Rituel.',
   'refus.rituelDUnFamilier': '{sort} : {qui} est un familier et ne peut en avoir un.',
   'refus.traitContraireAuFamilier': '{trait} ôterait à {familier} ce qui en fait un.',
   'refus.rituelBeteDejaLiee': '{animal} porte déjà {trait}.',

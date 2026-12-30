@@ -118,8 +118,8 @@ export interface IncantationDue {
 export type IncantationEnCours = IncantationDue & PendingBase;
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
- *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures, le Domaine choisi pour ce qu'il crée et le
- *  `familier` qu'il crée. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
+ *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures et son `site`, la scène qu'il ne peut quitter (`lieu`,
+ *  absente entre deux aventures), le Domaine choisi pour ce qu'il crée et le `familier` qu'il crée. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
 export interface RituelEnCours {
   lanceurId: string;
   sort: string;
@@ -127,6 +127,8 @@ export interface RituelEnCours {
   grimoire?: true;
   niMods: CastingNumberMod[];
   activite?: string;
+  site?: string;
+  lieu?: string;
   domaine?: CreationDuRituel['domain']['id'];
   familier?: FamilierDuRituel;
 }

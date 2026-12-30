@@ -18,6 +18,8 @@ import { garanti } from '../lib/garanti';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { pratiquer } from './interlude.testkit';
 import { refusDuChoix } from './choixDeFenetre';
+import { niModsDuRituel } from './rituelFlow';
+import { niSansFocalisation } from '../engine/magic';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { initialNet } from './etat';
 import { intentAllowedFor, withActingSeat } from './netOwnership';
@@ -86,10 +88,10 @@ const payer = (b: Banc, choix = 'chance') => { expect(etape(b)?.kind).toBe('choi
 const focaliser = (b: Banc, de = REUSSI) => { surLeTour(b); jouer(b, 'focaliser'); expect(etape(b)?.kind).toBe('focalisation'); jouer(b, undefined, de); };
 const focaliserN = (b: Banc, rounds: number) => { for (let i = 0; i < rounds; i++) focaliser(b); };
 /** Incante au d100 `de`, puis draine ce que l'Incantation ouvre. */
-const incanter = (b: Banc, de = REUSSI) => {
+const incanter = (b: Banc, de = REUSSI, sort = RITUEL) => {
   surLeTour(b);
   jouer(b, 'incanter');
-  expect(incantationEnCours(b.getState())?.spellId).toBe(RITUEL);
+  expect(incantationEnCours(b.getState())?.spellId).toBe(sort);
   jeterLIncantation(b.getState());
   b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));
   b.actions.jetValider('cascade');
@@ -521,7 +523,7 @@ describe('Les refus du Rituel, avant toute dépense', () => {
   });
 
   it('un Rituel appris que le jeu ne joue pas encore se montre, refusé avec sa raison', () => {
-    const nonJoue = 'creer-une-pierre-de-pouvoir';
+    const nonJoue = 'creer-un-fabrique';
     const { banc, id } = ouvrir({ sorts: [nonJoue] });
     expect(garanti(entreeDe('spells', nonJoue, catalogueDuProcessus()), nonJoue, 'Rituel').isRitual).toBe(true);
     expect(tenter(banc, id, nonJoue)).toEqual({ motif: 'rituelNonJouable', sort: { id: nonJoue } });
@@ -596,5 +598,148 @@ describe('Le Rituel rompu déclenche l’attribut du Domaine de son lanceur (TOS
       return [(heros(banc).corruption ?? 0) - avant, objets(banc, 'baton-enchante').length];
     };
     expect([jouerJusquAu(MANQUE, 1), jouerJusquAu(REUSSI, ROUNDS_ACTIVITE)]).toEqual([[1, 0], [0, 1]]);
+  });
+});
+
+const PIERRE = 'creer-une-pierre-de-pouvoir';
+const JONCTION = { phenomena: [{ id: 'jonction-tellurique' }] };
+const sortDe = (b: Banc, id: string) => garanti(entreeDe('spells', id, b.getState().catalogue), id, 'Rituel');
+/** Le groupe reçoit `n` membres doués de Seconde vue. */
+const avecApprentis = (b: Banc, n: number) => b.setState((s) => ({ party: [...s.party, ...Array.from({ length: n }, (_, i) => {
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Apprenti ${i}`, seed: 2 + i });
+  return { ...h, talents: [...h.talents, { talentId: 'seconde-vue', times: 1 }] };
+})] }));
+const relire = (b: Banc): Banc => {
+  const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), '2026-12-22T00:00:00Z')), null, b.getState().catalogue);
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return ouvrirLeBanc({ graine: 13, desFixes: true, etat: chargerLaSave(lue, b.getState().catalogue).etat });
+};
+
+describe('Créer une pierre de pouvoir (VDM 02 l.535-547, l.769-777)', () => {
+  it.each([[['feu'], undefined, 'rubis-igne'], [['feu', 'mort'], 'mort', 'mortegemme']] as const)('en Activité, un sorcier de %j l’accomplit seul à une Jonction, au quart du NI, et reçoit la pierre de son Domaine', (domaines, choisi, pierre) => {
+    const { banc, id } = ouvrir({ sorts: [PIERRE], domaines: [...domaines] });
+    const avant = [activites(banc), banc.getState().gameTime];
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: PIERRE });
+    if (choisi) { expect(etape(banc)).toMatchObject({ kind: 'domaineDuRituel', label: 'Créer une pierre de pouvoir (NI 16) : Domaine' }); jouer(banc, choisi); }
+    expect([etape(banc)?.kind, etape(banc)?.label]).toEqual(['tourDuRituel', 'Créer une pierre de pouvoir, Jonction tellurique : 0 DR focalisés pour un NI de 16']);
+    expect([activites(banc), banc.getState().gameTime]).toEqual([avant[0]! - 1, avant[1]]);
+    focaliserN(banc, 3);
+    incanter(banc, REUSSI, PIERRE);
+    draineCascade(banc.getState);
+    expect(heros(banc).items!.flatMap((i) => (['saphir-veritable', 'mortegemme', 'ambrespectre', 'luminante', 'rubis-igne', 'pierre-d-or', 'cristal-de-brume', 'vitaellum'].includes(i.trappingId!) ? [i.trappingId] : []))).toEqual([pierre]);
+  });
+
+  /** Le même, dans une scène d'état magique `magie`, entouré de `apprentis`. */
+  const enScene = (apprentis: number, magie?: object) => {
+    const ouvert = ouvrir({ sorts: [PIERRE], interlude: false });
+    reglerLaPartie('magie-vdm-environnementale', false);
+    if (magie) ouvert.banc.setState((s) => ({ scene: { ...s.scene!, magie } }) as never);
+    avecApprentis(ouvert.banc, apprentis);
+    return ouvert;
+  };
+  const motif = (b: Banc, id: string) => { b.setState({ refus: null }); b.actions.focaliserLeSort(id, PIERRE); return b.getState().refus?.raison.motif; };
+
+  it.each([[0, 'conditionDeLancement'], [1, 'conditionDeLancement'], [2, undefined]])('hors Activité, avec %i apprentis : %s', (n, attendu) => {
+    const { banc, id } = enScene(n);
+    heros(banc).talents = [...heros(banc).talents, { talentId: 'seconde-vue', times: 1 }];
+    expect(motif(banc, id)).toBe(attendu);
+  });
+
+  it('un apprenti hors d’état ne compte pas', () => {
+    const { banc, id } = enScene(2);
+    poserLEtat(banc.getState().party[1]!, COND.inconscient, 1, banc.getState().catalogue, { auteur: null });
+    expect(motif(banc, id)).toBe('conditionDeLancement');
+  });
+
+  it.each([[undefined, 64], [JONCTION, 32]])('hors Activité, 1d10 heures passent avant le premier tour, au NI du lieu, la règle environnementale éteinte', (magie, ni) => {
+    const { banc, id } = enScene(2, magie);
+    const avant = banc.getState().gameTime;
+    expect(motif(banc, id)).toBeUndefined();
+    expect(etape(banc)).toMatchObject({ kind: 'preparationDuRituel', actorId: id });
+    avanceEtapeCascade(banc.getState, () => 7);
+    expect(banc.getState().gameTime - avant).toBe(7 * 60);
+    expect(etape(banc)?.label).toBe(`Créer une pierre de pouvoir : 0 DR focalisés pour un NI de ${ni}`);
+  });
+
+  it.each(['preparationDuRituel', 'tourDuRituel'])('quitter la scène à l’étape %s le fait échouer ; la save ne le fait pas', (genre) => {
+    const ouvert = enScene(2);
+    const autre = { ...testScene(), id: 'ailleurs' };
+    const ici = { ...testScene(), id: 'ici' };
+    ouvert.banc.getState().chargerLeProjet({ scenes: [ici, autre], entryId: 'ici', projet: null } as never);
+    draineCascade(ouvert.banc.getState);
+    expect(motif(ouvert.banc, ouvert.id)).toBeUndefined();
+    if (genre === 'tourDuRituel') avanceEtapeCascade(ouvert.banc.getState, () => 1);
+    const banc = relire(ouvert.banc);
+    expect(etape(banc)?.kind).toBe(genre);
+    banc.getState().quitterLaScene('ailleurs');
+    expect(banc.getState().scene?.id).toBe('ailleurs');
+    draineCascade(banc.getState, 200, () => 1, () => 'focaliser');
+    expect([etape(banc), rituelAuJournal(banc), heros(banc).focus]).toEqual([undefined, 1, undefined]);
+  });
+
+  it('un lanceur qui n’a plus le Talent d’un Domaine du Rituel appris ne l’accomplit plus (VDM 02 l.381)', () => {
+    const { banc, id } = enScene(2);
+    heros(banc).talents = heros(banc).talents.map((x) => (x.talentId === 'magie-des-arcanes' ? { ...x, spec: 'dhar' } : x));
+    expect(motif(banc, id)).toBe('rituelHorsDomaine');
+    const { catalogue, forgerUnId } = banc.getState();
+    applyOps(heros(banc), [{ op: 'sortOuvert', spell: { id: PIERRE }, duree: { scale: 'rounds', left: 3 } } as never], { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Sort ouvert' });
+    expect(motif(banc, id), 'un effet qui ouvre le Rituel tient lieu de Talent').not.toBe('rituelHorsDomaine');
+  });
+
+  it('Lier un esprit à une pierre de pouvoir est aussi réduit de moitié à une Jonction (VDM 02 l.738)', () => {
+    const ni = (magie?: object) => { const { banc } = enScene(0, magie); const s = banc.getState(); const sort = sortDe(banc, 'lier-un-esprit-a-une-pierre-de-pouvoir'); return niSansFocalisation(sort, heros(banc), {}, s.catalogue, niModsDuRituel(s, heros(banc), sort)); };
+    expect([ni(), ni(JONCTION), ni({ phenomena: [{ id: 'portail-magique' }] }), ni({ phenomena: [{ id: 'cercle-d-oghams' }] })]).toEqual([32, 16, 16, 32]);
+  });
+});
+
+describe('Le lieu qu’un Rituel exige (VDM 02 l.440, l.647, l.775)', () => {
+  const CORROMPRE = 'corrompre-une-pierre-gardienne';
+  const SATURE = 'art-de-la-malediction';
+  const rien = { kind: 'sequence' as const, etapes: [] };
+  const effects = { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'caster' as const, ops: [{ op: 'giveTrapping' as const, objet: { id: 'baton-de-combat' } }] } };
+  poserLeDataset('spells', (livre) => livre.map((s) => (s.id === CORROMPRE ? { ...s, effects, echec: rien }
+    : s.id === SATURE ? { ...s, effects, echec: rien, conditionDeLancement: { kind: 'phenomene', saturation: ['elevee', 'extreme'] } } : s)) as never);
+  const sorcier = (sort: string, interlude: boolean) => {
+    const ouvert = ouvrir({ sorts: [sort], interlude });
+    const domaine = sortDe(ouvert.banc, sort).ritual!.domains![0]!;
+    heros(ouvert.banc).talents = [...heros(ouvert.banc).talents, { talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];
+    heros(ouvert.banc).skills = [...heros(ouvert.banc).skills, { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 35 }];
+    return ouvert;
+  };
+  const motifIci = (sort: string, magie: object) => {
+    const { banc, id } = sorcier(sort, false);
+    reglerLaPartie('magie-vdm-environnementale', false);
+    banc.setState((s) => ({ scene: { ...s.scene!, magie } }) as never);
+    banc.actions.focaliserLeSort(id, sort);
+    return banc.getState().refus?.raison.motif ?? etape(banc)?.kind;
+  };
+
+  it('Corrompre une pierre gardienne ne s’accomplit qu’à une pierre gardienne', () => {
+    expect([{}, { phenomena: [{ id: 'cercle-d-oghams' }] }, { phenomena: [{ id: 'pierre-gardienne-isolation' }] }].map((m) => motifIci(CORROMPRE, m)))
+      .toEqual(['conditionDeLancement', 'conditionDeLancement', 'tourDuRituel']);
+  });
+
+  it('en Activité, le seul site qui la remplit se prend sans se poser', () => {
+    const { banc, id } = sorcier(CORROMPRE, true);
+    pratiquer(banc.getState, id, ACTIVITE, { spellId: CORROMPRE });
+    expect(etape(banc)?.label).toBe('Corrompre une pierre gardienne, Pierre gardienne : 0 DR focalisés pour un NI de 30');
+    expect(banc.getState().interlude!.perHero[id]!.site).toEqual({ activite: ACTIVITE, id: 'pierre-gardienne' });
+  });
+
+  it('une Saturation se juge sur ce que le lieu déclare, la règle environnementale éteinte', () => {
+    expect([{}, { saturationLevelId: 'normale' }, { saturationLevelId: 'elevee' }].map((m) => motifIci(SATURE, m)))
+      .toEqual(['conditionDeLancement', 'conditionDeLancement', 'tourDuRituel']);
+  });
+
+  it('en Activité, deux sites qui la remplissent se choisissent, sans rien coûter à qui renonce', () => {
+    const { banc, id } = sorcier(SATURE, true);
+    const avant = activites(banc);
+    const ouvrirLeChoix = () => { pratiquer(banc.getState, id, ACTIVITE, { spellId: SATURE }); expect([etape(banc)?.kind, etape(banc)?.options?.map((x) => x.key)]).toEqual(['siteDuRituel', ['saturation-elevee', 'saturation-extreme', 'renoncer']]); };
+    ouvrirLeChoix();
+    jouer(banc, 'renoncer');
+    expect([etape(banc), activites(banc)]).toEqual([undefined, avant]);
+    ouvrirLeChoix();
+    jouer(banc, 'saturation-extreme');
+    expect([etape(banc)?.kind, activites(banc), banc.getState().interlude!.perHero[id]!.site?.id]).toEqual(['tourDuRituel', avant - 1, 'saturation-extreme']);
   });
 });

@@ -213,7 +213,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'domaineNonPratique': return { qui: r.qui, domaine: refLabel('domains', r.domaine, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'cibleInattaquable': return { qui: r.qui, ...(r.sort && { sort: refLabel('spells', r.sort, undefined, cat) }) };
-    case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
+    case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'rituelHorsDomaine': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: libelleDeLaCible(r.raison, cat) }) };

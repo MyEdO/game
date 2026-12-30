@@ -8416,7 +8416,48 @@
         }
       ]
     },
-    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site que MJ et Joueur conviendraient s’offre au lanceur, quand il remplit la condition du Rituel ou change son NI.",
+    "sites": [
+      {
+        "id": "saturation-elevee",
+        "label": "Lieu de Saturation Élevée",
+        "etatMagique": {
+          "saturationLevelId": "elevee"
+        }
+      },
+      {
+        "id": "saturation-extreme",
+        "label": "Lieu de Saturation Extrême",
+        "etatMagique": {
+          "saturationLevelId": "extreme"
+        }
+      },
+      {
+        "id": "jonction",
+        "label": "Jonction tellurique",
+        "etatMagique": {
+          "phenomena": [
+            {
+              "id": "jonction-tellurique"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pierre-gardienne",
+        "label": "Pierre gardienne",
+        "etatMagique": {
+          "phenomena": [
+            {
+              "id": "pierre-gardienne-attraction"
+            },
+            {
+              "id": "ligne-de-force-artificielle"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ameliorer-un-familier",

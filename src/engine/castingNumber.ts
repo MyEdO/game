@@ -49,8 +49,8 @@ export interface CastingNumberScope {
 
 /**
  * Un modificateur de NI en DONNÉE. Ordre d'application FIXE, arbitrage MAISON [entériné 2026-08-03]
- * là où aucun passage ne règle le cumul de deux porteurs : facteur (`multiply` puis `divide`,
- * arrondi par `round`), puis `delta`, puis le plancher `min` du modificateur.
+ * là où aucun passage ne règle le cumul de deux porteurs : facteur (`multiply` puis `divide`),
+ * puis `delta`, puis le plancher `min` du modificateur. Le NI s'arrondit une fois, à la fin (`round`) : valeur maison, #6925.
  */
 export interface CastingNumberMod {
   /** NI multiplié (`VDM 12 l.645` : ×2 pour un Sort lu au grimoire, ×4 pour un Rituel). */
@@ -109,12 +109,12 @@ export function castingNumberScopeMatches(scope: CastingNumberScope | undefined,
   return false;
 }
 
-/** Applique UN modificateur (facteur → delta → plancher du modificateur). Une division sans sens
+/** Applique UN modificateur (facteur → delta → plancher du modificateur), sans arrondir. Une division sans sens
  *  d'arrondi déclaré ne s'applique pas : le RAW l'imprime toujours, l'omettre serait une devinette. */
 function applyMod(ni: number, mod: CastingNumberMod): number {
   let v = ni;
   if (mod.multiply != null) v *= mod.multiply;
-  if (mod.divide != null && mod.round) v = mod.round === 'superieur' ? Math.ceil(v / mod.divide) : Math.floor(v / mod.divide);
+  if (mod.divide != null && mod.round) v /= mod.divide;
   if (mod.delta != null) v += mod.delta;
   if (mod.min != null) v = Math.max(mod.min, v);
   return v;
@@ -122,17 +122,16 @@ function applyMod(ni: number, mod: CastingNumberMod): number {
 
 /**
  * NI EFFECTIF d'un Sort/Rituel : le NI imprimé, passé par tous les modificateurs dont la portée
- * tient, dans l'ordre de la liste, planché à `CASTING_NUMBER_FLOOR`. PUR.
+ * tient, dans l'ordre de la liste, arrondi une seule fois (à l'inférieur si toutes ses divisions s'y arrondissent),
+ * planché à `CASTING_NUMBER_FLOOR`. PUR.
  */
 export function effectiveCastingNumber(
   base: number,
   subject: CastingNumberSubject,
   mods: readonly CastingNumberMod[] = [],
 ): number {
-  let ni = base;
-  for (const mod of mods) {
-    if (!castingNumberScopeMatches(mod.scope, subject)) continue;
-    ni = applyMod(ni, mod);
-  }
-  return Math.max(CASTING_NUMBER_FLOOR, ni);
+  const admis = mods.filter((mod) => castingNumberScopeMatches(mod.scope, subject));
+  const ni = admis.reduce(applyMod, base);
+  const arrondis = admis.flatMap((mod) => (mod.divide != null && mod.round ? [mod.round] : []));
+  return Math.max(CASTING_NUMBER_FLOOR, !arrondis.length ? ni : arrondis.includes('superieur') ? Math.ceil(ni) : Math.floor(ni));
 }

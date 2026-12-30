@@ -70,11 +70,12 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
  *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
  *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'travelPlan' | 'vessel' | 'battle' | 'scene' | 'facing' | 'catalogue'> } {
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly compagnie: ConditionCtx['compagnie']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'travelPlan' | 'vessel' | 'battle' | 'scene' | 'facing' | 'catalogue'> } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
   const lieu: ReturnType<typeof faitsDuLieu> = {
     get monde() { return conditionCtxDe(get()).monde; },
+    get compagnie() { return conditionCtxDe(get()).compagnie; },
     get voyage() { return get(); },
     entreesDuMonde: (lanceur) => (source) => {
       const s = get();
@@ -120,6 +121,10 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get(), { phenomena = [], poses = [] } = magieDuLieu({ ...s, interlude: s.interlude ?? null }, c);
         const alentour = kmALaRonde === undefined ? [] : phenomenesALaRonde(s, valeurSansTirage(kmALaRonde, c, catalogueDu(s)));
         return [...[...phenomena, ...poses].map(({ id }) => id), ...alentour];
+      },
+      get saturation() {
+        const s = get();
+        return magieDuLieu({ ...s, interlude: s.interlude ?? null }, c).saturationLevelId;
       },
       get enEspaceClos() {
         const s = get();

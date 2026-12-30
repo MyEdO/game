@@ -65520,6 +65520,16 @@
       "kind": "sequence",
       "etapes": []
     },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "pierre-gardienne-attraction",
+        "pierre-gardienne-refraction",
+        "pierre-gardienne-attenuation",
+        "pierre-gardienne-isolation",
+        "pierre-gardienne-amplification"
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 28
@@ -65914,7 +65924,218 @@
     },
     "effects": {
       "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "cieux"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "saphir-veritable"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "mort"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "mortegemme"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "bete"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "ambrespectre"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "lumiere"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "luminante"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "feu"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "rubis-igne"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "metal"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "pierre-d-or"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "ombres"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "cristal-de-brume"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "vie"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "vitaellum"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "echec": {
+      "kind": "sequence",
       "etapes": []
+    },
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "interlude"
+        },
+        {
+          "kind": "talent",
+          "id": "seconde-vue",
+          "nombre": 2,
+          "portee": "compagnie"
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -65938,8 +66159,35 @@
       "components": "Aucun.",
       "conditions": "Au moins deux apprentis doivent aider à trianguler le Vent de Magie désiré pour le dépôt aethyrique. Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.",
       "sacrifices": "Le lanceur de sorts et ses apprentis doivent passer 1d10 heures à préparer ce Rituel avant de l'entamer.",
-      "consequences": "Aucune."
-    }
+      "consequences": "Aucune.",
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "jonction-tellurique",
+              "jonction-saturee",
+              "faille-du-warp",
+              "portail-magique"
+            ]
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 02 l.541"
+            }
+          }
+        }
+      ],
+      "heuresDePreparation": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "maison": "Valeurs maison (#6925) : sont apprentis les autres membres valides de la compagnie qui ont le Talent Seconde vue, sans quoi nul ne perçoit le Vent à trianguler ; entre deux aventures, le Collège les prête et l’Activité comprend les heures de préparation."
   },
   {
     "id": "creer-une-propriete-de-pierre-gardienne",
@@ -66712,7 +66960,29 @@
       "components": "Aucun, mais une pierre de pouvoir et un élémentaire mineur (ou un esprit similaire) sont nécessaires.",
       "conditions": "Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.",
       "sacrifices": "Aucun sacrifice n'est requis.",
-      "consequences": "Aucune."
+      "consequences": "Aucune.",
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "jonction-tellurique",
+              "jonction-saturee",
+              "faille-du-warp",
+              "portail-magique"
+            ]
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 33,
+              "note": "VDM 02 l.738"
+            }
+          }
+        }
+      ]
     },
     "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; l’élémentaire mineur est le Petit élémentaire, le démon mineur le profil générique, l’âme un Fantôme. Valeurs maison révisables (#6255)."
   },

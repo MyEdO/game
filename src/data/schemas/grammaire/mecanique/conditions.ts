@@ -204,6 +204,8 @@ const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
   /** AA 12 l.43 ; HEPG 45 l.71 */
   rang: nommerNoeud(z.number().int().min(2).optional(), { nom: 'rang au moins' }),
+  /** VDM 02 l.541 */
+  nombre: nommerNoeud(z.number().int().min(1).optional(), { nom: 'membres valides au moins, sans le lanceur' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
   portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });
@@ -388,8 +390,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le navire calcule l’Humeur de Manann', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('calculDHumeur') }), { kind: { label: "type" } }), 'conditionDe', 'condition.calculDHumeur')),
     // VDM 15 l.335-339 ; VDM 12 l.147
     variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
-    // HEPG 47 l.228 ; Lustria 53 l.136
-    variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }), kmALaRonde: formuleSansTirageSchema.optional() }), { kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
+    // HEPG 47 l.228 ; Lustria 53 l.136 ; VDM 02 l.647
+    variante('Phénomène de la magie du lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('phenomene'), est: refs('phenomeneArcanique', { min: 1 }).optional(), saturation: refs('palierDeSaturation', { min: 1 }).optional(), kmALaRonde: formuleSansTirageSchema.optional() })
+      .refine((c) => !!c.est || !!c.saturation, { path: ['est'], message: 'Condition « phenomene » : un phénomène (« est »), un palier de Saturation (« saturation »), ou les deux, dont un suffit.' })
+      .refine((c) => !c.kmALaRonde || !!c.est, { path: ['kmALaRonde'], message: '« kmALaRonde » cherche un phénomène alentour : écrire « est ».' }), { saturation: { label: "paliers de Saturation", hint: "Avec des phénomènes, l’un ou l’autre suffit", texte: { regime: "technique" } }, kind: { label: "type" }, kmALaRonde: { label: "à la ronde (km)", hint: "Vide : au lieu même", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, est: { label: "phénomènes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.phenomene')),
     // LDB 48 l.335-365 ; LDB 42 l.159-165 ; VDM 10 l.412
     variante('Regarde dans la direction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regarde'), vers: enumNomme({ caster: LIBELLES_D_ACTEUR.caster, point: 'le point visé', feu: 'un feu qui brûle' }), feuMaxM: z.number().positive().optional(), /** VDM 10 l.311 ; VDM 07 l.299 */ auContact: z.literal(true).optional(), who: enumNomme({ adversaire: 'un adversaire du lanceur' }).optional() })
       .refine((c) => c.feuMaxM === undefined || c.vers === 'feu', { path: ['feuMaxM'], message: '« feuMaxM » borne un feu : écrire « vers: feu ».' })

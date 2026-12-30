@@ -9,7 +9,7 @@ import { overcastAxesFor, drRestantsDeSurincantation } from '../../engine/overca
 import { optionsDuLancement, optionsPrises } from '../../engine/optionsDuLancement';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { optionDesignee } from '../../engine/optionsDuChoix';
-import { spellOps, reecrireLesOps } from '../../engine/flowCore';
+import { avecLArgument, spellOps, reecrireLesOps } from '../../engine/flowCore';
 import type { faitsDuLieu } from '../faitsDuLieu';
 import type { Formula, FormuleSansTirage } from '../../engine/ops/formules';
 import { formesAuChoix } from '../../engine/formesAuChoix';
@@ -79,7 +79,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
- *  (`RituelEnCours.domaine` ; VDM 12 l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
+ *  (`RituelEnCours.domaine`, que lit aussi `domaineDeLObjet` ; VDM 12 l.48, l.723-732), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
 export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
@@ -90,7 +90,7 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
   const dirige = compose && cap ? reecrireLesOps(compose, (o) => (o.op === 'push' && o.direction === 'auChoix' ? { ...o, direction: cap } : o)) : compose;
   const { domaine, familier } = choix.rituel ?? {};
-  const effects = dirige && domaine ? reecrireLesOps(dirige, (o) => {
+  const effects = dirige && domaine ? reecrireLesOps(avecLArgument(dirige, { domaine }), (o) => {
     if (o.op === 'giveTrapping' && o.objet && !o.objet.spec) return { ...o, objet: { ...o.objet, spec: domaine } };
     if (o.op === 'naitreLeFamilier' && familier?.creature) return { ...o, creation: { creature: { id: familier.creature }, domain: { id: domaine }, traits: familier.traits } };
     return o;

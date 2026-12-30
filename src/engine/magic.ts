@@ -1295,9 +1295,11 @@ function niDuSort(spell: SpellLike, env: MagicEnvironment, niMods: readonly Cast
   const printed = (caster ? ritualReduction(caster, spell, cat)?.cn : undefined) ?? spell.cn;
   if (printed === null) return undefined;
   const lieu = castInfoIsPrayer(spell) ? [] : environmentNIMods(env, cat);
-  const auLieu = Math.max(...(spell.ventsDeMagie ?? [subject.domain]).map((domainId) =>
-    effectiveCastingNumber(printed, { ...subject, domain: domainId }, [...support, ...lieu])));
-  return effectiveCastingNumber(auLieu, subject, [...niMods, ...(caster ? niModsDuPorteur(caster, spell, subject, cat) : [])]);
+  const ensuite = [...niMods, ...(caster ? niModsDuPorteur(caster, spell, subject, cat) : [])];
+  return Math.max(...(spell.ventsDeMagie ?? [subject.domain]).map((domain) => effectiveCastingNumber(printed, subject, [
+    ...[...support, ...lieu].filter((m) => castingNumberScopeMatches(m.scope, { ...subject, domain })).map((m) => ({ ...m, scope: undefined })),
+    ...ensuite,
+  ])));
 }
 
 /** Les modificateurs de NI que porte `c` (op passive `castingNumberMod`), les Domaines de leur portée étendus à ceux que

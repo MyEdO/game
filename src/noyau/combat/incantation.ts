@@ -298,13 +298,17 @@ export const autrePart = (s: Parameters<typeof acteursEnJeu>[0] & Pick<Jeu, 'gam
   return acteursEnJeu(s).find(({ id, partDeSort: part }) => id !== caster.id && part?.sort === spell.id && part.domaine !== domaine && part.minute === s.gameTime);
 };
 
+/** La Condition `condition` tient-elle pour `caster`, sa `cible` et le lieu où ils se tiennent ? */
+export const conditionTenue = (s: JeuAvecCatalogue, caster: Combatant, condition: Condition, cible: Combatant = caster): boolean =>
+  evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: catalogueDu(s) }, faitsDuLieu(() => s)), catalogueDu(s));
+
 /** Le refus de lancer `spell` de `caster` sur `cible`, ou sur la case où `cible` se tient quand il vise un point : sa Condition de
  *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 13 l.370 */
 export function refusSelonLaCible(s: JeuAvecCatalogue, caster: Combatant, spell: SortJoue, cible: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { conditionDeLancement: condition, once: uneFois } = spell;
   if (cible.id !== caster.id && partsDuSort(spell, cat).length && autrePart(s, caster, spell, cat)?.id !== cible.id) return { motif: 'sortDeDeuxLanceurs', sort: { id: spell.id } };
-  if (condition && !evalCondition(condition, combatConditionCtx(cible, { caster, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => s)), cat)) {
+  if (condition && !conditionTenue(s, caster, condition, cible)) {
     return { motif: 'conditionDeLancement', sort: { id: spell.id }, condition };
   }
   const subis = uneFois && cible.sortsSubis?.[spell.id];

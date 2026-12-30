@@ -14,7 +14,6 @@
 export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'art-de-la-malediction', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'corrompre-une-pierre-gardienne', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'creer-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'graver-une-pierre-d-ogham', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'invocation-de-demon', occurrence: 1 },

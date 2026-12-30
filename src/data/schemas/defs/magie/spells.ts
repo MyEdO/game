@@ -13,6 +13,7 @@ import { perSLSchema } from '../../grammaire/valeurs/plages';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { enumNomme, coeurSchema } from '../../grammaire/valeurs/enums';
 import { castingKindSchema, castingNumberModSchema } from '../../grammaire/valeurs/incantation';
+import { deDeTirageSchema } from '../../grammaire/valeurs/des';
 import { armourBypassSchema, sujetDuJetSchema, objetsDuPrixSchema, cibleObjetSchema } from '../../grammaire/mecanique/valeursDOp';
 import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { triggeredEffectSchema, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
@@ -34,7 +35,7 @@ import {
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
-import { familierDuRituelSchema } from '../../grammaire/familierDuRituel';
+import { familierDuRituelSchema, niSousConditionSchema } from '../../grammaire/familierDuRituel';
 import { spellOps } from '../../../../engine/flowCore';
 import { avecUnBienDeLaCibleSchema } from '../../grammaire/sort';
 
@@ -45,8 +46,11 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'interlude',
 ]);
+
+/** La Condition que juge le lancement d'un sort. LDB 43 l.115 */
+const conditionDeLancementSchema = conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) => `Condition de lancement « ${hors.join(' », « ')} » : elle lit un état qu’un lancement ne porte pas.`);
 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
 const flowHorsDuLancer = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
@@ -88,11 +92,15 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
    *  (`lierLaBete`). ADE3 70 l.23 */
   niParBeteLiee: castingNumberModSchema.optional(),
+  /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 02 l.541, l.738 */
+  niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
   familier: familierDuRituelSchema.optional(),
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
   /** VDM 02 l.389 */
   sacrifice: flowHorsDuLancer.optional(),
+  /** VDM 02 l.543 */
+  heuresDePreparation: deDeTirageSchema.optional(),
   /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
   chaqueRound: flowHorsDuLancer.optional(),
 }), {
@@ -107,9 +115,11 @@ const ritualSchema = nommerChamps(z.strictObject({
   consequences: { label: 'Conséquences' },
   beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
   niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
+  niMods: { label: 'Modificateurs du NI selon le lieu' },
   familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
+  heuresDePreparation: { label: 'Heures de préparation', hint: 'Passées avant le premier tour, hors d’une Activité' },
   chaqueRound: { label: 'Épreuve de chaque Round' },
 });
 
@@ -184,7 +194,7 @@ const champs = {
   /** VDM 02 l.391 ; LDB 43 l.91 ; EDOC 13 l.327, l.519 */
   echec: flowHorsDuLancer.optional(),
   /** LDB 43 l.91, l.115 ; VDM 02 l.326 */
-  conditionDeLancement: conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) => `Condition de lancement « ${hors.join(' », « ')} » : elle lit un état qu’un lancement ne porte pas.`).optional(),
+  conditionDeLancement: conditionDeLancementSchema.optional(),
   /** LDB 42 l.86 ; EDOC 13 l.370 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
