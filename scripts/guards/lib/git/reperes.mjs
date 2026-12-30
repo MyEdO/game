@@ -27,6 +27,10 @@ export function racineSurDisque(dir = process.cwd()) {
   }
 }
 
+export const CONTRATS_DE_DERIVATION = [
+  { fonction: racineSurDisque, lectures: 'corpus', retour: { type: 'union', variantes: [{ type: 'racineGit', argument: 0 }, { type: 'null' }] } },
+]
+
 /**
  * La variable d'environnement d'une git FEINTE (#2225, #2114) : une liste JSON de règles
  * `{ si: string[], status: number, stdout?: string, stderr?: string }`, ou `{ si: string[], absent: true }`
