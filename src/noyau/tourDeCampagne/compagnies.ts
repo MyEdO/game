@@ -3,7 +3,7 @@ import { memeCleDObjectif } from '../etat';
 import type { Compagnie, Jeu, Objective } from '../etat';
 import type { Combatant } from '../../engine/types';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { IdDeCompagnie } from '../designations';
+import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import { entreeDeNarration } from '../../engine/journal';
 import { noeudsDuLieu, tenantDe } from '../../engine/factions';
 import { ciblesDuGrief, griefsDuMonde } from '../griefs';
@@ -23,7 +23,8 @@ import {
   videeParLaMort,
   aDesCaptifs,
 } from '../compagnies';
-import { designeLeLieu } from '../worldMap';
+import { bateauxAQuai } from '../bateauDuVoyage';
+import { designeLeLieu, placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
 import { solderCeQuiSEnVa } from '../effets/effets';
 import { reprendreLesDetenus } from '../justiceFlow';
@@ -79,14 +80,20 @@ export function daterLesCompagniesLibres(get: Get, set: Set): void {
   }) }));
 }
 
-/** La compagnie pilotée `c` de `s`, à un lieu, que son profil arme d'un navire (`ProfilDeCompagnie.vehicules`), n'en a-t-elle plus aucun ? PUR. MyEdO/game#8024 */
+/** Le profil `profil` arme-t-il ses compagnies d'un navire (`ProfilDeCompagnie.vehicules`) ? PUR. MyEdO/game#8024 */
+export const armeUnNavire = (s: Pick<Jeu, 'profilsDeCompagnie'> & Partial<CatalogueDeLaPartie>, profil: IdDeProfil): boolean =>
+  !!s.profilsDeCompagnie[profil]?.vehicules?.some((v) => entreeDe('vehicles', v, catalogueDu(s))?.ship);
+
+/** La compagnie pilotée `c` de `s`, à un lieu, que son profil arme d'un navire (`armeUnNavire`), n'en a-t-elle plus aucun, ou, à un port (`MapPlace.port`), aucun
+ *  à ce quai (`bateauxAQuai`) ? PUR. MyEdO/game#8024 */
 function sansSonNavire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
-  const vehicules = c.position && c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.vehicules;
-  return !!vehicules?.some((v) => entreeDe('vehicles', v, catalogueDu(s))?.ship)
-    && !s.possessions.some((p) => p.nature === 'navire' && !p.destroyed && compagnieDeLaPossession(s, p) === c.id);
+  const lieu = c.position?.lieu;
+  if (lieu === undefined || !c.pilotage || !armeUnNavire(s, c.pilotage.profil)) return false;
+  if (placeById(s.worldMap!, lieu)?.port) return bateauxAQuai(s, c.id).length === 0;
+  return !s.possessions.some((p) => p.nature === 'navire' && !p.destroyed && compagnieDeLaPossession(s, p) === c.id);
 }
 
-/** La compagnie pilotée `c` de `s` est-elle oubliée : un équipage qui a perdu son navire (`sansSonNavire`), ses hommes repartis chacun de son côté ; ou, hors expédition
+/** La compagnie pilotée `c` de `s` est-elle oubliée : un équipage qui a perdu ou laissé derrière lui son navire (`sansSonNavire`), ses hommes repartis chacun de son côté ; ou, hors expédition
  *  (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
  *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 ; valeur maison MyEdO/game#8024 */
 function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {

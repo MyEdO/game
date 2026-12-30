@@ -38,6 +38,7 @@ import { seBattent } from '../hostilites';
 import { ajouterLaPossession } from '../possessionsFlow';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { creerUneCompagnie, rallierAuLieu, departsDe, departDeLaFaction } from './departs';
+import { armeUnNavire } from './compagnies';
 import { leveesDu } from './reglage';
 import { journaliser, avecLeTour } from './journal';
 
@@ -95,16 +96,19 @@ export function poserLesCompagniesDeDepart(get: Get, set: Set, humaines: readonl
   }
 }
 
-/** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
- *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
+/** Le lieu où la faction `faction` lève une compagnie du profil `profil` dans le monde `s` : parmi les lieux de la faction
+ *  (`lieuDeLaFaction`), un port (`MapPlace.port`) si le profil arme un navire (`armeUnNavire`), où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
  *  elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places`, hors d'un lieu dont la garnison n'a pas
- *  plus de `hommes` hommes à lui donner (`hommesAMobiliser`) ; `undefined` sans tel lieu. PUR.
- *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672 */
-function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, hommes: number): IdDeLieu | undefined {
+ *  plus que l'effectif du profil à lui donner (`hommesAMobiliser`) ; `undefined` sans tel lieu. PUR.
+ *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672, MyEdO/game#8024 */
+function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, profil: IdDeProfil): IdDeLieu | undefined {
   const monde = { worldMap: s.worldMap, tenants: s.tenants, ...relationsDe(s) };
   const battent = seBattent(s);
+  const hommes = s.profilsDeCompagnie[profil].effectif;
+  const aFlot = armeUnNavire(s, profil);
   let choisi: { lieu: IdDeLieu; siennes: number } | undefined;
-  for (const { id: lieu } of s.worldMap?.places ?? []) {
+  for (const { id: lieu, port } of s.worldMap?.places ?? []) {
+    if (aFlot && !port) continue;
     const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
     if (!lieuDeLaFaction(monde, { faction }, lieu) || hommesAMobiliser(s, { faction, position: { lieu } }) <= hommes || presentes.some((c) => enLice(s, c) && battent({ faction }, c, { lieu }))) continue;
     const siennes = presentes.filter((c) => c.faction === faction).length;
@@ -177,7 +181,7 @@ export function leverDesCompagnies(get: Get, set: Set, demande: Extract<Cloture,
   if (levee.transfugeDe && deserteur === undefined) return;
   const lieux = levee.cachee ? cachettes(s, entour) : [];
   if (demande.lieu === undefined && lieux.length > 1) return tirerLaCachette(get, set, demande, lieux);
-  const lieu = demande.lieu ?? (levee.cachee ? lieux[0] : lieuDeLaLevee(s, faction, s.profilsDeCompagnie[levee.profil].effectif));
+  const lieu = demande.lieu ?? (levee.cachee ? lieux[0] : lieuDeLaLevee(s, faction, levee.profil));
   if (lieu === undefined) return;
   const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu, {}, deserteur);
   if (levee.cachee) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, cachee: true })) }));

@@ -442,9 +442,11 @@ describe('les levées (MyEdO/game#5959)', () => {
     }
   });
 
-  it('les véhicules du profil vont au premier membre : le chariot le suit, le navire l’attend à quai au lieu de la levée (MyEdO/game#8024)', () => {
+  it('les véhicules du profil vont au premier membre : le chariot le suit, le navire l’attend à quai, et seul un port le lève (MyEdO/game#8024)', () => {
     const { reglageDuTour } = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 1);
-    const o = lancerSur(carteDesRefuges(), { ...jeuAuxProfils({ sedentaires: { ...SEDENTAIRES, vehicules: ['charrette', 'cogue'] } }), reglageDuTour });
+    const refuges = carteDesRefuges();
+    const aUnPort = { ...refuges, places: refuges.places.map((p) => (p.id === B ? { ...p, port: { taille: 3, richesse: 3, production: [] } } : p)) } as WorldMap;
+    const o = lancerSur(aUnPort, { ...jeuAuxProfils({ sedentaires: { ...SEDENTAIRES, vehicules: ['charrette', 'cogue'] } }), reglageDuTour });
     try {
       resoudreAuSiege(o);
       const s = o.partie.etat();
@@ -452,8 +454,9 @@ describe('les levées (MyEdO/game#5959)', () => {
       const [chef] = effectifDeLaCompagnie(s, levee.id);
       expect(s.possessions.filter((p) => p.ownerId === chef.id).map((p) => [p.nature, p.location])).toEqual([
         ['vehicule', { kind: 'avec-son-proprietaire' }],
-        ['navire', { kind: 'au-lieu', ref: { lieu: levee.position!.lieu } }],
+        ['navire', { kind: 'au-lieu', ref: { lieu: B } }],
       ]);
+      expect(levee.position?.lieu, 'A, premier à la carte, n’est pas un port').toBe(B);
     } finally {
       o.partie.fermer();
     }

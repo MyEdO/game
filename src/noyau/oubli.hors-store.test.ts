@@ -140,15 +140,19 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     }
   }, 120_000);
 
-  it('un équipage qui n’a plus le navire de son profil est oublié à la clôture du tour ; qui l’a encore, non (MyEdO/game#8024)', () => {
+  it('un équipage qui n’a plus le navire de son profil, ou l’a laissé à un autre port, est oublié à la clôture du tour ; qui l’a à quai, ou l’attend à terre, non (MyEdO/game#8024)', () => {
     const jeuDesEquipages = { ...jeuDeLOubli(99), profilsDeCompagnie: { equipage: { ...SEDENTAIRES, vehicules: ['cogue'] } } } as JeuOuvert;
-    const o = lancer(carte(), jeuDesEquipages, {});
-    const [naufrages, marins] = [['Naufragés', 'n1'], ['Marins', 'm1']].map(([label, membre]) => poserSous(o, label, [membre], LANDE, null, 'equipage'));
-    const cogue = { uid: 'cogue-des-marins', nature: 'navire', vehicleId: 'cogue', ownerId: 'm1', location: { kind: 'au-lieu', ref: { lieu: LANDE } }, items: [], jauges: {} };
-    const r = rouverteChangee(o, (data) => ({ ...data, possessions: [...(data.possessions ?? []), cogue] as never }), jeuDesEquipages);
+    const terre = carte();
+    const cote = { ...terre, places: terre.places.map((p) => (p.id === MARCHE ? { ...p, port: { taille: 3, richesse: 3, production: [] } } : p)) } as WorldMap;
+    const o = lancer(cote, jeuDesEquipages, {});
+    const [naufrages, aQuai, sansQuai, aTerre] = ([['Naufragés', 'n1', LANDE], ['À quai', 'q1', MARCHE], ['Sans quai', 's1', MARCHE], ['À terre', 't1', LANDE]] as const)
+      .map(([label, membre, lieu]) => poserSous(o, label, [membre], lieu, null, 'equipage'));
+    const cogue = (ownerId: string, lieu: string) => ({ uid: `cogue-${ownerId}`, nature: 'navire', vehicleId: 'cogue', ownerId, location: { kind: 'au-lieu', ref: { lieu } }, items: [], jauges: {} });
+    const r = rouverteChangee(o, (data) => ({ ...data, possessions: [...(data.possessions ?? []), cogue('q1', MARCHE), cogue('s1', FORT), cogue('t1', MARCHE)] as never }), jeuDesEquipages);
     try {
       resoudreLeTour(r);
-      expect([compagnie(r, naufrages), compagnie(r, marins)?.id, oublis(r)]).toEqual([undefined, marins, [expect.objectContaining({ compagnie: expect.objectContaining({ nom: 'Naufragés' }) })]]);
+      expect([naufrages, aQuai, sansQuai, aTerre].map((id) => compagnie(r, id) !== undefined)).toEqual([false, true, false, true]);
+      expect(oublis(r)).toEqual(['Naufragés', 'Sans quai'].map((nom) => expect.objectContaining({ compagnie: expect.objectContaining({ nom }) })));
     } finally {
       r.partie.fermer();
     }
