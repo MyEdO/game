@@ -18,7 +18,7 @@ const GAINS = ['px', 'fortune', 'dotations', 'bonusDeCarriere'];
  *  côte, ce qui ouvre le choix ; la carrière au détail), les options de création (leur accès au dé, leur rangée, les
  *  Carrières des rangées vécues et leurs Augmentations ; l'option au détail), les Caractéristiques (la méthode, le tirage ou ce qu'il reste
  *  des Points, les Augmentations de carrière, l'importance d'un PNJ, Destin et Résilience ; le profil au détail), le signe astral, les
- *  Compétences, les Talents, les possessions, l'identité, la présentation. LDB 04 l.87-101 ; LDB 05 l.204-212, l.337-341 */
+ *  Compétences, les Talents, les possessions, l'identité, la présentation. LDB 04 l.87-101 ; LDB 05 l.204-212, LDB 06 l.21-25 */
 export const CREATION: Parcours<PageDeCreation> = {
   zones: { etapes: 'creation.titre', corps: CORPS, pas: 'creation.gestes', porteur: 'groupe.gestes', groupe: 'groupe.heros' },
   horsGroupe: 'creation.horsGroupe',

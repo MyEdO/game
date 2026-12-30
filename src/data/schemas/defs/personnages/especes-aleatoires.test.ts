@@ -1,4 +1,4 @@
-/** LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
+/** LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
@@ -27,7 +27,7 @@ const livre: LivreDeTest = {
   'races.json': [documentDeRaceDeTest(colline, source), documentDeRaceDeTest(vallee, source)],
   'species.json': [especeDeLaColline, { ...especeDeLaVallee, gatedByRule: { id: ouvrirLaVallee } }],
   'reglesOptionnelles.json': [
-    { id: ouvrirLaVallee, type: 'reglesOptionnelles', label: 'Ouvrir la vallée', ref: 'Règle de test', group: 'Test', kind: 'flag', default: false },
+    { id: ouvrirLaVallee, type: 'reglesOptionnelles', label: 'Ouvrir la vallée', citation: 'Règle de test', group: 'Test', kind: 'flag', default: false },
   ],
 };
 

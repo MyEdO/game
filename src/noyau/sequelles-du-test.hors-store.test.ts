@@ -1,4 +1,4 @@
-/** LDB 18 l.273, l.277 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
+/** LDB 18 l.271, l.275 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
  * Le d100 passe par le même modulateur que celui de la table. */
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';

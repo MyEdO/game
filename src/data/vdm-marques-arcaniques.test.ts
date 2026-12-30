@@ -4,13 +4,13 @@ import { effectTables, findEffectTableById, domains, findTalentById } from './in
 import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph';
 
 /**
- * Les 8 tables « MARQUES ARCANIQUES DE <VENT> » (1d10, une par Domaine de Couleur) — `VDM 04 l.156`,
- * `VDM 05 l.142`, `VDM 06 l.143`, `VDM 07 l.142`, `VDM 08 l.138`, `VDM 09 l.136`, `VDM 10 l.143`,
- * `VDM 11 l.144`. Tirées par l'op `rollTable` variante `tableId` sur le résultat « Marqué par la
- * Magie » du Tableau des Incantations Imparfaites (`VDM 02 l.238`).
+ * Les 8 tables « MARQUES ARCANIQUES DE <VENT> » (1d10, une par Domaine de Couleur) — `VDM 25 l.17`,
+ * `VDM 31 l.15`, `VDM 37 l.19`, `VDM 43 l.17`, `VDM 49 l.19`, `VDM 55 l.15`, `VDM 61 l.18`,
+ * `VDM 67 l.17`. Tirées par l'op `rollTable` variante `tableId` sur le résultat « Marqué par la
+ * Magie » du Tableau des Incantations Imparfaites (`VDM 10 l.239`).
  *
  * La Marque 10 de chaque Domaine est la source d'OCTROI RAW des 8 Talents *Empreint de (Vent)*
- * (`VDM 13 l.461`) : le lien Domaine→Talent est DÉCLARÉ par l'op `grantTalent` de la rangée, jamais
+ * (`VDM 83 l.102`) : le lien Domaine→Talent est DÉCLARÉ par l'op `grantTalent` de la rangée, jamais
  * par une table codée. Ce test le prouve BOUT-EN-BOUT — la donnée est vue par le graphe
  * d'obtenabilité (`table:<id>`), ce qui fait redescendre la baseline d'`obtainability-guard`.
  */

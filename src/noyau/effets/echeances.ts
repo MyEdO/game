@@ -26,12 +26,12 @@ import { porteurParId } from '../monde/combatants';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { perdreLesSoins } from './soins';
 
-/** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 08 l.372-374 */
+/** Prédicat de l'effet dont l'échéance finit la Peur de la source `id`. VDM 51 l.134-136 */
 export const estLaFinDeLaPeur = (id: string) => (e: ActiveEffect): boolean =>
   !!e.flowAtExpiry && flowPorteUneOp(e.flowAtExpiry, (o) => o.op === 'endPsych' && o.sourceId === id);
 
 /** Remplace les zones en jeu par `zones` ; en combat, la Peur d'un Sort dont aucune ne demeure finit sur tous ses porteurs, et rend
- *  ses lignes. LDB 21 l.25-27 ; VDM 08 l.374 ; VDM 09 l.298-302 */
+ *  ses lignes. LDB 21 l.25-27 ; VDM 51 l.136 ; VDM 57 l.62-66 */
 export function changerLesZones(get: Get, set: SetFn, zones: BattleZone[]): EntreeDuJournal[] {
   const { battle, catalogue: cat, forgerUnId: idNeuf } = get();
   const demeurent = new Set(zones.map(etiquetteDeLaZone));
@@ -67,7 +67,7 @@ const soinsDuLanceur = (ops: readonly GameOp[], lanceur: Combatant, drs: DrsDuCt
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
  *  (`on:'hero'`) ; la cible `navire` le garde (`appliquerAuNavire`). Il n'attend la main d'aucun joueur : sa cible est
- *  désignée. MDG 15 l.256 ; MyEdO/game#5325 */
+ *  désignée. MDG 79 l.176 ; MyEdO/game#5325 */
 export function scheduleDelayedOps(
   get: Get, set: SetFn, target: Combatant,
   op: Extract<GameOp, { op: 'delayed' }>,

@@ -1,7 +1,7 @@
 /**
  * LA CARACTÉRISTIQUE INEXISTANTE — celle que le profil d'origine d'un porteur note « – ». Elle vaut 0, et ni passif, ni
  * effet, ni parcours, ni Augmentation ne la fait exister : seul le peut ce que le livre dit la donner
- * (`caracteristiqueInexistante`). Seule couture de ce fait. LDB 77 l.109 ;
+ * (`caracteristiqueInexistante`). Seule couture de ce fait. LDB 77 l.107 ;
  * LDB 85 l.142 ; CRB 115 l.70 ; MyEdO/game#5912
  */
 import { CHAR_KEYS, type Characteristics, type CharKey, type Combatant } from './types';
@@ -23,7 +23,7 @@ export function sansCaracteristique(c: PorteurDeProfil, char: CharKey, cat: Cata
 }
 
 /** `c` n'a-t-il pas la Caractéristique `char` : son profil d'origine la note « – » (`sansCaracteristique`) et rien ne la lui
- *  a donnée depuis, un gabarit (EERC 027 l.17), une copie (LDB 48 l.353), une variante (ZI 02 l.140-142) ou le bonus
+ *  a donnée depuis, un gabarit (EERC 027 l.17), une copie (LDB 48 l.351), une variante (ZI 13 l.17-19) ou le bonus
  *  tiré d'un Trait appris (LDB 85 l.106) ? */
 export const caracteristiqueInexistante = (c: PorteurDeProfil & { characteristics: Characteristics } & Partial<Pick<Combatant, 'liveTraits'>>, char: CharKey, cat: Catalogue): boolean =>
   c.characteristics[char] === 0 && sansCaracteristique(c, char, cat)
@@ -31,7 +31,7 @@ export const caracteristiqueInexistante = (c: PorteurDeProfil & { characteristic
 
 /** `profil` à 0 sur chaque Caractéristique que l'individu n'a pas : celles que le tirage de sa naissance en Personnage laisse
  *  à 0 (`charsRolled`), sinon celles que son profil d'origine `origine` n'a pas (`sansCaracteristique`) et que ni
- *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.109 ; EERC 027 l.17 ; ZI 02 l.140-142 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
+ *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.107 ; EERC 027 l.17 ; ZI 13 l.17-19 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
 export const sansLesInexistantes = <P extends Partial<Record<CharKey, number>>>(profil: P, origine: PorteurDeProfil, { fixees, charsRolled }: { fixees?: Partial<Record<CharKey, number>>; charsRolled?: Characteristics }, cat: Catalogue): P => {
   const out = { ...profil };
   for (const k of CHAR_KEYS) if (out[k] && (charsRolled ? !charsRolled[k] : fixees?.[k] === undefined && sansCaracteristique(origine, k, cat))) out[k] = 0;

@@ -27,13 +27,13 @@ const pourcentagesParCatalogue = memoParIdentite((cat: Catalogue) => Object.from
 export const dispoPct = (cat: Catalogue = catalogueDuProcessus()) => pourcentagesParCatalogue(cat);
 
 /** La Disponibilité `av` d'un objet qui se récolte aux saisons `saisons`, à la saison `saison` : un cran plus rare hors
- *  saison, introuvable (`null`) pour une Exotique ; sans `saisons`, inchangée. MSRC 04 l.21 */
+ *  saison, introuvable (`null`) pour une Exotique ; sans `saisons`, inchangée. MSRC 07 l.9 */
 export function disponibiliteEnSaison(av: Availability, saisons: readonly Season[] | undefined, saison: Season): Availability | null {
   if (!saisons || saisons.includes(saison)) return av;
   return AVAILABILITIES[AVAILABILITIES.indexOf(av) + 1] ?? null;
 }
 
-/** LDB 59 l.25-34 ; MSRC 13 l.44-50 */
+/** LDB 59 l.25-34 ; MSRC 40 l.43-49 */
 export function colonneDeLaTaille(taille: number, cat: Catalogue = catalogueDuProcessus()): Settlement {
   const { colonneParTaille } = cat['disponibilite.json'];
   return garanti(colonneParTaille[String(taille)], taille, 'Taille de lieu');

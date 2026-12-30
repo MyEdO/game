@@ -1,5 +1,5 @@
 /** Une maladie contractée avec sa propre Durée finit à son terme, sous chaque cœur : celles des coups-de-poing maudits.
- *  VDM 12 l.916 */
+ *  VDM 78 l.131 */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';

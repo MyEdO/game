@@ -1,6 +1,6 @@
 /**
  * LE GESTE QU'UN SORT OFFRE SUR CE QU'IL A POSÉ : sa zone, qui change de place à la portée du Sort, et ses cibles, que le geste reprend.
- * Sorts de fixture. LDB 48 l.100 ; LRCC 23 l.269 ; VDM 07 l.402 ; LDB 49 l.43
+ * Sorts de fixture. LDB 48 l.100 ; LRCC 23 l.269 ; VDM 45 l.167 ; LDB 49 l.43
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

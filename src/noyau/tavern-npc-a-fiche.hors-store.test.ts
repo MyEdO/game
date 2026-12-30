@@ -3,9 +3,9 @@
  * valeur nue recopiée.
  *
  * Le RAW authore ce cas deux fois, et c'est un PNJ NOMMÉ qui propose la partie, jamais une abstraction :
- *  · `NADJ 04 l.72` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
+ *  · `NADJ 14 l.84` — « Elle jouera une partie de L'Impératrice écarlate avec quiconque lui propose,
  *    la mise de départ étant d'1 pistole par partie. »
- *  · `EDO 01 l.200` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
+ *  · `EDO 09 l.123` — « il leur propose une partie d'Impératrice Écarlate, un jeu de cartes populaire
  *    dans l'Empire, pour passer le temps. »
  *
  * CE QUE CES TESTS VERROUILLENT : la valeur de Test de l'adversaire est DÉRIVÉE de sa fiche par les
@@ -109,7 +109,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(seq.chargeUtile.opponentValue).not.toBe(tavernGameValue(challenger, jeu));
   });
 
-  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 04 l.72`)', () => {
+  it('la SCÈNE décide : `tavernGame` sur l’entité déclare le jeu et la mise de départ (patron `NADJ 14 l.84`)', () => {
     poseScene([
       pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 }),
       pnjDeScene('pnj-muet', 'Un buveur', 35),
@@ -120,7 +120,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     expect(offres[0]).toMatchObject({ id: 'pnj-plantule', label: 'Plantule', gameId: 'dominos', stakeBrass: 12 });
   });
 
-  /** MUTATION : asseoir le PNJ en héros du groupe (`jouerALaTaverne`, `potSeats`). NADJ 16 l.17, l.137 */
+  /** MUTATION : asseoir le PNJ en héros du groupe (`jouerALaTaverne`, `potSeats`). NADJ 55 l.7, NADJ 68 l.7 */
   it.each(['al-zahr', 'imperatrice-ecarlate'] as const)('%s : le PNJ s’assied en habitué de la salle, dont la mise suit toujours', (gameId) => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;

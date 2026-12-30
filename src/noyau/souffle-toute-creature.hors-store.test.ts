@@ -1,7 +1,7 @@
 /**
  * Qui touche un Souffle, du Trait comme du Sort, et ce qu'il vaut pour l'IA : toute créature autour de la cible sauf
  * l'attaquant, son camp compris ; au 4e, celles entre l'attaquant et la cible aussi.
- * LDB 47 l.509 ; LDB 51 l.17 ; LDB 85 l.318, l.329, l.331, l.443 ; CRB 070 l.77, l.443, l.453 ; CRB 115 l.41, l.48, l.50
+ * LDB 47 l.505 ; LDB 51 l.17 ; LDB 85 l.318, l.329, l.331, l.443 ; CRB 070 l.77, l.443, l.453 ; CRB 115 l.41, l.48, l.50
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';

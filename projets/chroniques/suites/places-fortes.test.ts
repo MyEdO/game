@@ -52,7 +52,7 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
     expect(assaut(lieu, 'bandits', 2, false, ({ porteAZero }) => porteAZero !== undefined)).toMatchObject({ scene, effectifs: [10, 4], issue: expect.stringMatching(/^(prouvee|victoire)$/) });
   }, 240_000);
 
-  it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 10 l.86 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {
+  it('derrière la palissade, un chemin de ronde où l’on monte met à couvert et en hauteur qui la défend. AA 76 l.76 ; Lustria 86 l.48 ; MyEdO/game#6075', () => {
     const palissade = paquetDuJeu(chroniques).scenes.find((s) => s.id === 'plateau-enceinte-de-palissade')!;
     expect(abriDuRempart(palissade, { rempart: { x: 11, y: 20, z: 1 }, dehors: { x: 11, y: 26 }, dedans: palissade.entryPoints!.dedans }))
       .toEqual({ hauteurM: 2, auRempart: { blocked: false, cover: 'totale' }, dehors: { blocked: false, cover: 'none' }, seMonte: true });

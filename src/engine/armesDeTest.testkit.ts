@@ -11,7 +11,7 @@ const SOURCE = { book: 'livre-de-base', page: 298 } as const;
 const qualite = (id: string, label: string, polarite: Qualite['polarite'], mecanique: Partial<Qualite> = {}): Qualite =>
   ({ id, type: 'qualities', label, polarite, subType: 'arme', desc: 'Qualité de la fixture.', source: SOURCE, ...mecanique });
 
-/** Les Atouts et Défauts d'arme réduits à la mécanique que lit `qualities/dispatch`. LDB 62 l.229-331 */
+/** Les Atouts et Défauts d'arme réduits à la mécanique que lit `qualities/dispatch`. LDB 62 l.227-329 */
 export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('a-enroulement', 'À Enroulement', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'paradeAdverse', drMod: -1 }] }),
   qualite('a-repetition', 'À Répétition', 'atout', { capabilities: { magazine: true } }),
@@ -49,21 +49,21 @@ export const CORPS_A_CORPS: Competence = {
   specsSource: 'weaponGroupsMelee', source: { book: 'livre-de-base', page: 121 },
 };
 
-/** La règle optionnelle des profils d'armes d'Aux Armes. AA 08 l.63-77 */
+/** La règle optionnelle des profils d'armes d'Aux Armes. AA 48 l.53-67 */
 export const REGLE_AA_ARMEMENT: Regle = {
-  type: 'reglesOptionnelles', id: 'combat-aa-armement', label: 'Profils d’armes (Aux Armes)', ref: 'AA 08 l.63-77',
+  type: 'reglesOptionnelles', id: 'combat-aa-armement', label: 'Profils d’armes (Aux Armes)', citation: 'AA 48 l.53-67',
   group: 'Combat', kind: 'flag', default: false,
 };
 
-/** Les règles optionnelles qu'une passe d'armes lit, au-delà de celles de tout jet. LDB 14 l.95 ; LDB 62 l.172 ; CRB 036 l.195 */
+/** Les règles optionnelles qu'une passe d'armes lit, au-delà de celles de tout jet. LDB 14 l.93 ; LDB 62 l.170 ; CRB 036 l.195 */
 export const REGLES_DU_COMBAT: readonly Regle[] = [
   ...REGLES_DES_FLUX,
-  { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
-  { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
-  { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', ref: 'LDB 62 l.172', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-  { type: 'reglesOptionnelles', id: 'combat-charme', label: 'Charme en combat', ref: 'LDB 09 l.103', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '4e' },
-  { type: 'reglesOptionnelles', id: 'encercle-seuil', label: 'Seuil de l’Encerclé', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 3, min: 2, max: 8, coeur: '5e' },
-  { type: 'reglesOptionnelles', id: 'encercle-seuil-espace-clos', label: 'Seuil de l’Encerclé en espace clos', ref: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 2, min: 1, max: 8, coeur: '5e' },
+  { type: 'reglesOptionnelles', id: 'combat-plafond-malus-difficulte', label: 'Plafond des malus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'combat-plafond-bonus-difficulte', label: 'Plafond des bonus de Difficulté', citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+  { type: 'reglesOptionnelles', id: 'combat-longueur-arme', label: 'Longueur d’arme', citation: 'LDB 62 l.170', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+  { type: 'reglesOptionnelles', id: 'combat-charme', label: 'Charme en combat', citation: 'LDB 09 l.103', maison: 'fixture', group: 'Combat', kind: 'flag', default: true, coeur: '4e' },
+  { type: 'reglesOptionnelles', id: 'encercle-seuil', label: 'Seuil de l’Encerclé', citation: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 3, min: 2, max: 8, coeur: '5e' },
+  { type: 'reglesOptionnelles', id: 'encercle-seuil-espace-clos', label: 'Seuil de l’Encerclé en espace clos', citation: 'CRB 036 l.195', maison: 'fixture', group: 'Combat', kind: 'param', default: 2, min: 1, max: 8, coeur: '5e' },
 ];
 
 /** Les États qu'une passe d'armes consulte sur ses combattants. */

@@ -86,7 +86,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pv = get().pendingVictory;
       const gear = pv?.gear ?? []; // chaque ligne à son destinataire, sinon au 1er héros (`livrerLeButin`)
       const cont = pv?.onContinue;
-      // Scène de COMBAT d'une bataille de masse (ADE II 08) : la victoire tactique nourrit la réduction
+      // Scène de COMBAT d'une bataille de masse (ADE II 26-29) : la victoire tactique nourrit la réduction
       // de Puissance ennemie (l.139 : ennemis neutralisés), puis on reprend la vue de bataille.
       const kills = (pv?.defeated ?? []).reduce((n, d) => n + d.count, 0);
       const inMassBattleCombat = !!get().massBattle?.combatScene;
@@ -110,7 +110,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });
     },
-    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 08), ni la défaite tactique ni la
+    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 26-29), ni la défaite tactique ni la
      *  fuite ne mettent fin à la partie : les héros sont repoussés, soignés à la défaite (le combat de scène est une
      *  abstraction), tels qu'ils en sortent à la fuite (MyEdO/game#7448), l'issue
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */

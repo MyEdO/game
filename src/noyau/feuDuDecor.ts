@@ -67,12 +67,12 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
-/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.311 */
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 63 l.63 */
 export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
   feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
 
 /** L'Influence corruptrice de l'objet `it`, le plus haut degré d'Exposition de sa fiche et de ses Qualités, hors du Sort qu'on y lit.
- *  LDB 19 l.23-75 ; LDB 48 l.296 */
+ *  LDB 19 l.23-75 ; LDB 48 l.294 */
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche, trappingDuCatalogue(cat)).map((u) => u.consumable)] as Flow[];
@@ -80,7 +80,7 @@ function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefine
 }
 
 /** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
- *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.296 */
+ *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.294 */
 function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: readonly PartDeZone[]): EntreeDuJournal[] {
   const { scene, battle, party, objetsAuSol, catalogue: cat } = get();
   if (!scene || !cases.length) return [];
@@ -103,8 +103,8 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
- *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
- *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.261-269, l.420-432 ; ISS 12 l.10-28 */
+ *  du décor visé, ou au contact de qui l'allume (LDB 47 l.168) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {

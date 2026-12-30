@@ -2,8 +2,8 @@
  * Jours de mer jugés par le NOYAU (#3059) : le geste `partirEnVoyage` en traversée RAPIDE pose
  * `sea.fast.days` au M de croisière du navire (gréement + Améliorations), au rythme de la règle maison
  * `mer-voguer-de-nuit`, et refuse d'appareiller un navire sans M ou à la cale surchargée. L'estimation
- * de la carte du monde lit les mêmes fonctions. MDG 12 l.72-77 ; MDG 12 l.293 ; MDG 15 l.25 ;
- * MDG 15 l.57-70 ; MDG 15 l.76.
+ * de la carte du monde lit les mêmes fonctions. MDG 54 l.71-76 ; MDG 56 l.97 ; MDG 78 l.25 ;
+ * MDG 78 l.56-69 ; MDG 78 l.75.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';

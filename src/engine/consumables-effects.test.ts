@@ -3,7 +3,7 @@
  *  - flows purement `effet` → aplatis (`flattenFlow`) et appliqués par `applyOps` (moteur pur) ;
  *  - flows à nœud `test` → assertions de STRUCTURE (le runtime cadence-aware est couvert
  *    par `noyau/consumable-flow.hors-store.test.ts`).
- * LDB 71 ; LDB 72 ; MSRC 04 l.239-241
+ * LDB 71 ; LDB 72 ; MSRC 10 l.139-141
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -177,7 +177,7 @@ describe('suppression d’un symptôme (LDB 72 l.28)', () => {
   });
 });
 
-describe('remède à une maladie (MSRC 04 l.239-241) — réduction tirée et bonus scopé (#458)', () => {
+describe('remède à une maladie (MSRC 10 l.139-141) — réduction tirée et bonus scopé (#458)', () => {
   it('réduit la maladie visée de 1 à 10 jours (dé tiré à l’application), jamais une autre', () => {
     const autre = activeDisease('autre-maladie', 15);
     const visee = activeDisease('maladie-visee', 15);

@@ -34,7 +34,7 @@ function qualitesHorsGabarit(qualites: QualityInstance[], imprimees: TrappingDat
 }
 
 /** Profil à la lecture d'une instance dont le gabarit du cœur est porté en état ; une armure porte en état celui des règles
- *  en vigueur (`armuresSousLesRegles`). AA 02 l.17, l.21 ; AA 08 l.65 */
+ *  en vigueur (`armuresSousLesRegles`). AA 04 l.7, l.11 ; AA 48 l.55 */
 export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat: Catalogue = catalogueDuProcessus()): T {
   const duCoeur = entreeDuCoeurDe('trappings', it.trappingId, cat);
   if (!duCoeur?.variants?.length || duCoeur.categorie === 'armor') return it;
@@ -71,7 +71,7 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.750 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 12 l.108 ; ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
   const damage = degatsDuProfil(profil, arme, objet, cat);

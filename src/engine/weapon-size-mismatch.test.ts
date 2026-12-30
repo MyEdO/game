@@ -1,5 +1,5 @@
 /**
- * Possession pas prévue pour la Taille du porteur (ADE II 2 l.750 : « Un ogre subit une pénalité de
+ * Possession pas prévue pour la Taille du porteur (ADE II 12 l.108 : « Un ogre subit une pénalité de
  * −20 à tous les Tests lorsqu'il tente d'utiliser des possessions qui ne sont pas prévues pour sa Taille »).
  * Portée couverte ICI : le maniement d'armes (`attackModifiers`, Corps à corps/Projectiles). Le lot données
  * pose `sizeFor` sur le catalogue ogre ; les Tests hors combat (compétences/UI) restent hors périmètre.
@@ -64,7 +64,7 @@ const weapon = (sizeFor?: Weapon['sizeFor']): Weapon => ({ name: 'Massue', type:
 const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)! as unknown as Weapon;
 const lignesDAttaque = (porteur: Combatant, w: Weapon) => attackModifiers(porteur, null, w, { kind: 'melee' }, cat).mods;
 
-describe('sizeFor — pénalité de Taille (ADE II 2 l.750)', () => {
+describe('sizeFor — pénalité de Taille (ADE II 12 l.108)', () => {
   it('0 excédent : `sizeFor` EGAL à la Taille du porteur → aucune ligne', () => {
     const lignes = lignesDAttaque(attacker('grande'), weapon('grande'));
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)).toBeUndefined();
@@ -80,16 +80,16 @@ describe('sizeFor — pénalité de Taille (ADE II 2 l.750)', () => {
     const lignes = lignesDAttaque(attacker('moyenne'), weapon('grande'));
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)?.value).toBe(-20);
   });
-  it("arme de catalogue taillée `sizeFor:'grande'` : un ogre la manie SANS −20, une créature Moyenne SUBIT −20 (ADE II 2 l.651 : « pratiquement inutilisables entre les mains des créatures de Taille Moyenne »)", () => {
+  it("arme de catalogue taillée `sizeFor:'grande'` : un ogre la manie SANS −20, une créature Moyenne SUBIT −20 (ADE II 12 l.7 : « pratiquement inutilisables entre les mains des créatures de Taille Moyenne »)", () => {
     const massue = objet('massue-de-grande-taille');
     expect(ligneDe(lignesDAttaque(attacker('grande'), massue), PAS_A_SA_TAILLE)).toBeUndefined();
     expect(ligneDe(lignesDAttaque(attacker('moyenne'), massue), PAS_A_SA_TAILLE)?.value).toBe(-20);
   });
-  it("arme SANS `sizeFor` (possession ORDINAIRE du catalogue, implicitement Moyenne) : un ogre (Taille Grande) subit −20 (ADE II 2 l.750, ex. « un pistolet à répétition humain »)", () => {
+  it("arme SANS `sizeFor` (possession ORDINAIRE du catalogue, implicitement Moyenne) : un ogre (Taille Grande) subit −20 (ADE II 12 l.108, ex. « un pistolet à répétition humain »)", () => {
     const lignes = lignesDAttaque(attacker('grande'), weapon());
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)?.value).toBe(-20);
   });
-  it("arme SANS `sizeFor` maniée par un porteur PLUS PETIT que la Moyenne (halfling, Taille Petite) : aucune ligne — la LDB (Talent Petit, ch.10 l.939-943) est muette sur une pénalité d'équipement ordinaire", () => {
+  it("arme SANS `sizeFor` maniée par un porteur PLUS PETIT que la Moyenne (halfling, Taille Petite) : aucune ligne — la LDB (Talent Petit, LDB 10 l.935-939) est muette sur une pénalité d'équipement ordinaire", () => {
     const lignes = lignesDAttaque(attacker('petite'), weapon());
     expect(ligneDe(lignes, PAS_A_SA_TAILLE)).toBeUndefined();
   });

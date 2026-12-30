@@ -1,6 +1,6 @@
 /**
  * LA DIPLOMATIE DES FACTIONS QUE L'ORDINATEUR MÈNE (MyEdO/game#7712) : une fois par semaine, chacune trahit un accord qui ne lui sert plus, ou en
- * propose un (`noyau/accords.ts`). Valeurs maison. DSLF 100 l.9-11 ; MCLB 06 l.34
+ * propose un (`noyau/accords.ts`). Valeurs maison. DSLF 100 l.9-11 ; MCLB 45 l.34
  */
 import type { Get, Set as Ecrire } from './flowTypes';
 import type { Jeu } from './etat';
@@ -49,7 +49,7 @@ const aTrahir = (s: EnJeu, id: Id<'faction'>, force: (p: PartieDAccord) => numbe
 });
 
 /** Ce que la faction `id` proposerait à la partie `autre` : à une ennemie bien plus forte, une trêve ou un tribut ; à une compagnie qu'elle estime, la garde d'un lieu, ou à sa troupe un contrat ; à qui partage une
- *  ennemie, une alliance ; à une maison amie, un mariage. PUR. LDB 54 l.84-86 ; AA 04 l.32 */
+ *  ennemie, une alliance ; à une maison amie, un mariage. PUR. LDB 54 l.84-86 ; AA 19 l.11 */
 function aProposer(s: EnJeu, id: Id<'faction'>, autre: PartieDAccord, force: (p: PartieDAccord) => number): Proposition[] {
   const elle = deLaFaction(id);
   const offre = (accord: Id<'accord'>): Proposition => ({ nature: { id: accord }, entre: [elle, autre], de: 0 });

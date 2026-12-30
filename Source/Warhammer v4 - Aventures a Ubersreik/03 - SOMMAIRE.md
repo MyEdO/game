@@ -1,0 +1,280 @@
+*Pages PDF 4-5*
+
+# <span id="page-3-0" data-folio="3"></span>SOMMAIRE
+
+**INTRODUCTION**
+
+- Introduction … 5
+- Aventures à Ubersreik en campagne … 5
+- Pour une Ubersreik libre et prospère ! … 5
+- Les monstres de jadis … 6
+- Des cafards dans les boiseries … 6
+
+**SI UN REGARD POUVAIT TUER**
+
+- Résumé de l'aventure … 7
+- Démarrer l'aventure … 8
+- Partie 1 : Le Bateau sinistré … 8
+- Bienvenue à bord du Trafandir … 8
+- Rutger Reuter, Marchand … 8
+- Le maître de barge … 10
+- Reiko, Batelier … 10
+- La Mystique strigany … 10
+- Vadoma – Mystique … 10
+- Le naufrage … 11
+- Jeune brochet du Stir … 12
+- Après coup … 12
+- Partie 2 : La route brumeuse … 12
+- Les opinions de Rutger Reuter … 13
+- Discussions avec les Strigany … 14
+- Partie 3 : L'arrivée au camp … 14
+- Thulgrim – Charlatan … 15
+- Une rencontre avec Johanna Stiegler … 16
+- Johanna Stiegler – Marchande … 17
+- Cauchemars … 17
+- Partie 4 : Le chantier et les pierres … 18
+- Les oghams … 18
+- Test de Savoir (Histoire) … 20
+- Test d'Art ou de Métier … 20
+- Test d'Intuition … 21
+- Retirer les oghams … 21
+- Achever le travail … 21
+- Partie 5 : La Mort de Rutger Reuter … 21
+- Moment-Clé … 22
+- Partie 6 : La Bête de l'Ortschlamm … 22
+- Suivre la Piste … 22
+- La Bête de l'Ortschlamm … 23
+- Hans Strahnig, Gurdt et Frederick Hynckel … 23
+- Combattre le basilic … 24
+- Vendre le basilic, Mort ou Vif … 25
+- Concocter des poisons … 25
+- Il se trame quelque chose … 25
+- Accuser les Brigands … 26
+- Partie 7 : Retour au Camp … 26
+- L'Arrivée au Camp … 26
+- Parler avec les Strigany … 27
+- Traiter avec Stiegler … 27
+- Épilogue … 27
+- Poursuivre Thulgrim … 27
+- L'histoire de Thulgrim … 28
+- Récompenses … 28
+- Début de l'aventure … 29
+- Pour étoffer un peu … 29
+- Ça fait beaucoup de Traits ! … 30
+- Les actions du basilic … 30
+- Rappel … 30
+
+**LES FOUS DE GOTHEIM**
+
+- Résumé de l'aventure … 33
+- Démarrer l'aventure … 33
+- Partie 1 : Gotheim … 33
+- La bande enragée … 34
+- Les villageois forcenés … 34
+- La situation empire à Gotheim … 34
+- Ramener les villageois à la raison … 35
+- Partie … 2
+- : Entrer dans Gotheim … 35
+- Maisons … 35
+- L'auberge de la Reine rouge … 36
+- Klara Kellner, la serveuse … 36
+- Wilhelm Kreigrisch, le bourgmestre … 37
+- La forge … 38
+- Hugo Schmidt, le forgeron … 38
+- Emil Brauer, le brasseur … 38
+- Kai Bauer, le maçon … 39
+- Bruno Bäcker, le boulanger … 39
+- Tirer le meilleur parti de la forge … 40
+- Le cabinet du Barbier-chirurgien … 40
+- Tirer le meilleur parti du cabinet du barbier-chirurgien … 40
+- Le temple de Sigmar … 41
+- Les gamins : Perle, Schneck et Kal … 41
+- Martha Scheren, barbier-chirurgien … 42
+- Le ruisseau, le lac et la digue … 42
+- Gerd Fleisher, le boucher … 43
+- Maria Bäcker, la boulangère … 43
+- Catastrophe aquatique … 43
+- Au cercle de pierres levées … 43
+- Complications … 44
+- Trop tôt ? … 44
+- J'y pige que dalle ! … 44
+- Aller chercher des renforts … 44
+- Partie 3 : Dans l'antre du jabberslythe … 45
+- La glacière … 45
+- Le monstre … 45
+- Épilogue … 46
+- Récompenses … 46
+- Pour étoffer un peu … 47
+- Démarrer l'aventure … 47
+- Un adversaire de folie … 47
+
+**CŒUR DE VERRE**
+
+- Résumé de l'aventure … 50
+- Démarrer l'aventure … 50
+- Partie 1 : D'une tour à l'autre … 50
+- Une dame honorable … 50
+- Début de l'enquête … 52
+- Le corps du caporal Tylo Vielfrass … 52
+- Fausses Pistes et Nouveaux Amis … 53
+- La chambre du caporal … 54
+- Un entretien à la Tour de Magnus … 55
+- Un Verre et une Empoignade … 57
+- Le Sanctuaire intérieur … 58
+- On part à la chasse (aux sorciers) ! … 59
+- De la Bouche même du Verrier … 59
+- Partie 2 : Les Vents de l'Empire … 60
+- Plans de voyage … 60
+- Sur les routes de l'Empire … 61
+- Déplacement, distances et étapes … 61
+- Tous les Chemins mènent à Elssen ? … 63
+- Partie 3 : À l'ombre de la tour … 64
+- Arrivée … 64
+- À l'intérieur … 65
+- Premier palier : Ghur … 65
+- Deuxième palier : Ulgu … 66
+- Troisième palier : Shyish … 66
+- Quatrième palier : Ghyran … 66
+- Cinquième palier : Aqshy … 66
+- Sixième palier : Chamon … 66
+- Septième palier : Hysh … 66
+- Le toit : Azyr … 67
+- Examen de l'Héliobolis … 67
+- La prisonnière … 68
+- Le piège d'Entschlafen … 69
+- Du sang sur la glace … 70
+- Trahison d'en haut … 71
+- Conclusion … 71
+- Épilogue … 71
+- Récompenses … 72
+- Dramatis Personae … 72
+- Le Héraut impérial … 72
+- L'officier décédé … 73
+- Le sergent endeuillé … 73
+- Le capitaine loyaliste du Guet … 73
+- Le répurgateur … 74
+- Le Maître artisan … 75
+- Le Seigneur Sorcier céleste … 75
+- Le Chantre de la Cabale … 75
+- Profils de créatures … 77
+- Cultistes de la Chair Immaculée … 77
+- Loyalistes pro-Jungfreud … 77
+- Citoyens engagés … 77
+- Pour étoffer un peu … 78
+- Démarrer l'Aventure … 78
+- Augmenter la Difficulté … 78
+
+# <span id="page-4-0" data-folio="4"></span>SOMMAIRE
+
+**MASSACRE À SPITTLEFELD**
+
+- Résumé de l'aventure … 80
+- Démarrer l'aventure … 80
+- Introduction … 80
+- Spittlefeld … 80
+- Maladie à Spittlefeld … 80
+- Si seulement c'était des rats dans les murs … 81
+- Spittlequoi ? … 81
+- Partie 1 : Au mauvais endroit, au mauvais moment … 82
+- Un réveil déplaisant … 82
+- Que se passe-t-il ? … 82
+- Le bon Doktor … 84
+- Partie 2 : Bloqués à l'intérieur … 85
+- Des mioches dans les murs … 85
+- L'orphelinat d'Annika Passerine … 85
+- La course poursuite … 86
+- Médecine exceptionnelle … 88
+- Les Excentricités de Crêtedevague … 89
+- Partie 3 : La seule sortie est en bas … 90
+- Le sous-sol … 92
+- L'antre du vampire … 92
+- Épilogue … 93
+- Récompenses … 93
+- Conséquences … 93
+- Pour étoffer un peu … 94
+- Comment commencer l'aventure … 94
+- Monter d'un cran dans l'horreur … 94
+
+**APPÂT À SORCIER**
+
+- Résumé de l'aventure … 96
+- Démarrer l'aventure … 96
+- Sur le Chemin du Magicien … 96
+- Les chasseurs … 96
+- Jannik, rôdeur morose … 97
+- Ingrid, rôdeuse inexpérimentée … 98
+- Les gamins … 98
+- L'apothicairerie de Cordélia … 98
+- Les soucis de Cordélia … 98
+- Entrée en scène des Personnages … 98
+- Cordélia l'apothicaire … 99
+- L'allée de la flûte en os … 99
+- L'Embuscade … 99
+- À la Poursuite de Cordélia … 100
+- En route pour la pension de Rugger … 101
+- À l'arrivée chez Rugger … 101
+- Hannah Baumann, Répurgateur dissident … 101
+- Épilogue … 103
+- Le sorcier traqué … 103
+- Récompenses … 104
+- Conséquences … 104
+- Pour étoffer un peu … 105
+- Débuter l'Aventure … 105
+- Plus d'Hommes, Plus de Carnage ! … 105
+
+**LES COUPABLES**
+
+- Résumé de l'aventure … 107
+- Démarrer l'aventure … 107
+- Le rôle des Personnages … 107
+- Partie 1 : Un cocher a besoin d'aide … 109
+- Les voyous … 109
+- Andreas - Agent double … 109
+- Le Jour avant la Réunion … 110
+- À La Couronne de Carolus … 110
+- Partie 2 : À la sortie d'Ubersreik … 111
+- Jan - un vieux Cocher … 111
+- Rudi … 112
+- Une nuit sans repos … 112
+- Un assaut de nuit … 112
+- L'essieu endommagé … 113
+- Cavalcade ! … 113
+- Partie 3 : La route d'Ubersreik - Bogenhäfen-Altdorf … 114
+- Une Vieille Connaissance … 114
+- Étape 1 - La Maison à Mi-Chemin … 114
+- Un Camp Militaire … 115
+- Étape 3 - Sur le chemin de l'auberge Luitpold … 115
+- Le Brigand Ivre … 117
+- Étape 4 - Sur la route de l'Ombre de l'Enchanteur … 117
+- Max Drensler … 117
+- Un fût de Bière de Bugman XXXXXX … 118
+- Étape 5 - Fils de Forgeron … 118
+- Les voyageurs nains … 118
+- Des apparences suspectes … 119
+- Étape 7 - Le Repos du Festival … 119
+- Un commerçant en difficulté … 119
+- Étape 9 - Sur la route du Brochet Harponné … 119
+- Une Route Endommagée … 120
+- Étape 10 - Sur la route des Pierres dressées … 120
+- On Perd les Roues ! … 120
+- Événement optionnel … 120
+- Les pillards ungors … 121
+- Le Coche Accidenté … 121
+- Étape 11 - En route vers le Cerf dompté … 121
+- Sur le camp et le site de l'accident … 121
+- Enquête au camp … 122
+- L'alarme est déclenchée … 122
+- L'enclos des loups … 122
+- Les Gobelins de la Gueule Tordue … 123
+- Gobrat Ongles-Jaunes … 123
+- Les Loups Géants … 123
+- Piller le camp … 123
+- Partie 4 : Réunion avec Andreas … 124
+- Et à Présent ? … 125
+- Récompenses … 125
+- Pour étoffer un peu … 126
+- Comment commencer l'Aventure … 126
+- Plus de Rencontres sur la Route … 126
+- Étape 2 : Les vrais chasseurs … 126
+- Vers L'Ennemi intérieur … 126
+- Index des PNJ … 127

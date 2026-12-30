@@ -18,7 +18,7 @@ import { incantationPosee } from './incantation.testkit';
 let banc: Banc;
 const g = () => banc.getState();
 const refus = () => g().refus?.raison;
-/** Le livre du banc, le Corps à corps au contact offert (`combat-longueur-arme`). LDB 62 l.176 */
+/** Le livre du banc, le Corps à corps au contact offert (`combat-longueur-arme`). LDB 62 l.174 */
 const CATALOGUE = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': true } });
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 

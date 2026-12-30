@@ -93,7 +93,7 @@ describe('le Forgeron des runes (DPG 20 l.741-769)', () => {
     expect(connues(MAITRESSES)).toEqual([gravables(true)[0]]);
   });
 
-  it('un tuteur n’enseigne les runes et leur forge qu’aux apprentis du métier : le Forgeron des runes, présent ou passé (DPG 32 l.17 ; LDB 23 l.68)', () => {
+  it('un tuteur n’enseigne les runes et leur forge qu’aux apprentis du métier : le Forgeron des runes, présent ou passé (DPG 32 l.17 ; LDB 23 l.66)', () => {
     const enseignees = (h: Combatant, talent: string) => learnableTalents(h, cat).filter((o) => o.id === talent).map((o) => o.spec).sort();
     const secrets = (h: Combatant) => [enseignees(h, MAGIE), enseignees(h, MAITRESSES), entrainementOptions(h, cat).some((o) => o.id === FORGE)];
     expect(secrets(soldat('nains'))).toEqual([[], [], false]);

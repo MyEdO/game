@@ -1,6 +1,6 @@
 /**
  * Ce qu'un Sort laisse au monde quand sa durée s'écoule : l'Influence corruptrice consumée, l'eau prise en glace, l'objet porté par une orbe,
- * la dépouille qui maudit qui la pille. LDB 48 l.296 ; VDM 04 l.507 ; VDM 07 l.402-404 ; VDM 09 l.415
+ * la dépouille qui maudit qui la pille. LDB 48 l.294 ; VDM 27 l.254 ; VDM 45 l.167-169 ; VDM 57 l.179
  */
 import { describe, expect, it } from 'vitest';
 import { draineCascade } from './cascade.testkit';
@@ -34,7 +34,7 @@ const auBonus = (bfm: number, ...autres: Parameters<typeof auCombat>): Combat =>
 };
 const rounds = (c: Combat, n: number): void => { for (let i = 0; i < n; i++) passerLeRound(c, RATE); };
 
-describe('Purification (LDB 48 l.296)', () => {
+describe('Purification (LDB 48 l.294)', () => {
   const allumer = () => {
     const c = auBonus(8, E('e', 9), E('loin', 20));
     c.qui('e').items = [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })] as Combatant['items'];
@@ -139,7 +139,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
   });
 });
 
-describe('Mistral de la stratosphère (VDM 07 l.402-404)', () => {
+describe('Mistral de la stratosphère (VDM 45 l.167-169)', () => {
   const souffler = (bfm = 5) => {
     const c = auBonus(bfm, E('e', 4), E('loin', 15));
     scene(c, { layers: c.banc.getState().scene!.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i % c.banc.getState().scene!.dimensions.w === 5 ? 'eau' : t)) })) } as Partial<Scene>);
@@ -177,7 +177,7 @@ describe('Mistral de la stratosphère (VDM 07 l.402-404)', () => {
   });
 });
 
-describe('Orbe de Hysh (VDM 04 l.507)', () => {
+describe('Orbe de Hysh (VDM 27 l.254)', () => {
   const ou = (c: Combat) => c.banc.getState().scene!.entities.find((e) => e.id === 'objet')!.pos;
   const lever = (fiche: string, enc?: number) => {
     const c = auBonus(4, E('e', 15));
@@ -187,7 +187,7 @@ describe('Orbe de Hysh (VDM 04 l.507)', () => {
     return c;
   };
   const porter = (c: Combat) => { const { x } = ou(c); donnerUnTourNeuf(c.banc, 'l'); c.banc.getState().jouerLeGesteOffert('l', 'spells/orbe-de-hysh', 'objet'); draineCascade(c.banc.getState, 20, undefined, () => 'est'); return ou(c).x - x; };
-  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 04 l.511)', (tenue, difficulte) => {
+  it.each([[true, 'accessible'], [false, 'intermediaire']] as const)('l’orbe (%s) contient la malepierre : le Test qu’elle impose est %s (VDM 27 l.258)', (tenue, difficulte) => {
     const c = auBonus(4, E('e', 15));
     poserUnDecor(c.banc, 'objet', 'bloc-de-malepierre');
     c.banc.setState({ objetsAuSol: { objet: [objet('corde', 'x', { enc: 3 })] } });
@@ -211,7 +211,7 @@ describe('Orbe de Hysh (VDM 04 l.507)', () => {
   });
 });
 
-describe('Membre flétri, la malédiction du pilleur de tombe (VDM 09 l.415)', () => {
+describe('Membre flétri, la malédiction du pilleur de tombe (VDM 57 l.179)', () => {
   const maudits = (h: Combatant) => (h.traumas ?? []).filter((t) => t.passagere).length;
   const enterrer = () => {
     const c = auBonus(4, E('h', 3, {}, 'groupe'), E('mort', 4, { dead: true, items: [objet('corde', 'a'), objet('corde', 'b')] } as Partial<Combatant>), E('vif', 15));

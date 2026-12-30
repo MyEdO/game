@@ -1,7 +1,7 @@
 /**
  * GARDE STRUCTURELLE — PROPRIÉTAIRE UNIQUE de l'état de charge : charger une arme sélectionne sa munition,
- * et deux armes à distance gèrent chacune leur rechargement et leur munition (LDB 62 l.335 pour le Test
- * étendu, l.229/231 pour le chargeur À répétition).
+ * et deux armes à distance gèrent chacune leur rechargement et leur munition (LDB 62 l.333 pour le Test
+ * étendu, l.227/229 pour le chargeur À répétition).
  *
  * L'état de charge (`loaded`, `loadedAmmoUid`, `reloadProgress`, `chambered`, `ammoUid`) vit dans un
  * REGISTRE résolu par `engine/weaponLoad.loadRegister` (objet possédé > instance d'arme > pièce servie).

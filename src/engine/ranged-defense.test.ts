@@ -32,7 +32,7 @@ describe('rangedDefenseModes — RAW défense contre les attaques à distance', 
     expect(rangedDefenseModes(findTrappingById, atk(), def(), w, 5, true, 2)).toEqual([]);
   });
 
-  it('bouclier Protectrice 2+ en Ligne de Vue → Parade (LDB 62 l.296)', () => {
+  it('bouclier Protectrice 2+ en Ligne de Vue → Parade (LDB 62 l.294)', () => {
     expect(rangedDefenseModes(findTrappingById, atk(), def({ weapons: [shield(2)] }), w, 5, true, 2)).toEqual(['parade']);
   });
 

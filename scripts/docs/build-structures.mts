@@ -20,10 +20,7 @@ import {
   RACINE_DES_DONNEES,
   RACINE_DES_PAQUETS,
 } from './lib/structures-scan.mjs';
-import { noeudsDeStructure, type ClasseDeStructure } from '../guards/lib/structuresLocales.mts';
-import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs';
 import { clesDeclareesJamaisPortees, inventaireDe, rendreInventaire } from '../guards/lib/inventaireDeDette.mts';
-import { parUnitesDeCode } from '../guards/lib/lister.mjs';
 import {
   ANGLES_MORTS,
   ANGLES_MORTS_SLOTS,
@@ -59,7 +56,6 @@ function rendu() {
     parametres: `3.${CONCEPTS.length + 2}`,
     textes: `3.${CONCEPTS.length + 3}`,
     orphelines: `3.${CONCEPTS.length + 4}`,
-    locales: `3.${CONCEPTS.length + 5}`,
   };
 
   const echappe = (s: string) => String(s).replace(/\|/g, '\\|');
@@ -480,36 +476,7 @@ function rendu() {
     out += 'strate ou par le relevé des GameOps. On y trouve des charges utiles (`{x,y}` d’une tuile,\n';
     out += 'bloc de caractéristiques), des objets d’un `Flow` ou d’une `Formula` (`{kind,steps}`, `{bonusOf}`) et\n';
     out += 'des porteurs d’`op` qui ne sont pas des GameOps validées (§5).\n';
-    out += `Leur dette de STRUCTURE ne se mesure pas ici, sur la donnée : elle se mesure sur le SCHÉMA (§${SECTION.locales}).\n\n`;
-  }
-
-  // ---------------------------------------------------------------------------
-  {
-    const noeuds = noeudsDeStructure();
-    const classes: readonly ClasseDeStructure[] = ['D5', 'G1', 'L'];
-    const parFichier = new Map<string, Record<ClasseDeStructure, number>>();
-    for (const n of noeuds) {
-      const c = parFichier.get(n.fichier) ?? { D5: 0, A: 0, G: 0, C: 0, G1: 0, L: 0 };
-      c[n.classe] += 1;
-      parFichier.set(n.fichier, c);
-    }
-    const auStock = noeuds.filter((n) => classes.includes(n.classe)).length;
-    out += `### ${SECTION.locales} Structures LOCALES — la dette de structure, mesurée sur le schéma\n\n`;
-    out += `Un site est un NŒUD de schéma d’un document authoré (objet, record ou nœud non validant), au nom de son schéma de document\n`;
-    out += `(\`‹racine›#‹type›\`, \`nomDuDocument\`) et à son chemin de schéma : ajouter une donnée conforme, ou un document de plus\n`;
-    out += `d’un type existant, n’en crée aucun. Mesure : \`noeudsDeStructure\`\n`;
-    out += `(\`scripts/guards/lib/structuresLocales.mts\`) ; stock : \`${PORTEURS.STRUCTURES_LOCALES}\`, volet \`STRUCTURES_LOCALES\` sous la porte\n`;
-    out += 'des comptes. Classes : **D5** nœud non validant (`unknown`, `any`, `custom`) · **G** nœud de la grammaire PARTAGÉ\n';
-    out += '(au moins deux defs, ou une déclaration d’op), hors stock · **C** record, hors stock · **G1** nœud de la grammaire composé par un seul def ·\n';
-    out += '**L** structure locale au def · **A** structure du domaine (`structureDuDomaine`), nœud de la grammaire admis au nœud, composé par\n';
-    out += 'un seul def par construction, hors stock. Un site se solde en composant un nœud partagé de la grammaire.\n\n';
-    out += `Nœuds de site : **${noeuds.length}**, dont **${auStock}** au stock (`;
-    out += (['D5', 'A', 'G', 'C', 'G1', 'L'] as const).map((c) => `${c} ${noeuds.filter((n) => n.classe === c).length}`).join(' · ') + ').\n\n';
-    const lignes = [...parFichier]
-      .map(([fichier, c]) => ({ fichier, c, total: classes.reduce((a, k) => a + c[k], 0) }))
-      .filter((l) => l.total > 0)
-      .sort((a, b) => b.total - a.total || parUnitesDeCode(a.fichier, b.fichier));
-    out += tableau(['Document', ...classes, 'Au stock'], lignes.map((l) => [`\`${l.fichier}\``, ...classes.map((k) => l.c[k]), l.total]));
+    out += `Leur dette de STRUCTURE ne se mesure pas ici, sur la donnée : elle se mesure sur le SCHÉMA\n(\`scripts/guards/lib/formesDeNotion.mts\`).\n\n`;
   }
 
   // ---------------------------------------------------------------------------

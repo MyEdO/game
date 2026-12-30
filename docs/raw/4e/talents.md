@@ -1,7 +1,7 @@
 # Atlas RAW — Talents
 
-> Fichier de reference genere le 2026-06-20, complete le 2026-06-20. Source: `src/data/talents.json` (177 entrees) + textes sources lus et verifies.
-> **Corrections apportees** : source `empreint-de-la-magie` = EDOC 13 p.79 (pas LDB) ; source `empreint-d-ulgu` = NADJ 15 p.88 (pas LDB) ; ajout Sang Neuf (ADE I) ; description Vice complete.
+> Fichier de reference genere le 2026-06-20, complete le 2026-06-20. Source: `src/data/talents.json` + textes sources lus et verifies.
+> **Corrections apportees** : source `empreint-de-la-magie` = EDOC 101 l.9 (pas LDB) ; source `empreint-d-ulgu` = NADJ 51 p.88 (pas LDB) ; ajout Sang Neuf (ADE I) ; description Vice complete.
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
 ---
@@ -381,7 +381,7 @@ Toute personne saine d'esprit réfléchit à deux fois avant de vous approcher. 
 Il en faut beaucoup pour vous achever. Vous pouvez ignorer le Point de Blessure perdu à cause d'un État Hémorragique. Chaque niveau dans ce Talent vous permet d'ignorer le Point de Blessure perdu à cause d'un État Hémorragique supplémentaire.
 
 > ⚠️ **Empreint d'Ulgu** et **Empreint de la Magie** ne sont PAS des talents LDB — leurs fiches
-> vivent en SECTION B — Talents des Extensions (`NADJ 15 l.47` / `EDOC 13 l.254-256`), pas ici.
+> vivent en SECTION B — Talents des Extensions (`NADJ 51 l.47` / `EDOC 101 l.9-11`), pas ici.
 > Ne pas les dédoubler dans SECTION A (LDB uniquement).
 
 ### Ergoteur
@@ -691,13 +691,13 @@ Vous êtes un maître des jeux de dés, et tous ceux qui affirment que vous tric
 Vous avez accumulé des années d'expérience au combat, ce qui vous permet de tenir facilement les combattants les plus faibles à distance. Pour chaque fois que vous avez ce Talent, vous comptez comme une personne supplémentaire lors du calcul pour déterminer si l'un des camps dépasse l'autre en nombre. Ce Talent n'entre en jeu que lorsque vous êtes dépassé en nombre. Voir page 162 pour les règles concernant ce cas.
 
 ### Maniement de deux armes
-**Source :** LDB 10 l.773  
+**Source :** LDB 10 l.769  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Corps à corps ou Projectiles si vous attaquez avec deux armes  
 
 Quand vous êtes équipé de deux armes, vous pouvez attaquer avec les deux pour votre Action. Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent.
 
-**Voir aussi** : [Combat à Deux Armes, talent](combat.md#talent-maniement-de-deux-armes--ldb-10-l773) (déclencheur `LDB 13 l.183`, valeur, silences) ; [Critiques](combat.md#critiques-et-frappe-mortelle) ; [Déviation Critique](combat.md#5-déviation-critique-par-larmure-ldb-63) ; [*Aux Armes*, jet de table au d100 nu](combat.md#6-système-alternatif-daux-armes-remplace-les-tables-ldb).
+**Voir aussi** : [Combat à Deux Armes, talent](combat.md#talent-maniement-de-deux-armes--ldb-10-l769) (déclencheur `LDB 13 l.183`, valeur, silences) ; [Critiques](combat.md#critiques-et-frappe-mortelle) ; [Déviation Critique](combat.md#5-déviation-critique-par-larmure-ldb-63) ; [*Aux Armes*, jet de table au d100 nu](combat.md#6-système-alternatif-daux-armes-remplace-les-tables-ldb).
 
 ### Marinier
 **Source :** LDB 10 p.141  
@@ -922,61 +922,61 @@ Votre forte constitution vous permet de survivre plus facilement à une menace s
 Vous êtes très résistant à la magie. Le DR de tout Sort vous affectant est réduit de 2 par point que vous possédez dans ce Talent. Le DR d'un Sort est uniquement modifié par le plus haut score du Talent Résistance à la Magie dans la zone de sa cible. De plus, vous ne pourrez jamais apprendre les Talents Béni, Invocation, Magie des Arcanes, Magie mineure et Sorcier !.
 
 ### Riposte
-**Source :** LDB 10 l.1028-1037  
+**Source :** LDB 10 l.1024-1033  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Corps à corps quand vous vous défendez  
 
 La meilleure défense c'est l'attaque, donc vous répondez à une attaque par une contre-attaque rapide comme l'éclair. Si votre arme possède l'Atout Rapide, vous pouvez infliger des Dégâts quand vous êtes attaqué, comme si c'était votre Action. Vous pouvez Riposter à un nombre d'attaques par Round égal à votre Niveau de Riposte. 
 
 ### Robuste
-**Source :** LDB 10 l.1039-1043  
+**Source :** LDB 10 l.1035-1039  
 **Maxi :** Bonus d'Endurance  
 
 Vous êtes un dur à cuire et vous encaissez les Dégâts. Vous réduisez tous les Dégâts subis de 1 par nombre de fois où vous avez pris le Talent Robuste, même si les Dégâts ne peuvent normalement pas être réduits. Mais vous subissez toujours un minimum de 1 Blessure de n'importe quelle source de Dégâts.
 
 ### Sans peur
-**Source :** LDB 10 l.1045-1051  
+**Source :** LDB 10 l.1041-1047  
 **Maxi :** Bonus de Force Mentale  
 **Tests :** Calme pour vous opposer à l'Intimidation, la Peur et la Terreur de votre Ennemi  
 
 Vous êtes suffisamment courageux ou fou pour que la peur de certains ennemis ne soit qu'un lointain souvenir. Avec un seul Test de Calme Accessible (+20), vous pouvez ignorer les effets d'Intimidation, de Peur ou de Terreur de l'ennemi spécifié quand vous le rencontrez. Les ennemis courants comprennent les hommes-bêtes, les peaux-vertes, les hors-la-loi, les vampires, les gardes et les Sorciers dissidents.
 
 ### Saut carpé
-**Source :** LDB 10 l.1053-1057  
+**Source :** LDB 10 l.1049-1053  
 **Maxi :** 1  
 
 Il est difficile de vous mettre à terre. Vous pouvez effectuer un Test d'Athlétisme Intermédiaire (+0) pour atterrir immédiatement sur vos pieds chaque fois que vous gagnez un État À Terre. Ce Test d'Athlétisme est souvent modifié par la Force du coup qui vous renverse : pour chaque tranche de +10 en Force que possède le coup au-delà de votre Endurance, vous subissez une pénalité de -10 au Test d'Athlétisme, et vice versa.
 
 ### Savant
-**Source :** LDB 10 l.1059-1063  
+**Source :** LDB 10 l.1055-1059  
 **Maxi :** Bonus d'Intelligence  
 **Tests :** Savoir (Savoir choisi)  
 
 Vous êtes exceptionnellement instruit, et vous possédez un niveau important de connaissances avancées dans un domaine d'études. Vous connaissez automatiquement un nombre d'informations correctes égal à votre Niveau de Savant (Savoir), au sujet d'une question pertinente sans avoir besoin de Test de Compétence Savoir. Les Tests, comme toujours, vous fourniront plus d'informations, déterminées par le MJ. 
 
 ### Savoir-vivre
-**Source :** LDB 10 l.1065-1071  
+**Source :** LDB 10 l.1061-1067  
 **Maxi :** Bonus de Sociabilité  
 **Tests :** Charme et Ragot (Groupe Social)  
 
 Vous pouvez vous intégrer socialement au groupe choisi, tant que vous vous habillez et vous comportez de façon appropriée. Voici des exemples de groupes sociaux pour ce Talent : Criminels, Cultistes, Guildes, Nobles, Érudits, Serviteurs et Soldats. Si vous ne possédez pas le Talent, ceux qui le possèdent remarquent votre gêne dans un environnement non familier. Cela concerne principalement l'interprétation du Personnage, mais peut conférer un bonus aux Tests de Sociabilité à la discrétion du MJ.
 
 ### Seconde vue
-**Source :** LDB 10 l.1073-1077  
+**Source :** LDB 10 l.1069-1073  
 **Maxi :** Bonus d'Initiative  
 **Tests :** N'importe quel Test pour détecter les Vents de Magie  
 
 Vous pouvez percevoir les Vents changeants de la Magie, qui soufflent depuis les Portes du Chaos jusqu'aux pôles du monde. Vous possédez à présent Seconde vue (voir page 233).
 
 ### Seigneur de guerre
-**Source :** LDB 10 l.1079-1085  
+**Source :** LDB 10 l.1075-1081  
 **Maxi :** Bonus de Sociabilité  
 **Tests :** Tests de Commandement pendant la guerre  
 
 Votre regard sévère et vos mots exaltants incitent vos soldats à se battre jusqu'au bout. Tous les subalternes capables de vous voir peuvent ajouter votre Niveau de Seigneur de guerre au DR d'un Test de Force Mentale par Round. Ce bonus n'est pas cumulatif.
 
 ### Sens aiguisé
-**Source :** LDB 10 l.1087-1091  
+**Source :** LDB 10 l.1083-1087  
 **Maxi :** Bonus d'Initiative  
 **Tests :** Perception (Sens)  
 
@@ -1188,32 +1188,32 @@ Vous êtes une âme curieuse qui a voyagé partout, et appris toutes sortes d'in
 > Source : `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md`
 
 #### Bénédiction de Tzeentch
-**Source :** EDOC 13 l.85-89  
+**Source :** EDOC 091 l.15-19  
 **id app :** `benediction-de-tzeentch`  
 **Maxi :** 1 (noté « — p.1 » dans le texte source)  
 
 Tzeentch, le Dieu du Chaos de la Magie, vous a béni d'un parasite enfoui dans votre esprit. Lorsque vous achetez ce Talent, un Sort unique se faufile dans votre tête où il s'installe, murmurant de temps en temps pendant votre sommeil. Ce Sort peut être choisi dans n'importe quel savoir de Magie des Couleurs. De plus, vous pouvez acheter un Sort de Magie des Couleurs supplémentaire pour 100 XP pour chaque Sort que vous avez mémorisé provenant du Savoir de Tzeentch.
 
 #### Disciple du changement
-**Source :** EDOC 13 l.91-95  
+**Source :** EDOC 091 l.21-25  
 **id app :** `disciple-du-changement`  
 **Maxi :** 1  
 
 Lorsque vous obtenez une Mutation, lancez deux fois les dés et choisissez l'un des deux résultats.
 
 #### Double vie
-**Source :** EDOC 13 l.97-101  
+**Source :** EDOC 091 l.27-31  
 **id app :** `double-vie`  
 **Maxi :** 1 (noté « — p.1 »)  
 
 Vous êtes tellement habile à maintenir votre identité secrète que vous êtes capable de mener deux vies complètement séparées. Lorsque vous prenez ce Talent, vous pouvez entamer une deuxième Carrière parallèlement à votre Carrière du Chaos. Vous comptez maintenant comme appartenant aux deux Carrières, et vous pouvez acheter des Compétences avancées et des Talents dans l'une ou l'autre, ainsi que prendre et abandonner de nouvelles Carrières dans l'une ou l'autre. Comme toujours, tout changement de Carrière doit être approuvé par votre MJ afin de s'adapter au mieux aux plans de campagne et de refléter correctement votre Double vie.
 
 #### Empreint de la Magie
-**Source :** EDOC 13 l.254-256  
+**Source :** EDOC 101 l.9-11  
 **id app :** `empreint-de-la-magie`  
 **Maxi :** 1  
 
-> Source réelle : EDOC 13 (Nouveaux Talents, section « Influence Maléfique de Tzeentch », l.248-258). Accordé comme effet d'Incantation imparfaite dans une zone influencée par Tzeentch — contenu de campagne, tagué `codexOnly` dans talents.json (#326).
+> Source réelle : EDOC 101 (Nouveaux Talents, section « Influence Maléfique de Tzeentch », EDOC 101 l.3-13). Accordé comme effet d'Incantation imparfaite dans une zone influencée par Tzeentch — contenu de campagne, tagué `codexOnly` dans talents.json (#326).
 
 Tous les Sorts lancés à votre Bonus de Force Mentale en mètres autour de vous gagnent +1 DR au lancé. Ce Bonus ne peut être appliqué qu'une fois par lancement, quel que soit le nombre de Personnages à proximité possédant ce Talent.
 
@@ -1223,10 +1223,10 @@ Si vous obtenez un 9 à un Test d'Incantation ou de Focalisation effectué dans 
 
 ### NADJ --- Nuits Agitées & Dures Journées
 
-> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md` (section Gnomes, Nouveau Talent)
+> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/51 - Le Peuple des Landes.md` (section Gnomes, Nouveau Talent)
 
 #### Empreint d'Ulgu
-**Source :** NADJ 15 p.88 l.47 (section Peuple des Landes / Sorciers Gnomes)  
+**Source :** NADJ 51 l.47 (section Peuple des Landes / Sorciers Gnomes)  
 **id app :** `empreint-d-ulgu`  
 **Maxi :** 1  
 **Tests :** Tout Test faisant appel à Discrétion  
@@ -1238,28 +1238,28 @@ Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seco
 ### AA --- Aux Armes (VF disponible)
 
 > Source VF : `Source/WH - V4 - Aux Armes/` (un fichier par chapitre).
-> Annexe III (`AA 13 l.3-330`) : « Nouveaux Talents et Talents Mis À Jour ».
+> Annexe III (`AA 86 l.3-94, AA 87 l.3-229`) : « Nouveaux Talents et Talents Mis À Jour ».
 
 #### Artilleur (mise à jour AA)
-**Source :** AA Annexe III l.4457-4460  
+**Source :** AA 86 l.5-9  
 **Maxi :** Bonus de Dextérité  
 **Règle LDB inchangée :** DR au Test étendu de rechargement à Poudre noire.  
 **Ajout AA :** Recharger une arme à Poudre noire en combat = Action Évaluer ; +1 Avantage supplémentaire lors de ce Test.
 
 #### Battement (mise à jour AA)
-**Source :** AA Annexe III l.4462-4467  
+**Source :** AA 86 l.11-17  
 **Maxi :** Bonus de Capacité de Combat  
 **Tests :** Corps à corps pour une manœuvre de Battement  
 **Changement AA :** Sur un succès, la réserve d'Avantages adverse perd -1 Avantage et -1 de plus **si vous avez obtenu 6 DR** (vs LDB : -1 par DR obtenu).
 
 #### Cavalier émérite (mise à jour AA)
-**Source :** AA Annexe III l.4469-4472  
+**Source :** AA 86 l.19-27  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Chevaucher pendant les combats  
 **Ajout AA :** Vous considérez votre Taille comme égale à celle de votre monture pour résister à la Peur et à la Terreur causées uniquement par la Taille de votre adversaire.
 
 #### Commandant d'équipe (NOUVEAU AA)
-**Source :** AA Annexe III l.4474-4478  
+**Source :** AA 86 l.29-35  
 **id app :** `commandant-d-equipe`  
 **Maxi :** Bonus d'Initiative  
 **Tests :** Projectiles pour les tirs avec une arme dotée du Défaut Arme d'équipe  
@@ -1267,55 +1267,49 @@ Vous portez l'empreinte du Vent de Magie gris, que les personnes dotées de Seco
 Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des armes de siège et des pièces d'artillerie. Le Personnage peut effectuer un Test de Commandement Intermédiaire (+0) pour aider une équipe qui utilise une arme possédant le Défaut Arme d'équipe à portée de voix. Si le Personnage réussit le Test, les membres de l'équipe peuvent ensuite utiliser le score de Compétence Projectiles du Personnage quand ils tirent avec l'arme.
 
 #### Coude-à-coude (mise à jour AA)
-**Source :** AA Annexe III l.4480-4485  
+**Source :** AA 86 l.37-43  
 **Maxi :** Bonus de Capacité de Combat  
 **Tests :** Corps à corps quand vous vous trouvez à côté d'un allié avec Coude-à-coude  
 **Changement AA :** Chaque Personnage possédant Coude-à-coude compte comme **deux combattants** pour ce qui est de perdre un Avantage (vs LDB : conserver 1 Avantage perdu par niveau).
 
 #### Distraire (mise à jour AA)
-**Source :** AA Annexe III l.4487-4490  
+**Source :** AA 86 l.45-51  
 **Maxi :** Bonus d'Agilité  
 **Tests :** Athlétisme pour Distraire  
 **Changement AA :** Sur un succès, l'adversaire ne gagne pas d'Avantage pour **sa réserve** jusqu'à la fin du prochain Round (vs LDB : ne gagne pas d'Avantage — formulation plus précise).
 
 #### Frappe blessante (mise à jour AA)
-**Source :** AA Annexe III l.4492-4494  
+**Source :** AA 86 l.53-57  
 **Maxi :** 1  
 **Changement AA :** Quand vous effectuez un lancer dans un tableau de Blessures Critiques, **lancez les dés deux fois** et choisissez le résultat que vous préférez (vs LDB : infliger +Blessures supplémentaires sur Critique).
 
 #### Fuite ! (mise à jour AA)
-**Source :** AA Annexe III l.4500-4504  
+**Source :** AA 86 l.59-65  
 **Maxi :** Bonus d'Agilité  
 **Ajout AA :** Test d'Athlétisme aussi **quand vous êtes la Cible d'une Poursuite** (en plus de quand vous Fuyez).
 
 #### Impitoyable (mise à jour AA)
-**Source :** AA Annexe III l.4506-4509  
+**Source :** AA 86 l.67-71  
 **Maxi :** 1  
 **Changement AA :** La dépense d'Avantages pour une Retraite stratégique tombe à **1** pour vous (vs LDB : formulation différente concernant l'adversaire et les dépenses d'Avantages).
 
-#### Officier de Siège (NOUVEAU AA)
-**Source :** AA Annexe III (mentionné dans talents.json, absent du MD AA disponible)  
-**id app :** `officier-de-siege`  
-**Maxi :** inconnu (talents.json : null)  
-**Description :** non trouvée dans le MD AA VF disponible. Stub à compléter.
-
 #### Porte-Bouclier (mise à jour AA)
-**Source :** AA 13 l.76-84  
+**Source :** AA 86 l.73-79  
 **Maxi :** Bonus de Force  
 **Tests :** n'importe quel Test pour vous défendre avec un bouclier  
-**Condition :** règle d'Avantage de groupe seulement (AA 11 l.71) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. […] Porte-bouclier […] »  
+**Condition :** règle d'Avantage de groupe seulement (AA 84 l.69) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. […] Porte-bouclier […] »  
 
-> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — AA 13 l.84
+> « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — AA 86 l.79
 
-> LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — LDB 10 l.972
+> LDB : « Quand vous utilisez un Bouclier pour vous défendre, vous gagnez un nombre d'Avantages égal au nombre de Niveaux que vous possédez en Porte-bouclier si vous perdez le Test opposé. » — LDB 10 l.968
 
 #### Rechargement rapide (mise à jour AA)
-**Source :** AA Annexe III l.4516-4519  
+**Source :** AA 86 l.81-85  
 **Maxi :** Bonus de Dextérité  
 **Ajout AA :** Recharger une arme à distance en combat = Action Évaluer ; +1 Avantage supplémentaire lors de ce Test.
 
 #### Renversement (mise à jour AA)
-**Source :** AA Annexe III l.4521-4522  
+**Source :** AA 86 l.87-93  
 **Maxi :** Bonus de Capacité de Combat  
 **Tests :** Corps à corps quand vous vous défendez  
 **Changement AA :** Si vous gagnez le Test opposé, au lieu de +1 Avantage, vous pouvez **prendre 1 Avantage dans la réserve du camp opposé** et l'ajouter à la vôtre (vs LDB : prendre TOUS les Avantages adverses).
@@ -1347,10 +1341,10 @@ Trait Psychologique Vice associé : Vous éprouvez le besoin constant de vous ad
 
 ### ADE I --- Les Archives de l'Empire Vol.1
 
-> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 1/06 - Guide de la Laurelorn.md` l.165-170
+> Source : `Source/Warhammer v4 - Les archives de l'Empire volume 1/34 - Les Eonirs.md` l.41-46
 
 #### Sang Neuf
-**Source :** ADE I 6 Guide de la Laurelorn l.167-170  
+**Source :** ADE I 34 l.43-46  
 **id app :** `sang-neuf` (tagué `codexOnly` : l'espèce Éonir n'est pas jouable dans l'app, #326)  
 **Maxi :** 1  
 **Tests :** Tous les Tests de Sociabilité avec un autre Éonir  
@@ -1365,227 +1359,13 @@ Votre famille est vue comme une nouvelle venue dans la Laurelorn, et est traité
 
 > Scan complet effectué (Annexes I, II, III + Bestiaire + tous chapitres). Aucun talent nouveau défini avec champ Maxi. L'Enfant d'Ulric est une créature (profil modifié), pas un talent. Les origines nordiques (Middenheimer/Middenlander/Nordlander) ajustent les tables de carrière mais n'introduisent pas de nouveaux talents.
 
-### ZI --- Zoo Impérial (The Imperial Zoo)
+### ZI --- Zoo Impérial
 
-> Disponible en PDF VO uniquement (pas de dossier .md VF). Le trait Redoutable (*Grim*) est un TRAIT de créature (pas un talent). Aucun talent VF trouvé.
-
----
-
-## SECTION C --- Refs LDB dans talentEffects.ts
-
-> Fichier : `src/engine/talentEffects.ts` (127 lignes totales)
-
-Le fichier ne contient pas de refs `LDB N l.N` en annotation inline. Les regles sourcees apparaissent dans les commentaires JSDoc descriptifs. Extrait des refs LDB mentionnees :
-
-```
-// LDB 10/41 : « recoit les SIX Benedictions de son culte » -> octroi AUTOMATIQUE
-//   a l'acquisition (creation + achat PX), pas un achat a 0 PX par clic.
-//   Signal : registre (grantsCultBlessings), plus de name-match.
-//
-// LDB 10 : semantique addCharacteristic (cle STABLE, != libelle) :
-//   - CharKey (F, Soc...) : +5 carac de depart (Guerrier ne, Tireur de precision,
-//     Tres fort, Tres resistant, Vivacite, Reflexes foudroyants, Doigts de fee,
-//     Perspicace, Imperturbable, Affable)
-//   - wounds (Dur a cuire) : « autant de Points de Blessure supplementaires que le BE »
-//   - fortune (Chanceux) : « maximum Points de Chance = Points de Destin + niveaux »
-//   - resolve (Obstine) : « Ajoutez votre niveau au maximum de votre reserve »
-//   - move (Veloce) : « Vous gagnez +1 a votre Attribut de Mouvement »
-//   - corruption (Ame pure) : seuil +niveau -> cable dans corruption.ts
-//
-// LDB 10 : addSkill : « Ajoutez la Competence X a n'importe quelle Carriere »
-//   (Maitre artisan/Oreille absolue/Sorcier!/Voyageur aguerri/Artiste)
-```
+> Le trait Redoutable (*Grim*) est un TRAIT de créature. Aucun talent.
 
 ---
 
-## SECTION D --- talents.json : liste complete (177 entrees)
-
-> Fichier : `src/data/talents.json` --- SOURCE app-owned (commitee, editee dans le Compendium)
-> 177 entrees dont 1 meta (talent-aleatoire), 169 LDB, 3 EDO, 2 AA, 2 ADE II
-
-| # | id | label | source | page |
-|---|---|---|---|---|
-| 1 | `talent-aleatoire` | Talent aléatoire | LDB | 132 |
-| 2 | `acrobaties-equestres` | Acrobaties équestres | LDB | 132 |
-| 3 | `affable` | Affable | LDB | 132 |
-| 4 | `affinite-avec-les-animaux` | Affinité avec les animaux | LDB | 132 |
-| 5 | `ambidextre` | Ambidextre | LDB | 132 |
-| 6 | `ame-pure` | Âme pure | LDB | 132 |
-| 7 | `artilleur` | Artilleur | LDB | 132 |
-| 8 | `artiste` | Artiste | LDB | 132 |
-| 9 | `assaut-feroce` | Assaut féroce | LDB | 132 |
-| 10 | `attirant` | Attirant | LDB | 132 |
-| 11 | `baratiner` | Baratiner | LDB | 133 |
-| 12 | `battement` | Battement | LDB | 133 |
-| 13 | `benediction-de-tzeentch` | Bénédiction de Tzeentch | EDO | 75 |
-| 14 | `beni` | Béni | LDB | 133 |
-| 15 | `bon-marcheur` | Bon marcheur | LDB | 133 |
-| 16 | `bonnes-jambes` | Bonnes jambes | LDB | 133 |
-| 17 | `bricoleur` | Bricoleur | LDB | 133 |
-| 18 | `brouet` | Brouet | LDB | 133 |
-| 19 | `caid` | Caïd | LDB | 134 |
-| 20 | `cavalier-emerite` | Cavalier émérite | LDB | 134 |
-| 21 | `chanceux` | Chanceux | LDB | 134 |
-| 22 | `charge-berserk` | Charge berserk | LDB | 134 |
-| 23 | `chat-de-gouttiere` | Chat de gouttière | LDB | 134 |
-| 24 | `chirurgie` | Chirurgie | LDB | 134 |
-| 25 | `claquer-le-fouet` | Claquer le fouet | LDB | 134 |
-| 26 | `coeur-vaillant` | Cœur vaillant | LDB | 134 |
-| 27 | `combat-deloyal` | Combat déloyal | LDB | 134 |
-| 28 | `combat-instinctif` | Combat instinctif | LDB | 134 |
-| 29 | `combattant-au-contact` | Combattant au contact | LDB | 134 |
-| 30 | `combattant-en-espace-clos` | Combattant en espace clos | LDB | 135 |
-| 31 | `concocter` | Concocter | LDB | 135 |
-| 32 | `contorsionniste` | Contorsionniste | LDB | 135 |
-| 33 | `controle-de-la-frenesie` | Contrôle de la Frénésie | LDB | 135 |
-| 34 | `cooperatif` | Coopératif | LDB | 135 |
-| 35 | `commandant-d-equipe` | Commandant d'équipe | AA | 140 |
-| 36 | `costaud` | Costaud | LDB | 135 |
-| 37 | `coude-a-coude` | Coude-à-coude | LDB | 135 |
-| 38 | `coup-puissant` | Coup puissant | LDB | 135 |
-| 39 | `criminel` | Criminel | LDB | 135 |
-| 40 | `desarmer` | Désarmer | LDB | 135 |
-| 41 | `destinee` | Destinée | LDB | 136 |
-| 42 | `detection-d-artefact` | Détection d'artefact | LDB | 136 |
-| 43 | `determine` | Déterminé | LDB | 136 |
-| 44 | `diction-instinctive` | Diction instinctive | LDB | 136 |
-| 45 | `discret` | Discret | LDB | 136 |
-| 46 | `distraire` | Distraire | LDB | 136 |
-| 47 | `disciple-du-changement` | Disciple du changement | EDO | 75 |
-| 48 | `doigts-de-fee` | Doigts de fée | LDB | 136 |
-| 49 | `double-vie` | Double vie | EDO | 75 |
-| 50 | `doue-en-calcul` | Doué en calcul | LDB | 136 |
-| 51 | `dur-a-cuire` | Dur à cuire | LDB | 136 |
-| 52 | `effraction` | Effraction | LDB | 136 |
-| 53 | `effrayant` | Effrayant | LDB | 136 |
-| 54 | `endurci` | Endurci | LDB | 136 |
-| 55 | `empreint-d-ulgu` | Empreint d'Ulgu | NADJ | 88 | — |
-| 56 | `empreint-de-la-magie` | Empreint de la Magie | EDOC | 79 | — |
-| 57 | `ergoteur` | Ergoteur | LDB | 137 |
-| 58 | `escroquer` | Escroquer | LDB | 137 |
-| 59 | `exaltant` | Exaltant | LDB | 137 |
-| 60 | `faire-la-manche` | Faire la manche | LDB | 137 |
-| 61 | `feinte` | Feinte | LDB | 137 |
-| 62 | `ferveur-ardente` | Ferveur ardente | LDB | 137 |
-| 63 | `flagellant` | Flagellant | LDB | 137 |
-| 64 | `flairer-les-ennuis` | Flairer les ennuis | LDB | 137 |
-| 65 | `frappe-assommante` | Frappe assommante | LDB | 137 |
-| 66 | `frappe-blessante` | Frappe blessante | LDB | 138 |
-| 67 | `frappe-precise` | Frappe précise | LDB | 138 |
-| 68 | `frappe-reactive` | Frappe réactive | LDB | 138 |
-| 69 | `frenesie` | Frénésie | LDB | 138 |
-| 70 | `fuite` | Fuite ! | LDB | 138 |
-| 71 | `grand-orateur` | Grand orateur | LDB | 138 |
-| 72 | `grimpeur` | Grimpeur | LDB | 138 |
-| 73 | `guerrier-ne` | Guerrier né | LDB | 138 |
-| 74 | `guide-fluvial` | Guide fluvial | LDB | 138 |
-| 75 | `haine` | Haine | LDB | 138 |
-| 76 | `haine-sacree` | Haine sacrée | LDB | 138 |
-| 77 | `harmonisation-aethyrique` | Harmonisation aethyrique | LDB | 138 |
-| 78 | `identite-secrete` | Identité secrète | LDB | 138 |
-| 79 | `imitation` | Imitation | LDB | 139 |
-| 80 | `imperturbable` | Imperturbable | LDB | 139 |
-| 81 | `impitoyable` | Impitoyable | LDB | 139 |
-| 82 | `inebranlable` | Inébranlable | LDB | 139 |
-| 83 | `infatigable` | Infatigable | LDB | 139 |
-| 84 | `insignifiant` | Insignifiant | LDB | 139 |
-| 85 | `intrigant` | Intrigant | LDB | 139 |
-| 86 | `invocation` | Invocation | LDB | 139 |
-| 87 | `lecture-rapide` | Lecture rapide | LDB | 139 |
-| 88 | `linguistique` | Linguistique | LDB | 140 |
-| 89 | `lire-ecrire` | Lire/Écrire | LDB | 140 |
-| 90 | `lire-sur-les-levres` | Lire sur les lèvres | LDB | 140 |
-| 91 | `loup-de-mer` | Loup de mer | LDB | 140 |
-| 92 | `machoires-d-acier` | Mâchoires d'acier | LDB | 140 |
-| 93 | `mage-de-guerre` | Mage de guerre | LDB | 140 |
-| 94 | `magie-des-arcanes` | Magie des Arcanes | LDB | 140 |
-| 95 | `magie-du-chaos` | Magie du Chaos | LDB | 140 |
-| 96 | `magie-mineure` | Magie mineure | LDB | 140 |
-| 97 | `magnum-opus` | Magnum Opus | LDB | 141 |
-| 98 | `mains-agiles` | Mains agiles | LDB | 141 |
-| 99 | `maitre-artisan` | Maître artisan | LDB | 141 |
-| 100 | `maitre-en-deguisement` | Maître en déguisement | LDB | 141 |
-| 101 | `maitrise-des-des` | Maîtrise des dés | LDB | 141 |
-| 102 | `maitrise-du-combat` | Maîtrise du combat | LDB | 141 |
-| 103 | `maniement-de-deux-armes` | Maniement de deux armes | LDB | 141 |
-| 104 | `marinier` | Marinier | LDB | 141 |
-| 105 | `menacant` | Menaçant | LDB | 141 |
-| 106 | `menteur` | Menteur | LDB | 142 |
-| 107 | `nageur-endurant` | Nageur endurant | LDB | 142 |
-| 108 | `nanti` | Nanti | LDB | 142 |
-| 109 | `negociateur` | Négociateur | LDB | 142 |
-| 110 | `noblesse` | Noblesse | LDB | 142 |
-| 111 | `noctambule` | Noctambule | LDB | 142 |
-| 112 | `nomade` | Nomade | LDB | 142 |
-| 113 | `numismate` | Numismate | LDB | 142 |
-| 114 | `obstine` | Obstiné | LDB | 142 |
-| 115 | `oeil-du-chasseur` | Œil du chasseur | LDB | 142 |
-| 116 | `orateur` | Orateur | LDB | 142 |
-| 117 | `oreille-absolue` | Oreille absolue | LDB | 143 |
-| 118 | `pansement-de-fortune` | Pansement de fortune | LDB | 143 |
-| 119 | `pas-de-cote` | Pas de côté | LDB | 143 |
-| 120 | `pecheur` | Pêcheur | LDB | 143 |
-| 121 | `perception-de-la-magie` | Perception de la magie | LDB | 143 |
-| 122 | `perseverant` | Persévérant | LDB | 143 |
-| 123 | `perspicace` | Perspicace | LDB | 143 |
-| 124 | `petit` | Petit | LDB | 143 |
-| 125 | `pharmacologie` | Pharmacologie | LDB | 144 |
-| 126 | `pied-marin` | Pied marin | LDB | 144 |
-| 127 | `pilote` | Pilote | LDB | 144 |
-| 128 | `porte-bouclier` | Porte-Bouclier | LDB | 144 |
-| 129 | `presence-imposante` | Présence imposante | LDB | 144 |
-| 130 | `prevoyant` | Prévoyant | LDB | 144 |
-| 131 | `rat-d-egout` | Rat d'égout | LDB | 144 |
-| 132 | `rechargement-rapide` | Rechargement rapide | LDB | 144 |
-| 133 | `reflexes-foudroyants` | Réflexes foudroyants | LDB | 144 |
-| 134 | `renversement` | Renversement | LDB | 144 |
-| 135 | `resistance` | Résistance | LDB | 144 |
-| 136 | `resistance-a-la-magie` | Résistance à la Magie | LDB | 144 |
-| 137 | `riposte` | Riposte | LDB | 144 |
-| 138 | `robuste` | Robuste | LDB | 145 |
-| 139 | `sans-peur` | Sans peur | LDB | 145 |
-| 140 | `saut-carpe` | Saut carpé | LDB | 145 |
-| 141 | `savant` | Savant | LDB | 145 |
-| 142 | `savoir-vivre` | Savoir-vivre | LDB | 145 |
-| 143 | `seconde-vue` | Seconde vue | LDB | 145 |
-| 144 | `seigneur-de-guerre` | Seigneur de guerre | LDB | 145 |
-| 145 | `sens-aiguise` | Sens aiguisé | LDB | 145 |
-| 146 | `sens-de-l-orientation` | Sens de l'orientation | LDB | 146 |
-| 147 | `sixieme-sens` | Sixième sens | LDB | 146 |
-| 148 | `sociable` | Sociable | LDB | 146 |
-| 149 | `sorcier` | Sorcier ! | LDB | 146 |
-| 150 | `souplesse-feline` | Souplesse féline | LDB | 146 |
-| 151 | `sprinter` | Sprinter | LDB | 146 |
-| 152 | `studieux` | Studieux | LDB | 146 |
-| 153 | `suborneur` | Suborneur | LDB | 146 |
-| 154 | `tireur-d-elite` | Tireur d'élite | LDB | 146 |
-| 155 | `tireur-de-precision` | Tireur de précision | LDB | 146 |
-| 156 | `tireur-embusque` | Tireur embusqué | LDB | 146 |
-| 157 | `tir-mortel` | Tir mortel | LDB | 146 |
-| 158 | `tir-precis` | Tir précis | LDB | 146 |
-| 159 | `tir-rapide` | Tir rapide | LDB | 146 |
-| 160 | `tir-sur` | Tir sûr | LDB | 146 |
-| 161 | `tour-des-souvenirs` | Tour des souvenirs | LDB | 146 |
-| 162 | `trappeur` | Trappeur | LDB | 147 |
-| 163 | `travailleur-qualifie` | Travailleur qualifié | LDB | 147 |
-| 164 | `tres-fort` | Très fort | LDB | 147 |
-| 165 | `tres-resistant` | Très résistant | LDB | 147 |
-| 166 | `tricheur` | Tricheur | LDB | 147 |
-| 167 | `tueur` | Tueur | LDB | 147 |
-| 168 | `veloce` | Véloce | LDB | 147 |
-| 169 | `vigilance` | Vigilance | LDB | 147 |
-| 170 | `vision-nocturne` | Vision nocturne | LDB | 147 |
-| 171 | `visions-sacrees` | Visions sacrées | LDB | 147 |
-| 172 | `vivacite` | Vivacité | LDB | 147 |
-| 173 | `volonte-de-fer` | Volonté de fer | LDB | 147 |
-| 174 | `voyageur-aguerri` | Voyageur aguerri | LDB | 147 |
-| 175 | `massif` | Massif | ADE II | 20 |
-| 176 | `vice` | Vice | ADE II | 20 |
-| 177 | `officier-de-siege` | Officier de Siège | AA | ? |
-
----
-
-## SECTION E --- Voir aussi
+## SECTION C --- Voir aussi
 
 - `docs/raw/4e/competences.md` — compétences liées aux Tests des Talents
 - `docs/raw/4e/combat.md` — talents de combat (Assaut féroce, Frappe blessante, Renversement…)
@@ -1596,20 +1376,17 @@ Le fichier ne contient pas de refs `LDB N l.N` en annotation inline. Les regles 
 
 ---
 
-## SECTION F --- Implémente
+## SECTION D --- Implémente
 
 | Fichier | Rôle |
 |---|---|
-| `src/data/talents.json` | SOURCE app-owned : 177 entrées (id, label, max, test, desc, addSkill, addTalent, addCharacteristic, specs, rand, source) |
+| `src/data/talents.json` | SOURCE app-owned (id, label, max, test, desc, addSkill, addTalent, addCharacteristic, specs, rand, source) |
 | `src/engine/talentEffects.ts` | Acquisition (applyTalentAcquisition) : +5 carac de départ (CharKey), +1 Mouvement (Véloce), Béni → 6 Bénédictions auto ; calculs Chance/Détermination (fortuneMax, resolveMax) ; addSkill → careerSkillAdditions ; passifs (talentPassiveMods → collecteur passiveMods) |
 | `src/data/index.ts` | `talentIdByLabel` — aide à la saisie par libellé ; `findTalentById` — lecture par id stable |
 | `src/engine/careerSlots.ts` | splitLabel / concreteLabel — résolution spec « (Au choix) » pour addSkill |
 | `src/engine/characteristics.ts` | bonus ; maximum des Blessures (`effectiveMaxWounds` : Dur à cuire et +5 de Talent lus par `passiveMods`) |
 | `src/engine/trauma.ts` | passiveMods(c) — collecteur UNIQUE (talents + traits + mutations + maladies…) |
 
-**Points à vérifier :**
-- `officier-de-siege` (AA) : description inconnue, stub dans talents.json
-
 ---
 
-*Fin du fichier — 177 talents référencés (1 meta + 169 LDB + 4 EDOC/NADJ + 2 AA + 2 ADE II — voir Section D).*
+*Fin du fichier — 176 talents référencés (1 meta + 169 LDB + 4 EDOC/NADJ + 1 AA + 2 ADE II — voir Section D).*

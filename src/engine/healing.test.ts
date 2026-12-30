@@ -56,7 +56,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
     etat('harpon-barbele', { retireParSoins: { label: 'Arracher un harpon barbelé', difficulty: 'difficile', parDR: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
+    type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', citation: 'AA 77 l.41',
     group: 'Combat', kind: 'flag', default: false,
   }],
 }, { regles, coeur });
@@ -82,7 +82,7 @@ describe.each([
   { coeur: '4e', mode: 'aa', retrait: 0 },
   { coeur: '5e', mode: 'ldb', retrait: 2 },
   { coeur: '5e', mode: 'aa', retrait: 0 },
-] as const)('Hémorragie et gain de PB — $coeur / $mode (CRB 042 l.57, LDB 16 l.107, AA 07 l.9)', ({ coeur, mode, retrait }) => {
+] as const)('Hémorragie et gain de PB — $coeur / $mode (CRB 042 l.57, LDB 16 l.107, AA 42 l.9)', ({ coeur, mode, retrait }) => {
   const catalogue = sous({ 'combat-aa-blessures': mode }, coeur);
 
   it('un soin ordinaire ne retire des pions qu’en régime CRB et seulement pour les PB effectivement rendus', () => {
@@ -136,7 +136,7 @@ describe('engine/healing — gate compétence & cibles', () => {
     expect(isHealable(hero({ wounds: blessuresDeBase(12, 5), dead: true }), cat)).toBe(false);
   });
 
-  describe('Structure (AA 10 l.134) : Guérison sans effet ; soin magique selon la règle maison structure-soin-magique', () => {
+  describe('Structure (AA 77 l.41) : Guérison sans effet ; soin magique selon la règle maison structure-soin-magique', () => {
     const mur = () => hero({ id: 'mur', camp: 'neutre', bodyShape: 'structure', wounds: blessuresDeBase(40, 5), skills: [] } as Partial<Combatant>);
     it('la Guérison ne cible jamais une Structure blessée ; un Personnage blessé, si (contrôle)', () => {
       expect(isHealable(mur(), cat)).toBe(false);
@@ -197,7 +197,7 @@ describe('engine/healing — calculs DR (purs)', () => {
     expect(saignement(crb, -1, 8, false, { test, bandages: false }, 4)).toBe(0);
   });
 
-  it('5e sous Aux Armes conserve le calcul classique et la Dextérité sous Bandages (AA 07 l.9)', () => {
+  it('5e sous Aux Armes conserve le calcul classique et la Dextérité sous Bandages (AA 42 l.9)', () => {
     const aa = auCrb({ 'combat-aa-blessures': 'aa' });
     expect(saignement(aa, 2, 8, true, { test: 'guerison', bandages: true }, 4)).toBe(4);
     expect(saignement(aa, -1, 8, false, { test: 'dexterite', bandages: true }, 4)).toBe(0);
@@ -298,7 +298,7 @@ describe('engine/healing — mutateurs', () => {
   });
 });
 
-describe('engine/healing — healDifficulty (mode → Difficulté, variante combat-aa-blessures, AA 07 l.9)', () => {
+describe('engine/healing — healDifficulty (mode → Difficulté, variante combat-aa-blessures, AA 42 l.9)', () => {
   it('la Difficulté posée par la source de l’État prime sur celle de la donnée (LDB 16 l.70)', () => {
     const patient = hero({ conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulty: 'difficile' }, { rang: 2, difficulty: 'difficile' }] }] });
     expect(healDifficulty('empoisonne', cat)).toBe('intermediaire');
@@ -319,7 +319,7 @@ describe('engine/healing — healDifficulty (mode → Difficulté, variante comb
   });
 });
 
-describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LDB 62 l.250, #473)', () => {
+describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LDB 62 l.248, #473)', () => {
   it('blessuresRetenues compte un pion par munition logée (empilable)', () => {
     expect(blessuresRetenues(hero({ conditions: [] }), cat)).toBe(0);
     expect(blessuresRetenues(hero({ conditions: [{ id: 'munition-logee', value: 2 }] }), cat)).toBe(2);
@@ -347,7 +347,7 @@ describe('engine/healing — Empaleuse : munition logée bloque la Guérison (LD
   });
 
   /** MUTATION : rendre `[]` sans pion de l'État (`resolveSoinDEtat`) — le soin sans objet ne se dit plus. */
-  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien, sans munition logée le soin est sans objet (LDB 62 l.250)', () => {
+  it('l’acte `munition-logee` : un Test de Guérison réussi retire 1 munition quel que soit le DR et dit EXACTEMENT le pion retiré, un échec ne retire ni ne dit rien, sans munition logée le soin est sans objet (LDB 62 l.248)', () => {
     const munition = retraitParSoins('munition-logee', cat)!;
     const G = { test: 'guerison', bandages: false } as const;
     expect([0, 1, 3].map((dr) => pionsRetiresParSoins(munition, dr, 9, true, G, cat))).toEqual([1, 1, 1]);

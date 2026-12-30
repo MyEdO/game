@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences : le compte de la semaine d'un héros, ce que coûte un jour de son Statut tenu, et le
  * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ;
- * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 12 l.21-30
+ * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 84 l.13-22
  */
 import type { ActiveEffect, Combatant } from './types';
 import { t } from '../i18n';
@@ -84,7 +84,7 @@ export function compterLaDepense(compte: TrainDeVie, brass: number): TrainDeVie 
 /** Le compte après les jours `dernierJour + 1` à `jour`, nourris si `nourri`, chacun avec sa dépense datée (`depenses`,
  *  jour → sous de cuivre) : chaque semaine franchie se juge sur ses jours comptés (`jours × cout`) et rejoint `jugees`,
  *  sauf sans jour compté ou finie sur un jour nourri (celui de cet appel, ou `veilleNourrie` pour `dernierJour`), puis se
- *  rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 12 l.21-30 */
+ *  rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 84 l.13-22 */
 export function avancerLeCompte(
   compte: TrainDeVie, dernierJour: number, jour: number, nourri: boolean, cout: number, depenses: ReadonlyMap<number, number>,
   cat: Catalogue = catalogueDuProcessus(),

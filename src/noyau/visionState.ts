@@ -118,7 +118,7 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
 }
 
 /** Les entrées de la vue de `s` : plancher ambiant, `sceneLightSources`, voile du lieu (`voileDuLieu`) et cases
- *  noires des zones en jeu. VDM 08 l.365-374 */
+ *  noires des zones en jeu. VDM 51 l.127-136 */
 export function entreesDeLaVue(s: VisionInput, cat: Catalogue): EntreesDeLaVue {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
@@ -172,7 +172,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  * niveau `jour` pour qui voit dans l'obscurité (`traitSeesInDark`), la portée claire et l'extension des sources de la
  * Vision nocturne (op `visionNocturne` de ses passifs, celle d'un Talent répétée par Niveau) converties à
  * l'échelle de la scène, et en pleine lumière ambiante sa plus longue op `visionLointaine`. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
- * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429` ; MSRC 17 l.149
+ * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429` ; MSRC 61 l.27
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: PointVu, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
@@ -185,7 +185,7 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
     porteeM = Math.max(porteeM, p * facteur);
     extensionM = Math.max(extensionM, e * facteur);
   }
-  // MDG 06 l.265 ; DPG 34 l.195
+  // MDG 29 l.134 ; DPG 34 l.195
   const auLoinM = ambientScalar(scene, gameTime, null, cat) < regle('eclairage-seuil-pleine-lumiere', cat) ? 0
     : Math.max(0, ...porteurs.flatMap((c) => passiveMods(c, cat).map(({ op }) => (op.op === 'visionLointaine' ? op.rangeM : 0))));
   const base = Math.max(baseSightTiles(scene, gameTime, cat), rayonEnCases(auLoinM, mpt));
@@ -216,7 +216,7 @@ export function eclairagePourLePorteur(s: VisionInput, porteur: Combatant, depui
 }
 
 /** Les corps en jeu par les yeux desquels `c` regarde : le sien, et ceux que lui prête un effet (op `regardDepuis`), le lanceur, ce
- *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 11 l.523-533 ; LDB 42 l.150-157, l.217-228 ; ADE3 64 l.35 */
+ *  que son sort a invoqué ou ceux qu'il atteint, le sien fermé sous `exclusif` ; sous un `tantQue`, tant qu'il est tenu (`passifsProjetes`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; ADE3 64 l.35 */
 export function yeuxDe(s: Pick<VisionInput, 'battle'>, c: Combatant, cat: Catalogue): Combatant[] {
   const enJeu = (): Combatant[] => (s.battle?.combatants ?? []).filter((x) => x.id !== c.id && x.pos && !isOutOfAction(x, cat));
   const tenus = new Set((c.passifsProjetes ?? []).map(({ op }) => JSON.stringify(op)));
@@ -258,7 +258,7 @@ export function regardsDuGroupe(scene: Scene, s: VisionInput, cat: Catalogue): V
   return yeuxDuGroupe(s, cat).flatMap((c) => regardsDe(scene, s, c, cat));
 }
 
-/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 04 l.434 */
+/** Les ténèbres des zones en jeu que `c` a encore à percer (`tenebresAPercer`). VDM 27 l.183 */
 const tenebresTenues = (s: VisionInput, c: Combatant, cat: Catalogue): { tenebres?: PartDeZone[] } => {
   const parts = zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' && tenebresAPercer(c, z.casterId, cat) ? z.tiles : []));
   return parts.length ? { tenebres: parts } : {};

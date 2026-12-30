@@ -1,4 +1,4 @@
-/** VDM 02 l.198, l.205-215 ; CRB 070 l.77-91 */
+/** VDM 10 l.198, l.205-215 ; CRB 070 l.77-91 */
 import { document } from '../../grammaire/document';
 import { suiteDesEntrees } from '../../grammaire/cle-d-espace';
 import { rangeeDeSurincantationSchema } from '../../grammaire/incantation';

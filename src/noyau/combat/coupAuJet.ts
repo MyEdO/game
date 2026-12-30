@@ -35,7 +35,7 @@ import { refermer } from '../stateFields';
  *  désigné (`victimeDuTir`). Rend `MAIN_RENDUE` quand une fenêtre ou le coup tient la main. */
 export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?: string): SignalDeSuite {
   const { battle } = get();
-  // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 15 l.162-163
+  // Hors bataille, l'assaillant est celui de la série d'attaques subies (`porteurParId`). MDG 79 l.83-84
   const attacker = porteurParId(get(), pa.attackerId);
   const target = porteurParId(get(), pa.targetId);
   const wasChain = !!pa.cleave; // cette attaque faisait-elle partie d'un balayage en cours ?
@@ -48,16 +48,16 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // défense s'interpose AVANT toute application : son étape est la suite immédiate de l'hôte, et
   // rend la main ICI avec le résultat opposé → un seul chemin d'application, l'interruption Tir
   // rapide comprise (#997). Un tir dans le tas et le pilonnage de zone n'opposent personne
-  // (LDB 14 l.106 ; AA 10 l.169) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
+  // (LDB 14 l.104 ; AA 78 l.35) : gardes portées par `surfacedDefensePending`, prédicat PARTAGÉ avec l'affichage de la
   // modale d'attaque (#1004).
   if (!attacker || !target || !portee) return undefined;
   if (openSurfacedDefense(get, set, attacker, target, portee, pa)) return MAIN_RENDUE;
-  target.activeEffects = avecSesAcquis(target).activeEffects; // AA 12 l.30
-  // Au jet final, défense close : la touche est à celui que le sort désigne. LDB 14 l.106, l.116 ; CRB 036 l.203
+  target.activeEffects = avecSesAcquis(target).activeEffects; // AA 85 l.30
+  // Au jet final, défense close : la touche est à celui que le sort désigne. LDB 14 l.104, l.114 ; CRB 036 l.203
   const porte = victimeDuCoup(get, set, attacker, target, portee, pa, victimeId);
   if (!porte) return MAIN_RENDUE;
   const { victime: victim, lance } = porte;
-  const weapon = armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 12 l.11-16
+  const weapon = armeAuPalier(portee, lance.attackerDetail?.sl ?? 0, get().catalogue); // AA 85 l.11-16
   // Le coup porté hors du geste d'attaque (`porterLeCoup`) : son prix est payé, et sa suite déclarée.
   if (pa.suite) {
     const { suite, reaction, riposte } = pa;
@@ -91,12 +91,12 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
   const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
   const principal = coupPrincipal(get(), attacker, pa);
-  // LDB 21 l.33 ; EDOC 12 l.110 — `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
+  // LDB 21 l.33 ; EDOC 084 l.59 — `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
   // plafond /Round via `freeAttacksThisTurn['arme']`.
   const gratuiteDArme = coupDeLaGratuiteDArme(get(), attacker, pa);
   // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
   if (fumbled) set(refermer('pendingCleave')); // la Maladresse interrompt le balayage
-  // Maniement de deux armes, pénalité de défense (LDB 10 l.773) : `dualStrikeDefensePenalty`.
+  // Maniement de deux armes, pénalité de défense (LDB 10 l.769) : `dualStrikeDefensePenalty`.
   if (isDualMain) {
     attacker.dualStrikeDefensePenalty = dualStrikeDefensePenalty(attacker, get().catalogue);
     set({ battle: { ...get().battle! } });
@@ -115,7 +115,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   }
   // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
   // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
-  // coûte rien (`LDB 14 l.106`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
+  // coûte rien (`LDB 14 l.104`). HÉROS SEUL — parité stricte avec `attackEnv` et `heldGroundStanceBlock`.
   if (pa.tirImmobile && weapon.type === 'distance' && agitEnHeros(get(), attacker)) {
     const b2 = get().battle;
     if (b2) {
@@ -128,7 +128,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   // Critique, effets de la manœuvre gratuite, Action rendue, gratuites « à la touche ») voyage avec
   // lui et se joue quand elle est connue — une fenêtre ouverte ici l'emporte dans sa charge.
   // Maniement de deux armes : l'Avantage des deux frappes est différé. `pa.grapple` = Empoignade
-  // (LDB 14 l.159) : pose l'Empoignade au lieu des Dégâts.
+  // (LDB 14 l.157) : pose l'Empoignade au lieu des Dégâts.
   // DPG 21 l.203
   const tourbillon: EnchainementDuCoup | undefined = pa.tourbillon && lance.hit && lance.attackerDetail
     ? { mode: 'tourbillon', cibles: autresDuTourbillon(battle, attacker, victim, get().catalogue).map((c) => c.id),
@@ -150,7 +150,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     ...(isDualSecond ? { secondeFrappe: true as const } : {}),
     ...(pa.tirImmobile ? { tirImmobile: true as const } : {}),
     ...(pa.reaction ? { reaction: pa.reaction } : {}),
-    ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1037 ; AA 12 l.30
+    ...(weapon.manoeuvre?.acquisAdversesSuspendus ? { riposte: false } : pa.riposte != null ? { riposte: pa.riposte } : {}), // LDB 10 l.1033 ; AA 85 l.30
   };
   return applyAttackResult(get, set, attacker, target, weapon, lance, { victime: victim, suite });
 }

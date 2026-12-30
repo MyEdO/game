@@ -16,7 +16,7 @@
  *  - la FORMULE DE SCORE par camp (`TablesDuJeu.scoresDeSequence`, paramétrée par la donnée : `min` pour les
  *    poursuivis, `max` pour les poursuivants, `sum` pour une équipe) ;
  *  - le DÉPARTAGE D'ÉGALITÉ (`TablesDuJeu.departages`, paramétré par la donnée : Dominos
- *    NADJ 16 l.105, Boules l.57) — jamais un branchement par id de jeu ;
+ *    NADJ 63 l.7, Boules NADJ 59 l.7) — jamais un branchement par id de jeu ;
  *  - la BORNE ANTI-BOUCLE (`SEQUENCE_MAX_ROUNDS`) : une séquence qui ne conclut pas S'ARRÊTE.
  *
  * DEUX PRIMITIVES RESTENT CHEZ ELLES tant qu'aucune manche ne les joue : la table par fourchette
@@ -74,7 +74,7 @@ export function sequenceDefOf<P>(seq: { readonly definition: string; readonly ch
 
 /* ── FAMILLE (3) : FORMULE DE SCORE PAR CAMP ─────────────────────────────────────────────────────
  * Un camp rend UN nombre à partir des DR de ses participants. Poursuite (LDB 15 l.93) : les poursuivis
- * comptent leur DR le plus BAS, les poursuivants le plus HAUT. Middenball (NADJ 16 l.119) : la SOMME
+ * comptent leur DR le plus BAS, les poursuivants le plus HAUT. Middenball (NADJ 65 l.9) : la SOMME
  * de l'équipe. La formule est NOMMÉE en donnée (`params.score`), jamais un `if` par jeu.
  *
  * TABLE du jeu (`TablesDuJeu.scoresDeSequence`) : ce qu'on y lit est le nom d'une FORMULE (un rôle),
@@ -90,8 +90,8 @@ export function sequenceScoreOf(formule: string | undefined, values: readonly nu
 
 /* ── FAMILLE (1bis) : DÉPARTAGE D'ÉGALITÉ DÉCLARÉ ────────────────────────────────────────────────
  * Deux camps à égalité : ce que le jeu en fait est un PARAMÈTRE (`params.tieBreak`), résolu par un
- * réducteur déclaré. `units-lowest` = Dominos (NADJ 16 l.105) ; `nul` = Boules (l.57) ; `remise` =
- * L'Impératrice écarlate (l.137), que le réducteur du domaine fait rejouer. MÊME forme
+ * réducteur déclaré. `units-lowest` = Dominos (NADJ 63 l.7) ; `nul` = Boules (NADJ 59 l.7) ; `remise` =
+ * L'Impératrice écarlate (NADJ 68 l.7), que le réducteur du domaine fait rejouer. MÊME forme
  * que les formules de score : ce qui indexe est le nom d'un DÉPARTAGE, pas un id. */
 export interface SequenceTieSide {
   /** Le d100 obtenu — son chiffre des unités est le « dé d'unités » du départage. */
@@ -100,7 +100,7 @@ export interface SequenceTieSide {
 }
 export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite' | 'remise';
 
-/** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 16 l.105 */
+/** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 63 l.7 */
 const chiffreDesUnites = (c: SequenceTieSide): number => c.roll % 10;
 
 /** Ce que le départage DÉCLARÉ a lu de chaque camp, `mien` pour `a`, `sien` pour `b` — `undefined` s'il ne lit rien. */
@@ -117,7 +117,7 @@ export function resolveSequenceTie(departage: string | undefined, a: SequenceTie
 
 /* ── FAMILLE (5) : MISE, POT, ABANDON, ÉLIMINATION ───────────────────────────────────────────
  * Un tour rend un TOTAL de dés ; la plage où il tombe déclare l'EFFET DE POT qui s'ensuit (`Al-zahr,
- * NADJ 16 l.17`). MÊME forme que les formules de score et les départages : ce qui indexe
+ * NADJ 55 l.7`). MÊME forme que les formules de score et les départages : ce qui indexe
  * est le nom d'un EFFET (un rôle), jamais l'identité d'une entrée de catalogue (garde
  * `registry-id-branch`, doctrine #842). Les effets sont PURS : ils lisent le tour, ils rendent des
  * conséquences — le réducteur du domaine tient les bourses, les joueurs et l'ordre du tour. */
@@ -263,12 +263,12 @@ export function sequenceAttritionEvery(params: SequenceParams, actor: Combatant 
  *
  * `conclut` = la manche a CONCLU la séquence. L'ATTRITION ne s'y applique pas : elle est le prix des
  * manches qui PASSENT sans que la partie se décide (« Pour chaque Bonus d'Endurance tours qui passent
- * sans que personne n'ait gagné », NADJ 16 l.34) — la manche qui donne un vainqueur n'est pas de
+ * sans que personne n'ait gagné », NADJ 57 l.7) — la manche qui donne un vainqueur n'est pas de
  * celles-là. C'est un invariant de la FAMILLE, tenu ICI : aucun client n'a à s'en souvenir. Les ops de
  * `winner`, elles, tombent aussi sur la manche conclusive (le vainqueur du tour reste le vainqueur du
- * tour, l.34). Sous `SequenceParams.avantage`, hors Avantage de groupe, les pertes d'élan de la manche : tout aux
+ * tour, NADJ 57 l.7). Sous `SequenceParams.avantage`, hors Avantage de groupe, les pertes d'élan de la manche : tout aux
  * perdants (`opposeDeMeleePerdu`), et à qui a raté son Test de Corps à corps (`meleeRate`), 1 aux autres
- * non-vainqueurs (`finDeRound`). LDB 14 l.219 ; CRB 037 l.17 ; AA 11 l.42-44.
+ * non-vainqueurs (`finDeRound`). LDB 14 l.217 ; CRB 037 l.17 ; AA 84 l.41-43.
  */
 export function sequenceRoundOps<P>(
   get: Get,
@@ -497,7 +497,7 @@ function mancheEntamee(pc: PendingCascade): boolean {
  *  `null` sans séquence, quand sa définition n'en déclare pas, ou quand la fenêtre ouverte n'est pas
  *  celle de la séquence (étape hébergée). Fermé : déjà DEMANDÉ (il attend la clôture de la manche),
  *  fermé par la déclaration du domaine (son `refus`), ou manche entamée sans être résolue
- *  (LDB 12 l.176, NADJ 16 l.111) — la raison dit alors la nature de l'étape due (`stepInteraction`). UNE
+ *  (LDB 12 l.176, NADJ 64 l.7) — la raison dit alors la nature de l'étape due (`stepInteraction`). UNE
  *  lecture, pour la fenêtre ET pour l'action. */
 export function sequenceAbandonEtatOf(get: Get<Jeu>): SequenceAbandon | null {
   const seq = activeSequence(get);
@@ -555,9 +555,9 @@ export const TABLES = {
   departages: {
     /** L'égalité reste une égalité. */
     nul: { departage: () => 'egalite' },
-    /** La manche se rejoue contre une nouvelle mise. NADJ 16 l.137 */
+    /** La manche se rejoue contre une nouvelle mise. NADJ 68 l.7 */
     remise: { departage: () => 'remise' },
-    /** NADJ 16 l.105 */
+    /** NADJ 63 l.7 */
     'units-lowest': { lu: chiffreDesUnites, departage: (a, b) => {
       const ua = chiffreDesUnites(a);
       const ub = chiffreDesUnites(b);
@@ -565,46 +565,46 @@ export const TABLES = {
     } },
   } satisfies PartDeTable<'departages', typeof DEPARTAGES>,
   effetsDePot: {
-    /** Le joueur RAFLE le pot et remporte la manche (`NADJ 16 l.17`). */
+    /** Le joueur RAFLE le pot et remporte la manche (`NADJ 55 l.7`). */
     'rafle-le-pot': () => ({ wins: true }),
-    /** Le joueur REPREND `mises` mises dans le pot (`NADJ 16 l.17`) — le pot ne rend jamais plus qu'il
+    /** Le joueur REPREND `mises` mises dans le pot (`NADJ 55 l.7`) — le pot ne rend jamais plus qu'il
      *  ne contient. */
     'reprend-mise': (t) => ({ takes: Math.min(t.ante * t.mises, t.pot) }),
-    /** Le total ATTEINT la cible (manche remportée) ou la PASSE au joueur suivant (`NADJ 16 l.17`). */
+    /** Le total ATTEINT la cible (manche remportée) ou la PASSE au joueur suivant (`NADJ 55 l.7`). */
     'cible-ou-passe': (t) => (t.roll === t.target ? { wins: true } : { target: t.roll }),
-    /** Le joueur REMET `mises` mises au pot, ou ABANDONNE la manche (`NADJ 16 l.17`). */
+    /** Le joueur REMET `mises` mises au pot, ou ABANDONNE la manche (`NADJ 55 l.7`). */
     'remise-ou-abandon': (t) => ({ choose: true, owes: t.ante * t.mises }),
-    /** Le joueur QUITTE la manche (`NADJ 16 l.17`). */
+    /** Le joueur QUITTE la manche (`NADJ 55 l.7`). */
     'quitte-la-manche': () => ({ out: true }),
   } satisfies PartDeTable<'effetsDePot', typeof EFFETS_DE_POT>,
   lancers: {
     /** Le DR du lancer, jamais négatif — sans égard à ce qu'il reste à prendre. */
     dr: (t) => ({ gain: Math.max(0, t.sl) }),
-    /** Le DR du lancer, ÉCRÊTÉ à la réserve restante : on ne prend pas plus qu'il n'y a (`NADJ 16 l.42`). */
+    /** Le DR du lancer, ÉCRÊTÉ à la réserve restante : on ne prend pas plus qu'il n'y a (`NADJ 58 l.9`). */
     'dr-ecrete': (t) => ({ gain: Math.max(0, Math.min(t.sl, t.reserve ?? t.sl)) }),
-    /** TOUTE la réserve restante (`NADJ 16 l.42`). */
+    /** TOUTE la réserve restante (`NADJ 58 l.9`). */
     'toute-la-reserve': (t) => ({ gain: t.reserve ?? 0 }),
-    /** Les points de la LIGNE désignée, sur une réussite (`NADJ 16 l.70`). */
+    /** Les points de la LIGNE désignée, sur une réussite (`NADJ 60 l.7`). */
     'points-de-la-ligne': (t) => ({ gain: t.success ? (t.row?.points ?? 0) : 0 }),
-    /** Les points de la ligne SUIVANTE de la table (`NADJ 16 l.70`) — la dernière ligne n'en a pas de
+    /** Les points de la ligne SUIVANTE de la table (`NADJ 60 l.7`) — la dernière ligne n'en a pas de
      *  suivante : elle rend la sienne. */
     'points-de-la-ligne-suivante': (t) => ({
       gain: t.rows[(t.rowIndex ?? -1) + 1]?.points ?? t.row?.points ?? 0,
     }),
     /** Les CHIFFRES du dé : sur une réussite, le lanceur tranche entre unités, dizaines et leurs dizaines ;
-     *  sur un échec, le chiffre des unités (`NADJ 16 l.97`). */
+     *  sur un échec, le chiffre des unités (`NADJ 62 l.7`). */
     'chiffres-du-de': (t) => {
       const unites = t.roll % 10;
       const dizaines = Math.floor(t.roll / 10) % 10;
       if (!t.success) return { gain: unites };
       return { choix: [...new Set([unites, dizaines, unites * 10, dizaines * 10])].sort((a, b) => a - b) };
     },
-    /** Un gain que le lanceur fixe LIBREMENT dans la plage déclarée (`NADJ 16 l.97`) — la PLAGE est
+    /** Un gain que le lanceur fixe LIBREMENT dans la plage déclarée (`NADJ 62 l.7`) — la PLAGE est
      *  rendue telle quelle (`libre`), jamais énumérée : c'est une SAISIE, pas une liste de valeurs. */
     'gain-au-choix': (t) => (t.libre ? { libre: t.libre } : {}),
-    /** Aucun gain (`NADJ 16 l.97`). */
+    /** Aucun gain (`NADJ 62 l.7`). */
     'aucun-gain': () => ({ gain: 0 }),
-    /** Aucun gain, et le PASSAGE s'arrête là (`NADJ 16 l.97`). */
+    /** Aucun gain, et le PASSAGE s'arrête là (`NADJ 62 l.7`). */
     'termine-le-passage': () => ({ gain: 0, ends: true }),
   } satisfies PartDeTable<'lancers', typeof LANCERS>,
 } satisfies FragmentDeTables;

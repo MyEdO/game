@@ -22,7 +22,7 @@ const emplacementDe = (pieces: ItemInstance[]): EmplacementPorte =>
   ({ porte: pieces.find((i) => i.equipped), candidats: pieces.filter((i) => !i.equipped) });
 
 /** L'emplacement d'armure de la couche `couche` sur les localisations `locs` : les armures de `items`
- *  qui couvrent l'une d'elles dans cette couche. LDB 63 l.60, l.74 */
+ *  qui couvrent l'une d'elles dans cette couche. LDB 63 l.58, l.72 */
 export function emplacementDArmure(
   items: ItemInstance[],
   locs: readonly HitLocation[],
@@ -38,7 +38,7 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
 }
 
 /** Les PA portés par `items`, ceux que `retenus` garde de chaque pièce à chaque Localisation (`paNette` par défaut).
- *  LDB 63 l.60, l.74 ; DPG 34 l.119 ; #4820 */
+ *  LDB 63 l.58, l.72 ; DPG 34 l.119 ; #4820 */
 export function wornArmourPoints<I extends GabaritDObjet>(
   items: readonly I[],
   retenus: ((it: I, loc: HitLocation) => number) | undefined = undefined,
@@ -57,12 +57,12 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   return armour;
 }
 
-/** Le jet pour toucher d'une touche, tel que l'armure le lit. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 */
+/** Le jet pour toucher d'une touche, tel que l'armure le lit. LDB 63 l.84, l.88 ; CRB 087 l.48, l.52 */
 export interface JetPourToucher {
   roll: number;
   critical: boolean;
   /** Le numéro de la Localisation : celui du dé qui l'a tirée, `null` quand la règle la désigne ; absent, le jet inversé.
-   *  CRB 036 l.19 ; AA 10 l.275-276 ; LDB 14 l.34 */
+   *  CRB 036 l.19 ; AA 79 l.49-50 ; LDB 14 l.34 */
   numeroDeLocalisation?: number | null;
   /** Les Défauts d'armure que l'attaquant ignore (`defautsIgnoresDe`). CRB 021 l.676 */
   defautsIgnores?: readonly string[];
@@ -77,7 +77,7 @@ export const paIgnoresParLaTouche = (c: Combatant, loc: HitLocation, arme: Weapo
  * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce ; une pièce utilisable à
  * `loc` y comble les points faibles des types qu'elle nomme (`combleLesPointsFaibles`). Différence entre les PA dérivés
  * avec et sans les pièces ignorées ; négatif quand le modèle d'une pièce utilisable ajoute des PA à un tir venu de face
- * (`avantagesDuModele`). LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; CRB 021 l.676 ; ADE3 25 l.30 ; ADE3 27 l.15 ; DPG 34 l.167
+ * (`avantagesDuModele`). LDB 63 l.84, l.88 ; CRB 087 l.48, l.52 ; CRB 036 l.19 ; CRB 021 l.676 ; ADE3 25 l.30 ; ADE3 27 l.15 ; DPG 34 l.167
  */
 export function ignoredArmourAP(
   c: Combatant,

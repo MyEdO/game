@@ -75,7 +75,7 @@ function clockUnit(unit: Extract<SpellDuration, { kind: 'clock' }>['unite'], plu
   return plural ? t('spellFmt.jours') : t('spellFmt.jour');
 }
 
-/** Le fragment « + » de fin de Durée, ou le Test qui la prolonge. LDB 47 l.311 ; ADE3 56 l.21 */
+/** Le fragment « + » de fin de Durée, ou le Test qui la prolonge. LDB 47 l.309 ; ADE3 56 l.21 */
 const fragmentPlus = (plus: Extract<SpellDuration, { kind: 'rounds' }>['plus'], cat: Catalogue): string =>
   (!plus ? '' : plus === true ? t('spellFmt.fragPlus') : t('spellFmt.fragTest', { test: refLabel('skills', plus.skill, undefined, cat) }));
 

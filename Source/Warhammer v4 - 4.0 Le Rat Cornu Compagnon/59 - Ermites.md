@@ -20,12 +20,10 @@ Le type d'ermite le plus rare que l'on peut rencontrer est celui dont le cœur e
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 27 | 31 | 28 | 53 | 55 | 32 | 28  | 33  | 61 | 25  | 23 |
 
-**Compétences :** Athlétisme 37, Corps à corps (Base) 37, Savoir (Montagnes du Milieu 53, Soupes de
+**Compétences :** Athlétisme 37, Corps à corps (Base) 37, Savoir (Montagnes du Milieu 53, Soupes de champignons 65), Survie en extérieur 75
 
-champignons 65), Survie en extérieur 75 **Talents :** Dur à cuire 1, Fuite !, Nomade
+**Talents :** Dur à cuire 1, Fuite !, Nomade
 
 **Traits :** Arme (Massue) +6
 
-**Possessions :** arme simple (massue), couverture, tente,
-
-bâton de marche, viande de gobelin séchée
+**Possessions :** arme simple (massue), couverture, tente, bâton de marche, viande de gobelin séchée

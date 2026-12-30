@@ -75,7 +75,7 @@ describe('money — monnaie impériale (LDB 57 : 1 CO=20 SC=240 PA, 1 SC=12 PA)'
   });
 });
 
-describe('formuleDeRevenus — la grille de Statut en texte joueur (LDB 08 l.115-119, LDB 05 l.576-578)', () => {
+describe('formuleDeRevenus — la grille de Statut en texte joueur (LDB 08 l.115-119, LDB 06 l.260-262)', () => {
   it('UN Standing : la ligne du tableau', () => {
     expect(formuleDeRevenus('bronze')).toBe('2d10 sous de cuivre');
     expect(formuleDeRevenus('argent')).toBe("1d10 pistoles d'argent");

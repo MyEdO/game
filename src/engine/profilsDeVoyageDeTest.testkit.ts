@@ -3,18 +3,18 @@
  * frappés par `idDeFixtureSousCatalogue`, chacun tirant la météo d'Étape des quatre saisons du calendrier hors les deux
  * saisons :
  * - l'Empire, par défaut : groupe lent (Mouvement ≤ 3) + la règle `voyage-etapes-groupe-lent`, puis tous en selle à
- *   Mouvement ≥ 6 : moitié (EDOC 08 l.25) ; le décalage de latitude de la région (EDOC 08 l.62-66) ;
+ *   Mouvement ≥ 6 : moitié (EDOC 050 l.7) ; le décalage de latitude de la région (EDOC 052 l.17-21) ;
  * - la jungle : groupe lent + 1, puis Mouvement ≥ 6 : − 1 (la forme de Lustria 83 l.15) ;
  * - l'ajout d'abord et la moitié d'abord : en selle, + 1 et moitié, dans un ordre puis dans l'autre ;
  * - l'orientation intermédiaire et l'orientation difficile : sans modificateur, le Test d'Orientation au départ, qui retire
- *   une Étape à sa réussite, à la Difficulté d'EDOC 08 l.27 puis à celle de Lustria 83 l.17 ;
+ *   une Étape à sa réussite, à la Difficulté d'EDOC 050 l.9 puis à celle de Lustria 83 l.17 ;
  * - le Test avancé au départ : le même Test sur une Compétence avancée, le Pistage, que nul ne tente sans l'avoir apprise ;
  * - l'orientation refusée : au départ, des ops sur le navire de campagne, que leur refus d'ouverture ferme sans navire ;
  * - à part (`LIVRE_DES_DEUX_SAISONS`), les deux saisons : sans modificateur, la météo d'Étape tirée de deux saisons de
  *   fixture bornées au jour, la forme de Lustria 83 l.21, et ces saisons ;
  * - à part (`CALENDRIER_DE_FIXTURE`), les quatre saisons du calendrier, leurs débuts et leur froid déclarés ;
  * - à part (`LIVRE_DE_LA_CARTE`), l'orientation à la carte : le Test au départ, Accessible quand le groupe porte la carte de
- *   fixture du trajet (EDOC 08 l.163), et cette carte.
+ *   fixture du trajet (EDOC 053 l.37), et cette carte.
  * Chacun tire les trois tables d'Étape de la fixture, une par catégorie (`tablesDEtapeDeFixture`).
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -51,11 +51,11 @@ export const CARTE_DE_FIXTURE = idDeFixtureSousCatalogue('trapping', 'carte-de-f
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 const saisons = saisonSchema.options;
 
-/** Les catégories des tables d'Étape. EDOC 08 l.186 */
+/** Les catégories des tables d'Étape. EDOC 054 l.7 */
 const CATEGORIES = ['positives', 'fortuites', 'dangereuses'] as const;
 /** Les tables d'Étape que tirent les profils de la fixture, une par catégorie. */
 export const TABLES_D_ETAPE = CATEGORIES.map((categorie) => idDeFixtureSousCatalogue('table', `rencontres-${categorie}-de-fixture`, undefined, VIDE));
-/** Le rythme et les tables d'Étape que partagent les profils de la fixture. EDOC 08 l.23, l.40, l.186 */
+/** Le rythme et les tables d'Étape que partagent les profils de la fixture. EDOC 050 l.5, l.22, EDOC 054 l.7 */
 const COMMUN = {
   kmParEtape: { rule: 'voyage-etapes-km-par-etape' as const }, etapesMax: 4, tablesDEtape: TABLES_D_ETAPE,
   agresseurs: { id: 'agresseurs-des-routes' as const }, milieuxDesRoutes: ['route' as const],
@@ -76,7 +76,7 @@ export const tablesDEtapeDeFixture = (die: NonNullable<DocumentDeTable['die']>, 
 export const avecLesTablesDEtape = (tables: readonly DocumentDeTable[], die: NonNullable<DocumentDeTable['die']>, rangees: Parameters<typeof tablesDEtapeDeFixture>[1]): DocumentDeTable[] =>
   [...tables.filter((d) => !TABLES_D_ETAPE.some((id) => id === d.id)), ...tablesDEtapeDeFixture(die, rangees)];
 
-/** Les ops de la guérison complète d'une rangée : toutes les Blessures, tous les Exténué. LDB 51 l.212 ; EDOC 08 l.198 */
+/** Les ops de la guérison complète d'une rangée : toutes les Blessures, tous les Exténué. LDB 51 l.212 ; EDOC 054 l.19 */
 export const GUERISON: RangeeDEtape['ops'] = [{ op: 'guerisonComplete' }, { op: 'removeCondition', id: { id: 'extenue' }, all: true }];
 /** Une rangée de fixture sans effet, sur toute la table. */
 export const rangeeDeFixture = (id: string): RangeeDEtape => ({ id, label: id, min: 1, max: 100, ops: [] });
@@ -199,7 +199,7 @@ export const avecLeCalendrierDeFixture = (cat: Catalogue): Catalogue => {
 };
 
 /** Le profil à la carte : le Test d'Orientation ou de Savoir du lieu au départ, Intermédiaire, Accessible quand le groupe
- *  porte la carte de fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 08 l.27, l.163 */
+ *  porte la carte de fixture du trajet ; et la carte, à poser au catalogue avec lui. EDOC 050 l.9, EDOC 053 l.37 */
 export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
@@ -221,7 +221,7 @@ export const avecLesProfils = (cat: Catalogue): Catalogue => {
   return composer({ ...documents, ...LIVRE_DES_PROFILS, 'tables.json': tables }, { regles: regles ?? {} });
 };
 
-/** Le catalogue `cat`, chacun de ses profils de voyage portant la Phase d'arrivée `arrivee`. EDOC 09 l.23 */
+/** Le catalogue `cat`, chacun de ses profils de voyage portant la Phase d'arrivée `arrivee`. EDOC 055 l.15 */
 export const avecLArrivee = (cat: Catalogue, arrivee: ProfilDeVoyage['arrivee']): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
   return composer({ ...documents, 'profils-de-voyage.json': (documents['profils-de-voyage.json'] ?? []).map((p) => ({ ...p, arrivee })) }, { regles: regles ?? {} });

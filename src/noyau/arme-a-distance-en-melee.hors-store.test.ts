@@ -1,6 +1,6 @@
 /**
  * Une arme à distance qui frappe aussi en mêlée (`derivedWeapon`) donne, tenue, son second profil ; la hache et la hallebarde
- * arquebuses chargées se déchargent sur une Maladresse. CRB 086 l.64, l.183 ; AA 08 l.442, l.472 ; #6983
+ * arquebuses chargées se déchargent sur une Maladresse. CRB 086 l.64, l.183 ; AA 62 l.11, l.40 ; #6983
  */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -117,7 +117,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
     return actionGate(action, { scene: s.scene, active: H(), battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, catalogue: s.catalogue, campaignNarratif: s.campaignNarratif, state: s });
   };
 
-  it('le set d’une hache-arquebuse ouvre la Charge, celui d’un filet du cœur 4e non (LDB 15 l.35 ; AA 08 l.442)', () => {
+  it('le set d’une hache-arquebuse ouvre la Charge, celui d’un filet du cœur 4e non (LDB 15 l.35 ; AA 62 l.11)', () => {
     const motif = (d: ReturnType<typeof duel>) => { const g = gate(d, 'charge'); return g.ok ? null : g.reason?.motif; };
     expect(motif(duel('hache-arquebuse', catalogueDuBanc()))).not.toBe('noMeleeSet');
     expect(motif(duel('filet', catalogueDuBanc()))).toBe('noMeleeSet');
@@ -134,7 +134,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
     expect(gate(d, 'liberation-de-l-arme').ok).toBe(true);
   });
 
-  it('visée par son profil de mêlée, l’arme tenue tombe : désarmement, parade, Piège-lame (LDB 62 l.280 ; CRB 021 l.195)', () => {
+  it('visée par son profil de mêlée, l’arme tenue tombe : désarmement, parade, Piège-lame (LDB 62 l.278 ; CRB 021 l.195)', () => {
     const cat = catalogueDuBanc();
     const c = porteur('hache-arquebuse', cat);
     expect(armeADesarmer(c, findTrappingById, cat)?.uid).toBe('hache-arquebuse');
@@ -167,7 +167,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
     expect(paire(catalogueDuBanc())).toBeUndefined();
   });
 
-  it('la main ensanglantée qui tient l’arme la gêne aussi de ce profil (AA 07 l.117)', () => {
+  it('la main ensanglantée qui tient l’arme la gêne aussi de ce profil (AA 46 l.49)', () => {
     const cat = catalogueDuJeu5e();
     const c = porteur('filet', cat);
     c.handGates = ['main'];

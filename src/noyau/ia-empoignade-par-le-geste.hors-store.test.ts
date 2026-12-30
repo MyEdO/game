@@ -1,7 +1,7 @@
 /**
  * L'Empoignade par le geste du joueur (#5245) : l'offre `grapple` (le Test opposé de Force pour l'Action, ou « Briser »
  * sans elle) et l'offre que paie la gratuite du Tentacule qui tient l'adversaire ; l'IA les joue sous son pilote.
- * LDB 14 l.161 ; LDB 85 l.405
+ * LDB 14 l.159 ; LDB 85 l.405
  */
 import { projeterLesEtats } from '../engine/conditions';
 import { tientLeTour } from './monde/combatants';
@@ -64,7 +64,7 @@ function jouerLEmpoignade(offre: string, cible: Combatant): void {
 }
 
 describe('le geste du joueur', () => {
-  it.each([[true, 0], [false, 1]])('le Test opposé prend l’Action ; perdu, réserve de camp %s, l’adversaire gagne %i Avantage (AA 11 l.24 ; LDB 14 l.208)', (enGroupe, gain) => {
+  it.each([[true, 0], [false, 1]])('le Test opposé prend l’Action ; perdu, réserve de camp %s, l’adversaire gagne %i Avantage (AA 84 l.24 ; LDB 14 l.206)', (enGroupe, gain) => {
     reglerLaPartie('combat-aa-avantage-groupe', enGroupe);
     const { H, E } = lutte('E');
     vif(H).characteristics.force = 5; vif(E).characteristics.force = 90;
@@ -105,7 +105,7 @@ describe('le geste du joueur', () => {
     expect(g().pendingCascade).toBeNull();
   });
 
-  it.each([['ce tour', false], ['avant lui', true]])('à l’Avantage supérieur, l’Empoignade nouée %s : Briser s’ouvre %s (LDB 14 l.161)', (_quand, ouvert) => {
+  it.each([['ce tour', false], ['avant lui', true]])('à l’Avantage supérieur, l’Empoignade nouée %s : Briser s’ouvre %s (LDB 14 l.159)', (_quand, ouvert) => {
     const { H, E } = lutte('E');
     empoigner(vif(H), vif(E)); // la même prise, reprise pendant son tour
     poserLElan(vif(H), 2);
@@ -154,7 +154,7 @@ describe('le geste du joueur', () => {
   });
 });
 
-describe('une prise se résout une fois par tour, par l’une ou l’autre porte (LDB 14 l.161 ; LDB 85 l.405)', () => {
+describe('une prise se résout une fois par tour, par l’une ou l’autre porte (LDB 14 l.159 ; LDB 85 l.405)', () => {
   it('résolue par la gratuite du Tentacule, l’Action ne la rouvre ni au Test ni au bris', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     priseDuTentacule(H, E);
@@ -262,7 +262,7 @@ describe('l’IA par ce geste', () => {
     expect([armees[0], acted, areGrappling(vif(H), vif(E))]).toEqual(['grapple', true, true]);
   });
 
-  it('tireuse sous l’interdit des armes à distance, à l’Avantage supérieur, elle joue le Test opposé (NADJ 06 l.181)', () => {
+  it('tireuse sous l’interdit des armes à distance, à l’Avantage supérieur, elle joue le Test opposé (NADJ 21 l.131)', () => {
     const { H, E } = lutte('H');
     vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
     banc.setState({ battle: { ...g().battle!, banRanged: true } });

@@ -1,0 +1,7 @@
+*Pages PDF 97*
+
+## <span id="page-96-0" data-folio="95"></span>**QUESTIONS - RÉPONSES**
+
+Populaires dans les nombreux quartiers universitaires et villes de l'Empire, surtout là où le culte de Verena est bien suivi, les jeux de questions-réponses rassemblent des équipes qui répondent à des questions de culture générale pour marquer des points. En général, on commence par des questions relativement simples, avant de passer à des questions de plus en plus difficiles. L'équipe qui a obtenu le plus de points à la fin gagne la partie.
+
+**Jeu :** la partie se joue en 7 tours. À chaque tour, chaque participant effectue un Test d'**Intelligence**. La difficulté de départ est généralement **Très facile (60)**, et progresse pour devenir **Très difficile (-30)** au dernier tour. Si au moins un membre de votre équipe réussit le Test pour le tour, votre équipe marque 1 point. L'équipe qui a obtenu le plus de points à la fin du 7e tour gagne la partie. En cas d'égalité, on procède à un nouveau tour de questions destinées à départager les vainqueurs ; il s'agit habituellement de questions **Très difficile (-30)**. Chaque tour est généralement consacré à un sujet en particulier, choisi par le MJ. Si vous avez un Savoir correspondant à ce sujet (par exemple, « Histoire » pour une série de questions relatives au passé de l'Empire), vous pouvez utiliser cette Compétence à la place de votre Intelligence pour ce tour.

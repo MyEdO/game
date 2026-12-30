@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { heroState } from './activite';
 import { verserLesComposants } from './ouvrages';
 
-/** Passer commande (LDB 23 l.178-184 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
+/** Passer commande (LDB 23 l.176-182 ; CRB 048 l.78-84) : marchandise chiffrée hors du stock ordinaire (`orderBlockOf`,
  *  porte d'entrée PARTAGÉE avec `orderCatalog`) payée MAINTENANT, « achevé après votre prochaine
  *  aventure » (livré à l'ouverture du prochain interlude). 1 article par Activité, bêtes et véhicules vendus compris, celle de l'édition du héros
  *  (`activiteDeLEdition`). ADE3 69 l.13 */

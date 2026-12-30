@@ -1,4 +1,4 @@
-/** Immobilisante et Inflict (Condition) à la touche, sous chaque cœur, et l'arme qui entrave. LDB 62 l.256-258 ;
+/** Immobilisante et Inflict (Condition) à la touche, sous chaque cœur, et l'arme qui entrave. LDB 62 l.254-256 ;
  *  CRB 086 l.181, l.200, l.236-238 ; CRB 042 l.79 ; #6968 */
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -95,7 +95,7 @@ function frapper(banc: Banc, w: Weapon, hit = true, location: HitLocation = 'cor
 }
 const empetre = (banc: Banc) => vivant(banc, 'victime').conditions.find((x) => x.id === 'empetre');
 
-describe('Immobilisante à la touche (LDB 62 l.256-258 ; CRB 086 l.236-238)', () => {
+describe('Immobilisante à la touche (LDB 62 l.254-256 ; CRB 086 l.236-238)', () => {
   it.each(COEURS)('%s : sans Indice, la Force d’évasion est la Force du porteur', (coeur) => {
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
     const banc = combat(coeur, [w]);
@@ -108,7 +108,7 @@ describe('Immobilisante à la touche (LDB 62 l.256-258 ; CRB 086 l.236-238)', ()
     frapper(banc, w);
     expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
   });
-  it.each(COEURS)('%s : deux touches, deux États Empêtré (LDB 62 l.258, LDB 16 l.11 ; CRB 042 l.79)', (coeur) => {
+  it.each(COEURS)('%s : deux touches, deux États Empêtré (LDB 62 l.256, LDB 16 l.11 ; CRB 042 l.79)', (coeur) => {
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
     const banc = combat(coeur, [w]);
     frapper(banc, w);
@@ -160,7 +160,7 @@ describe('Bolas : Empêtré 35 et À Terre sur une jambe, sous 5e seulement (CRB
   });
 });
 
-describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l.258 ; CRB 086 l.238)', () => {
+describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l.256 ; CRB 086 l.238)', () => {
   it.each(COEURS)('%s : refusée après la touche, libérée par l’évasion de la victime ; une autre arme frappe', (coeur) => {
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const dague = arme('dague', []);
@@ -190,7 +190,7 @@ describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l
   });
 });
 
-describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)', () => {
+describe('Mettre fin à l’entrave à volonté (LDB 62 l.256 ; CRB 086 l.238)', () => {
   const offres = (banc: Banc) => {
     const s = banc.getState();
     return offresDeLActif({ state: s, active: vivant(banc, 'porteur'), battle: s.battle!, scene: s.scene, gameTime: s.gameTime })
@@ -213,7 +213,7 @@ describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)',
   });
 });
 
-describe('L’IA tient compte de l’arme qui entrave en mêlée (LDB 62 l.258 ; CRB 086 l.238)', () => {
+describe('L’IA tient compte de l’arme qui entrave en mêlée (LDB 62 l.256 ; CRB 086 l.238)', () => {
   const HEROS = { camp: 'groupe' } as Partial<Combatant>;
   /** La touche de `w` d'un tour précédent : l'Action du tour courant reste libre. */
   const entraver = (banc: Banc, w: Weapon) => {

@@ -80,7 +80,7 @@ describe('Encombrement — CONTENANTS : LDB 64 l.5', () => {
   });
 });
 
-describe('Contenants portés, ou tenus à la main : LDB 64 l.25-38 ; CRB 088 l.23-41', () => {
+describe('Contenants portés, ou tenus à la main : LDB 64 l.25-36 ; CRB 088 l.23-41', () => {
   const cat = catalogueDuProcessus();
   const lest = (enc: number, uid = 'lest') => item({ uid, enc, inside: 'sac' });
   const sacAMain = item({ uid: 'sac', enc: 3, container: { capacity: 6, mains: 1, mainsPlein: 2 } });

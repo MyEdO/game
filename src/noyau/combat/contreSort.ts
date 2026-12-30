@@ -89,7 +89,7 @@ import { jetDIncantationReecrit } from './jetDIncantation';
  *  candidat (`counterspellCandidates`, ancré au lanceur tant que la ZdE n'est pas posée), que l'effet d'une Incantation
  *  Critique soit choisi ou non. Lu par la validation de l'incantation (`cloreLIncantation`, que la clôture
  *  `choixCritiqueDu` tient fermée jusqu'au choix, LDB 46 l.28-32), le masquage du jet figé (`JET_FIGE.incantation`) et
- *  l'issue de la fenêtre (`fenetreDIncantation`). LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets` */
+ *  l'issue de la fenêtre (`fenetreDIncantation`). LDB 46 l.159 ; fiche `user-doctrine-declaration-avant-jets` */
 export function contreSortAttendu(s: JeuAvecCatalogue, pc: IncantationEnCours): Combatant[] {
   const { battle, scene } = s;
   const cat = catalogueDu(s);
@@ -102,7 +102,7 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: IncantationEnCours): 
   return counterspellCandidates(battle, scene, (c) => voileDuLieu(s, c), caster, zoneNonPosee(pc) ? caster : target, cat);
 }
 
-/** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.156. Portée :
+/** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.159. Portée :
  *  FM mètres convertis en cases au plancher à l'échelle de la scène (`echelleDe`) (`distanceDeCombat`), que lève
  *  `resisteSansPortee` (DPG 34 l.361) ; Ligne de Vue scène + fumée.
  *  Restriction de camp par HOSTILITÉ effective (#1029, cf. `effectivelyHostile`,
@@ -157,15 +157,15 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   return true;
 }
 
-/** Le genre d'étape de la déclaration d'un candidat au Contre-sort. LDB 46 l.156, l.162 */
+/** Le genre d'étape de la déclaration d'un candidat au Contre-sort. LDB 46 l.159, l.165 */
 export const DECLARATION_DE_CONTRE_SORT_KIND = 'declaration-de-contre-sort';
-/** Le genre d'étape de la bande des jeteurs du Contre-sort, opposée au Test d'Incantation figé. LDB 46 l.156 */
+/** Le genre d'étape de la bande des jeteurs du Contre-sort, opposée au Test d'Incantation figé. LDB 46 l.159 */
 export const CONTRE_SORT_KIND = 'contre-sort';
 
 /** Le Contre-sort des `candidats` contre l'incantation figée, poussé dans la fenêtre d'insertion : le
  *  candidat qu'aucun humain ne tient et que la porte du Test de groupe propose contre seul (`contreLanceurDOffice`), les
  *  autres passent ; chaque candidat tenu déclare ensuite à son tour, puis la bande des jeteurs se lance. Toutes les
- *  déclarations précèdent les jets. LDB 46 l.156, l.162 ; LDB 12 l.189 */
+ *  déclarations précèdent les jets. LDB 46 l.159, l.165 ; LDB 12 l.189 */
 export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
   const s = get();
   const office = contreLanceurDOffice(campSansSiege(s, candidats), s.catalogue);
@@ -219,7 +219,7 @@ function rendreLInversion(get: Get, set: SetFn, renoncent: readonly string[], im
  *  offert à qui en a la charge (`deImposeALaDissipation`), l'inversion à qui l'a imposée (`inversionAReporter`), son refus de
  *  S'unir posé à sa naissance, et son « Annuler » qui passe comme « Passer » (`appliquerLaDeclarationDeContreSort`) ;
  *  sinon les assistants des jeteurs (`assistantsDuContreSort`), qui se déclarent à leur tour, puis la bande des jeteurs.
- *  LDB 46 l.156, l.162 ; ADE3 71 l.11 ; DPG 34 l.219, l.237 */
+ *  LDB 46 l.159, l.165 ; ADE3 71 l.11 ; DPG 34 l.219, l.237 */
 function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const s = get();
   const declarant = candidats.find((d) => d.choix === undefined);
@@ -245,7 +245,7 @@ function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly De
 }
 
 /** La déclaration de l'étape `step` jointe aux candidats de son `meta`, puis la suite de la chaîne. Une étape annulée
- *  n'a pas de choix : son déclarant passe. LDB 46 l.156 */
+ *  n'a pas de choix : son déclarant passe. LDB 46 l.159 */
 export function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
   const choix: CounterDeclaration = step.chosen === 'solo' || step.chosen === 'imposer' || step.chosen === 'inverser' || step.chosen === 'soutenu' ? step.chosen : 'passer';
   const candidats = garanti(step.meta?.contreSort, step.id, 'candidats du Contre-sort');
@@ -254,7 +254,7 @@ export function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: C
 
 /** Les jets du Contre-sort que déclarent les `candidats` : un par candidat qui contre seul, par sa Résistance à la Magie s'il
  *  impose un dé ou reporte une inversion, un pour les unis, chacun avec sa `voie` et les aides qui assistent l'un de ses
- *  `membres`. LDB 46 l.156, l.162 ; ADE3 71 l.11 ; DPG 34 l.219, l.237 */
+ *  `membres`. LDB 46 l.159, l.165 ; ADE3 71 l.11 ; DPG 34 l.219, l.237 */
 function jetsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonly DeclarationDeContreSort[], ligne: LigneDuContreSort = {}): { jet: JetDuGroupe; membres: Combatant[]; aides: Combatant[]; choix: CounterDeclaration; voie: VoieDeDissipation }[] {
   const porteur = ({ id }: DeclarationDeContreSort): Combatant => garanti(porteurParId(s, id), id, 'participant du Contre-sort');
   const seuls = candidats.flatMap((d) => (d.choix === 'solo' || d.choix === 'imposer' || d.choix === 'inverser' ? [{ membres: [porteur(d)], choix: d.choix }] : []));
@@ -284,7 +284,7 @@ function assistantsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonl
  *  la charge de qui l'impose (DPG 34 l.219), avec l'Avantage de l'inversion rendue au lanceur (`rendreLInversion`,
  *  DPG 34 l.237), chacune opposée au Test d'Incantation figé et portant les DR de Dissipation de tout jet
  *  (`lignesDuTestDeMagie`) ; l'essai du Round consommé par chaque
- *  lanceur engagé, l'Action payée par chaque assistant (`payerLesActions`). Aucun jeteur, aucune bande. LDB 46 l.156, l.162 ;
+ *  lanceur engagé, l'Action payée par chaque assistant (`payerLesActions`). Aucun jeteur, aucune bande. LDB 46 l.159, l.165 ;
  *  LDB 12 l.189 ; ADE3 71 l.11 */
 function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const inverses = candidats.filter((d) => d.choix === 'inverser').map((d) => {
@@ -327,7 +327,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
 
 /** Applique le Contre-sort de la bande `step` : chaque rangée jetée traduite en issue (`counterspellOutcomeFrom`) contre
  *  le Test d'Incantation figé de son `meta.opposed` ; celle qui dissipe l'emporte, sinon celle de meilleur DR.
- *  Le Sort dissipé par la Résistance à la Magie déclenche `onSortDissipe`. LDB 46 l.156 ; VDM 02 l.184 ; DPG 34 l.225 */
+ *  Le Sort dissipé par la Résistance à la Magie déclenche `onSortDissipe`. LDB 46 l.159 ; VDM 10 l.184 ; DPG 34 l.225 */
 export function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
   const s = get();
   const cat = s.catalogue;
@@ -360,7 +360,7 @@ function sortDissipePar(get: Get, set: SetFn, jeteur: Combatant, teste: CeQueTes
 }
 
 /** Ce qu'ouvre la dissipation du Sort `cible` par `lanceur` : le choix d'imposer le dé de son objet chargé
- *  (`deImposeALaDissipation`), sinon l'étape du Test (`etapeDeDissipation`). LDB 46 l.158-160 ; DPG 34 l.219, l.361 */
+ *  (`deImposeALaDissipation`), sinon l'étape du Test (`etapeDeDissipation`). LDB 46 l.161-163 ; DPG 34 l.219, l.361 */
 export function ouvertureDeLaDissipation(get: Get, lanceur: Combatant, cible: DispellableSpell): BuiltCascadeStep | undefined {
   if (!deImposeALaDissipation(get(), lanceur, true)) return etapeDeDissipation(get, lanceur, cible);
   return choiceStep({
@@ -374,7 +374,7 @@ export function ouvertureDeLaDissipation(get: Get, lanceur: Combatant, cible: Di
 
 /** Applique la dissipation jetée `step` : le cumul de l'équipe (`progresDeDissipation`) écrit sur chaque participant, le
  *  Sort dissipé au NI, la charge du dé imposé, et l'Action du lanceur et de chaque participant (`payerLesActions`).
- *  LDB 46 l.158-162 ; VDM 02 l.182-186 ; CRB 076 l.113 ; DPG 34 l.219 */
+ *  LDB 46 l.161-165 ; VDM 10 l.182-186 ; CRB 076 l.113 ; DPG 34 l.219 */
 export function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: garanti(step.extendedDrTarget, step.id, 'NI du Sort dissipé') };

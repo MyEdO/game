@@ -1,6 +1,6 @@
 /**
- * LE MARCHÉ EN VUE (#3534, #4574) — ce qu'un hôte montre du marché de cargaison qui tient la main, au port (MDG 15)
- * ou à la halle (MSRC 13), par la formule de sa fenêtre (`FORMULES_DES_MARCHES`) : la bourse du groupe ; chaque offre, son Enc
+ * LE MARCHÉ EN VUE (#3534, #4574) — ce qu'un hôte montre du marché de cargaison qui tient la main, au port (MDG 78-81)
+ * ou à la halle (MSRC 40), par la formule de sa fenêtre (`FORMULES_DES_MARCHES`) : la bourse du groupe ; chaque offre, son Enc
  * disponible, son prix de base par Enc, la qualité du vin évalué ou son évaluation (`evaluerLeVin`), et le choix qui en
  * compose l'achat (`fenetreChoisir(fenetre, 'offre', …)`), son estimation ; chaque porteur de vrac du groupe, sa place
  * libre, et chacun de ses lots, sa vente et son bradage (les choix `vendre` et `jeter`) et son transfert vers un porteur
@@ -42,7 +42,7 @@ import { garanti } from '../lib/garanti';
 export interface PorteurEnVue { id: string; nom: string; libre: number; capacite: number; icone?: IconId }
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
- *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.72-77). */
+ *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 54 l.71-76). */
 export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: RaisonDuRefus | null }
 
 /** Une offre du marché : son id, son nom, la nature de sa contrebande (`null` : légale), son Enc disponible, son prix de base par Enc, la qualité révélée
@@ -75,7 +75,7 @@ export interface CompteDeLAchat {
   base: Money;
   variations: (VariationDeLAchat & { montant: Money; signe: 1 | -1 })[];
   total: Money;
-  /** les DR que le vendeur ajoute à son Marchandage, d'un lot partagé ou en surplus. MDG 15 l.334-340 */
+  /** les DR que le vendeur ajoute à son Marchandage, d'un lot partagé ou en surplus. MDG 81 l.29-35 */
   drDuVendeur: number;
   parts: PartDuGroupe[];
 }

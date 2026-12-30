@@ -49,7 +49,7 @@ export function overcastReset(): Partial<IncantationEnCours> {
 }
 
 /** L'op dont `effects` poserait plus d'une, au-delà de celles que le Sort pose sans option (`propres`) : une zone ou un rebond
- *  par Sort. LDB 47 l.28, l.340 ; VDM 04 l.375-382 */
+ *  par Sort. LDB 47 l.28, l.338 ; VDM 27 l.124-131 */
 function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zone' | 'chain' | null {
   const nombre = (flow: Flow | undefined, op: 'zone' | 'chain') => spellOps(flow, 'caster').filter((o) => o.op === op).length;
   return (['zone', 'chain'] as const).find((op) => nombre(effects, op) > Math.max(1, nombre(propres, op))) ?? null;
@@ -74,12 +74,12 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
 }
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
- *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.310), les options de Surincantation prises (`options`, une fois par
+ *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 57 l.74), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets, ceux d'une épreuve réussie (`dAbord`) avant
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
- *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
- *  (`RituelEnCours.domaine` ; VDM 12 l.48), le familier qu'il crée (`RituelEnCours.familier` ; VDM 02 l.507-533). */
+ *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 39 l.186), le Domaine de l'objet que lie son Rituel
+ *  (`RituelEnCours.domaine` ; VDM 73 l.11), le familier qu'il crée (`RituelEnCours.familier` ; VDM 12 l.147-173). */
 export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
@@ -120,9 +120,9 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 }
 
 /** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
- *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.645`,
- *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
- *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
+ *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 76 l.23`,
+ *  `VDM 12 l.11` ; `CRB 070 l.123`), NI réduit compris (`VDM 12 l.40`), lu sur
+ *  son parchemin (ADE II 21 l.418), sans cible ni effet quand il s'inscrit sur un écrit (VDM 74 l.27). */
 export function effectiveSpellOf(
   pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'> & Partial<Pick<IncantationEnCours, 'targetId'>>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {

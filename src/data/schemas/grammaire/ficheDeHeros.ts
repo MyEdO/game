@@ -2,7 +2,7 @@
  * LA FICHE DE HÉROS EN DONNÉE (#5704) : la part mécanique d'une fiche tranchée d'avance — espèce, parcours de carrière,
  * Caractéristiques, Compétences, Talents, possessions, sorts, Destin et Résilience —, que composent le prétiré
  * (`defs/personnages/pregens.ts`) et le personnage de scène créé façon PJ (`defs-scenes/scene.ts`, `heros`). Traduite en
- * `FicheDeHeros` par `partDeLaFiche`. EDOC 16 l.421
+ * `FicheDeHeros` par `partDeLaFiche`. EDOC 145 l.376
  */
 import { z } from 'zod';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
@@ -10,7 +10,6 @@ import { charKeySchema } from './valeurs/profil';
 import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';
 import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
-import { structureDuDomaine } from './interne/domaine';
 import { levelsForCareer } from '../catalogue/porteurs';
 import { listeCle } from './collection-cle';
 import { refKey } from '../../../engine/careerSlots';
@@ -23,9 +22,8 @@ const augmentations = nommerNoeud(entier(0), { nom: 'augmentations' });
 /** Une Compétence ou un Talent de la fiche s'y identifie par son id et sa spécialisation (`refKey`). */
 const DESIGNATION = { nom: 'id et spécialisation', de: (r: { id: string; spec?: string }) => refKey(r.id, r.spec) };
 
-/** Le personnage de scène compose ce nœud ; le prétiré en compose les champs à la racine de son entrée, qui n'est pas un
- *  nœud de structure (`structuresLocales.mts`). */
-export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Le personnage de scène compose ce nœud ; le prétiré en compose les champs à la racine de son entrée. */
+export const ficheDeHerosSchema = nommerChamps(z.strictObject({
   /** `Combatant.progression`, sous lequel l'espèce se lit (`especeDeLaFiche`). #6129 */
   progression: z.literal('5e').optional(),
   species: ref('species'),
@@ -76,7 +74,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   fate: { label: 'Destin' },
   resilience: { label: 'Résilience' },
   variante: { label: 'Variante d’espèce', hint: 'Le Facultatif d’espèce que porte le héros (règle `facultatifs-a-la-creation`)' },
-}), { raison: 'la fiche figée d’un PNJ créé façon PJ, dont le prétiré compose les champs à la racine de son entrée', ticket: 5704 });
+});
 
 /** La fiche de héros en donnée, forme de sortie de `ficheDeHerosSchema`. */
 export type FicheDeHerosEcrite = z.output<typeof ficheDeHerosSchema>;

@@ -1,4 +1,4 @@
-/** MDG 13 l.71, l.75. */
+/** MDG 61 l.35, l.39. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';

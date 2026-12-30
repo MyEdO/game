@@ -342,7 +342,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     }
   });
 
-  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et le Test de marche dû au-delà de 6 h comme à pied (LDB 51 l.195) ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 07 l.140-142)', () => {
+  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et le Test de marche dû au-delà de 6 h comme à pied (LDB 51 l.195) ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 043 l.5-7)', () => {
     const enSelle = { 'voyage-allures': true };
     const carte = { ...carteAuxModes(168, ['pied']), params: {} };
     const o = lancerSur(carte, JEU_D_UN_JOUR, enSelle);
@@ -433,7 +433,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet([]), profilsDeCompagnie: {} }, sceneDe), 'billet sans suite').toBeNull();
   });
 
-  it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.442, l.569-571)', () => {
+  it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.440, l.567-569)', () => {
     const quatre = ['b1', 'b2', 'b3', 'b4'];
     const plein = 10 * 2;
     const prix = (regles: Record<string, unknown>, sait: (id: string) => ((h: Combatant) => Combatant) | undefined): number | null => {

@@ -28,8 +28,6 @@ import { porteeDeGarde } from '../../scripts/guards/lib/couches.mjs';
 import { neufsDe } from '../../scripts/migrations/replay.mjs';
 import { scan } from '../../scripts/guards/lib/grammaireGuard.mjs';
 import { analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
-import { GRAMMAIRE_STOCK } from '../../scripts/guards/lib/grammaireStock.mjs';
-import { ecartsDeStock } from '../../scripts/guards/lib/stock.mjs';
 import { defDe, descendre, enfantsDe } from './schemas/grammaire/descente';
 import { typeDeFoyerSchema } from './schemas/grammaire/valeurs/enjeu';
 import * as reference from './schemas/grammaire/reference';
@@ -44,8 +42,7 @@ const GARDE = {
   question:
     'A — quelles FORMES de la grammaire sont re-tapées ailleurs (littéral zod dont le jeu de clés EST ' +
     'une signature déjà écrite, ou qui porte une graphie historique de référence) ? B — quelle PORTE de ' +
-    'la grammaire est ÉTENDUE (`.extend` : zod perd registre et `.meta()`) ? C — la liste ne ' +
-    'peut-elle que DÉCROÎTRE (aucun site hors stock, aucune entrée sans site) ?',
+    'la grammaire est ÉTENDUE (`.extend` : zod perd registre et `.meta()`) ? Aucune, sans stock.',
   primitive:
     'AST TypeScript (`scripts/guards/lib/grammaireGuard.mjs`, `scan(rel, contenu, regles)`) sur le corpus ' +
     'de `readCorpus` (`sourceCorpus.mjs`) — jamais une regex de ligne. Les RÈGLES (signatures, alias) sont ' +
@@ -76,22 +73,10 @@ const GARDE = {
       'fabrique générique (`variantOf`, `valeurs/variantes.ts`) échappe au scan, son récepteur étant un paramètre.',
     'le périmètre est celui de l’invariant (defs, defs-scenes, les zones de `porteeDeGarde`, + grammaire pour `.extend`) : une ' +
       'redéclaration posée dans `src/engine/**` est HORS garde.',
-    'un symbole DÉPLACÉ vers `src/data/schemas/grammaire/` y perd ses trouvailles `alias` sans qu’aucune ' +
-      'graphie n’ait bougé : la graphie de la grammaire EST le canon (`PERIMETRE_FABRIQUES`, scanné ' +
-      '`sansRedeclaration`), donc sa ligne de stock devient périmée par SORTIE DE PÉRIMÈTRE et non par ' +
-      'solde — c’est une perte de COUVERTURE, du même genre que celle qu’avait produite l’adoption de ' +
-      '`document()` (#1467 L1b V-FLIP-ENTITE-b). Les `alias` que `scan(…, sansRedeclaration: false)` relève ' +
-      'dans la grammaire sont hors stock par construction ; ils sont ÉNUMÉRÉS et comptés par le test ' +
-      '« les graphies de la grammaire sont hors stock par construction », qui rougit si l’un naît ou meurt.',
+    'un symbole de `src/data/schemas/grammaire/` n’a pas de trouvaille `alias` : la graphie de la grammaire EST ' +
+      'le canon (`PERIMETRE_FABRIQUES`, scanné `sansRedeclaration`). Celles que `scan(…, sansRedeclaration: false)` ' +
+      'y relève sont ÉNUMÉRÉES par le test « les graphies de la grammaire », qui rougit si l’une naît ou meurt.',
   ],
-  baseline: {
-    fichier: 'scripts/guards/lib/grammaireStock.mjs',
-    decroissant: true,
-    raison:
-      'Le stock initial est le RELEVÉ du 2026-08-25, lot par lot : chaque entrée meurt par le commit qui ' +
-      'fait ADOPTER la forme de la grammaire à son site (lots L2/L3/L4 #1463, L1a #1466 pour les portes ' +
-      'étendues). Une entrée neuve est une dérive, jamais une exception à inscrire.',
-  },
   ticket: '#1466',
 } as const;
 
@@ -221,8 +206,8 @@ function trouvailles(): { cle: string; ligne: number }[] {
 }
 
 describe('garde de grammaire — en-tête structuré (#1475)', () => {
-  it('la garde se déclare : question A→B→C, primitive, périmètre, angles morts, baseline décroissante, ticket', () => {
-    expect(GARDE.question).toMatch(/A —.*B —.*C —/s);
+  it('la garde se déclare : question A→B, primitive, périmètre, angles morts, ticket', () => {
+    expect(GARDE.question).toMatch(/A —.*B —/s);
     expect(GARDE.primitive).toContain('grammaireGuard.mjs');
     expect(GARDE.perimetre).toContain('defs-scenes');
     expect(GARDE.angleMort.length).toBeGreaterThanOrEqual(6);
@@ -230,7 +215,6 @@ describe('garde de grammaire — en-tête structuré (#1475)', () => {
       GARDE.angleMort.some((a) => /SPREAD/.test(a)),
       'l’angle mort du SPREAD doit être déclaré nommément.',
     ).toBe(true);
-    expect(GARDE.baseline).toMatchObject({ fichier: 'scripts/guards/lib/grammaireStock.mjs', decroissant: true });
     expect(GARDE.ticket).toBe('#1466');
   });
 });
@@ -279,7 +263,7 @@ describe('rejeu des migrations — le verdict VOIT le fichier NEUF (#1466 T3bis-
 
 /**
  * `qualityRefSchema` — une référence d'Atout/Défaut est `{id, value?}` et RIEN d'autre. Ce que le livre
- * imprime entre parenthèses est une MAGNITUDE (`AA 08 l.87` « Taillade (XA) », l.136 « Taillade (1A) »),
+ * imprime entre parenthèses est une MAGNITUDE (`AA 49 l.11` « Taillade (XA) », AA 51 l.28 « Taillade (1A) »),
  * pas une spécialisation : elle vit en `value`, et sa FORME d'affichage est déclarée par la qualité
  * (`QualityData.indice.unite`). La clé `spec` était une seconde graphie de la même chose ; le verrou est
  * ICI, au parse, pour qu'aucune donnée ne puisse la reposer en silence.
@@ -307,37 +291,14 @@ describe('`qualityRefSchema` — `{id, value?}` : la MAGNITUDE est une valeur, j
   });
 });
 
-describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCROISSANT', () => {
-  const sites = trouvailles();
-  const ecarts = ecartsDeStock({
-    observe: sites,
-    stock: Object.keys(GRAMMAIRE_STOCK).map((cle) => ({ cle })),
-    cle: (s) => s.cle,
-    remede: { neuve: (cle, s) => `${cle} (ligne ${s.ligne})` },
+describe('formes re-tapées et portes étendues', () => {
+  it('aucune : chaque site compose la forme de la grammaire (`ref(type)`, `specRef(type)`…) sous une clé qui dit ce qu’il désigne', () => {
+    expect(trouvailles().map((s) => `${s.cle} (ligne ${s.ligne})`)).toEqual([]);
   });
 
-  it('le scan VOIT des sites (un scan aveugle rendrait le cliquet vacueux)', () => {
-    expect(sites.length).toBeGreaterThan(0);
-  });
-
-  it('AUCUN site hors stock — une graphie neuve est ROUGE et NOMMÉE', () => {
-    expect(
-      ecarts.neuves,
-      `Site(s) de grammaire non déclaré(s) dans GRAMMAIRE_STOCK :\n${ecarts.neuves.join('\n')}`,
-    ).toEqual([]);
-  });
-
-  it('AUCUNE entrée sans site — le stock ne peut que DÉCROÎTRE', () => {
-    expect(
-      ecarts.perimees,
-      `Entrée(s) de GRAMMAIRE_STOCK sans site correspondant :\n${ecarts.perimees.join('\n')}`,
-    ).toEqual([]);
-  });
-
-  // La grammaire n'est scannée que pour `.extend` : ses graphies de référence sont le CANON. Ce test
-  // REND cette perte de couverture VISIBLE et CHIFFRÉE — sans lui, un symbole déplacé vers la grammaire
-  // sortirait du stock en silence, et le cliquet décroissant lirait une évasion comme un solde.
-  it('les graphies de la grammaire sont hors stock par construction — la liste est NOMMÉE et son cardinal TENU', () => {
+  // La grammaire n'est scannée que pour `.extend` : ses graphies de référence sont le CANON, et ce test les
+  // nomme : un symbole déplacé vers la grammaire n'y échappe pas en silence.
+  it('les graphies de la grammaire : la liste est NOMMÉE', () => {
     const regles = { signatures: signaturesDeLaGrammaire(), alias: ALIAS };
     const dansLaGrammaire = readCorpus(PERIMETRE_FABRIQUES)
       .flatMap((f) => scan(f.rel, f.text, { ...regles, sansRedeclaration: false }).map((t) => ({ f, t })))
@@ -360,15 +321,6 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
       // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
     ]);
-    const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);
-    expect(auStock, `Graphie(s) de la grammaire inscrite(s) au stock, qui ne l'y verra jamais : ${auStock.join(', ')}`).toEqual([]);
-  });
-
-  it('chaque entrée porte son LOT de mort et sa DATE (une liste sans échéance est un régime)', () => {
-    const muettes = Object.entries(GRAMMAIRE_STOCK)
-      .filter(([, v]) => !/^L[1234][a-d]? #14\d\d$/.test(v.lot) || v.date !== '2026-08-25')
-      .map(([k, v]) => `${k} → lot « ${v.lot} », date « ${v.date} »`);
-    expect(muettes, `Entrée(s) sans lot à la graphie du stock ou sans date :\n${muettes.join('\n')}`).toEqual([]);
   });
 });
 

@@ -185,7 +185,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       reveiller(get, set, porteur, garanti(objetsEnMain(porteur).find((i) => i.uid === uid), uid, 'objet runique'), rune);
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // LDB 62 l.335, LDB 12 l.170-174, #2998
+    // LDB 62 l.333, LDB 12 l.170-174, #2998
     rechargerLArme: (weaponUid?: string) => {
       const { battle, campaignNarratif, catalogue } = get();
       if (!battle || battle.over) return;
@@ -280,7 +280,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       set({ battle: { ...battle, action: null } });
       ouvrirLeSoin(get, set, voulu ?? soinOuvert(get(), healer, target, ouverture));
     },
-    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.313) ──
+    // ── Contre-mesure « Asperger d'eau » (MDG 82 l.19, #497 ; VDM 63 l.65) ──
 
     /** « Asperger d'eau » : Action DIRECTE (aucun jet, aucune modale) — pose `wateredThisRound` sur
      *  la cible, lui joue ses effets `onAsperge`, dépense le contenant et l'Action. `cibleId` explicite (choix

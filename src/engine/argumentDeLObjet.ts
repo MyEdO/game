@@ -12,7 +12,7 @@ import { domaineAssocie, domaineDeLaFamille } from './grimoire';
 import { sujetDeLObjet } from './remedesDuCommerce';
 
 /** L'argument de l'objet `item` de la fiche `fiche`, porté par `porteur`. Un objet lié à un Domaine sans spécialisation
- *  prend celui du lancement (`domaine`), sinon le premier de son porteur (VDM 12 l.46). CRB 097 l.37 ; CRB 039 l.207-215 ;
+ *  prend celui du lancement (`domaine`), sinon le premier de son porteur (VDM 73 l.9). CRB 097 l.37 ; CRB 039 l.207-215 ;
  *  LSS 42 l.50 */
 export function argumentDeLObjet(
   item: Pick<ItemInstance, 'spec'> & Partial<Pick<ItemInstance, 'uid'>>, fiche: Pick<TrappingData, 'id' | 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,

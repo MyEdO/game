@@ -1,4 +1,4 @@
-/** LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73 */
+/** LDB 23 l.74-100 ; CRB 048 l.98-127 ; LSS 42 l.15-73 */
 import { describe, expect, it } from 'vitest';
 import { craftSpecOf, ouvrageDArtisanat } from './activities';
 import { coteDeLaRune, coteDeLOuvrage, ouvrageDeRuneDe, optionsPrises, ouvragesPoursuivis } from './ouvrages';

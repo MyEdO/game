@@ -3,7 +3,7 @@
  * geste différé — décidé par l'IA (frappe, poursuivre, sort, zone, déplacer) ou frappe pilotée du joueur — part au plus
  * une fois ; un tour suspendu se reprend par SA suite, jamais par un rejeu ni par un second armement.
  *
- * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.498), dont la riposte
+ * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.496), dont la riposte
  * ouvre sa fenêtre sur le chargeur pendant le télégraphe de la charge. Chaque test épingle sa
  * graine et AFFIRME le chemin qu'il prend.
  */
@@ -767,7 +767,7 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     expect(b().turn, 'le tour reste au joueur').toBe(0);
   });
 
-  it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 07 l.117', () => {
+  it('L’Auto-combat charge d’une main ensanglantée : le Test raté rend la main sans frappe, l’IA re-décide et le combat avance. AA 46 l.49', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     const h = {
       ...mk('h', 'groupe', { x: 4, y: 0 }), items: [{ uid: 'sw', label: 'Épée', kind: 'melee', qualities: [] }] as never,

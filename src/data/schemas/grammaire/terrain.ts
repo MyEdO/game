@@ -9,10 +9,12 @@ import { nommerChamps } from './meta';
 import { ref } from './ref';
 import { seCoupent } from '../../../geometry/contour';
 
+const altitudeSchema = z.number().nonnegative();
+
 /** Une courbe de niveau, en cases : le sol monte d'elle à celle qu'elle contient, et reste à zéro hors de toutes. */
 const courbeDeNiveauSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
-  altitudeM: z.number().nonnegative(),
+  altitudeM: altitudeSchema,
   contour: contourSimpleSchema,
 }), {
   id: { label: 'identifiant de la courbe', texte: { regime: 'technique' } },
@@ -22,7 +24,7 @@ const courbeDeNiveauSchema = nommerChamps(z.strictObject({
 /** Une terrasse : un sol à niveau, que tiennent ses murs ; elle couvre celles tracées avant elle. */
 const terrasseSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
-  altitudeM: z.number().nonnegative(),
+  altitudeM: altitudeSchema,
   contour: contourSimpleSchema,
 }), {
   id: { label: 'identifiant de la terrasse', texte: { regime: 'technique' } },

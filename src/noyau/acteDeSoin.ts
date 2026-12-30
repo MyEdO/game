@@ -95,7 +95,7 @@ export interface MedicState {
   acte?: HealMode;
   /** La Blessure Critique choisie pour l'opération à venir (choix `infirmerie.plaie`, `plaiesDeLOperation`). */
   plaie?: IdDePlaieDeLOperation;
-  /** L'opération étendue en cours, armée à sa première passe. LDB 10 l.184 ; LDB 18 l.120/179 */
+  /** L'opération étendue en cours, armée à sa première passe. LDB 10 l.182 ; LDB 18 l.120/179 */
   surgery?: {
     kind: ActeOperatoire;
     difficulty: Difficulty;
@@ -118,7 +118,7 @@ export interface MedicState {
   };
 }
 
-/** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.184 ; CRB 039 l.153 */
+/** L'acte exige-t-il le Talent Chirurgie ? LDB 10 l.182 ; CRB 039 l.153 */
 export const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie' || act === 'incision';
 
 /** Le soigneur `c`, héros ou PNJ, pratique-t-il l'acte `act` ? Opérer et inciser exigent le Talent Chirurgie
@@ -126,7 +126,7 @@ export const exigeUnChirurgien = (act: HealMode): boolean => act === 'chirurgie'
 export const pratiqueLActe = (c: Combatant, act: HealMode, cat: Catalogue): boolean => !exigeUnChirurgien(act) || hasSurgerySkill(c, cat);
 
 /** Les Tests qu'un héros jette d'office à l'infirmerie, dans l'ordre où ils s'offrent ; la Dextérité sous Bandages ne
- *  s'y prend qu'au réglage `cascade.test`. LDB 09 l.255-261 ; LDB 09 l.521-528 */
+ *  s'y prend qu'au réglage `cascade.test`. LDB 09 l.255-261 ; LDB 09 l.519-526 */
 export const TESTS_DE_L_INFIRMERIE = ['guerison', 'soin-aux-animaux'] as const satisfies readonly TestDeSoin[];
 
 /** Le soigneur du groupe pour l'acte `act` sur `patient`, soutenu par les autres (LDB 12 l.187-200), et le Test qu'il
@@ -154,7 +154,7 @@ function bestHealerFor(s: EtatDesPatients, party: Combatant[], act: HealMode, pa
   return actor ? { actor, value: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, cat), test: 'dexterite' } : null;
 }
 
-/** Le membre `h` peut-il panser sans Test, par l'acte `act`, avec les Bandages d'un des `porteurs` ? CRB 042 l.57 ; LDB 18 l.311 */
+/** Le membre `h` peut-il panser sans Test, par l'acte `act`, avec les Bandages d'un des `porteurs` ? CRB 042 l.57 ; LDB 18 l.309 */
 export function poseurDeBandage(h: Combatant, porteurs: readonly Combatant[], act: HealMode, cat: Catalogue): boolean {
   return acteDuBandage(act, cat) && soinSansTest('dexterite', cat, null, act) && porteurs.some(porteDesBandages) && peutTenter(h, {}, cat);
 }
@@ -372,7 +372,7 @@ export function refusDuPatient(s: EtatDesPatients, patientId: string, tenue: Pic
   const infirmerie = { ...s, medic: { ...tenue, patientId } };
   const remede = aUnRemede(infirmerie, patient);
   if (!isHealable(patient, catalogueDu(s), remede)) return actesDeSoin(catalogueDu(s)).map((act) => raisonDeModeDeSoin(patient, act, catalogueDu(s), remede)).find((r) => r?.motif === 'soinMagiqueSeul' || r?.motif === 'guerisonReservee')
-    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 13 l.548 ; CRB 115 l.366
+    ?? { motif: 'rienASoigner', qui: nomDe(patient) }; // VDM 83 l.189 ; CRB 115 l.366
   const refus = actesDeSoin(catalogueDu(s)).filter((act) => besoinDuMode(patient, act, catalogueDu(s), remede)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
 }
@@ -414,7 +414,7 @@ export function soinDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMo
   };
 }
 
-/** LDB 10 l.184 ; LDB 18 l.120/179 ; RM 31 l.33 */
+/** LDB 10 l.182 ; LDB 18 l.120/179 ; RM 31 l.33 */
 export function cibleDeLOperation(
   s: EtatDesPatients, p: Pick<SoinDeclare, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
 ): number | undefined {

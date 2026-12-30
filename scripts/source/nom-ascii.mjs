@@ -19,7 +19,7 @@
  *   2. `«` `»` SUPPRIMÉS avec l'espace adjacent CÔTÉ INTÉRIEUR — « L'abominable » → L'abominable
  *      (l'espace extérieur reste : il sépare deux mots du nom) ;
  *   3. `—` `–` → `-` ; `…` → `...` ;
- *   4. `œ` `Œ` → `oe` `OE` ; `æ` `Æ` → `ae` `AE` (préventif) ;
+ *   4. `œ` `Œ` → `oe` `OE` ; `æ` `Æ` → `ae` `AE` (préventif) ; `ß` → `ss` ; `ð` `Ð` → `d` `D` ;
  *   5. U+FFFC (OBJECT REPLACEMENT CHARACTER, artefact d'extraction) → SUPPRIMÉ ;
  *   6. NFD puis retrait des combinants : `é` → `e`, `À` → `A`, `Ö` → `O` ;
  *   7. espaces de fin retirés (y compris avant l'extension) ; un titre de chapitre qui se VIDE
@@ -49,6 +49,9 @@ const TABLE = [
   [/Œ/g, 'OE'],
   [/æ/g, 'ae'],
   [/Æ/g, 'AE'],
+  [/ß/g, 'ss'],
+  [/ð/g, 'd'],
+  [/Ð/g, 'D'],
   [/￼/g, ''],
 ];
 

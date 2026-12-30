@@ -1,8 +1,8 @@
 // La partie « Règle » d'une fiche de l'Atlas : le chapitre qu'un joueur lit, en français, au format validé ici, puis rendu pour
 // la page. Chaque passage finit par ses réfs : elles seules donnent son édition, son supplément et ses pages.
 //   #### Rubrique › Titre, ou #### Titre
-//   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.179, LDB 14 l.180) <!-- id: charge -->
-//   Une table, puis ses réfs seules à la ligne suivante, après un blanc, où « = » est une valeur de nos données (`donnees.mjs`), comme dans « **Miracles :** = » ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
+//   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.177, LDB 14 l.178) <!-- id: charge -->
+//   Une table, puis ses réfs seules à la ligne suivante, après un blanc, où « = » est une valeur de nos données (`donnees.mjs`), comme dans « **Miracles :** = » ; ou « Table : AA 68 l.37-42 », lue au livre ; ou
 //   « Table : effectTables/evenements-d-entreprise », lue au Compendium.
 // Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `avec` le livre sans lequel il ne se lit pas, `jet` les jets d'une
 // table à tirer où il vaut, `option` le nom de la règle que son livre dit optionnelle (sur un titre, elle vaut pour toute la partie), `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle

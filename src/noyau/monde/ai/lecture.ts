@@ -157,7 +157,7 @@ export const aPorteeDeTir = (ia: Arsenal, d: number, cible: Combatant): boolean 
 export const aPorteeDe = (ia: Arsenal, w: Weapon, cible: Combatant): boolean => dansUneBandeDe(ia, ia.enemy, w, fpDist(ia, cible), cible);
 // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
 export const frappableAuContact = (ia: Arsenal, h: Combatant) => inMelee(ia, h) && (ia.frenzied || cibleDeMeleeOuverte(ia.enemy, h, ia.input.combatants ?? ia.input.heroes, ia.input.catalogue));
-// LDB 62 l.258 ; CRB 086 l.238
+// LDB 62 l.256 ; CRB 086 l.238
 export const meleeLibreContre = (ia: Tour, t: Combatant): boolean => ia.enemy.weapons.some((w) => w.type === 'melee' && !ia.input.attaqueRefusee?.(w, t));
 // LdV vers un point (centre de ZdE) — de l'énumération de zone.
 export const losAt = (ia: Arsenal, pt: PoseDeZone['centre']): boolean => ia.los.clear(ia.regard, pt);

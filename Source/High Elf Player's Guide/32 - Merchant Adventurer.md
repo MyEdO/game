@@ -2,7 +2,7 @@
 
 ## <span id="page-71-0" data-folio="72"></span>**MERCHANT ADVENTURER**
 
-#### High Elf
+High Elf
 
 *You are filled with a desire to travel the world, seeking fortune and glory, plundering the seas, and trading its goods.*
 

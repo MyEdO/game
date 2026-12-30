@@ -1,7 +1,7 @@
 /**
  * La défense retenue, sa valeur et la posture défensive, par la production : la fenêtre de Défense (`maybeOpenDefense`),
  * la résolution (`resolveAttack`), la manœuvre (`resolveManeuver`), l'offre et le geste « Sur la défensive ».
- * LDB 13 l.108-110, l.135 ; LDB 14 l.44, l.82 ; LDB 62 l.296 ; CRB 034 l.43-45
+ * LDB 13 l.108-110, l.135 ; LDB 14 l.44, l.82 ; LDB 62 l.294 ; CRB 034 l.43-45
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -79,7 +79,7 @@ const fenetre = (cat: Catalogue, terrain: Terrain, arme: Weapon, h: Combatant, l
 const jeuDActif = (banc: Banc) => { const s = banc.getState(); const battle = s.battle!; return { active: battle.combatants.find((c) => c.id === battle.order[battle.turn])!, battle, scene: s.scene, gameTime: s.gameTime, state: s }; };
 const offresDePosture = (banc: Banc) => offresDeLActif(jeuDActif(banc)).filter((o) => o.actionId === 'defensive');
 
-describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s (LDB 14 l.82, l.184 ; CRB 036 l.151)', (coeur) => {
+describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s (LDB 14 l.82, l.182 ; CRB 036 l.151)', (coeur) => {
   const cat = catalogue(coeur);
   /** Il pare un peu mieux qu'il n'esquive : l'obscurité, qui pèse sur la seule Parade, renverse le choix. */
   const PAREUR = { characteristics: { ...VIF.characteristics, 'capacite-de-combat': 45, agilite: 40 } };
@@ -96,7 +96,7 @@ describe.each(COEURS)('la meilleure défense lit les lignes de son jet, cœur %s
     }
   });
 
-  it('contre un tir : même choix, et l’arme qui s’y oppose est rendue l’Esquive fût-elle retenue (LDB 62 l.296 ; LDB 14 l.44 ; CRB 087 l.34-36)', () => {
+  it('contre un tir : même choix, et l’arme qui s’y oppose est rendue l’Esquive fût-elle retenue (LDB 62 l.294 ; LDB 14 l.44 ; CRB 087 l.34-36)', () => {
     for (const [lumiere, mode] of CAS) {
       const f = fenetre(cat, 'pre-du-banc', ARC, pion('h', 'groupe', 4, { weapons: [BOUCLIER_EN_MAIN], ...PAREUR }), lumiere);
       expect([f.pd().mode, f.pd().parryWeaponUid], lumiere).toEqual([mode, BOUCLIER_EN_MAIN.uid]);

@@ -129,7 +129,7 @@
         "source": {
           "book": "aux-armes",
           "page": 96,
-          "note": "AA 08 l.302"
+          "note": "AA 57 l.34"
         },
         "qualitesAuChoix": [
           "taille",
@@ -412,7 +412,7 @@
         "source": {
           "book": "aux-armes",
           "page": 91,
-          "note": "AA 08 l.135"
+          "note": "AA 51 l.27"
         },
         "qualities": [
           {
@@ -941,7 +941,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -1009,7 +1009,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -1074,7 +1074,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -1133,7 +1133,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -1229,12 +1229,12 @@
         "source": {
           "book": "aux-armes",
           "page": 93,
-          "note": "AA 08 l.208"
+          "note": "AA 53 l.19"
         },
         "availability": "limitee",
         "descRef": {
           "book": "aux-armes",
-          "ch": "08",
+          "ch": "53",
           "parts": [
             {
               "kind": "blocs",
@@ -1389,7 +1389,7 @@
         "source": {
           "book": "aux-armes",
           "page": 97,
-          "note": "AA 08 l.343"
+          "note": "AA 59 l.7"
         },
         "manieAussi": {
           "base": {
@@ -1493,7 +1493,7 @@
         "source": {
           "book": "aux-armes",
           "page": 98,
-          "note": "AA 08 l.360"
+          "note": "AA 59 l.23"
         },
         "availability": "commune"
       },
@@ -1714,7 +1714,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -1734,7 +1734,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.133"
+      "note": "ADE I 41 l.133"
     },
     "shape": {
       "id": "epee"
@@ -1771,7 +1771,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -1791,7 +1791,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.137"
+      "note": "ADE I 41 l.137"
     },
     "shape": {
       "id": "lance"
@@ -1830,7 +1830,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -1850,7 +1850,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.105"
+      "note": "ADE I 41 l.105"
     },
     "shape": {
       "id": "zweihander"
@@ -1886,7 +1886,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -1906,7 +1906,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.117"
+      "note": "ADE I 41 l.117"
     },
     "shape": {
       "id": "hache"
@@ -1945,7 +1945,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -1965,7 +1965,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.141"
+      "note": "ADE I 41 l.141"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -2026,7 +2026,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -2046,7 +2046,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.121"
+      "note": "ADE I 41 l.121"
     },
     "shape": {
       "id": "grande_hache"
@@ -2085,7 +2085,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -2105,7 +2105,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.125"
+      "note": "ADE I 41 l.125"
     },
     "shape": {
       "id": "couteau"
@@ -2141,7 +2141,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -2161,7 +2161,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.149"
+      "note": "ADE I 41 l.149"
     },
     "shape": {
       "id": "improvisee"
@@ -2684,7 +2684,7 @@
         "source": {
           "book": "aux-armes",
           "page": 93,
-          "note": "AA 08 l.220"
+          "note": "AA 54 l.19"
         },
         "qualities": [
           {
@@ -3059,7 +3059,7 @@
         "source": {
           "book": "aux-armes",
           "page": 95,
-          "note": "AA 08 l.288"
+          "note": "AA 57 l.21"
         },
         "damage": {
           "plusBF": true,
@@ -3148,7 +3148,7 @@
         "source": {
           "book": "aux-armes",
           "page": 96,
-          "note": "AA 08 l.314"
+          "note": "AA 57 l.46"
         },
         "manieAussi": {
           "base": {
@@ -3419,7 +3419,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -3439,7 +3439,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.85"
+      "note": "ADE I 41 l.85"
     },
     "shape": {
       "id": "arbalete"
@@ -3886,7 +3886,7 @@
     ],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -4087,7 +4087,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -4102,7 +4102,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.93"
+      "note": "ADE I 41 l.93"
     },
     "alsoIn": [
       {
@@ -4828,7 +4828,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -4848,7 +4848,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.129"
+      "note": "ADE I 41 l.129"
     },
     "shape": {
       "id": "javelot"
@@ -4900,7 +4900,7 @@
         }
       }
     ],
-    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 08 l.64) : le poison est toujours là."
+    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 41 l.64) : le poison est toujours là."
   },
   {
     "id": "rocher",
@@ -5024,7 +5024,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.451"
+          "note": "AA 62 l.20"
         },
         "qualities": [
           {
@@ -5092,7 +5092,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -5112,7 +5112,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.145"
+      "note": "ADE I 41 l.145"
     },
     "shape": {
       "id": "pistolet"
@@ -5415,7 +5415,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.454"
+          "note": "AA 62 l.23"
         },
         "qualities": [
           {
@@ -5517,7 +5517,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.457"
+          "note": "AA 62 l.26"
         },
         "qualities": [
           {
@@ -5621,7 +5621,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.463"
+          "note": "AA 62 l.32"
         },
         "qualities": [
           {
@@ -5729,7 +5729,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.464"
+          "note": "AA 62 l.33"
         },
         "qualities": [
           {
@@ -5841,7 +5841,7 @@
         "source": {
           "book": "aux-armes",
           "page": 101,
-          "note": "AA 08 l.466"
+          "note": "AA 62 l.35"
         },
         "qualities": [
           {
@@ -5918,7 +5918,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "LDB 62 l.113"
+      "note": "LDB 62 l.111"
     },
     "alsoIn": [
       {
@@ -5969,7 +5969,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "LDB 62 l.115"
+      "note": "LDB 62 l.113"
     },
     "alsoIn": [
       {
@@ -6031,7 +6031,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "LDB 62 l.116"
+      "note": "LDB 62 l.114"
     },
     "alsoIn": [
       {
@@ -6049,7 +6049,7 @@
         "source": {
           "book": "aux-armes",
           "page": 98,
-          "note": "AA 08 l.377"
+          "note": "AA 59 l.40"
         },
         "alsoIn": [
           {
@@ -6116,7 +6116,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -6136,7 +6136,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.109"
+      "note": "ADE I 41 l.109"
     },
     "packSize": 12,
     "ammoRangeMod": {
@@ -6195,7 +6195,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -6215,7 +6215,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.113"
+      "note": "ADE I 41 l.113"
     },
     "packSize": 12,
     "atoutsPayants": [
@@ -6251,7 +6251,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "LDB 62 l.119"
+      "note": "LDB 62 l.117"
     },
     "alsoIn": [
       {
@@ -6316,7 +6316,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -6384,7 +6384,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -6455,11 +6455,11 @@
     "source": {
       "book": "aux-armes",
       "page": 104,
-      "note": "AA 08 l.540"
+      "note": "AA 64 l.27"
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -6475,13 +6475,13 @@
       {
         "book": "livre-de-base",
         "page": 296,
-        "note": "LDB 62 l.123",
+        "note": "LDB 62 l.121",
         "quote": "Petites munitions et Poudre"
       },
       {
         "book": "aux-armes",
         "page": 102,
-        "note": "AA 08 l.499 (lot de 12).",
+        "note": "AA 62 l.67 (lot de 12).",
         "quote": "Petites munitions et poudre (12)"
       }
     ],
@@ -6783,7 +6783,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.47"
+      "note": "LDB 63 l.45"
     },
     "shape": {
       "id": "plastron"
@@ -6818,7 +6818,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.49"
+      "note": "LDB 63 l.47"
     },
     "shape": {
       "id": "jambieres"
@@ -6881,7 +6881,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.50"
+      "note": "LDB 63 l.48"
     },
     "shape": {
       "id": "justaucorps"
@@ -6957,7 +6957,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.51"
+      "note": "LDB 63 l.49"
     },
     "shape": {
       "id": "coiffe"
@@ -7022,7 +7022,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.52"
+      "note": "LDB 63 l.50"
     },
     "shape": {
       "id": "veste"
@@ -7090,7 +7090,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.54"
+      "note": "LDB 63 l.52"
     },
     "shape": {
       "id": "brassards"
@@ -7176,7 +7176,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.55"
+      "note": "LDB 63 l.53"
     },
     "shape": {
       "id": "heaume"
@@ -7260,7 +7260,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.56"
+      "note": "LDB 63 l.54"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -7335,7 +7335,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.57"
+      "note": "LDB 63 l.55"
     },
     "shape": {
       "id": "jambieres"
@@ -7414,7 +7414,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 300,
-      "note": "LDB 63 l.58"
+      "note": "LDB 63 l.56"
     },
     "shape": {
       "id": "plastron"
@@ -7943,7 +7943,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 301,
-      "note": "LDB 63 l.101"
+      "note": "LDB 63 l.99"
     },
     "shape": {
       "id": "armure-complete"
@@ -8023,7 +8023,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 301,
-      "note": "LDB 63 l.102"
+      "note": "LDB 63 l.100"
     },
     "shape": {
       "id": "armure-complete"
@@ -8114,7 +8114,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 301,
-      "note": "LDB 63 l.103"
+      "note": "LDB 63 l.101"
     },
     "shape": {
       "id": "armure-complete"
@@ -8187,7 +8187,7 @@
     "source": {
       "book": "aux-armes",
       "page": 109,
-      "note": "AA 09 l.188 ; PA : Up in Arms 10 l.156 (VO, nombres seuls)"
+      "note": "AA 70 l.50 ; PA : Up in Arms 10 l.156 (VO, nombres seuls)"
     },
     "shape": {
       "id": "barde"
@@ -8217,7 +8217,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 88,
-      "note": "ADE I 07 l.66"
+      "note": "ADE I 40 l.62"
     },
     "shape": {
       "id": "barde"
@@ -8595,7 +8595,7 @@
           "sec": "sacs-et-contenants",
           "secOcc": 1,
           "b0": 5,
-          "b1": 6,
+          "b1": 5,
           "sum": "17e4479035af7f41"
         }
       ]
@@ -8643,8 +8643,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
+          "b0": 6,
+          "b1": 6,
           "sum": "de0c612194d4871a"
         }
       ]
@@ -8704,8 +8704,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 7,
-          "b1": 7,
+          "b0": 6,
+          "b1": 6,
           "sum": "de0c612194d4871a"
         }
       ]
@@ -8749,8 +8749,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 8,
+          "b0": 7,
+          "b1": 7,
           "sum": "2202e83a146c38a7"
         }
       ]
@@ -8811,8 +8811,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 9,
-          "b1": 9,
+          "b0": 8,
+          "b1": 8,
           "sum": "1b033cd688e98a59"
         }
       ]
@@ -8848,11 +8848,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3437) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3483) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 109,
-      "note": "LDB 08 l.3437"
+      "note": "LDB 08 l.3483"
     }
   },
   {
@@ -8872,11 +8872,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.763) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 47 l.24) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
     "source": {
       "book": "mer-des-griffes",
       "page": 78,
-      "note": "MDG 09 l.763"
+      "note": "MDG 47 l.24"
     }
   },
   {
@@ -8896,11 +8896,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 02 l.163) : Encombrement posé sur le repère Sac à dos, Enc 2 (LDB 64 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 10 l.60) : Encombrement posé sur le repère Sac à dos, Enc 2 (LDB 64 l.20).",
     "source": {
       "book": "aux-armes",
       "page": 10,
-      "note": "AA 02 l.163"
+      "note": "AA 10 l.60"
     }
   },
   {
@@ -8923,11 +8923,11 @@
       "capacity": 8
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.99) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25). Contenance 8, celle des fontes de selle au même Encombrement.",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 40 l.43) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25). Contenance 8, celle des fontes de selle au même Encombrement.",
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
-      "note": "MDG 09 l.99"
+      "note": "MDG 40 l.43"
     }
   },
   {
@@ -9908,11 +9908,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.1008) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 16 l.21) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 37,
-      "note": "ADE II 02 l.1008"
+      "note": "ADE II 16 l.21"
     }
   },
   {
@@ -9932,11 +9932,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2572) : Encombrement posé sur le repère Gants, Enc 0 (LDB 65 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2606) : Encombrement posé sur le repère Gants, Enc 0 (LDB 65 l.20).",
     "source": {
       "book": "livre-de-base",
       "page": 94,
-      "note": "LDB 08 l.2572"
+      "note": "LDB 08 l.2606"
     }
   },
   {
@@ -9964,7 +9964,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 64,
-      "note": "LDB 08 l.816"
+      "note": "LDB 08 l.828"
     },
     "variants": [
       {
@@ -10003,11 +10003,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.541) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.549) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 59,
-      "note": "LDB 08 l.541"
+      "note": "LDB 08 l.549"
     },
     "groupes": [
       "figures-symboles-d-autorite"
@@ -10030,11 +10030,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.549) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.557) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 59,
-      "note": "LDB 08 l.549"
+      "note": "LDB 08 l.557"
     }
   },
   {
@@ -10054,11 +10054,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2230) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2264) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2230"
+      "note": "LDB 08 l.2264"
     }
   },
   {
@@ -10078,11 +10078,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2633) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2665) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2633"
+      "note": "LDB 08 l.2665"
     }
   },
   {
@@ -10102,11 +10102,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3786-3788) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3842) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3786-3788"
+      "note": "LDB 08 l.3842"
     }
   },
   {
@@ -10127,11 +10127,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.969) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 02 l.748).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 15 l.33) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 12 l.106).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.969"
+      "note": "ADE II 15 l.33"
     }
   },
   {
@@ -10151,11 +10151,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2106) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2134) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2106"
+      "note": "LDB 08 l.2134"
     }
   },
   {
@@ -10175,11 +10175,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.309) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 91 l.30) : Encombrement posé sur le repère Chapeau, Enc 0 (LDB 65 l.15).",
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.309"
+      "note": "MDG 91 l.30"
     }
   },
   {
@@ -10810,11 +10810,11 @@
     "qualities": [],
     "aliment": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.920) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 14 l.29) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.920"
+      "note": "ADE II 14 l.29"
     },
     "consumable": {
       "kind": "effet",
@@ -10893,11 +10893,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2084) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2084"
+      "note": "LDB 08 l.2114"
     },
     "liquide": true,
     "groupes": [
@@ -10921,22 +10921,22 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.413) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.475, MDG 16 l.413).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 93 l.37) : Encombrement posé sur le repère Spiritueux, pinte, Enc 0 (LDB 66 l.17). Arbitrage du 2026-11-16 (#4202) : « Un Test, l'échec vaut deux verres ». Difficulté de consommation Intermédiaire retenue pour le Test unique (LDB 09 l.473, MDG 93 l.37).",
     "source": {
       "book": "mer-des-griffes",
       "page": 152,
-      "note": "MDG 16 l.413"
+      "note": "MDG 93 l.37"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "93",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
-          "secOcc": 1,
-          "b0": 5,
-          "b1": 5,
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 2,
+          "b0": 6,
+          "b1": 6,
           "sum": "32de8022519c46b7"
         }
       ]
@@ -11034,11 +11034,11 @@
     "qualities": [],
     "aliment": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 05 l.554) : Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 06 l.238) : Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20).",
     "source": {
       "book": "livre-de-base",
       "page": 37,
-      "note": "LDB 05 l.554"
+      "note": "LDB 06 l.238"
     },
     "consumable": {
       "kind": "effet",
@@ -11072,11 +11072,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2987) : Encombrement posé sur le repère Bière, pinte, Enc 0 (LDB 66 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Bière, pinte, Enc 0 (LDB 66 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2987"
+      "note": "LDB 08 l.3025"
     },
     "liquide": true
   },
@@ -11499,11 +11499,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 05 l.314).",
+    "maison": "Le Creuset de Chamon le laisse au poids et au prix de l'objet fondu (VDM 33 l.84).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 75,
-      "note": "VDM 05 l.314"
+      "note": "VDM 33 l.84"
     },
     "matiere": "metal"
   },
@@ -11534,7 +11534,7 @@
       "note": "LDB 67 l.30"
     },
     "matiere": "metal",
-    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
+    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 53 l.19) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -11914,7 +11914,7 @@
       }
     ],
     "roundsDeTraitement": 2,
-    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.335), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.308)."
+    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.333), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.306)."
   },
   {
     "id": "necessaire-d-ecriture",
@@ -12191,11 +12191,11 @@
       "silver": 0,
       "brass": 8
     },
-    "maison": "Valeur unitaire sur le marché de la table des Produits alchimiques, sans Encombrement ni Disponibilité (VDM 03 l.693) : Encombrement 0 et Disponibilité Commune posés sur le repère Peigne (LDB 67 l.46) ; tenu pour le « savon de soude caustique » de MSR 08 l.70, un pain par traitement.",
+    "maison": "Valeur unitaire sur le marché de la table des Produits alchimiques, sans Encombrement ni Disponibilité (VDM 21 l.72) : Encombrement 0 et Disponibilité Commune posés sur le repère Peigne (LDB 67 l.46) ; tenu pour le « savon de soude caustique » de MSR 53 l.19, un pain par traitement.",
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.693"
+      "note": "VDM 21 l.72"
     },
     "consumable": {
       "kind": "effet",
@@ -12748,7 +12748,7 @@
       {
         "book": "vents-de-la-magie",
         "page": 52,
-        "note": "VDM 03 l.730"
+        "note": "VDM 21 l.109"
       }
     ]
   },
@@ -12773,11 +12773,11 @@
       "silver": 1,
       "brass": 6
     },
-    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2206) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 03 l.679 fabrique du même Test.",
+    "maison": "Aucune table d’équipement ne liste cet objet (LDB 08 l.2240) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22) ; prix, Disponibilité et Difficulté de trouver un client sur le miroir à main, que VDM 21 l.58 fabrique du même Test.",
     "source": {
       "book": "livre-de-base",
       "page": 88,
-      "note": "LDB 08 l.2206"
+      "note": "LDB 08 l.2240"
     },
     "clientele": {
       "difficulty": "difficile"
@@ -12801,11 +12801,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1895) : Encombrement posé sur le repère Outils professionnels, Enc 1 (LDB 69 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1925) : Encombrement posé sur le repère Outils professionnels, Enc 1 (LDB 69 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 83,
-      "note": "LDB 08 l.1895"
+      "note": "LDB 08 l.1925"
     }
   },
   {
@@ -12825,11 +12825,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2747) : Encombrement posé sur le repère Brosse pour le sol, Enc 0 (LDB 67 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2783) : Encombrement posé sur le repère Brosse pour le sol, Enc 0 (LDB 67 l.25).",
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2747"
+      "note": "LDB 08 l.2783"
     }
   },
   {
@@ -12849,11 +12849,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.763) : Encombrement posé sur le repère Filet lesté, Enc 1 (AA 08 l.290).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 47 l.24) : Encombrement posé sur le repère Filet lesté, Enc 1 (AA 57 l.23).",
     "source": {
       "book": "mer-des-griffes",
       "page": 78,
-      "note": "MDG 09 l.763"
+      "note": "MDG 47 l.24"
     }
   },
   {
@@ -12873,11 +12873,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 03 l.70) : Encombrement posé sur le repère Pilon & Mortier, Enc 0 (LDB 67 l.51).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 15 l.33) : Encombrement posé sur le repère Pilon & Mortier, Enc 0 (LDB 67 l.51).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 36,
-      "note": "VDM 03 l.70"
+      "note": "VDM 15 l.33"
     }
   },
   {
@@ -12897,11 +12897,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 03 l.70) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline.",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 15 l.33) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline.",
     "source": {
       "book": "vents-de-la-magie",
       "page": 36,
-      "note": "VDM 03 l.70"
+      "note": "VDM 15 l.33"
     }
   },
   {
@@ -12921,11 +12921,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 03 l.70) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline.",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 15 l.33) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline.",
     "source": {
       "book": "vents-de-la-magie",
       "page": 36,
-      "note": "VDM 03 l.70"
+      "note": "VDM 15 l.33"
     }
   },
   {
@@ -12947,11 +12947,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 82,
-      "note": "EDOC 13 l.493"
+      "note": "EDOC 104 l.102"
     },
     "price": null,
     "matiere": "organique",
-    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 13 l.493) : sans prix ni Encombrement."
+    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 104 l.102) : sans prix ni Encombrement."
   },
   {
     "id": "encre",
@@ -12970,11 +12970,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.352-354) : Encombrement posé sur le repère Plume d'oie, Enc 0 (LDB 67 l.56).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.362) : Encombrement posé sur le repère Plume d'oie, Enc 0 (LDB 67 l.56).",
     "source": {
       "book": "livre-de-base",
       "page": 56,
-      "note": "LDB 08 l.352-354"
+      "note": "LDB 08 l.362"
     },
     "liquide": true
   },
@@ -12995,11 +12995,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2680) : Encombrement posé sur le repère entre Canne de marche, Enc 1 (LDB 65 l.12) et Perche (3 mètres), Enc 3 (LDB 67 l.48).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2716) : Encombrement posé sur le repère entre Canne de marche, Enc 1 (LDB 65 l.12) et Perche (3 mètres), Enc 3 (LDB 67 l.48).",
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2680"
+      "note": "LDB 08 l.2716"
     }
   },
   {
@@ -13019,11 +13019,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2680) : Encombrement posé sur le repère Vers (6), Enc 0 (LDB 70 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2716) : Encombrement posé sur le repère Vers (6), Enc 0 (LDB 70 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 96,
-      "note": "LDB 08 l.2680"
+      "note": "LDB 08 l.2716"
     }
   },
   {
@@ -13043,11 +13043,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2775) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2811) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "livre-de-base",
       "page": 97,
-      "note": "LDB 08 l.2775"
+      "note": "LDB 08 l.2811"
     }
   },
   {
@@ -13067,11 +13067,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3283) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3323) : Encombrement posé sur le repère Bésicles, Enc 0 (LDB 67 l.22).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3283"
+      "note": "LDB 08 l.3323"
     }
   },
   {
@@ -13091,11 +13091,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 07 l.88) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 42 l.44) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 92,
-      "note": "VDM 07 l.88"
+      "note": "VDM 42 l.44"
     }
   },
   {
@@ -13115,11 +13115,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 07 l.88) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 42 l.44) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 92,
-      "note": "VDM 07 l.88"
+      "note": "VDM 42 l.44"
     }
   },
   {
@@ -13146,7 +13146,7 @@
     "source": {
       "book": "aux-armes",
       "page": 88,
-      "note": "AA 08 l.40"
+      "note": "AA 48 l.31"
     }
   },
   {
@@ -13173,7 +13173,7 @@
     "source": {
       "book": "aux-armes",
       "page": 88,
-      "note": "AA 08 l.30"
+      "note": "AA 48 l.21"
     }
   },
   {
@@ -13200,7 +13200,7 @@
     "source": {
       "book": "aux-armes",
       "page": 88,
-      "note": "AA 08 l.34"
+      "note": "AA 48 l.25"
     }
   },
   {
@@ -13245,11 +13245,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 16 l.366) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 92 l.36) : Encombrement posé sur le repère Télescope, Enc 0 (LDB 67 l.61).",
     "source": {
       "book": "mer-des-griffes",
       "page": 151,
-      "note": "MDG 16 l.366"
+      "note": "MDG 92 l.36"
     }
   },
   {
@@ -13269,11 +13269,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 15 l.157) : Encombrement posé sur le repère Plume d'oie, Enc 0 (LDB 67 l.56).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 96 l.42) : Encombrement posé sur le repère Plume d'oie, Enc 0 (LDB 67 l.56).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 213,
-      "note": "VDM 15 l.157"
+      "note": "VDM 96 l.42"
     }
   },
   {
@@ -13293,11 +13293,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ZI 14 l.124) : Encombrement posé sur le repère Nécessaire de déguisement, Enc 0 (LDB 67 l.44).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ZI 52 l.75) : Encombrement posé sur le repère Nécessaire de déguisement, Enc 0 (LDB 67 l.44).",
     "source": {
       "book": "zoo-imperial",
       "page": 122,
-      "note": "ZI 14 l.124"
+      "note": "ZI 52 l.75"
     }
   },
   {
@@ -13425,7 +13425,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2237, l.2251, l.2275"
+      "note": "LDB 08 l.2273, l.2287, l.2309"
     }
   },
   {
@@ -13871,11 +13871,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Encombrement posé à 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.113, LDB 49 l.5), payé à l'achat.",
+    "maison": "Encombrement posé à 0 : arbitrage utilisateur du 2026-11-16 (« 0, négligeable », ticket #4132, https://github.com/MyEdO/game/issues/4132). Aucun prix de catalogue : le composant coûte le NI du Sort qu'il favorise (LDB 46 l.116, LDB 49 l.5), payé à l'achat.",
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.107-113"
+      "note": "LDB 46 l.110-116"
     }
   },
   {
@@ -13953,11 +13953,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 02 l.403) : Encombrement posé sur le repère Parchemin/feuille, Enc 0 (LDB 68 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 10 l.296) : Encombrement posé sur le repère Parchemin/feuille, Enc 0 (LDB 68 l.20).",
     "source": {
       "book": "aux-armes",
       "page": 16,
-      "note": "AA 02 l.403"
+      "note": "AA 10 l.296"
     }
   },
   {
@@ -13980,11 +13980,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2084) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2084"
+      "note": "LDB 08 l.2114"
     },
     "matiere": "organique"
   },
@@ -14005,11 +14005,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 07 l.74) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 42 l.30) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 92,
-      "note": "VDM 07 l.74"
+      "note": "VDM 42 l.30"
     }
   },
   {
@@ -14029,11 +14029,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.352) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.362) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "livre-de-base",
       "page": 56,
-      "note": "LDB 08 l.352"
+      "note": "LDB 08 l.362"
     }
   },
   {
@@ -14053,11 +14053,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2084) : Encombrement posé sur le repère Document légal, Enc 0 (LDB 68 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2114) : Encombrement posé sur le repère Document légal, Enc 0 (LDB 68 l.10).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2084"
+      "note": "LDB 08 l.2114"
     }
   },
   {
@@ -14077,11 +14077,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1956) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1984) : Encombrement posé sur le repère Livre, toute spécialité, Enc 1 (LDB 68 l.12-19).",
     "source": {
       "book": "livre-de-base",
       "page": 84,
-      "note": "LDB 08 l.1956"
+      "note": "LDB 08 l.1984"
     }
   },
   {
@@ -14101,11 +14101,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2460) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2490) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 92,
-      "note": "LDB 08 l.2460"
+      "note": "LDB 08 l.2490"
     }
   },
   {
@@ -14125,11 +14125,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1380) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1410) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 74,
-      "note": "LDB 08 l.1380"
+      "note": "LDB 08 l.1410"
     }
   },
   {
@@ -14149,11 +14149,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1380) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1410) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 74,
-      "note": "LDB 08 l.1380"
+      "note": "LDB 08 l.1410"
     }
   },
   {
@@ -14173,11 +14173,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1545) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1577) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 77,
-      "note": "LDB 08 l.1545"
+      "note": "LDB 08 l.1577"
     }
   },
   {
@@ -14197,11 +14197,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2053) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2081) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 85,
-      "note": "LDB 08 l.2053"
+      "note": "LDB 08 l.2081"
     }
   },
   {
@@ -14221,11 +14221,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2096) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2124) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 86,
-      "note": "LDB 08 l.2096"
+      "note": "LDB 08 l.2124"
     }
   },
   {
@@ -14245,11 +14245,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2291) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2323) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 89,
-      "note": "LDB 08 l.2291"
+      "note": "LDB 08 l.2323"
     }
   },
   {
@@ -14269,11 +14269,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.940) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 14 l.49) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.940"
+      "note": "ADE II 14 l.49"
     }
   },
   {
@@ -15414,11 +15414,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.199) : Encombrement posé sur le repère Atelier, Enc ND (LDB 69 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.203) : Encombrement posé sur le repère Atelier, Enc ND (LDB 69 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 53,
-      "note": "LDB 08 l.199"
+      "note": "LDB 08 l.203"
     },
     "outillage": {
       "role": "atelier",
@@ -15448,11 +15448,11 @@
       "silver": 0,
       "brass": 0
     },
-    "maison": "Prix imprimé hors table (VDM 03 l.657), sans Encombrement ni Disponibilité : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang du grand sac (l.13) : « grande malle de voyage » (VDM 03 l.657).",
+    "maison": "Prix imprimé hors table (VDM 21 l.36), sans Encombrement ni Disponibilité : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang du grand sac (l.13) : « grande malle de voyage » (VDM 21 l.36).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.657"
+      "note": "VDM 21 l.36"
     },
     "outillage": {
       "role": "outils",
@@ -15485,7 +15485,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 160,
-      "note": "VDM 12 l.354"
+      "note": "VDM 75 l.247"
     },
     "outillage": {
       "role": "atelier",
@@ -15572,7 +15572,7 @@
     "source": {
       "book": "aux-armes",
       "page": 109,
-      "note": "AA 09 l.167"
+      "note": "AA 70 l.29"
     }
   },
   {
@@ -16389,7 +16389,7 @@
     "price": null,
     "niPerGram": 20,
     "niConsumedPerDR": 1,
-    "maison": "VDM 02 l.163-165 ne fixe aucune formule de consommation de la réserve : 1 NI par point de DR bonus accordé (défaut). Le doublement (LDB 46 l.173) s'applique PLEIN dès qu'un reliquat de réserve existe (le RAW ne prévoit pas de doublement partiel/proratisé). Arbitrage MAISON supplémentaire : sous le Livre de base seul (option `magie-vdm-incantation` OFF), la réserve est INÉPUISABLE tant que l'objet est porté — `LDB 46 l.173` n'indique aucune limite ni épuisement, ce silence n'est pas une inconditionnalité RAW mais un choix d'arbitrage (la réserve réellement finie est le seul apport de `VDM 02 l.165`).",
+    "maison": "VDM 10 l.163-165 ne fixe aucune formule de consommation de la réserve : 1 NI par point de DR bonus accordé (défaut). Le doublement (LDB 46 l.176) s'applique PLEIN dès qu'un reliquat de réserve existe (le RAW ne prévoit pas de doublement partiel/proratisé). Arbitrage MAISON supplémentaire : sous le Livre de base seul (option `magie-vdm-incantation` OFF), la réserve est INÉPUISABLE tant que l'objet est porté — `LDB 46 l.176` n'indique aucune limite ni épuisement, ce silence n'est pas une inconditionnalité RAW mais un choix d'arbitrage (la réserve réellement finie est le seul apport de `VDM 10 l.165`).",
     "source": {
       "book": "livre-de-base",
       "page": 182
@@ -16467,7 +16467,7 @@
     "price": null,
     "niPerGram": 20,
     "niConsumedPerDR": 1,
-    "maison": "VDM 02 l.163-165 ne fixe aucune formule de consommation de la réserve : 1 NI par point de DR bonus accordé (défaut). Le doublement (LDB 46 l.173) s'applique PLEIN dès qu'un reliquat de réserve existe (le RAW ne prévoit pas de doublement partiel/proratisé). Arbitrage MAISON supplémentaire : sous le Livre de base seul (option `magie-vdm-incantation` OFF), la réserve est INÉPUISABLE tant que l'objet est porté — `LDB 46 l.173` n'indique aucune limite ni épuisement, ce silence n'est pas une inconditionnalité RAW mais un choix d'arbitrage (la réserve réellement finie est le seul apport de `VDM 02 l.165`).",
+    "maison": "VDM 10 l.163-165 ne fixe aucune formule de consommation de la réserve : 1 NI par point de DR bonus accordé (défaut). Le doublement (LDB 46 l.176) s'applique PLEIN dès qu'un reliquat de réserve existe (le RAW ne prévoit pas de doublement partiel/proratisé). Arbitrage MAISON supplémentaire : sous le Livre de base seul (option `magie-vdm-incantation` OFF), la réserve est INÉPUISABLE tant que l'objet est porté — `LDB 46 l.176` n'indique aucune limite ni épuisement, ce silence n'est pas une inconditionnalité RAW mais un choix d'arbitrage (la réserve réellement finie est le seul apport de `VDM 10 l.165`).",
     "source": {
       "book": "livre-de-base",
       "page": 183
@@ -17294,7 +17294,7 @@
       {
         "book": "mort-sur-le-reik-compagnon",
         "page": 9,
-        "note": "MSRC 04 l.43",
+        "note": "MSRC 07 l.30",
         "quote": "Racine de terre"
       }
     ]
@@ -17446,7 +17446,7 @@
     "qualities": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -17526,7 +17526,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 13,
-          "note": "MSRC 04 l.184"
+          "note": "MSRC 10 l.89"
         },
         "consumable": {
           "kind": "si",
@@ -17570,7 +17570,7 @@
             }
           }
         },
-        "maison": "CRB 039 l.67 : la Blessure Purulente dure jusqu’à son traitement, sans jours à retrancher (MSRC 04 l.186). Lecture maison révisable : le Test Accessible à 2 DR ou plus la guérit, une fois par jour, au rythme moyen d’une durée de 1d10 jours réduite d’un jour par DR."
+        "maison": "CRB 039 l.67 : la Blessure Purulente dure jusqu’à son traitement, sans jours à retrancher (MSRC 10 l.91). Lecture maison révisable : le Test Accessible à 2 DR ou plus la guérit, une fois par jour, au rythme moyen d’une durée de 1d10 jours réduite d’un jour par DR."
       }
     ]
   },
@@ -17595,7 +17595,7 @@
     "qualities": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -17862,7 +17862,7 @@
     "qualities": [],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -18009,7 +18009,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
-      "note": "MSRC 04 l.207"
+      "note": "MSRC 10 l.109"
     },
     "milieux": [
       "foret"
@@ -18213,7 +18213,7 @@
         "dose": "jour"
       }
     ],
-    "maison": "MSRC 04 l.211 : le Test vaut pour ses 10 minutes, réussi ou raté : il ne se retente qu'ensuite ; en combat, il prend l'Action."
+    "maison": "MSRC 10 l.113 : le Test vaut pour ses 10 minutes, réussi ou raté : il ne se retente qu'ensuite ; en combat, il prend l'Action."
   },
   {
     "id": "schlafenkraut",
@@ -18242,7 +18242,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 15,
-      "note": "MSRC 04 l.254"
+      "note": "MSRC 10 l.153"
     },
     "milieux": [
       "prairie"
@@ -18588,7 +18588,7 @@
         }
       }
     ],
-    "maison": "MSRC 04 l.262 : le livre ne dit ni quand se joue le Test de Calme de la potion, ni combien d’États Exténué coûte le Test de Résistance de qui résiste au sommeil ; lecture maison révisable : les deux se jouent à la prise, et l’échec coûte les trois États de l’infusion (l.258)."
+    "maison": "MSRC 10 l.161 : le livre ne dit ni quand se joue le Test de Calme de la potion, ni combien d’États Exténué coûte le Test de Résistance de qui résiste au sommeil ; lecture maison révisable : les deux se jouent à la prise, et l’échec coûte les trois États de l’infusion (l.157)."
   },
   {
     "id": "agurk",
@@ -18617,7 +18617,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 10,
-      "note": "MSRC 04 l.99"
+      "note": "MSRC 10 l.7"
     },
     "milieux": [
       "prairie"
@@ -18724,7 +18724,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -18764,7 +18764,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 11,
-      "note": "MSRC 04 l.112"
+      "note": "MSRC 10 l.19"
     },
     "milieux": [
       "foret-de-coniferes"
@@ -18802,7 +18802,7 @@
     "preparation": "cataplasme",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -18814,7 +18814,7 @@
         }
       ]
     },
-    "maison": "MSRC 04 l.116 : « deux fois moins de temps » ; lecture maison révisable : chaque dose quotidienne retire une journée au temps restant, sur la plus longue des lésions du patient, pour une seule dose par jour et par patient."
+    "maison": "MSRC 10 l.23 : « deux fois moins de temps » ; lecture maison révisable : chaque dose quotidienne retire une journée au temps restant, sur la plus longue des lésions du patient, pour une seule dose par jour et par patient."
   },
   {
     "id": "aromage",
@@ -18843,7 +18843,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 11,
-      "note": "MSRC 04 l.124"
+      "note": "MSRC 10 l.31"
     },
     "milieux": [
       "foret"
@@ -18957,7 +18957,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -18997,7 +18997,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 11,
-      "note": "MSRC 04 l.142"
+      "note": "MSRC 10 l.49"
     },
     "milieux": [
       "marais"
@@ -19202,7 +19202,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19214,7 +19214,7 @@
         }
       ]
     },
-    "maison": "MSRC 04 l.148 : le livre ne dit pas sur quelle durée se comptent les « deux doses » du cataplasme ; lecture maison révisable : la journée."
+    "maison": "MSRC 10 l.55 : le livre ne dit pas sur quelle durée se comptent les « deux doses » du cataplasme ; lecture maison révisable : la journée."
   },
   {
     "id": "feuille-d-araignee",
@@ -19243,7 +19243,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 12,
-      "note": "MSRC 04 l.155"
+      "note": "MSRC 10 l.61"
     },
     "milieux": [
       "foret-de-coniferes"
@@ -19326,10 +19326,10 @@
         }
       }
     ],
-    "maison": "MSRC 04 l.159-161 : les États que retire la feuille s’ajoutent à ceux que retire le Test de Guérison lui-même ; le « bandage serré » qui la maintient est compris dans sa pose : lecture maison révisable.",
+    "maison": "MSRC 10 l.65-67 : les États que retire la feuille s’ajoutent à ceux que retire le Test de Guérison lui-même ; le « bandage serré » qui la maintient est compris dans sa pose : lecture maison révisable.",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19369,7 +19369,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 12,
-      "note": "MSRC 04 l.167"
+      "note": "MSRC 10 l.73"
     },
     "milieux": [
       "colline"
@@ -19435,7 +19435,7 @@
     "preparation": "cru",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19475,7 +19475,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 13,
-      "note": "MSRC 04 l.194"
+      "note": "MSRC 10 l.99"
     },
     "milieux": [
       "prairie"
@@ -19567,7 +19567,7 @@
     "preparation": "infusion",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19607,7 +19607,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 15,
-      "note": "MSRC 04 l.264"
+      "note": "MSRC 10 l.163"
     },
     "milieux": [
       "foret"
@@ -19636,7 +19636,7 @@
     "preparation": "cru",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19676,7 +19676,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 16,
-      "note": "MSRC 04 l.275"
+      "note": "MSRC 10 l.173"
     },
     "milieux": [
       "foret-mixte"
@@ -19798,10 +19798,10 @@
         }
       }
     ],
-    "maison": "MSRC 04 l.281 : le livre ne nomme pas la préparation étalée sur l’arme ; lecture maison révisable : le cataplasme, offert ici en onguent d’arme, qui enduit l’arme employée.",
+    "maison": "MSRC 10 l.179 : le livre ne nomme pas la préparation étalée sur l’arme ; lecture maison révisable : le cataplasme, offert ici en onguent d’arme, qui enduit l’arme employée.",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19841,7 +19841,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 16,
-      "note": "MSRC 04 l.287"
+      "note": "MSRC 10 l.185"
     },
     "milieux": [
       "foret-mixte"
@@ -19874,7 +19874,7 @@
     "preparation": "infusion",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19914,7 +19914,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 16,
-      "note": "MSRC 04 l.299"
+      "note": "MSRC 10 l.197"
     },
     "milieux": [
       "colline"
@@ -19962,10 +19962,10 @@
       }
     },
     "preparation": "cru",
-    "maison": "MSRC 04 l.303 : la récupération se compte à la journée ; lecture maison révisable : la dose vaut, le jour où elle est prise, une journée de repos, qui s’ajoute à celle que le Personnage prend vraiment.",
+    "maison": "MSRC 10 l.201 : la récupération se compte à la journée ; lecture maison révisable : la dose vaut, le jour où elle est prise, une journée de repos, qui s’ajoute à celle que le Personnage prend vraiment.",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "04",
+      "ch": "10",
       "parts": [
         {
           "kind": "blocs",
@@ -19995,11 +19995,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3598) : Encombrement posé sur le repère herbes et potions, Enc 0 (LDB 72 l.9-16).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3646) : Encombrement posé sur le repère herbes et potions, Enc 0 (LDB 72 l.9-16).",
     "source": {
       "book": "livre-de-base",
       "page": 112,
-      "note": "LDB 08 l.3598"
+      "note": "LDB 08 l.3646"
     }
   },
   {
@@ -21073,11 +21073,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 10 l.70) : Encombrement posé sur le repère Clef, Enc 0 (LDB 67 l.28).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 60 l.32) : Encombrement posé sur le repère Clef, Enc 0 (LDB 67 l.28).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 128,
-      "note": "VDM 10 l.70"
+      "note": "VDM 60 l.32"
     }
   },
   {
@@ -21217,11 +21217,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (VDM 04 l.86) : Encombrement posé sur le repère Bougie, Enc 0 (LDB 74 l.18).",
+    "maison": "Aucune table d'équipement ne liste cet objet (VDM 24 l.34) : Encombrement posé sur le repère Bougie, Enc 0 (LDB 74 l.18).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 56,
-      "note": "VDM 04 l.86"
+      "note": "VDM 24 l.34"
     }
   },
   {
@@ -21533,11 +21533,11 @@
       }
     ],
     "price": null,
-    "maison": "Cristal de quartz gravé de la Rune de Lumière (ADE I 05 l.349 ; ACE 08 l.30). Il éclaire comme une lanterne : son rayon est celui de la Lanterne à chaque édition (LDB 74 ; CRB 100 l.58). Le livre n'imprime ni prix, ni Disponibilité, ni Encombrement : Enc 0, sans vente.",
+    "maison": "Cristal de quartz gravé de la Rune de Lumière (ADE I 30 l.59 ; ACE 69 l.17). Il éclaire comme une lanterne : son rayon est celui de la Lanterne à chaque édition (LDB 74 ; CRB 100 l.58). Le livre n'imprime ni prix, ni Disponibilité, ni Encombrement : Enc 0, sans vente.",
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 66,
-      "note": "ADE I 05 l.349"
+      "note": "ADE I 30 l.59"
     },
     "variants": [
       {
@@ -21715,11 +21715,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (MDG 09 l.87) : Encombrement posé sur le repère Sac de couchage, Enc 1 (LDB 74 l.37).",
+    "maison": "Aucune table d'équipement ne liste cet objet (MDG 40 l.33) : Encombrement posé sur le repère Sac de couchage, Enc 1 (LDB 74 l.37).",
     "source": {
       "book": "mer-des-griffes",
       "page": 64,
-      "note": "MDG 09 l.87"
+      "note": "MDG 40 l.33"
     }
   },
   {
@@ -21766,11 +21766,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 02 l.163) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 10 l.60) : Encombrement posé sur le repère Besace, Enc 1 (LDB 64 l.10).",
     "source": {
       "book": "aux-armes",
       "page": 10,
-      "note": "AA 02 l.163"
+      "note": "AA 10 l.60"
     }
   },
   {
@@ -21844,11 +21844,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3758) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3814) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 115,
-      "note": "LDB 08 l.3758"
+      "note": "LDB 08 l.3814"
     }
   },
   {
@@ -22154,11 +22154,11 @@
     "enMetal": {
       "id": "epee"
     },
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.771) : Encombrement posé sur le repère Épée, Enc 1 (LDB 61 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.785) : Encombrement posé sur le repère Épée, Enc 1 (LDB 61 l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 63,
-      "note": "LDB 08 l.771"
+      "note": "LDB 08 l.785"
     }
   },
   {
@@ -22178,11 +22178,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1728) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1762) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
     "source": {
       "book": "livre-de-base",
       "page": 80,
-      "note": "LDB 08 l.1728"
+      "note": "LDB 08 l.1762"
     }
   },
   {
@@ -22202,11 +22202,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1484) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang du tonneau (l.13).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1520) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang du tonneau (l.13).",
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1484"
+      "note": "LDB 08 l.1520"
     }
   },
   {
@@ -22226,11 +22226,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1492) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1528) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1492"
+      "note": "LDB 08 l.1528"
     }
   },
   {
@@ -22250,11 +22250,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1502) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.1536) : Encombrement posé sur le repère objet surdimensionné, Enc 4 (LDB 61 l.25).",
     "source": {
       "book": "livre-de-base",
       "page": 76,
-      "note": "LDB 08 l.1502"
+      "note": "LDB 08 l.1536"
     }
   },
   {
@@ -22274,11 +22274,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2641) : Encombrement posé sur le repère petit instrument, Enc 0 (LDB 74 l.47).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2673) : Encombrement posé sur le repère petit instrument, Enc 0 (LDB 74 l.47).",
     "source": {
       "book": "livre-de-base",
       "page": 95,
-      "note": "LDB 08 l.2641"
+      "note": "LDB 08 l.2673"
     }
   },
   {
@@ -22298,11 +22298,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2987) : Encombrement posé sur le repère Poudre pour le visage, Enc 0 (LDB 65 l.24).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Poudre pour le visage, Enc 0 (LDB 65 l.24).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2987"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -22322,11 +22322,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2987) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2987"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -22346,11 +22346,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.2987) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3025) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "livre-de-base",
       "page": 101,
-      "note": "LDB 08 l.2987"
+      "note": "LDB 08 l.3025"
     }
   },
   {
@@ -22370,11 +22370,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3347) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3387) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 107,
-      "note": "LDB 08 l.3347"
+      "note": "LDB 08 l.3387"
     }
   },
   {
@@ -22394,11 +22394,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3275) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (LDB 08 l.3315) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
     "source": {
       "book": "livre-de-base",
       "page": 106,
-      "note": "LDB 08 l.3275"
+      "note": "LDB 08 l.3315"
     }
   },
   {
@@ -22418,11 +22418,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 03 l.415) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
+    "maison": "Aucune table d'équipement ne liste cet objet (AA 16 l.37) : Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23).",
     "source": {
       "book": "aux-armes",
       "page": 36,
-      "note": "AA 03 l.415"
+      "note": "AA 16 l.37"
     }
   },
   {
@@ -22455,7 +22455,7 @@
       {
         "book": "aux-armes",
         "page": 46,
-        "note": "AA 04 l.223"
+        "note": "AA 21 l.170"
       }
     ]
   },
@@ -22476,11 +22476,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE I 07 l.216) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE I 40 l.222) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la mandoline (l.11).",
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 91,
-      "note": "ADE I 07 l.216"
+      "note": "ADE I 40 l.222"
     }
   },
   {
@@ -22500,11 +22500,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE I 07 l.171-173) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE I 40 l.175-177) : Encombrement posé sur le repère barème de LDB 61 l.7-13, rang de la besace (l.11).",
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 90,
-      "note": "ADE I 07 l.171-173"
+      "note": "ADE I 40 l.175-177"
     }
   },
   {
@@ -22524,11 +22524,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 16 l.478) : Encombrement posé sur le repère Casserole, Enc 1 (LDB 74 l.19).",
+    "maison": "Aucune table d'équipement ne liste cet objet (EDOC 145 l.436) : Encombrement posé sur le repère Casserole, Enc 1 (LDB 74 l.19).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 114,
-      "note": "EDOC 16 l.478"
+      "note": "EDOC 145 l.436"
     }
   },
   {
@@ -22561,7 +22561,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -22632,7 +22632,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -22695,7 +22695,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -22761,7 +22761,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -22836,7 +22836,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "54",
       "parts": [
         {
           "kind": "blocs",
@@ -22894,7 +22894,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -22948,7 +22948,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -22995,7 +22995,7 @@
     "qualities": [],
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "11",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -23050,7 +23050,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -23111,7 +23111,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -23193,7 +23193,7 @@
     "source": {
       "book": "aux-armes",
       "page": 94,
-      "note": "AA 08 l.255"
+      "note": "AA 55 l.34"
     },
     "shape": {
       "id": "massue"
@@ -23233,7 +23233,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -23297,7 +23297,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -23355,7 +23355,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -23419,7 +23419,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -23497,7 +23497,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -23574,7 +23574,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -23648,7 +23648,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "59",
       "parts": [
         {
           "kind": "blocs",
@@ -23712,7 +23712,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -23758,7 +23758,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -23807,7 +23807,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -23865,7 +23865,7 @@
     "source": {
       "book": "aux-armes",
       "page": 98,
-      "note": "AA 08 l.379"
+      "note": "AA 59 l.42"
     },
     "alsoIn": [
       {
@@ -23922,7 +23922,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -23975,7 +23975,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24035,7 +24035,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24095,7 +24095,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -24115,7 +24115,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.89"
+      "note": "ADE I 41 l.89"
     },
     "shape": {
       "id": "arquebuse"
@@ -24190,7 +24190,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -24210,7 +24210,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.89"
+      "note": "ADE I 41 l.89"
     },
     "shape": {
       "id": "pistolet"
@@ -24292,7 +24292,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24362,7 +24362,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24436,7 +24436,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24509,7 +24509,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24580,7 +24580,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -24654,7 +24654,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -24724,7 +24724,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -24803,7 +24803,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -24871,7 +24871,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -24897,6 +24897,45 @@
         "book": "aux-armes",
         "page": 102,
         "quote": "Balle de gros calibre et poudre (12)"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onAttackResolved",
+        "on": {
+          "near": "soi",
+          "radiusM": 2,
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "label": "Balle de gros calibre et poudre"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "assourdi"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },
@@ -24932,7 +24971,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -24987,7 +25026,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25071,7 +25110,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25097,6 +25136,13 @@
         "book": "aux-armes",
         "page": 102,
         "quote": "Cartouche en papier (12)"
+      }
+    ],
+    "passifDArme": [
+      {
+        "op": "weaponRollMod",
+        "phase": "rechargement",
+        "flatMod": 10
       }
     ]
   },
@@ -25131,7 +25177,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25197,7 +25243,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25258,7 +25304,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25286,7 +25332,29 @@
         "quote": "Grappin"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "poudre-impregnee-d-aqshy",
@@ -25323,7 +25391,7 @@
     ],
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -25369,7 +25437,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.175"
+      "note": "ZI 07 l.67"
     },
     "shape": {
       "id": "lance"
@@ -25395,7 +25463,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 15,
-      "note": "ZI 01 l.189"
+      "note": "ZI 07 l.81"
     },
     "shape": {
       "id": "baton"
@@ -25418,7 +25486,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 49,
-      "note": "ZI 05 l.122"
+      "note": "ZI 23 l.33"
     },
     "shape": {
       "id": "marteau_guerre"
@@ -25441,7 +25509,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 49,
-      "note": "ZI 05 l.138"
+      "note": "ZI 23 l.49"
     },
     "shape": {
       "id": "baton"
@@ -25467,7 +25535,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 174,
-      "note": "VDM 13 l.24, l.26"
+      "note": "VDM 80 l.16, l.18"
     }
   },
   {
@@ -25493,7 +25561,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 35,
-      "note": "ZI 04 l.46, l.48 ; LDB 62 l.32, l.127"
+      "note": "ZI 16 l.45, l.47 ; LDB 62 l.32, l.125"
     },
     "shape": {
       "id": "improvisee"
@@ -25523,11 +25591,11 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.203"
+      "note": "ZI 44 l.65"
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -25741,7 +25809,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 8,
-          "note": "LRC 008 l.141"
+          "note": "LRC 008 l.135"
         },
         "reserveeA": {
           "id": "clan-skryre"
@@ -25812,7 +25880,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.193"
+      "note": "ZI 44 l.55"
     },
     "shape": {
       "id": "rond"
@@ -25861,7 +25929,7 @@
         ]
       }
     ],
-    "maison": "LRCC 21 l.113 ne dit ni qui le pavois protège, ni ses Dégâts : son porteur et ses alliés au contact (2 m), les Dégâts du Pavois (AA 08). Valeur maison révisable.",
+    "maison": "LRCC 21 l.113 ne dit ni qui le pavois protège, ni ses Dégâts : son porteur et ses alliés au contact (2 m), les Dégâts du Pavois (AA 52). Valeur maison révisable.",
     "descRef": {
       "book": "rat-cornu-compagnon",
       "ch": "21",
@@ -25903,11 +25971,11 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.197 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
+      "note": "ZI 44 l.59 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -26085,11 +26153,11 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.201 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
+      "note": "ZI 44 l.63 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -26379,11 +26447,11 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.205"
+      "note": "ZI 44 l.67"
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -26593,7 +26661,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 8,
-          "note": "LRC 008 l.139"
+          "note": "LRC 008 l.133"
         },
         "reserveeA": {
           "id": "clan-skryre"
@@ -26752,7 +26820,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "91",
       "parts": [
         {
           "kind": "blocs",
@@ -26775,7 +26843,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.323-329"
+      "note": "MDG 91 l.44-50"
     },
     "shape": {
       "id": "pertuisane"
@@ -26826,7 +26894,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "95",
       "parts": [
         {
           "kind": "blocs",
@@ -26841,7 +26909,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.510-515"
+      "note": "MDG 95 l.37-42"
     },
     "shape": {
       "id": "pistolet_griffon"
@@ -26932,7 +27000,7 @@
     ],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -26947,7 +27015,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.199 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
+      "note": "ZI 44 l.61 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
     },
     "shape": {
       "id": "hallebarde"
@@ -26985,11 +27053,11 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.199 ; ZI 13 l.222"
+      "note": "ZI 44 l.61 ; ZI 44 l.83"
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -27194,7 +27262,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 8,
-          "note": "LRC 008 l.140"
+          "note": "LRC 008 l.134"
         },
         "enc": 2,
         "damage": {
@@ -27615,7 +27683,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 28,
-      "note": "ZI 02 l.171"
+      "note": "ZI 13 l.47"
     },
     "shape": {
       "id": "fleau"
@@ -27713,7 +27781,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -27800,7 +27868,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.473 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 13 l.475 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.720-727 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -27834,7 +27902,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -27886,7 +27954,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.487 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.479 nomme aussi une préparation crue, que la table ne vend pas (l.725) : elle n’est pas offerte. ZI 13 l.720-727 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.286) : elle n’est pas offerte. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "preparations": [
       {
@@ -27992,7 +28060,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28081,7 +28149,7 @@
     "consumableDuration": {
       "heures": 8
     },
-    "maison": "ZI 13 l.495-504 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.720-727 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -28115,7 +28183,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28500,7 +28568,7 @@
         }
       }
     },
-    "maison": "ZI 13 l.512-514 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.720-727 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23).",
+    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -28533,7 +28601,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28583,7 +28651,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 13 l.526 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.640, l.678, l.707)."
+    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
   },
   {
     "id": "remede-de-lurek",
@@ -28607,7 +28675,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28682,7 +28750,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 106,
-      "note": "ZI 13 l.547-549"
+      "note": "ZI 47 l.113-115"
     },
     "qualities": [],
     "specsSource": "poisons",
@@ -28700,7 +28768,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.547 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
+    "maison": "ZI 47 l.113 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
     "variants": [
       {
         "when": {
@@ -28756,12 +28824,12 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.547 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 47 l.113 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ],
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28798,7 +28866,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28861,7 +28929,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.561 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
+    "maison": "ZI 47 l.127 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
   },
   {
     "id": "bouclier-de-la-forge",
@@ -28885,7 +28953,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -28921,7 +28989,7 @@
           },
           {
             "op": "narrative",
-            "texte": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+            "texte": "Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d’origine magique"
           }
         ]
       }
@@ -28961,7 +29029,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29021,7 +29089,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.586 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.640, l.678, l.707). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
+    "maison": "ZI 47 l.151 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -29054,7 +29122,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29152,7 +29220,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29198,7 +29266,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 13 l.603-605 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 13 l.640, l.678, l.707)."
+    "maison": "ZI 47 l.167-169 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
   },
   {
     "id": "feu-de-carroburg",
@@ -29222,7 +29290,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29321,7 +29389,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 13 l.619 fait durer l’effet « un court instant » (l.617), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
+    "maison": "ZI 47 l.183 fait durer l’effet « un court instant » (l.181), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
   {
     "id": "feu-liquide",
@@ -29345,7 +29413,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29535,7 +29603,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29729,7 +29797,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29908,7 +29976,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -29985,7 +30053,7 @@
         }
       ]
     },
-    "maison": "ZI 13 l.654 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
+    "maison": "ZI 47 l.217 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
   },
   {
     "id": "malveillance",
@@ -30009,7 +30077,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30159,7 +30227,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 13 l.664"
+      "note": "ZI 47 l.227"
     },
     "qualities": [],
     "consumable": {
@@ -30236,7 +30304,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30379,7 +30447,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30449,7 +30517,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30479,7 +30547,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.697 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
+    "maison": "ZI 47 l.259 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
         "id": "onguent",
@@ -30559,7 +30627,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30627,7 +30695,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -30770,7 +30838,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -30806,7 +30874,74 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "endurance",
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe",
+                "menace": "poison"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "epuisement": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "auPlus": 1
+    },
+    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.31) : chaque attaque portée avec elle, qu’elle touche ou non."
   },
   {
     "id": "lame-a-poignee-en-bois-de-cerf",
@@ -30829,7 +30964,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -30873,7 +31008,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.801 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 48 l.49 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -30896,7 +31031,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -30956,7 +31091,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -31012,7 +31147,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -31077,7 +31212,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -31106,7 +31241,37 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "broyeur-d-os",
@@ -31126,7 +31291,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31258,7 +31423,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31344,7 +31509,7 @@
         "id": "arme-simple"
       }
     },
-    "maison": "ZI 13 l.896 : une épée ou une dague ; la fiche est une épée. ZI 13 l.904 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
+    "maison": "ZI 49 l.35 : une épée ou une dague ; la fiche est une épée. ZI 49 l.43 : le livre ne donne pas la durée chez le blessé ; elle court jusqu’à la fin de la rencontre."
   },
   {
     "id": "vision-de-vie",
@@ -31364,7 +31529,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31431,7 +31596,7 @@
         "id": "bouclier"
       }
     },
-    "maison": "ZI 13 l.914 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
+    "maison": "ZI 49 l.53 : la Peur qu’un mort-vivant inspirait déjà de son vivant n’est pas distinguée ; le bouclier neutralise toute Peur de mort-vivant."
   },
   {
     "id": "cape-du-loup",
@@ -31450,7 +31615,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31491,7 +31656,7 @@
         "id": "cape"
       }
     },
-    "maison": "ZI 13 l.932 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
+    "maison": "ZI 49 l.71 : le bestiaire n’a aucune fiche de chèvre ; les loups monstrueux y comptent parmi les loups."
   },
   {
     "id": "gants-de-l-etrangleur",
@@ -31510,7 +31675,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31562,7 +31727,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31623,7 +31788,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -31745,7 +31910,7 @@
         "id": "amulette"
       }
     },
-    "maison": "ZI 13 l.971 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
+    "maison": "ZI 49 l.109 : le livre ne chiffre pas le sang versé ; il coûte 1 Blessure. Le Test de Force se retente à chaque Action."
   },
   {
     "id": "carreau-de-baliste",
@@ -31778,7 +31943,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.416"
+      "note": "MDG 57 l.49"
     }
   },
   {
@@ -31815,7 +31980,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.417"
+      "note": "MDG 57 l.50"
     }
   },
   {
@@ -31851,7 +32016,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.419"
+      "note": "MDG 57 l.52"
     }
   },
   {
@@ -31925,7 +32090,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.420"
+      "note": "MDG 57 l.53"
     },
     "alsoIn": [
       {
@@ -31974,7 +32139,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.422"
+      "note": "MDG 57 l.55"
     },
     "alsoIn": [
       {
@@ -32190,7 +32355,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -32284,7 +32449,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.425"
+      "note": "MDG 57 l.58"
     },
     "alsoIn": [
       {
@@ -32324,7 +32489,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 101,
-      "note": "MDG 12 l.426"
+      "note": "MDG 57 l.59"
     },
     "alsoIn": [
       {
@@ -32357,7 +32522,7 @@
     "qualities": [],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32421,7 +32586,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32480,7 +32645,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32546,7 +32711,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32607,7 +32772,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32665,7 +32830,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32726,7 +32891,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32790,7 +32955,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32848,7 +33013,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 02 l.684"
+      "note": "ADE II 12 l.42"
     }
   },
   {
@@ -32884,7 +33049,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 02 l.686"
+      "note": "ADE II 12 l.44"
     },
     "metauxEtGemmes": [
       "plomb"
@@ -32922,7 +33087,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -32970,7 +33135,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -33042,7 +33207,7 @@
     "qualities": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "10",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -33090,7 +33255,7 @@
     "qualities": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33131,7 +33296,7 @@
     "qualities": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33178,7 +33343,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33237,7 +33402,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33297,7 +33462,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33362,7 +33527,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33402,7 +33567,7 @@
     "qualities": [],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -33442,7 +33607,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33485,7 +33650,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -33506,6 +33671,54 @@
       "book": "mer-des-griffes",
       "page": 126
     }
+  },
+  {
+    "id": "peinture-de-visage",
+    "type": "trappings",
+    "label": "Peinture de visage",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "forest-of-hate",
+      "page": 38,
+      "note": "FOH 50 l.82"
+    },
+    "maison": "Le livre ne lui donne ni prix, ni Encombrement, ni Disponibilité ; Encombrement nul posé sur celui de la Teinture (VDM 21 l.73)."
+  },
+  {
+    "id": "pieces-de-rechange",
+    "type": "trappings",
+    "label": "Pièces de rechange",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "emperors-wrath",
+      "page": 14,
+      "note": "EW 10 l.45"
+    },
+    "maison": "Le livre ne leur donne ni prix, ni Encombrement, ni Disponibilité ; Encombrement posé sur celui des Pièces détachées de navire (MDG 76)."
   },
   {
     "id": "robe-de-sorcier-fonctionnelle",
@@ -33530,7 +33743,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "72",
       "parts": [
         {
           "kind": "blocs",
@@ -33552,7 +33765,7 @@
       "page": 151
     },
     "specsSource": "arcaneDomains",
-    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 72 l.5, l.21), et LDB 46 l.151 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -33596,7 +33809,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "72",
       "parts": [
         {
           "kind": "blocs",
@@ -33618,7 +33831,7 @@
       "page": 151
     },
     "specsSource": "arcaneDomains",
-    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 72 l.5, l.21), et LDB 46 l.151 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -33661,7 +33874,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "72",
       "parts": [
         {
           "kind": "blocs",
@@ -33683,7 +33896,7 @@
       "page": 151
     },
     "specsSource": "arcaneDomains",
-    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 12 l.9, l.25), et LDB 46 l.148 demande des couleurs appropriées au Vent.",
+    "maison": "En 4e, la robe ne donne son bonus de Focalisation que pour son Domaine : elle représente les couleurs d’un Domaine de Magie particulier (VDM 72 l.5, l.21), et LDB 46 l.151 demande des couleurs appropriées au Vent.",
     "variants": [
       {
         "when": {
@@ -33736,7 +33949,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -33773,7 +33986,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 152,
-            "note": "VDM 12 l.48"
+            "note": "VDM 73 l.11"
           }
         }
       }
@@ -33812,7 +34025,7 @@
         }
       }
     ],
-    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents. Le bâton vaut tenu en main (VDM 12 l.48, l.50) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien.",
+    "maison": "VDM 73 l.9 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 73 l.13 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 21 l.428-430) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents. Le bâton vaut tenu en main (VDM 73 l.11, l.13) : le Sort lu au grimoire, qui prend les deux mains (LDB 47 l.21), ne lui doit rien.",
     "artefact": {
       "id": "baton"
     },
@@ -33908,7 +34121,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -33924,7 +34137,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.448"
+      "note": "ADE II 21 l.446"
     },
     "shape": {
       "id": "baton"
@@ -33937,7 +34150,7 @@
         "facteur": 2
       }
     ],
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "maison": "ADE II 21 l.440 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
     },
@@ -33974,7 +34187,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -33990,7 +34203,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.449"
+      "note": "ADE II 21 l.447"
     },
     "shape": {
       "id": "baton"
@@ -34003,7 +34216,7 @@
         "facteur": 2
       }
     ],
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "maison": "ADE II 21 l.440 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
     },
@@ -34040,7 +34253,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -34056,7 +34269,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.450"
+      "note": "ADE II 21 l.448"
     },
     "shape": {
       "id": "baton"
@@ -34070,7 +34283,7 @@
     "recharge": {
       "heures": 24
     },
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "maison": "ADE II 21 l.440 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
     }
@@ -34104,7 +34317,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -34120,7 +34333,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.451"
+      "note": "ADE II 21 l.449"
     },
     "shape": {
       "id": "baton"
@@ -34153,7 +34366,7 @@
     "recharge": {
       "heures": 24
     },
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "maison": "ADE II 21 l.440 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
     }
@@ -34187,7 +34400,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -34203,7 +34416,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.452"
+      "note": "ADE II 21 l.450"
     },
     "shape": {
       "id": "baton"
@@ -34218,7 +34431,7 @@
     "recharge": {
       "heures": 24
     },
-    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "maison": "ADE II 21 l.440 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
     "artefact": {
       "id": "baguette"
     }
@@ -34237,7 +34450,7 @@
     "qualities": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "74",
       "parts": [
         {
           "kind": "blocs",
@@ -34317,7 +34530,7 @@
         }
       }
     },
-    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.651 : lire demande le Talent Lire/Écrire.",
+    "maison": "VDM 74 l.9 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 21 l.416 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 74 l.9 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 21 l.416. LDB 10 l.649 : lire demande le Talent Lire/Écrire.",
     "artefact": {
       "id": "parchemin"
     },
@@ -34365,7 +34578,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34426,7 +34639,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34479,7 +34692,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34533,7 +34746,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34606,7 +34819,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34668,7 +34881,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34729,7 +34942,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34792,7 +35005,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34901,7 +35114,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34962,7 +35175,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -34986,7 +35199,7 @@
         "ops": [
           {
             "op": "narrative",
-            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s’il ne possède pas cette Compétence."
           }
         ]
       }
@@ -35018,7 +35231,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -35082,7 +35295,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -35156,7 +35369,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -35223,7 +35436,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "75",
       "parts": [
         {
           "kind": "blocs",
@@ -35312,7 +35525,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 160,
-      "note": "VDM 12 l.362"
+      "note": "VDM 75 l.255"
     },
     "specsSource": "potions"
   },
@@ -35336,7 +35549,7 @@
     "qualities": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -35374,7 +35587,7 @@
     "qualities": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -35412,7 +35625,7 @@
     "qualities": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -35450,7 +35663,7 @@
     "qualities": [],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "76",
       "parts": [
         {
           "kind": "blocs",
@@ -35486,7 +35699,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35527,7 +35740,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35565,7 +35778,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35603,7 +35816,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35641,7 +35854,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35682,7 +35895,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35723,7 +35936,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35761,7 +35974,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "77",
       "parts": [
         {
           "kind": "blocs",
@@ -35847,7 +36060,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -35899,7 +36112,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -35939,14 +36152,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
           "sec": "cotte-de-mailles-de-bravoure-usurpee",
           "secOcc": 1,
           "b0": 0,
-          "b1": 5,
+          "b1": 4,
           "sum": "a2ed35dc261d2c5f"
         }
       ]
@@ -35995,7 +36208,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -36161,7 +36374,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -36211,14 +36424,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
           "sec": "epee-de-retenue",
           "secOcc": 1,
           "b0": 0,
-          "b1": 5,
+          "b1": 4,
           "sum": "2c12c348ab247a61"
         }
       ]
@@ -36255,7 +36468,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -36304,14 +36517,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
           "sec": "fleau-d-attention-non-sollicitee",
           "secOcc": 1,
           "b0": 0,
-          "b1": 5,
+          "b1": 4,
           "sum": "aace40f70cdd36a6"
         }
       ]
@@ -36357,14 +36570,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
           "sec": "hache-de-fureur-incessante",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
+          "b1": 4,
           "sum": "a54789a952ecb4ec"
         }
       ]
@@ -36463,7 +36676,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -36537,14 +36750,14 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
           "sec": "poings-d-ignominie",
           "secOcc": 1,
           "b0": 0,
-          "b1": 6,
+          "b1": 5,
           "sum": "4bcfcbcd10e9234c"
         }
       ]
@@ -36581,11 +36794,11 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 216,
-      "note": "ACE 11 l.98-100"
+      "note": "ACE 88 l.33-35"
     },
     "descRef": {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": "11",
+      "ch": "88",
       "parts": [
         {
           "kind": "blocs",
@@ -36665,7 +36878,7 @@
     "qualities": [],
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -36689,7 +36902,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 148,
-      "note": "EDO 11 l.247-263"
+      "note": "EDO 82 l.75-91"
     }
   },
   {
@@ -38663,7 +38876,7 @@
         }
       }
     ],
-    "maison": "« Test d'Endurance » (LRCC 21 l.63-65) est la Compétence Résistance, que LRC 008 l.133 imprime au même Test du globe de vent toxique. Les 3 Dégâts supplémentaires s'ajoutent à un coup qui a déjà franchi l'armure et le Bonus d'Endurance : rien ne les réduit. Valeur maison révisable."
+    "maison": "« Test d'Endurance » (LRCC 21 l.63-65) est la Compétence Résistance, que LRC 008 l.127 imprime au même Test du globe de vent toxique. Les 3 Dégâts supplémentaires s'ajoutent à un coup qui a déjà franchi l'armure et le Bonus d'Endurance : rien ne les réduit. Valeur maison révisable."
   },
   {
     "id": "lame-de-nurglitch",
@@ -39233,7 +39446,7 @@
         },
         "reach": "Longue",
         "range": null,
-        "maison": "Aucun livre ne chiffre le rayon de l'influence corruptrice majeure (LRCC 21 l.149 ; LRC 073 l.33) : elle atteint au début du Round qui la tient. « Ses utilisateurs » (LRC 073 l.49) vaut celui qui tient la pointe, son servant compte parmi les personnes à moins de 5 m. « Le tunnel est bloqué et impraticable » se dit au journal et ne change pas la carte. Une « pique avec une pointe » d'Allonge Longue (LRC 073 l.37, l.43), sans Groupe imprimé : les Armes d'hast. Valeur maison révisable."
+        "maison": "Aucun livre ne chiffre le rayon de l'influence corruptrice majeure (LRCC 21 l.149 ; LRC 073 l.33) : elle atteint au début du Round qui la tient. « Ses utilisateurs » (LRC 073 l.49) vaut celui qui tient la pointe, son servant compte parmi les personnes à moins de 5 m. « Le tunnel est bloqué et impraticable » se dit au journal et ne change pas la carte. Une « pique avec une pointe » d'Allonge Longue (LRC 073 l.37, l.45), sans Groupe imprimé : les Armes d'hast. Valeur maison révisable."
       }
     ]
   },
@@ -39691,7 +39904,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 8,
-          "note": "LRC 008 l.123-133, l.142"
+          "note": "LRC 008 l.117-127, l.136"
         },
         "descRef": {
           "book": "rat-cornu",
@@ -39770,7 +39983,7 @@
         ]
       }
     ],
-    "maison": "« Test d'Endurance » (LRCC 21 l.177) est la Compétence Résistance, que LRC 008 l.133 imprime au même Test. « +4 Blessures qui ignorent l'Armure » (LRCC 21 l.179) : le Bonus d'Endurance les réduit, seul LRC 008 l.133 l'écarte. Valeur maison révisable."
+    "maison": "« Test d'Endurance » (LRCC 21 l.177) est la Compétence Résistance, que LRC 008 l.127 imprime au même Test. « +4 Blessures qui ignorent l'Armure » (LRCC 21 l.179) : le Bonus d'Endurance les réduit, seul LRC 008 l.127 l'écarte. Valeur maison révisable."
   },
   {
     "id": "sphere-de-mort",
@@ -40223,7 +40436,7 @@
         "source": {
           "book": "rat-cornu",
           "page": 8,
-          "note": "LRC 008 l.123-133, l.142"
+          "note": "LRC 008 l.117-127, l.136"
         },
         "onHitEffects": [
           {
@@ -41029,7 +41242,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 26,
-      "note": "LRCC 17 l.124"
+      "note": "LRCC 17 l.122"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -42112,11 +42325,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.726, l.703"
+      "note": "VDM 21 l.105, l.82"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -42138,7 +42351,7 @@
     "clientele": {
       "difficulty": "tresDifficile"
     },
-    "maison": "Encombrement et Disponibilité de DSLF 030 l.62, que la table des Produits alchimiques (VDM 03 l.703) ne donne pas."
+    "maison": "Encombrement et Disponibilité de DSLF 030 l.62, que la table des Produits alchimiques (VDM 21 l.82) ne donne pas."
   },
   {
     "id": "mummit-d-acier",
@@ -43369,7 +43582,7 @@
       "brass": 0
     },
     "valeurDeRevente": true,
-    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Fourrures de rhinox, Enc 2 (ADE II 02 l.748). Valeur maison révisable.",
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Fourrures de rhinox, Enc 2 (ADE II 12 l.106). Valeur maison révisable.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 131,
@@ -45642,7 +45855,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -45662,7 +45875,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.97"
+      "note": "ADE I 41 l.97"
     },
     "packSize": 12,
     "qualitesHorsArme": [
@@ -45735,15 +45948,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.479) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.477) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.479"
+      "note": "ADE II 21 l.477"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -45790,15 +46003,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.480) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9). Portée, elle protège la première pièce d’armure du porteur que l’on endommagerait.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.478) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9). Portée, elle protège la première pièce d’armure du porteur que l’on endommagerait.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.480"
+      "note": "ADE II 21 l.478"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -45850,15 +46063,15 @@
       "heures": 24
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.481) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.479) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.481"
+      "note": "ADE II 21 l.479"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -45908,15 +46121,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.482) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.480) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.482"
+      "note": "ADE II 21 l.480"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -45972,15 +46185,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.483) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.481) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.483"
+      "note": "ADE II 21 l.481"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46040,15 +46253,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.484) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.482) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.484"
+      "note": "ADE II 21 l.482"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46101,15 +46314,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.485) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.483) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.485"
+      "note": "ADE II 21 l.483"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46214,15 +46427,15 @@
       "heures": 24
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.466) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Un seul des trois pouvoirs sert par période de 24 heures.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.464) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Un seul des trois pouvoirs sert par période de 24 heures.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.466"
+      "note": "ADE II 21 l.464"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46267,15 +46480,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.494) : Encombrement posé sur le repère Marmite, Enc 1 (LDB 74 l.32). L’usage régulier est celui de la chaise mise en usage par son porteur.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.492) : Encombrement posé sur le repère Marmite, Enc 1 (LDB 74 l.32). L’usage régulier est celui de la chaise mise en usage par son porteur.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.494"
+      "note": "ADE II 21 l.492"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46316,15 +46529,15 @@
     },
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.495) : Encombrement posé sur le repère Dague, Enc 0 (LDB 62 l.37). La table rend une dague, la forme que le livre dit générale.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.493) : Encombrement posé sur le repère Dague, Enc 0 (LDB 62 l.37). La table rend une dague, la forme que le livre dit générale.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.495"
+      "note": "ADE II 21 l.493"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46367,15 +46580,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.496) : Encombrement posé sur le repère Instrument de grande taille, Enc 2 (LDB 74 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.494) : Encombrement posé sur le repère Instrument de grande taille, Enc 2 (LDB 74 l.27).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.496"
+      "note": "ADE II 21 l.494"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46451,15 +46664,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.497) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée, ou créée, en compte quatre.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.495) : Encombrement posé sur le repère Fléchette, Enc 0 (LDB 62 l.86). Une unité est une utilisation : la pochette trouvée, ou créée, en compte quatre.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.497"
+      "note": "ADE II 21 l.495"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46510,15 +46723,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.498) : Encombrement posé sur le repère Parchemin, Enc 0 (LDB 68 l.20).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.496) : Encombrement posé sur le repère Parchemin, Enc 0 (LDB 68 l.20).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.498"
+      "note": "ADE II 21 l.496"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46586,15 +46799,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.499) : Encombrement posé sur le repère Boîte à amadou, Enc 0 (LDB 74 l.16). La matière inflammable au combat est celle d’une créature au Trait Inflammable, touchée par le briquet.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.497) : Encombrement posé sur le repère Boîte à amadou, Enc 0 (LDB 74 l.16). La matière inflammable au combat est celle d’une créature au Trait Inflammable, touchée par le briquet.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.499"
+      "note": "ADE II 21 l.497"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46637,15 +46850,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.500) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). En usage, elle regarde vers l’extérieur du Groupe et n’alerte que contre un inconnu qui approche.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.498) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). En usage, elle regarde vers l’extérieur du Groupe et n’alerte que contre un inconnu qui approche.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.500"
+      "note": "ADE II 21 l.498"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46689,15 +46902,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.501) : Encombrement posé sur le repère Bottes, Enc 1 (LDB 65 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.499) : Encombrement posé sur le repère Bottes, Enc 1 (LDB 65 l.11).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.501"
+      "note": "ADE II 21 l.499"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -46730,15 +46943,15 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.502) : Encombrement posé sur le repère Miroir à main, Enc 0 (LDB 67 l.38). Les miroirs vont par paires : la table rend l’un des deux.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.500) : Encombrement posé sur le repère Miroir à main, Enc 0 (LDB 67 l.38). Les miroirs vont par paires : la table rend l’un des deux.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.502"
+      "note": "ADE II 21 l.500"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47021,15 +47234,15 @@
     "dose": "jour",
     "reutilisable": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Un ennemi sans vie n’a pas de sang frais. Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.501) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Un ennemi sans vie n’a pas de sang frais. Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.503"
+      "note": "ADE II 21 l.501"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47089,15 +47302,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.504) : Encombrement posé sur le repère Cape, Enc 1 (LDB 65 l.13). Les milieux ruraux comprennent la nature sauvage, où vivent ses fabricants.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.502) : Encombrement posé sur le repère Cape, Enc 1 (LDB 65 l.13). Les milieux ruraux comprennent la nature sauvage, où vivent ses fabricants.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.504"
+      "note": "ADE II 21 l.502"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47139,15 +47352,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.505) : Encombrement posé sur le repère Bijoux, Enc 0 (LDB 65 l.10).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.503) : Encombrement posé sur le repère Bijoux, Enc 0 (LDB 65 l.10).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
-      "note": "ADE II 04 l.505"
+      "note": "ADE II 21 l.503"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47191,15 +47404,15 @@
       }
     ],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.468) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). La division s’arrondit au supérieur ; deux anneaux contre la même créature ne se cumulent pas.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.466) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). La division s’arrondit au supérieur ; deux anneaux contre la même créature ne se cumulent pas.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.468"
+      "note": "ADE II 21 l.466"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47288,15 +47501,15 @@
       "heures": 24
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il fonctionne « de la même façon » que le parchemin de son livre (ADE II 04 l.465), dont il garde l’Exposition : modérée pour la Démonologie, la Nécromancie, la Sorcellerie et le Chaos, mineure pour la Magie naturelle (ADE II 04 l.418).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.463) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il fonctionne « de la même façon » que le parchemin de son livre (ADE II 21 l.463), dont il garde l’Exposition : modérée pour la Démonologie, la Nécromancie, la Sorcellerie et le Chaos, mineure pour la Magie naturelle (ADE II 21 l.416).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.465"
+      "note": "ADE II 21 l.463"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47339,15 +47552,15 @@
       "usages": 3
     },
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.467) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 21 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 66,
-      "note": "ADE II 04 l.467"
+      "note": "ADE II 21 l.465"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -47383,7 +47596,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.275-314"
+      "note": "ZI 46 l.25-64"
     },
     "specsSource": "creatures"
   },
@@ -49009,15 +49222,15 @@
       }
     ],
     "price": null,
-    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.139) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 21 l.139) ; le reste du profil est celui de l’objet qu’il nomme.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.139"
+      "note": "ADE II 21 l.139"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -49072,15 +49285,15 @@
       }
     ],
     "price": null,
-    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.147) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 21 l.147) ; le reste du profil est celui de l’objet qu’il nomme.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.147"
+      "note": "ADE II 21 l.147"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -49150,15 +49363,15 @@
       }
     ],
     "price": null,
-    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 21 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.143"
+      "note": "ADE II 21 l.143"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -49201,15 +49414,15 @@
       }
     ],
     "price": null,
-    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 21 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.143"
+      "note": "ADE II 21 l.143"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -49266,15 +49479,15 @@
       }
     ],
     "price": null,
-    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 04 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
+    "maison": "Le livre ne donne ni prix ni Disponibilité à cet artefact, qui ne se vend pas (ADE II 21 l.143) ; le reste du profil est celui de l’objet qu’il nomme.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.143"
+      "note": "ADE II 21 l.143"
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -49850,11 +50063,11 @@
       "silver": 0,
       "brass": 0
     },
-    "maison": "EDOC 07 l.255 dit qui la pose, sans prix, Encombrement ni Disponibilité : 1 CO, 5 Enc, limitée. #7491",
+    "maison": "EDOC 044 l.74 dit qui la pose, sans prix, Encombrement ni Disponibilité : 1 CO, 5 Enc, limitée. #7491",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.255"
+      "note": "EDOC 044 l.74"
     }
   },
   {
@@ -49974,7 +50187,7 @@
       "page": 33,
       "note": "FOH 48 l.29 ; prix : FOH 35 l.17 ; récolte : FOH 35 l.17"
     },
-    "maison": "Le livre ne dit pas combien dure une dose : un jour, comme les remèdes du Livre de base (LDB 20 l.159). Il ne dit pas non plus la Disponibilité.",
+    "maison": "Le livre ne dit pas combien dure une dose : un jour, comme les remèdes du Livre de base (LDB 20 l.153). Il ne dit pas non plus la Disponibilité.",
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -50513,7 +50726,7 @@
     "source": {
       "book": "reikland-miscellanea",
       "page": 96,
-      "note": "RM 31 l.33 ; Atouts : LDB 62 l.121"
+      "note": "RM 31 l.33 ; Atouts : LDB 62 l.119"
     },
     "descRef": {
       "book": "reikland-miscellanea",
@@ -50964,7 +51177,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 10 l.204"
+      "note": "AA 78 l.69"
     }
   },
   {
@@ -51002,7 +51215,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 10 l.209"
+      "note": "AA 78 l.74"
     }
   },
   {
@@ -51037,7 +51250,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 10 l.211"
+      "note": "AA 78 l.76"
     }
   },
   {
@@ -51071,7 +51284,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 10 l.215"
+      "note": "AA 78 l.80"
     }
   },
   {
@@ -53757,7 +53970,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.51"
+      "note": "HEPG 09 l.52"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -56569,7 +56782,7 @@
       "heures": 24
     },
     "price": null,
-    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 04 l.465), dont il suit l’usage, sans Test.",
+    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 21 l.463), dont il suit l’usage, sans Test.",
     "source": {
       "book": "temple-of-spite",
       "page": 87,
@@ -56733,11 +56946,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.661, l.689"
+      "note": "VDM 21 l.40, l.68"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -56749,7 +56962,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.689) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client.",
+    "maison": "La table des Produits alchimiques (VDM 21 l.68) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client.",
     "metauxEtGemmes": [
       "argent"
     ]
@@ -56781,11 +56994,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.690, l.710"
+      "note": "VDM 21 l.69, l.89"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -56797,7 +57010,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.690) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.69) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "tonnelet-de-poudre-noire",
@@ -56842,11 +57055,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.691, l.712"
+      "note": "VDM 21 l.70, l.91"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -56858,7 +57071,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.691) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze tirs, balles comprises, que personne ne rachète : le livre ne chiffre pas les balles."
+    "maison": "La table des Produits alchimiques (VDM 21 l.70) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze tirs, balles comprises, que personne ne rachète : le livre ne chiffre pas les balles."
   },
   {
     "id": "tonnelet-de-poudre-noire-amelioree",
@@ -56903,11 +57116,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.692, l.714-717"
+      "note": "VDM 21 l.71, l.93-96"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -56919,7 +57132,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.692) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze munitions, que personne ne rachète."
+    "maison": "La table des Produits alchimiques (VDM 21 l.71) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. L’ouvrir remplit douze poires de douze munitions, que personne ne rachète."
   },
   {
     "id": "teinture-verte-ou-jaune",
@@ -56948,11 +57161,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.722, l.694"
+      "note": "VDM 21 l.101, l.73"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -56964,7 +57177,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.694) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.73) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "teinture-rouge-ou-bleue",
@@ -56993,11 +57206,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.722, l.695"
+      "note": "VDM 21 l.101, l.74"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57009,7 +57222,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.695) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.74) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "teinture-pourpre-ou-violette",
@@ -57038,11 +57251,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.722, l.696"
+      "note": "VDM 21 l.101, l.75"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57054,7 +57267,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.696) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.75) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "aimant",
@@ -57083,11 +57296,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.675, l.698"
+      "note": "VDM 21 l.54, l.77"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57099,7 +57312,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.698) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.77) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "boussole-aimantee",
@@ -57137,11 +57350,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.720, l.699"
+      "note": "VDM 21 l.99, l.78"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57153,7 +57366,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.699) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. Son nom la distingue de la boussole rudimentaire de Mort sur le Reik (MDG)."
+    "maison": "La table des Produits alchimiques (VDM 21 l.78) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client. Son nom la distingue de la boussole rudimentaire de Mort sur le Reik (MDG)."
   },
   {
     "id": "prisme",
@@ -57182,11 +57395,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.728, l.700"
+      "note": "VDM 21 l.107, l.79"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57198,7 +57411,7 @@
         }
       ]
     },
-    "maison": "La table des Produits alchimiques (VDM 03 l.700) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.79) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "liquide-caustique",
@@ -57275,11 +57488,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 50,
-      "note": "VDM 03 l.671, l.697"
+      "note": "VDM 21 l.50, l.76"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57320,7 +57533,7 @@
         "onHitEffects": []
       }
     ],
-    "maison": "La table des Produits alchimiques (VDM 03 l.697) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
+    "maison": "La table des Produits alchimiques (VDM 21 l.76) ne donne ni Encombrement ni Disponibilité ; valeurs maison révisables, l’une sur les objets de même taille, l’autre sur la Difficulté de trouver un client."
   },
   {
     "id": "al-kahest",
@@ -57398,11 +57611,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 52,
-      "note": "VDM 03 l.748-750"
+      "note": "VDM 21 l.127-129"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57430,7 +57643,7 @@
         }
       }
     ],
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.748). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Étalé avec précision (VDM 03 l.750), il fait céder la porte ou le mur qu’un héros enfonce ; lancé en combat, il brûle qui il touche et n’ouvre pas un rempart."
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.127). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Étalé avec précision (VDM 21 l.129), il fait céder la porte ou le mur qu’un héros enfonce ; lancé en combat, il brûle qui il touche et n’ouvre pas un rempart."
   },
   {
     "id": "poire-de-poudre-noire",
@@ -57463,7 +57676,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.691"
+      "note": "VDM 21 l.70"
     },
     "variants": [
       {
@@ -57478,7 +57691,7 @@
         "damage": null
       }
     ],
-    "maison": "Douze tirs d’un tonnelet de poudre noire (VDM 03 l.691), chargés comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+    "maison": "Douze tirs d’un tonnelet de poudre noire (VDM 21 l.70), chargés comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
   },
   {
     "id": "poire-de-poudre-noire-amelioree",
@@ -57518,7 +57731,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.692, l.714-717"
+      "note": "VDM 21 l.71, l.93-96"
     },
     "variants": [
       {
@@ -57533,7 +57746,7 @@
         "damage": null
       }
     ],
-    "maison": "Douze munitions d’un tonnelet de poudre noire améliorée (VDM 03 l.692), chargées comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
+    "maison": "Douze munitions d’un tonnelet de poudre noire améliorée (VDM 21 l.71), chargées comme Balle et Poudre (LDB 62) : sans prix, le livre ne vend que le tonnelet."
   },
   {
     "id": "poudre-alchimique-de-leonardo",
@@ -57573,11 +57786,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 53,
-      "note": "VDM 03 l.755-757"
+      "note": "VDM 21 l.134-136"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57605,7 +57818,7 @@
         }
       }
     ],
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.755). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables."
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.134). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables."
   },
   {
     "id": "bombe-de-leonardo",
@@ -57648,7 +57861,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 53,
-      "note": "VDM 03 l.755-757"
+      "note": "VDM 21 l.134-136"
     },
     "shape": {
       "id": "bombe"
@@ -57685,7 +57898,7 @@
     ],
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57700,7 +57913,7 @@
     "clientele": {
       "difficulty": "tresDifficile"
     },
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.755). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. La bombe est celle du Livre de base, ses Dégâts portés de 12 à 14."
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.134). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. La bombe est celle du Livre de base, ses Dégâts portés de 12 à 14."
   },
   {
     "id": "boussole-d-argent-meteorique",
@@ -57742,11 +57955,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 53,
-      "note": "VDM 03 l.761-765"
+      "note": "VDM 21 l.140-144"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57758,7 +57971,7 @@
         }
       ]
     },
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.761). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique.",
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.140). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Ses 2 DR vont au Test d’Orientation dont la scène dit qu’il localise un lieu magique.",
     "metauxEtGemmes": [
       "argent"
     ]
@@ -57817,11 +58030,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 53,
-      "note": "VDM 03 l.769-787"
+      "note": "VDM 21 l.148-166"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -57833,6 +58046,6 @@
         }
       ]
     },
-    "maison": "Le prix est cent fois celui du matériau brut (VDM 03 l.740, l.771). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 03 l.779) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
+    "maison": "Le prix est cent fois celui du matériau brut (VDM 21 l.119, l.150). Encombrement, Disponibilité et Difficulté de trouver un client : valeurs maison révisables. Le prisme sert le Vent de son porteur, contre celui que le lieu favorise le plus. Le livre ne dit pas combien de temps il agit : tant que le groupe reste au lieu, le porteur le reprenant en partant. Un morceau de malepierre (VDM 21 l.158) ne vaut pas source de Dhar : le livre n’y donne de DR qu’à celui qui s’en tient assez près pour qu’il le corrompe, ce que la malepierre fait déjà sans prisme."
   }
 ]

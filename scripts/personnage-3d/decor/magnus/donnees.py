@@ -4,9 +4,9 @@ relevé passent par l'or, le laiton doré, le bronze et l'ombre du catalogue. Co
 Provenance : modèle fait par Codex pour l’utilisateur, `effigie.obj` compris (utilisateur, 2026-12-21, #7142 : « La statue
 d Ulric et de magnum ainsi que les autres statues sont de codex »), les pièces ouvertes du relevé closes par un dos ou un bouchon."""
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 : Marktplatz", "modèle fait par Codex pour l’utilisateur (#7142)")
+REFERENCES = ("BIU 13 : Marktplatz", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# WH4_FR_BI_Livre_Ubersreik 04 l.211
+# BIU 13 l.7
 MATERIAUX = {
     "statue-de-magnus": {
         "or": ("metal2", "or-fin"), "laiton": ("metal", "laiton-dore"), "bronze": ("metal", "bronze-patine"),

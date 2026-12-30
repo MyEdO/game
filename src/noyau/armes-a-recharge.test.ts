@@ -1,6 +1,6 @@
 /**
  * Sélecteur `armes-a-recharge` du registre d'actions, lu par la console : les armes à distance qui ont un
- * cycle de charge. LDB 62 l.333-335
+ * cycle de charge. LDB 62 l.331-333
  */
 import { describe, it, expect } from 'vitest';
 import { ACTION_CANDIDATES } from './actionRegistry';

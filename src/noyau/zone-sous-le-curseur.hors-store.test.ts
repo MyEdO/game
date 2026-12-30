@@ -1,7 +1,7 @@
 /**
  * LE GABARIT DE ZONE SOUS LE CURSEUR au noyau (#3059) : `zoneSousLeCurseur` rend les cases et la validité de la pose —
  * zone EN POSE (`placingZoneOf`) ou aperçu du sort de ZdE sélectionné — que le gabarit du plateau peint.
- * Portée et Ligne de Vue : LDB 46 l.121.
+ * Portée et Ligne de Vue : LDB 46 l.124.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -58,7 +58,7 @@ describe('zoneSousLeCurseur — zone en pose (pilonnage)', () => {
     expect(sous(8, 0)).toEqual({ cases: disqueEnScene({ x: 8, y: 0 }, 2), valide: false });
   });
 
-  it('sans cap de portée, tout point vaut, même hors de vue (AA 10 l.169 ; DPG 27 l.38)', () => {
+  it('sans cap de portée, tout point vaut, même hors de vue (AA 78 l.35 ; DPG 27 l.38)', () => {
     const w = poser(40, { action: null, selectedSpellId: null });
     banc.setState({ pendingSiegeAim: { gunnerId: w.id, weaponUid: 'canon', radius: 1, rangeTiles: null } });
     expect(sous(16, 0)).toEqual({ cases: disqueEnScene({ x: 16, y: 0 }, 1), valide: true });

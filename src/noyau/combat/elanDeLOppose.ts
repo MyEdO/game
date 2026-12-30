@@ -1,7 +1,7 @@
 /**
  * L'ÉLAN DU TEST OPPOSÉ DE COMBAT, quel que soit son geste : la seule couture qui le donne au vainqueur et l'ôte au vaincu, jouée au
  * goulot des étapes (`commitStep`) et au Test déclenché jeté sur place (`resolveFlowTest`). La passe d'armes a la sienne
- * (`avantageDuCoup`). LDB 14 l.208, l.219 ; AA 11 l.24 ; CRB 037 l.11, l.17
+ * (`avantageDuCoup`). LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17
  */
 import type { Combatant } from '../../engine/types';
 import { estJete, type CeQueTeste } from '../../engine/tests';
@@ -31,7 +31,7 @@ interface Opposition extends Pick<OpposedFreeze, 'defenderMustWin'> { sansElan?:
 export const frappeSansElan = (freeAttack: NonNullable<CascadeStep['meta']>['freeAttack']): boolean => !!freeAttack && 'sansElan' in freeAttack;
 
 /** L'élan au verdict du Test opposé de `jeteur` contre `adversaire`, et ses faits ; aucun avant le premier Round. Qui se défend
- *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.77, l.125 ; LDB 14 l.208, l.219 ; AA 11 l.24 ; CRB 037 l.11, l.17 ;
+ *  d'un tir n'y gagne qu'à `defenseContreUnTir`. LDB 13 l.77, l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 ;
  *  EW 18 l.37 */
 export function departagerLElan(get: Get, jeteur: CampDOppose, adversaire: CampDOppose, issue: { success: boolean; statuQuo?: true }, { defenderMustWin, sansElan, source }: Opposition): EntreeDuJournal[] {
   const { battle, catalogue: cat } = get();
@@ -47,11 +47,11 @@ export function departagerLElan(get: Get, jeteur: CampDOppose, adversaire: CampD
 
 /** Les genres d'étape dont un livre règle l'élan lui-même, et sa réf. */
 const REGLES_PAR_LEUR_GENRE: ReadonlySet<string> = new Set([
-  'coupDAvantage', // AA 11 l.34-35
+  'coupDAvantage', // AA 84 l.33-34
   'esquiveDuJet', // EW 19 l.66 : une seule attaque, dont `avantageDuCoup` règle l'élan
 ]);
 
-/** Les genres où le jeteur déclenche l'opposition d'un Test qui se jouait sans lui. AA 11 l.24 ; LDB 46 l.156 */
+/** Les genres où le jeteur déclenche l'opposition d'un Test qui se jouait sans lui. AA 84 l.24 ; LDB 46 l.159 */
 const OPPOSES_PAR_LE_JETEUR: ReadonlySet<string> = new Set([CONTRE_SORT_KIND]);
 
 /** L'élan de l'opposition que porte l'étape jetée `step`, rangée par rangée quand chacune a son issue. */

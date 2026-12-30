@@ -1,0 +1,15 @@
+*Pages PDF 18-19*
+
+### <span id="page-17-0" data-folio="17"></span>**Les Maisons nobles**
+
+La noblesse de l'Empire s'étend de la puissante Maison impériale Holswig-Schliestein aux nombreuses petites Maisons comprenant les baronnets et les chevaliers que l'on trouve dans chaque Domaine. L'importance et la richesse attachées à des titres apparemment similaires varient considérablement. Par exemple, la comtesse d'Averland règne sur un vaste territoire entre la rivière Aver, le Haut-Reik, et les Montagnes noires, tandis que la comtesse de Bylor règne sur une tourbière sylvanienne dans l'est du Stirland qui ferait à peine vivre la
+
+<span id="page-18-0" data-folio="18"></span>moitié d'un pauvre baronnet du Reikland. Cette diversité est perceptible dans la richesse des familles les plus importantes, notamment parmi les Maisons royales qui occupent des fonctions électrices. Les membres des familles riches sont toujours reconnaissables à leurs superbes robes et à leurs bijoux étincelants. Un dicton populaire dit que, par une nuit sans lune, la lumineuse Cour impériale d'Altdorf peut être vue d'aussi loin que Nuln. En revanche, les nobles de l'est de l'Empire ont souvent du mal à convaincre les visiteurs de leur rang.
+
+### **Titres**
+
+L'Empereur est connu sous le nom de Sa Majesté Impériale, l'Empereur Karl Franz Ier. Les souverains des principautés sont appelés princes ou princesses, tandis que les souverains des duchés sont appelés ducs ou duchesses. Les souverains des comtés sont appelés comtes ou comtesses et les souverains des baronnies sont appelés barons ou baronnes, tout comme les héritiers des comtés et des duchés. Les souverains des Marches (régions frontalières) sont des margraves. Les héritiers des baronnies sont appelés baronnets, et les héritiers des principautés sont appelés princes héritiers. Le souverain de la Ligue d'Ostermark est appelé Chancelier.
+
+Cependant, les coutumes locales font qu'il n'y a pas de normes identiques dans deux parties de l'Empire, et qu'il y a beaucoup plus de titres que ceux déjà énumérés. Dans le Nordland, les héritiers des Domaines côtiers sont appelés maître ou maîtresse. Sur le Reik, de nombreux dirigeants sont des reikgrafs et des reikgravins. Dans beaucoup de régions de l'Empire, les Maisons nobles « Hochadel », c'est-à-dire celles qui sont considérées comme nobles depuis plus de mille ans, utilisent le titre de graf et gravin plutôt que duc et duchesse ou comte et comtesse ; ceci dit, en Middenland, ils préfèrent le titre de grafina à celui de gravin, qu'ils considèrent comme quelque peu désuet.
+
+En général, le préfixe « Grand » signifie que le détenteur du titre est également un électeur ; ainsi, l'Empereur Karl Franz est également le Grand Prince du Reikland. Mais tous les souverains ne choisissent pas de l'utiliser. Le graf Boris Todbringer de Middenheim, par exemple, n'est pas appelé « Grand Graf » ou « Grand Duc », surtout parce qu'il n'aime pas la façon dont sonnent ces titres. Il est donc connu partout comme « le Graf ».

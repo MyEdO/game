@@ -71,7 +71,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
     expect(empetre(c)?.value).toBe(1);
   });
 
-  it('onCharged (point 4) : un effet de donnée se déclenche via le bus, un Flow qui accorde une attaque gratuite y est sauté (LDB 10 l.500)', () => {
+  it('onCharged (point 4) : un effet de donnée se déclenche via le bus, un Flow qui accorde une attaque gratuite y est sauté (LDB 10 l.498)', () => {
     // Le seul émetteur d'un Flow `flowHasFreeAttack` est `resolveFreeAttacks` (reaction-une-offre.hors-store.test.ts) :
     // le bus ne joue ni son attaque ni ses autres ops.
     const c = withSyntheticTrait('synth-oncharged', [
@@ -94,7 +94,7 @@ describe('#316 — triggers orphelins câblés au bus (émission + déclenchemen
 /**
  * 7bis (#316) : un Coup Critique OPPOSÉ (LDB 14 l.3 — double au Test opposé) est une Blessure Critique ;
  * `applyCoupCritiqueSec` émet `onCrit` via le bus → les Atouts d'arme « sur Critique » (Taillade
- * → Hémorragique, AA 8 l.87) s'appliquent, avec l'arme RÉELLE de l'attaquant (weaponObj).
+ * → Hémorragique, AA 49 l.11) s'appliquent, avec l'arme RÉELLE de l'attaquant (weaponObj).
  */
 describe('7bis — applyCoupCritiqueSec émet onCrit (Taillade sur Critique opposé)', () => {
   const taillade = (): Weapon => ({ label: 'Hache de Taillade', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'taillade' }] } as Weapon);

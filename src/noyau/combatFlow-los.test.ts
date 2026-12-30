@@ -46,7 +46,7 @@ const mkGet = (sc: Scene, combatants: Combatant[]): (() => JeuDuNoyau) =>
   (() => ({ scene: sc, battle: { combatants }, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
 
 /** TOUT ce que la ligne du jet NOMME : les chips (modificateurs du jeteur) ET la composition de sa
- *  Difficulté (les circonstances de la table, `LDB 14 l.91-96`, que porte le palier — #1153). Un test
+ *  Difficulté (les circonstances de la table, `LDB 14 l.89-94`, que porte le palier — #1153). Un test
  *  qui ne lirait que `mods` ne verrait pas une circonstance portée par la Difficulté. */
 const nomme = (d: RollBreakdown): ModLine[] => [...(d.mods ?? []), ...(d.difficultyParts ?? [])];
 const TIR_EN_BOUGEANT = refDeRegle('tir-en-mouvement');
@@ -117,7 +117,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
   });
 });
 
-describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.163/164)', () => {
+describe('resolveAttack — Allonge en mêlée (RAW-3, LDB 62 l.161/162)', () => {
   const lance = { name: 'Pique', type: 'melee', damage: { plusBF: true, flat: 2 }, reach: 'Très longue', qualities: [] };
   const dague = { name: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [] };
 

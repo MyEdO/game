@@ -32,7 +32,7 @@ export type ManoeuvreSurSoi = EntreeDuDataset<'maneuvers'> & { trace?: string };
 /** Un geste offert à l'actif, sur la cible qu'il désigne. */
 export interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 
-/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 04 l.77-93 ; ZI 13 l.458-461 */
+/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 09 l.7-23 ; ZI 47 l.27-30 */
 export interface UsageOffert { objet: ItemInstance; usage?: UsageVise }
 
 /** L'IDENTITÉ DÉCLARÉE d'un candidat : QUI le PORTE (`porteurId` — une entité du champ pour une
@@ -118,7 +118,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
   'sorts-du-heros': porteurDeSort,
   'sorts-en-action-gratuite': porteurDeSort,
-  /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
+  /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 21 l.418 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
     const { item, sort } = c as ParcheminPorte;
     return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
@@ -155,7 +155,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'allies-a-portee-de-voix': porteurDuCorps,
   /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
   'allies-sans-bouclier-adjacents': porteurDuCorps,
-  /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 09 l.48-53 */
+  /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 67 l.33-38 */
   'cibles-de-la-monture': porteurDuCorps,
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
   'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {

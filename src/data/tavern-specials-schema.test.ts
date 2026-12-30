@@ -1,5 +1,5 @@
 /**
- * Les SPÉCIAUX d'un jeu de taverne (NADJ 16 l.82) et la référence d'un PNJ joueur à son jeu se jugent
+ * Les SPÉCIAUX d'un jeu de taverne (NADJ 60 l.19) et la référence d'un PNJ joueur à son jeu se jugent
  * AU PARSE : `schema` de `schemas/defs/lieux/tavernGames.ts`, `sceneEntitySchema` de `schemas/defs-scenes/scene.ts`.
  */
 import { ELAN_NUL } from '../engine/elan';
@@ -15,7 +15,7 @@ import { avantageDeCampSansFiche } from '../engine/ops/formules';
 
 const tavernGames = versDisque(jeuxServis);
 
-const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 16 l.82' };
+const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 60 l.19' };
 
 /** Le catalogue, l'entrée `id` portant `specials` — les chemins d'issue rendus, sans le rang de l'entrée. */
 function refus(id: string, specials: unknown[]): string[] {
@@ -25,7 +25,7 @@ function refus(id: string, specials: unknown[]): string[] {
   return r.success ? [] : r.error.issues.filter((i) => i.path[0] === rang).map((i) => i.path.slice(1).join('.'));
 }
 
-describe('catalogue des jeux de taverne (NADJ 16)', () => {
+describe('catalogue des jeux de taverne (NADJ 54)', () => {
   it('chaque jeu a une description servie, une source et la forme de son régime', () => {
     const jeux = collectionDuCatalogue('tavernGames', catalogueDuProcessus());
     expect(jeux.length).toBeGreaterThan(0);
@@ -55,7 +55,7 @@ it('le gain d’un Round de taverne refuse le dé, qu’aucune porte n’ouvrira
   expect(fautes([{ op: 'gainAdvantage', amount: { dice: { n: 1, sides: 10 } } }])).toEqual(['roundOps.winner.0']);
 });
 
-describe('tavernGames › specials — NADJ 16 l.82', () => {
+describe('tavernGames › specials — NADJ 60 l.19', () => {
   it('le catalogue tel qu’il est se parse, Spécial de l’Arène compris', () => {
     expect(parserSousCatalogue(schema, tavernGames, catalogueDuProcessus()).success).toBe(true);
     expect(refus('arene', [{ effet: 'cran', hasTalent: 'tireur-d-elite', steps: 1, source: SOURCE }])).toEqual([]);

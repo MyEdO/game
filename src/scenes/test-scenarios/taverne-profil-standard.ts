@@ -8,7 +8,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 /**
  * « Taverne — un PNJ à profil standard » (#1882) : un habitué de la salle, typé par le profil standard de
  * son espèce (`species.json › profilStandard`, `LDB 77 l.7`), PROPOSE une partie (`SceneEntity.tavernGame`,
- * `NADJ 04 l.72`). Son dialogue ouvre la table (`openTavernGames`, `noyau/effets/`) sur SON offre :
+ * `NADJ 14 l.84`). Son dialogue ouvre la table (`openTavernGames`, `noyau/effets/`) sur SON offre :
  * l'opposant joue sa fiche (`sceneNpc`, `noyau/tavernFlow.ts`).
  */
 const ESPECE = 'humains-reiklander';
@@ -68,7 +68,7 @@ export const scenario: TestScenario = {
   tests:
     // LDB 77
     'Un PNJ typé par le profil standard de son espèce propose un jeu de taverne depuis son dialogue ' +
-    // NADJ 16
+    // NADJ 54-69
     '(Effet openTavernGames, option `jeux-de-taverne` pré-activée) : la table s’ouvre sur son offre et ' +
     'l’opposant joue sa fiche.',
   partyNote: 'Soldat · Chasseur',

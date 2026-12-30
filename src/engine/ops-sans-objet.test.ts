@@ -3,8 +3,8 @@
  * forme) : sur chaque fiche de
  * la matrice, une op est sans objet exactement quand l'appliquer ne change rien, et `applyOps` ne produit
  * alors rien, ni effet ni ligne ; la raison ne se dit qu'au verdict d'un geste délibéré. Un raccourcissement
- * de maladie n'allonge jamais une maladie. LDB 16, LDB 18 l.15, LDB 18 l.308-311, LDB 20, LDB 40 l.36, LDB 72 l.20,
- * ADE II 09 l.33, MSRC 04 l.184-186
+ * de maladie n'allonge jamais une maladie. LDB 16, LDB 18 l.15, LDB 18 l.306-309, LDB 20, LDB 40 l.36, LDB 72 l.20,
+ * ADE II 34 l.11, MSRC 10 l.89-91
  */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -154,7 +154,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
 describe('une garde d’`applyOps` que seule l’application révèle dit l’op sans objet, une fois, et laisse la fiche intacte', () => {
   const TALENT = 'talent-au-maxi-du-livre-de-test';
   const cat = catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent au Maxi', source: { book: 'livre-de-base', page: 1 }, max: 1 }] });
-  /** Un porteur dont la main principale tient un gantelet fixé à sa main (`disarmImmune`). ADE II 02 l.735 */
+  /** Un porteur dont la main principale tient un gantelet fixé à sa main (`disarmImmune`). ADE II 12 l.93 */
   const gantele = (): Combatant => {
     const gantelet = { uid: 'gantelet', label: 'Gantelet fixé', kind: 'melee', equipped: true, qualities: [], enc: 1, capabilities: { disarmImmune: true } } as unknown as ItemInstance;
     const c = combattantDeTest({ id: 'ogre', label: 'Ogre', items: [gantelet], loadouts: [{ id: 'l1', main: 'gantelet' }], activeLoadoutId: 'l1' });

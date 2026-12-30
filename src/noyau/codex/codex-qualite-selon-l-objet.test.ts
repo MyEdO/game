@@ -1,4 +1,4 @@
-/** La fiche d'une Qualité : ce qu'elle donne selon l'objet, au fourreau, et la fiche de celle qu'elle confère. ADE II 04 l.212, l.224 */
+/** La fiche d'une Qualité : ce qu'elle donne selon l'objet, au fourreau, et la fiche de celle qu'elle confère. ADE II 21 l.210, l.222 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';

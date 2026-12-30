@@ -172,11 +172,11 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
     expect(mutationKindFor('hauts-elfes', 1, cat)).toBe('mentale');
     expect(mutationKindFor('elfes-sylvains', 100, cat)).toBe('mentale');
   });
-  it('Ogre : corps 01-10, esprit 11-00 (ADE II 02 l.172-177)', () => {
+  it('Ogre : corps 01-10, esprit 11-00 (ADE II 08 l.71-76)', () => {
     expect(mutationKindFor('ogres', 10, cat)).toBe('physique');
     expect(mutationKindFor('ogres', 11, cat)).toBe('mentale');
   });
-  it('Gnome : comme les humains (NADJ 15 l.174)', () => {
+  it('Gnome : comme les humains (NADJ 53 l.5)', () => {
     expect(mutationKindFor('gnomes', 50, cat)).toBe('physique');
     expect(mutationKindFor('gnomes', 51, cat)).toBe('mentale');
   });
@@ -277,7 +277,7 @@ describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (
   });
 });
 
-describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.56, l.181)', () => {
+describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 084 l.5, l.130)', () => {
   it('l’attache fait un Mutant, le détachement le défait', () => {
     const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ groups: ['humain'] });
@@ -289,7 +289,7 @@ describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.
 });
 
 describe('détachement PAR PROVENANCE (#1853)', () => {
-  it('Haine sporadique : la Haine à Cible TIRÉE part avec la mutation (EDOC 12 l.217)', () => {
+  it('Haine sporadique : la Haine à Cible TIRÉE part avec la mutation (EDOC 084 l.166)', () => {
     const haine = mutationById('haine-du-test', cat)!;
     const c = hero({ traits: [] });
     attacherLaMutation(c, haine, ciblesAuxDes(haine, makeRNG(7), cat), [], cat);
@@ -319,7 +319,7 @@ describe('détachement PAR PROVENANCE (#1853)', () => {
   });
 });
 
-describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)', () => {
+describe('plancher d’un charMod, figé à l’attache (EDO 82 l.21 ; #1853)', () => {
   const cretin = () => mutationById('cretin-du-test', cat)!;
   const charModsInt = (c: Combatant) => (c.mutations ?? []).flatMap((m) => m.passive ?? []).filter((o) => o.op === 'charMod' && o.characteristic === 'intelligence');
 

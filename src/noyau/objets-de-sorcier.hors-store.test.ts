@@ -1,7 +1,7 @@
 /**
  * L'OBJET DE SORCIER, robe ou bâton enchanté, vaut par le Domaine auquel il est lié (`domaineDeLObjet`), né celui de qui le
  * reçoit : la robe ne donne son bonus de Focalisation que pour lui, et, en 4e, coûte −1 DR au Sorcier de Collège, de village
- * ou dissident qui ne le pratique pas. VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9-11, l.20-22
+ * ou dissident qui ne le pratique pas. VDM 72 l.5-7, l.19, VDM 73 l.11 ; CRB 099 l.9-11, l.20-22
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -85,7 +85,7 @@ const robe = (spec?: string, equipped = true, cat = CAT, id = ROBE): ItemInstanc
 const dr = (c: Combatant, kind: CastTestKind, sort = SORT_A, cat = CAT) => (['toujours', 'porteur'] as const).map((part) =>
   lignesDuTestDeMagie(c, kind, part, { spell: sort, env: {} }, cat).filter((l) => l.ref?.id === ROBE || l.ref?.id === BATON).map((l) => l.dr));
 
-describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
+describe('le DR d’une robe selon son Domaine (VDM 72 l.7, l.19)', () => {
   /** MUTATION : la garde du Domaine de `skillDRBonusLines` (`ops/passifs.ts`) retirée — le bonus de la robe étrangère reparaît, rouge. */
   it('la robe de son Domaine donne son bonus à la seule Focalisation', () => {
     const c = sorcier('s', [A], [robe(A)]);
@@ -122,14 +122,14 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
     expect(lus).toEqual([[[2], [[], []]], [[], [[], []]], [[], [[], []]], [[], [[], []]]]);
   });
 
-  it('un bâton d’un autre Domaine, tenu, ne coûte rien (VDM 12 l.23, l.48)', () => {
+  it('un bâton d’un autre Domaine, tenu, ne coûte rien (VDM 72 l.19, VDM 73 l.11)', () => {
     const baton = robe(B, true, CAT, BATON);
     const c: Combatant = { ...sorcier('s', [A], [baton]), loadouts: [{ id: 'l', main: baton.uid }] as Combatant['loadouts'], activeLoadoutId: 'l' };
     expect([dr(c, 'focalisation'), dr(c, 'incantation')]).toEqual([[[], []], [[], []]]);
   });
 });
 
-describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle éteinte par défaut', () => {
+describe('la tenue appropriée au Vent (LDB 46 l.153), règle optionnelle éteinte par défaut', () => {
   const [VENT_A, VENT_B] = ['vent-a-de-la-tenue', 'vent-b-de-la-tenue'];
   const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domain: { id } as never }));
   const sousLaRegle = (cat: Catalogue, active?: boolean): Catalogue => {
@@ -159,7 +159,7 @@ describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle étein
     expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A, true, CAT, BATON)]))).toEqual([[TENUE], [TENUE]]);
   });
 
-  it('la robe d’un autre Vent pratiqué : −1 ; d’un Domaine non pratiqué, le seul −1 de la robe (VDM 12 l.23)', () => {
+  it('la robe d’un autre Vent pratiqué : −1 ; d’un Domaine non pratiqué, le seul −1 de la robe (VDM 72 l.19)', () => {
     expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]))).toEqual([[TENUE], [TENUE]]);
     expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]), SORT_VB)).toEqual([[], []]);
     const etrangere = lignes(sorcier('s', [VENT_A], [robe(VENT_B)]));
@@ -197,7 +197,7 @@ const auBaton = (domaines: readonly string[], spec?: string, tenu = true, cat = 
   return c;
 };
 
-describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
+describe('le NI sous un bâton (VDM 73 l.11 ; CRB 099 l.9, l.20)', () => {
   const nis = (c: Combatant, cat = CAT) => Object.fromEntries(Object.entries(SORTS_A_NI).map(([k, s]) => [k, castingNumberOf(s, {}, [], c, cat)]));
   const IMPRIMES = { associe: 3, nul: 0, autre: 3, commun: 3, rituel: 5, rituelOuvert: 5, mineure: 3 };
 
@@ -220,7 +220,7 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
     expect(niSansFocalisation(SORTS_A_NI.associe, auBaton([A], A), {}, CAT)).toBe(2);
   });
 
-  it('le grimoire, lu des deux mains, exclut le bâton (LDB 47 l.21 ; VDM 12 l.648)', () => {
+  it('le grimoire, lu des deux mains, exclut le bâton (LDB 47 l.21 ; VDM 76 l.26)', () => {
     const livre = { uid: 'g', label: 'Livre', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false, sortsEcrits: [SORTS_A_NI.associe.id] } as unknown as ItemInstance;
     const c = auBaton([A], A, true, CAT, [livre]);
     expect(niSansFocalisation(SORTS_A_NI.associe, c, {}, CAT)).toBe(6);
@@ -234,12 +234,12 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
     expect([page(auBaton([A], A), SORTS_A_NI.associe), page(auBaton([A], A, true, CAT, [livre]), SORTS_A_NI.associe), page(auBaton([A], A), PRIERE)]).toEqual([2, 6, null]);
   });
 
-  it('le Rituel d’intermède : la moitié du NI réduit (VDM 02 l.777)', () => {
+  it('le Rituel d’intermède : la moitié du NI réduit (VDM 13 l.13)', () => {
     expect(niSansFocalisation(SORTS_A_NI.rituel, auBaton([A], A), {}, CAT, ACTIVITE_NI_MODS)).toBe(2);
   });
 });
 
-describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
+describe('le bâton qui attire Dhar (VDM 73 l.13)', () => {
   /** Les Expositions ouvertes chez `c` par `jours` jours. */
   const expositions = (c: Combatant, jours: number, cat = CAT) => {
     const b = ouvrirLeBanc({ catalogue: cat, etat: { party: [c] } });
@@ -269,7 +269,7 @@ describe('le Domaine d’un objet de sorcier à sa naissance', () => {
     expect([nee([A]), nee([B, A]), nee([]), nee([A], B)]).toEqual([A, B, undefined, B]);
   });
 
-  it('robe et bâton, en 4e comme en 5e (VDM 12 l.48 ; CRB 099 l.9)', () => {
+  it('robe et bâton, en 4e comme en 5e (VDM 73 l.11 ; CRB 099 l.9)', () => {
     const nes = [CAT, CAT5].flatMap((cat) => [ROBE, BATON].map((id) => itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(sorcier('s', [A]), cat), cat)?.spec));
     expect(nes).toEqual([A, A, A, A]);
   });
@@ -302,7 +302,7 @@ describe('lier son objet de sorcier à un autre de ses Domaines (`designerLObjet
     expect(JSON.stringify(dit.journal)).toContain(`"domaine":{"id":"${B}"}`);
   });
 
-  it('le bâton aussi, et en 5e (VDM 12 l.48 ; CRB 099 l.9)', () => {
+  it('le bâton aussi, et en 5e (VDM 73 l.11 ; CRB 099 l.9)', () => {
     for (const [cat, id] of [[CAT, BATON], [CAT5, ROBE], [CAT5, BATON]] as const) {
       const b = banc(sorcier('s', [A, B], [robe(A, true, cat, id)]), cat);
       expect(lier(b), id).toEqual([{ verbe: 'designerLObjet', args: ['robe', B] }]);
@@ -322,7 +322,7 @@ describe('lier son objet de sorcier à un autre de ses Domaines (`designerLObjet
   });
 });
 
-it('les trois robes et le bâton enchanté se lient à un Domaine, dans les deux éditions (VDM 12 l.23, l.48 ; CRB 099 l.9)', () => {
+it('les trois robes et le bâton enchanté se lient à un Domaine, dans les deux éditions (VDM 72 l.19, VDM 73 l.11 ; CRB 099 l.9)', () => {
   for (const cat of [catalogueDuBanc(), catalogueDuJeu5e()])
     for (const id of ['robe-de-sorcier-fonctionnelle', 'robe-de-sorcier-ordinaire', 'robe-de-sorcier-elaboree', 'baton-enchante']) expect(entreeDe('trappings', id, cat)?.specsSource, id).toBe('arcaneDomains');
 });

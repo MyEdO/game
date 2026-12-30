@@ -45,7 +45,7 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
+it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.164)', () => {
   const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
@@ -123,7 +123,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
     const halte = cycle(o);
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
-    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.170
+    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.164
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'cureDisease', count: 9 }] }]) });
     for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
       choisir('ouvrirLeRepos');
@@ -373,7 +373,7 @@ function auMarcheDuBois(o: PartieDeLHote): boolean {
   return achatDuBois(o) !== undefined;
 }
 
-it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
+it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 40)', () => {
   const { o } = premierePartie(auMarcheDuBois);
   const { zones, passer, agir, decider } = pilote(o);
   const etat = o.partie.etat;

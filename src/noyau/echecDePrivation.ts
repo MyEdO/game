@@ -1,6 +1,6 @@
 /**
  * L'échec d'un Test de Faim ou de Soif, raté la nuit ou imposé par l'aventure : le dé qu'il demande s'ouvre à la porte, un
- * échec après l'autre. LDB 18 l.338-342 ; CRB 037 l.63-67
+ * échec après l'autre. LDB 18 l.336-340 ; CRB 037 l.63-67
  */
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -28,7 +28,7 @@ function etapeDuDe(get: Get, hero: Combatant, besoin: Besoin, imposes: number, s
 }
 
 /** L'échec de `hero` à la privation `besoin`, celui d'un Test (`imposes` à 0) ou le premier des `imposes` jours imposés :
- *  joué, ou l'étape du dé qu'il demande. LDB 18 l.338-342 ; CRB 037 l.63-67 */
+ *  joué, ou l'étape du dé qu'il demande. LDB 18 l.336-340 ; CRB 037 l.63-67 */
 export function appliquerLEchecDePrivation(get: Get, set: Set, hero: Combatant, besoin: Besoin, imposes = 0): SortieDEchec {
   if (attendSonDestin(get(), hero)) return { applique: [], insert: [] };
   const de = hero.dead ? null : deDuProchainEchec(hero, besoin);
@@ -51,7 +51,7 @@ function joursSuivants(get: Get, set: Set, hero: Combatant, besoin: Besoin, impo
 }
 
 /** L'applier de l'étape `privationDe` : l'échec, ou l'Endurance perdue de l'affamé à zéro, au résultat de son dé.
- *  LDB 18 l.340, l.342 ; CRB 037 l.65-67 */
+ *  LDB 18 l.338, l.340 ; CRB 037 l.65-67 */
 export function appliquerLeDeDePrivation(get: Get, set: Set, step: CascadeStep, hero: Combatant): SortieDEchec {
   if (attendSonDestin(get(), hero)) return { applique: [], insert: [] };
   const besoin = garanti(step.meta?.besoin, step.id, 'besoin de la privation');

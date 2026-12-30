@@ -38,6 +38,7 @@ import {
   effectTableDie,
   emptyNarratif,
   entreeDe,
+  libelleDe as libelleDuCatalogue,
   entreeOuverte,
   estSpecialisable,
   especesOffertes,
@@ -237,7 +238,7 @@ function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, compete
 }
 
 /** Les choix de carrière de `ent` que le parcours `carrieres` tient encore : les Talents et les Compétences des carrières
- *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 11 l.17-21 */
+ *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 79 l.13-17 */
 function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> {
   const tenus = <T>(choix: Readonly<Record<string, T>> = {}) => Object.fromEntries(Object.entries(choix).filter(([id]) => id in carrieres));
   const [talents, competences] = [tenus(ent.talentsDeCarriere), tenus(ent.competencesDeCarriere)];
@@ -249,7 +250,7 @@ function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 't
 }
 
 /** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un, avec les choix qu'il tient encore
- *  (`choixTenus` ; PNJ de carrière, EDO 11 l.17-21). */
+ *  (`choixTenus` ; PNJ de carrière, EDO 79 l.13-17). */
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
   ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
@@ -310,7 +311,7 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
 }
 /** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
 export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
-  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: entreeDe('gods', id, catalogue())?.label ?? id }));
+  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */
@@ -447,11 +448,11 @@ function auCombat<K extends keyof NonNullable<SceneEntity['combat']>>(ent: Scene
   return Object.keys(neuf).length ? { ...reste, combat: neuf } : reste;
 }
 
-/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.85,
+/** La fiche de `ent` est-elle celle d'un individu nommé, que la variation laisse telle (`ficheNommee`) ? LDB 77 l.83,
  *  MyEdO/game#5883 */
 export const ficheDIndividuNomme = (ent: SceneEntity): boolean => ficheNommee(ent, () => undefined, catalogue());
 
-/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.109) si `oui`, tirées sur la graine
+/** `ent` aux Caractéristiques variées au spawn (`combat.randomChars`, LDB 77 l.107) si `oui`, tirées sur la graine
  *  `graine` (`combat.graineDuTirage`) si elle est donnée ; sinon au profil du livre. */
 export function varie(ent: SceneEntity, oui: boolean, graine?: number): SceneEntity {
   const tire = auCombat(ent, 'randomChars', oui ? true : undefined);
@@ -964,7 +965,7 @@ export function specialisationsDe(sorte: SorteSpecialisable, id: string): Choix[
   return estSpecialisable(type, id, catalogue()) ? choixDeLaSpec({ type, id }, catalogue()) : undefined;
 }
 
-/** Le Talent `id` prédit-il la mort de son porteur ? LDB 10 l.315 ; MyEdO/game#1621 */
+/** Le Talent `id` prédit-il la mort de son porteur ? LDB 10 l.313 ; MyEdO/game#1621 */
 const preditUneMort = (id: string): boolean => entreeDe('talents', id, catalogue())?.destinee !== undefined;
 
 /** `ent` où la Compétence (`skills`) ou le Talent (`talents`) `ref` que son auteur écrit prend la spécialisation
@@ -1246,13 +1247,13 @@ export const aLaBourse = (ent: SceneEntity, somme: Money | undefined): SceneEnti
   return Object.keys(neuf).length ? neuf : typeof v === 'object' ? undefined : v;
 });
 
-/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 11 l.44).
+/** Pourquoi la bourse de `ent` ne se tire pas, `undefined` si elle se tire : sans carrière, pas de Statut (EDO 79 l.38).
  *  MyEdO/game#5816 */
 export const refusDeTirerLaBourse = (ent: SceneEntity): string | undefined =>
   (Object.keys(parcoursDuPersonnage(ent)).length ? undefined : 'Sans carrière, pas de Statut : saisissez la somme à la main.');
 
 /** La somme que le noyau tire à la bourse de `ent` sur la graine `graine` : celle de la fiche d'un `ent` d'identifiant
- *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 11 l.44). MyEdO/game#5816 */
+ *  marqué de la graine, sans somme d'auteur (`argentDuPnj`, EDO 79 l.38). MyEdO/game#5816 */
 export function bourseTiree(ent: SceneEntity, graine: number): Money {
   const r = ficheDuPersonnage(aLaBourse(aLaGraine(ent, graine), undefined));
   return 'fiche' in r ? r.fiche.bourse : { gold: 0, silver: 0, brass: 0 };
@@ -1351,7 +1352,7 @@ function sansLesSortsHorsListes(ent: SceneEntity): SceneEntity {
   return auxSorts(ent, choisis.filter((id) => { const sp = entreeDe('spells', id, catalogue()); return sp && listes.some((l) => l.admet(sp)); }));
 }
 
-/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.681), retiré s'il est vide. MyEdO/game#5816 */
+/** `ent` au Domaine des Arcanes `domaine` (Magie des Arcanes, LDB 10 l.679), retiré s'il est vide. MyEdO/game#5816 */
 export const auDomaine = (ent: SceneEntity, domaine: string): SceneEntity => sansLesSortsHorsListes(auxTalentsDeLanceur(ent, talentsDeLanceur(TALENTS_DU_DOMAINE), domaine));
 /** `ent` au Dieu `dieu` (Béni, Invocation), Béni ajouté s'il ne tient ni l'un ni l'autre, ses sorts choisis qu'aucune
  *  liste n'admet plus retirés ; ses Bénédictions sont celles que la fiche donne à Béni (LDB 10, Béni). MyEdO/game#5816 */
@@ -1389,7 +1390,6 @@ export function aFaireEnMagie(ent: SceneEntity): string[] {
     ...sortsDuPersonnage(ent).listes.filter((l) => l.quota === undefined && !l.connus.length && l.reserve.length).map((l) => `choisissez ses sorts de ${l.libelle}, aucun n’est donné d’office`),
   ];
 }
-
 export { pionsDuPlacement } from '../../src/hote/editeur/placement';
 export { texteDeLEtat } from '../../src/hote/journal';
 

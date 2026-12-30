@@ -125,7 +125,7 @@ describe('testFixeSchema — aucun champ de décision', () => {
   });
 });
 
-describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.144, l.148)', () => {
+describe('Test fixe d’équipage (MDG 73 l.43-49, MDG 79 l.65, l.69)', () => {
   /** Le type d'équipage, lui, se restreint aux types qui déclarent leurs heures par Test : `ops-de-scene.test.ts`. */
   it('la difficulté reprend le nœud du Test fixe et du Flow', () => {
     expect(testFixeDEquipageSchema.shape.difficulty).toBe(testFixeSchema.shape.difficulty.unwrap());
@@ -160,7 +160,7 @@ describe.each(['argDifficulty', 'argGroup'])('%s — au seul Test de flux', (mar
   });
 });
 
-describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27', () => {
+describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 050 l.9', () => {
   const cat = catalogueDuProcessus();
   const OU = { skill: { id: 'orientation' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'savoir' }, duTrajet: true }] };
   const messages = (schema: Parameters<typeof parserSousCatalogue>[0], test: object): string[] => {
@@ -207,7 +207,7 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
   });
 });
 
-describe('`secret` — le Test que le noyau tire sans fenêtre ; LDB 23 l.118, CRB 048 l.90', () => {
+describe('`secret` — le Test que le noyau tire sans fenêtre ; LDB 23 l.116, CRB 048 l.90', () => {
   const messages = (test: object): string[] => {
     const r = parserSousCatalogue(testDeSceneSchema, { skill: { id: 'savoir' }, difficulty: 'intermediaire', secret: true, ...test }, catalogueDuProcessus());
     return r.success ? [] : r.error.issues.map((i) => i.message);
@@ -219,7 +219,7 @@ describe('`secret` — le Test que le noyau tire sans fenêtre ; LDB 23 l.118, C
   });
 });
 
-describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 02 l.176', () => {
+describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 13 l.51', () => {
   const oppose = (opposed: object) => ({ ...TEST_MINIMAL, opposed: { attacker: 'force', ...opposed } });
   it.each([['le Test de flux', flowTestSchema, oppose({})], ['le Test fixe', testFixeSchema, oppose({})], ['le Test de scène', testDeSceneSchema, oppose({ adversaire: { id: 'homme-du-guet' } })]] as const)('%s refuse `requireSL` avec `opposed`', (_, schema, OPPOSE) => {
     expect(parserSousCatalogue(schema, OPPOSE, catalogueDuProcessus()).success, 'témoin opposé').toBe(true);

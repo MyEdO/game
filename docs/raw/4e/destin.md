@@ -71,11 +71,11 @@ Les **Points supplémentaires** se répartissent librement entre Destin et Rési
 **Chance de départ = valeur de Destin initiale. Détermination de départ = valeur de Résilience initiale.**
 
 > « Votre Chance de départ est équivalente à votre Destin. Votre Détermination de départ est équivalente à votre Résilience. »
-> — LDB 05 l.430
+> — LDB 06 l.114
 
 Le talent **Destinée** (liste des talents Humains Reiklanders) est attribué lors de la création ; il peut accorder un Point de Destin supplémentaire — voir la description du talent dans le Chapitre 4.
 
-**Sources RAW** : `LDB 05 l.366-369` (tableau), `LDB 05 l.425-430` (règle de répartition et de définition des réserves initiales)
+**Sources RAW** : `LDB 06 l.50-53` (tableau), `LDB 06 l.109-114` (règle de répartition et de définition des réserves initiales)
 
 ---
 
@@ -237,15 +237,15 @@ Dépenser 1 Point de Détermination offre l'une de ces options, les trois du cha
 1. Demeurer **immunisé à Psychologie** jusqu'à la fin du **prochain Round**.
 2. **Ignorer tous les modificateurs** dus à une **Blessure critique** jusqu'au **début du prochain Round**.
 3. **Retirer un État**. Si l'État retiré est *À Terre*, regagner **1 Point de Blessure** au moment de se relever.
-4. **Ignorer les modificateurs négatifs de l'ivresse** jusqu'à la fin du **prochain Round** (`LDB 09 l.487`).
+4. **Ignorer les modificateurs négatifs de l'ivresse** jusqu'à la fin du **prochain Round** (`LDB 09 l.485`).
 
 > « Vous pouvez dépenser un Point de Détermination pour puiser dans vos réserves : affronter un Ogre terrifiant sans trembler ou ignorer les effets d'un coup extrêmement puissant. Voici les choix dont vous disposez : / Demeurer immunisé à Psychologie jusqu'à la fin du prochain Round. / Ignorer tous les modificateurs dus à une Blessure critique jusqu'au début du prochain Round. / Retirez un État : si vous retirez l'État À Terre, regagnez 1 Point de Blessure lorsque vous vous mettez debout. »
 > — LDB 17 l.57-61
 
 > « Vous pouvez dépenser 1 Point de Détermination pour ignorer les modificateurs négatifs de l'ivresse jusqu'à la fin du prochain Round (voir page 171). »
-> — LDB 09 l.487
+> — LDB 09 l.485
 
-**Sources RAW** : `LDB 17 l.56-61`, `LDB 09 l.487`
+**Sources RAW** : `LDB 17 l.56-61`, `LDB 09 l.485`
 
 **Voir aussi** : [`etats.md`](etats.md) pour la liste des États retirables.
 
@@ -351,30 +351,30 @@ Encore plus rare que l'octroi de Points de Destin. Uniquement pour des actions d
 
 #### Récupérer › Ta Motivation
 
-**Un mot ou une phrase** qui dit ce qui fait avancer ton Personnage. Tu la choisis à la création. (LDB 05 l.434)
+**Un mot ou une phrase** qui dit ce qui fait avancer ton Personnage. Tu la choisis à la création. (LDB 06 l.118)
 
-- **« Amateur de sensations fortes »** : tu regagnes de la Détermination en cherchant le danger. (LDB 05 l.436)
-- **« Protéger les faibles »** : en sauvant des gens, ou en risquant ta vie pour eux. (LDB 05 l.438)
-- **« Rebelle »** : en enfreignant les règles de tes supérieurs. (LDB 05 l.441)
+- **« Amateur de sensations fortes »** : tu regagnes de la Détermination en cherchant le danger. (LDB 06 l.120)
+- **« Protéger les faibles »** : en sauvant des gens, ou en risquant ta vie pour eux. (LDB 06 l.122)
+- **« Rebelle »** : en enfreignant les règles de tes supérieurs. (LDB 06 l.125)
 
 ### Preuves
 
 > « Votre Résilience s'accompagne aussi d'une Motivation. Votre Motivation peut être définie par un simple mot ou une phrase décrivant ce qui fait avancer votre Personnage. »
-> — LDB 05 l.422
+> — LDB 06 l.106
 
 La Motivation est choisie à la création (étape 3, « Choisir la Motivation »). Elle peut être affinée jusqu'à l'étape 8 (« Donner vie à votre Personnage »). Elle a deux rôles mécaniques :
 
 1. **Conditions de récupération de Détermination** : agir en accord avec la Motivation permet de regagner des Points de Détermination.
 2. **Conditions de récupération de Résilience** : des actes majeurs conformes à la Motivation peuvent valoir un Point de Résilience permanent (décision du MJ).
 
-**Exemples officiels** (LDB 05 l.436-442) :
+**Exemples officiels** (LDB 06 l.120-126) :
 - Gustavus, Érudit : « Amateur de sensations fortes » — regagne de la Détermination en cherchant le danger.
 - Clotilda, Chevalier : « Protéger les faibles » — regagne de la Détermination en sauvant autrui.
 - Ebba, Sorcière : « Rebelle » — regagne de la Détermination en enfreignant les règles de ses supérieurs.
 
 Autres exemples listés : Perfectionniste, Protectrice, Homme de paix, Martyr pénitent, Esprit brillant.
 
-**Sources RAW** : `LDB 05 l.421-445`
+**Sources RAW** : `LDB 06 l.105-129`
 
 **Implémente :** [État calculé](../implemente.generated.md#4edestinmotivation)
 

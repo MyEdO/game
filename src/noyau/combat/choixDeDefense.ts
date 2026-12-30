@@ -28,7 +28,7 @@ import { defenseEnv } from './environnement';
 import { bouclierDuBinomeEnJeu } from './surnombre';
 
 /** La défense de `defender` par la Compétence que lui ouvre la station qu'il tient d'un véhicule en marche
- *  (`combatSubstitute`), celle de plus haute valeur ; `undefined` sans aucune. EDOC 07 l.314 */
+ *  (`combatSubstitute`), celle de plus haute valeur ; `undefined` sans aucune. EDOC 047 l.5 */
 export function substitutDeLaStation(defender: Combatant, combatants: readonly Combatant[], cat: Catalogue): SubstitutionJetee | undefined {
   const ouvertes = combatSubstitute(defender, null, 'defense', cat, vehiculeDeBord(combatants, defender, cat)).map(({ skillId }): RefDesignee => ({ id: skillId }));
   const competence = maxBy(ouvertes, (skill) => testValue(defender, { skill }, undefined, cat))?.item;
@@ -37,7 +37,7 @@ export function substitutDeLaStation(defender: Combatant, combatants: readonly C
 
 /** La réaction de `defender` à une Melee Attack jouée contre `contre` : la meilleure de celles qu'il a (`meilleureDefense`),
  *  l'Esquive seule quand il ne pare pas (`esquiveSeule`), et avec `combatants` la Compétence de sa station
- *  (`substitutDeLaStation`). LDB 13 l.161-167 ; EDOC 07 l.314 */
+ *  (`substitutDeLaStation`). LDB 13 l.161-167 ; EDOC 047 l.5 */
 export function defenseChoisie(defender: Combatant, cat: Catalogue, contre: ContexteDeDefense, combatants: readonly Combatant[] = []): DefenseCandidate {
   const armees: ModeDeDefenseArmee[] = sansEsquive(defender) ? ['parade'] : esquiveSeule(defender, cat) ? ['esquive'] : ['parade', 'esquive'];
   const sub = substitutDeLaStation(defender, combatants, cat);
@@ -59,7 +59,7 @@ export function contexteEnMelee(s: JeuAvecCatalogue, defenseur: Combatant, attaq
 }
 
 /** La défense de `cible` contre le tir de `arme` par `attaquant`, à `distance` cases (`bestRangedDefense`), `undefined`
- *  sans opposition, et ses lignes de contexte à l'arme qui parera. LDB 13 l.135 ; LDB 14 l.40-44, l.79, l.184 ; CRB 024 l.31 */
+ *  sans opposition, et ses lignes de contexte à l'arme qui parera. LDB 13 l.135 ; LDB 14 l.40-44, l.79, l.182 ; CRB 024 l.31 */
 export function defenseAuTir(
   s: JeuAvecCatalogue, attaquant: Combatant, cible: Combatant, arme: Weapon, distance: number,
 ): { meilleure: ReturnType<typeof bestRangedDefense>; lignes: LignesDeDefense } {
@@ -79,7 +79,7 @@ export function cleDeLaMeilleureDefense(c: Combatant, cat: Catalogue): string | 
 /** Les Compétences dont `c` peut se défendre sur le champ, chacune une fois : la Parade de l'arme principale puis de chaque
  *  arme de mêlée tenue, l'Esquive, celle que lui ouvre un adversaire ou sa station, et la Langue du Contresort ; aucune quand
  *  la règle `combat-sur-la-defensive` est éteinte.
- *  LDB 13 l.108-110, l.161-167 ; LDB 09 l.207, l.287 ; EDOC 07 l.314 ; CRB 034 l.43-45 ; LDB 46 l.156-162 */
+ *  LDB 13 l.108-110, l.161-167 ; LDB 09 l.207, l.287 ; EDOC 047 l.5 ; CRB 034 l.43-45 ; LDB 46 l.159-165 */
 export function competencesDeDefense(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): RefDesignee[] {
   if (!regleActive('combat-sur-la-defensive', cat)) return [];
   const parantes = esquiveSeule(c, cat) && !sansEsquive(c) ? [] : [undefined, ...c.weapons.filter((w) => w.type === 'melee')];

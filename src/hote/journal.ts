@@ -393,7 +393,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'pousser': return 'annule' in g
       ? t('journal.geste.pousser.annule', { name, engin: g.engin.nom })
       : t('journal.geste.pousser', { name, engin: g.engin.nom, distance: distanceEnMots(g.cases, g.echelle) });
-    // MDG 14 l.9, l.39, l.128
+    // MDG 72 l.5, l.34, MDG 73 l.73
     case 'lacherLaBordee': {
       const params = { name, cible: g.cible.nom, bord: t(`bord.${g.bord}`), pieces: g.pieces, s: pluriel(g.pieces) };
       return g.chef ? t('journal.geste.lacherLaBordee.chef', { ...params, chef: g.chef.nom }) : t('journal.geste.lacherLaBordee', params);
@@ -503,7 +503,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
 }
 
 /** La phrase de la partie de taverne close `j` : le jeu, ses camps, l'issue, et le score dans la forme jouée (`partie`)
- *  ou l'abandon du joueur. NADJ 16 l.11 */
+ *  ou l'abandon du joueur. NADJ 54 l.11 */
 function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>): string {
   const { joueur: mien, adversaire: sien } = j.resultat.dr;
   const { rounds } = j.resultat;
@@ -548,7 +548,7 @@ function texteDeLEffetDeBataille(e: EffetDeBataille): string {
 /** Une somme en sous de cuivre, à l'écran. */
 const argent = (sous: number): string => formatMoney(fromBrass(sous));
 
-/** La sanction du lanceur que déclare le jeu de taverne `jeu`, lue dans son entrée déclarée. NADJ 16 l.111 */
+/** La sanction du lanceur que déclare le jeu de taverne `jeu`, lue dans son entrée déclarée. NADJ 64 l.7 */
 const sanctionDuJeu = (jeu: Extract<CompteDeFlux, { quoi: 'sanction' }>['jeu']) => garanti(entreeDe('tavernGames', jeu.id, catalogueDu({}))?.throwerPenalty, jeu.id, 'sanction du jeu');
 
 /** La clé de chaque issue d'un indice. */
@@ -686,7 +686,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
   }
 }
 
-/** La phrase d'une Faveur, par son issue ; une rupture payée d'un Échelon dit le Statut où elle ramène. LDB 23 l.139-151 ;
+/** La phrase d'une Faveur, par son issue ; une rupture payée d'un Échelon dit le Statut où elle ramène. LDB 23 l.137-149 ;
  *  CRB 048 l.206 */
 function texteDeLaFaveur(e: Extract<EntreeDuJournal, { sorte: 'faveur' }>): string {
   const params = { name: e.nom, level: e.niveau, owedTo: e.owedTo };
@@ -695,7 +695,7 @@ function texteDeLaFaveur(e: Extract<EntreeDuJournal, { sorte: 'faveur' }>): stri
   return t(`favor.${e.issue}`, params);
 }
 
-/** La phrase d'un fait des lignes de grappin. MSRC 14 l.159-161 ; EDO 11 l.95 */
+/** La phrase d'un fait des lignes de grappin. MSRC 43 l.68-70 ; EDO 80 l.17 */
 function texteDuGrappin(f: FaitDuGrappin): string {
   switch (f.genre) {
     case 'tient': return t('grappins.tientSaLigne', { name: f.nom });
@@ -909,12 +909,12 @@ function teteDuCoup(e: EntreeDuCoup): string {
   switch (i.genre) {
     // CRB 025 l.25
     case 'manque': return i.sort ? t('touche.sortDejoue', { attaquant: i.attaquant, sort: refLabel('spells', i.sort), cible: i.cible }) : t('touche.manque', { attaquant: i.attaquant, cible: i.cible });
-    // EERC 030 l.39 ; EDOC 12 l.102
+    // EERC 030 l.39 ; EDOC 084 l.51
     case 'localisationAbsente': return t('touche.localisationAbsente', { attaquant: i.attaquant, cible: i.cible, lieu: locationLabel(i.lieu, i.forme) });
     case 'echangeNeutre': return t('touche.echangeNeutre', { attaquant: i.attaquant, cible: i.cible });
     case 'rateEtAvantage': return t('touche.rateEtAvantage', { attaquant: i.attaquant, cible: i.cible, gain: libelleDeLUnite('fragmentDeGain', { n: i.n }, i.unite) });
     case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
-    // LDB 62 l.272
+    // LDB 62 l.270
     case 'repoussement': return t('cf.repoussement', { name: i.attaquant, foe: i.cible, meters: i.metres, bloque: i.bloque ? t('cf.repoussementBloque') : '' });
     // CRB 021 l.592
     case 'repousseAuBouclier': return t('cf.repousseAuBouclier', { name: i.attaquant, foe: i.cible });
@@ -929,7 +929,7 @@ function teteDuCoup(e: EntreeDuCoup): string {
   }
 }
 
-/** La ligne d'une incantation. LDB 46 l.22-24, l.28-32 ; VDM 02 l.55 ; #98 */
+/** La ligne d'une incantation. LDB 46 l.22-24, l.28-32 ; VDM 10 l.55 ; #98 */
 function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
@@ -943,7 +943,7 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
   }
 }
 
-/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.111 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36 */
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 */
 function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
@@ -954,7 +954,7 @@ function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   }
 }
 
-/** La ligne d'un Round de Focalisation, et son critique. LDB 46 l.128-132, l.136 ; VDM 02 l.145 */
+/** La ligne d'un Round de Focalisation, et son critique. LDB 46 l.131-135, l.139 ; VDM 10 l.145 */
 function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
@@ -966,7 +966,7 @@ function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisatio
   }
 }
 
-/** La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux : sa table, son jet, sa rangée. LDB 46 l.34-80 ;
+/** La ligne d'un tirage d'Incantation Imparfaite ou de Colère des dieux : sa table, son jet, sa rangée. LDB 46 l.34-83 ;
  *  LDB 40 l.52-86 */
 const texteDuTirage = (f: TirageDeFiasco): string =>
   t('fiasco.tirage', { gravite: t(LIBELLE_DE_GRAVITE[f.gravite]), jet: f.jet, rangee: libelleDeLaCible(f.rangee) });
@@ -984,15 +984,15 @@ function texteDeLaPlaie(e: Extract<EntreeDuJournal, { sorte: 'plaie' }>): string
   }
 }
 
-/** La ligne d'une Blessure critique : sa Localisation, sa rangée, sa létalité. LDB 18 l.53 ; AA 07 l.32 */
+/** La ligne d'une Blessure critique : sa Localisation, sa rangée, sa létalité. LDB 18 l.53 ; AA 45 l.11 */
 function texteDuCritique(c: CritiqueDuCombattant): string {
   const phrase = t('critique.ligne', { lieu: locationLabel(c.localisation, c.forme), rangee: libelleDeLaCible(c.rangee) });
   return ponctuee(c.mortelle ? t('critique.mortelle', { phrase }) : phrase);
 }
 
-/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 13 l.582), ou la coque — le
- *  repli d'un coup à l'Équipage sans marin exposé (MSRC 07 l.70), sa Localisation, sa rangée, l'Indice d'Éclats qui
- *  s'applique, la pièce mise hors service (EW 17 l.32), les stations visées que la coque n'a pas (MSRC 07 l.94). MDG 13 l.662/694 ; MSRC 07 l.72-94 */
+/** La ligne d'un Critique de navire : le marin exposé qui encaisse le coup à l'Équipage (MDG 68 l.20), ou la coque — le
+ *  repli d'un coup à l'Équipage sans marin exposé (MSRC 29 l.27), sa Localisation, sa rangée, l'Indice d'Éclats qui
+ *  s'applique, la pièce mise hors service (EW 17 l.32), les stations visées que la coque n'a pas (MSRC 29 l.51). MDG 70 l.13/45 ; MSRC 29 l.29-51 */
 function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   if (c.marin !== undefined) return t('shipCrit.crewExpose', { name: c.marin });
   const phrase = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: c.localisation }), label: libelleDeLaCible(c.rangee) });
@@ -1005,13 +1005,13 @@ function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   ].join(' ');
 }
 
-/** La ligne d'un Critique de Structure : sa rangée, Triviale ou Effondrement. AA 10 l.116-127 */
+/** La ligne d'un Critique de Structure : sa rangée, Triviale ou Effondrement. AA 77 l.24-35 */
 function texteDuCritiqueDeStructure(c: CritiqueDeStructure): string {
   const phrase = t('structCrit.line', { label: libelleDeLaCible(c.rangee) });
   return ponctuee(c.effondree ? t('structCrit.effondree', { phrase }) : c.triviale ? t('structCrit.triviale', { phrase }) : phrase);
 }
 
-/** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
+/** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 77 l.7 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
   if (s) return t('touche.mitigationStructure', { be: s.be, mult: s.mult, taille: SIZE_LABEL[s.taille], tailleAttaquant: SIZE_LABEL[s.tailleAttaquant], total: s.be * s.mult });
@@ -1021,7 +1021,7 @@ function libelleDeMitigation(touche: ToucheDuCoup): string {
 }
 
 /** La ligne de touche : Localisation, Dégâts et Blessures, marque Critique, Localisation relancée ; sans prise ni Dégâts
- *  sur la cible, la ligne ne chiffre rien. LDB 14 l.159 ; LDB 43 l.107 ; LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 85 l.134, l.174 */
+ *  sur la cible, la ligne ne chiffre rien. LDB 14 l.157 ; LDB 43 l.107 ; LDB 18 l.53, l.55 ; AA 45 l.11 ; LDB 85 l.134, l.174 */
 function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { chiffres: unknown }>['chiffres'], sansPrise: Extract<EntreeDuCoup, { chiffres: unknown }>['sansPrise'], transferee: boolean): string {
   if (sansPrise === 'ethere') return t('touche.ethere', { attaquant: touche.attaquant, cible: touche.cible });
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
@@ -1038,11 +1038,11 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
   const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures, s: pluriel(blessures) });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
-  // LDB 14 l.159
+  // LDB 14 l.157
   return sansPrise === 'empoignade' ? `${dite} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : dite;
 }
 
-/** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.106, l.116 ; LDB 43 l.107 ; LDB 47 l.277 */
+/** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.104, l.114 ; LDB 43 l.107 ; LDB 47 l.275 */
 function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: PlayerText | null): string {
   const visee = (): PlayerText => garanti(cible, i.genre, 'cible du coup');
   switch (i.genre) {
@@ -1059,7 +1059,7 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
 const caracteristiquesTirees = (tirees: Record<(typeof CHAR_KEYS)[number], number>): string =>
   CHAR_KEYS.filter((k) => tirees[k] > 0).map((k) => `${CHAR_LABELS[k]} ${tirees[k]}`).join(', ');
 
-/** Le texte de ce que devient le facteur environnemental `label` d'une bataille de masse. ADE II 08 l.309-322 */
+/** Le texte de ce que devient le facteur environnemental `label` d'une bataille de masse. ADE II 29 l.200-213 */
 function texteDeLAlea(detail: Extract<Extract<EntreeDuJournal, { sorte: 'donnee' }>['detail'], { nature: 'aleaDeBataille' }>, label: string): string {
   switch (detail.suite) {
     case undefined: return t('mbf.hazard', { label });
@@ -1289,7 +1289,7 @@ function effetDeLaFiche(fiche: string): string {
 export const libelleDuTraumatisme = (x: FaitDeSequelle['fiches'][number]): string =>
   ('marque' in x ? x.marque : libelleDeSequelle(traumaFicheById(x.fiche)));
 
-/** La phrase d'une étape de convalescence. LDB 18 l.204, l.222, l.231 ; CRB 038 l.240 */
+/** La phrase d'une étape de convalescence. LDB 18 l.202, l.220, l.229 ; CRB 038 l.240 */
 function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'label' | 'loc', string>): string {
   switch (e.etape) {
     case 'remission': return t(e.crb ? 'tra.remissionCrb' : 'tra.remission', de);
@@ -1301,7 +1301,7 @@ function texteDeConvalescence(e: EtapeDeConvalescence, de: Record<'name' | 'labe
 }
 
 /** La phrase d'une pose de séquelles, ses fiches jointes, chacune précédée de ses unités au-delà d'une ; d'une escalade,
- *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.251, l.273, l.277). */
+ *  la séquelle atteinte, son effet et ce qui l'atteint (LDB 18 l.249, l.271, l.275). */
 function texteDeSequelle(f: FaitDeSequelle, name: string): string {
   const loc = locationLabel(f.localisation, f.forme);
   if ('convalescence' in f) return texteDeConvalescence(f.convalescence, { name, label: libelleDuTraumatisme(f.fiches[0]), loc });
@@ -1330,7 +1330,7 @@ const TEXTE_DE_PRIVATION = {
 /** Les dés d'un jet, nommés sans compte pour un seul. */
 const nomDesDes = (d: Extract<EntreeDuJournal, { sorte: 'dePose' }>['des']): string => `${d.n > 1 ? d.n : ''}d${d.sides}`;
 
-/** La phrase d'une Exposition : les heures avant la mort, sa pénalité, ou le Désavantage qu'elle impose au régime du cœur 5e. LDB 18 l.330, l.334 ;
+/** La phrase d'une Exposition : les heures avant la mort, sa pénalité, ou le Désavantage qu'elle impose au régime du cœur 5e. LDB 18 l.328, l.332 ;
  *  CRB 037 l.57-59 */
 function texteDExposition(f: Extract<FaitApplique, { genre: 'privation'; besoin: 'froid' | 'chaleur' }>, name: string): string {
   if ('heuresAvantMort' in f) return t('exp.heuresAvantMort', { name, heures: f.heuresAvantMort });
@@ -1344,7 +1344,7 @@ function texteDExposition(f: Extract<FaitApplique, { genre: 'privation'; besoin:
     : t(textes.tombe, { name, caracs: exposureFirstFailChars(f.besoin) });
 }
 
-/** La phrase d'une privation d'air : privé d'air, le souffle qui reste, ou les Rounds avant la mort. LDB 18 l.344-346 */
+/** La phrase d'une privation d'air : privé d'air, le souffle qui reste, ou les Rounds avant la mort. LDB 18 l.342-344 */
 function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin: 'air' }>, name: string): string {
   const textes = TEXTE_DE_PRIVATION.air;
   if ('souffle' in f) return t(textes.souffle, { name, s: f.souffle });
@@ -1352,7 +1352,7 @@ function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.176, l.200 ; EDOC 08 l.122 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.75 */
 function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
@@ -1363,7 +1363,7 @@ function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: st
   }
 }
 
-/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 08 l.122 ; LDB 41 l.84 ; LDB 20 l.200 */
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.194 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });
@@ -1373,7 +1373,7 @@ function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
 
 /** La phrase d'un Test de Résistance à l'alcool raté : les échecs et leur pénalité, puis la rangée du Tableau d'Ivresse
  *  tirée, son texte lu au Codex (AGENTS.md règle 5), son libellé sans texte ; ou celle du dessoûlage et de son délai.
- *  LDB 09 l.475, l.485 ; CRB 028 l.212 */
+ *  LDB 09 l.473, l.483 ; CRB 028 l.212 */
 function texteDIvresse(f: FaitDIvresse, name: string): string {
   if (f.valeur === -1) return t('drunk.soberUp', { name, duree: texteDeDuree(f.duree) });
   const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre);
@@ -1438,7 +1438,7 @@ export const texteDesQualites = (qualites: readonly { id: string; arg?: string }
   listeEt(qualites.map((q) => t('codex.guillemets', { nom: qualityRefLabel(q, catalogueDu({})) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
- *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326 */
+ *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78 */
 function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['designe'], name: string, source: string | undefined): string {
   switch (d.quoi) {
     case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
@@ -1463,7 +1463,7 @@ export function nomDeLAcquis(a: Acquis): string {
 }
 
 /** La phrase d'une progression acquise, dite hors carrière quand le fait le porte. LDB 07 l.91-148 ; LDB 46 l.14-20 ;
- *  ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+ *  ACE 93 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: string): string {
   const hors = f.horsCarriere ? t('journal.acquis.horsCarriere') : '';
   const a = f.acquis;
@@ -1543,14 +1543,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
     case 'maladie': return texteDeMaladie(f, name);
-    case 'mutation': {
-      const note = entreeDe('mutations', f.id, catalogueDu({}))?.note;
-      const params = { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) };
-      return note ? t('journal.mutation.note', { ...params, note }) : t('journal.mutation', params);
-    }
+    case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'chute': return f.table
-      ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id, catalogueDuProcessus())?.label ?? f.table.id })
+      ? t('journal.chute.table', { name, m: f.valeur, table: garanti(findFallTable(f.table.id, catalogueDuProcessus()), f.table.id, 'table de chute').label })
       : t('journal.chute', { name, m: f.valeur });
     case 'martyr': return t('cf.martyrEncaisse', { priest: f.pretre, name });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);

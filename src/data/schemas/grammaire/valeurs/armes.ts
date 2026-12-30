@@ -5,7 +5,7 @@ import { REACH_LABELS, REACH_VARIABLE } from '../../../../engine/types';
 import { ref } from '../ref';
 import { enumNomme } from './enums';
 
-/** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.156-164) ou
+/** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.154-162) ou
  *  « Variable » (Arme improvisée, l.31). Vocabulaire FERMÉ, validé au CHARGEMENT (fail-fast) : hors de
  *  cette liste, `reachIdOf` ne rendrait aucun rang et toute règle d'Allonge se tairait en silence. */
 export const reachSchema = z.enum([REACH_VARIABLE, ...Object.values(REACH_LABELS)]);
@@ -57,7 +57,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   improvisedWithoutCharge: z.boolean().optional(),
   irreparable: z.boolean().optional(),
   accrocheAvec: ref('trapping').optional(),
-  /** AA 08 l.442, l.472 */
+  /** AA 62 l.11, l.40 */
   dechargeSurMaladresse: enumNomme({ porteur: 'dans le corps du porteur', derriere: 'sur qui se tient derrière lui' }).optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },

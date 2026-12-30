@@ -50,7 +50,7 @@ describe('la sélection de la forge', () => {
     expect([...disponibilites].sort()).toEqual([...OUVERTES[3]].sort());
   });
 
-  it('une arme à une main dont le Groupe oppose sans malus de main secondaire s’y tient, une autre non (LDB 62 l.151)', () => {
+  it('une arme à une main dont le Groupe oppose sans malus de main secondaire s’y tient, une autre non (LDB 62 l.149)', () => {
     const tenue = (id: string) => article(id).tenue;
     expect([tenue('main-gauche'), tenue('filet-leste'), tenue('arme-simple')]).toEqual(['secondaire', 'main', 'main']);
   });

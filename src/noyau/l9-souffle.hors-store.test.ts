@@ -1,6 +1,6 @@
 /**
- * Sort Souffle et Vomi bileux : LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101 ; LDB 85 l.302, l.320-329, l.445 ;
- * LDB 10 l.1026 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
+ * Sort Souffle et Vomi bileux : LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104 ; LDB 85 l.302, l.320-329, l.445 ;
+ * LDB 10 l.1022 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -40,7 +40,7 @@ const INFECTION = {
   condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
   alors: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: ops([{ op: 'contractDisease', disease: { id: 'infection-du-sang' } }]) },
 };
-/** ZI 03 l.27, à la forme de sa donnée. */
+/** ZI 14 l.27, à la forme de sa donnée. */
 const ENDORT = {
   kind: 'si',
   condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 },
@@ -86,7 +86,7 @@ const LIVRE = {
   'traits.json': [...(livre['traits.json'] ?? []), ...TRAITS] as never,
 };
 const CAT = catalogueDeTest(LIVRE);
-/** VDM 02 l.198 */
+/** VDM 10 l.198 */
 const CAT_VDM = catalogueDeTest({ ...LIVRE, regles: { ...LIVRE.regles, 'magie-vdm-incantation': true } });
 
 const SCENE = { id: 's', label: 'Plaine', dimensions: { w: 12, h: 3 }, layers: [{ z: 0, tiles: Array(36).fill('sol') }], entities: [], dialogues: [], triggers: [] } as unknown as Scene;
@@ -141,7 +141,7 @@ const sousLeNi = (): EntreeDuJournal[] => [...entrees, ...get().battle!.log.map(
   .filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi');
 const infecte = (id: string) => (relu(id).diseases ?? []).some((d) => d.id === 'infection-du-sang');
 
-describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101)', () => {
+describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('chaque victime subit BE + DR tel qu’elle le subit + BFM, PA ignorés, Empoisonné (LDB 85 l.302)', () => {
@@ -189,7 +189,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   });
 });
 
-describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80)', () => {
+describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.74-76)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('le Sort du catalogue : Souffle opposé au Bonus d’Endurance et au DR, PA ignorés, Poison (LDB 51 l.17)', () => {
@@ -217,7 +217,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80
   });
 });
 
-describe('Projectile d’un Sort Souffle sur un héros — étape de défense (LDB 85 l.320 ; LDB 46 l.101)', () => {
+describe('Projectile d’un Sort Souffle sur un héros — étape de défense (LDB 85 l.320 ; LDB 46 l.104)', () => {
   it('le héros touché subit les Dégâts du Projectile au DR qu’il en subit, comme une victime silencieuse', () => {
     const h = victime('h', 'groupe', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
     incanter(combat('ennemis', [h]), 'poison-de-test', relu('h'), 4);
@@ -300,7 +300,7 @@ describe('Projectile d’un Sort Souffle sous son NI (LDB 46 l.24 ; LDB 85 l.302
   });
 });
 
-describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 02 l.198 ; VDM 02 l.68)', () => {
+describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 10 l.198 ; VDM 10 l.68)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('la Surincantation ouvre l’axe Dégâts au Sort Souffle', () => {
@@ -315,7 +315,7 @@ describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 02 l.
   });
 });
 
-describe('Type de Souffle à effet sur toute cible blessée (ZI 03 l.27)', () => {
+describe('Type de Souffle à effet sur toute cible blessée (ZI 14 l.27)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('une cible sans Blessures restantes que le Souffle blesse teste', () => {

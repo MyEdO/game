@@ -158,7 +158,7 @@ describe('les Blessures d’un Miracle (CRB 021 l.316)', () => {
   });
 });
 
-describe('ce qu’un Talent ajoute à un Miracle ne se compte qu’une fois par cible (LDB 10 l.554 ; LDB 43 l.121 ; CRB 021 l.316)', () => {
+describe('ce qu’un Talent ajoute à un Miracle ne se compte qu’une fois par cible (LDB 10 l.552 ; LDB 43 l.121 ; CRB 021 l.316)', () => {
   const DOUBLE_TOUCHE = [{ op: 'wounds', amount: 5 }, { op: 'wounds', amount: 2 }];
   const perte = (talents: object[], liste: object[], sort: string = MIRACLE.id, soi = false) => {
     const auteur = pion('a', 'groupe', 1, { talents }), cible = soi ? auteur : pion('c', 'ennemis', 2);

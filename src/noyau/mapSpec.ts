@@ -118,13 +118,13 @@ export interface WallSpec extends WallOverlay {
   crossable?: boolean;
   /** Hauteur d'ALLÈGE (m) de CETTE arête franchissable (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
   allege?: number;
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 01 l.231`) :
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 09 l.153`) :
    *  valeur de CETTE fenêtre, offerte au saut seulement sous sa hauteur réelle. Exige `crossable`. */
   suspendu?: number;
-  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 08 l.404`) : masquée en jeu tant qu'elle n'est pas révélée.
+  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 58 l.241`) : masquée en jeu tant qu'elle n'est pas révélée.
    *  Exige `door` ; la porte est posée FERMÉE (`closed`). Arête cardinale seulement. Porte sa
    *  `difficulty` (Test de Perception, `LDB 12 l.137`) et sa `face` découvrable — `porteuse` (la case
-   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 07 l.263`). */
+   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 51 l.106`). */
   secret?: WallSecret;
   /** Ce qui tient la porte fermée (`WallSeg.verrous`). Exige `door` ; la porte est posée FERMÉE. */
   verrous?: WallSeg['verrous'];
@@ -174,11 +174,11 @@ export interface EncounterSpec {
   /** Rencontre invisible en exploration jusqu'au combat (embuscade visuelle) — pose `combat.hiddenUntilCombat`
    *  sur les entités enrôlées via `enemies`. Défaut false (visibles, RAW). */
   hidden?: boolean;
-  /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
+  /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
   maneuverability?: EncounterDef['maneuverability'];
-  /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
+  /** Avantage initial — Menace (AA 84 l.51-63), cf. `EncounterDef.threat`. */
   threat?: EncounterDef['threat'];
-  /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
+  /** Avantage initial — Terrain (AA 84 l.51-63), cf. `EncounterDef.terrain`. */
   terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;

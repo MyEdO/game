@@ -9,7 +9,7 @@ export const jets = {
   'difficulty.complexe': 'Complexe',
   'difficulty.difficile': 'Difficile',
   'difficulty.tresDifficile': 'Très Difficile',
-  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO App.2 l.156-165).
+  // Difficultés extrêmes de L'Ennemi dans l'Ombre (EDO 81 l.55-64).
   'difficulty.presqueImpossible': 'Presque Impossible',
   'difficulty.impossible': 'Impossible',
   // Une Difficulté de l'échelle avec son modificateur de valeur (4e) ou de DR (5e) (`libelleDeDifficulte`).
@@ -17,7 +17,7 @@ export const jets = {
   'difficulty.cranDR': '{nom} ({mod} DR)',
   'difficulty.montantDR': '{mod} DR',
   // Difficulté COMBINÉE : le modificateur que composent les circonstances quand il ne tombe sur aucun
-  // cran de l'échelle (LDB 14 l.91-96 en nomme la combinaison, pas ce résultat) — terme validé par
+  // cran de l'échelle (LDB 14 l.89-94 en nomme la combinaison, pas ce résultat) — terme validé par
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne

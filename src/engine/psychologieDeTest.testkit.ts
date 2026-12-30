@@ -14,7 +14,7 @@ const groupe = (id: string) => ({ id, type: 'groups', label: `Groupe ${id}` }) a
 export const LIVRE_DE_LA_PSYCHOLOGIE = {
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { type: 'reglesOptionnelles', id: 'psycho-acquisition-optionnelle', label: 'Acquisition de Traits psychologiques', ref: 'ADE II 09 l.3', group: 'Psychologie', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'psycho-acquisition-optionnelle', label: 'Acquisition de Traits psychologiques', citation: 'ADE II 30 l.3', group: 'Psychologie', kind: 'flag', default: false },
   ],
   'psychology.json': [
     psy('peur', { resolution: 'etendu' }),

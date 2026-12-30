@@ -1,5 +1,5 @@
 /** Les entrées de Niveau en jeu, par la vue d'avancement et les verbes du noyau : un alternatif et le niveau qu'il remplace, l'entrée
- *  dans une carrière qui en prolonge une autre, le plan automatique. LDB 07 l.111-148 ; LDB 23 l.141 ; CRB 048 l.45 ; #7492 */
+ *  dans une carrière qui en prolonge une autre, le plan automatique. LDB 07 l.111-148 ; LDB 23 l.139 ; CRB 048 l.45 ; #7492 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';

@@ -1,5 +1,5 @@
 /** Ce qu'une incantation réussie tranche encore sur ses cibles avant de s'appliquer : le Test de contact, puis le choix de
- *  la Localisation ou de l'objet visé. LDB 46 l.105 ; VDM 02 l.99-103 ; CRB 070 l.35-37 ; CRB 071 l.65, l.444 ; #2669 */
+ *  la Localisation ou de l'objet visé. LDB 46 l.108 ; VDM 10 l.99-103 ; CRB 070 l.35-37 ; CRB 071 l.65, l.444 ; #2669 */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -73,19 +73,19 @@ type SortEffectif = NonNullable<ReturnType<typeof effectiveSpellOf>>;
 interface VoieDuContact { sujet: SujetContextualise; arme?: Weapon; montee: RollLineParts }
 
 /** Ce qui pèse sur le contact que `lanceur` établit de `arme` sur `cible`, outre ses lignes `propres`. Ce n'est pas une
- *  attaque : ni Atout ni Défaut d'arme. VDM 02 l.103 ; LDB 14 l.48 ; LDB 85 l.366 */
+ *  attaque : ni Atout ni Défaut d'arme. VDM 10 l.103 ; LDB 14 l.48 ; LDB 85 l.366 */
 function modificateursDuContact(get: Get, lanceur: Combatant, cible: Combatant, arme: Weapon, propres: readonly ModLine[]) {
   const cat = get().catalogue;
   const m: ModificateursDuTest = { mods: [...propres], modsDR: [], sources: [] };
   const { env, flankRear } = attackEnv(get, lanceur, cible, arme);
-  verser(m, ...env, ...incomingAttackLines(cible, 'melee', { attaquant: lanceur, flankRear, deja: env }, cat), weaponReachPenalty(arme, cible.weapons.find((w) => w.type === 'melee'), cat), ...cibleSansVue(cible)); // LDB 62 l.172 ; CRB 038 l.268
+  verser(m, ...env, ...incomingAttackLines(cible, 'melee', { attaquant: lanceur, flankRear, deja: env }, cat), weaponReachPenalty(arme, cible.weapons.find((w) => w.type === 'melee'), cat), ...cibleSansVue(cible)); // LDB 62 l.170 ; CRB 038 l.268
   if (!lanceur.swarm && !cible.swarm && sizeGap(lanceur.size, cible.size, cat) < 0) verser(m, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   return { surLaCible: m.mods, surLeDR: m.modsDR, sources: m.sources, plafond: 'difficultes' as const };
 }
 
 /** Les voies par lesquelles `lanceur` peut toucher `cible` de `spell` d'où il est : sa main, à la Compétence du Test de la
  *  règle ou à celles qu'elle admet (`contactPar`), et chaque arme qui prolonge son contact, à la sienne.
- *  LDB 46 l.105 ; VDM 02 l.103 ; CRB 070 l.35 */
+ *  LDB 46 l.108 ; VDM 10 l.103 ; CRB 070 l.35 */
 function voiesDuContact(get: Get, lanceur: Combatant, cible: Combatant, spell: SortEffectif, difficulty: Difficulty): VoieDuContact[] {
   const { catalogue: cat, scene } = get();
   const whenHolds = conditionsTenues(get());
@@ -114,7 +114,7 @@ function voiesDuContact(get: Get, lanceur: Combatant, cible: Combatant, spell: S
  *  le contact est acquis, y compris hors de portée de toutes ses voies : le Sort dont la Portée est étendue atteint sa
  *  cible sans la toucher (LDB 41 l.27). La voie est celle qui a le plus de chances de réussir. Opposé, le lanceur le jette
  *  contre la défense figée de la cible ; tenue par un joueur contre un lanceur qui ne l'est pas, elle le jette contre le
- *  contact figé du lanceur. LDB 46 l.105 ; LDB 12 l.160 ; CRB 070 l.35-37 */
+ *  contact figé du lanceur. LDB 46 l.108 ; LDB 12 l.160 ; CRB 070 l.35-37 */
 function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combatant, spell: SortEffectif): ((index: number) => MonoSpec) | undefined {
   const { catalogue: cat } = get();
   const genre = testDuContact(lanceur, cible, spell, cat);
@@ -136,7 +136,7 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
   });
   if (genre === 'simple') return duLanceur();
   const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
-  const { mode, sub } = defenseChoisie(cible, cat, contre, get().battle?.combatants); // EDOC 07 l.314
+  const { mode, sub } = defenseChoisie(cible, cat, contre, get().battle?.combatants); // EDOC 047 l.5
   const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, sub?.competence, cat), 'défense contre le contact');
   const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
@@ -205,7 +205,7 @@ function choixDu(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant
 }
 
 /** JOUE l'incantation figée `pc`, son étape close : le Test que ses cibles y opposent (`oppositionDue`), le contact de chaque cible qu'elle doit toucher, l'un après l'autre, les
- *  choix du lanceur sur celles qu'elle touche, puis son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 ;
+ *  choix du lanceur sur celles qu'elle touche, puis son application (`applyCast`). LDB 46 l.108 ; LDB 47 l.28-31 ;
  *  CRB 071 l.65, l.444 */
 export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const { catalogue: cat, battle } = get();
@@ -274,7 +274,7 @@ export const TABLES = {
       return {};
     },
     /** Le verdict du contact : l'incantation retenue qui reprend (`jouerLeLancer`),
-     *  puis les Maladresses des deux jets. LDB 46 l.105 ; LDB 12 l.160 ; LDB 14 l.13, l.19 */
+     *  puis les Maladresses des deux jets. LDB 46 l.108 ; LDB 12 l.160 ; LDB 14 l.13, l.19 */
     contactDuSort: (get, set, step) => {
       const { lancerRetenu, cibleDuSort, armeDuContact, opposed } = step.meta ?? {};
       if (!lancerRetenu || !cibleDuSort || !estJete(step.result)) return {};

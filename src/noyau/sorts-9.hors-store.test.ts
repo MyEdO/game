@@ -1,6 +1,6 @@
 /**
  * DES SORTS DES ARCHIVES, DE LA MER DES GRIFFES ET DU REIKLAND, joués : chacun fait ce que son livre annonce. ADE3 34 ; ADE3 47 ; ADE3 56 ;
- * ADE3 64 ; MDG 02 ; MDG 10 ; MDG 11 ; RM 48
+ * ADE3 64 ; MDG 07-12 ; MDG 10 ; MDG 11 ; RM 48
  */
 import { describe, expect, it } from 'vitest';
 import { SANS_DEROUTE, JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -148,7 +148,7 @@ describe('Solkan', () => {
 });
 
 describe('Myrmidia', () => {
-  it('En Terrain Dangereux : l’allié ne reçoit aucun État Brisé, l’ennemi si (AA 06 l.519)', () => {
+  it('En Terrain Dangereux : l’allié ne reçoit aucun État Brisé, l’ennemi si (AA 40 l.57)', () => {
     const b = ouvrir('4e', [mage(), pion('a', 'groupe', 6), pion('e', 'ennemis', 7), loin()]);
     lancer(b, 'en-terrain-dangereux', { sur: atteints(b, 'en-terrain-dangereux', ['a', 'e']) });
     const brise = (id: string) => { applyOps(lu(b, id), [{ op: 'condition', id: { id: 'brise' } }, { op: 'condition', id: { id: 'sonne' } }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat(b) }); return [hasCondition(lu(b, id), 'brise'), hasCondition(lu(b, id), 'sonne')]; };
@@ -288,7 +288,7 @@ describe('les navires', () => {
     lancer(b, id, { sur: ['nef'] });
     expect([allure(b) - avant[0], manoeuvre(b) - avant[1]]).toEqual([m, dr]);
   });
-  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 02 l.212)', () => {
+  it('Que d’eau, que d’eau remplit les tonneaux vidés, jamais au-delà (MDG 11 l.39)', () => {
     const b = enMer(), eau = () => b.getState().vessel!.waterLitres;
     b.setState((s) => ({ vessel: { ...s.vessel, uid: 'nef', label: 'nef', vehicleId: 'cogue', jauges: {}, ...boireLEauDuBord({ waterLitres: 7 * LITRES_PAR_TONNEAU }, 800) } as never }));
     const bue = eau();
@@ -319,7 +319,7 @@ describe('les navires', () => {
     const b = enMer({}, marin('gob', 9, ['gobelins-et-snotlings', 'peau-verte']), marin('snot', 9, ['gobelins-et-snotlings', 'snotlings', 'peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['gobelins-et-snotlings', 'peau-verte']));
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
-    expect(['gob', 'snot', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10, 10]); // MDG 10 l.278
+    expect(['gob', 'snot', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10, 10]); // MDG 50 l.49
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {
     const b = enMer();
@@ -364,7 +364,7 @@ describe('les navires', () => {
     lancer(b, 'lame-de-fond', { sur: ['e'] });
     expect(60 - lu(b, 'e').wounds.current).toBe(12);
   });
-  it('Lame de fond s’abat sur un bateau, comme sur un ouvrage de la rive (MDG 11 l.185)', () => {
+  it('Lame de fond s’abat sur un bateau, comme sur un ouvrage de la rive (MDG 53 l.42)', () => {
     const mur = structureCombatant(entreeDe('structures', 'porte', catalogueDuBanc(SANS_DEROUTE))!, 'phare', catalogueDuBanc(SANS_DEROUTE));
     const b = enMer({}, { ...mur, pos: { x: 8, y: 5 }, structureEdge: { x: 8, y: 5, side: 'E', z: 0 } } as Combatant);
     auSite(b, 'mer');

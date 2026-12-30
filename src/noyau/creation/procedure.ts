@@ -19,7 +19,7 @@ import {
   type BornesDesPoints,
 } from '../../engine/creation';
 
-/** Méthode des Caractéristiques que le joueur choisit. LDB 05 l.337-341 ; CRB 014 l.5-17 */
+/** Méthode des Caractéristiques que le joueur choisit. LDB 06 l.21-25 ; CRB 014 l.5-17 */
 export type CharMode = 'tire' | 'reassigne' | 'repartition';
 /** Méthode des Caractéristiques au regard de ses gains : les jets gardés, réassignés, ou toute autre (relance, points). */
 export type MethodeTenue = 'tire' | 'reassigne' | 'autre';
@@ -66,7 +66,7 @@ export interface ProcedureDeCreation {
   richesse: Readonly<Record<StatusTier, number>>;
 }
 
-/** Augmentations gratuites sur les Caractéristiques de carrière. LDB 05 l.459 */
+/** Augmentations gratuites sur les Caractéristiques de carrière. LDB 06 l.143 */
 export const CAREER_CHAR_ADVANCES = 5;
 
 export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, ProcedureDeCreation>> = {
@@ -74,20 +74,20 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
     especeAcceptee: { px: XP_SPECIES_ACCEPTED }, // LDB 04 l.91
     carriere: { premier: { px: XP_CAREER_FIRST }, troisJets: { px: XP_CAREER_TOP3 } }, // LDB 05 l.210-211
     caracteristiques: {
-      methodes: { tire: { px: XP_CHARS_KEPT }, reassigne: { px: XP_CHARS_REASSIGNED }, autre: {} }, // LDB 05 l.337-341
+      methodes: { tire: { px: XP_CHARS_KEPT }, reassigne: { px: XP_CHARS_REASSIGNED }, autre: {} }, // LDB 06 l.21-25
       augmentationsDeCarriere: CAREER_CHAR_ADVANCES,
-      repartitionVers: 'augmentations', // LDB 05 l.463
+      repartitionVers: 'augmentations', // LDB 06 l.147
       quotaExact: true,
       points: BORNES_DES_POINTS_LDB,
     },
-    signeAstral: { px: XP_STAR_ROLLED }, // ADE II 03 l.30, l.36
-    talentEnDoublon: 'relanceOfferte', // LDB 05 l.484
+    signeAstral: { px: XP_STAR_ROLLED }, // ADE II 18 l.3, l.9
+    talentEnDoublon: 'relanceOfferte', // LDB 06 l.168
     competencesDEspece: QUOTAS_D_ESPECE_LDB,
-    competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 05 l.535
-    reservesDeLEspece: true, // LDB 05 l.426
+    competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 06 l.219
+    reservesDeLEspece: true, // LDB 06 l.110
     ohFickleFate: { destin: 0, methodes: [] },
-    physique: 'tire', // LDB 05 l.701-768
-    richesse: { bronze: 0, argent: 0, or: 0 }, // LDB 05 l.578
+    physique: 'tire', // LDB 06 l.385-452
+    richesse: { bronze: 0, argent: 0, or: 0 }, // LDB 06 l.262
   },
   '5e': {
     progression: '5e',

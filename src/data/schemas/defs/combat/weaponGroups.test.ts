@@ -80,7 +80,7 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
 
 });
 
-/** AA 08 l.194 ; LDB 62 l.188-192 ; CRB 086 l.110 ; CRB 086 l.118 */
+/** AA 54 l.5 ; LDB 62 l.186-190 ; CRB 086 l.110 ; CRB 086 l.118 */
 describe('weaponGroups.json — un Groupe d’arme manié aussi par la Spécialisation d’un autre Groupe d’arme', () => {
   it.each(['base', 'arc'])('le Groupe d’arme « %s » parse', (groupe) => {
     expect(parserSousCatalogue(schema, avec({ ...ARME, manieAussi: { [groupe]: {} } }), catalogueDuProcessus()).success).toBe(true);

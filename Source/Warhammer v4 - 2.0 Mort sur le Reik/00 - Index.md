@@ -1,49 +1,90 @@
 # Warhammer v4 - 2.0 Mort sur le Reik — Index
 
-- [PRÉFACE - Un peu d’histoire](<01 - PREFACE - Un peu d'histoire.md>) — folio 4
-- [INTRODUCTION](<02 - INTRODUCTION.md>) — folio 5
-- [CHAPITRE 1 - De Bögenhafen à Altdorf](<03 - CHAPITRE 1 - De Bogenhafen a Altdorf.md>) — folio 10
-- [CHAPITRE 2 - D’Altdorf à Kemperbad](<04 - CHAPITRE 2 - D'Altdorf a Kemperbad.md>) — folio 25
-- [CHAPITRE 3 - De Kemperbad aux Crêtes noires](<05 - CHAPITRE 3 - De Kemperbad aux Cretes noires.md>) — folio 40
-- [CHAPITRE 4 - De Grissenwald aux Collines stériles](<06 - CHAPITRE 4 - De Grissenwald aux Collines steriles.md>) — folio 55
-- [CHAPITRE 5 - D’Unterbaum à Wittgendorf](<07 - CHAPITRE 5 - D'Unterbaum a Wittgendorf.md>) — folio 65
-- [CHAPITRE 6 - Wittgendorf](<08 - CHAPITRE 6 - Wittgendorf.md>) — folio 69
-- [CHAPITRE 7 - Château von Wittgenstein](<09 - CHAPITRE 7 - Chateau von Wittgenstein.md>) — folio 84
-- [CHAPITRE 8 - Une halte en chemin](<10 - CHAPITRE 8 - Une halte en chemin.md>) — folio 127
-- [APPENDICE I - L’entraînement et les mentors](<11 - APPENDICE I - L'entrainement et les mentors.md>) — folio 142
-
----
-
-<span id="page-0-0" data-folio="1"></span>
-
-
-<span id="page-1-0" data-folio="2"></span>
-# SOMMAIRE
-
-La mine [..........................................................46](#page-45-0)
-
-#### APPENDICE I [: L'ENTRAÎNEMENT](#page-139-0) [ET LES MENTORS .........................140](#page-139-0) Progression [...................................................140](#page-139-0) Le batelier [....................................................140](#page-139-0) [Le sorcier......................................................141](#page-140-0) [Le médecin ..................................................143](#page-142-0) Le rançonneur [..............................................144](#page-143-0)
-
-[Un passage vers Altdorf ...............................136](#page-135-0) Conclusion [...................................................137](#page-136-0) [PNJ...............................................................137](#page-136-0)
-
-# CRÉDITS
-
-**Conception et écriture originelles :** Jim Bambra, Graeme Davis, Phil Gallagher, James Wallis **Director's Cut:** Graeme Davis
-
-**Conception et écriture originelles :** Graeme Davis **Textes additionnels :** Andy Leask
-
-**Illustrations :** Ruxandra Andreea, Daniel Earls, Pasi Juhola, Josef Kucera, Victor Leza, Rachael Macken, Sam Manley, Clara-Marie Morin, JG O'Donoghue, Scott Purdy, Erin Rea, Ruslan Skifonich, Matteo Spirito, Giacomo Tappainer, Tom Ventre
-
-**Cartographie :** Andy Law, Dániel Kovács, Patsy McDowell, Fabio Porfidia **Couverture :** Ralph Horsley **Charte graphique :** Michael Fitzpatrick
-
-**Maquette :** Rachael Macken **Cartes et Plans :** Jérôme Huguenin, Dániel Kovács, Andy Law
-
-**Corrections :** Tim Gray **Productions :** Dave Allen, Anthony Burke, Emmet Byrne, Walt Ciechanowski,
-
-Elaine Connolly, Zak Dale-Cutterbuck, Donna King, Dániel Kovacs, Tim Korklewski, Andy Law, T.S. Luikart, Rachael Macken, Sam Manley, Rory McCormack, Dominic McDowell, Pádraig Murphy, Kieran Murphy, Eileen Murphy, Céire O'Donoghue,
-
-Jonathan O'Donoghue, Síne Quinn, Jacob Rodgers, Ben Scerri, Christopher Walz **Assistants productions :** Zak Dale-Clutterbuck, Ben Scerri **Éditeur :** Dominic McDowall
-
-> **Traduction VF :** Jessica Boivin, Louise Buret, Eva Debaecker, Maude Gillet **Relecture :** Thomas Coquery, Nicolas Cuvelier, Florent 'Loye' Lacour, Etienne Mayeur, Aline et Denis Méric, Yanick Porchet, Jérôme Regad, T. Nym Robillard et André-Pierre Tayot **Maquette :** Florrent
-
-<span id="page-2-0" data-folio="3"></span>
+- [01 - Couverture](<01 - Couverture.md>) — p.1-2
+- [02 - CREDITS](<02 - CREDITS.md>) — p.2
+- [03 - PREFACE - UN PEU D'HISTOIRE](<03 - PREFACE - UN PEU D'HISTOIRE.md>) — p.3
+- [04 - INTRODUCTION](<04 - INTRODUCTION.md>) — p.4-5
+- [05 - L'histoire](<05 - L'histoire.md>) — p.6
+- [06 - Les chapitres](<06 - Les chapitres.md>) — p.7-8
+- [07 - CHAPITRE 1 - De Bogenhafen a Altdorf](<07 - CHAPITRE 1 - De Bogenhafen a Altdorf.md>) — p.9
+- [08 - Depart de Bogenhafen](<08 - Depart de Bogenhafen.md>) — p.9
+- [09 - De Bogenhafen a Weissbruck](<09 - De Bogenhafen a Weissbruck.md>) — p.10
+- [10 - Un bateau en perdition](<10 - Un bateau en perdition.md>) — p.11-13
+- [11 - Weissbruck](<11 - Weissbruck.md>) — p.13
+- [12 - La pharmacologue](<12 - La pharmacologue.md>) — p.14-15
+- [13 - Enlevee !](<13 - Enlevee !.md>) — p.15-16
+- [14 - La Grange rouge](<14 - La Grange rouge.md>) — p.16-19
+- [15 - De Weissburg a Altdorf](<15 - De Weissburg a Altdorf.md>) — p.19-20
+- [16 - Conclusion](<16 - Conclusion.md>) — p.20
+- [17 - PNJ](<17 - PNJ.md>) — p.20-23
+- [18 - CHAPITRE 2 - D'Altdorf a Kemperbad](<18 - CHAPITRE 2 - D'Altdorf a Kemperbad.md>) — p.24
+- [19 - Chronologie](<19 - Chronologie.md>) — p.24-26
+- [20 - Voyage vers Grissenwald](<20 - Voyage vers Grissenwald.md>) — p.27-29
+- [21 - A l'exterieur de la tour](<21 - A l'exterieur de la tour.md>) — p.29-33
+- [22 - Kemperbad](<22 - Kemperbad.md>) — p.33-34
+- [23 - Conclusion](<23 - Conclusion.md>) — p.35
+- [24 - PNJ](<24 - PNJ.md>) — p.35-38
+- [25 - CHAPITRE 3 - De Kemperbad aux Cretes noires](<25 - CHAPITRE 3 - De Kemperbad aux Cretes noires.md>) — p.39
+- [26 - Une sinistre decouverte](<26 - Une sinistre decouverte.md>) — p.39
+- [27 - Grissenwald](<27 - Grissenwald.md>) — p.39-41
+- [28 - La vendetta](<28 - La vendetta.md>) — p.41-43
+- [29 - Les fermes isolees](<29 - Les fermes isolees.md>) — p.43
+- [30 - Les attaques](<30 - Les attaques.md>) — p.44
+- [31 - Le voyage jusqu'a la mine](<31 - Le voyage jusqu'a la mine.md>) — p.45
+- [32 - Les Cretes Noires](<32 - Les Cretes Noires.md>) — p.45-46
+- [33 - La mine](<33 - La mine.md>) — p.46-47
+- [34 - La tour d'Etelka](<34 - La tour d'Etelka.md>) — p.48-51
+- [35 - Retour a Grissenwald](<35 - Retour a Grissenwald.md>) — p.51
+- [36 - Conclusion](<36 - Conclusion.md>) — p.51
+- [37 - PNJ](<37 - PNJ.md>) — p.52-53
+- [38 - CHAPITRE 4 - De Grissenwald aux Collines steriles](<38 - CHAPITRE 4 - De Grissenwald aux Collines steriles.md>) — p.54
+- [39 - Retour a Kemperbad](<39 - Retour a Kemperbad.md>) — p.54-55
+- [40 - En remontant le Stir](<40 - En remontant le Stir.md>) — p.55
+- [41 - Les chutes jumelles](<41 - Les chutes jumelles.md>) — p.56-57
+- [42 - Unterbaum](<42 - Unterbaum.md>) — p.57-58
+- [43 - Dans l'inconnu](<43 - Dans l'inconnu.md>) — p.58-61
+- [44 - Le retour](<44 - Le retour.md>) — p.61
+- [45 - Conclusion](<45 - Conclusion.md>) — p.62
+- [46 - PNJ](<46 - PNJ.md>) — p.62-63
+- [47 - CHAPITRE 5 - D'Unterbaum a Wittgendorf](<47 - CHAPITRE 5 - D'Unterbaum a Wittgendorf.md>) — p.64
+- [48 - Voyage jusqu'a Kemperbad](<48 - Voyage jusqu'a Kemperbad.md>) — p.64-65
+- [49 - La tour a signaux](<49 - La tour a signaux.md>) — p.65-66
+- [50 - Aller et retour](<50 - Aller et retour.md>) — p.66-67
+- [51 - Conclusion](<51 - Conclusion.md>) — p.67
+- [52 - CHAPITRE 6 - Wittgendorf](<52 - CHAPITRE 6 - Wittgendorf.md>) — p.68-69
+- [53 - Evenements](<53 - Evenements.md>) — p.69-71
+- [54 - Village de Wittgendorf](<54 - Village de Wittgendorf.md>) — p.71-79
+- [55 - Le campement des hors-la-loi](<55 - Le campement des hors-la-loi.md>) — p.79-81
+- [56 - Conclusion](<56 - Conclusion.md>) — p.81
+- [57 - PNJ](<57 - PNJ.md>) — p.81-83
+- [58 - CHAPITRE 7 - Chateau von Wittgenstein](<58 - CHAPITRE 7 - Chateau von Wittgenstein.md>) — p.84-85
+- [59 - L'attaque](<59 - L'attaque.md>) — p.85-87
+- [60 - Sous le chateau](<60 - Sous le chateau.md>) — p.87-90
+- [61 - La basse lice](<61 - La basse lice.md>) — p.90-94
+- [62 - La cour](<62 - La cour.md>) — p.94-95
+- [63 - Le donjon](<63 - Le donjon.md>) — p.95-97
+- [64 - La tour du Capitaine](<64 - La tour du Capitaine.md>) — p.98-99
+- [65 - La haute lice](<65 - La haute lice.md>) — p.99-102
+- [66 - La tour sombre](<66 - La tour sombre.md>) — p.103-104
+- [67 - Le temple de Slaanesh](<67 - Le temple de Slaanesh.md>) — p.105-107
+- [68 - Le quartier des domestiques](<68 - Le quartier des domestiques.md>) — p.107-108
+- [69 - Les quartiers d'habitations](<69 - Les quartiers d'habitations.md>) — p.108-113
+- [70 - La tour de sorcellerie](<70 - La tour de sorcellerie.md>) — p.114-117
+- [71 - Les oubliettes](<71 - Les oubliettes.md>) — p.117-121
+- [72 - L'ecroulement du chateau Wittgenstein](<72 - L'ecroulement du chateau Wittgenstein.md>) — p.122
+- [73 - Conclusion](<73 - Conclusion.md>) — p.122
+- [74 - PNJ](<74 - PNJ.md>) — p.122-124
+- [75 - CHAPITRE 8 - CHAROGNE SUR LE REIK](<75 - CHAPITRE 8 - CHAROGNE SUR LE REIK.md>) — p.125
+- [76 - Depart de Wittgendorf](<76 - Depart de Wittgendorf.md>) — p.126
+- [77 - Des habitants sympathiques](<77 - Des habitants sympathiques.md>) — p.127-128
+- [78 - Le Col du Cygne](<78 - Le Col du Cygne.md>) — p.128-129
+- [79 - Chargement de la cargaison](<79 - Chargement de la cargaison.md>) — p.130-131
+- [80 - La fete est finie](<80 - La fete est finie.md>) — p.132-136
+- [81 - Un passage vers Altdorf](<81 - Un passage vers Altdorf.md>) — p.136-137
+- [82 - Conclusion](<82 - Conclusion.md>) — p.137
+- [83 - PNJ](<83 - PNJ.md>) — p.137-139
+- [84 - APPENDICE I - L'ENTRAINEMENT ET LES MENTORS](<84 - APPENDICE I - L'ENTRAINEMENT ET LES MENTORS.md>) — p.140
+- [85 - Le batelier](<85 - Le batelier.md>) — p.140-141
+- [86 - Le sorcier](<86 - Le sorcier.md>) — p.141-143
+- [87 - Le medecin](<87 - Le medecin.md>) — p.143-144
+- [88 - Le ranconneur](<88 - Le ranconneur.md>) — p.144-160

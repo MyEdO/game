@@ -41,7 +41,7 @@ const JEUNE = 'jeune';
 export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JEUNE : undefined);
 
 /** Les clés d'article sous lesquelles se vend l'objet de fiche `t` : une par spécialisation quand elle fixe son prix
- *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 12 l.23, l.48 */
+ *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 72 l.19, VDM 73 l.11 */
 export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue): string[] {
   const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
   const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat)?.price);

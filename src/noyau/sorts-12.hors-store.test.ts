@@ -125,7 +125,7 @@ describe('ce que chaque édition donne à lire', () => {
     const axes = (c: Coeur) => { const b = ouvrir(c, [mage()]); return overcastAxesFor(sort(b, id), false, cat(b)); };
     expect([axes('4e'), axes('5e')]).toEqual([livreDeBase, coeur5e]);
   });
-  it.each(['4e', '5e'] as const)('%s : Forêt d’épines et Sang de la Terre se lancent sur les mêmes sols (LDB 48 l.747, l.786 ; CRB 071 l.313, l.333)', (c) => {
+  it.each(['4e', '5e'] as const)('%s : Forêt d’épines et Sang de la Terre se lancent sur les mêmes sols (LDB 48 l.743, l.782 ; CRB 071 l.313, l.333)', (c) => {
     const sols = (id: string) => [...new Set([...opsRetenues(sort(ouvrir(c, [mage()]), id).conditionDeLancement, (n) => n.kind === 'terrain')].flatMap((n) => n.est as string[]))];
     expect(sols('foret-d-epines')).toEqual(sols('sang-de-la-terre'));
   });

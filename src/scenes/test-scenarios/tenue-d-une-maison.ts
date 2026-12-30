@@ -83,7 +83,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
 }, cat);
 
-/** Le bourg, seul lieu de la carte, sa demeure tenue par la Main Pourpre (EDOC 13 l.75) et la maison réservée au bien
+/** Le bourg, seul lieu de la carte, sa demeure tenue par la Main Pourpre (EDOC 091 l.5) et la maison réservée au bien
  *  d'un héros. */
 const construireCarte = (): CarteEcrite => ({
   id: 'test-tenue-carte',

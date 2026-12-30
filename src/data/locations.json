@@ -388,8 +388,8 @@
           "kind": "blocs",
           "sec": "le-canal-grunberg",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
+          "b0": 0,
+          "b1": 0,
           "sum": "67e4de5499a88505"
         }
       ]
@@ -676,7 +676,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.187"
+        "note": "MSRC 40 l.182"
       }
     },
     "descRef": {
@@ -712,7 +712,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 77,
-        "note": "MSRC 13 l.264"
+        "note": "MSRC 40 l.257"
       }
     },
     "descRef": {
@@ -748,7 +748,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 77,
-        "note": "MSRC 13 l.253"
+        "note": "MSRC 40 l.246"
       }
     },
     "descRef": {
@@ -784,7 +784,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.215"
+        "note": "MSRC 40 l.210"
       }
     },
     "descRef": {
@@ -828,7 +828,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.208"
+        "note": "MSRC 40 l.203"
       }
     },
     "descRef": {
@@ -864,7 +864,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.216"
+        "note": "MSRC 40 l.211"
       }
     },
     "descRef": {
@@ -900,7 +900,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 76,
-        "note": "MSRC 13 l.221"
+        "note": "MSRC 40 l.215"
       }
     },
     "descRef": {
@@ -968,7 +968,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 76,
-        "note": "MSRC 13 l.227"
+        "note": "MSRC 40 l.221"
       }
     },
     "descRef": {
@@ -1108,7 +1108,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 76,
-        "note": "MSRC 13 l.237"
+        "note": "MSRC 40 l.231"
       }
     },
     "descRef": {
@@ -1144,7 +1144,7 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 76,
-        "note": "MSRC 13 l.245"
+        "note": "MSRC 40 l.239"
       }
     },
     "descRef": {
@@ -1214,7 +1214,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1233,7 +1233,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.291"
+      "note": "ADE I 09 l.19"
     }
   },
   {
@@ -1252,7 +1252,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1271,7 +1271,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1290,7 +1290,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.291"
+      "note": "ADE I 09 l.19"
     }
   },
   {
@@ -1309,7 +1309,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1328,7 +1328,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.291"
+      "note": "ADE I 09 l.19"
     }
   },
   {
@@ -1347,7 +1347,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1366,7 +1366,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1385,7 +1385,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1404,7 +1404,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.289"
+      "note": "ADE I 09 l.17"
     }
   },
   {
@@ -1455,7 +1455,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 130,
-      "note": "EDO 10 l.386"
+      "note": "EDO 75 l.297"
     }
   },
   {
@@ -1530,7 +1530,7 @@
     },
     "descRef": {
       "book": "aventures-a-ubersreik-1",
-      "ch": "22",
+      "ch": "47",
       "parts": [
         {
           "kind": "blocs",
@@ -1544,8 +1544,8 @@
     },
     "source": {
       "book": "aventures-a-ubersreik-1",
-      "page": 125,
-      "note": "AU1 22 l.649"
+      "page": 124,
+      "note": "AU1 47 l.5"
     }
   },
   {
@@ -1564,7 +1564,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 271,
-      "note": "LDB 53 l.50"
+      "note": "LDB 53 l.48"
     }
   },
   {
@@ -1583,7 +1583,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 271,
-      "note": "LDB 53 l.50"
+      "note": "LDB 53 l.48"
     }
   },
   {
@@ -1602,7 +1602,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 271,
-      "note": "LDB 53 l.50"
+      "note": "LDB 53 l.48"
     }
   },
   {
@@ -1761,12 +1761,12 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 77,
-        "note": "MSRC 13 l.258"
+        "note": "MSRC 40 l.251"
       }
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "10",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -1797,12 +1797,12 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.207"
+        "note": "MSRC 40 l.202"
       }
     },
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "04",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -1830,7 +1830,7 @@
     "suffix": null,
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "09",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -1859,7 +1859,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
-      "note": "ADE I 01 l.301"
+      "note": "ADE I 09 l.29"
     }
   },
   {
@@ -2051,7 +2051,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 66,
-      "note": "LDB 08 l.894"
+      "note": "LDB 08 l.912"
     }
   },
   {
@@ -2068,13 +2068,13 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.206"
+        "note": "MSRC 40 l.201"
       }
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75,
-      "note": "MSRC 13 l.206"
+      "note": "MSRC 40 l.201"
     }
   },
   {
@@ -2129,13 +2129,13 @@
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 75,
-        "note": "MSRC 13 l.189"
+        "note": "MSRC 40 l.184"
       }
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75,
-      "note": "MSRC 13 l.189"
+      "note": "MSRC 40 l.184"
     }
   },
   {
@@ -2192,7 +2192,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 173,
-      "note": "ACE 07 l.569"
+      "note": "ACE 59 l.83"
     }
   },
   {
@@ -2228,12 +2228,12 @@
       "source": {
         "book": "mort-sur-le-reik",
         "page": 39,
-        "note": "MSR 05 l.33"
+        "note": "MSR 27 l.5"
       }
     },
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "05",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -2261,7 +2261,7 @@
     "suffix": null,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "05",
+      "ch": "23",
       "parts": [
         {
           "kind": "blocs",
@@ -2294,7 +2294,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 52,
-      "note": "ZI 05 l.197"
+      "note": "ZI 25 l.11"
     }
   },
   {
@@ -2474,7 +2474,7 @@
     "suffix": null,
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "05",
+      "ch": "31",
       "parts": [
         {
           "kind": "blocs",
@@ -2504,12 +2504,12 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "01",
+      "ch": "07",
       "parts": [
         {
           "kind": "blocs",
           "sec": "geographie",
-          "secOcc": 3,
+          "secOcc": 1,
           "b0": 1,
           "b1": 1,
           "sum": "7c89794b6212b534"
@@ -2534,7 +2534,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "01",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -2580,7 +2580,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 20,
-      "note": "EDOC 06 l.61"
+      "note": "EDOC 038 l.9"
     }
   },
   {
@@ -2649,7 +2649,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 270,
-      "note": "LDB 53 l.17"
+      "note": "LDB 53 l.15"
     },
     "taille": 4,
     "provenanceDeLaTaille": {

@@ -74,7 +74,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
     expect(cond(e, 'sonne')).toBeTruthy();
   });
 
-  it('les Dégâts d’une manœuvre à Test d’attaque ajoutent le DR du Test opposé (LDB 13 l.151-153 ; CRB 036 l.38-40), sauf au Projectile magique (LDB 46 l.101)', () => {
+  it('les Dégâts d’une manœuvre à Test d’attaque ajoutent le DR du Test opposé (LDB 13 l.151-153 ; CRB 036 l.38-40), sauf au Projectile magique (LDB 46 l.104)', () => {
     const sansDR = (coeur: '4e' | '5e') => collectionDuCatalogue('maneuvers', coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc()).flatMap((m) => {
       const degats = JSON.stringify(m.effects ?? []).split('"op":"wounds"').slice(1);
       return m.stat !== undefined && degats.some((d) => !d.split('"op":')[0].includes('"parDR"')) ? [m.id] : [];
@@ -102,7 +102,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
   });
 });
 
-/** LDB 85 l.320-329 ; EDOC 13 l.237 ; MDG 16 l.226 ; LDB 16 l.70 */
+/** LDB 85 l.320-329 ; EDOC 100 l.12 ; MDG 88 l.56 ; LDB 16 l.70 */
 describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type', () => {
   const TYPES: EntreeVivante<BreathTypeData>[] = [
     { id: 'perce-fixture', type: 'breath-types', label: 'Perce', bypass: 'all', etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },

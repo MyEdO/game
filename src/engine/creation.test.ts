@@ -37,7 +37,7 @@ const cat = catalogueDeCreation();
 const species = collectionDuCatalogue('species', cat);
 const findSpeciesById = (id: string) => entreeDe('species', id, cat);
 
-describe('bonus de PX des choix aléatoires (LDB 04 l.91 / 05 l.208-341)', () => {
+describe('bonus de PX des choix aléatoires (LDB 04 l.91, LDB 05 l.208-316, LDB 06 l.3-25)', () => {
   it('valeurs verbatim', () => {
     expect(XP_SPECIES_ACCEPTED).toBe(20);
     expect(XP_CAREER_FIRST).toBe(50);
@@ -101,7 +101,7 @@ describe('signeAuJet — signe astral au jet donné (ADE II, table d100)', () =>
     expect(() => signeAuJet(8, undefined, groupes(8))).toThrow(/sous-jet des signes astrologiques/i);
   });
 
-  it('les variantes d’une même plage sont atteintes aux bornes de leur sous-tirage (ADE II 03 l.63)', () => {
+  it('les variantes d’une même plage sont atteintes aux bornes de leur sous-tirage (ADE II 18 l.36)', () => {
     expect([1, 2, 3, 4].map((face) => signeAuJet(10, face, cat))).toEqual([
       'signe-variante-a', 'signe-variante-a', 'signe-variante-b', 'signe-variante-b',
     ]);
@@ -111,10 +111,10 @@ describe('signeAuJet — signe astral au jet donné (ADE II, table d100)', () =>
 /** Les ops du signe `id`. */
 const opsDuSigne = (id: string) => garanti(entreeDe('stars', id, cat), id, 'signe').ops ?? [];
 
-describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38)', () => {
+describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉPART (ADE II 18 l.11)', () => {
   const baseChars = () => tableTotale(CHAR_KEYS, () => 30);
 
-  it('XP_STAR_ROLLED = 25 (l.36)', () => {
+  it('XP_STAR_ROLLED = 25 (ADE II 18 l.9)', () => {
     expect(XP_STAR_ROLLED).toBe(25);
   });
 
@@ -135,7 +135,7 @@ describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉP
     expect(talents).toEqual([{ id: 'chanceux' }]);
   });
 
-  it('un charMod hors des Caractéristiques de l’espèce est ignoré (LDB 77 l.109)', () => {
+  it('un charMod hors des Caractéristiques de l’espèce est ignoré (LDB 77 l.107)', () => {
     const chars = baseChars();
     appliquerLesOpsDeNaissance(opsDuSigne('signe-a-caracteristiques'), chars, ['sociabilite'], () => undefined);
     expect(chars.sociabilite).toBe(32);
@@ -149,7 +149,7 @@ describe('appliquerLesOpsDeNaissance — effet d\'un signe aux ATTRIBUTS DE DÉP
   });
 });
 
-describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121)', () => {
+describe('Tableau des Races aléatoires (LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20)', () => {
   /** Les espèces que le jet `n` offre au joueur, sur la table qui s'applique. */
   const auJet = (n: number, sous = cat) => findTableEntry(randomSpeciesTable(undefined, sous).entries, n).ids;
   const sousRegles = (regles: LivreDeTest['regles']) => catalogueDeCreation({ regles });
@@ -207,7 +207,7 @@ describe('Tableau des Classes et Carrières aléatoires (LDB 05 l.214+)', () => 
   });
 });
 
-describe('répartition de 100 Points (LDB 05 l.341 : min 4, max 18)', () => {
+describe('répartition de 100 Points (LDB 06 l.25 : min 4, max 18)', () => {
   const alloc = (v: number): Record<CharKey, number> => tableTotale(CHAR_KEYS, () => v);
   it('valide : 10 × 10 = 100', () => {
     expect(validatePointBuy(alloc(10)).ok).toBe(true);
@@ -223,7 +223,7 @@ describe('répartition de 100 Points (LDB 05 l.341 : min 4, max 18)', () => {
   });
 });
 
-describe('Richesse initiale (LDB 05 l.578-583)', () => {
+describe('Richesse initiale (LDB 06 l.262-267)', () => {
   it('Bronze N : 2N d10 sous ; Argent N : N d10 pistoles ; Or N : N CO ; Standing 0 : rien', () => {
     const richesse = (tier: Status['tier'], standing: number, faces: number[]) => [gainDeStatut(tier, standing).de.n, richesseAuxFaces({ tier, standing }, faces).montant];
     expect(richesse('bronze', 3, [1, 2, 3, 4, 5, 10])).toEqual([6, { gold: 0, silver: 0, brass: 25 }]);
@@ -236,7 +236,7 @@ describe('Richesse initiale (LDB 05 l.578-583)', () => {
 /** La source aux `faces` naturelles du flux `details:<id>`, dans l'ordre de ses jets. */
 const auxFaces = (id: string, faces: readonly number[]) => sourceAuxFaces(new Map(faces.map((face, rang) => [cleDeDe(rang, `details:${id}`), face])));
 
-describe('Détails (LDB 05 l.701-768)', () => {
+describe('Détails (LDB 06 l.385-452)', () => {
   it('âge et taille au dé du document de la race', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const { age } = tirerLesDetails('nain', String(seed), sourceDeLaGraine, cat).details; // 15 + 3d10
@@ -250,7 +250,7 @@ describe('Détails (LDB 05 l.701-768)', () => {
     expect(traitsDuPhysique.height.lire('nain', 10, cat)).toBe(160);
   });
 
-  it('deux tirages sur le tableau des yeux : âge, taille, 2d10 deux fois sur les yeux, puis cheveux (LDB 05 l.716, l.742-768)', () => {
+  it('deux tirages sur le tableau des yeux : âge, taille, 2d10 deux fois sur les yeux, puis cheveux (LDB 06 l.400, l.426-452)', () => {
     const { des, jets } = auxFaces('g', [4, 5, 3, 18, 7]);
     expect(tirerLesDetails('gnome', 'g', des, cat)).toEqual({
       details: {
@@ -263,7 +263,7 @@ describe('Détails (LDB 05 l.701-768)', () => {
     expect(jets()).toHaveLength(5);
   });
 
-  it('un seul tirage sur les yeux entre la taille et les cheveux (LDB 05 l.716, l.742-768)', () => {
+  it('un seul tirage sur les yeux entre la taille et les cheveux (LDB 06 l.400, l.426-452)', () => {
     const { des, jets } = auxFaces('h', [7, 1, 4, 4]);
     expect(tirerLesDetails('humain', 'h', des, cat)).toEqual({
       details: {

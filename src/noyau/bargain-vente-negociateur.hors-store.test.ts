@@ -14,7 +14,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * #2547 — Marchandage de VENTE gagné par un Négociateur, par la couture du jeu (`marchand.marchander` → l'étape de
- * Marchandage de la cascade → `jetValider('cascade')`) : LDB 59 l.54, LDB 10 l.818 ; arbitrage #2547 (2026-10-09).
+ * Marchandage de la cascade → `jetValider('cascade')`) : LDB 59 l.54, LDB 10 l.814 ; arbitrage #2547 (2026-10-09).
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -41,7 +41,7 @@ function marchanderLaVente(joueur: number, marchand: number) {
   return validerLeMarchandage(get, reprendre, joueur).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'prix' ? [e.fait] : []));
 }
 
-describe('#2547 — vente marchandée par un Négociateur (LDB 59 l.54, LDB 10 l.818)', () => {
+describe('#2547 — vente marchandée par un Négociateur (LDB 59 l.54, LDB 10 l.814)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('gagnée sans Stupéfiant : ½ du listé, +10 % — le prix journalisé et l’issue retenue', () => {

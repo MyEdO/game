@@ -17,17 +17,17 @@ export type Troupe = NonNullable<EffectifDuLieu['garnison']>[number];
 export interface HommeDuLieu { readonly poste: PosteDuLieu; readonly id: Troupe['id']; readonly blessure?: number }
 
 /** Les blessés d'une ligne de `nombre` gens, `blessures` avant elle : celui que `sorti` désigne la quitte, `entres` y entrent, et
- *  les gens valides en partent les premiers. LDB 18 l.294-296. PUR. */
+ *  les gens valides en partent les premiers. LDB 18 l.292-294. PUR. */
 export function blessesDUneLigne(blessures: readonly number[] | undefined, nombre: number, sorti?: number, entres: readonly number[] = []): { blessures?: number[] } {
   const rang = sorti === undefined ? -1 : (blessures ?? []).indexOf(sorti);
   const restent = [...(blessures ?? []).filter((_, i) => i !== rang), ...entres].slice(0, Math.max(0, nombre));
   return restent.length ? { blessures: restent } : {};
 }
 
-/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 13 l.276 */
+/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 40 l.269 */
 const SAISONS_DE_LA_MILICE: readonly Season[] = ['ete', 'hiver'];
 
-/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 13 l.276 */
+/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.269 */
 export const effectifEnArmes = (e: EffectifDuLieu, saison: Season): EffectifDuLieu =>
   (SAISONS_DE_LA_MILICE.includes(saison) ? e : { ...e, milice: [] });
 
@@ -45,7 +45,7 @@ export function avecLesHommes(e: EffectifDuLieu, { poste, id, blessure }: HommeD
   return { ...e, [poste]: avant === 0 && apres > 0 ? [...autres, { id, count: apres }] : autres };
 }
 
-/** L'effectif `e` où il reste `reste` Blessures à l'homme `homme`, `undefined` : aucune ne lui manque. LDB 18 l.294-296 */
+/** L'effectif `e` où il reste `reste` Blessures à l'homme `homme`, `undefined` : aucune ne lui manque. LDB 18 l.292-294 */
 export const avecLeBlesse = (e: EffectifDuLieu, { poste, id, blessure }: HommeDuLieu, reste: number | undefined): EffectifDuLieu => ({
   ...e, [poste]: e[poste]?.map((t) => (t.id === id ? { id, count: t.count, ...blessesDUneLigne(t.blessures, t.count, blessure, reste === undefined ? [] : [reste]) } : t)),
 });

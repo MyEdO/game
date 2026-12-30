@@ -14,7 +14,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 
-/** MDG 13 l.185-200 · LDB 62 l.180 */
+/** MDG 63 l.26-41 · LDB 62 l.178 */
 const PISTOLET = { label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] } as unknown as Weapon;
 const ARC = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: true, flat: 3 }, range: 50, qualities: [] } as unknown as Weapon;
 
@@ -29,7 +29,7 @@ const seaPlan = (): TravelPlan => ({
 const meteo = (mods: ModLine[]): number[] => lignesDe(mods, refDuDegre('precipitations', 'tres-abondantes')).map((m) => m.value);
 const meteoApercu = (H: Combatant, E: Combatant): number[] => { const p = previewAttack(banc.getState, H, E); return meteo([...p.mods, ...(p.difficultyParts ?? [])]); };
 
-describe('Précipitations Très abondantes au combat ouvert pendant un voyage en mer (MDG 13 l.185)', () => {
+describe('Précipitations Très abondantes au combat ouvert pendant un voyage en mer (MDG 63 l.26)', () => {
   beforeEach(() => { banc.setState({ battle: null, travelPlan: null }); });
 
   function ouvreLeCombat(): { H: Combatant; E: Combatant } {
@@ -67,7 +67,7 @@ describe('Précipitations Très abondantes au combat ouvert pendant un voyage en
     expect(meteoApercu(H, E)).toEqual([-30]);
   });
 
-  it('arme à poudre, tireur SANS la spé (LDB 62 l.180) : −10, la spé du Groupe n’est pas testée', () => {
+  it('arme à poudre, tireur SANS la spé (LDB 62 l.178) : −10, la spé du Groupe n’est pas testée', () => {
     const { H, E } = ouvreLeCombat();
     tireur(H, PISTOLET, 'arc');
     expect(meteoApercu(H, E)).toEqual([-10]);

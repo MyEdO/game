@@ -6,12 +6,12 @@ import { scenario as voyageMaritime } from './14-voyage-maritime';
 const CLOCHE: SceneEntity = {
   id: 'cloche', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 4, y: 4 }, label: 'Cloche de plongée sous sa bâche',
   usable: { actions: [{ id: 'embarquer', label: 'Faire embarquer', consume: true, flow: flowFromEffects([
-    { type: 'givePossession', nature: 'vehicule', ref: { id: 'cloche-de-plongee', type: 'vehicle' } },
+    { type: 'givePossession', nature: 'vehicule', possession: { id: 'cloche-de-plongee', type: 'vehicle' } },
     { type: 'journal', desc: 'Les dockers arriment la cloche sur le pont de la cogue.' },
   ]) }] },
 };
 
-// MDG 04 l.142-150
+// MDG 21 l.31-39
 export const scenario: TestScenario = {
   id: 'cloche-de-plongee',
   order: 35,

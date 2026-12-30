@@ -14,11 +14,13 @@ Une bonne interprétation et une réflexion intelligente devraient être récomp
 
 Si la Planque est indiquée à Schutzmann, augmentez le Score de preuves de deux.
 
-#### KRITIK LE SOUILLÉ **M CC CT F E I Ag Dex Int FM Soc B**
+#### KRITIK LE SOUILLÉ
+
+| M   | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| 5   | 50  | 50  | 30  | 40  | 40  | 35  | 30  | 30  | 50  | 20  | 16  |
 
 **Compétences :** Athlétisme 60, Commandement 45, Corps à corps (Base) 65, Intimidation 50, Projectiles (Poudre noire) 55
-
-5 50 50 30 40 40 35 30 30 50 20 16
 
 **Traits :** À distance (Pistolet à malepierre) +8 (30), Arme (Épée) +7, Armure 3, Cornes (Asymétriques) +3, Mutation (+1 PA à la Tête), Vision nocturne
 
