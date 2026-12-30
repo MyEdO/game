@@ -1630,7 +1630,7 @@ export function specLabel(category: string, refId: string, specId: string): Play
 }
 
 export { dataLabel } from './schemas/dataLabel';
-export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
+export { specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
