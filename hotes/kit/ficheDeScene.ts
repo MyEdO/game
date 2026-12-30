@@ -9,6 +9,7 @@ import type { FicheEnScene } from '../../src/hote/ficheEnScene';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait, Puce, Saisie } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import { issuesDeLaCourse, type Course } from './epreuve';
 import { esc, picto } from './kit';
 import { prose, type LecteurDeTable } from './pages';
 import {
@@ -62,6 +63,10 @@ const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ no
 const mesure = (nom: string, courant: number, max: number, texte = `${courant} ${MOTS.sur} ${max}`, attrs?: string): string =>
   mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
 
+/** L'écart d'une poursuite : qui l'on chasse ou fuit, sa mesure, et ce qui la finit à chaque bout. */
+const distanceDeLaCourse = (c: Course): string =>
+  mesureDeScene({ nom: `${c.course.role} : ${c.course.nom}`, valeur: `${c.courant} ${MOTS.sur} ${c.max}`, barre: jaugeDeScene(c.courant, c.max), cout: issuesDeLaCourse(c).join(' · ') });
+
 /** Une saisie à écrire, à sa place ; les autres sont celles du kit. */
 export function saisieDeScene(s: Saisie): string {
   if (s.type === 'saisieObjet') return saisieALaPlace(s, s.champs.map(saisieDeScene).join(''));
@@ -82,7 +87,7 @@ export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): strin
     if (e.type === 'puce') { file.push(e); continue; }
     vider();
     if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table }));
-    else if (e.type === 'jauge') rendus.push(mesure(e.libelle, e.courant, e.max, e.texte));
+    else if (e.type === 'jauge') rendus.push(e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte));
     else if (e.type === 'bouton') rendus.push(ligneDuBouton(e));
     else if (e.type === 'choix') rendus.push(h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
     else if (e.type === 'liste') rendus.push(familleDeScene({ groupe: 'choix', nom: e.libelle, combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false }));

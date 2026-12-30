@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** La fenêtre qui attend un choix, en scène (`fenetreDeScene`), et la touche qui la joue (`presserDevant`). MyEdO/game#7875 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ligne, puce, type Bouton, type Choix, type Jet } from '../../src/hote/elements';
+import { jauge, ligne, puce, type Bouton, type Choix, type Jet } from '../../src/hote/elements';
 import { presserDevant } from '../pions/touches';
 import type { DessinsDeLHote } from './elements';
 import { fenetreDeScene, type VueDeLaFenetre } from './fenetreDeScene';
@@ -106,6 +106,12 @@ describe('la fenêtre où un dé se joue', () => {
     expect([document.querySelector('.gs-jet [data-portrait]')!.getAttribute('data-portrait'), dit('.gs-jet h3'), dit('.gs-jet p'), dit('.gs-chances b')]).toEqual(['s', 'Skritt', 'Il ramasse la pierre.', '45 %']);
     expect([...document.querySelectorAll('.gs-issues > div')].map((e) => [...e.children].map((x) => x.textContent))).toEqual([['Réussite', 'Rien ne se passe.'], ['Échec', 'Il gagne 1 Point de Corruption.']]);
     expect(document.body.textContent).not.toMatch(/≤|Test simple/);
+  });
+  it('dans une poursuite, l’écart se lit une fois sous le jet : qui l’on chasse, où l’on en est, ce qui la finit à chaque bout', () => {
+    const course = { ...jauge('poursuite/mer', 'Les marins', [10, 30]), course: { role: 'Proie', nom: 'Les marins', issues: ['proie rejointe', 'proie échappée'] as [string, string] } };
+    auDe({}, zones({ 'fenetre.corps': [jet(), course], 'fenetre.reglages': [], 'fenetre.gestes': [LANCER] }));
+    expect([...document.querySelectorAll('.gs-mesure')].map((m) => [...m.querySelectorAll('b, em, small')].map((x) => x.textContent))).toEqual([['Proie : Les marins', '10 sur 30', 'proie rejointe à 0 · proie échappée à 30']]);
+    expect(document.body.textContent!.split('Les marins')).toHaveLength(2);
   });
   it('le dé tombé, son issue prend la place des chances et ce qui en découle se lit dessous', () => {
     auDe({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }, { 'fenetre.corps': [jet({ resultat: '78', verdict: 'échec', ton: 'echec', chances: undefined }), puce('consequence/0', 'Corruption', '+1')], 'fenetre.gestes': [VALIDER] });

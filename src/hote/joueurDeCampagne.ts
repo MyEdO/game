@@ -54,6 +54,7 @@ import {
   compagniesDe,
   refusDeLaRencontreDistante,
   tourADerouler,
+  prendLeTour,
   surfaceDesEtapes,
   stepInteraction,
   employeurDuGroupe,
@@ -485,6 +486,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
     ouvrirLeLieu,
     /** Ouvre l'interlude d'une semaine. */
     semaine: (panneau: PanneauDeLHote): CoupJoue => jouer([{ type: 'interlude', semaines: 1 }], panneau),
+    /** L'ordre que donne `args` prend-il son tour au groupe (`prendLeTour`) ? MyEdO/game#8024 */
+    prendLeTour: ([compagnie, ordre]: Parameters<ReturnType<typeof etat>['ordonner']>) => compagnie === etat().compagnieDuGroupe && prendLeTour(etat(), compagnie, ordre),
     /** Le tour se déroule-t-il de lui-même (`tourADerouler`), rien n'attendant le joueur. MyEdO/game#7827 */
     tourDu: () => tourADerouler(etat()) && !etat().battle && !etat().dialogue && !fenetreDuJeu(etat()),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`) de l'écran du lieu du groupe, ses fenêtres laissées au joueur, et cède

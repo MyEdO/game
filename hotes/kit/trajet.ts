@@ -6,7 +6,7 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
-import type { Bouton, Choix, Element, Entite, Jauge } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
 import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
@@ -15,7 +15,22 @@ import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
-import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
+import {
+  choixDe,
+  courantDe,
+  courseDe,
+  de,
+  estUneQuestion,
+  estUnGeste,
+  fenetreDuTest,
+  fenetreHorsDuCombat,
+  issuesDeLaCourse,
+  ligneDe,
+  texteDe,
+  textesDe,
+  testeursDe,
+  type Course,
+} from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
@@ -68,9 +83,6 @@ export function tempsDuJour(z: Zones, d: DessinsDeLHote): string {
   { fond: 'bois', classe: 'de-titre temps', attrs: `id="titre" data-piece="cartouche" ${place(CADRES.cartouche)}` });
 }
 
-/** La poursuite que le corps raconte. */
-const courseDe = (corps: Corps): Course | undefined => de(corps, 'jauge').find((j): j is Course => j.course !== undefined);
-
 /** Le récit de la journée : le dernier événement raconté (`evenement/<i>`), son titre en rubrique et son texte ; sans lui,
  *  le temps et le vent de la dernière journée. */
 export function recitDeLaJournee(corps: Corps, avis = ''): string {
@@ -122,9 +134,6 @@ export function friseDuTrajet(corps: Corps): string {
   });
 }
 
-/** La Distance d'une poursuite, sa jauge que dit `Jauge.course`. */
-type Course = Jauge & { course: NonNullable<Jauge['course']> };
-const issuesDeLaCourse = ({ course: { issues: [aZero, auMax] }, max }: Course): [string, string] => [`${aZero} à 0`, `${auMax} à ${max}`];
 /** La frise de la Distance, de ce qui la clôt à zéro à ce qui la clôt au maximum. */
 const friseDeLaCourse = (c: Course): string => frise({ part: c.courant / c.max, bornes: issuesDeLaCourse(c), trace: '#f3dc93', danger: true, reste: `${MOTS.distance} <b class="gothique">${c.courant}</b>` });
 

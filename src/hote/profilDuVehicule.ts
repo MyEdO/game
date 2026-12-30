@@ -1,15 +1,19 @@
 /** La ligne de profil d'un véhicule ou d'un navire possédé à sa fiche. MDG 12 l.52 ; SWC 05 l.45 ; EDOC 07 l.231-243 ; EW 16 l.17 */
-import { t } from '../i18n';
+import { pluriel, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { dossierDuBien } from '../noyau';
 import { puce, type Puce } from './elements';
 
 type Bien = NonNullable<ReturnType<typeof dossierDuBien>>;
+type Traction = NonNullable<NonNullable<Bien['vehicule']>['traction']>;
 /** Ce qui tire ou porte le véhicule, son nombre `n` écrit et sa marque de pluriel `s`. */
-type TractionEcrite = Omit<NonNullable<NonNullable<Bien['vehicule']>['traction']>, 'part'> & { n: string; s: string };
+type TractionEcrite = Omit<Traction, 'part'> & { n: string; s: string };
+
+/** La traction `x` écrite. EDOC 07 l.231-243 */
+export const ecrireLaTraction = (x: Traction): TractionEcrite => ({ ...x, n: x.min === x.max ? String(x.min) : `${x.min}-${x.max}`, s: pluriel(x.max) });
 
 /** Les cases du profil de `b` ; aucune pour ce qui n'est pas un véhicule. */
-export function profilDuVehicule(b: Bien, traction: TractionEcrite | undefined): Puce[] {
+export function profilDuVehicule(b: Pick<Bien, 'nature' | 'vehicule' | 'coque' | 'navire' | 'capacite'>, traction: TractionEcrite | undefined): Puce[] {
   const v = b.vehicule, [premiere] = v?.propulsions ?? [];
   if (!v) return [];
   const casier = (ab: string, nom: string, valeur?: number, ecrire: (n: number) => string = String): Puce[] =>

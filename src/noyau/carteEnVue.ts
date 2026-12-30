@@ -324,7 +324,7 @@ const idDuMode = ({ mode, uid, conduite: { allure, rythme } = {} }: DepartOffert
   [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? `vapeur-${rythme}` : undefined)].filter(Boolean).join('/');
 
 /** Chaque façon de prendre la route `route` depuis le lieu `ici` : ses modes, puis chaque bateau de la compagnie du groupe sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), refusée par la raison
- *  de son départ (`refusDeDepart`) ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */
+ *  de son départ (`refusDeDepart`), sauf celle que nul ordre du tour ne prend ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */
 export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, ici: IdDeLieu): ModeDuTrajet[] {
   const cat = catalogueDu(s);
   const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
@@ -332,17 +332,18 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
     const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
     return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite }));
   }), ...(s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route) : []).map((b): DepartOffert => ({ mode: b.vehicleId, uid: b.uid }))];
-  return offerts.map((offert) => {
+  return offerts.flatMap((offert) => {
     const { mode, uid, conduite: { allure, rythme, epreuve } = {} } = offert;
     const opts = uid ? { bateau: uid } : allure ? { allure } : rythme ? { rythme } : undefined;
     const marche = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode, opts);
+    if (marche.refus?.motif === 'ordreNonOffert') return [];
     const ordre = s.tourDeCampagne && marche;
     const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
     const { plan, passage, peages, contourne, hours, etapes, possede, bateau, kmh } = devisDeTrajet(s, voyageurs, route, ici, mode, opts);
     const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
     const vivres = jours === null ? null : vivresDuTrajet(s, voyageurs, { route, jours, etapes }, mode, hours);
     const prix = (ordre && passage?.cost ? toBrass(passage.cost) : 0) + peages;
-    return {
+    return [{
       id: idDuMode(offert), conduite: opts ?? null,
       mode: modeEnVue(mode), allure: allure ?? null, rythme: rythme ?? null, epreuve: epreuve ?? null, kmh: possede ? kmh : null, aSoi: !!bateau,
       geste: !marche.donne && sePrepare({ ...s, catalogue: cat }, route, mode, jours) ? { verbe: 'ouvrirLesPreparatifs', args: opts ? [route.id, mode, otherEnd(route, ici), opts] : [route.id, mode] }
@@ -354,7 +355,7 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
       contourne,
       donne: marche.donne,
       classes: ordre ? [] : classesDuPassage(s, route, mode, passage),
-    };
+    }];
   });
 }
 

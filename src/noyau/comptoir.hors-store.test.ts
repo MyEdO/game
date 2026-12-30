@@ -3,6 +3,9 @@
  * membre, dont la semaine paie la fabrication ; une recherche par semaine. MyEdO/game#7875 ; LDB 23 l.178-184 ; CRB 048 l.78-84
  */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { unitIdsOfKind } from '../engine/articles';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -10,7 +13,7 @@ import { totalEncumbrance } from '../engine/items/charge';
 import { fromBrass, toBrass } from '../engine/money';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { essaisDeLArticle, objetAuComptoir } from './comptoirEnVue';
+import { essaisDeLArticle, objetAuComptoir, uniteAuComptoir } from './comptoirEnVue';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { interludeEnVue } from './interludeEnVue';
 import { lignesDAchat, type MerchantState } from './merchantFlow';
@@ -52,6 +55,15 @@ describe('un achat nommé', () => {
     prendre(banc, null, 'epee');
     payer(banc);
     expect(banc.getState().merchant!.pendingDistribution).toHaveLength(1);
+  });
+
+  it('sans destinataire, va aussitôt à qui est seul dans la bande', () => {
+    const banc = comptoir([{ id: 'epee', qty: 1 }]);
+    banc.setState({ party: [lui(banc, 'anna')] });
+    prendre(banc, null, 'epee');
+    payer(banc);
+    expect(banc.getState().merchant!.pendingDistribution ?? null).toBeNull();
+    expect(lui(banc, 'anna').items!.some((i) => i.trappingId === 'epee')).toBe(true);
   });
 
   it('une unité ôtée du panier emporte son destinataire', () => {
@@ -102,6 +114,25 @@ describe('une commande au comptoir', () => {
     draineCascade(banc.getState);
     expect(lui(banc, 'anna').items!.some((i) => i.trappingId === FUSIL)).toBe(true);
     expect(banc.getState().pendingOrders).toEqual([]);
+  });
+});
+
+describe('ce qu’une unité montre d’elle avant l’achat', () => {
+  const cat = catalogueDuProcessus();
+
+  it('un navire, son équipage, sa coque et ce que porte sa cale', () => {
+    const id = unitIdsOfKind('navire', cat).find((x) => !entreeDe('vehicles', x, cat)!.ship!.traits.length)!;
+    const { ship, hull } = entreeDe('vehicles', id, cat)!;
+    expect(uniteAuComptoir(id, cat)).toMatchObject({ nature: 'navire', navire: { crew: ship!.crew }, coque: hull!.char, capacite: ship!.capacity });
+  });
+
+  it('une bête, son Mouvement et son port ; un engin, sa pièce ; un objet, rien', () => {
+    const monture = collectionDuCatalogue('montures', cat).find((m) => m.creatureIds.some((c) => entreeDe('creatures', c, cat)?.purchase))!;
+    const bete = monture.creatureIds.find((c) => entreeDe('creatures', c, cat)?.purchase)!;
+    expect(uniteAuComptoir(bete, cat)).toEqual({ nature: 'bete', mouvement: monture.m, capacite: monture.encPortee });
+    const [engin] = unitIdsOfKind('engin', cat);
+    expect(uniteAuComptoir(engin, cat)).toMatchObject({ nature: 'engin', piece: { trappingId: engin } });
+    expect(uniteAuComptoir('epee', cat)).toBeNull();
   });
 });
 

@@ -47,7 +47,7 @@ import { fenetreADessiner } from './gestes';
 import type { Jeu } from '../noyau/index';
 
 const [PORT, VILLE_HAUTE, RUINE] = ['port-de-fixture', 'haut-de-fixture', 'ruine-de-fixture'].map((id) => lieuDeTest(id));
-const CITE = regionDeTest('cite-en-scene');
+const [CITE, BOURG] = [regionDeTest('cite-en-scene'), regionDeTest('bourg-en-scene')];
 const CARTE = {
   id: 'carte', label: 'Carte',
   regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }],
@@ -185,6 +185,19 @@ describe('la carte vue du lieu du groupe (MyEdO/game#7801)', () => {
     expect([carte(banc, ruine).choisi.titre, gestes(carte(banc, ruine))]).toEqual(['La Ruine', ['partir']]);
     jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
     expect(carte(banc).choisi.titre).toBe('La Ruine');
+  });
+
+  it('une ville au loin s’offre par son symbole quand une route mène à l’un de ses lieux, et s’y rejoint sans ouvrir son plan', () => {
+    const banc = auPort(['h1'], undefined, undefined, {
+      ...CARTE,
+      regions: [...CARTE.regions!, { id: BOURG, label: 'Le Bourg', plan: { pos: { x: 50, y: 0 } } }],
+      places: CARTE.places.map((p) => (p.id === RUINE ? { ...p, region: { id: BOURG } } : p)),
+    } as unknown as WorldMap);
+    const bourg = carte(banc).lieux.find((l) => l.nom === 'Le Bourg')!;
+    expect([bourg.etat, bourg.dessous]).toEqual(['offert', t('ecran.carte.jours', { n: departVers(partie(banc), RUINE)!.jours, s: 's' })]);
+    expect(carte(banc, bourg.id).choisi.gestes).toMatchObject([{ partir: RUINE, nom: t('ecran.enScene.partir', { lieu: 'La Ruine' }) }, { id: 'ville' }]);
+    jouer(banc, { type: 'setObjective', id: 'y-aller', titre: 'Y aller', desc: 'Loin.', vers: { lieu: { id: RUINE } } } as Effect);
+    expect(carte(banc).choisi.titre).toBe('Le Bourg');
   });
 });
 

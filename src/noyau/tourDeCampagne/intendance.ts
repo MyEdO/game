@@ -33,7 +33,7 @@ import {
 } from '../recrutement';
 import { ravitaille } from '../previsionsDeTrajet';
 import { besoinsDuConvoi } from '../convoi';
-import { bateauxAQuai, bateauxDeLaRoute } from '../bateauDuVoyage';
+import { bateauxAQuai } from '../bateauDuVoyage';
 import { activitesDuSite } from '../sites';
 import { dire } from '../../i18n';
 import type { MotifDeLIA } from './etat';
@@ -42,13 +42,13 @@ import { tenuParUnHostile } from './presence';
 import { joursDuTour, TRAVAILLER } from './reglage';
 import { refusDOrdonner } from './ordres';
 
-/** La compagnie `id` prend-elle la mer ou le fleuve sur son propre bateau (`bateauxDeLaRoute`) pour la première route de son chemin de `depuis` au lieu du
+/** La compagnie `id` prend-elle la mer ou le fleuve sur son propre bateau pour la première route de son chemin de `depuis` au lieu du
  *  motif `motif` ? PUR. MyEdO/game#8024 */
 export function partAFlot(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): boolean {
   const profil = compagnieParId(s, id)?.pilotage?.profil;
   if (!bateauxAQuai(s, id).length || motif.cible.lieu === depuis) return false;
   const [premier] = cheminVers(s, id, depuis, motif.cible.lieu, profil === undefined ? undefined : s.profilsDeCompagnie[profil]?.ordres?.heuresParJour);
-  return !!premier && bateauxDeLaRoute(s, id, premier.route).some((p) => p.vehicleId === premier.mode);
+  return premier?.bateau !== undefined;
 }
 
 /** Les postes que le profil de la compagnie `id` juge indispensables à sa marche vers le motif `motif` (`ordres.postes`), que

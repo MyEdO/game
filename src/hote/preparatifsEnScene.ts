@@ -96,7 +96,7 @@ type FaconDePartir = DepartEnVue['voyage']['modes'][number];
 
 /** Le nom de la façon `m` de partir : le bateau du groupe, la place qu'il paie à bord, sinon son mode. */
 const nomDeLaFacon = (m: FaconDePartir): string =>
-  (m.aSoi ? t('ecran.depart.voyage.aSoi', { mode: m.mode.nom.toLowerCase() }) : m.prix ? t('ecran.depart.voyage.passage', { mode: m.mode.nom.toLowerCase() }) : nomDuMode(m));
+  (m.prix && !m.aSoi ? t('ecran.depart.voyage.passage', { mode: m.mode.nom.toLowerCase() }) : nomDuMode(m));
 
 /** La façon `m` de partir, ses jours de route et ce qu'elle coûte. */
 const ditDeLaFacon = (m: FaconDePartir): string => [
@@ -111,7 +111,7 @@ function besoinDuVoyage({ voyage: { modes, choisi, jusqua } }: DepartEnVue, cat:
     id: 'voyage', nom: t('ecran.preparatifs.voyage'), icone: choisi.mode.icone, couvert: true, manque: '',
     dit: [
       ...(jusqua ? [t('ecran.depart.voyage.jusqua', { lieu: jusqua })] : []), `${ditDeLaFacon(choisi)}.`,
-      ...autres.flatMap(({ m, refus }) => (refus ? [t('ecran.depart.voyage.ferme', { mode: nomDeLaFacon(m), raison: refus })] : [])),
+      ...autres.flatMap(({ m, refus }) => (refus && (m.aSoi || !choisi.aSoi) ? [t('ecran.depart.voyage.ferme', { mode: nomDeLaFacon(m), raison: refus })] : [])),
     ].join(' '),
     gestes: autres.flatMap(({ m, refus }) => (refus ? [] : [boutonDeGeste(`mode/${m.id}`, ditDeLaFacon(m), m.geste, null)])),
   }];

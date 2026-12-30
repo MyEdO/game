@@ -1282,7 +1282,7 @@ function payerLesAchats(get: Get, set: Set): void {
     ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais, ...duJour,
     ...commandes.map(({ id, hero }): EntreeDuJournal => ({ sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(hero, { trapping: parseRefKey(id).id, nom: dataLabel(catalogEntryOf(id, cat)?.label ?? id) }, 1), nom: nomDe(hero) })),
   ]);
-  if (cart.every((c) => c.pour?.length === c.qty) && distribution.length === staged.length) remettreTout(get, set, distribution);
+  if ((contexte.receveurs.length === 1 || cart.every((c) => c.pour?.length === c.qty)) && distribution.length === staged.length) remettreTout(get, set, distribution);
   else remettreAQuiPeut(get, set);
 }
 

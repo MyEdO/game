@@ -986,9 +986,11 @@ export {
   groupeDeLObjet,
   objetAuComptoir,
   preferencesDuBien,
+  uniteAuComptoir,
   type EssaiDeLArticle,
   type EssaiDUnMembre,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
 } from './comptoirEnVue';
 export { ouvragesALEchoppe, pieceEnVue, type IssueDeLaPiece, type PieceEnVue } from './pieceAuComptoir';
 export { secoursDu } from './secours';
@@ -1218,6 +1220,7 @@ export { campDe } from './camps';
 export { etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
+export { prendLeTour } from './tourDeCampagne/ordres';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
 export { joursDuTour, premierTour } from './tourDeCampagne/reglage';
 export { nomDuLieuDe } from './tourDeCampagne/croisements';
@@ -1279,6 +1282,7 @@ export {
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
   lieuDuGroupe,
+  noeudsDuCadre,
   nomDeLaRoute,
   nomDuLieu,
   nomDuPoi,

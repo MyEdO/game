@@ -151,9 +151,9 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
   if (!s.tourDeCampagne) return [];
   const { distance, precedent, premierPas, cheminVers: cheminDIci } = routesDepuis(s, id, ici);
   const refus = new Map<string, RaisonDuRefus | null>();
-  const refusDuPas = ({ route, mode }: TronconPaye): RaisonDuRefus | null => {
-    const pas = `${route.id}/${mode}`;
-    if (!refus.has(pas)) refus.set(pas, refusDePartir({ ...s, preparation: { route: route.id, mode } }));
+  const refusDuPas = ({ route, mode, bateau }: TronconPaye): RaisonDuRefus | null => {
+    const pas = `${route.id}/${mode}/${bateau ?? ''}`;
+    if (!refus.has(pas)) refus.set(pas, refusDePartir({ ...s, preparation: { route: route.id, mode, ...(bateau ? { conduite: { bateau } } : {}) } }));
     return refus.get(pas) ?? null;
   };
   return [...precedent].flatMap(([lieu, route]): ExpeditionEnVue[] => {
@@ -165,7 +165,7 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
     return [{
       lieu, vers: garanti(placeById(s.worldMap!, lieu), lieu, 'destination de l’expédition').label,
       distance: distanceDeRoute(garanti(distance.get(lieu), lieu, 'distance du lieu atteint'), false), jours: chemin.reduce((n, t) => n + t.jours, 0),
-      geste: { verbe: 'ouvrirLesPreparatifs', args: [premier.route.id, premier.mode, lieu] },
+      geste: { verbe: 'ouvrirLesPreparatifs', args: premier.bateau ? [premier.route.id, premier.mode, lieu, { bateau: premier.bateau }] : [premier.route.id, premier.mode, lieu] },
       refus: refusDuPas(premier),
     }];
   });

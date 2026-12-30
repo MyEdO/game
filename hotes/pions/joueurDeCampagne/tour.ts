@@ -142,12 +142,12 @@ const suivreLeTour = (seance: Seance) => {
     else commencerLaSemaine(seance);
   } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
 };
-/** Le groupe s'arrête à un lieu : celui d'où il est parti, ou de sa ville, clôt sa route ; un autre, le bilan de ses jours attend d'être lu. MyEdO/game#7967 */
+/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti. MyEdO/game#7967 ; MyEdO/game#8024 */
 const cloreLaRoute = (seance: Seance) => {
   const { routeDepuis } = seance, lieu = seance.joueur.lieu();
   if (!routeDepuis || !lieu || etat(seance).travelPlan) return;
-  if (lieu !== routeDepuis.lieu && estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
-  else if (!etat(seance).preparation) seance.routeDepuis = null;
+  if (estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
+  if (lieu === routeDepuis.lieu && !etat(seance).preparation) seance.routeDepuis = null;
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */

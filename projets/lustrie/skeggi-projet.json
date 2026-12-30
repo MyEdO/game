@@ -121681,6 +121681,7 @@
         {
          "id": "r5",
          "label": "« Vous vendez des bateaux ? »",
+         "note": "Bateaux et engins de siège. Il n’y a pas un bateau à vendre tous les jours",
          "offre": {
           "etablissement": {
            "id": "port"
@@ -137022,20 +137023,36 @@
     },
     "contour": [
      {
-      "x": 74,
+      "x": 76,
+      "y": 100
+     },
+     {
+      "x": 76,
       "y": 100
      },
      {
       "x": 80,
+      "y": 96
+     },
+     {
+      "x": 86,
       "y": 94
      },
      {
-      "x": 90,
+      "x": 93,
       "y": 90
      },
      {
       "x": 100,
-      "y": 87
+      "y": 88
+     },
+     {
+      "x": 100,
+      "y": 88
+     },
+     {
+      "x": 100,
+      "y": 100
      },
      {
       "x": 100,

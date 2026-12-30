@@ -39,7 +39,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
 import type { OrdreDuCamp } from './marche';
 import { cheminVers } from './conduite';
-import { devisDeMarche, refusDeLaMarche, routesOuvertes, faconsDeLaCompagnie } from './marche';
+import { devisDeMarche, marcheSurLeChamp, refusDeLaMarche, routesOuvertes, faconsDeLaCompagnie } from './marche';
 import { TENIR, TRAVAILLER, REJOINDRE, ASSAILLIR } from './reglage';
 import { aUnMembreVivant } from './presence';
 
@@ -55,7 +55,7 @@ export function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne
   if (quitteLeCamp(ordre)) {
     const [premier, ...suite] = cheminVers(s, id, depuis.lieu, ordre.lieu, undefined);
     return premier && {
-      route: premier.route, depuis, vers: { lieu: premier.vers }, mode: premier.mode, heuresParJour: undefined, devis: devisDeMarche(s, id, premier.route, depuis.lieu, premier.mode),
+      route: premier.route, depuis, vers: { lieu: premier.vers }, mode: premier.mode, heuresParJour: undefined, devis: devisDeMarche(s, id, premier.route, depuis.lieu, premier.mode, undefined, undefined, premier.bateau),
       piste: suite.length ? { routes: suite.map((t) => t.route.id), apres: s.tourDeCampagne!.debut } : undefined,
     };
   }
@@ -64,6 +64,13 @@ export function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne
   return route && { route, depuis, vers, mode, heuresParJour, devis: devisDeMarche(s, id, route, depuis.lieu, mode, heuresParJour, undefined, bateau), piste: undefined };
 }
 export type MarcheOrdonnee = NonNullable<ReturnType<typeof marcheOrdonnee>>;
+
+/** L'ordre `ordre` prend-il son tour à la compagnie `id` : ni tenir, ni marcher dans sa ville (`marcheSurLeChamp`). PUR. MyEdO/game#8024 */
+export function prendLeTour(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, ordre: OrdreDeCampagne): boolean {
+  if (ordre.verbe !== 'deplacer') return ordre.verbe !== 'tenir';
+  const marche = marcheOrdonnee(s, id, ordre);
+  return !marche || !marcheSurLeChamp(s, id, marche.route, ordre.vers.lieu);
+}
 
 /** La compagnie `id` peut-elle encore faire la marche de l'ordre `ordre` (`refusDeLaMarche`), l'horloge avancée depuis par les
  *  gestes des autres ; vrai d'un ordre qui ne la fait pas marcher. PUR. */

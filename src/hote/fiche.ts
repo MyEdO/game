@@ -133,7 +133,7 @@ import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
-import { profilDuVehicule } from './profilDuVehicule';
+import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
@@ -1256,8 +1256,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
-  // EDOC 07 l.231-243
-  const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
+  const traction = v?.traction && ecrireLaTraction(v.traction);
   const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),

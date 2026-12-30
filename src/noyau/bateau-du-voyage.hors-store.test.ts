@@ -31,6 +31,7 @@ import { millesDeCroisiere } from './voyageEnMer/traversee';
 import { conditionCtxDe } from './bourseFlow';
 import { trajetsDepuis } from './carteEnVue';
 import { departEnVue } from './preparerLeDepart';
+import { departVers } from './tourDeCampagne/gestes';
 import { engage } from './creation/engagement.testkit';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -462,6 +463,12 @@ describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 15 l.76)', () => {
   it('il s’offre sans prix sur une route de mer, pas un bateau de rivière ; lui ne va pas sur la rivière', () => {
     expect(modesOfferts(auPort([coqueDe(NEF, 'nef'), coqueDe(CANOT, 'canot')]).o).map((m) => [m.mode.id, m.aSoi, m.prix, m.refus]).filter(([, aSoi]) => aSoi)).toEqual([[NEF, true, null, null]]);
     expect(modesOfferts(aQuai([coqueDe(NEF, 'nef')]).o).map((m) => m.mode.id)).toEqual(['pied']);
+  });
+
+  it('le départ vers l’autre rive se fait sur lui, sans prix ; sans lui, il se refuse', () => {
+    const vers = (siens: readonly Possession[]) => garanti(departVers(etat(auPort(siens).o), RUINES), RUINES, 'départ');
+    expect(vers([coqueDe(NEF, 'nef')])).toMatchObject({ refus: null, prix: 0, bateau: NEF, geste: { args: [ROUTE, NEF, RUINES, { bateau: 'nef' }] } });
+    expect([vers([]).bateau, vers([]).refus === null]).toEqual([null, false]);
   });
 
   it('il vogue jour et nuit au Mouvement que ses bras lui donnent, sans Étape, et attend où il arrive', () => {

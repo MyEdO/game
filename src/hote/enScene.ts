@@ -161,7 +161,7 @@ export interface OffreDuLieu { id: string; nom: string; refus: string | null; je
 export interface SortieEnScene { pos: { x: number; y: number; z: number }; nom: string; depart: DepartEnScene }
 
 /** Ce que coûte de gagner un lieu : le mot de son `geste`, sa première marche (`jeu`), qui passe par le lieu voisin `par`, les jours que tiennent les `vivres` du groupe (`vivresDuGroupe` ; `null` aussi quand nul repas du chemin ne se prend sur les sacs) et si tout le chemin tient dans la ville (`surLeChamp`) ; `aAlleger` : le premier membre que sa charge empêche d'avancer, quand elle seule ferme le départ. */
-export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; refus: string | null; aAlleger: { id: string; nom: string } | null; jeu: JeuDeLHote }
+export interface DepartEnScene { lieu: string; par: string; geste: string; jours: number; vivres: number | null; prix: string | null; surLeChamp: boolean; bateau: string | null; refus: string | null; aAlleger: { id: string; nom: string } | null; jeu: JeuDeLHote }
 
 /** Les jours que les vivres des membres `membres` les tiennent ; `null` : nul n'y a faim, ou le tour paie leurs repas (`repasPayes`) et leurs sacs sont vides. */
 function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null {
@@ -172,11 +172,12 @@ function vivresDuGroupe(s: Partie, membres: readonly Combatant[]): number | null
 /** Les vivres du groupe, en jours. */
 export const joursDeVivres = (jours: number): string => (jours > 1 ? t('ecran.enScene.vivres', { jours }) : t(jours === 1 ? 'ecran.enScene.vivresPourUn' : 'ecran.enScene.sansVivres'));
 
-/** Ce que demande un départ : les jours de route, le prix du passage, et les vivres que porte le groupe. */
-export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'surLeChamp' | 'vivres'>): string[] {
+/** Ce que demande un départ : les jours de route, le bateau du groupe, le prix du passage, et les vivres que porte le groupe. */
+export function precisionsDuDepart(d: Pick<DepartEnScene, 'jours' | 'prix' | 'surLeChamp' | 'vivres' | 'bateau'>): string[] {
   const route = d.jours > 1 ? t('ecran.enScene.route', { jours: d.jours }) : t('ecran.enScene.routePourUn');
   return [
     ...(d.surLeChamp ? [] : [route]),
+    ...(d.bateau ? [t('ecran.carte.aSoi', { mode: d.bateau.toLowerCase() })] : []),
     ...(d.prix ? [t('ecran.enScene.prixDuPassage', { prix: d.prix })] : []),
     ...(d.surLeChamp || d.vivres === null ? [] : [joursDeVivres(d.vivres)]),
   ];
@@ -361,7 +362,7 @@ export const aAlleger = (s: Partie, refus: RaisonDuRefus | null | undefined): Pi
 export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   const ici = lieuDuGroupe(s);
   if (ici?.id === cible && aLInterieur(s)) return {
-    lieu: cible, par: cible, geste: t('ecran.enScene.sortir'), jours: 0, vivres: null, prix: null, surLeChamp: true, refus: null, aAlleger: null,
+    lieu: cible, par: cible, geste: t('ecran.enScene.sortir'), jours: 0, vivres: null, prix: null, surLeChamp: true, bateau: null, refus: null, aAlleger: null,
     jeu: { suite: [{ type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, { type: NOM_DE_VERBE.fenetreChoisir, args: ['ecranDuLieu', 'entrer', ici.scene.id] }] },
   };
   const lieu = s.worldMap?.places.find((p) => p.id === cible);
@@ -369,7 +370,7 @@ export function departEnScene(s: Partie, cible: string): DepartEnScene | null {
   if (!lieu || !depart) return null;
   return {
     lieu: lieu.id, par: depart.par, geste: t(depart.jours === 0 ? 'ecran.enScene.aller' : 'ecran.enScene.partir', { lieu: lieu.label }), jours: depart.jours, vivres: depart.surSesSacs ? vivresDuGroupe(s, effectifDeLaCompagnie(s, s.compagnieDuGroupe)) : null, prix: depart.prix ? argentEnMots(fromBrass(depart.prix)) : null, surLeChamp: depart.jours === 0,
-    refus: humanizeRefus(depart.refus, catalogueDu(s)), aAlleger: aAlleger(s, depart.refus),
+    bateau: depart.bateau, refus: humanizeRefus(depart.refus, catalogueDu(s)), aAlleger: aAlleger(s, depart.refus),
     jeu: { type: depart.geste.verbe, args: [...depart.geste.args] },
   };
 }
