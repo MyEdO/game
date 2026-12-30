@@ -25,6 +25,7 @@ import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
+import { ACTION_PORTEURS, type GesteAuChoix, type ManoeuvreSurSoi, type SecoursALaCoque, type UsageOffert } from './porteursDesActions';
 import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type {
   IdDAffliction,
@@ -46,7 +47,7 @@ import type {
   IdDeRuneDormante,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
-import { cleDeLaMeilleureDefense, competencesDeDefense, offreDeDefense } from './combat/choixDeDefense';
+import { cleDeLaMeilleureDefense, competencesDeDefense } from './combat/choixDeDefense';
 import { appareilAuxCommandes } from './airVoyageFlow';
 import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
@@ -71,24 +72,23 @@ import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire, seDeplace } from '../engine/coque';
 import { pionsSansLigne, tireLaCoque } from '../engine/shipCritical';
 import { critiquesReparables } from '../engine/critiquesAuRegistre';
-import { nomDuCritique, peutAvancerLOuvrage } from './reparationEnRoute';
+import { peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
 import { aRecharger } from '../engine/weaponLoad';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
 import { casqueAVisiere } from '../engine/items/mecanisme';
-import { itemLabel } from '../engine/items/don';
 import { isUnarmed } from '../engine/items/arme';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { allongeDeLaPrise } from '../engine/items/reception';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
-import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
+import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix } from '../engine/consumables';
 import { refusDeLaRecuperation } from './combat/recover';
 import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
-import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
+import { refusDeConsommer } from './verdictDeConsommation';
 import {
   adversairesADesarmer,
   adversairesAIntimider,
@@ -104,7 +104,6 @@ import {
   enginMene,
   manoeuvreSurSoiJouable,
   refusDeLaManoeuvre,
-  type AttackOption,
   adversairesSensibles,
   sensiblesACharmer,
 } from './combatManeuvers';
@@ -125,7 +124,7 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee, gestesAuGreDe } from './visee';
 import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
-import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
+import { parcheminsDe } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills, elanAuPlafond } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
@@ -135,7 +134,7 @@ import { placingZoneOf, runesAPortee, sortsDissipables } from './combat/incantat
 import { STANCE_BLOCK } from './combat/defense';
 import { voileDuLieu } from './meteoDuLieu';
 import type { VoileDeVue } from './monde/lineOfSight';
-import { placeAPrendre, sautEnMarche, stationsAPrendre, type StationAPrendre } from './stationABord';
+import { placeAPrendre, sautEnMarche, stationsAPrendre } from './stationABord';
 import {
   casesParcourues,
   corpsQuiPorte,
@@ -187,7 +186,7 @@ import {
   objetsUtilisables,
 } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
-import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
+import { type Weapon } from '../engine/types';
 import { pushSlot } from './siegePush';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { difficultyText } from './difficultyText';
@@ -275,10 +274,6 @@ function etatDeclare(def?: ActionDef): string {
 /** L'instance de l'État que l'entrée traite, si le porteur l'a. */
 const instanceDeLEtat = ({ active, def }: ActionCtx) =>
   active.conditions?.find((c) => c.id === etatDeclare(def));
-
-/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, ou l'un de ses Critiques, par sa clé, et le membre d'équipage `marin`
- *  qui le combattrait. */
-interface SecoursALaCoque { marin: Combatant; coque: Combatant; affliction: string }
 
 /** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
  *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun, ni qui ne tient pas la
@@ -838,9 +833,6 @@ function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
   return peutDissiper(ctx.active, cat, true) ? sortsDissipables(ctx.state) : [];
 }
 
-/** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
-type ManoeuvreSurSoi = ManeuverDef & { trace?: string };
-
 /** Les tracés qui s'offrent sous l'aperçu de la marche de `def` (`battle.preview`) : partir sur celui qu'il montre, son prix et ce
  *  qui reste dits, l'allonger d'un pas, ou en reprendre le dernier. EW 18 l.31-35 */
 function tracesAOffrir({ battle, scene, active }: ActionSelectorCtx, def: ManeuverDef, cat: Catalogue): ManoeuvreSurSoi[] {
@@ -871,8 +863,6 @@ const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDe
     .flatMap((def) => [def, ...tracesAOffrir(ctx, def, cat)]);
 };
 
-/** Un geste offert à l'actif, sur la cible qu'il désigne. */
-interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
   gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
@@ -1001,189 +991,6 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       .flatMap((e) => entityPickables(state.scene, e, flags, objetDe, state.objetsAuSol, cat).map((p) => ({ entityId: e.id, ...p })));
   },
 };
-
-/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 04 l.77-93 ; ZI 13 l.458-461 */
-interface UsageOffert { objet: ItemInstance; usage?: UsageVise }
-
-/** L'IDENTITÉ DÉCLARÉE d'un candidat : QUI le PORTE (`porteurId` — une entité du champ pour une
- *  pastille, l'objet paramètre d'une alvéole pour un geste secondaire), les PARAMÈTRES que son
- *  verbe attend, et le nom du candidat quand un même porteur en offre plusieurs (deux pièces
- *  d'une coque, deux objets d'un tas). */
-export interface ActionPorteur {
-  porteurId: string;
-  args: ContexteDOffre;
-  /** Nom du CANDIDAT (pas de l'action), quand ce n'est pas une entité du champ : ce qui le distingue des autres
-   *  candidats de la même entrée. */
-  label?: string;
-}
-
-/** Un PORTEUR déclaré : la fonction qui traduit un candidat en identité + arguments, et les CLÉS de case que ces
- *  arguments portent (`cles`), que le registre lit sans candidat (verrou de chargement `verifierLesClesDesignables`). */
-export type PorteurDeclare = ((candidat: unknown, cat: Catalogue) => ActionPorteur | null) & { readonly cles: readonly (keyof ContexteDOffre)[] };
-
-/** Déclare un porteur sur ses clés `cles` : ses arguments n'en portent pas d'autre (vérifié à la compilation). */
-export function declarerPorteur<K extends keyof ContexteDOffre>(
-  cles: readonly K[], porter: (candidat: unknown, cat: Catalogue) => (Omit<ActionPorteur, 'args'> & { args: Pick<ContexteDOffre, K> }) | null,
-): PorteurDeclare {
-  return Object.assign((c: unknown, cat: Catalogue) => porter(c, cat), { cles });
-}
-
-const porteurDArme = declarerPorteur(['weaponUid'], (c) => {
-  const w = c as { uid: string; label?: string };
-  return { porteurId: w.uid, args: { weaponUid: w.uid }, label: w.label };
-});
-
-/** Le porteur d'un Sort du héros : son id. */
-const porteurDeSort = declarerPorteur(['spellId'], (c) => {
-  const { id, label } = c as { id: string; label: string };
-  return { porteurId: id, args: { spellId: id }, label };
-});
-
-/** Le porteur d'une manœuvre sur soi : elle-même, désignée par son id et son tracé. */
-const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId', 'trace'], (c) => {
-  const { id, label, trace } = c as ManoeuvreSurSoi;
-  return { porteurId: trace === undefined ? id : `${id}/${trace}`, args: { maneuverId: id, ...(trace === undefined ? {} : { trace }) }, label };
-});
-
-/** Le porteur d'une pièce à servir : sa coque, la pièce désignée par son uid. */
-const porteurDePiece = declarerPorteur(['posteUid'], (c) => {
-  const sp = c as { hull: Combatant; poste: ShipPoste };
-  return { porteurId: sp.hull.id, args: { posteUid: sp.poste.item.uid }, label: sp.poste.item.label };
-});
-
-/** Le porteur d'un geste offert (`jouerLeGesteOffert`) : la source de l'effet, et la cible au choix. */
-const porteurDeGesteOffert = declarerPorteur(['gesteOffertId', 'targetId'], (c) => {
-  const { offert: { id, effet }, cible } = c as GesteAuChoix;
-  return cible
-    ? { porteurId: `${id}@${cible.id}`, args: { gesteOffertId: id, targetId: cible.id }, label: t('offre.gesteSurCible', { geste: effet.label, cible: nomDe(cible) }) }
-    : { porteurId: id, args: { gesteOffertId: id }, label: effet.label };
-});
-
-/** Un corps du champ de bataille, que le geste désigne par son id. */
-const porteurDuCorps = declarerPorteur(['targetId'], (c) => ({ porteurId: (c as Combatant).id, args: { targetId: (c as Combatant).id } }));
-
-/** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
- *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
- *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
- *  DEVINETTE d'identité (`o?.id ?? o?.uid`) : le registre la DÉCLARE, les deux surfaces qui offrent
- *  des candidats (pastilles du champ, gestes secondaires de la console) la LISENT. Toute action dont
- *  la surface offre par candidat doit avoir la sienne — garde `action-atteignabilite`. */
-export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> = {
-  'montures-adjacentes': porteurDuCorps,
-  'stations-a-prendre': declarerPorteur(['shipId', 'stationId'], (c) => {
-    const { vehicule, station } = c as StationAPrendre;
-    return { porteurId: vehicule.id, args: { shipId: vehicule.id, stationId: station.id }, label: station.label };
-  }),
-  'pieces-servables': porteurDePiece,
-  'pieces-a-bord': porteurDePiece,
-  'piece-poussable': declarerPorteur([], (c) => {
-    const sp = c as { hull: Combatant; poste: ShipPoste };
-    return { porteurId: sp.hull.id, args: {}, label: sp.poste.item.label };
-  }),
-  'objets-au-sol': declarerPorteur(['entityId', 'pickKey'], (c) => {
-    const o = c as { entityId: string; key: string; label: string };
-    return { porteurId: o.entityId, args: { entityId: o.entityId, pickKey: o.key }, label: o.label };
-  }),
-  /** Un SORT du héros, nommé avec le Domaine où il le retient (`nomDuSort`) : c'est son id que porte
-   *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
-  'sorts-du-heros': porteurDeSort,
-  'sorts-en-action-gratuite': porteurDeSort,
-  /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 04 l.420 */
-  parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
-    const { item, sort } = c as ParcheminPorte;
-    return { porteurId: item.uid, args: { spellId: sort, itemUid: item.uid }, label: itemLabel(item, cat) };
-  }),
-  /** Une rune et l'objet posé où elle se frappe (`incanterLeSort`). DPG 34 l.441-443 */
-  'runes-a-frapper': declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
-    const { item, sort } = c as ParcheminPorte;
-    return { porteurId: `${item.uid}/${sort}`, args: { spellId: sort, itemUid: item.uid }, label: garanti(entreeDe('spells', sort, cat), sort, 'rune').label };
-  }),
-  /** Une ARME à distance : son `uid` porte le candidat (l'alvéole de recharge en est paramétrée). */
-  'armes-a-distance': porteurDArme,
-  'armes-a-recharge': porteurDArme,
-  'armes-qui-entravent': porteurDArme,
-  /** Une rune endormie et l'objet qui la porte (`reveillerLaRune`). DPG 33 l.60 */
-  'runes-a-reveiller': declarerPorteur(['itemUid', 'qualityId'], (c, cat) => {
-    const { item, rune } = c as ReturnType<typeof runesDormantesDe>[number];
-    return { porteurId: `${item.uid}/${rune}`, args: { itemUid: item.uid, qualityId: rune }, label: garanti(entreeDe('qualities', rune, cat), rune, 'rune').label };
-  }),
-  /** Une ATTAQUE de trait : son id porte le candidat, et c'est lui que `armerLAttaque` arme. */
-  'attaques-de-trait': declarerPorteur(['attackId'], (c) => {
-    const a = c as AttackOption;
-    return { porteurId: a.id, args: { attackId: a.id }, label: a.label };
-  }),
-  /** Une MUNITION d'une arme à distance : la paire que `approvisionnerLArme` reçoit. */
-  'munitions-compatibles': declarerPorteur(['ammoUid', 'weaponUid'], (c) => {
-    const { arme, munition } = c as { arme: Weapon; munition: ItemInstance };
-    return { porteurId: munition.uid, args: { ammoUid: munition.uid, weaponUid: arme.uid }, label: munition.label };
-  }),
-  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
-  'cibles-noyees': porteurDuCorps,
-  /** Un allié à asperger (`aspergerDEau`) : une entité du champ. */
-  'cibles-aspersion': porteurDuCorps,
-  /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
-  'allies-a-portee-de-voix': porteurDuCorps,
-  /** Un allié adjacent sans bouclier à qui prêter les PA du sien (`transmettreLaProtection`). CRB 021 l.592 */
-  'allies-sans-bouclier-adjacents': porteurDuCorps,
-  /** L'adversaire que la monture attaque (`dirigerLaMonture`). AA 09 l.48-53 */
-  'cibles-de-la-monture': porteurDuCorps,
-  /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
-  'competences-avantage': declarerPorteur(['skillId'], (c, cat) => {
-    const { skillId } = c as { skillId: IdDeCompetence };
-    return { porteurId: skillId, args: { skillId }, label: entreeDe('skills', skillId, cat)?.label };
-  }),
-  'competences-de-defense': declarerPorteur(['competenceDeDefense'], offreDeDefense),
-  /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
-  'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
-  'manoeuvres-sur-soi-gratuites': porteurDeManoeuvreSurSoi,
-  /** Un Sort à dissiper, par son lanceur (`dissiperLeSort`). */
-  'sorts-a-dissiper': declarerPorteur(['spellId', 'casterId'], (c) => {
-    const d = c as DispellableSpell;
-    return { porteurId: `${d.spellId}@${d.casterId}`, args: { spellId: d.spellId, casterId: d.casterId }, label: d.label };
-  }),
-  /** Un consommable du porteur, dans l'un de ses usages s'il en a plusieurs (`utiliserLObjet`). */
-  consommables: declarerPorteur(['itemUid', 'usage'], (c, cat) => {
-    const { objet, usage } = c as UsageOffert;
-    return {
-      porteurId: objet.uid, args: { itemUid: objet.uid, ...(usage ? { usage } : {}) },
-      label: usage ? t('offre.usage', { objet: objet.label, usage: libelleDeLUsage(usage, cat) }) : objet.label,
-    };
-  }),
-  /** Un objet du porteur à poser au sol (`poserLObjet`). */
-  'objets-portes': declarerPorteur(['itemUid'], (c, cat) => {
-    const objet = c as ItemInstance;
-    return { porteurId: objet.uid, args: { itemUid: objet.uid }, label: itemLabel(objet, cat) };
-  }),
-  /** Un set d'armes du porteur (`prendreLaPanoplie`). */
-  'sets-d-armes': declarerPorteur(['loadoutId'], (c) => {
-    const { set, label } = c as { set: WeaponLoadout; label: string };
-    return { porteurId: set.id, args: { loadoutId: set.id }, label };
-  }),
-  /** Un État porté (`depenserLaDetermination(…, 'retirerUnEtat', id)`) : la pastille de l'État. */
-  'etats-retirables': declarerPorteur(['conditionId'], (c, cat) => {
-    const etat = c as { id: IdDeCondition };
-    return { porteurId: etat.id, args: { conditionId: etat.id }, label: entreeDe('etats', etat.id, cat)?.label };
-  }),
-  'gestes-offerts': porteurDeGesteOffert,
-  'gestes-offerts-de-mouvement': porteurDeGesteOffert,
-  'gestes-offerts-gratuits': porteurDeGesteOffert,
-  /** Le secours d'un marin à un État ou à un Critique de son véhicule (`seRemettre`), et les Rounds qu'il y a déjà consacrés. */
-  'etats-de-la-coque': declarerPorteur(['crewId', 'afflictionId', 'shipId'], (c, cat) => {
-    const { marin, coque, affliction } = c as SecoursALaCoque;
-    const def = entreeDe('etats', affliction, cat);
-    const rounds = def?.recover?.rounds;
-    return {
-      porteurId: `${affliction}@${marin.id}`, args: { crewId: marin.id, afflictionId: affliction, shipId: coque.id },
-      label: t('offre.secours', { etat: def?.label ?? nomDuCritique(affliction, cat), marin: nomDe(marin), effort: rounds ? t('offre.secours.rounds', { faits: marin.tache?.etat === affliction ? marin.tache.rounds : 0, rounds }) : '' }),
-    };
-  }),
-  /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
-  'attaques-de-zone': declarerPorteur(['attackId'], (c) => {
-    const a = c as AttackOption;
-    return { porteurId: a.id, args: { attackId: a.id }, label: a.label };
-  }),
-};
-
 
 /** L'offre de `def` sur `args` est-elle armée ? Son intention est celle que vise le siège (`localIntent`), ou le mode
  *  qu'elle arme (`armed`, son `mode`) est celui du combat, sur le sort élu (`selectedSpellId`) et l'objet où il se lit

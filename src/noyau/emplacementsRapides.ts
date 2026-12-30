@@ -11,7 +11,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { competencesDeDefense } from './combat/choixDeDefense';
-import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
+import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
+import { ACTION_PORTEURS } from './porteursDesActions';
 import {
   cleEntree,
   CLE_D_ATTAQUE,
