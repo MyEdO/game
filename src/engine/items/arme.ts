@@ -120,6 +120,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
    *  `Weapon`, types.ts) : le constructeur UNIQUE porte donc TOUT le profil d'une Possession de catalogue,
    *  aucun de ces champs n'étant plus posé après coup par un appelant. */
   trappingId?: string;
+  nomTu?: string;
   weaponGroup?: string;
   defaultAmmo?: string;
   perteSansEquipe?: ConsequenceDeManiement;
@@ -185,6 +186,7 @@ export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: 
   if (spec.sizeless !== undefined) w.sizeless = spec.sizeless;
   if (spec.source !== undefined) w.source = spec.source;
   if (spec.trappingId !== undefined) w.trappingId = spec.trappingId;
+  if (spec.nomTu !== undefined) w.nomTu = spec.nomTu;
   if (spec.damageTaken !== undefined) w.damageTaken = spec.damageTaken;
   if (spec.hand !== undefined) w.hand = spec.hand;
   if (spec.mountSide !== undefined) w.mountSide = spec.mountSide;

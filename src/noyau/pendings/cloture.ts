@@ -245,6 +245,9 @@ export type Cloture =
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interlude/entrainement.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
+  /** L'objet `objet` dont `heroId` vient d'user, affronté pour ses Groupes (`encounterPsychFlow.affronterLObjetUtilise`).
+   *  ADE II 02 l.269 */
+  | { verbe: 'affronterLObjetUtilise'; heroId: string; objet: string }
   /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
    *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
   | { verbe: 'jouerLUsage'; heroId: string; flow: import('../../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }

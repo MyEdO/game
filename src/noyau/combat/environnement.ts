@@ -229,7 +229,8 @@ export function attackEnv(
     const occupants = battle.combatants
       .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c));
     const depuis = pointDeVueDe(attacker, attacker.pos!);
-    const los = lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat);
+    const regard = (sansStructure: boolean) => lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat, sansStructure);
+    const los = regard(false);
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
     if (tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat)) return { env, blocked: 'temps' };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue' }; // LDB 13 l.114 ; DPG 27 l.38
@@ -241,7 +242,7 @@ export function attackEnv(
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
-    couvrir(couvertContreLeTir(scene, los, attacker, corpsA!, corpsC!, target, battle.combatants, cat));
+    couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant

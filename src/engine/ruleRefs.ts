@@ -122,6 +122,7 @@ export type RuleId =
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
   | 'navigation-maritime'
   | 'echouer-en-mer'
+  | 'salissures-navire'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
@@ -318,6 +319,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CibleEnVue> = gele
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },
+  'salissures-navire': { category: 'regles', id: 'salissures-navire' },
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },

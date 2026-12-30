@@ -28,8 +28,8 @@ export const PERSONNAGES_DE_LA_SCENE = { collection: 'entities', catalogue: 'per
 /** Un acteur de la scène, que désignent une place assise, le lanceur et la cible de l'effet `castSpell` : un RANG du groupe
  *  (jamais un id de héros) ou un personnage de la scène. */
 export const acteurDeSceneSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
-  nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number().int().min(1) }), { kind: { label: "type"  }, rang: { label: "rang" } }), { label: 'un personnage du groupe, à son rang' }),
+  nommerNoeud(nommerChamps(z.strictObject({ kind: z.literal('entite'), entityId: ref(PERSONNAGES_DE_LA_SCENE) }), { kind: { label: "type"  }, entityId: { label: "entité" , texte: { regime: "technique"} } }), { label: 'un personnage de la scène' }),
 ]);
 export type ActeurDeScene = z.infer<typeof acteurDeSceneSchema>;
 /** Les entités de la scène, de tout genre, que désigne l'effet `moveEntity`. */

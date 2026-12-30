@@ -302,8 +302,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.scenes[].restZones[].places', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].restZones[].rect', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].roofDefaults', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].seatAssignments{}{}|kind=entite', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].seatAssignments{}{}|kind=groupe', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].startMessage', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].stations[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].triggers[]', occurrence: 1 },

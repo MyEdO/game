@@ -141,7 +141,7 @@ export function tranchesFinissantEntre(tr: TrajetDuTour, debut: number, fin: num
 
 /** Un jour de trajet en `mode` fatigue-t-il ses voyageurs (`applyTravelFatigue`, marche forcée) : par la route, à pied, en
  *  selle ou en véhicule ; à bord d'une embarcation ou d'un aéronef, non (valeur maison, MyEdO/game#6409). LDB 61 l.33,
- *  l.48 ; LDB 51 l.167, l.195 ; LDB 10 l.931 */
+ *  l.48 ; LDB 51 l.166, l.195 ; LDB 10 l.931 */
 export const fatigueSesVoyageurs = (mode: TravelMode, cat: Catalogue): boolean => mode !== 'mer' && estVoieTerrestre(premiereVoie(mode, cat), cat);
 
 /** Les heures de route du trajet `tr` au jour `jour` : celles de sa plus longue tranche dont la marche finit ce jour-là

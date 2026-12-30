@@ -44,11 +44,15 @@ export const ACCUEIL = {
 /** Le geste local qui ouvre le menu de la partie, que la page écoute. */
 export const OUVRIR_LE_MENU = 'menu';
 
+/** Les dessins `d`, l'objet peint devant l'icône au trait ; ceux que l'hôte tire à la demande ne se lisent pas ici. */
+const enPeinture = <D extends Pick<DessinsDeLHote, 'icone' | 'objet'>>(d: D): D =>
+  Object.create(d, { icone: { value: (id: string) => { const svg = d.objet?.(id); return svg ? { svg } : d.icone(id); } } }) as D;
+
 /** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
  *  `OUVRIR_LE_MENU` ; à sa gauche, les `pages` que l'écran ouvre. */
 export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone' | 'objet'>, pages: readonly GesteEnRond[] = []): string => (z['partie.menu'] ?? []).map((m) => {
-  const icone = m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone, svg = d.objet?.(icone);
-  return `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(svg ? { svg } : d.icone(icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`;
+  const icone = m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone;
+  return `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(enPeinture(d).icone(icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`;
 }).join('');
 
 /** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
@@ -78,7 +82,8 @@ export const instantRepris = (i: Entite): string =>
  *  filet, son décor derrière ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
  *  entrées de jeu et les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`), le premier armé quand rien n'est à
  *  continuer ; la rangée des outils (la `place` `outils`). */
-export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, d: DessinsDeLHote, o: { raccourcis?: readonly GesteDePage[] } = {}): string {
+export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, dessins: DessinsDeLHote, o: { raccourcis?: readonly GesteDePage[] } = {}): string {
+  const d = enPeinture(dessins);
   const titre = z['accueil.titre']?.[0];
   if (!titre) return '';
   const gestes = z['accueil.gestes'] ?? [];

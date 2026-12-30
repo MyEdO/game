@@ -255,6 +255,7 @@ const OUTILS = new Set([
   'paroleDuGuide',
   'partsDesBourses',
   'pastillesDeScene',
+  'peinture',
   'personnageDeScene',
   'personnages',
   'piedDeScene',

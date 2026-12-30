@@ -9,10 +9,10 @@ import type { FicheEnScene } from '../../src/hote/ficheEnScene';
 import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait, Puce, Saisie } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
-import { esc, picto } from './kit';
+import { esc } from './kit';
 import { prose, type LecteurDeTable } from './pages';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type GesteDeScene, type PuceDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
@@ -319,7 +319,7 @@ function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): strin
   const cle = `${bien.id}/${contenu?.id}/${contenu?.nom}`;
   return auxPlaces({
     cle, replier: '', appel: '',
-    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? picto(d.icone(dessin.icone)) : ''}</span>`,
+    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? peinture(dessin.icone, d) : ''}</span>`,
     mesures: jauges.map((j) => (j.id === 'blessures' ? mesureDeScene({ nom: j.libelle, valeur: j.texte, barre: vieDeScene([j.courant, j.max]) }) : mesure(j.libelle, j.courant, j.max, j.texte))).join('')
       + scoresDeScene(puces(partie('profil')?.elements ?? []).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle })), 7),
     onglets: ongletsDeScene(boutons(partie('volets')?.elements ?? []).map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse }))),

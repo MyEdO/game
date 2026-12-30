@@ -7,12 +7,8 @@
       "id": "amibe"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "araignee-geante",
@@ -842,12 +838,8 @@
       "id": "jabberslythe"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "quadrupede",
+    "maison": "corps de crapaud : ses membres antérieurs et postérieurs sur les Bras et les Jambes, comme un quadrupède (LDB 76 l.17)"
   },
   {
     "id": "le-dechiqueteur-de-cadavres",
@@ -1078,11 +1070,11 @@
       "id": "pieuvre"
     },
     "echelle": 1.05,
-    "localisations": "humanoide",
+    "localisations": "tentacules",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -1258,12 +1250,8 @@
       "id": "sirene"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "des bras et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "skaven",
@@ -1363,12 +1351,8 @@
       "id": "squig"
     },
     "echelle": 0.85,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "bipede",
+    "maison": "deux jambes et aucun bras : les rangées des Bras vont au Corps"
   },
   {
     "id": "stegadon",
@@ -1524,12 +1508,8 @@
       "id": "incendiaire"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "des bras et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "charognard",
@@ -1595,7 +1575,7 @@
       "id": "culchan"
     },
     "echelle": 1.1,
-    "localisations": "humanoide",
+    "localisations": "oiseau",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -1715,7 +1695,7 @@
       "id": "horreur-de-la-couvee"
     },
     "echelle": 1.6,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -1730,12 +1710,8 @@
       "id": "abomination-de-malefosse"
     },
     "echelle": 2.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "araignee",
+    "maison": "masse aux nombreux membres : Tête, Pattes et Corps, comme une araignée (LDB 76 l.17-29)"
   },
   {
     "id": "mere-rat",
@@ -1775,12 +1751,8 @@
       "id": "ronce-de-sang"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "apode",
+    "maison": "plante enracinée, ses branches aux Bras (LDB 76 l.21) et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
     "id": "doppelganger",
@@ -1958,12 +1930,8 @@
       "id": "nuee"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "homme-arbre",
@@ -1988,11 +1956,11 @@
       "id": "zoat"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2040,11 +2008,11 @@
       "id": "bete-de-slaanesh"
     },
     "echelle": 1.2,
-    "localisations": "quadrupede",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2066,12 +2034,8 @@
       "id": "monture-de-slaanesh"
     },
     "echelle": 1.2,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "bipede",
+    "maison": "deux jambes et aucun bras : les rangées des Bras vont au Corps"
   },
   {
     "id": "armure-animee",
@@ -2111,7 +2075,7 @@
       "id": "charogneur"
     },
     "echelle": 1,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,
@@ -2126,11 +2090,11 @@
       "id": "taureau-centaure"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2152,11 +2116,11 @@
       "id": "centigor"
     },
     "echelle": 1.15,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2182,11 +2146,11 @@
       "id": "dragon-ogre"
     },
     "echelle": 1.3,
-    "localisations": "humanoide",
+    "localisations": "centaure",
     "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8"
     }
   },
   {
@@ -2253,12 +2217,8 @@
       "id": "grignoteur"
     },
     "echelle": 1,
-    "localisations": "humanoide",
-    "source": {
-      "book": "livre-de-base",
-      "page": 310,
-      "note": "LDB 76 l.15-29"
-    }
+    "localisations": "serpent",
+    "maison": "corps sans membres : Tête et Corps, comme un serpent (LDB 76 l.17-29)"
   },
   {
     "id": "ostrix",
@@ -2283,7 +2243,7 @@
       "id": "monstre-de-la-pourriture"
     },
     "echelle": 1,
-    "localisations": "humanoide",
+    "localisations": "quadrupede",
     "source": {
       "book": "livre-de-base",
       "page": 310,

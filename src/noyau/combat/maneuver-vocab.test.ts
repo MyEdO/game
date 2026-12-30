@@ -2,7 +2,7 @@
  * Vocabulaire GameOp ajouté pour authorer les MANŒUVRES en donnée (L1) :
  *  - Formula `{indiceOf}` : injecte l'Indice de l'attaque naturelle (`ctx.indice`) dans un `wounds` op
  *    → Dégâts « Indice » codables en GameOp (mitigés par les drapeaux ignoreTB/ignoreAP).
- *  - Condition `{slThreshold, atLeast}` : « si la marge ≥ N DR » (`ctx.issue`) → issues échelonnées d'une
+ *  - Condition `{slThreshold, op, value}` : la marge comparée à N DR (`ctx.issue`) → issues échelonnées d'une
  *    manœuvre (Regard pétrifiant : ≥6 → Pétrifié) authorées en Flow `si`.
  */
 import { elanFixe } from '../../engine/elan.testkit';

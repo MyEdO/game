@@ -27,6 +27,11 @@ test('un diff vide, l’outillage des essais ou les dépendances n’écartent r
   for (const diff of [[], ['scripts/test/run.mjs'], ['package-lock.json'], ['vitest.config.ts', 'src/a.ts']]) assert.deepEqual(essaisEcartes(diff, TETE), [], diff.join())
 })
 
+test('un relevé de durées remis à jour écarte ce qu’écarte le reste du diff', () => {
+  const noyau = ['src/noyau/combat/etapes.ts']
+  assert.deepEqual(essaisEcartes(['scripts/test/durees-de-la-suite.json', ...noyau], TETE), essaisEcartes(noyau, TETE))
+})
+
 test('chaque témoin et chaque essai à sujet déclaré est un essai long du dépôt', () => {
   for (const t of [...TEMOINS, ...Object.keys(SUJETS)]) {
     assert.ok(TETE_DE_LA_SUITE[t], `${t} n’est pas dans TETE_DE_LA_SUITE`)

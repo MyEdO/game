@@ -164,7 +164,7 @@ import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
-import { bumperDataset, marquerLeSeed, versionDuDataset } from './versionDataset';
+import { bumperDataset, datasetAuSeed, marquerAuSeed } from './versionDataset';
 import { datasetDe, type EntreeVivante } from './schemas/datasets';
 import type * as traumasDef from './schemas/defs/combat/traumas';
 import { critiqueEntries } from './criticals';
@@ -429,15 +429,21 @@ function gelerLesEntrees(entrees: readonly unknown[]): void {
 }
 for (const k of DATASET_KEYS) gelerLesEntrees(ARRAYS[k] as unknown[]);
 
+/** Les entrées livrées de chaque dataset écrit depuis la dernière pose du seed, tant que son en-tête n'a pas changé. */
+const livrees = new Map<DatasetKey, readonly unknown[]>();
+
 /** Remplace EN PLACE le contenu d'un dataset (jamais de réassignation du binding) et VERSIONNE
  *  l'écriture — l'identité du tableau ne bougeant pas, la version est le seul témoin qu'un index
- *  mémoïsé (`indexParId`, `data/index.ts`) puisse consulter (#1692). */
+ *  mémoïsé (`indexParId`, `data/index.ts`) puisse consulter (#1692). Remettre ses entrées livrées le ramène au seed. */
 export function setDataset<K extends DatasetKey>(key: K, next: readonly EntreeVivante<(typeof ARRAYS)[K][number]>[]): void {
   graineDeLaBase();
   const arr = ARRAYS[key] as unknown[];
+  if (datasetAuSeed(key)) livrees.set(key, arr.slice());
   arr.splice(0, arr.length, ...(next as readonly unknown[]));
   gelerLesEntrees(arr);
   bumperDataset(key);
+  const livree = livrees.get(key);
+  if (arr.length === livree?.length && arr.every((e, i) => e === livree[i])) marquerAuSeed(key);
 }
 
 /** Fichier disque d'un dataset-tableau ÉDITABLE : celui du document qui le porte (`DATASET_FICHIER_DERIVE`). */
@@ -549,7 +555,10 @@ export function setEnTete(cle: DatasetKey, ecritures: readonly EcritureDEnTete[]
     if (valeur === undefined) delete noeud[champ];
     else noeud[champ] = structuredClone(valeur);
   }
-  for (const c of CLES_DU_FICHIER.get(DATASET_FICHIER_DERIVE[cle]) ?? []) bumperDataset(c);
+  for (const c of CLES_DU_FICHIER.get(DATASET_FICHIER_DERIVE[cle]) ?? []) {
+    bumperDataset(c);
+    livrees.delete(c as DatasetKey);
+  }
 }
 
 /** La valeur du champ d'en-tête `champ` de l'ancêtre `ancetre` de la catégorie `cle` (`noeudDEnTete`). */
@@ -622,10 +631,6 @@ export function setObjectDataset<K extends ObjectDatasetKey>(key: K, next: (type
   bumperDataset(key);
 }
 
-/** La version de chaque dataset à sa dernière pose du seed : toute écriture de son contenu passe par le seam, qui le
- *  versionne. #5416 */
-const versionAuSeed = new Map<CleDeDataset, number>([...DATASET_KEYS, ...OBJECT_DATASET_KEYS].map((k) => [k, versionDuDataset(k)]));
-
 /** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset
  *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
@@ -637,17 +642,18 @@ export function resetData(): void {
       for (const [c, v] of Object.entries(champs)) poserEnPlace(noeud, c, structuredClone(v));
     }
   for (const k of DATASET_KEYS) {
-    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
+    if (datasetAuSeed(k)) continue;
     const arr = ARRAYS[k] as unknown[];
     arr.splice(0, arr.length, ...structuredClone(tableaux[k]));
     gelerLesEntrees(arr);
     bumperDataset(k);
-    versionAuSeed.set(k, versionDuDataset(k));
+    marquerAuSeed(k);
   }
   for (const k of OBJECT_DATASET_KEYS) {
-    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
+    if (datasetAuSeed(k)) continue;
     setObjectDataset(k, structuredClone(objets[k]) as never);
-    versionAuSeed.set(k, versionDuDataset(k));
+    marquerAuSeed(k);
   }
-  marquerLeSeed();
+  for (const k of CLES_DE_DATASET) marquerAuSeed(k);
+  livrees.clear();
 }

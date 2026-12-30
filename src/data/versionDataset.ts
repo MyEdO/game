@@ -14,14 +14,15 @@
 import type { CleDeDataset } from './schemas/_cles-de-dataset.generated';
 
 /** Le compteur d'UN dataset, dans une CELLULE que le mémo capture UNE fois : une lecture chaude est
- *  une lecture de champ, jamais une recherche par chaîne dans une `Map`. */
-type Cellule = { v: number };
+ *  une lecture de champ, jamais une recherche par chaîne dans une `Map`. `seed` : sa version à la dernière pose de son
+ *  contenu livré. */
+type Cellule = { v: number; seed: number };
 
 const VERSIONS = new Map<string, Cellule>();
 
 function cellule(cle: CleDeDataset): Cellule {
   let c = VERSIONS.get(cle);
-  if (!c) VERSIONS.set(cle, (c = { v: 0 }));
+  if (!c) VERSIONS.set(cle, (c = { v: 0, seed: 0 }));
   return c;
 }
 
@@ -32,6 +33,8 @@ export function versionDuDataset(cle: CleDeDataset): number {
 
 /** Écritures au seam, toutes clés confondues : la somme des compteurs, tenue à l'écriture. */
 let ecritures = 0;
+/** Combien de datasets ne portent pas leur contenu livré. */
+let edites = 0;
 
 /** Version de TOUS les datasets à la fois : la somme de leurs compteurs, qui croît strictement à chaque
  *  écriture au seam sur n'importe quelle clé (`bumperDataset` n'incrémente jamais que d'un). Le témoin
@@ -46,7 +49,9 @@ export function versionDesDatasets(): number {
  *  `resetData`), jamais par un lecteur. Tout index mémoïsé sur cette clé se reconstruira à sa
  *  prochaine lecture. */
 export function bumperDataset(cle: CleDeDataset): void {
-  cellule(cle).v += 1;
+  const c = cellule(cle);
+  if (c.v === c.seed) edites += 1;
+  c.v += 1;
   ecritures += 1;
 }
 
@@ -55,8 +60,10 @@ let ecrituresDeRegles = 0;
 
 /** Marque les règles maison comme changées : un bump de `reglesOptionnelles` hors de la bibliothèque. */
 export function bumperLesRegles(): void {
+  const auSeed = datasetAuSeed('reglesOptionnelles');
   ecrituresDeRegles += 1;
   bumperDataset('reglesOptionnelles');
+  if (auSeed) marquerAuSeed('reglesOptionnelles');
 }
 
 /** Version des DOCUMENTS de la bibliothèque : les écritures au seam, hors celles des règles maison. */
@@ -64,16 +71,21 @@ export function versionDeLaBibliotheque(): number {
   return ecritures - ecrituresDeRegles;
 }
 
-/** `versionDeLaBibliotheque` à la dernière pose du seed (`resetData`). */
-let versionDuSeed = 0;
-
-/** Marque la bibliothèque comme revenue au seed. */
-export function marquerLeSeed(): void {
-  versionDuSeed = versionDeLaBibliotheque();
+/** Marque un dataset comme revenu à son contenu livré. */
+export function marquerAuSeed(cle: CleDeDataset): void {
+  const c = cellule(cle);
+  if (c.v !== c.seed) edites -= 1;
+  c.seed = c.v;
 }
 
-/** La bibliothèque porte-t-elle le seed, sans écriture depuis sa dernière pose ? */
-export const bibliothequeAuSeed = (): boolean => versionDeLaBibliotheque() === versionDuSeed;
+/** Ce dataset porte-t-il son contenu livré ? */
+export const datasetAuSeed = (cle: CleDeDataset): boolean => {
+  const c = cellule(cle);
+  return c.v === c.seed;
+};
+
+/** La bibliothèque porte-t-elle partout son contenu livré ? */
+export const bibliothequeAuSeed = (): boolean => edites === 0;
 
 /**
  * Mémo d'une valeur DÉRIVÉE d'un dataset, invalidé par sa version — le NOYAU partagé de tout index

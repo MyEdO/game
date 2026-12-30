@@ -10,7 +10,7 @@ import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/types
 import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { idDuMetier, metierDe, nomDuMetier } from '../../../src/data/schemas/catalogue/libelles';
-import { protectionInterdite } from '../../../src/engine/items/armesDuPorteur';
+import { refusDeProtection } from '../../../src/engine/items/armesDuPorteur';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { cibleSansVue } from '../../../src/engine/sequellesDuTest';
 import { opsDuPorteur } from '../../../src/engine/trauma';
@@ -275,7 +275,7 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
     expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
     expect(opsDuPorteur(h, 'decalageDeSite', catalogue).map((o) => o.mod)).toEqual([10]);
     for (const id of ['plastron', 'bouclier'])
-      expect(protectionInterdite(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toEqual({ category: 'plansDeCarriere', id: h.planDeCarriere });
+      expect(refusDeProtection(h, itemFromTrappingById(id, fabriqueLocale('objet'), undefined, undefined, catalogue)!, catalogue)).toMatchObject({ motif: 'protectionInterdite', par: { category: 'plansDeCarriere', id: h.planDeCarriere } });
   });
 });
 

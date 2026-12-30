@@ -8,11 +8,10 @@ import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import type { Formula } from '../../engine/ops/formules';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { windAdjustedM } from '../../engine/navigationAuVent';
-import { foulingEffects } from '../../engine/seaNavigation';
 import { hasCondition, poserLEtat, sourceDeLEtat } from '../../engine/conditions';
 import { findSeaHazard, findWhirlpool, penaliteDEmpetrement } from '../../engine/seaPerils';
 import type { SeaHazardDef } from '../../engine/seaPerils';
-import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs } from '../../engine/seaVoyage';
+import { cargoOverload, modificateursApresUnEvenement, evitementDuPeril } from '../../engine/seaVoyage';
 import type { SeaEventDef } from '../../engine/seaVoyage';
 import { navalMoveMod, contenanceDuNavire } from '../../engine/navalTraits';
 import { mApresAvarie } from '../../engine/shipCritical';
@@ -39,7 +38,7 @@ import type { Applique } from '../../engine/faits';
 import { meteoDuJour, noteSeaLine, patchSea } from './journal';
 import { SEA_BOARD_EVENT_TABLE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE } from './tirages';
 import { blessuresDeCoqueARestaurer } from './croisiere';
-import { damageVesselHull, persistHullWounds } from './coque';
+import { careneDuNavire, damageVesselHull, persistHullWounds } from './coque';
 import { detroitTraverse } from './detroit';
 
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
@@ -52,7 +51,6 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const propulsion = propulsionEnJeu(get, hull);
   const { propulsion: { vent }, avarie } = propulsion;
   const croisiere = propulsion.m + navalMoveMod(hull, cat);
-  const fouling = foulingEffects(vessel?.fouling?.niveau ?? 0, cat);
   // Forcer le rythme (MDG 13 l.95-107) : le bonus de M du jour n'est acquis que si le Test du jour a été RÉUSSI
   // ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
@@ -60,9 +58,7 @@ export function effectiveSeaM(get: Get): { m: number | null; propulsion: Propuls
   const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), contenanceDuNavire(hull.creatureId, hull.upgrades, cat), procedureDeLaVoie(voieEnVigueur(hull, plan, cat), cat), cat).mMod;
   // MDG 13 l.485-487
   const entangleM = empetrementDuNavire(hull, cat)?.penalite.mMod ?? 0;
-  // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.151, l.153, l.170
-  const modsM = sommeDesModificateurs(vessel?.modificateurs, gameTime, 'm');
-  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
+  const baseM = croisiere + careneDuNavire(vessel, gameTime, cat).m + pace + overloadM + entangleM;
   const cell = effetDuVentDuJour(hull, { heading: sea.heading, ...meteoDuJour(sea) }, cat);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, vent);
   return {
