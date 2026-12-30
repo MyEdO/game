@@ -66,7 +66,7 @@ function acheter(partie: Partie, id: string): { devis: ReturnType<typeof devisDu
   const s = partie.etat();
   const ent = s.scene!.entities.find((e) => e.id === 'pnj');
   const devis = devisDuPanier(s.merchant!, contexteDAchat(s, s.merchant!));
-  const unitaire = prixDeLigne(s.merchant!, id, ent, s.party);
+  const unitaire = prixDeLigne(s.merchant!, id, ent, s.party[0]);
   const avant = bourseDuGroupe(partie);
   partie.envoyer({ type: 'fenetreChoisir', args: ['marchand', 'payer', true] });
   return { devis, unitaire, debit: avant - bourseDuGroupe(partie) };

@@ -16,6 +16,7 @@ import { hitLocationByShape } from '../localisationDuCoup';
 import { reverseRoll } from '../tests';
 import { entreeSansObjet, estUnDegat } from './sansObjet';
 import { paIgnoresParLaTouche } from '../items/armure';
+import { membrePerdu } from '../bras';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
 import { bonus, effectiveArmourAt, effectiveChar } from '../characteristics';
@@ -58,7 +59,7 @@ import type { JoueursDOps } from './application';
 /** Les Blessures : prises, rendues, critiques, mort et retour. */
 export const OPS_DE_BLESSURES = {
   wounds: (o, { target, ctx, cat, sujets, auteur, perdre, sortie, emettre, sourceDesBlessures, blessuresNullifiees, absorber, lecteurDe, dejaJugee }, rang) => {
-    if (!viseLeGroupe(o, target, cat)) return;
+    if (!viseLeGroupe(o, target, cat) || (o.epargneLeMembrePerdu && membrePerdu(target, o.localisation!, cat))) return;
     const infligeur = sourceDesBlessures(o);
     if (blessuresNullifiees(infligeur)) {
       ctx.blessuresRecues = ctx.woundsDealt = 0;
@@ -220,7 +221,7 @@ export const OPS_DE_BLESSURES = {
     const dejaPlaie = (target.traumas ?? []).some((t) => estPlaieAmputation(t, cat)
       && (ctx.critiqueId ? t.critiqueId === ctx.critiqueId : t.location === loc));
     const poses: SequelleNeuve[] = [
-      ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
+      ...(dejaPlaie || o.cicatrisee ? [] : [plaieDAmputation(loc, cat)]),
       ...membresPerdus,
     ].map((t) => ({ ...t, ...duCritique }));
     // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
@@ -298,9 +299,10 @@ export const OPS_DE_BLESSURES = {
     const declares = desDeclaresDe(o, target, ctx);
     const de = lecteurDe(rang, declares);
     // Hauteur ENTIÈRE (nid-de-pie) : aucun dé n'est DÉCLARÉ, la Formule donne le nombre telle quelle.
-    const metres = declares.some((d) => d.champ === 'hauteur')
+    const metres = 'appui' in o.hauteur ? ctx.onPerteDAppui?.(target) ?? 0 : declares.some((d) => d.champ === 'hauteur')
       ? de('hauteur')
       : nombreParDR('metres' in o.hauteur ? { ...o.hauteur, count: hauteur } : { count: hauteur }, sujets, ctx);
+    if ('appui' in o.hauteur && metres <= 0) return;
     if (ctx.onChute?.(target, metres)) return;
     const pertes: Applique = [];
     const martyr = ctx.martyrDe?.(target);

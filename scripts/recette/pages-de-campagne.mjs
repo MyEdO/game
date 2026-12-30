@@ -12,6 +12,8 @@ try {
     // Chaque partie neuve à la graine 1 (`graineDEntropie`, `src/hote/entropie.ts`).
     await page.addInitScript(() => { Math.random = () => 1.5 / 0x10000 })
     const erreurs = []
+    // Le site publié pose les sons à côté de la page (`scripts/web/construire-le-site.mjs`).
+    await page.route('**/dist/sons/**', (r) => r.fulfill({ status: 204 }))
     page.on('pageerror', (e) => erreurs.push(e.message))
     page.on('requestfailed', (r) => erreurs.push(r.url()))
     const capturer = async (nom) => {
@@ -62,39 +64,42 @@ try {
         const clic = (sel) => joueur.locator(sel).filter({ visible: true }).first().click()
         await page.locator('[data-jouer-ici]').click()
         assert.ok(await page.locator('.monde').isHidden())
-        await clic('[data-jeu*="recruterLeHeros"]:enabled')
+        await capturer('voyageurs')
+        await clic('.gs-panneau [data-jeu*="recruterLeHeros"]')
         // Les dés de l'équipement d'un engagé tiennent la main avant le départ (#7589).
         await clic(`[data-jeu*='"jetLancer","args":["cascade"]']:enabled`)
         await clic(`[data-jeu*='"fenetreFermer","args":["cascade"]']:enabled`)
         await capturer('groupe')
-        await clic('[data-geste=commencer]:enabled')
-        await joueur.locator('.lieu-ouvert').waitFor()
-        await capturer('lieu-ouvert')
+        await clic('[data-geste=commencer]')
+        const scene = '.gs-chrome:not(.gs-ecran) '
+        await joueur.locator(scene + '[data-interlude]').waitFor()
+        await joueur.locator('.gs-voile').waitFor({ state: 'hidden' })
+        await capturer('lieu')
         await page.setViewportSize({ width: 390, height: 820 })
-        await capturer('lieu-ouvert-mobile')
-        await auCoin('.lieu-ouvert .ronds-de-la-carte > .bouton-rond')
+        await capturer('lieu-mobile')
+        for (const cible of ['[data-interlude]', '[data-ouvrir="carte"]', '.gs-tiroir > summary']) {
+          const cadre = await joueur.locator(scene + cible).first().boundingBox()
+          assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= 390 && cadre.y >= 0 && cadre.y + cadre.height <= 820, `${projet} — ${cible} hors écran au téléphone`)
+        }
         await page.setViewportSize({ width: 1280, height: 720 })
         await clic('[data-interlude]')
-        for (let n = 0; n < 10 && !await joueur.locator('[data-service=administration]').count(); n++) {
-          const activites = '.interlude [data-id="fenetreValider@interlude"]'
-          if (await joueur.locator(activites).count()) {
-            await clic(activites)
-            continue
-          }
-          const valider = '[data-jeu*="jetValider"]:enabled'
-          await clic(await joueur.locator(valider).count() ? valider : '[data-jeu*="jetLancer"]:enabled')
+        await joueur.locator('.gs-semaine summary', { hasText: 'Autres occupations' }).click()
+        assert.match(await joueur.locator('.gs-semaine').innerText(), /Fonder une Entreprise/)
+        await capturer('semaine')
+        await clic('[data-semaine-rester]')
+        const quitter = async () => {
+          await joueur.locator(scene + '.gs-tiroir > summary', { hasText: 'Menu' }).click()
+          await clic(scene + '[data-geste=menu]')
+          await clic('.pause [data-jeu*="quitter"]')
         }
-        await clic('[data-service=administration]')
-        assert.match(await joueur.locator('.services').innerText(), /Fonder une Entreprise/)
-        await capturer('activites')
-        await clic('[data-observer]')
+        await quitter()
         assert.equal(page.workers()[0], fil)
         assert.match(await cartouche.innerText(), /Tour 1/)
         await page.locator('[data-jouer-ici]').click()
         await capturer('annonce')
         await clic('[data-reprendre]')
-        await joueur.locator('[data-service=administration]').waitFor()
-        await clic('[data-observer]')
+        await joueur.locator(scene + '[data-interlude]').waitFor()
+        await quitter()
       }
       await page.locator('[data-registre]').click()
       assert.equal(await filtre.inputValue(), nom)

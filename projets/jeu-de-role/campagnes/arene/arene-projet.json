@@ -10938,7 +10938,7 @@
        "entityId": {
         "id": "enemy-enc-zone5-0"
        },
-       "side": "allie",
+       "camp": "groupe",
        "mount": true
       },
       {
@@ -14585,7 +14585,7 @@
        "entityId": {
         "id": "enemy-enc-zone8-0"
        },
-       "side": "allie"
+       "camp": "groupe"
       },
       {
        "entityId": {
@@ -18425,7 +18425,7 @@
       "optionals": [
        {
         "id": "lanceur-de-sorts",
-        "arg": "chaos"
+        "arg": "tzeentch"
        }
       ],
       "spells": [

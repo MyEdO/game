@@ -88,8 +88,7 @@ import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
-import { jouerLaRangee } from './rangeesDeTable';
-import { enjeuDuTirage } from './verdictsDInterlude/tirage';
+import { enjeuDuTirage, jouerLaRangee } from './rangeesDeTable';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
@@ -138,7 +137,7 @@ import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
-import { continueTravelAfterNight } from './travelFlow';
+import { continueTravelAfterNight, faireAttendreLaHalte } from './travelFlow';
 import { expositionDeLaNuit } from './combat/meteo';
 import { meteoDuLieu, cielSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
@@ -563,7 +562,7 @@ const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result
 export function etapeDeMarcheForcee(h: Combatant, ciel: Ciel | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' }, ciel } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'marcheForcee' }, ciel } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
@@ -1151,9 +1150,10 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos). Une nuit déjà à régler devient
- *  la halte de voyage demandée, à son endroit (#4123).
+ *  la halte de voyage demandée, à son endroit (#4123) ; celle d'un voyage interrompu l'attend (`faireAttendreLaHalte`).
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 ; CRB 072 l.91 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
+  if (faireAttendreLaHalte(get, set, opts)) return;
   const st = get();
   // CHRONIQUE de voyage (#333) : une halte de voyage porte le jour FINALISÉ — on l'accumule sur le plan
   // (même `set` que la nuit à régler) pour que le trajet en vue (`voyageEnVue`) en tienne le journal (une journée par

@@ -4,25 +4,32 @@ import { AXES_DU_CIEL, cielPose, libelleDuCiel, ligneDAttaqueDuCiel } from '../.
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
-  type CodexItem,
+  type FicheDeSpec,
   type CodexRow,
   type CodexSection,
   ETATS_DU_CODEX,
   cargoRow,
   chips,
   depuisEnveloppe,
+  epreuveDite,
   fact,
   facts,
   idRefRow,
   sections,
   sectionsDuCoup,
   src,
+  valeurDeCharge,
 } from '../fiche';
 import { t as tr, type MsgKey } from '../../../i18n';
 import { avecSigne } from '../../../lib/avecSigne';
-import type { IncidentDeMonte, ProblemeDeVehicule } from '../../../engine/travelTables';
+import { allureLabel } from '../../../engine/mountTravel';
+import { libelleDuChamp } from '../editFields';
+import { sequelleDeMonteSchema } from '../../../data/schemas/grammaire/tablesDeVoyage';
+import type { IncidentDeMonte, MountIncidentEffects, ProblemeDeVehicule } from '../../../engine/travelTables';
 import { type DeDeTable, bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { passiveSection, spellFlowSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierMeteo } from '../../../data/schemas/defs/voyage/weather';
 import { file as fichierExposition, waterTableSchema } from '../../../data/schemas/defs/voyage/water-exposure';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
@@ -85,22 +92,42 @@ const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea
 
 /** Item Codex d'une rangée de table de voyage : sa bande au dé `de` de sa table, et son texte. EDOC 07 l.150-174,
  *  l.259-264 */
-function travelEntryItem(e: IncidentDeMonte | ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
+function travelEntryItem(e: IncidentDeMonte | ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): FicheDeSpec {
   return depuisEnveloppe(e, { sub: e.min === undefined || e.max === undefined ? undefined : bandeAuDe(de, e.min, e.max) }, cat);
 }
 
-/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur ses gens. */
-function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): CodexItem {
+/** Item Codex d'un Incident de monte : la rangée de voyage et la séquelle de la bête. EDOC 07 l.157-174 */
+function incidentDeMonteItem(e: IncidentDeMonte, de: DeDeTable, cat: Catalogue): FicheDeSpec {
+  const { riderTest, ridingPenalty, forcedAllure, siForcee, ...suites } = e.mount ?? {};
+  const nom = (cle: keyof MountIncidentEffects) => libelleDuChamp(cle, { noeud: sequelleDeMonteSchema, niveau: 'profondeur' }, cat);
+  const { devient, price } = siForcee ?? {};
   return {
     ...travelEntryItem(e, de, cat),
-    sections: sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), ...(e.victimes ?? []).flatMap((v) => sectionsDuCoup(tr('codex.fiche.effetSurLesOccupants'), v, cat))),
+    meta: facts(
+      fact(nom('riderTest'), riderTest && tr('codex.fiche.testSinonChute', { test: epreuveDite(riderTest.test, riderTest.test.difficulty, cat), m: riderTest.fallM })),
+      fact(nom('ridingPenalty'), ridingPenalty && avecSigne(ridingPenalty)),
+      fact(nom('forcedAllure'), forcedAllure && allureLabel(forcedAllure)),
+      ...(Object.keys(suites) as (keyof typeof suites)[]).map((cle) => fact(nom(cle), valeurDeCharge(suites[cle]))),
+    ),
+    sections: () => sections(
+      spellFlowSection(price, ETATS_DU_CODEX, nom('siForcee'), cat),
+      devient && { title: nom('siForcee'), layout: 'chips', rows: [idRefRow('incidentsMonture', devient.id, undefined, undefined, cat)] },
+    ),
   };
 }
 
-function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): CodexItem {
+/** Item Codex d'un Problème de véhicule : la rangée de voyage, son effet sur le véhicule et sur ses gens. */
+function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catalogue): FicheDeSpec {
+  return {
+    ...travelEntryItem(e, de, cat),
+    sections: () => sections(passiveSection(e.vehicleOps, tr('codex.fiche.effetSurLeVehicule'), cat), ...(e.victimes ?? []).flatMap((v) => sectionsDuCoup(tr('codex.fiche.effetSurLesOccupants'), v, cat))),
+  };
+}
+
+function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): FicheDeSpec {
   return depuisEnveloppe(e, {
     sub: fourchette(e.min, e.max, faces),
-    sections: sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
+    sections: () => sections(spellFlowSection(e.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
   }, cat);
 }
 
@@ -156,7 +183,7 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
           fact(tr('codex.fiche.difficulteDeLouvoyer'), libelleDeDifficulte(n.tackDifficulty, coeurDeLaPartie(cat))),
         ),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.forceDuVent', { die: formatDice(deDeLaTableTiree(n.windForces)) }), layout: 'list',
             rows: n.windForces.entries.map((f) => ({ t: 'kv', k: fourchette(f.min, f.max, facesDuDe(deDeLaTableTiree(n.windForces))), v: f.label } as CodexRow)),
@@ -213,7 +240,7 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.air.guet'), difficulte(n.guet.difficulty)),
           fact(tr('codex.air.hauteAltitude'), tr('codex.air.charbonDAltitude', { enc: n.hauteAltitude.encParHeure, tranche: n.hauteAltitude.tranche, seuil: n.hauteAltitude.audelaDe })),
         ),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.effetDuVentForceDirection'), layout: 'list',
             rows: fleuve.windForces.entries.flatMap((f) => fleuve.windDirections.entries.map((d) => ({
@@ -254,7 +281,7 @@ export const CATEGORIES_VOYAGE = {
     ordre: 'livre', label: 'codex.fiche.meteoDeVoyage', group: 'tables', cluster: 'codex.fiche.voyageTerrestre',
     build: (_bibliotheque, cat) => collectionDuCatalogue('weather', cat).map((s) => depuisEnveloppe(s, {
       sub: tr('codex.fiche.plagesDuDe', { length: s.entries.length, die: formatDice(s.die) }),
-      sections: sections(
+      sections: () => sections(
         { title: tr('codex.fiche.tirageDuJour'), layout: 'list', rows: s.entries.map((r): CodexRow => ({ t: 'kv', k: fourchette(r.min, r.max), v: libelleDuCiel(cielPose(r), cat) })) },
         s.decalages && {
           title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
@@ -283,7 +310,7 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.fiche.temperature'), c.temperature ? refLabelAuCatalogue('weatherTemperatures', c.temperature, undefined, cat) : null),
           fact(tr('codex.fiche.activitesSeules'), c.activitesSeules?.map((id) => refLabelAuCatalogue('activities', { id }, undefined, cat)).join(', ')),
         ),
-        sections: sections(spellFlowSection(c.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat)),
+        sections: () => sections(spellFlowSection(c.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat), ...sectionsDesFlows(fichierMeteo, c, ['epreuve'], cat, ['conditions'])),
       }, cat);
     }),
   },
@@ -303,7 +330,7 @@ export const CATEGORIES_VOYAGE = {
       const auTir = ligneDAttaqueDuCiel({ vent: v.id }, 'distance', cat);
       return depuisEnveloppe(v, {
         meta: facts(fact(tr('codex.fiche.armesADistance'), auTir && montantAffiche(auTir))),
-        sections: sections(effetsDuVent('codex.fiche.effetDuVent', v.effet), effetsDuVent('codex.fiche.effetDuVentAuClinfoc', v.effetClinfoc)),
+        sections: () => sections(effetsDuVent('codex.fiche.effetDuVent', v.effet), effetsDuVent('codex.fiche.effetDuVentAuClinfoc', v.effetClinfoc)),
       }, cat);
     }),
   },
@@ -330,7 +357,7 @@ export const CATEGORIES_VOYAGE = {
       return [{
         id: 'mass-battle',
         label: tr('codex.fiche.batailleDeMasseMachinesDeGuerre'),
-        sections: sections(chips(tr('codex.fiche.enginsDeSiege'), bataille.warMachines.map((id) => idRefRow('siegeEngines', id, undefined, undefined, cat)))),
+        sections: () => sections(chips(tr('codex.fiche.enginsDeSiege'), bataille.warMachines.map((id) => idRefRow('siegeEngines', id, undefined, undefined, cat)))),
       }];
     },
   },
@@ -355,7 +382,9 @@ export const CATEGORIES_VOYAGE = {
       const bataille = cat[fichierBataille];
       if (!bataille) return [];
       const de = deDeLaTableTiree(bataille.hazards);
-      return collectionDuCatalogue('massBattleHazards', cat).map((h) => depuisEnveloppe(h, { sub: bandeAuDe(de, h.min, h.max) }, cat));
+      return collectionDuCatalogue('massBattleHazards', cat).map((h) => depuisEnveloppe(h, {
+        sub: bandeAuDe(de, h.min, h.max), sections: () => sections(...sectionsDesFlows(fichierBataille, h, ['occupants', 'finDeRound', 'troupe'], cat, ['hazards', 'entries'])),
+      }, cat));
     },
   },
   incidentsMonture: {
@@ -364,7 +393,7 @@ export const CATEGORIES_VOYAGE = {
       const tableau = cat[incidentsDeMonte.file];
       if (!tableau) return [];
       const de = deDeTirageDe<typeof incidentsDeMonte>(tableau);
-      return collectionDuCatalogue('incidentsMonture', cat).map((e) => travelEntryItem(e, de, cat));
+      return collectionDuCatalogue('incidentsMonture', cat).map((e) => incidentDeMonteItem(e, de, cat));
     },
   },
   problemesVehicule: {
@@ -409,7 +438,7 @@ export const CATEGORIES_VOYAGE = {
           fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${libelleDeDifficulte(w.test.difficulty, coeurDeLaPartie(cat))}`),
           fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.modDuJetParDRNegatif}`),
         ),
-        sections: sections(
+        sections: () => sections(
           waterModifiersSection(w.modificateurs),
           {
             title: tr('codex.fiche.maladiesJetApresEchecDu', { die: formatDice(deDeLaTableTiree(w.diseases)) }), layout: 'list',
@@ -437,7 +466,7 @@ export const CATEGORIES_VOYAGE = {
       const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.319
       return [{
         id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.epuisementDeLEquipage'), layout: 'list',
             rows: [
@@ -511,7 +540,7 @@ export const CATEGORIES_VOYAGE = {
       if (!p) return [];
       return [{
         id: 'seaPerils', label: tr('codex.fiche.perilsEnMer'), desc: p.echouer.desc, source: src(p.echouer.source, cat),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.dangersFlottants'), layout: 'list',
             rows: p.hazards.map((h) => ({ t: 'kv', k: h.label, v: `IC ${h.ic}${h.m != null ? ` · M${h.m}` : ''}${h.strandChancePct != null ? tr('codex.fiche.echouage', { strandChancePct: h.strandChancePct }) : ''}${h.entangleChancePct != null ? tr('codex.fiche.empetrement', { entangleChancePct: h.entangleChancePct }) : ''} — ${h.desc}` } as CodexRow)),
@@ -540,7 +569,7 @@ export const CATEGORIES_VOYAGE = {
       const { achat, vente, surcharge, opportunite } = c;
       return [{
         id: 'seaCargo', label: c.label, source: src(c.source, cat),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.achat'), layout: 'list',
             rows: [
@@ -598,7 +627,7 @@ export const CATEGORIES_VOYAGE = {
       return [{
         id: 'landCargo', label: c.label, source: src(achat.source, cat),
         meta: facts(fact(tr('codex.fiche.ragot'), libelleDeDifficulte(ragot.difficulty, coeurDeLaPartie(cat)))),
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.qualiteDuVin', { die: formatDice(deDeLaTableTiree(c.qualiteDuVin)) }), layout: 'list',
             rows: c.qualiteDuVin.entries.map((q) => ({ t: 'kv', k: fourchette(q.min, q.max, facesDuDe(deDeLaTableTiree(c.qualiteDuVin))), v: tr('codex.fiche.qualitePrixCo', { label: q.label, price: q.price }) } as CodexRow)),
@@ -653,7 +682,7 @@ export const CATEGORIES_VOYAGE = {
         ? `${avecSigne(pct)} %`
         : tr('codex.fiche.variationDuNegociateur', { pct: avecSigne(pct), pctNegociateur: avecSigne(pctNegociateur), talent: refLabelAuCatalogue('talents', { id: 'negociateur' }, undefined, cat) });
       return [depuisEnveloppe(c, {
-        sections: sections(
+        sections: () => sections(
           {
             title: tr('codex.fiche.naturesDeContrebande'), layout: 'list',
             rows: c.natures.map((n) => ({ t: 'kv', k: n.label, v: libelleDeDifficulte(n.difficulty, coeur) })),
@@ -707,7 +736,7 @@ export const CATEGORIES_VOYAGE = {
       const facteur = (id: string): string => entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id)?.label ?? id;
       return [{
         id: 'crewMorale', label: c.label, source: src(c.source, cat),
-        sections: sections(
+        sections: () => sections(
           { title: tr('codex.fiche.jauge'), layout: 'chips', rows: [idRefRow('jauges', c.jauge.id, undefined, undefined, cat)] },
           { title: tr('codex.fiche.paies'), layout: 'list', rows: c.paies.map((p): CodexRow => ({ t: 'kv', k: facteur(p.facteur.id), v: `×${p.foisLaSolde}${p.recommandee ? tr('codex.fiche.paieRecommandee') : ''}` })) },
           {

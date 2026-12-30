@@ -384,7 +384,7 @@ kit commun, `hotes/kit/polices/OpenSans-SemiBold.ttf`) ; Grenze pour le chiffre 
 | **Bulle de refus** | `bulle(texte, attrs)` du kit, `.bulle-refus` (`hotes/kit/bulles.css`), que `raison(texte, { survolee })` (`S/gestes.js`) pose ouverte ; une ligne jusqu'à 320 px ; pointe `--parchemin` ; mobile `survol`, `data-dessus` (cachée : `survolee: false`, sans `data-dessus`). `poserLesBulles` la pose sans couvrir aucun texte (règle : `dispositions.md`, « Bulle de refus ») ; faute de place, la raison remplace la ligne `data-secondaire` de l'élément refusé, en `.raison-de-refus`. Elle porte aussi les influences d'un jet au survol du seuil d'un camp (`survole` de `S/rendu.js`, dans le `.seuil` de `campDuTesteur`, `hotes/kit/jet.ts`), une ligne par modificateur | pointe `#cdb88a` | inchangée |
 | **Défilement** | `defile(contenu, { classe, liste, cle })` (`hotes/kit/pages.ts`) : `data-defile`, le défilement vertical seul, à la molette et par sa barre fine à l'encre, que les maquettes montrent comme le jeu (décision de Clément du 2026-12-06 au ticket #5742) ; `suites` : `au-pied`, il montre sa fin, sinon sa dernière action principale (plaque armée, `.en-cours`) vient en vue ; `pages` : `paginer` règle sa hauteur sur un nombre entier de lignes et écrit « Page 1 sur N » au `.folio` de son cadre, caché sous deux pages | hauteur de contenu des panneaux | le cadre garde son rect (`dispositions.md`, « Débordement ») |
 | **Mobile** | `mobile(ancre)` : `data-mobile data-ancre="survol \| scene \| ancre"` sur ce qui suit ce qu'il désigne, hors de la table des cadres | liste de noms exemptés | une marque dans le DOM, jamais une liste |
-| **Portrait : gabarit** | `.portrait` de `hotes/kit/portraits.css` ; camps : `heros` (laiton, fond toile, buste `--buste`), `ennemi` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `pnj` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
+| **Portrait : gabarit** | `.portrait` de `hotes/kit/portraits.css` ; camps : `groupe` (laiton, fond toile, buste `--buste`), `ennemis` (fer, contour `--noir`, fond ennemi, buste `--buste-ennemi`), `neutre` (fer, fond pnj, buste `--buste-pnj`) ; état `choisi` : halo `0 0 18px var(--halo-vif)` (ennemi : `--halo-ennemi`) | halo .55 (`combat.css:27`), .7 (`commun.css:17`), .8 (`combat.css:139`), .95 ; `.ennemi` seul côté combat (`combat.css:8-9`), `.pnj` / `.choisi` seuls côté commun (`commun.css:16-17`) | un portrait choisi, actif ou lu est le même état |
 | **Portrait : échelle** | `menu` **26 × 32** (marge 2) · `petit` **38 × 46** (marge 3) · `moyen` **48 × 58** (marge 3) · `grand` **74 × 92** (marge 4) · `maitre` **96 × 118** (marge 4) · `affiche` **136 × 168** (marge 5) | 22×25, 26×26, 26×30, 28×34 → `menu` ; 32×38, 32×40, 34×40, 40×50, 42×50, 42×52 → `petit` ; 46×56, 50×62, 52×62, 54×66, 56×68 → `moyen` ; 62×76, 66×80, 74×90, 74×94, 78×96 → `grand` ; 88×108 → `maitre` ; 118×146 → `affiche` | 26 tailles pour six rôles : testeur, onglet, rang, bandeau, actif, fiche ; rapport constant ≈ .82 |
 | **Vie et jauge** | une classe `.jauge` : lit `--lit`, liseré `--filet-or` (sur parchemin `--trait-encre`), rayon 1 ; teintes `cire` (`--cire-clair` → `--sang`, la vie) et `or` (`--or-eclat` → `--laiton`) ; ajout prévu `<u>` hachuré (`commerce.css:23`) ; `jauge(part, { teinte = 'cire', taille, ajout })` | `.vie` (`gestes.css:40-42`) et `.jauge` (`commun.css:139-141`) à mêmes valeurs ; `jauge()` de `commerce.js:32` et `voyage.js:211` ; `#b9412c` → `--cire-clair` ; or `#e2c06a` → `#8a6a26` (`commerce.css:22`) | une pièce, deux teintes |
 | **Jauge : échelle** | `fine` **6** (défaut) · `forte` **8** | 5 (`combat.css:24`) → `fine` ; 7 (`combat.css:97`, `commerce.css:21`) → `forte` | deux épaisseurs : dans un rang, en tête d'une mesure |
@@ -417,14 +417,14 @@ primitive peint au sien : rond `menu` 3, plaque 1,7, sceau 1,9, puce 2, place li
 | couleur d'état passée à la main (`'#2a1a08'`, `'#7d7668'`, `'#8d8474'`, `'#3a0c06'`, `'#e2c06a'`) | argument retiré |
 
 **`portrait`**. Retenue : `portrait(buste, camp, { taille, choisi, classe })` du kit, que les maquettes appellent par
-`portraitDuBuste(nom, { camp, taille, choisi, classe })`. `camp` vaut `'pnj'` par défaut pour `hote`, `docteur`,
+`portraitDuBuste(nom, { camp, taille, choisi, classe })`. `camp` vaut `'neutre'` par défaut pour `hote`, `docteur`,
 `brasseur`, `batelier`, `cocher`, `drapier`, `gustav` (la table `CAMP`), `'esquisse'` pour le héros qui se dessine
-(trait de sanguine sur toile claire), `'heros'` sinon ; `'ennemi'` se passe toujours. Sans nom, la place est libre
+(trait de sanguine sur toile claire), `'groupe'` sinon ; `'ennemis'` se passe toujours. Sans nom, la place est libre
 (`'libre'`) : fer, fond sombre, pictogramme `plus` `--creme-2`. Ni `style` : son placement est celui de son conteneur.
 
 | Avant | Après |
 |---|---|
-| socle : `portrait(g, 'ennemi')` | `portraitDuBuste(g, { camp: 'ennemi' })` |
+| socle : `portrait(g, 'ennemi')` | `portraitDuBuste(g, { camp: 'ennemis' })` |
 | socle : `portrait(g, 'heros')`, `portrait(g, camp, '')` | `portraitDuBuste(g)`, `portraitDuBuste(g, { camp })` |
 | socle : `portrait(g, camp, style)` | `portraitDuBuste(g, { camp })` dans un conteneur que sa feuille place |
 | commun : `portrait(g, { classe: 'choisi' })` | `portraitDuBuste(g, { choisi: true })` |
@@ -507,7 +507,7 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
   `rangDePas` (l.71), le grain et le `clouer` de `monter` (l.97-101). Restent : `gauche`, la grille (`A`, `B`, `P`,
   `losange`), `rang`, `borne`, `vieux` / `neuf` / `borneJ`, `SYSTEME`, `mesure`, `ETATS`, `etatPorte`, `JETONS`,
   `jetons`, `pas`, `meuble`, `vise`, `RESERVES`, réécrits sur les pièces du kit.
-- **`combat/combat.css`** : retirer `.ruban` (l.5), `.portrait.ennemi` (l.8-9), `.borne .disque` (l.34-35), `.pas`
+- **`combat/combat.css`** : retirer `.ruban` (l.5), `.portrait.ennemis` (l.8-9), `.borne .disque` (l.34-35), `.pas`
   (l.50-53), `.sceau` (l.57), `.plaque` et ses états (l.63-66, 141-142), `.outil` (l.68-69, 112-115), les tailles de
   `.bouton-rond` (l.73, 77, 79, 85), `@font-face Lineale` et `.lineale` (l.133-134), `.orne` (l.219-221), `.medaillon`
   et `.anneau` (l.223-225), les tailles de portrait des rangs (l.20, 27, 32) et leurs halos (l.27, 137, 139). Restent
@@ -518,7 +518,7 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
   (l.113-117), `titre` (l.119), `segments`, `ouiNon` (l.137-138), le grain de `monter` (l.141-146). Restent : `radial`,
   `lueur`, `coeur`, `rims`, `sapin`, `perso`, `flammes`, `toile`, `fermer`.
 - **`lieux-et-nuit/commun.css`** : retirer `#grain` (l.2), `.cadre>.fond.bois` (l.4), `.lin` (l.5), `.ruban` (l.6-7),
-  `.portrait.pnj`, `.portrait.choisi` (l.16-17), `.sceau` (l.19), `.pst` (l.20-21), `.plaque` et ses états (l.24-31),
+  `.portrait.neutre`, `.portrait.choisi` (l.16-17), `.sceau` (l.19), `.pst` (l.20-21), `.plaque` et ses états (l.24-31),
   `#titre` et `.medaillon` (l.34-41), les tailles contextuelles de portrait, de médaillon et de rond (`.heros`,
   `#coins`, `.poste`, `.onglet`, `.jouera .pst`), `.page .filet` (l.111), `.jauge` (l.139-141), `.oui-non`,
   `.reglette`, `.segments` (l.144-164). Restent `#recit`, `#bandeau`, `.heros`, `#coins` (placement), `.poste`,

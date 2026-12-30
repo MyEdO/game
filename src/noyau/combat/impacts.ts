@@ -24,6 +24,7 @@ import { bordQuiSepare } from '../monde/shipPostes';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { leverParLaTrahison } from './coup';
 import { toucherLesCouverts } from './sortSurCible';
+import { detruireLesHordes } from './vortex';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { franchirLaPorte, sortSEnPrendA } from '../infraction';
 import { jouerLAgression } from '../triggeredEffects';
@@ -62,7 +63,7 @@ export function faireTomberLImpact(get: Get, set: SetFn, zoneId: string, point: 
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre, x: point.x, y: point.y }, tiles: cases, sort: spell.id, ...domaineDe(spell) });
   const cibles = frappesParLImpact(get, { ...zone, impact: zone.impact }, point).filter((c) => !bordQuiSepare(battle.combatants, caster, c, get().catalogue));
   if (spellIsOffensive(spell, get().catalogue)) for (const cible of cibles) leverParLaTrahison(get, set, caster, cible);
-  const lignes = [entreeDeZone(zone, 'tombee'), ...(cibles.length ? toucherLesCouverts(get, set, caster, lancer, cibles) : [entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })])];
+  const lignes = [entreeDeZone(zone, 'tombee'), ...detruireLesHordes(get, set, cases), ...(cibles.length ? toucherLesCouverts(get, set, caster, lancer, cibles) : [entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansCible' })])];
   if (guide) lignes.push(...cibles.filter((c) => sortSEnPrendA(caster, c, spell, get().catalogue)).flatMap((c) => jouerLAgression(get, set, guide, caster, c)));
   journaliser(get, set, lignes, 'sort', { actorId: caster.id });
   set(touchActors(get()));

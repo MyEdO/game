@@ -74,6 +74,8 @@ export interface Noeud {
   fichier: string;
   /** Id STABLE de l'entrée porteuse (jamais son libellé). */
   entryId: string;
+  /** Id de la RANGÉE la plus proche qui porte le nœud (id et libellé) ; sans rangée, celui de l'entrée. Une option de Flow n'en est pas une. */
+  rangeeId: string;
   /** Spec de jet du nœud. */
   ft: FlowTest;
   /** Le nœud `test` ENTIER (spec + branches `success`/`fail`) — rejouable par une porte. */
@@ -109,19 +111,20 @@ export function noeudsDeTest(): Noeud[] {
       const id = (lue as { id?: string })?.id;
       if (!id) continue;
       const entree = entreeJouee(fichier, lue);
-      const walk = (n: unknown, chemin: string, porteur: string): void => {
-        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`, porteur)); return; }
+      const walk = (n: unknown, chemin: string, porteur: string, dansUnFlow = false): void => {
+        if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`, porteur, dansUnFlow)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const rangee = typeof brut.id === 'string' && 'label' in brut ? brut.id : porteur;
+        const duFlow = dansUnFlow || isFlowNode(brut);
+        const rangee = !duFlow && typeof brut.id === 'string' && 'label' in brut ? brut.id : porteur;
         const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
           ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
           const kind = KIND_PAR_FICHIER[fichier] ?? KIND_DE_RANGEE_PAR_FICHIER[fichier];
-          out.push({ fichier, entryId: id, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id: KIND_PAR_FICHIER[fichier] ? id : rangee } } : {}) });
+          out.push({ fichier, entryId: id, rangeeId: rangee, ft: o.test as FlowTest, node: o as unknown as NoeudTest, chemin, entree, ...(kind ? { source: { kind, id: KIND_PAR_FICHIER[fichier] ? id : rangee } } : {}) });
         }
-        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`, rangee);
+        for (const [k, v] of Object.entries(o)) walk(v, `${chemin}.${k}`, rangee, duFlow);
       };
       walk(entree, '', id);
     }

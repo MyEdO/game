@@ -36,9 +36,9 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 /** Le Souffle de fixture d'Indice `value`, du Type `type`. */
 const souffleDe = (value: number, type: keyof typeof TYPES_DE_SOUFFLE) => ({ id: TRAIT_DU_SOUFFLE, value, arg: TYPES_DE_SOUFFLE[type] });
 
-const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
+const at = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind,
+    id, name: id, camp,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -55,8 +55,8 @@ const optionsDe = (porteur: Combatant, battle: BattleState) => {
 
 describe('availableAttacks — énumération (pur)', () => {
   it('Arme d’abord (1ʳᵉ) ; Morsure +10 présente avec Avantage ≥ 1, absente à 0', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const heroAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(1)});
+    const enemy = at('ennemis', 'E', 5, 6);
+    const heroAdv = at('groupe', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(1)});
     const m = optionsDe(heroAdv, mkBattle([heroAdv, enemy]));
     expect(m[0]?.id).toBe('arme'); // Arme d'abord
     const morsure = m.find((x) => x.id === 'morsure');
@@ -64,51 +64,51 @@ describe('availableAttacks — énumération (pur)', () => {
     expect(morsure!.targeting).toBe('melee'); // mêlée → approche-puis-frappe
     expect(morsure!.cost.advantage).toBe(1);
 
-    const heroNoAdv = at('heros', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(0)});
+    const heroNoAdv = at('groupe', 'H', 5, 5, { traits: [{ id: 'morsure', value: 10 }], advantage: elanFixe(0)});
     expect(optionsDe(heroNoAdv, mkBattle([heroNoAdv, enemy])).some((x) => x.id === 'morsure')).toBe(false);
   });
 
   it('Souffle +15 (Feu) : attaque de ZONE présente avec Avantage ≥ 2 (LDB 85 l.318)', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(2)});
+    const enemy = at('ennemis', 'E', 5, 6);
+    const hero = at('groupe', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(2)});
     const souffle = optionsDe(hero, mkBattle([hero, enemy])).find((x) => x.id === SOUFFLE_DE_FIXTURE);
     expect(souffle).toBeTruthy();
     expect(souffle!.targeting).toBe('zone'); // étape `manoeuvre` (clic = point d’impact) ; LDB 85 l.318
     expect(souffle!.cost.advantage).toBe(2);
 
-    const heroLow = at('heros', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(1)});
+    const heroLow = at('groupe', 'H', 5, 5, { traits: [souffleDe(15, 'feu')], advantage: elanFixe(1)});
     expect(optionsDe(heroLow, mkBattle([heroLow, enemy])).some((x) => x.id === SOUFFLE_DE_FIXTURE)).toBe(false);
   });
 
   it('Piétinement : présent si un adversaire adjacent PLUS PETIT existe et Avantage ≥ 1', () => {
-    const small = at('ennemi', 'E', 5, 6, { size: 'petite' });
-    const hero = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(1)});
+    const small = at('ennemis', 'E', 5, 6, { size: 'petite' });
+    const hero = at('groupe', 'H', 5, 5, { size: 'grande', advantage: elanFixe(1)});
     const piet = optionsDe(hero, mkBattle([hero, small])).find((x) => x.id === 'pietinement');
     expect(piet).toBeTruthy();
     expect(piet, 'attaque gratuite de mêlée CANONIQUE (LDB 85 l.387)').toMatchObject({ targeting: 'melee', reach: 1, forceMelee: true, freeManeuverId: 'pietinement', cost: { action: false, advantage: entreeDe('maneuvers', 'pietinement', banc.getState().catalogue)!.coutEnAvantage } });
     expect(piet!.cost.movement, 'aucun Mouvement sans Se cabrer').toBeUndefined();
 
-    const heroNoAdv = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(0)});
+    const heroNoAdv = at('groupe', 'H', 5, 5, { size: 'grande', advantage: elanFixe(0)});
     expect(optionsDe(heroNoAdv, mkBattle([heroNoAdv, small])).some((x) => x.id === 'pietinement')).toBe(false);
   });
 
   it('trait Tentacules : présente avec l’arme que le trait accorde + un ennemi + pas encore utilisée', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'tentacules' }] });
+    const enemy = at('ennemis', 'E', 5, 6);
+    const hero = at('groupe', 'H', 5, 5, { traits: [{ id: 'tentacules' }] });
     recomputeLoadout(hero, banc.getState().catalogue);
     const t = optionsDe(hero, mkBattle([hero, enemy])).find((x) => x.id === 'tentacule');
     expect(t).toBeTruthy();
     expect(t!.targeting).toBe('melee');
     expect(t!.cost.advantage).toBe(0);
 
-    const used = at('heros', 'H', 5, 5, { traits: [{ id: 'tentacules' }], freeAttacksThisTurn: { tentacules: 1 } }); // déjà jouée ce tour → plafond 1/tour atteint
+    const used = at('groupe', 'H', 5, 5, { traits: [{ id: 'tentacules' }], freeAttacksThisTurn: { tentacules: 1 } }); // déjà jouée ce tour → plafond 1/tour atteint
     recomputeLoadout(used, banc.getState().catalogue);
     expect(optionsDe(used, mkBattle([used, enemy])).some((x) => x.id === 'tentacule')).toBe(false);
   });
 
   it('deux sources de Tentacules : deux uids d’arme distincts, la manœuvre épingle l’une d’elles (#2907)', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'tentacules' }, { id: 'tentacules', src: { kind: 'mutation', id: 'tentacule-epais' } }] });
+    const enemy = at('ennemis', 'E', 5, 6);
+    const hero = at('groupe', 'H', 5, 5, { traits: [{ id: 'tentacules' }, { id: 'tentacules', src: { kind: 'mutation', id: 'tentacule-epais' } }] });
     recomputeLoadout(hero, banc.getState().catalogue);
     const uids = hero.weapons.filter((w) => w.attackKind === 'tentacules').map((w) => w.uid);
     expect(uids).toHaveLength(2);
@@ -118,16 +118,16 @@ describe('availableAttacks — énumération (pur)', () => {
   });
 
   it('inclut l’Arme (1ʳᵉ attaque) mais exclut les manœuvres de Charge (Cornes)', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'cornes', value: 8 }], advantage: elanFixe(5)});
+    const enemy = at('ennemis', 'E', 5, 6);
+    const hero = at('groupe', 'H', 5, 5, { traits: [{ id: 'cornes', value: 8 }], advantage: elanFixe(5)});
     const m = optionsDe(hero, mkBattle([hero, enemy]));
     expect(m.some((x) => x.id === 'cornes')).toBe(false); // déclenchement charge (auto) → exclu de la liste
     expect(m.some((x) => x.id === 'arme')).toBe(true); // l'Arme EST une attaque de la liste
   });
 
   it('Métamorphose (Enfant d’Ulric) : la manœuvre SUR SOI (targeting self) n’apparaît PAS dans les attaques', () => {
-    const enemy = at('ennemi', 'E', 5, 6);
-    const hero = at('heros', 'H', 5, 5, { traits: [{ id: 'metamorphose' }], advantage: elanFixe(5)});
+    const enemy = at('ennemis', 'E', 5, 6);
+    const hero = at('groupe', 'H', 5, 5, { traits: [{ id: 'metamorphose' }], advantage: elanFixe(5)});
     const m = optionsDe(hero, mkBattle([hero, enemy]));
     expect(m.some((x) => x.id === 'forme-hybride-ulric' || x.id === 'forme-humaine-ulric' || x.kind === 'hurlement')).toBe(false);
   });
@@ -142,8 +142,8 @@ describe('manœuvres en combat (store)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 };

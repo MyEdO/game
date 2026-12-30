@@ -30,11 +30,11 @@ export function ouvrirLeCombatDeSorts(
   sorts: readonly EntreeVivante<SpellData>[], cible: SurchargeDeCombattant = {}, autres: Combatant[] = [], { lanceur: surcharge = {}, catalogue }: { lanceur?: SurchargeDeCombattant; catalogue?: Catalogue } = {},
 ) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 6, y: 6 }, wounds: blessuresDeBase(60), characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
     talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }], spells: sorts.map((s) => s.id), ...surcharge,
   });
-  const visee = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 9, y: 6 }, wounds: blessuresDeBase(60), ...cible });
+  const visee = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 9, y: 6 }, wounds: blessuresDeBase(60), ...cible });
   const combatants = [lanceur, visee, ...autres];
   const order = combatants.map((c) => c.id);
   const battle: BattleState = {
@@ -42,7 +42,7 @@ export function ouvrirLeCombatDeSorts(
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, ...(catalogue ? { catalogue } : {}) });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('haute-magie'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('haute-magie'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 } });
   return { banc, acteur: (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)! };
 }
 

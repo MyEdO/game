@@ -37,10 +37,10 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
   encounters: [
     { id: 'caraque', members: [
-      { entityId: { id: CARAQUE }, side: 'allie' },
-      { entityId: { id: 'cogue-rendu' }, side: 'ennemi' },
-      { entityId: { id: 'pirate-1' }, side: 'ennemi' },
-      { entityId: { id: 'pirate-2' }, side: 'ennemi' },
+      { entityId: { id: CARAQUE }, camp: 'groupe' },
+      { entityId: { id: 'cogue-rendu' }, camp: 'ennemis' },
+      { entityId: { id: 'pirate-1' }, camp: 'ennemis' },
+      { entityId: { id: 'pirate-2' }, camp: 'ennemis' },
     ] },
   ],
 }, cat);

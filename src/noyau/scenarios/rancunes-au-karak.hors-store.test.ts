@@ -61,7 +61,7 @@ it('le péage rendu et le gobelin abattu paient chacun 25 PX au Nain qui en gard
   expect(xp()[0] - durin).toBe(25);
   dire('marcher-sur-le-pont');
   draineCascade(get);
-  const gobelin = garanti(get().battle?.combatants.find((c) => c.kind === 'ennemi'), 'gobelin', 'adversaire');
+  const gobelin = garanti(get().battle?.combatants.find((c) => c.camp === 'ennemis'), 'gobelin', 'adversaire');
   const nain = garanti(get().battle!.combatants.find((c) => c.id === 'durin'), 'durin', 'Nain au combat');
   gobelin.wounds.current = 1;
   const arme = nain.weapons[0];

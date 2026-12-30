@@ -5,6 +5,7 @@
 import {
   brouillonDeLaPartie,
   carrieresOffertes,
+  entreeDe,
   humanizeRefus,
   rubriquesDeLaPage,
   withCareer,
@@ -16,6 +17,13 @@ import {
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { SEXES } from '../lib/sexe';
+
+/** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
+export function individuDeLEspece(id: string, cat: Catalogue): string {
+  const sp = garanti(entreeDe('species', id, cat), id, 'espèce d’un personnage');
+  const { individu } = garanti(entreeDe('races', sp.refChar.id, cat), sp.refChar.id, 'race d’une espèce');
+  return sp.variant ? `${individu} (${sp.variant})` : individu;
+}
 
 /** Un héros prêt : son nom, son Espèce et sa Carrière, et qui il est (`desc`). */
 export interface HerosPret { readonly id: string; readonly nom: string; readonly sexe: 'M' | 'F'; readonly espece: string; readonly carriere: string; readonly desc: string }

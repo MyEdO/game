@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const hero = (id: string, over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({
-    id, label: `Héros ${id}`, kind: 'heros',
+    id, label: `Héros ${id}`, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     skills: [], conditions: [], talents: [], fortune: 2, resilience: 3,
     ...over,
@@ -122,7 +122,7 @@ describe('#1262 — une bande est TOUJOURS visible chez le siège de son porteur
     banc.setState({ party: [hero('H1'), hero('H2')] } as never);
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, ownership: { H1: 1, H2: 1 } } } as never);
     const b = bandStep({ stake: { authored: 'Le Test.' }, id: 'bande', kind: cleDeFixture('nightTest'), label: fixtureText('Bande')}, rows)!;
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [b] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [b] });
   }
 
   it('bande MONO : l’étape désigne son porteur — la fenêtre va au siège qui le possède, pas à l’hôte', () => {

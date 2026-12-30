@@ -30,6 +30,7 @@ import { enfilerAuJournal, revealPurpose } from '../effets/journal';
 import { payerLaCharge } from '../consumableFlow';
 import { varierLaReserve } from '../../engine/talentEffects';
 import { journaliser } from '../combatLog';
+import { detruireLesHordes } from './vortex';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { finDEffet, removeActiveEffects } from '../../engine/conditions';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -49,6 +50,7 @@ import {
   poseDuSort,
   refusSurLaCase,
   visesDeLaPose,
+  detruireLesHordesVoisines,
   voisinsDeLaZone,
   zonesDuLancer,
 } from './incantation';
@@ -72,7 +74,7 @@ import { distanceEntre } from '../../engine/grid';
 import { castSightBlocked } from './deplacement';
 import type { CoupRetenu } from '../pendings/gels';
 import { jouerFlowEntier } from '../effets/marche';
-import { spellIsOffensive } from '../../engine/polariteDesOps';
+import { spellIsOffensive, sortDansSaZone } from '../../engine/polariteDesOps';
 import { testAvantLHostilite } from '../../engine/ops/contexte';
 import { etapeDeProtection } from './protection';
 import { zonesDuSort } from './zoneDuSort';
@@ -218,6 +220,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const pose = { centre: { ...centre }, cases, forme };
   poser({ center: { ...centre } });
   if (!apresSaPose && !zonesDuSort(spell, caster, get().catalogue).length) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: cases, sort: spell.id, ...domaineDe(spell) });
+  if (spellIsOffensive(sortDansSaZone(spell), get().catalogue)) journaliser(get, set, detruireLesHordes(get, set, cases), 'sort');
   resoudreLeSortDeZone(get, set, passe, pc, caster, spell, res, apresSaPose ? [] : vises, pose);
 }
 
@@ -295,8 +298,9 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
     return [];
   }
   const sl = ni ?? 0;
-  const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
-  return [...(toucheSansJet(joue)
+  const centre = centreDirectDeLaZone(get, joue, caster, target) ?? target.pos;
+  const voisins = voisinsDeLaZone(get, caster, joue, centre, [target], 0);
+  return [...(joue.voisins ? detruireLesHordesVoisines(get, set, caster, joue, centre, 0) : []), ...(toucheSansJet(joue)
     ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { genre: 'lance', dr: sl, garanti: true })];
 }

@@ -88,8 +88,8 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: 0, round: 2 } });
     startCascade(banc.getState, banc.setState, {
-      title: 'Hors combat', purpose: 'test',
-      steps: [revealToStep({ kind: 'round', title: 'Fixture', lines: [entreeDeNarration(fixtureText('ligne'))] }, 0)],
+      title: fixtureText('Hors combat'), purpose: 'test',
+      steps: [revealToStep({ kind: 'round', title: fixtureText('Fixture'), lines: [entreeDeNarration(fixtureText('ligne'))] }, 0)],
     });
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().pendingRoundStart).toBeNull();
@@ -100,7 +100,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
   });
 
   it('IA en tête : après la pause, elle joue son tour', () => {
-    dernierTourSaigne((cs) => cs.find((c) => c.kind === 'ennemi' && !c.dead)!.id);
+    dernierTourSaigne((cs) => cs.find((c) => c.camp === 'ennemis' && !c.dead)!.id);
     advanceTurn(banc.getState, banc.setState);
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingRoundStart).toEqual({ round: 2 });

@@ -358,7 +358,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/monde/advancement.ts | xp: () => xp,': 'lecture',
     'src/noyau/pendings/echeances.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
-    'src/noyau/combat/finDeCombat.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, \'groupe\'), destinataires: repartirLeButin(get(), gear, part.receveurs) } });': 'lecture',
+    'src/noyau/combat/finDeCombat.ts | set({ pendingVictory: { xp: {}, gold: fromBrass(part.bourses), ...(gear.length ? { gear } : {}), defeated: vaincusDuCombat(get(), get().battle!, issues), destinataires: repartirLeButin(get(), gear, part.receveurs) } });': 'lecture',
     'src/noyau/combat/registre.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',

@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function hero(id: string, xp: number, over: Partial<Combatant> = {}): Combatant {
   return combattantDeTest({
-    id, label: id.toUpperCase(), kind: 'heros', xp,
+    id, label: id.toUpperCase(), camp: 'groupe', xp,
     characteristics: {} as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
     ...over,

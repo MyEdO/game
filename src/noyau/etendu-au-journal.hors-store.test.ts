@@ -42,7 +42,7 @@ import { applierDe } from './cascade';
 import { navireVise } from './navireOps';
 import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -70,9 +70,9 @@ function combatContreUnEnnemi(cat: Catalogue): { heros: Combatant; ennemi: Comba
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => (e.dead = true));
-  return { heros: b.combatants.find((c) => c.kind === 'heros')!, ennemi };
+  return { heros: b.combatants.find((c) => c.camp === 'groupe')!, ennemi };
 }
 
 /** Les entrées `etendu` de `entrees`. */
@@ -126,7 +126,7 @@ describe('C1-d — chaque Round de la Peur qui tient dit son cumul, celui qui la
 
 describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opération sans redire (LDB 10 l.184 ; CRB 076 l.113)', () => {
   const soignant = (): Combatant => combattantDeTest({
-    kind: 'heros', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
+    camp: 'groupe', id: 'doc', label: 'Doc', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }],
   });
   /** Ouvre l'infirmerie de `doc` sur `patient` sous `cat`. */
@@ -145,14 +145,14 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {
-    const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), conditions: [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }] });
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), conditions: [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }] });
     infirmerie(catalogue({ regles: {} }), patient);
     passe('chirurgie', (c) => c + 20);
     expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 }]);
   });
 
   it('cœur 5e, rééducation au cumul 0, passe ratée : la passe dit la rupture, l’opération se ferme sans `interruption`', () => {
-    const patient = combattantDeTest({ kind: 'heros', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }] });
     infirmerie(catalogue({ regles: {}, coeur: '5e' }), patient);
     passe('reeducation', () => 98);
     expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true, deFixe: true }]);
@@ -205,7 +205,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
 
   it('C4f : la Dissipation atteinte dit la fin de l’effet de chaque porteur, avant son atteinte (#6926)', () => {
     const { sort, round } = dissipation(catalogue({ regles: {} }));
-    const [heros, ennemi] = ['heros', 'ennemi'].map((kind) => g().battle!.combatants.find((c) => c.kind === kind)!);
+    const [heros, ennemi] = ['groupe', 'ennemis'].map((kind) => g().battle!.combatants.find((c) => c.camp === kind)!);
     applyOps(heros, [{ op: 'charMod', characteristic: 'agilite', mod: 5 }], { auteurId: null, label: sort.label, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     const [ordre1, ordre2] = g().battle!.combatants.filter((c) => c === heros || c === ennemi);
     round(2);
@@ -338,7 +338,7 @@ describe('C2-a — l’ouvrage dit son cumul, sa remise par son seul fait, sa ru
 describe('C2-c — le Test de scène dit chaque Round, puis son atteint ou sa rupture avant son issue (LDB 12 l.174 ; MDG 15 l.273-285)', () => {
   it('`tentativesMax` 2, cible 6, Rounds à DR 3 puis DR 2 : le cumul, la rupture, puis la moitié de la mise rendue à son payeur', () => {
     banc = ouvrirLeBanc();
-    const h = combattantDeTest({ kind: 'heros', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
+    const h = combattantDeTest({ camp: 'groupe', id: 'brawn', label: 'Brawn', characteristics: { force: 40 } });
     banc.setState({ party: [h], battle: null, journal: [] });
     g().ouvrirLeTestEtendu({
       jet: jetSeul(h.id, 50), label: 'Forcer', drCible: 6, tentativesMax: 2,
@@ -473,12 +473,12 @@ describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement p
 describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 08 l.161 ; LDB 12 l.174)', () => {
   const CARTES = 'cartes-de-la-fixture-6921';
   const activite = { sorte: 'etendu', test: 'activite', objet: 'Cartes de test', cible: 4 } as const;
-  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes. */
+  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes, chacun à son Test. CRB 076 l.115 */
   function cartographes(acheve: boolean): void {
     banc = ouvrirLeBanc();
-    const fond = g().catalogue;
+    const fond = catalogueDuJeu5e();
     banc.recomposer(catalogueDeTest({
-      ...bibliothequeDe(fond),
+      ...livreDe(fond),
       'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
       'activities.json': [...fond['activities.json'], {
         id: CARTES, type: 'activities', label: 'Cartes de test', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
@@ -487,7 +487,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
       }],
       'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));
-    const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
+    const cartographe = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({
       party: [cartographe('h'), cartographe('o')],
       worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
@@ -534,7 +534,7 @@ describe('C3-e — chaque Round de l’ouvrage d’un Critique de navire dit son
       'critiques-de-coque.json': [...critiques.filter((d) => d.id !== 'navire-greement'), { ...documentDeCritiques('navire', 'greement', []), entries: [mat] }],
     } as never, base.composition);
     banc = ouvrirLeBanc({ catalogue: cat });
-    const h = combattantDeTest({ id: 'mousse', label: 'Mousse', kind: 'heros' });
+    const h = combattantDeTest({ id: 'mousse', label: 'Mousse', camp: 'groupe' });
     banc.setState({ party: [h], vessel: { uid: 'navire', vehicleId: 'cogue', label: 'La Mouette de test', jauges: moralDeTest(), criticals: [MAT], reparationsEnCours: { [MAT]: { dr: dr0 } } } as never });
     return {
       id: 'ouvrage', kind: 'reparationDeCritique', label: fixtureText('ouvrage'), actorId: h.id, extendedDrTarget: 80,

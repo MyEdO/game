@@ -50,15 +50,12 @@ export interface SeaVoyageState {
   windFrom?: WindDirection;
   /** La journée de `weather` est close : la prochaine aube tire la sienne. */
   meteoDue?: true;
+  /** Un péril a mené le groupe hors de sa scène (`suspendreLaJourneeDeMer`) : ses périls joués, le jour attend la reprise. */
+  jourSuspendu?: true;
   /** Minute où la journée de mer a commencé (`runSeaDay`). */
   debutDuJour: number;
   /** Jours passés en mer (scorbut : Test par mois sans nourriture correcte, MDG 14 l.230). */
   daysAtSea: number;
-  /** TONNEAU D'EAU CONTAMINÉ (MDG 14 l.209) : un porteur de peste noire/flux sanglant/courante galopante/
-   *  vérole urticante a raté son Test de Résistance en buvant au tonneau — devient une SOURCE DE
-   *  CONTAGION pour quiconque y boit ENSUITE (jamais le jour même). Ne concerne QUE `vessel.waterLitres` —
-   *  la petite bière (`tonneau-de-petite-biere`) y échappe (MDG 14 l.209), jamais lue ici. */
-  waterContaminated?: { diseaseId: string };
   /** Entrées du jour (recap de la halte de nuit). */
   lines: EntreeDuJournal[];
   /** Milles parcourus AUJOURD'HUI le long du trajet : Progression, ou dérive SIGNÉE (MDG 13 l.293). */

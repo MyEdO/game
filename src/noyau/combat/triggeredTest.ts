@@ -54,7 +54,7 @@ import {
   lignesDuTesteur,
   refusDeDetermination,
 } from '../../engine/conditions';
-import { determinationDe, valeurDeLaReserve, varierLaReserve } from '../../engine/talentEffects';
+import { determinationDe, valeurDeLaReserve, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import {
   contexteDuSujet,
   chanceInterdite,
@@ -104,7 +104,7 @@ import { cibleEnVue, libelleDeLaCible, testSkillLabel } from '../../data/schemas
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { deSaReserve, type CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
 import {
   evalCondition,
@@ -284,7 +284,7 @@ import { isVehicle } from '../../engine/coque';
 import { ouvrirLesCritiques, tetesDeLOp } from '../critiqueDeNavire';
 import { ralentirLaCharge } from './chargeDeChoc';
 import { confierALaPerte } from './effetsDuCoup';
-import { endShanty } from '../shipCrew';
+import { endShanty } from '../finDuChant';
 import { prendreLePied } from './etrier';
 import { desarconner, prendreLaSelle, quitterLaRencontre, sAccrocher, subirEnSelle } from './desarconnement';
 import { lacherPrise } from './paroi';
@@ -656,8 +656,8 @@ export function figerLeJet(jeteur: Combatant, sujet: SujetContextualise, line: R
 
 /** Ce que teste l'attaquant d'un Test opposé de donnée (`FlowTest.opposed`) : sa Compétence et sa Caractéristique
  *  explicite, ensemble. AA 08 l.83 */
-export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetDuJet {
-  return { skill: opp.attackerSkill, characteristic: opp.attacker };
+export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetContextualise {
+  return { skill: opp.attackerSkill, characteristic: opp.attacker, ...(opp.attackerContexte ? { contexte: opp.attackerContexte } : {}) };
 }
 
 /** La ligne `ligne` du jet qui s'oppose à un Test de donnée, à la valeur que l'opposition pose quand elle n'est pas celle de la
@@ -1378,7 +1378,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const lines = round && !round.clos ? [] : applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec }, garde ? { ...exec, opsCtx: { ...oc, ...jetAuDRNet(o, garde) } } : exec);
     const rendue = main();
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto).
-    lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: o.winner === 'defenseur', net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }));
+    lines.push(...jouerLIssueDuTest(ctx.get, c, { issue: issueDeTest(t, { gagne: o.winner === 'defenseur', net: t.sl }, cat), de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : { oppose: o.winner === 'defenseur' ? 'gagne' as const : 'perdu' as const }) }));
     ctx.set(touchActors(ctx.get(), touches));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     if (round && !round.clos) roundSuivant(ctx, cible.id, attacker.id, node, after, round.cumuls);
@@ -1449,8 +1449,7 @@ function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefine
 function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffre): void {
   if (cout.en === 'fortune') depenserLaChance(decideur, get, set, (depense) => depense(), cout.points);
   else if (cout.en === 'determination' || cout.en === 'fate') {
-    const fait = varierLaReserve(decideur, cout.en, -cout.points, get().catalogue);
-    if (fait) journaliser(get, set, [entreeDeFait(decideur, fait)], 'information', { actorId: decideur.id });
+    journaliser(get, set, varierCeQueDitLaDonnee(decideur, cout.en, -cout.points, get().catalogue).map((fait) => entreeDeFait(decideur, fait)), 'information', { actorId: decideur.id });
   } else campSpend(get, decideur, cout.points);
 }
 
@@ -1675,8 +1674,8 @@ function ciblesADesigner(ctx: ExecCtx, { noeud, ids, groupes, reperes = [] }: Re
 
 /** La répartition une fois `id` désigné : le rang suivant, `id` retiré si les cibles sont distinctes, et ceux que son groupe a
  *  touchés retirés de tous les autres. */
-const repartitionSuivante = (e: RepartitionEnCours, { id, pos, kind, size, footprint }: Combatant): RepartitionEnCours => ({
-  ...e, rang: e.rang + 1, ...(e.noeud.dispersion === undefined || !pos ? {} : { reperes: [...e.reperes ?? [], structuredClone({ pos, kind, size, footprint })] }), ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids,
+const repartitionSuivante = (e: RepartitionEnCours, { id, pos, camp, size, footprint }: Combatant): RepartitionEnCours => ({
+  ...e, rang: e.rang + 1, ...(e.noeud.dispersion === undefined || !pos ? {} : { reperes: [...e.reperes ?? [], structuredClone({ pos, camp, size, footprint })] }), ids: e.noeud.distinctes ? e.ids.filter((x) => x !== id) : e.ids,
   ...(e.groupes ? { groupes: { ...e.groupes, couverts: tableTotale(Object.keys(e.groupes.couverts), (x) => e.groupes!.couverts[x].filter((c) => !e.groupes!.couverts[id].includes(c))) } } : {}),
 });
 
@@ -1762,7 +1761,7 @@ export function routeTriggeredTest(
   suiteEnCascade = false, acte?: ActeReconnu,
 ): void {
   const s = get();
-  if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && flow.kind === 'test' && target.kind === 'heros' && surfaceOf(get, target.id)) {
+  if (!suiteEnCascade && !rencontreEngagee(s) && !ancreDeLaCascade(s) && flow.kind === 'test' && target.camp === 'groupe' && surfaceOf(get, target.id)) {
     const cat = s.catalogue;
     const cc = combatConditionCtx(target, { ...opsCtx, catalogue: cat }, faitsDuLieu(get));
     // Un Test SUBI (effet déclenché : Venin, Hurlement, Crampes, zone franchie…) n'est pas soutenu —

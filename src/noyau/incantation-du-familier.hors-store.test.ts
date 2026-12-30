@@ -224,7 +224,7 @@ describe('la Focalisation en cours', () => {
     expect(possession().corps!.focus).toBeUndefined();
   });
 
-  it('celle d’une rencontre n’en sort pas, celle d’avant y survit, comme pour un héros', () => {
+  it('elle sort d’une rencontre telle qu’elle est, comme pour un héros (LDB 46 l.130)', () => {
     const { bete, maitre } = sorcier(ARMURE);
     const [avant, pendant] = [{ spell: ARMURE, dr: 1 }, { spell: ARMURE, dr: 5 }];
     const p = possession();
@@ -236,7 +236,7 @@ describe('la Focalisation en cours', () => {
     banc.abandonner();
     for (const id of [bete, maitre]) inBattleId(g().battle, id)!.focus = pendant;
     finalizeBattle(g, banc.setState);
-    expect([possession().corps!.focus, g().party[0].focus]).toEqual([avant, avant]);
+    expect([possession().corps!.focus, g().party[0].focus]).toEqual([pendant, pendant]);
   });
 });
 

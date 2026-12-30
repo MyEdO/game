@@ -127,7 +127,7 @@ import { filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { exposeAuxVents, ventsDuLancement, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { apercoit } from '../../engine/perception';
-import { campOf, estUnHeros, effectivelyHostile } from '../../engine/relations';
+import { adverseAuGroupe, campOf, estUnHeros, effectivelyHostile } from '../../engine/relations';
 import { objetsDuSort } from '../../engine/objetsDuSort';
 import { porteurDuLot } from '../objetsAuSol';
 import { porteUneFlamme } from '../monde/vision';
@@ -213,6 +213,7 @@ import { entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
 import { suspensionDe, tempsSuspendu } from '../../engine/suspension';
 import { chancesDuJet } from '../soldeDuJet';
+import { detruireLesHordes } from './vortex';
 import { resolveSpell, banRangedActive, refusDuDetourne, refusDuLargage, activeCombatant } from './arme';
 import { ouvertureDEmpoignade, etapeDEmpoignade, sortSansVoirSaCible, castTargetSightBlocked, castSightBlocked } from './deplacement';
 import type { SpellData, JeuAvecCatalogue } from './arme';
@@ -886,7 +887,7 @@ function etapeDIncantation(get: Get, caster: Combatant, pc: IncantationDue): Bui
   return incantationStep({
     id: idDansLaSequence(get, `incantation-${caster.id}`, 'combat'), actorId: caster.id, label: tr(pc.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter',
     incantation: { ...pc, ...(groupe ? { soutien: groupe.propose.support } : {}) }, ...(groupe ? { candidats: groupe.candidats } : {}),
-    ...(campOf(caster) === 'hostile' && battle && !agitEnHeros(get(), caster) ? { groupOwner: true as const } : {}),
+    ...(adverseAuGroupe(campOf(caster)) && battle && !agitEnHeros(get(), caster) ? { groupOwner: true as const } : {}),
   });
 }
 
@@ -986,11 +987,13 @@ export function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADep
   }) } });
   for (const { z, centre, tiles } of mues) bus.emit(EVT.ANIM_AOE, { de: deplacee.casterId, centre: { ...centre }, tiles, sort: deplacee.spellId, ...(z.rendu ? { rendu: z.rendu.id } : {}) });
   bus.emit(EVT.SCENE_DIRTY);
-  return mues.slice(0, 1).map(({ z, tiles }) => {
+  const sort = resolveSpell(deplacee.spellId, get().catalogue);
+  const hordes = sort && spellIsOffensive(sortDansSaZone(sort), get().catalogue) ? detruireLesHordes(get, set, mues.flatMap((m) => m.tiles)) : [];
+  return [...mues.slice(0, 1).map(({ z, tiles }) => {
     const [de, vers] = [z.tiles, tiles].map((cases) => ({ x: moyenne(cases.map((c) => c.x)), y: moyenne(cases.map((c) => c.y)) }));
     const [dx, dy] = [vers.x - de.x, vers.y - de.y];
     return entreeDeDeplacement(z, dx || dy ? secteurDe({ x: dx, y: dy }) : null, Math.round(Math.hypot(dx, dy) * sceneMetresPerTile(scene)));
-  });
+  }), ...hordes];
 }
 
 /** La case d'adversaire où les zones du Sort `deplacee` couvrent le plus d'adversaires de leur lanceur, ses alliés déduits, et ceux
@@ -1399,16 +1402,24 @@ function occupantsDeLaPose(get: Get, pose: PoseCouverte, sauf: readonly Combatan
   return places.filter(({ acteur, place }) => couverts.includes(place) && !sauf.includes(acteur)).map((p) => p.acteur);
 }
 
+/** Les cases de la Zone de `spell` centrée en `centre`, ou de celle de ses `voisins.metres`. LDB 48 l.252 */
+function casesDesVoisins(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, paliers: number): PartDeZone[] | undefined {
+  const { target, voisins } = spell;
+  return poseDirecte(get, caster, target?.kind === 'area' && voisins?.metres !== undefined ? { ...spell, target: { ...target, metres: voisins.metres } } : spell, centre, paliers)?.cases;
+}
+
+/** Dissipe les hordes que couvre la Zone, centrée sur sa cible, d'un Sort offensif (`detruireLesHordes`). LRCC 23 l.175 */
+export const detruireLesHordesVoisines = (get: Get, set: SetFn, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, paliers: number): EntreeDuJournal[] =>
+  (spellIsOffensive(spell, get().catalogue) ? detruireLesHordes(get, set, casesDesVoisins(get, caster, spell, centre, paliers) ?? []) : []);
+
 /** Les autres cibles de la Zone centrée en `centre`, ou de celle de `voisins.metres`, tout camp, que ses `voisins` admettent (`parmi`),
  *  hors du lanceur que le Sort exclut. LDB 48 l.252 ; CRB 071 l.207 ; HEPG 45 l.135 */
 export function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] {
   const { target, voisins } = spell;
-  const aire = target?.kind === 'area' ? target : undefined;
-  const large = aire && voisins?.metres !== undefined ? { ...spell, target: { ...aire, metres: voisins.metres } } : spell;
-  const { cases } = poseDirecte(get, caster, large, centre, paliers) ?? {};
+  const cases = casesDesVoisins(get, caster, spell, centre, paliers);
   if (!centre || !cases) return [];
   const { catalogue, gameTime: now } = get(), parmi = voisins?.parmi;
-  return occupantsDeLaPose(get, { centre, cases }, aire?.excludesCaster ? [...frappees, caster] : frappees)
+  return occupantsDeLaPose(get, { centre, cases }, target?.kind === 'area' && target.excludesCaster ? [...frappees, caster] : frappees)
     .filter((c) => !bordQuiSepare(get().battle?.combatants ?? [], caster, c, catalogue) && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue, centreDeZone: centre }, faitsDuLieu(get)), catalogue)));
 }
 

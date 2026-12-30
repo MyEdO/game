@@ -90,7 +90,7 @@ function engager({ heros = [ingenieur(25)(heroDuDuel())], stations = ['chaudiere
   const chauffeur = ennemi ? [homme('chauffeur', 5, 10, 'chaudiere')] : [];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [char, homme('adversaire', 38, 22), ...chauffeur],
-    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...(ennemi ? {} : { side: 'allie' as const }) }, { entityId: { id: 'adversaire' } }, ...chauffeur.map((c) => ({ entityId: { id: c.id } }))] }],
+    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...(ennemi ? {} : { camp: 'groupe' as const }) }, { entityId: { id: 'adversaire' } }, ...chauffeur.map((c) => ({ entityId: { id: c.id } }))] }],
   } as never, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
 }

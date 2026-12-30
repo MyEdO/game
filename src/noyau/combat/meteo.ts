@@ -25,6 +25,7 @@ import {
 import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
+import { inBattleId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { effrayerDuBruit } from './entreeDansLAura';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -53,12 +54,12 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   };
 }
 
-/** Pose sur chaque combattant, à l'ouverture du combat, le ciel que subit le lieu (`meteoDuLieu`), source de `Combatant.ciel` ; rien
- *  sans combat, ni sous un lieu qui n'en a pas. EDOC 08 l.82 ; MDG 13 l.185 */
-export function estamperLeCiel(get: Get, set: SetFn): void {
+/** Pose sur chaque combattant de `entrants`, à son entrée en combat, le ciel que subit le lieu (`meteoDuLieu`), source de
+ *  `Combatant.ciel` ; rien sans combat, ni sous un lieu qui n'en a pas. EDOC 08 l.82 ; MDG 13 l.185 */
+export function estamperLeCiel(get: Get, set: SetFn, entrants: readonly string[]): void {
   const battle = get().battle;
   const ciel = meteoDuLieu(get()).subi;
-  if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ciel })) } });
+  if (battle && ciel) set({ battle: { ...battle, combatants: battle.combatants.map((c) => (entrants.includes(c.id) ? { ...c, ciel } : c)) } });
 }
 
 /** Le temps `temps` gâte-t-il la poudre de `objet`, que son état n'en abrite pas (`etatsDObjet.aLAbri`) ? EDOC 08 l.82 ; ISS 14 l.19 */
@@ -79,15 +80,15 @@ export function piecesQuiTirent(get: Get, ship: Combatant, side?: ShipPoste['sid
   return (side ? bearingPostes(ship, side) : postesPretsAFaireFeu(ship)).filter((p) => !tirEmpecheParLeTemps(temps, p.item, p.item, cat));
 }
 
-/** À l'ouverture d'un combat, le temps du lieu gâte la poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
+/** À l'entrée en combat de `entrants`, le temps du lieu gâte leur poudre exposée (`poudreGateeParLeTemps`) : la charge de chaque arme à
  *  poudre tenue, dont les munitions en chambre (`chambered`) sont perdues pour qui tire les siennes. EDOC 08 l.82 ; Lustria 83 l.56 */
-export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn): void {
+export function gaterLaPoudreAuDebutDuCombat(get: Get<JeuAvecCatalogue>, set: SetFn, entrants: readonly string[]): void {
   const { battle, campaignNarratif } = get();
   const cat = catalogueDu(get());
   const { temps } = meteoDuLieu(get());
   if (!battle || !temps || !weatherPowderUseless(temps, cat)) return;
   const lignes: { entree: EntreeDuJournal; id: string }[] = [];
-  for (const c of battle.combatants) for (const arme of c.weapons ?? []) {
+  for (const c of battle.combatants) for (const arme of entrants.includes(c.id) ? c.weapons ?? [] : []) {
     if (!groupeAPoudre(groupeDeLArme(arme, cat), cat) || !chambrePleine(c, arme) || !poudreGateeParLeTemps(temps, objetSourceDeLArme(c, arme), cat)) continue;
     const coups = loadRegister(c, arme).chambered ?? 1;
     const charge = loadedAmmo(objetDuNarratif(campaignNarratif, cat), c, arme, cat);
@@ -126,12 +127,12 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  * #1411 P2-D : survol « Intermédiaire (+0) », modale « Accessible (+20) »).
  *
  * Substitution PAR ID, à l'identité près : quand l'attaquant EST déjà l'objet du combat, le `battle`
- * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place).
+ * repart tel quel (aucune copie, aucun changement de comportement pour les appelants sur place). Sa monture, qui
+ * partage sa case, l'y suit. LDB 14 l.179
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
-  const i = battle.combatants.findIndex((c) => c.id === attacker.id);
-  if (i < 0 || battle.combatants[i] === attacker) return battle;
-  const combatants = battle.combatants.slice();
-  combatants[i] = attacker;
-  return { ...battle, combatants };
+  const actuel = inBattleId(battle, attacker.id);
+  if (!actuel || actuel === attacker) return battle;
+  const deplace = (c: Combatant): Combatant => (c.id === attacker.id ? attacker : c.id === attacker.mountId ? { ...c, pos: attacker.pos } : c);
+  return { ...battle, combatants: battle.combatants.map(deplace) };
 }

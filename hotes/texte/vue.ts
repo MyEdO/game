@@ -76,7 +76,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
-import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree } from '../../src/hote/journal';
+import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
 import { elementsDeLaFoi } from '../../src/hote/fiche';
 import { conduiteDuMode, libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
@@ -208,7 +208,7 @@ const enPlus = (n: number, suite: string): string[] => (n > 0 ? [`+${n} ${suite}
 
 /** Une ligne de combattant : id, nom, camp, PB, position, distance, engagement, ce qui le cache, hauteur de vol, États, Critiques de coque. */
 export function ligneDeCombattant(c: CombattantProjete): string {
-  const parts = [`${c.id} ${c.nom}`, c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
+  const parts = [`${c.id} ${c.nom}`, c.banniere ? `${c.camp} (${c.banniere.nom})` : c.camp, `PB ${c.pb[0]}/${c.pb[1]}`, pos(c.pos)];
   if (c.distance !== null) parts.push(`d${c.distance}`);
   if (c.engage) parts.push('engagé');
   if (c.horsCombat) parts.push('hors combat');
@@ -325,7 +325,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       const verdict = l.jet.sansDe ? t('jet.reussiteDOffice') : l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
-    case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
+    case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${verdictDuTirage(l.jet)}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
   }
 }
@@ -594,7 +594,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
   const foi = foiDe(c, etat.gameTime, cat);
   const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
-    `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
+    `${c.id} ${c.label} · ${c.camp}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
     `PB ${c.wounds.current}/${c.wounds.max} · ${libelleDeLUnite('nom', undefined, uniteDElan(cat))} ${elanDe(c)} · Mvt ${effectiveMovement(c, cat)} · Destin ${c.fate ?? 0} · Fortune ${c.fortune ?? 0}${resilience === null ? '' : ` · Résilience ${resilience}`}${determination === null ? '' : ` · Détermination ${determination}`}`,
     `carac : ${ch}`,
     `armes : ${c.weapons.map((w) => w.label).join(' · ') || 'aucune'}`,
@@ -658,7 +658,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
-      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.kind} · ${h.label}`)]
+      ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité(s)`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
       : ['aucune scène'];
     tete.push(...presences);
     const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);

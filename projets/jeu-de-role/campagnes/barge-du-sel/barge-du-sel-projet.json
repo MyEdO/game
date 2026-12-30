@@ -1018,44 +1018,44 @@
        "entityId": {
         "id": "louve-grise"
        },
-       "side": "allie",
+       "camp": "groupe",
        "navireDeCampagne": true
       },
       {
        "entityId": {
         "id": "cogue-pirate"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "pirate-1"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "pirate-2"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "chef-pirate-1"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "cogue-helm"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       },
       {
        "entityId": {
         "id": "cogue-gun"
        },
-       "side": "ennemi"
+       "camp": "ennemis"
       }
      ],
      "surprise": "groupe",

@@ -62,7 +62,7 @@ const langue = (advances: number) => ({ id: 'langue', spec: 'magick', characteri
 
 function sorciere(): Combatant {
   return combattantDeTest({
-    id: 'w', label: 'W', kind: 'heros', characteristics: { 'force-mentale': 40, intelligence: 50 },
+    id: 'w', label: 'W', camp: 'groupe', characteristics: { 'force-mentale': 40, intelligence: 50 },
     skills: [langue(30), { id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 } as never],
     spells: [PETIT.id, GRAND.id, PROJECTILE.id], weapons: [MELEE],
   });
@@ -96,8 +96,8 @@ describe('DR de réussite borné à un Domaine, à l’étape de Focalisation (L
 describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.132)', () => {
   function pretPour(dr: number, option = false): CastableSpell['focusState'] | undefined {
     regler(option);
-    const w: Combatant = { ...sorciere(), kind: 'ennemi', pos: { x: 5, y: 5 }, focus: { spell: GRAND.id, dr } };
-    const h: Combatant = { ...sorciere(), id: 'h', kind: 'heros', pos: { x: 1, y: 1 } };
+    const w: Combatant = { ...sorciere(), camp: 'ennemis', pos: { x: 5, y: 5 }, focus: { spell: GRAND.id, dr } };
+    const h: Combatant = { ...sorciere(), id: 'h', camp: 'groupe', pos: { x: 1, y: 1 } };
     banc.setState({
       battle: { combatants: [w, h], order: [w.id, h.id], turn: 0, round: 1, acted: false, log: [] } as never,
       party: [], partyPos: { x: 0, y: 0 }, facing: {}, scene: emptyScene('s') as never, gameTime: 0, lightLevel: 1,
@@ -144,7 +144,7 @@ function auCombat(focus: { spellId: string; dr: number } | undefined, dissipateu
   banc.setState({ party: [w] });
   if (focus) focaliserJusquA(banc.getState, w.id, focus.spellId, focus.dr);
   const lanceur = banc.getState().party.find((h) => h.id === w.id)!;
-  const e = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 7, y: 5 }, weapons: [MELEE], wounds: blessuresDeBase(30), skills: dissipateur ? [langue(100)] : [] });
+  const e = combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 7, y: 5 }, weapons: [MELEE], wounds: blessuresDeBase(30), skills: dissipateur ? [langue(100)] : [] });
   const order = [lanceur.id, e.id];
   const battle: BattleState = {
     combatants: [lanceur, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

@@ -55,7 +55,7 @@ const SUIT_LA_BASCULE = 'garde d’unicité d’une bascule (`notifySlain`), qui
 
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
-  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, kind: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
+  id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, camp: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
   crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
   singingShanty: rencontre(REGLE), // MDG 09 l.38
@@ -98,7 +98,7 @@ export const REPORT_DE_COMBATTANT = {
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
   ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
-  motivation: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
+  motivation: PERSISTE, culteBorne: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
@@ -164,8 +164,10 @@ export const REPORT_DE_COMBATTANT = {
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 13 l.674
   ciel: rencontre(REGLE), // EDOC 08 l.82 ; MDG 13 l.185
+  bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
+  limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 10 l.125
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,

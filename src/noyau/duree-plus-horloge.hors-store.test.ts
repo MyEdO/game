@@ -39,7 +39,7 @@ const souillure = (until: number): ActiveEffect => ({ label: 'Souillure', bonus:
 const temoin = (left: number): ActiveEffect => ({ label: 'Témoin', bonus: 5, characteristic: 'agilite', duration: { scale: 'rounds', left } });
 
 function heros(id: string, fm: number, effets: ActiveEffect[]): Combatant {
-  const c = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'force-mentale': fm }, wounds: blessuresDeBase(10) });
+  const c = combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'force-mentale': fm }, wounds: blessuresDeBase(10) });
   c.activeEffects = effets;
   return c;
 }
@@ -169,8 +169,8 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     banc.abandonner();
     const b = banc.getState().battle!;
     const until = banc.getState().gameTime + 1;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
-    const [fort, faible, inconscient] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [fort, faible, inconscient] = b.combatants.filter((c) => c.camp === 'ennemis');
     h.activeEffects = [souillure(until)];
     fort.characteristics['force-mentale'] = 90;
     faible.characteristics['force-mentale'] = 5;
@@ -186,7 +186,7 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     lesDesA(5, 50, () => franchirLeTour(banc.getState, banc.setState));
     const choix = banc.getState().pendingCascade!.participants.filter((x) => x.kind === 'sortProlongeChoix');
     expect(choix.map((x) => x.actorId)).toEqual([h.id]);
-    const ennemis = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+    const ennemis = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
     expect(ennemis.map((e) => (e.activeEffects ?? []).map((x) => [x.duration.scale === 'rounds' ? x.duration.left : 'horloge', x.awaitingExtension ?? false])))
       .toEqual([[[1, false]], [], []]);
     expect([fort.id, faible.id]).toEqual(ennemis.slice(0, 2).map((e) => e.id));

@@ -18,6 +18,7 @@ import { estUnEspaceClos } from '../noyau/monde/path';
 import { poserLesNavires } from '../noyau/planDeNavire';
 import { scenario } from '../scenes/test-scenarios/a-bord-de-la-caraque';
 import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREPONT = { x: 7, y: 2, z: 1 };
 const TALENT = [{ talentId: 'combattant-en-espace-clos', times: 1 }];
@@ -28,8 +29,8 @@ function abord(cat: Catalogue, talents: Combatant['talents']) {
   const scene = poserLesNavires(scenario.construire(idsDeTest, cat).scene, cat);
   expect(estUnEspaceClos(scene, ENTREPONT, cat), 'la case est close').toBe(true);
   const corps = { characteristics: { 'capacite-de-combat': 50, agilite: 20 } };
-  const heros = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', pos: ENTREPONT, weapons: [armeDeTest('hallebarde')], talents, ...corps });
-  const adverse = combattantDeTest({ id: 'e', label: 'Adverse', kind: 'ennemi', pos: { ...ENTREPONT, x: 8 }, weapons: [armeDeTest('epee')], ...corps });
+  const heros = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', pos: ENTREPONT, weapons: [armeDeTest('hallebarde')], talents, ...corps });
+  const adverse = combattantDeTest({ id: 'e', label: 'Adverse', camp: 'ennemis', pos: { ...ENTREPONT, x: 8 }, weapons: [armeDeTest('epee')], ...corps });
   const battle = {
     combatants: [heros, adverse], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -51,7 +52,7 @@ function closEnVue(etat: Jeu, qui: string): (number | undefined)[] {
 describe.each([['4e', catalogueDuBanc(), -20, [-20]], ['5e', catalogueDuJeu5e(), -2, []]] as const)('à la hallebarde dans l’entrepont de la caraque, au cœur %s', (_coeur, cat, attaque, parade) => {
   const attaquer = (talents: Combatant['talents']) => {
     const { banc, heros } = abord(cat, talents);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: heros.weapons[0].uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null, weaponUid: heros.weapons[0].uid }, fixtureText('Attaque'), 'action/attaquer');
     return closEnVue(banc.getState(), 'h');
   };
   const parer = (talents: Combatant['talents']) => {

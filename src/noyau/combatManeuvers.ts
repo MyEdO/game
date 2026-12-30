@@ -10,6 +10,7 @@
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
+import { groupesDe } from '../engine/groups';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import { garderLesBlessures } from '../engine/reportDesBlessures';
@@ -123,7 +124,8 @@ import { designeGaranti, rollLine } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
-import { chefDe, membresDe } from './deroute';
+import { membresDe } from './blocs';
+import { chefDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { DefenseDue } from './pendings/defense';
 import type { ToucheDeManoeuvre } from './pendings/suiteDuCoup';
@@ -185,7 +187,8 @@ import {
 import { FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
 import { chanceDeLOppose } from './monde/chanceDuTest';
 import type { faitsDuLieu } from './faitsDuLieu';
-import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone } from './monde/zones';
+import { clampZoneTiles, discTiles, entreeDeZone, sansLesVapeursChassees, type BattleZone, type PartDeZone } from './monde/zones';
+import { detruireLesHordes } from './combat/vortex';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
 import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects, riderDesAttributs } from './triggeredEffects';
@@ -715,7 +718,7 @@ export function grappleActionEligible(mover: Combatant, foe: Combatant, cat: Cat
  *  Source : `active.weapons` (Arme) + `attaquesNaturelles` (gratuites) + les prédicats existants. */
 export function availableAttacks(scene: Scene | null, active: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): AttackOption[] {
   // KIND-AGNOSTIQUE (un ennemi conduit par le MJ a le MÊME jeu d'attaques qu'un héros — bac-à-sable). Seul un
-  // NAVIRE (`kind:'heros'`/`ennemi`, MDG 13) est exclu : il n'a PAS d'attaque-arme PERSONNELLE (`active.weapons`
+  // NAVIRE (`camp: 'groupe'`, `'ennemis'`, MDG 13) est exclu : il n'a PAS d'attaque-arme PERSONNELLE (`active.weapons`
   // vide → l'option 'arme' planterait `attackPlan`) — ses « attaques » sont la Manœuvre + la Bordée via ses postes.
   // (Un combattant sans arme reste armé de ses poings/Bagarre : `attackPlan` gère l'arme vide, cf. player-maneuvers.)
   if (refusCoque(active)) return [];
@@ -917,13 +920,14 @@ export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Ca
   return { teste, valeur: defenseValue(tgt, mode, undefined, sub, cat), base: defenseBaseValue(tgt, mode, undefined, sub, cat), libelle: sub?.label ?? DEFENSE_LABEL[mode === 'substituee' ? 'parade' : mode] };
 }
 
-/** Émet la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
+/** Émet et rend la ZONE (le corps de côté `cote` ancré à `center`, ± rayon, clippée à la scène) que `de` pose, au rendu `rendu` de sa manœuvre — montre
  *  pourquoi plusieurs cibles sont affectées (R7). Émis pour TOUTE manœuvre de zone (ennemi/joueur). */
-function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined, cote = 1): void {
+function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string | undefined, cote = 1): PartDeZone[] {
   const echelle = echelleDe(get().scene);
   const cases = footprintTiles(center, cote).flatMap((c) => discTiles(c, radius, undefined, echelle));
   const tiles = clampZoneTiles([...new Map(cases.map((c) => [tileKey(c.x, c.y), c])).values()], get().scene?.dimensions);
   bus.emit(EVT.ANIM_AOE, { de, centre: { ...center }, tiles, ...(rendu ? { rendu } : {}) });
+  return tiles;
 }
 
 /** Les cases que l'empreinte d'`attacker` a survolées ou traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
@@ -1085,7 +1089,7 @@ export function resolveManeuver(
   if (def.ciblage === 'zone') {
     if (!center) { flushLog(); return false; }
     faceTarget(center); // le centre de la zone = ce que l'attaquant vise (cliqué, ou recentré sur le plus proche)
-    emitAoe(get, attacker.id, center.pos!, blast!, def.rendu?.id);
+    lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, center.pos!, blast!, def.rendu?.id)));
     // Fumée (LDB 85 l.329) : GÉOMÉTRIE moteur (pas un GameOp) ; aucune zone à BE 0.
     const dur = roundsDeLaFumee(attacker, def, cat);
     if (dur > 0) {
@@ -1094,15 +1098,16 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      const zone: BattleZone = { label: dataLabel(garanti(entreeDe('breathTypes', def.fumee?.id, cat), def.id, 'Type de la fumée').label), source: { kind: 'manoeuvre', id: def.id }, tiles, ...(center.altitude ? { altitude: center.altitude } : {}), duration: { scale: 'rounds', left: dur }, blocksLoS: true, vapeur: true, ...(def.suffocation ? { passive: [{ op: 'suffocate' as const }] } : {}), ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
       lines.push(entreeDeZone(zone, 'posee', get().gameTime));
       set({ battle: { ...get().battle!, zones: sansLesVapeursChassees([...(get().battle!.zones ?? []), zone]) } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
-    emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat));
+    lines.push(...detruireLesHordes(get, set, emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id, footprintN(attacker, cat))));
   } else if (def.ciblage === 'surLeTrajet') {
     const tiles = clampZoneTiles([...casesDuTrajet(battle, attacker, cat).values()], get().scene?.dimensions);
     bus.emit(EVT.ANIM_AOE, { de: attacker.id, centre: { ...attacker.pos }, tiles, ...(def.rendu ? { rendu: def.rendu.id } : {}) });
+    lines.push(...detruireLesHordes(get, set, tiles));
   } else {
     faceTarget(center);
   }
@@ -1340,7 +1345,7 @@ function etapeDeBattement(get: Get, attacker: Combatant, foe: Combatant): BuiltC
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'battement'), kind: 'battement', label: t('fenetre.battement'), actor: attacker,
-    ...testDeCombatBrut(attacker, 'melee', undefined, cat), difficulty: DIFFICULTE_PAR_DEFAUT,
+    ...testDeCombatBrut(attacker, 'melee', undefined, cat), cadreDuTest: { action: 'battement' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'battement-test', undefined, cat),
     meta: { source: entiteDAction('battement'), adversaire: foe.id },
     annulable: {},
@@ -1369,7 +1374,7 @@ function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCasc
   const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', conditionsTenues(get()), cat);
   return monoStep({
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
-    groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
+    groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), cadreDuTest: { action: 'distraire' }, difficulty: 'intermediaire',
     stake: stakeRef('flux', 'distraire-test', undefined, cat),
     meta: { source: entiteDAction('distraire'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: sujet, difficulty: 'intermediaire', defenderMustWin: true, issueDuFige: true } },
     annulable: {},
@@ -1467,7 +1472,7 @@ function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationE
   const oppose = {
     ...opposition.test,
     ...(entreeDe('regles', regle.id, cat)?.peurInfligee ? { contexte: 'psych' as const, psych: PSY.peur } : {}),
-    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover,
+    ...contexteDeQuiSOppose(engagee.test, cat, mover, opposant), adversaire: mover, vsGroups: groupesDe(mover, cat),
   };
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);

@@ -19,10 +19,10 @@ function castable(over: Partial<CastableSpell> & { id?: string } = {}): Castable
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
 
 const hero = (x: number): Combatant =>
-  (blessuresSurLeProfil({ id: 'H', name: 'Héros', kind: 'heros', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'H', name: 'Héros', camp: 'groupe', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } })) as unknown as Combatant;
 
 function scene(w: number, tiles?: Record<string, string>): Scene {
   const grid = new Array(w).fill('herbe');
@@ -103,7 +103,7 @@ describe('IA de mêlée — son approche se couvre des tireurs, sans jamais s’
   /** La case que gagne le bretteur posé en (8, 2), le mur en (x, 1), le héros portant `arme`. */
   const arrivee = (x: number, arme: object) => {
     const action = chooseEnemyAction({
-      enemy: enemy({ weapons: [EPEE] as never, pos: { x: 8, y: 2 } }), heroes: [enemy({ id: 'H', kind: 'heros', pos: { x: 0, y: 2 }, weapons: [arme] as never })],
+      enemy: enemy({ weapons: [EPEE] as never, pos: { x: 8, y: 2 } }), heroes: [enemy({ id: 'H', camp: 'groupe', pos: { x: 0, y: 2 }, weapons: [arme] as never })],
       scene: plateau(x), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [],
     });
     return action.kind === 'deplacement' ? { x: action.to.x, y: action.to.y } : action.kind;

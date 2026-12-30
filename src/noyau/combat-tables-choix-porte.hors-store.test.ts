@@ -7,7 +7,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyMiscast } from './combat/contrecoupDuSort';
-import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { applyBladeTrap } from './combat/piege';
 import { startDisengage } from './rompreLeContact';
 import { displayStep, tableStep } from './rollSeam';
@@ -76,8 +77,8 @@ function combat(nb: number, seed = 7, invites: number[] = []) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const E = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const E = b.combatants.filter((c) => c.camp === 'ennemis');
   // Les ids de héros sont ENGENDRÉS : la table de possession se compose après coup, sinon elle
   // désigne des combattants qui n'existent pas et le mode coop ne mesure plus rien.
   const ownership: Record<string, number> = {};

@@ -30,7 +30,7 @@ const bataille = (combatants: Combatant[]) => ({ party: combatants, battle: { co
 
 describe('zone de la branche d’un Test déclenché résolu inline (#5676)', () => {
   it('fin de Round, porteur que personne ne tient : la zone se pose au porteur, pour sa durée', () => {
-    const porteur = combattantDeTest({ id: 'porteur', kind: 'ennemi', pos: { x: 4, y: 4 } });
+    const porteur = combattantDeTest({ id: 'porteur', camp: 'ennemis', pos: { x: 4, y: 4 } });
     const banc = ouvrirLeBanc({ etat: bataille([porteur]) });
     const effet: TriggeredEffect = {
       trigger: 'onRoundEnd', on: 'soi',
@@ -52,8 +52,8 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     const mur = { ...sort, id: 'sort-de-la-fixture-6926', label: 'Mur (fixture)', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', blocksLoS: true }] } } } satisfies EntreeVivante<EntreeDuDataset<'spells'>>;
     const base = catalogueDuBanc();
     const catalogue = catalogueDeTest({ ...livreDe(base), [fichierDesSorts]: [...collectionDuCatalogue('spells', base), mur] });
-    const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
+    const lanceur = combattantDeTest({ id: 'lanceur', camp: 'groupe', pos: { x: 2, y: 2 } });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 6, y: 2 } });
     const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
     const garanti = { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: lanceur.id } }, spell: { id: mur.id }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' } } as unknown as Flow;
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
@@ -65,8 +65,8 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
   it('la zone du sort se pose à son ancrage', () => {
     const base = catalogueDuBanc();
     const catalogue = catalogueDeTest({ ...livreDe(base), [fichierDesSorts]: [...collectionDuCatalogue('spells', base), sort] });
-    const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
+    const lanceur = combattantDeTest({ id: 'lanceur', camp: 'groupe', pos: { x: 2, y: 2 } });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 6, y: 2 } });
     const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
     const garanti = { kind: 'effet', effet: { type: 'castSpell', caster: { kind: 'entite', entityId: { id: lanceur.id } }, spell: { id: sort.id }, target: { kind: 'entite', entityId: { id: cible.id } }, mode: 'forcerLaReussite' } } as unknown as Flow;
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));

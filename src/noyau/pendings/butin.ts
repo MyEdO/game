@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import type { NoeudDeRepartition } from '../../engine/flowCore';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
@@ -11,7 +12,7 @@ export interface RepartitionEnCours {
   noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[];
   groupes?: { lancer: LancerDuSort; couverts: Readonly<Record<string, readonly string[]>> };
   /** Où se tenait chaque cible déjà désignée, sous `dispersion`. TT 11 l.418 */
-  reperes?: readonly Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>[];
+  reperes?: readonly Pick<Combatant, 'pos' | 'camp' | 'size' | 'footprint'>[];
 }
 
 /** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
@@ -36,7 +37,7 @@ export interface TransfertDeButin {
  *  « qui l'emporte ? » — même brique que l'écran de victoire. `gold` est DÉJÀ crédité à la bourse
  *  (affichage), `messages` = textes d'ambiance (Effets `journal` du même lot). */
 export interface PendingLoot {
-  title: string;
+  title: PlayerText;
   messages?: string[];
   gold?: Money;
   gear: LootGear[];

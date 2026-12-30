@@ -14,6 +14,9 @@ import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
 import { applierDe } from './cascade';
 import { membresHorsDifficulte, avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
@@ -140,7 +143,10 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     expect(get().journal.filter((l) => l.sorte === 'narration' && l.texte === 'La coque frôle un récif.')).toHaveLength(1);
   });
 
-  it('un péril d’auteur `transition` INTERROMPT la traversée (comme l’embuscade)', () => {
+  it.each([
+    ['INTERROMPT la traversée (comme l’embuscade)', undefined, 'ilot'],
+    ['ne remplace pas l’interruption qui attend déjà', { kind: 'effects', effects: [] }, 'port-a'],
+  ] as const)('un péril d’auteur `transition` %s', (_, interrupt, arrivee) => {
     const port = emptyScene('scene-test', 2, 2); port.id = 'port-a'; port.label = 'Port';
     const ilot = emptyScene('scene-test', 10, 10); ilot.id = 'ilot'; ilot.label = 'Îlot';
     const perilDeTransition: WorldMap = {
@@ -154,9 +160,11 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     runSeaDay(get, set);
     // Le péril d'auteur est une ÉTAPE de monde (#1426) : son dé se joue dans la cascade du jour, comme
     // celui du péril à 100 % du cas précédent — on la déroule jusqu'à ce que la traversée s'arrête.
-    for (let i = 0; i < 30 && get().pendingCascade && !get().travelPlan!.interrupted; i++) stepCascade();
-    expect(get().travelPlan!.interrupted).toBe(true); // la traversée s’arrête sur le péril d’auteur
-    expect(get().scene!.id).toBe('ilot'); // la mer applique ses effets sur-le-champ
+    if (interrupt) set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt } } as never);
+    for (let i = 0; i < 30 && get().pendingCascade && (interrupt || !get().travelPlan!.interrupted); i++) stepCascade();
+    // La traversée s’arrête sur le péril d’auteur ; une journée finie dans sa scène ne l'interrompt plus (MyEdO/game#6189).
+    expect([get().travelPlan!.interrupted, get().travelPlan!.interrupt]).toEqual([!interrupt, interrupt]);
+    expect(get().scene!.id).toBe(arrivee); // la mer applique ses effets sur-le-champ
   });
 });
 
@@ -501,5 +509,38 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     expect(st).toBeTruthy();
     expect(enjeuDe(st!.stake).text).toContain('Survitesse M+6');
     expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 10, get().catalogue)!.damage);
+  });
+});
+
+describe('Une scène quittée par l’horloge sous une traversée (MyEdO/game#6190)', () => {
+  beforeEach(freshState);
+  const jusquAuSlotLibre = () => { for (let i = 0; i < 80 && get().pendingCascade; i++) { avanceEtapeCascade(get); banc.reprendreTout(); } };
+  /** Les journées comptées, les jours dénoués, la halte ouverte. */
+  const jourFini = () => [get().travelPlan!.sea!.daysAtSea, get().travelPlan!.log?.length, !!get().pendingRest];
+
+  it('une transition que l’horloge joue dans le jour ou la nuit de mer : aucune halte dans la scène d’arrivée, la reprise finit la halte ou part au jour suivant (MyEdO/game#6190)', () => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    for (const deNuit of [false, true]) {
+      const vessel = get().vessel;
+      get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: carteDeMer, projet: null });
+      set({ vessel: { ...vessel!, daysToEvent: 5 } });
+      set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'commande' })! });
+      const attente = deNuit ? minutesUntilNext(get().gameTime, duskMinute()) + 60 : 30;
+      jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: attente, flow: { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } } } }, 'minuterie'));
+      runSeaDay(get, set);
+      jusquAuSlotLibre();
+      if (deNuit) {
+        expect(jourFini(), 'prémisse : la halte du départ').toEqual([1, 1, true]);
+        expect(get().scene!.id).toBe('port-a');
+        get().fenetreValider('repos');
+        jusquAuSlotLibre();
+      }
+      expect([get().scene!.id, get().travelPlan!.interrupted, get().travelPlan!.sea!.daysAtSea, get().pendingRest, get().suspendedCascades]).toEqual(['ilot', true, 1, null, []]);
+      set({ travelRecap: null, pendingCouncil: null });
+      get().reprendreLeVoyage();
+      jusquAuSlotLibre();
+      if (deNuit) expect(get().travelPlan!.sea!.daysAtSea).toBe(2);
+      else expect(jourFini(), 'la halte que l’interruption faisait attendre').toEqual([1, 1, true]);
+    }
   });
 });

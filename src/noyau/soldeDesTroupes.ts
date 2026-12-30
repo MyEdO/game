@@ -168,7 +168,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number, steps: Built
       steps.push(etapeDeLaSolde(id, dataLabel(c.label), debout, { compagnies: [id] }, cat));
     }
   }
-  if (steps.length) openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DE_LA_SOLDE.id, cat), REGLE_DE_LA_SOLDE.id, 'règle de la solde').label, purpose: 'test', steps });
+  if (steps.length) openSequence(get, set, { title: dataLabel(garanti(entreeDe('regles', REGLE_DE_LA_SOLDE.id, cat), REGLE_DE_LA_SOLDE.id, 'règle de la solde').label), purpose: 'test', steps });
 }
 
 /** L'issue du Test `step` qui retient une troupe impayée : réussi, elle tient encore autant de jours que son DR ; raté, elle part

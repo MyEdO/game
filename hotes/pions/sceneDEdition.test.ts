@@ -82,7 +82,7 @@ it('glisse le champ au milieu seul et détache le pointeur et le redimensionneme
 });
 
 it('au placement, le vide glisse le plateau de tout bouton, un pion se prend sans le glisser', () => {
-  const pion: PionDuPlacement = { id: 'a', nom: 'Anna', camp: 'heros', x: 2, y: 2, z: 0, empreinte: 1, choisi: false, portee: null, forme: null };
+  const pion: PionDuPlacement = { id: 'a', nom: 'Anna', camp: 'groupe', sien: 'groupe', x: 2, y: 2, z: 0, empreinte: 1, choisi: false, portee: null, forme: null };
   const { jouer, plateau, champ } = monter(true, [pion]);
   const glisser = (cible: Element, [x, y]: readonly [number, number]) => {
     const [cx, cy] = [x + 300, y - 120];
@@ -101,7 +101,7 @@ it('au placement, le vide glisse le plateau de tout bouton, un pion se prend san
 });
 
 it('au placement, prendre un pion d’une autre couche y mène d’abord la session', () => {
-  const { jouer, plateau } = monter(true, [{ id: 'a', nom: 'Anna', camp: 'heros', x: 2, y: 2, z: 1, empreinte: 1, choisi: false, portee: null, forme: null }], 2);
+  const { jouer, plateau } = monter(true, [{ id: 'a', nom: 'Anna', camp: 'groupe', sien: 'groupe', x: 2, y: 2, z: 1, empreinte: 1, choisi: false, portee: null, forme: null }], 2);
   const [x, y] = centre(2, 2, dimensions);
   plateau.querySelector('.pion .corps')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, buttons: 1, clientX: x, clientY: y }));
   expect(jouer.mock.calls.map(([j]) => j.edition)).toEqual([{ geste: 'couche', z: 1 }, expect.objectContaining({ geste: 'appui' })]);

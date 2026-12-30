@@ -43,7 +43,7 @@ function catalogue(): Catalogue {
 let banc: Banc;
 const g = () => banc.getState();
 const mage = (id: string): Combatant => combattantDeTest({
-  id, kind: 'heros', characteristics: { intelligence: 60, 'force-mentale': 60 },
+  id, camp: 'groupe', characteristics: { intelligence: 60, 'force-mentale': 60 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }],
   talents: [{ talentId: 'magie-des-arcanes', spec: 'bete', times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
   spells: [BETE.id, CIEUX.id, PRIERE.id], pos: { x: 5, y: 5 },

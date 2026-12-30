@@ -81,6 +81,6 @@ export function demanderLesVolontaires(
     defaultChoice: optionDOffice(options).id,
     ...(i === votants.length - 1 ? { meta } : {}),
   }));
-  openSequence(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
+  openSequence(get, set, { title: dataLabel(label), purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
 }

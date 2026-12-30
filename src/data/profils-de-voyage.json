@@ -95,6 +95,94 @@
         "etapes": []
       }
     },
+    "arrivee": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir"
+                },
+                "duTrajet": true
+              }
+            ],
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "arrivee-bonnes-adresses",
+                "entryId": "edoc",
+                "entryCategory": "profilsDeVoyage"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "bonnes-adresses",
+                  "durationHours": 24,
+                  "passive": [
+                    {
+                      "op": "disponibilite",
+                      "mod": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "arrivee-ragot",
+                "entryId": "edoc",
+                "entryCategory": "profilsDeVoyage"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
     "saisons": [
       "printemps",
       "ete",
@@ -144,7 +232,8 @@
         "rencontres-en-marais",
         "rencontres-en-pays-decouvert"
       ]
-    }
+    },
+    "maison": "EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   },
   {
     "id": "lustrie",
@@ -476,6 +565,94 @@
         "etapes": []
       }
     },
+    "arrivee": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "region"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir"
+                },
+                "duTrajet": true
+              }
+            ],
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "arrivee-bonnes-adresses",
+                "entryId": "sylvanie",
+                "entryCategory": "profilsDeVoyage"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "bonnes-adresses",
+                  "durationHours": 24,
+                  "passive": [
+                    {
+                      "op": "disponibilite",
+                      "mod": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "arrivee-ragot",
+                "entryId": "sylvanie",
+                "entryCategory": "profilsDeVoyage"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
     "saisons": [
       "printemps",
       "ete",
@@ -531,6 +708,7 @@
         },
         "tirages": 2
       }
-    ]
+    ],
+    "maison": "EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   }
 ]

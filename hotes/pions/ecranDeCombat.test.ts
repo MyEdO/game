@@ -11,12 +11,12 @@ import { t } from '../../src/i18n';
 import {
   dureeDesEffets,
   fermerLeCombat,
-  gisant,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
+import { gisant } from './pionCouche';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
@@ -106,7 +106,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   it('le même pion change de figurine entre deux pas et garde sa jauge', () => {
     const racine = document.createElement('div');
     const pas = issue.pas[0];
-    const c = pionsDu(pas).find((q) => q.camp === 'heros' && q.portee)!;
+    const c = pionsDu(pas).find((q) => q.camp === 'groupe' && q.portee)!;
     const portee = c.portee!;
     const avecArme = (id: 'epee' | 'arc'): Pas => ({
       ...pas,
@@ -164,7 +164,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
   it('au dernier pas, tout le camp vaincu est tombé (mort ou Inconscient) et dessiné gisant, ou sorti de la rencontre et dessiné sorti', () => {
     const dernier = issue.pas[issue.pas.length - 1];
     poserLePas(conteneur, dernier);
-    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
+    const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'groupe' : c.camp === 'groupe'));
     expect(vaincus.length).toBeGreaterThan(0);
     for (const c of vaincus) {
       const pion = conteneur.querySelector(`.pion[data-id="${c.id}"]`)!;
@@ -355,7 +355,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
 
   it('un pion gisant, héros comme ennemi, porte les marques de ses États sur sa tête couchée comme sa figure (`--gisant`)', () => {
     const marque = { id: { kind: 'etat' as const, id: 'sonne' }, valeur: 1, perte: null, couleur: '#123456', visuel: null, famille: null, son: null, couche: false };
-    const tombes = [pionsDu(base).find((c) => c.camp === 'heros')!, pionsDu(base).find((c) => c.camp !== 'heros')!];
+    const tombes = [pionsDu(base).find((c) => c.camp === 'groupe')!, pionsDu(base).find((c) => c.camp !== 'groupe')!];
     const marques = { ...base.marques, ...Object.fromEntries(tombes.map((c) => [c.id, [marque]])) };
     const couches = { ...pasAvec([]), marques, plateau: base.plateau.map((c) => (tombes.includes(c) ? { ...c, horsCombat: true, horsDAction: true, sorti: false } : c)) };
     ecran = document.createElement('section');
@@ -371,7 +371,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
       expect(pion(c.id).classList.contains('gisant'), c.id).toBe(true);
       const [tx, ty, angle] = (pion(c.id).style.getPropertyValue('--gisant').match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
       const a = (angle * Math.PI) / 180;
-      const [x, y] = teteDeLaFigurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
+      const [x, y] = teteDeLaFigurine(c, c.camp === 'groupe' ? 'groupe' : 'ennemis');
       const [dx, dy] = [x * Math.cos(a) - y * Math.sin(a) + tx - x, x * Math.sin(a) + y * Math.cos(a) + ty - y];
       const [l, t] = pile(c.id);
       expect(l - debout[i][0], `${c.camp} ${c.id}`).toBeCloseTo(dx, 3);
@@ -402,7 +402,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrirLaFile();
     expect(issue.pas.length).toBeGreaterThan(2);
     const poses = new MutationObserver(() => {});
-    poses.observe(ecran.querySelector('.chrome-du-combat > .scene-fixe')!, { childList: true });
+    poses.observe(ecran.querySelector('.chrome-du-combat')!, { childList: true });
     expect(passer(ecran), '« Passer » au chrome').toBe(true);
     expect(poses.takeRecords().filter((m) => m.addedNodes.length)).toHaveLength(1);
     poses.disconnect();

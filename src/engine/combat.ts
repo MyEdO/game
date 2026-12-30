@@ -53,7 +53,7 @@ import {
 } from './tests';
 import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
-import { campOf } from './relations';
+import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
 import {
   bonus,
   bonusDeForce,
@@ -455,7 +455,7 @@ export function attackTestOf(c: Combatant, weapon: Weapon | undefined, kind: 'me
 }
 
 /** Libellé du Test d'attaque : `testSkillLabel` des ids d'`attackTestOf`. */
-export function attackTestLabel(c: Combatant, weapon: Weapon | undefined, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): string {
+export function attackTestLabel(c: Combatant, weapon: Weapon | undefined, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): PlayerText {
   return testSkillLabel(attackTestOf(c, weapon, kind, { cat }), cat);
 }
 
@@ -494,6 +494,11 @@ export function hasWeaponGroupSkill(c: Combatant, weapon: Weapon, kind: 'melee' 
 export function manieSansAugmentation(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', cat: Catalogue = catalogueDuProcessus()): boolean {
   return combatSkillPick(c, kind, weapon, { cat }).sansAugmentation === true;
 }
+
+/** `c` ne peut tenter aucun Test de Projectiles à `weapon` : ni la Spé de son Groupe, ni un Groupe qui se manie sans Augmentation.
+ *  LDB 62 l.180 ; LDB 62 l.335 ; MDG 12 l.375-377 ; CRB 086 l.104 */
+export const tirInterdit = (c: Combatant, weapon: Weapon, cat: Catalogue): boolean =>
+  weapon.type === 'distance' && manieSansAugmentation(c, weapon, 'distance', cat) && !sansAugmentationDuGroupe(weapon, cat);
 
 /** Mode de défense STRUCTUREL. `substituee` : une autre Compétence défend à la place de Corps à corps, en mêlée seule
  *  (`SubstitutionJetee`). LDB 09 l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
@@ -1493,8 +1498,8 @@ export function rollMeleeAttacker(
 }
 
 /** Le jet d'attaque de `c` à l'arme `w`, sous le contexte des deux armes quand il frappe des deux. LDB 10 l.765 ; DPG 34 l.45 */
-export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance', cat: Catalogue): Pick<JetDeTest, 'porteur' | 'teste' | 'contexte'> =>
-  ({ porteur: c.id, teste: attackTestOf(c, w, kind, { cat }), ...(w.desDeuxArmes ? { contexte: 'desDeuxArmes' } : {}) });
+export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance', cat: Catalogue): Pick<JetDeTest, 'porteur' | 'teste' | 'contexte' | 'arme'> & { teste: TestDesigne } =>
+  ({ porteur: c.id, teste: attackTestOf(c, w, kind, { cat }), arme: w, ...(w.desDeuxArmes ? { contexte: 'desDeuxArmes' } : {}) });
 
 /** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. CRB 036 l.183 */
 export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
@@ -1503,7 +1508,7 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
  *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
  *  `cible-sans-defense` (`auResultatChoisi`), à la Localisation `visee` s'il y en a une. LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
 export function jeterLAttaque(jetDuPorteur: JetDeTest, de: De, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus(), visee: HitLocation | undefined = undefined): TestResult {
-  const jet: JetDeTest = { ...jetDuPorteur, attaque: { mode: portee === 'melee' ? 'melee' : 'distance', contre: defender.id } };
+  const jet: JetDeTest = { ...jetDuPorteur, attaque: { mode: portee === 'melee' ? 'melee' : 'distance', contre: defender.id, ...(visee ? { visee } : {}) } };
   const cible = sources.reduce(avecSource, cibleNue);
   const tire = deTombe(de, jet, cible);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, tire, cible), base };
@@ -1549,7 +1554,7 @@ export function testDuDefenseur(
   // La Parade est un Test de Corps à corps fait en combat, l'Esquive non. CRB 036 l.72-74
   const cible = mode === 'parade' ? cibleDuJetDeCombat(defVal, 'intermediaire', mods) : cibleDuTest(defVal, 'intermediaire', mods);
   return {
-    jet: { porteur: defender.id, teste, enDefense: true, malus: malusDeCombat(m, defenseValueModParts(defender, mode, parryWeapon, cat, sub), cat) },
+    jet: { porteur: defender.id, teste, enDefense: true, ...(mode === 'parade' ? { arme: parryWeapon } : {}), ...(defenseEnv?.autrePartie !== undefined ? { autrePartie: defenseEnv.autrePartie } : {}), malus: malusDeCombat(m, defenseValueModParts(defender, mode, parryWeapon, cat, sub), cat) },
     cible: m.sources.reduce(avecSource, cible), base: defenseBaseValue(defender, mode, parryWeapon, sub, cat), modsDR: m.modsDR, // LDB 12 l.160
   };
 }
@@ -2384,12 +2389,12 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
   return grapple && toucheAvecPrise(res) && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
-/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application. */
-function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise' | 'emplacement'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
+/** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application ; une Structure n'a pas de Localisation. AA 10 l.105 */
+function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise' | 'emplacement'>, { lieu, ...reste }: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
-  return 'mitigation' in res.issue
-    ? { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
-    : { sorte: 'coup', issue: res.issue, ...incidents };
+  if (!('mitigation' in res.issue)) return { sorte: 'coup', issue: res.issue, ...incidents };
+  const chiffres: ChiffresDuCoup = { ...(lieu !== undefined && !isStructure({ bodyShape: res.issue.forme }) ? { lieu } : {}), ...reste };
+  return { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents };
 }
 
 /** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et `compteDuCoup`, sans les
@@ -2449,7 +2454,9 @@ export interface ToucheDuCoup extends CampsDuCoup {
 }
 
 /** L'issue d'un combat, lue au camp du groupe. LDB 13 l.19 ; CRB 033 l.19 */
-export type IssueDuGroupe = 'victoire' | 'defaite' | 'fuite';
+export type IssueDuCamp = 'victoire' | 'defaite' | 'fuite';
+/** L'issue de chaque camp d'une bataille, neutres exclus : celle du groupe, toujours. MyEdO/game#5210 */
+export type IssuesDesCamps = Readonly<{ groupe: IssueDuCamp } & Partial<Record<CampDeLaRencontre, IssueDuCamp>>>;
 
 /** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
 export type IssueDuCoup =
@@ -2699,7 +2706,7 @@ export const comparerEn4e = (a: Combatant, b: Combatant, cat: Catalogue): number
  *  prend par surprise) ; 'combat' = personne. L'embuscade prime (alarme dominante). */
 export function combatOpening(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): 'ambush' | 'assault' | 'combat' {
   if (combatants.some((c) => campOf(c) === 'groupe' && hasCondition(c, COND.surpris, cat))) return 'ambush';
-  if (combatants.some((c) => campOf(c) === 'hostile' && hasCondition(c, COND.surpris, cat))) return 'assault';
+  if (combatants.some((c) => adverseAuGroupe(campOf(c)) && hasCondition(c, COND.surpris, cat))) return 'assault';
   return 'combat';
 }
 

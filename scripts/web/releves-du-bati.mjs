@@ -18,7 +18,7 @@ import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs'
 const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 const CACHE = join(DEPOT, 'node_modules/.cache/releves-du-bati')
 /** Le tas (Mo) d'un fil, et la mémoire (octets) qu'il prend avec ses tableaux. */
-const TAS_D_UN_FIL_MO = 2000, MEMOIRE_D_UN_FIL = 5e9
+const TAS_D_UN_FIL_MO = 3000, MEMOIRE_D_UN_FIL = 5e9
 const FIL = new URL('./fil-du-releve.mjs', import.meta.url)
 
 /** Le paquet du seul atelier du bâti, et son empreinte. */

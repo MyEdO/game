@@ -93,7 +93,7 @@ describe('Choix de paie du Conseil de bord (#229) — `paies` EN DONNÉE (crew-m
 
 describe('#4243 — `maladieFaitRage` : maladie déclarée du collectif, hors règle des Personnages (MDG 14 l.172)', () => {
   const collectif = (phase: 'incubation' | 'active'): PorteurDeMaladies => ({
-    id: 'equipage', label: fixtureText("l'équipage"), kind: 'heros', diseases: [{ id: 'scorbut', symptoms: [], phase, minutesLeft: 1, durationMinutes: 1 }],
+    id: 'equipage', label: fixtureText("l'équipage"), camp: 'groupe', diseases: [{ id: 'scorbut', symptoms: [], phase, minutesLeft: 1, durationMinutes: 1 }],
   });
 
   it('maladie DÉCLARÉE du collectif → vrai, règle `mer-moral-maladie-contagieuse-a-bord` désactivée comprise', () => {

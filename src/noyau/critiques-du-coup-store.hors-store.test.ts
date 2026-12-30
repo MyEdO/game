@@ -69,9 +69,9 @@ function coup({ seed = 1199730150, roll = 44, double = true, current = 2, import
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) cible.wounds = { ...cible.wounds, current: coque };
@@ -557,7 +557,7 @@ function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   banc.getState().ensemencerLeTirage(7);
   const b = banc.getState().battle!;
   const mage = b.combatants.find((c) => c.label === 'W')!;
-  const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 12, y: 10 };
   cible.items = (cible.items ?? []).filter((i) => i.kind !== 'armor');
@@ -682,7 +682,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   function lance(prepare: (cible: Combatant, autre: Combatant) => void = () => {}, opts: { surincante?: boolean; sort?: SpellData } = {}) {
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     const { mage, cible } = carreauEnCombat();
-    const autre = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi')[1];
+    const autre = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis')[1];
     autre.pos = { x: 12, y: 11 };
     debout(cible); debout(autre);
     prepare(cible, autre);
@@ -939,8 +939,8 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [cible, voisin, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [cible, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     H.pos = { x: 10, y: 10 };
     cible.pos = { x: 13, y: 10 };
     voisin.pos = { x: 13, y: 11 };
@@ -969,8 +969,8 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [tireur, voisin, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [tireur, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     H.pos = { x: 10, y: 10 };
     voisin.pos = { x: 11, y: 10 };
     tireur.pos = { x: 14, y: 10 };

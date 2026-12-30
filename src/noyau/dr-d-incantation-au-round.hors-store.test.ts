@@ -46,11 +46,11 @@ const SORTS = [EFFET, EFFET_APRES_UN_TEST, ZONE, EFFET_A_NI_0, ZONE_A_NI_0];
 /** Un lanceur (Langue 85) et une cible à 6 m, en combat. */
 function ouvrirLeCombat(resistance: Partial<Combatant> = {}) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 40 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS.map((s) => s.id),
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...resistance });
-  const voisin = combattantDeTest({ id: 'voisin', label: 'Voisin', kind: 'ennemi', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200) });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...resistance });
+  const voisin = combattantDeTest({ id: 'voisin', label: 'Voisin', camp: 'ennemis', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200) });
   const order = [lanceur.id, cible.id, voisin.id];
   const battle: BattleState = {
     combatants: [lanceur, cible, voisin], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

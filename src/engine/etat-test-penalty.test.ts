@@ -19,7 +19,7 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
 }
 
 const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
+  id: 'x', name: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;

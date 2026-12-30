@@ -59,6 +59,12 @@ describe('la projection des toits (#6476)', () => {
     expect(etages['2,2,N,0']).toBeGreaterThan(1);
     expect(etages['0,5,N,0']).toBe(1);
   });
+
+  it('ne dresse aucun mur au-dessus d’une brèche, sous un toit comme à ciel ouvert (MyEdO/game#5217)', () => {
+    const { x, y, side } = { x: 2, y: 2, side: 'N' as const };
+    const breche = terrainDeLaScene({ ...scene(), walls: scene().walls!.map((m) => (m.x === x && m.y === y && m.side === side ? { ...m, structure: 'mur-en-pierre' } : m)), flags: { [`__struct_down_${x}_${y}_${side}_0`]: true } });
+    expect(breche.aretes.find((a) => a.cle === '2,2,N,0')).toMatchObject({ piece: 'breche', etages: 1 });
+  });
 });
 
 describe('le dessin des toits (#6476)', () => {

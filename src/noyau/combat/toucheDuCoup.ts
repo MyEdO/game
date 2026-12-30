@@ -76,7 +76,7 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 import type { BattleState, Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
 import { EVT, bus } from '../bus';
-import { creatureAttackKind, servirLeTir } from './gratuites';
+import { compterLaSurchauffe, creatureAttackKind, servirLeTir } from './gratuites';
 import { markActed } from './tourPilote';
 import { attackerFumbled, checkFocusInterruption, emettreLaTouche, encaisserLAire, issuesDuCoup } from './focalisation';
 import { faitsDeLArmeAdverse, jouerLAgression, jouerLIssueDuTest, jouerLeDelit } from '../triggeredEffects';
@@ -87,7 +87,7 @@ import { leverLeSort } from './etapes';
 import { itemCapability } from '../../engine/capabilities';
 import { lacherAuSol } from '../objetsAuSol';
 import { ouvrirLaDispersion } from './crochets';
-import { DISTANCE_DE_DISPERSION } from './zoneDuSort';
+import { DISTANCE_DE_DISPERSION, poserLesZonesALArrivee } from './zoneDuSort';
 import { demiDistance } from '../../engine/scatter';
 import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -333,8 +333,8 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
     const delinquant = inBattleId(battle, id ?? undefined);
     if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
   }
-  const { attackerDetail: attaque } = echangeDevie(res) ?? res;
-  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, set }), 'etat', attacker.id));
+  const { attackerDetail: attaque, defenderDetail: defense, hit } = echangeDevie(res) ?? res;
+  if (attaque) log.push(...evLines(jouerLIssueDuTest(get, attacker, { issue: issueDeTest(hasActiveFlag(attacker, 'maladresseIgnoree') ? ECHEC_SANS_JET : attaque, { gagne: attaque.success, net: attaque.sl, maladroit }, cat), de: attaque.roll, jet: { porteur: attacker.id, teste: attackTestOf(attacker, weapon, weapon.type, { cat }) }, ...(defense?.mode ? { oppose: hit ? 'gagne' as const : 'perdu' as const } : {}), set }), 'etat', attacker.id));
   log.push(...evLines(issueDeLaDefense(get, set, opposant, res), 'etat', opposant.id));
 }
 
@@ -397,7 +397,7 @@ function appliquerLaTouche(
   }
   // `res` prend ensuite le compte de l'application ; le coup du contexte garde celui du jet (`recompterLeCoupDevie`).
   const ctxCrit: ApplicationDesCritiques['ctx'] = {
-    attackerId: attacker.id, attackerKind: attacker.kind, weapon: weapon?.label, coup: { ...suspendu, res: { ...res } },
+    attackerId: attacker.id, attackerKind: attacker.camp, weapon: weapon?.label, coup: { ...suspendu, res: { ...res } },
   };
   const { compte, lieu, lieuDuDouble, coupCritique } = coupCompte;
   const { relance, blessures } = compte;
@@ -426,6 +426,7 @@ function appliquerLaTouche(
   }
   const objetDuCoup = suite.volee ? undefined : objetSourceDeLArme(attacker, weapon);
   // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
+  if (weapon.type !== 'distance') compterLaSurchauffe(attacker, weapon, get().battle?.round);
   const { firedAmmo, ciblesPayees }: DepenseDuTir = weapon.type !== 'distance' || suite.volee ? {} : suite.depense ?? servirLeTir(get, set, attacker, weapon, critLog, { cible: target, res });
   if (res.hit && res.woundsLost) interrompreParLaBlessure(target, cat);
   const apres = jouerLAvantageDuCoup(get, set, 'apresCoup', attacker, target, weapon, res, differe, avantLeCoup);
@@ -479,7 +480,8 @@ export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   if (armeAPoudre(weapon, cat) && !estATirer(incident)) effrayerDuBruit(get, set, attacker, (entree, id) => journaliser(get, set, [entree], 'etat', { actorId: id }));
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
+  if (res.hit) poserLesZonesALArrivee(get, set, attacker, repere, weapon, centre);
   if (touche) rebondir(get, set, attacker, souffle, centre);
   else if (seLargue(weapon, cat) && !incident) disperserLeSouffle(set, attacker, souffle, centre, cat);
-  jouerFlowEntier(jouerLApresCoup(get, set, { attackerId: attacker.id, targetId: repere.id, weapon, res, suite: { passe, enchainement: { mode: 'aucun' } }, depuis: APRES_COUP[0] }) ? MAIN_RENDUE : undefined);
+  jouerFlowEntier(jouerLApresCoup(get, set, { attackerId: attacker.id, targetId: repere.id, weapon, res, centre, suite: { passe, enchainement: { mode: 'aucun' } }, depuis: APRES_COUP[0] }) ? MAIN_RENDUE : undefined);
 }

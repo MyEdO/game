@@ -28,7 +28,7 @@ const VEILLE = 1;
 const LIT = 10;
 
 const heros = (id: string, brass: number, careerLevel = 3, career = 'soldat'): Combatant =>
-  withBourseMoney(combattantDeTest({ id, kind: 'heros', label: id, career, careerLevel } as Partial<Combatant> & Pick<Combatant, 'id'>), fromBrass(brass), idsDeTest);
+  withBourseMoney(combattantDeTest({ id, camp: 'groupe', label: id, career, careerLevel } as Partial<Combatant> & Pick<Combatant, 'id'>), fromBrass(brass), idsDeTest);
 
 const banc = (party: Combatant[], catalogue = catalogueDuBanc()): Banc => ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { party } });
 const bourses = (b: Banc): number[] => b.getState().party.map(bourseBrass);

@@ -34,6 +34,6 @@ it('son échec s’annonce en alerte et garde le retour ; muette, il ne reste qu
 it('l’en-tête du groupe n’offre que ce que la page lui donne', () => {
   barre.innerHTML = enTeteDuGroupe({ texte: 'En route' });
   expect(barre.querySelector('button')).toBeNull();
-  barre.innerHTML = enTeteDuGroupe({ texte: 'Ubersreik', interlude: { nom: 'Une semaine', attrs: 'data-interlude' }, sortie: { libelle: 'Sortir', attrs: 'data-observer', icone: { trace: '' } } });
-  expect([...barre.querySelectorAll('button')].map((b) => [b.dataset.interlude, b.dataset.observer])).toEqual([['', undefined], [undefined, '']]);
+  barre.innerHTML = enTeteDuGroupe({ texte: 'Ubersreik', sortie: { libelle: 'Sortir', attrs: 'data-observer', icone: { trace: '' } } });
+  expect([...barre.querySelectorAll('button')].map((b) => b.dataset.observer)).toEqual(['']);
 });

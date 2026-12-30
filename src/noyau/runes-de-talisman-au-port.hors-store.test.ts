@@ -32,7 +32,7 @@ const fois = (n: number, q: QualityInstance): QualityInstance[] => Array.from({ 
 describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   const cat = catalogueAvec({}, { regles: {}, coeur });
   const nain = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', groups: ['nain'], characteristics: { endurance: 40, 'capacite-de-tir': 60 }, wounds: blessuresDeBase(20), items, ...reste });
     recomputeLoadout(c, cat);
     return c;
   };
@@ -150,7 +150,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const cibles = (n: number) => {
       const relique = objet('r', fois(n, { id: 'rune-de-purification' }), 'relique');
       const banc = enJeu([nain([relique], FAIBLE), nain([], { id: 'n', ...FAIBLE }), nain([], { id: 'humain', groups: ['humain'], ...FAIBLE })]);
-      return etapesDExpositionHydrique(banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique', cat).map((e) => e.target!);
+      return etapesDExpositionHydrique(banc.getState, banc.getState().party, { mode: 'ingestion' }, 'expositionHydrique')[0].participants!.map((r) => r.target!);
     };
     const nus = cibles(0);
     expect([1, 2, 3].map((n) => cibles(n).map((v, i) => v - nus[i]))).toEqual([[20, 20, 0], [40, 40, 0], [60, 60, 0]]);
@@ -163,7 +163,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const MUR: BattleZone = { ...MAGIQUE, vapeur: undefined, source: { kind: 'sort', id: 'edifice-erige' } };
     const auCombat = (n: number, zone: BattleZone, visibilite?: Id<'visibilite'>) => {
       const h = nain([objet('arc', [], 'arc'), objet('t', fois(n, CLAIR))], { pos: { x: 0, y: 0 }, loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
-      const e = nain([], { id: 'e', kind: 'ennemi', groups: ['humain'], pos: { x: 6, y: 0 } });
+      const e = nain([], { id: 'e', camp: 'ennemis', groups: ['humain'], pos: { x: 6, y: 0 } });
       const banc = enJeu([h]);
       const order = ['h', 'e'];
       banc.setState({

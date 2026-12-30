@@ -1735,6 +1735,7 @@
     },
     "persistsAfterCombat": true,
     "renduParLeRepos": true,
+    "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
     "passive": [
       {
         "op": "testMod",
@@ -1747,6 +1748,146 @@
     "marqueCouleur": "#8a8aa0",
     "marqueVisuel": "souffle-court",
     "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "extenue-recuperation",
+          "equals": "heures"
+        },
+        "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "minutes": 120
+            },
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "gravite": 20,
+        "perStack": true,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "aLEcheance": null,
+        "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
+        "retireAvec": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": true,
+        "reparation": null
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "extenue-recuperation",
+          "equals": "rounds"
+        },
+        "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "gravite": 20,
+        "perStack": true,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "aLEcheance": null,
+        "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
+        "retireAvec": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": true,
+        "reparation": null
+      },
       {
         "when": {
           "coeur": "5e"
@@ -1770,6 +1911,7 @@
           "page": 186,
           "note": "CRB 042 l.91-97"
         },
+        "maison": null,
         "passive": [
           {
             "op": "testMod",

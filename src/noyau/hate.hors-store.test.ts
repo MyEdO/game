@@ -22,7 +22,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endu
 
 const lanceur = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'mage', label: 'mage', kind: 'ennemi', characteristics: { ...CHARS },
+    id: 'mage', label: 'mage', camp: 'ennemis', characteristics: { ...CHARS },
     wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],

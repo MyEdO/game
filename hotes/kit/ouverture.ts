@@ -46,8 +46,10 @@ export const OUVRIR_LE_MENU = 'menu';
 
 /** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
  *  `OUVRIR_LE_MENU` ; à sa gauche, les `pages` que l'écran ouvre. */
-export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>, pages: readonly GesteEnRond[] = []): string =>
-  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
+export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone' | 'objet'>, pages: readonly GesteEnRond[] = []): string => (z['partie.menu'] ?? []).map((m) => {
+  const icone = m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone, svg = d.objet?.(icone);
+  return `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(svg ? { svg } : d.icone(icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`;
+}).join('');
 
 /** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
  *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */
@@ -74,20 +76,22 @@ export const instantRepris = (i: Entite): string =>
 
 /** L'écran titre sur les zones `accueil.*` : le grand titre, le nom du jeu sous son sur-titre, sa campagne sous le
  *  filet, son décor derrière ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
- *  entrées de jeu et les gestes de la partie, la première armée quand rien n'est à continuer ; la rangée des outils (la
- *  `place` `outils`). */
-export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, d: DessinsDeLHote): string {
+ *  entrées de jeu et les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`), le premier armé quand rien n'est à
+ *  continuer ; la rangée des outils (la `place` `outils`). */
+export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, d: DessinsDeLHote, o: { raccourcis?: readonly GesteDePage[] } = {}): string {
   const titre = z['accueil.titre']?.[0];
   if (!titre) return '';
   const gestes = z['accueil.gestes'] ?? [];
   const outils = gestes.filter((b) => b.place === 'outils');
   const [principale, ...autres] = [...(z['accueil.reprise'] ?? []), ...gestes.filter((b) => !outils.includes(b)), ...(z['partie.gestes'] ?? [])];
+  const colonne = [principale, ...autres].filter((b) => !!b).map((b, k) => bouton({ ...b, focus: k === 0 }, d, 'appel'))
+    .concat((o.raccourcis ?? []).map((g, k) => entreeLocale(g, d, !principale && k === 0)));
   const cadres = [
     titreLibre({ sur: esc(ligneDe(titre, 'sur')?.texte ?? ''), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne')?.texte ?? '')}</div>` }),
     entrees({
-      principale: principale ? bouton({ ...principale, focus: true }, d, 'appel') : '',
+      principale: colonne[0] ?? '',
       reprise: principale?.page ? instantRepris(principale.page) : '',
-      autres: autres.map((b) => bouton(b, d, 'appel')).join(''),
+      autres: colonne.slice(1).join(''),
     }),
     outils.length ? `<div data-piece="outils" ${place(CADRES.outils)}>${outils.map((b) => outil(d.icone(b.icone ?? ''), esc(b.libelle), gesteDuBouton(b), { taille: 'grand', ferme: b.refus !== null })).join('')}</div>` : '',
   ].join('');

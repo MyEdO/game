@@ -38,8 +38,8 @@ function setup(scene: Scene = testScene()) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   return { H, E };
 }
 
@@ -73,11 +73,11 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     expect(e.outOfRencontre).toBe(true);
     expect(e.exitReason).toBe('firstBlood');
     const coupEtFaits = banc.getState().battle!.log.flatMap((ev): ('coup' | FaitApplique)[] => (ev.entree.sorte === 'coup' ? ['coup'] : ev.entree.sorte === 'fait' ? [ev.entree.fait] : []));
-    expect(coupEtFaits, 'le coup, puis le retrait du perdant').toEqual(['coup', { genre: 'presence', cible: E.id, camp: 'hostile', raison: 'firstBlood', valeur: -1 }]);
+    expect(coupEtFaits, 'le coup, puis le retrait du perdant').toEqual(['coup', { genre: 'presence', cible: E.id, camp: 'ennemis', raison: 'firstBlood', valeur: -1 }]);
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect(over).toBe(true);
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
     expect(banc.getState().scene!.entities.some((x) => x.id === E.id), 'le vaincu debout reste sur place').toBe(true);
   });
 
@@ -92,7 +92,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
-    expect([over, banc.getState().battle!.over]).toEqual(perte > 3 ? [true, 'defaite'] : [false, null]);
+    expect([over, banc.getState().battle!.over?.groupe ?? null]).toEqual(perte > 3 ? [true, 'defaite'] : [false, null]);
     expect(banc.getState().party[0].dead).toBeFalsy();
   });
 
@@ -100,12 +100,12 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     setup();
     // Tous les ennemis directement à 0 PB et morts : la fin STANDARD (incapacité), indépendante du premier sang.
     const b = banc.getState().battle!;
-    for (const c of b.combatants) if (c.kind === 'ennemi') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
+    for (const c of b.combatants) if (c.camp === 'ennemis') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
     banc.setState({ battle: { ...b, victoryCondition: { type: 'firstBlood' } } });
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
     expect(over).toBe(true);
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
   it("seuil ÉDITÉ en donnée (5) → un coup à 5 continue, à 6 termine", () => {

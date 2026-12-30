@@ -11,7 +11,7 @@ import { fixtureText } from '../i18n/fixtureText';
 
 /** Combattant nu (aucun effet de données) — pour vérifier que la diffusion data est INERTE sans donnée. */
 const bare = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', kind: 'ennemi', characteristics: {}, skills: [], talents: [], traits: [],
+  id: 'x', name: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;

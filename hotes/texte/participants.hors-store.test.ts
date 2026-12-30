@@ -15,7 +15,7 @@ import { humanizeRefus } from '../../src/noyau/index';
 import { projeter, rendreLaVue } from './vue';
 import { idDuTest } from '../../src/noyau/testDeScene.testkit';
 
-const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, kind: 'heros', characteristics: { dexterite } });
+const heros = (id: string, dexterite: number) => combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { dexterite } });
 
 describe('participants d’un Test de groupe à l’hôte texte', () => {
   it('la vue nomme les participants retenus et la liste que pose chaque option, ou son refus', () => {

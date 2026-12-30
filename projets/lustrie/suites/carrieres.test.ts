@@ -19,6 +19,7 @@ import { faitsDe } from '../../../src/engine/faits';
 import { type Weather } from '../../../src/engine/travelStages';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { RATION } from '../colons';
@@ -52,7 +53,7 @@ afterAll(() => ouvertes.forEach((x) => x.partie.fermer()));
 const GRAINES = 10;
 /** Une partie de Skeggi ouverte à la graine `graine`, fermée après la suite. */
 function ouvrir(graine = GRAINE): Partie {
-  const x = partie.ouvrir(graine);
+  const x = ouvrirAuDepartRetenu(partie)(graine);
   ouvertes.push(x);
   return x;
 }
@@ -219,17 +220,19 @@ function suivreAuSite(graine: number) {
   return { x, heros, cie, fouilles };
 }
 
-/** La première expédition `suivre`, de `premiere` en montant, qui va au bout sans que la jungle l'anéantisse, chacun en état
+/** La graine de la première expédition essayée. */
+const GRAINE_D_EXPEDITION = 2;
+/** La première expédition `suivre`, de `GRAINE_D_EXPEDITION` en montant, qui va au bout sans que la jungle l'anéantisse, chacun en état
  *  d'agir. MyEdO/game#7188 */
-const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T => {
+const laPremiere = <T>(suivre: (graine: number) => T) => (): T => {
   let cause: unknown;
-  for (let graine = premiere; graine < premiere + GRAINES; graine++) {
+  for (let graine = GRAINE_D_EXPEDITION; graine < GRAINE_D_EXPEDITION + GRAINES; graine++) {
     try { return suivre(graine); } catch (e) { cause = e; }
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 37));
-const auSite = detenteur(laPremiere(suivreAuSite, 37));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute));
+const auSite = detenteur(laPremiere(suivreAuSite));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */

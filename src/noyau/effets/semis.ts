@@ -87,7 +87,7 @@ export function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId:
 export function ciblesDuSouffle(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'zoneBlast' }>): Combatant[] {
   const pp = s.partyPos;
   // Hors combat : on positionne virtuellement les héros à partyPos pour la géométrie d'aire partagée.
-  const pool: Combatant[] = s.battle ? s.battle.combatants : s.party.filter((c) => c.kind === 'heros').map((c) => ({ ...c, pos: pp }));
+  const pool: Combatant[] = s.battle ? s.battle.combatants : s.party.filter((c) => c.camp === 'groupe').map((c) => ({ ...c, pos: pp }));
   // `Effect.zoneBlast.center` n'authore que `{x,y}` (pas d'étage éditable) — hors combat, le pool
   // entier est virtuellement à `pp` (ligne ci-dessus) : le centre du souffle DOIT porter le même
   // étage que `pp`, sinon le défaut z-aware de `combatantsWithinRadius` (`center.z ?? 0`) exclut

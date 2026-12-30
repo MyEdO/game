@@ -30,7 +30,7 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
 
   it('un geste fermé garde sa touche et ce qui le désigne, perd ce qu’il joue et dit sa raison', () => {
     const geste = { nom: 'Engager', touche: 'E', designe: 'data-id="engager"', attrs: 'data-jeu="x"', fermee: 'Trop cher' };
-    for (const [piece, dit] of [[outilDeScene, 'bulle'], [appelDeScene, 'texte'], [ligneDeScene, 'texte']] as const) {
+    for (const [piece, dit] of [[outilDeScene, 'bulle'], [appelDeScene, 'texte'], [ligneDeScene, 'bulle']] as const) {
       const ferme = lire(piece(geste)), ouvert = lire(piece({ ...geste, fermee: null }));
       expect([ferme.getAttribute('aria-disabled'), ferme.dataset.jeu, ferme.dataset.touche, ferme.dataset.id]).toEqual(['true', undefined, 'E', 'engager']);
       expect(dit === 'bulle' ? ferme.dataset.bulle : ferme.querySelector('small')!.textContent).toBe('Trop cher');
@@ -38,7 +38,8 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
     }
   });
 
-  it('une ligne fermée qui a sa précision dit sa raison en bulle ; sans geste, elle se lit seulement', () => {
+  it('une ligne dit en bulle ce qu’elle fait, sa raison à la place quand elle est fermée ; sans geste, elle se lit seulement', () => {
+    expect([null, 'Trop loin'].map((fermee) => lire(ligneDeScene({ nom: 'Guetter', dit: 'Voir venir', attrs: '', fermee })).dataset.bulle)).toEqual(['Voir venir', 'Trop loin']);
     const fermee = lire(ligneDeScene({ nom: 'Rolf', precision: 'Nain', attrs: '', fermee: 'Réservé aux humains' }));
     expect([fermee.querySelector('small')!.textContent, fermee.dataset.bulle]).toEqual(['Nain', 'Réservé aux humains']);
     const lue = lire(ligneDeScene({ nom: 'Guetter', precision: 'Voir venir', tenue: true }));

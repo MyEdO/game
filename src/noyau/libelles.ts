@@ -10,6 +10,10 @@ import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { HIT_LOCATION_LABELS } from '../engine/types';
 import { libelleDElan, type SorteDeLibelleDElan } from '../engine/elan';
+import { armesDuSet } from '../engine/items/armesDuPorteur';
+import { objetTenu } from '../engine/items/gabarit';
+import type { Combatant, WeaponLoadout } from '../engine/types';
+import type { PlayerText } from '../i18n/playerText';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { verbeDeJetDe, type FlowKey } from './flowVerbs';
 import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
@@ -18,6 +22,13 @@ import type { Jeu } from './etat';
 
 /** Le texte de la clé `cle`, `null` si le catalogue ne la porte pas. */
 const texte = (cle: string): string | null => (estUneCle(cle) ? t(cle) : null);
+
+/** Le nom de la panoplie `lo` de `c` : les armes qu'elle lui met en main (`armesDuSet`). */
+export function nomDeLaPanoplie(c: Combatant, lo: WeaponLoadout, cat: Catalogue): PlayerText {
+  const [premiere, seconde] = armesDuSet(c, lo, cat).map(objetTenu);
+  if (!premiere) return t('objet.mainsNues');
+  return seconde ? t('objet.paireDArmes', { main: premiere.nom, secondaire: seconde.nom }) : premiere.nom;
+}
 
 /** Le libellé d'un verbe : sa clé `verbe.<id>`. */
 export const libelleDuVerbe = (verbe: string): string | null => texte(`verbe.${verbe}`);

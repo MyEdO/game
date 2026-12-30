@@ -123,8 +123,11 @@ export const fiche = {
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
   // ── Exposition hydrique (MSRC 16 — Maladies transmises par l'eau). ──
   'eff.maladieDeLEau': 'Maladie transmise par l’eau',
+  'eff.defaut.vision': 'Une vision terrifiante',
+  'eff.defaut.recrues': 'Candidats',
+  'eff.defaut.porte': 'Porte',
   'eff.titreDeLEau': 'Eau souillée',
-  'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
+  'eff.expositionHydrique': 'Exposition hydrique ({mode})',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
   'eff.groupe': 'Le groupe',
@@ -332,6 +335,7 @@ export const fiche = {
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
   'plan.dAbord': 'D’abord : {etapes}',
+  'plan.etapeRefusee': '{etape} ({refus})',
   'plan.dOffice': 'Suit son plan seul : {valeur}',
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',

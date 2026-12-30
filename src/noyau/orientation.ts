@@ -36,11 +36,12 @@ export function creerActionsDOrientation(get: Get, set: Set) {
     },
     // Orientation à l'entrée en combat : un corps que la scène montre par le monde garde son cap (`capEnCombat`) ;
     // sinon la valeur authored (entité de scène), sinon le nord pour un véhicule, vers l'ennemi le plus proche pour un autre.
-    orienterLesCombattants: () => {
+    orienterLesCombattants: (ids) => {
       const { battle, scene, facing, catalogue: cat } = get();
       if (!battle) return;
       const next: Record<string, Dir8> = { ...facing };
       for (const c of battle.combatants) {
+        if (ids && !ids.includes(c.id)) continue;
         if (seMontreParLeMonde(scene, c.id)) {
           delete next[c.id];
           continue;

@@ -35,8 +35,8 @@ function setup(): { H: Combatant; E: Combatant } {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((c, i) => { c.pos = { x: 20 + i, y: 20 }; c.dead = true; });
   H.pos = { x: 6, y: 10 };
   poserLElan(H, 0);

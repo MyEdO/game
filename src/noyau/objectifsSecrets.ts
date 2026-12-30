@@ -6,7 +6,7 @@ import type { OptionPortee } from './noeudDeChoix';
 import type { PendingCascade } from './pendings/cascade';
 import { placeDuHeros } from './compagnies';
 import { serieDuVote } from './effets/flux';
-import { PORTEURS_DE_GESTE } from './effets/suites';
+import { PORTEURS_DE_GESTE } from './effets/gesteHorsCascade';
 import { siegeDuHeros } from './sieges';
 
 /** Le siège du héros `id`, où qu'il soit placé (`placeDuHeros`). PUR. */

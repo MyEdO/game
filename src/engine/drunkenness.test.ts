@@ -68,7 +68,7 @@ const CAT_5E = catalogueDeTest({ ...LIVRE, coeur: '5e' });
 
 function hero(E = 30): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', name: 'Gunnar', kind: 'heros',
+    id: 'h', name: 'Gunnar', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: E, initiative: 30, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], activeEffects: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

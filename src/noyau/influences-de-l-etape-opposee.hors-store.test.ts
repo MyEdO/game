@@ -33,7 +33,7 @@ function duel(coeur: '4e' | '5e'): void {
   const composition = { regles: { 'combat-longueur-arme': true }, ...(coeur === '5e' ? { coeur: JEU_DE_TEST_5E.composition.coeur } : {}) };
   banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'talents.json': [DISTRAIRE] } as never, composition) });
   const profil = { 'capacite-de-combat': 40, agilite: 40, 'force-mentale': 40, initiative: 40 };
-  const H = combattantDeTest({ id: 'h', kind: 'heros', characteristics: profil, pos: { x: 2, y: 2 }, weapons: [LONGUE], skills: [...COMPETENCES], talents: [{ talentId: TALENT, times: 1 }] as never, fortune: 2, resilience: 2 });
+  const H = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: profil, pos: { x: 2, y: 2 }, weapons: [LONGUE], skills: [...COMPETENCES], talents: [{ talentId: TALENT, times: 1 }] as never, fortune: 2, resilience: 2 });
   const E = combattantDeTest({ id: 'e', characteristics: profil, pos: { x: 3, y: 2 }, weapons: [MOYENNE], skills: [...COMPETENCES] });
   engage(H, E);
   banc.setState({

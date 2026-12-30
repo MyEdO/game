@@ -264,7 +264,7 @@ const FIGURES = {
 };
 const HAUT = { ilyanwe: 98, berta: 72, orc: 86, gobelin: 54 };
 function pion(g, [x, y], { genre, camp, actif, cible, pv, couche = false }) {
-  const anneau = camp === 'ennemi' ? '#d2553a' : '#e9dcc0';
+  const anneau = camp === 'ennemis' ? '#d2553a' : '#e9dcc0';
   if (actif) el(g, 'ellipse', { cx: x, cy: y, rx: 42, ry: 20, fill: '#ffe2a6', opacity: .5, filter: 'url(#f6)' });
   if (cible) el(g, 'ellipse', { cx: x, cy: y, rx: 42, ry: 20, fill: '#e0553a', opacity: .5, filter: 'url(#f6)' });
   el(g, 'ellipse', { cx: x + 7, cy: y + 6, rx: 28, ry: 12, fill: '#000', opacity: .5, filter: 'url(#f2)' });
@@ -280,11 +280,11 @@ const CALME = DEBUT || FIN;
 const PV_ORC = VAR === 'critique' ? 9 : VAR === 'seconde' ? 11 : 14;
 const PV_BERTA = COUCHEE ? 9 : 12;
 if (!PERDU) {
-  objet(...HEROS, (g, p) => pion(g, p, { genre: 'ilyanwe', camp: 'heros', actif: !BERTA_JOUE && !ADVERSE && !CALME, pv: 1 }));
-  objet(...BERTA, (g, p) => pion(g, p, { genre: 'berta', camp: 'heros', actif: BERTA_JOUE && !ADVERSE, pv: PV_BERTA / 12, couche: COUCHEE }));
+  objet(...HEROS, (g, p) => pion(g, p, { genre: 'ilyanwe', camp: 'groupe', actif: !BERTA_JOUE && !ADVERSE && !CALME, pv: 1 }));
+  objet(...BERTA, (g, p) => pion(g, p, { genre: 'berta', camp: 'groupe', actif: BERTA_JOUE && !ADVERSE, pv: PV_BERTA / 12, couche: COUCHEE }));
 }
 if (VAR !== 'victoire') {
-  objet(...ORC, (g, p) => pion(g, p, { genre: 'orc', camp: 'ennemi', cible: CIBLES.includes(ORC) || (!CALME && !est('determination', 'retirer', 'montee', 'siege')), pv: PV_ORC / 14 }));
+  objet(...ORC, (g, p) => pion(g, p, { genre: 'orc', camp: 'ennemis', cible: CIBLES.includes(ORC) || (!CALME && !est('determination', 'retirer', 'montee', 'siege')), pv: PV_ORC / 14 }));
   /* LDB 14 l.180 : le couple monté, le cavalier en selle sur sa monture */
   if (VAR === 'montee') objet(...GOBELIN, (g, [x, y]) => {
     el(g, 'ellipse', { cx: x, cy: y, rx: 48, ry: 22, fill: '#e0553a', opacity: .5, filter: 'url(#f6)' });
@@ -293,7 +293,7 @@ if (VAR !== 'victoire') {
     el(g, 'rect', { x: x - 21, y: y - 119, width: 40, height: 6, fill: '#0d0806', stroke: 'rgba(233,220,192,.55)', 'stroke-width': .8, rx: 1 });
     el(g, 'rect', { x: x - 20, y: y - 118, width: 38, height: 4, fill: '#b9412c' });
   });
-  else if (VAR !== 'mortelle') objet(...GOBELIN, (g, p) => pion(g, p, { genre: 'gobelin', camp: 'ennemi', cible: CIBLES.includes(GOBELIN), pv: 1 }));
+  else if (VAR !== 'mortelle') objet(...GOBELIN, (g, p) => pion(g, p, { genre: 'gobelin', camp: 'ennemis', cible: CIBLES.includes(GOBELIN), pv: 1 }));
 }
 { const g = el(S, 'g'); objets.sort((p, q) => p.z - q.z).forEach((o) => o.dessine(g, o.p)); }
 

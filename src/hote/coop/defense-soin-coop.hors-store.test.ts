@@ -22,6 +22,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from '../../noyau/combat/oppositionDuCoup';
 import { idDeLaDefense } from '../../noyau/defenseReactive.testkit';
+import { fixtureText } from '../../i18n/fixtureText';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -29,8 +30,8 @@ const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
 });
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [], items: [],
      weapons: [rapiere], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(18),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, ...over }) as unknown as Combatant);
 const rapiere: Weapon = { name: 'Rapière', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ra', qualities: [{ id: 'rapide' }] } as unknown as Weapon;
@@ -66,16 +67,16 @@ function combat(banc: Banc, combatants: Combatant[], turn: number): void {
     combatants, order, baseOrder: order, turn, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), pendingCascade: null });
+  banc.setState({ battle, mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.camp === 'groupe'), pendingCascade: null });
 }
 
 describe('Défense et soin en coop : la même fenêtre des deux côtés', () => {
   it('la Défense du héros de l’invité : même réaction, mêmes cibles ; l’Esquive de l’invité se règle chez l’hôte', () => {
     const banc = ouvrirLeBanc({ etat: { net: NET('hote', 0) } });
     seedBattleRng(7);
-    combat(banc, [mk('e', 'ennemi', { x: 1, y: 0 }), mk('h', 'heros', { x: 0, y: 0 })], 0);
+    combat(banc, [mk('e', 'ennemis', { x: 1, y: 0 }), mk('h', 'groupe', { x: 0, y: 0 })], 0);
     const { guest, chezLInvite } = table(banc);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'e', targetId: 'h', location: null, result: null, weaponUid: 'ra' }, fixtureText('Attaque'), 'action/attaquer');
     const vueHote = fenetreDeDefense(banc.getState());
     expect(vueHote?.reaction, 'chemin : la Défense du héros de l’invité s’ouvre chez l’hôte').toBeTruthy();
     expect(auMasque(fenetreDeDefense(chezLInvite()))).toEqual(auMasque(vueHote));
@@ -86,8 +87,8 @@ describe('Défense et soin en coop : la même fenêtre des deux côtés', () => 
 
   it('le soin du héros de l’invité : même acte, mêmes raisons ; l’Hémorragie de l’invité se règle chez l’hôte', () => {
     const banc = ouvrirLeBanc({ etat: { net: NET('hote', 0) } });
-    const doc = mk('h', 'heros', { x: 0, y: 0 }, { skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] } as Partial<Combatant>);
-    const al = mk('al', 'heros', { x: 1, y: 0 }, { wounds: blessuresDeBase(18, 5), conditions: [{ id: 'hemorragique', value: 2 }] } as Partial<Combatant>);
+    const doc = mk('h', 'groupe', { x: 0, y: 0 }, { skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] } as Partial<Combatant>);
+    const al = mk('al', 'groupe', { x: 1, y: 0 }, { wounds: blessuresDeBase(18, 5), conditions: [{ id: 'hemorragique', value: 2 }] } as Partial<Combatant>);
     combat(banc, [doc, al], 0);
     const { guest, chezLInvite } = table(banc);
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });

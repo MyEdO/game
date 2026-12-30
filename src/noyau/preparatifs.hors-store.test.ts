@@ -69,7 +69,7 @@ const carte = (inns = false): WorldMap => ({
 let uid = 0;
 const portant = (id: string, over: Partial<ItemInstance> = {}): ItemInstance =>
   ({ ...itemFromTrappingById(id, () => `u${uid++}`, undefined, undefined, banc.getState().catalogue)!, ...over });
-const heros = (id: string, ...items: ItemInstance[]): Combatant => combattantDeTest({ id, kind: 'heros', items });
+const heros = (id: string, ...items: ItemInstance[]): Combatant => combattantDeTest({ id, camp: 'groupe', items });
 
 const trajet = (...jours: number[]) => jours.map((j, i) => ({ route: banc.getState().worldMap!.routes[i], jours: j }));
 const preparatifs = (...jours: number[]) => preparatifsDuTrajet(banc.getState(), 'groupe', trajet(...jours));

@@ -80,9 +80,9 @@ describe('le banc de la tranche', () => {
       const designe = (id: string) => ({ id, nom: id });
       const route = debut.worldMap!.routes.find((r) => r.id === 'piste-playa-cast-away')!;
       const faits: FaitDuTour[] = [
-        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('b1'), designe('b2')], [designe('m1')]] },
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), minute: 0, camps: [[designe('b1'), designe('b2')], [designe('m1')]] },
         { genre: 'rencontre', numero: 1, route: [designe(route.a.id), designe(route.b.id)], idDeRoute: route.id, minute: 0, camps: [[designe('m1')], [designe('b1')]] },
-        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('x1')], [designe('m1')]] },
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), minute: 0, camps: [[designe('x1')], [designe('m1')]] },
         { genre: 'bras-de-fer', numero: 1, lieu: designe('stockade'), camps: [[designe('b1')], [designe('m1')]], dr: [1, 0], vainqueurs: [designe('b1')] },
       ];
       const factions = new Map([['b1', 'bande'], ['b2', 'bande'], ['m1', 'maisonnee'], ['x1', undefined]]);

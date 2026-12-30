@@ -90,7 +90,7 @@ const CARTE: WorldMap = {
 };
 
 const heros = (id: string, extra: Partial<Combatant> = {}, sous = 0): Combatant => {
-  const h = combattantDeTest({ id, kind: 'heros', label: id, ...extra });
+  const h = combattantDeTest({ id, camp: 'groupe', label: id, ...extra });
   return sous ? withBourseMoney(h, fromBrass(sous), idsDeTest) : h;
 };
 const SOIGNEUR = { skills: [{ id: 'soin-aux-animaux', characteristic: 'intelligence' as const, advances: 10 }] };
@@ -497,7 +497,7 @@ describe('minuit en rencontre (#6307)', () => {
     b.setState({ gameTime: J - 5 });
     const s = b.getState();
     const [maitre, chien] = [structuredClone(s.party[0]!), structuredClone(laBeteEnJeu(s, possession(b, 'chien')))];
-    const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse' });
+    const adverse = combattantDeTest({ id: 'adverse', camp: 'ennemis', label: 'Adverse' });
     b.setState({ battle: { combatants: [maitre, chien, adverse], order: ['maitre', 'chien', 'adverse'], turn: 0, round: 1, log: [], over: null } as never });
     b.getState().avancerLeTemps(10);
     const enFile = b.getState().deferredUpkeepQueue.flatMap((e) => (e.kind === 'animal-neglige' ? e.participants?.map((r) => r.id) ?? [] : []));

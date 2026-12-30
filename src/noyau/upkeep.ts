@@ -66,7 +66,7 @@ import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { attablerLeJour, jourFranchi, journeeDesAbsents, journeeDesEngages, journeeDesReservistes, journeesDesGardes } from './entretien/jours';
-import { harmoniserLesBetes } from './dressageDInterlude';
+import { harmoniserLesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { soignerLesCompagnies } from './medicFlow';
 import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trainDeVie';

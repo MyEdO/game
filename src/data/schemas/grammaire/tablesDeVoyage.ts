@@ -50,7 +50,7 @@ export const sequelleDeMonteSchema = structureDuDomaine(nommerChamps(z.strictObj
   etapeDePlus: z.boolean().optional(),
   siForcee: siForceeSchema.optional(),
 }), {
-  riderTest: { label: 'Test du cavalier' }, ridingPenalty: { label: 'malus de Chevaucher' }, forcedAllure: { label: 'allure imposée' },
-  preventsMount: { label: 'monture inutilisable' }, preventsLoad: { label: 'charge interdite' }, notHealedByCare: { label: 'sans récupération par soins' },
-  halfWalkPace: { label: 'moitié de la vitesse de marche' }, etapeDePlus: { label: 'une Étape de plus au trajet' }, siForcee: { label: 'bête forcée' },
+  riderTest: { label: 'Test du cavalier' }, ridingPenalty: { label: 'Malus de Chevaucher' }, forcedAllure: { label: 'Allure imposée' },
+  preventsMount: { label: 'Monture inutilisable' }, preventsLoad: { label: 'Charge interdite' }, notHealedByCare: { label: 'Sans récupération par soins' },
+  halfWalkPace: { label: 'Moitié de la vitesse de marche' }, etapeDePlus: { label: 'Une Étape de plus au trajet' }, siForcee: { label: 'Si la bête est forcée' },
 }), DE_LA_MONTE);

@@ -83,7 +83,7 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
   it('le poseur d’état écrit le nombre BORNÉ sur l’étape courante, et l’applier le reçoit', () => {
     const h = hero();
     const st = quantityStep({ id: 'q', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 100, value: 1 })!;
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
     get().jetRegler('cascade', 'quantite', 77, 'q');
     expect(get().pendingCascade!.participants[0].amount).toBe(77);
     // Hors plage : borné, jamais cru sur parole ; étape étrangère : no-op.
@@ -101,7 +101,7 @@ describe('Étape « quantité » — la 6ᵉ interaction de la coquille', () => 
     const h = hero();
     const st = quantityStep({ id: 'q', kind: cleDeFixture('mesure-quantite'), label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 100, value: 30 })!;
     setCadence('rapide');
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [st] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [st] });
     banc.jusquA(() => false);
     expect([retenus, willAutoResolve(get()), get().pendingCascade?.cursor]).toEqual([[], false, 0]);
     setCadence('auto');

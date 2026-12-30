@@ -33,9 +33,9 @@ function terrain() {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
-  const W = b.combatants.find((c) => c.kind === 'heros' && c.label === 'W')!;
-  const A = b.combatants.find((c) => c.kind === 'heros' && c.label === 'A')!;
-  const [E, F, ...reste] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const W = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'W')!;
+  const A = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'A')!;
+  const [E, F, ...reste] = b.combatants.filter((c) => c.camp === 'ennemis');
   reste.forEach((e) => (e.dead = true));
   const caseM = sceneMetresPerTile(banc.getState().scene);
   const cases = (m: number) => Math.floor(m / caseM);

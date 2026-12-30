@@ -34,7 +34,7 @@ const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endu
 
 function heros(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
+    camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [],
     fortune: 0, resilience: 0, fate: 0, traumas: [], critEntriesSuffered: [], pos: { x: 1, y: 1 }, ...p,
   } as Combatant) as Combatant;
@@ -371,7 +371,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       s().fenetreValider('debutDuRound');
       banc.abandonner();
       const W = s().battle!.combatants.find((c) => c.label === 'Saigne')!;
-      const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const E = s().battle!.combatants.find((c) => c.camp === 'ennemis')!;
       W.fate = 3;
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', caster: { kind: 'entite', entityId: { id: E.id } }, spell: { id: sort.id }, target: { kind: 'entite', entityId: { id: W.id } }, mode: 'forcerLaReussite' }]);
       survivreAuDestin();

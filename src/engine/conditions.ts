@@ -2341,8 +2341,8 @@ export function lireLeDeDAgonie(c: Combatant, de: number, seuil: number, cat: Ca
 
 /** LDB 18 l.42-46 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334. */
 export function usesSuddenDeath(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
+  if (estUnHeros(c) ? c.important !== false : campOf(c) === 'groupe') return false; // LDB 18 l.46 ; AA 07 l.67 ; MyEdO/game#5979
   const mode = regle('combat-mort-subite', cat);
   if (mode === 'off') return false;
   const { regime } = regimeDesBlessures(cat);
