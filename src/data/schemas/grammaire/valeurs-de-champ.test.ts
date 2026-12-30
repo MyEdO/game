@@ -810,7 +810,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.
-  'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir|detrousser|patrouiller',
   // `sortesDAmbition.json` (#7318) : qui porte une sorte d'Ambition.
   'heros|groupe',
   // `ActivityDef` › `contre` (#7672) : contre qui se joue le combat d'une Activité de round de bataille (ADE II 08).

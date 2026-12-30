@@ -223,11 +223,15 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 180_000);
 
   it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
-    // La première graine, mesurée de 1 à 8, où la bande bat la Bête, qui en réchappe.
-    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 4 });
-    const { rencontres, journal } = jouer(o);
-    expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
-    const rangees = journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'fouille' ? [e.fait.rangee.id] : []));
+    const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' });
+    resoudreAuSiege(o);
+    const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
+    if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
+    expect('lieu' in rencontre && rencontre.lieu.lieu).toBe('marche');
+    const issue = rencontre.camps[0].includes(compagnie(o, BANDE).id) ? 'victoire' : 'defaite';
+    const rendue = avecSesReprises(o, o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), issue)));
+    jouerLesGestesAttendus(o, [rendue], { choisir: choisirSansJoueur }, () => null);
+    const rangees = faits(o, 'fouille').map((f) => f.rangee.id);
     expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;

@@ -1050,7 +1050,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     if (aboardIds.length && anyOverboardAlive) {
       dropBattleSequences(get, set);
       cloreLeCombatQuitte(get, set);
-      set({ battle: null });
+      set({ battle: null, ...SANS_DEBUT_DE_ROUND });
       beginShipwreck(get, set, { aboardIds });
       return true;
     }
@@ -1118,12 +1118,15 @@ function deciderLIssue(get: Get, set: SetFn, { issue, raison }: FinDeLObjectif):
   openCombatEndCascade(get, set, issue);
 }
 
+/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
+const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
+
 /** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
 function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, bilan: Pick<BattleState, 'pertesAdverses'> & { pertes: PertesDuMembre[] }): void {
   const { pertes } = bilan;
-  set({ battle: { ...get().battle!, over: issue, ...bilan } });
+  set({ battle: { ...get().battle!, over: issue, ...bilan }, ...SANS_DEBUT_DE_ROUND });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));

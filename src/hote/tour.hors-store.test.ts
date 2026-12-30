@@ -37,7 +37,7 @@ import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { COND, purgerLesEtats } from '../engine/conditions';
+import { COND } from '../engine/conditions';
 import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
@@ -140,9 +140,10 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(issue, `issue ${issue}`).not.toBe('impasse');
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
       const apres = reserves([g1, l1]);
-      const rentrees = structuredClone(rapport.compagnies.map((c) => c.reserve));
-      for (const { heros: h } of rentrees.flat()) if (!h.dead) purgerLesEtats(h, (x) => x.id === COND.brise, o.partie.etat().catalogue);
-      expect(apres, 'les réserves du monde sont celles du rapport, rentrées cachées de tout ennemi (CRB 042 l.69)').toEqual(rentrees);
+      // Le tour reprend après la bataille : les États, la faim et une hémorragie y suivent leur cours.
+      const ramene = ({ heros: h }: (typeof apres)[number][number]) => [h.id, h.xp, h.criticalWounds];
+      expect(apres.map((r) => r.map(ramene)), 'les réserves du monde sont celles du rapport').toEqual(rapport.compagnies.map((c) => c.reserve.map(ramene)));
+      expect(apres.flat().filter(({ heros: h }) => !h.dead && h.conditions.some((x) => x.id === COND.brise)), 'rentrés cachés de tout ennemi (CRB 042 l.69)').toEqual([]);
       const blessures = (r: typeof apres) => r.flat().map((m) => [m.heros.id, m.heros.wounds.current, !!m.heros.dead]);
       expect(blessures(apres), 'morts et Blessures reviennent au monde').not.toEqual(blessures(avant));
       const engagesAvant = avant.flat().map((m) => m.heros);
