@@ -182,13 +182,6 @@
     "bloque": "Aucun consommateur : aucun flux ne traverse une ville (CRB 076 l.183) ; la table `vie-urbaine` (lieu `ville`) n’est tirée par aucun jour."
   },
   {
-    "id": "4e/lustrie#expedition-dans-la-jungle-meteo",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Météo",
-    "ticket": "#6498",
-    "bloque": "Non joués : la mauvaise humeur des Averses, sans valeur (l.52), et les sons sous un cri qu’elle couvre (l.56), le jeu ne graduant pas la force d’un son."
-  },
-  {
     "id": "4e/chasse#chasse-noble-a-noble-pursuit",
     "type": "raw.manifest",
     "label": "Chasse noble (A Noble Pursuit)",

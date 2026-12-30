@@ -108,7 +108,7 @@ const doc = document(
       stake: z.string().optional(),
       /** Ce qu'il déclenche à l'Étape, joué une fois pour les voyageurs après leurs Activités, avant la Rencontre. Lustria 83 l.56, l.60 */
       consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuTemps`). LSS 35 l.55 */
+      /** Les passifs des voyageurs tant que l'Étape est ouverte sous ce temps (`passifsDuVoyage`). LSS 35 l.55 ; Lustria 83 l.52, l.56 */
       passive: passifsDe().optional(),
       /** Les tirages de la rencontre d'Étape sous ce temps, dont les voyageurs retiennent un. LSS 35 l.35 */
       rencontresTirees: z.number().int().min(2).optional(),
