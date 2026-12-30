@@ -13,7 +13,7 @@ import { applyOps } from '../engine/ops';
 import { recevoirLObjet } from '../engine/items/reception';
 import { requiredTerrains } from '../engine/ops/passifs';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { liveMorphRef } from '../engine/polymorph';
+import { liveMorphRef } from '../engine/formeDEmprunt';
 import { competencesDeBase, testValue } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';

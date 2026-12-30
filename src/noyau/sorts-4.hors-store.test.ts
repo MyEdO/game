@@ -347,7 +347,7 @@ describe('les Domaines', () => {
     const quarante = tableTotale(CHAR_KEYS, () => 40);
     const b = ouvrir(c, [
       mage({ characteristics: quarante, items: [{ ...objet('epee'), equipped: true }], ...(duFeu ? { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } : {}) } as never),
-      pion('e', 'ennemi', 6, { characteristics: quarante, weapons: [{ uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] } as never), pion('loin', 'ennemi', 29),
+      pion('e', 'ennemis', 6, { characteristics: quarante, weapons: [{ uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] } as never), pion('loin', 'ennemis', 29),
     ]);
     lancer(b, 'l-epee-ardente-de-rhuin');
     const ardente = lu(b, 'mage').weapons.find((w) => w.onHitEffects?.length)!;

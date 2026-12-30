@@ -389,7 +389,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
   const { battle } = s;
   const camps = battle && { force: (camp: CampDeLaRencontre) => forceDuCamp(battle, camp, cat), tenue: (camp: CampDeLaRencontre, zone: string) => battle.tenues?.[zone]?.[camp] ?? 0 };
-  return { ...ctx, abattus, ...(camps ? { camps } : {}), compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
+  return { ...ctx, roundDeCombat: !!battle, abattus, ...(camps ? { camps } : {}), compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),

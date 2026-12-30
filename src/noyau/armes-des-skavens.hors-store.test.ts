@@ -3,6 +3,7 @@
  * nuages de gaz, la mitrailleuse et sa cartouchière, la foreuse. ZI 13 ; LRCC 21 ; LRC 008, 073
  */
 import { describe, expect, it } from 'vitest';
+import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { findTrappingById } from '../data';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -64,7 +65,7 @@ const etats = (c: Combatant) => c.conditions.map((e) => `${e.id}:${e.value}`).so
 function tirer(id: string, tir: Tir) {
   const monde = tireurArme(id, tir);
   const { banc, tireur, cible, arme } = monde;
-  openAttackCascade(banc.getState, banc.setState, { attackerId: tireur.id, targetId: cible.id, location: null, weaponUid: arme.uid, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: tireur.id, targetId: cible.id, location: null, weaponUid: arme.uid, result: null }, fixtureText('Attaque'), 'action/attaquer');
   jouerLaFrappe(banc.getState, garanti(tir.jet, id, 'Jet'));
   const vues = draineEtapes(banc.getState, 200, tir.des);
   return { ...monde, vues };
@@ -164,7 +165,7 @@ describe('Les tableaux de ratés', () => {
     for (const rounds of attaques) {
       const battle = garanti(banc.getState().battle, 'combat', 'Combat');
       banc.setState({ battle: { ...battle, round: battle.round + rounds } });
-      openAttackCascade(banc.getState, banc.setState, { attackerId: tireur.id, targetId: cible.id, location: null, weaponUid: arme.uid, result: null }, 'Attaque', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: tireur.id, targetId: cible.id, location: null, weaponUid: arme.uid, result: null }, fixtureText('Attaque'), 'action/attaquer');
       jouerLaFrappe(banc.getState, jet);
       draineEtapes(banc.getState, 200, des);
       reste.push(objet().surchauffe?.emplois); pertesVues.push(pertes(relu(tireur)));

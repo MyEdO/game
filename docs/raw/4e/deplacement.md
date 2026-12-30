@@ -39,6 +39,7 @@
 - [Vent sur un fleuve (MSRC)](#vent-sur-un-fleuve-msrc)
 - [Dégâts et Coups Critiques d'un bateau fluvial (MSRC)](#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc)
 - [Dangers et accidents du fleuve (MSRC)](#dangers-et-accidents-du-fleuve-msrc)
+- [Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)](#rencontres-sur-le-reik-de-kemperbad-à-grissenwald-msr)
 - [Écluses et péages (MSRC)](#écluses-et-péages-msrc)
 - [Voir aussi](#voir-aussi)
 - [Implémente](#implémente)
@@ -2527,6 +2528,19 @@ Localisation des coups au bateau : `MSRC 07 l.52-58`.
 > « Chaque fois qu'un de leurs membres est tué ou gravement blessé (réduit à zéro Point de Blessure) et chaque fois que la magie est utilisée contre eux, le chef des pirates doit effectuer un Test de **Commandement Accessible (+20)**, interrompant l'attaque si le Test est raté. » — `MSRC 14 l.163`
 
 > « Si les Personnages ne parviennent pas à repousser l'attaque ou à couper les lignes de grappin avant que les deux bateaux ne soient rapprochés, les pirates survivants tentent d'aborder et d'attaquer les Personnages. Pour continuer à se battre, le chef des pirates doit effectuer un Test de **Commandement Intermédiaire (+0)** chaque fois qu'un des leurs est tué ou gravement blessé et chaque fois que la magie est utilisée contre eux. Les pirates s'enfuient automatiquement si plus de la moitié de ceux qui sont montés à bord du bateau victime sont tués. » — `MSRC 14 l.165`
+
+---
+
+## Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)
+
+**Source :** MSR 05 l.7
+
+Un trajet de *L'Ennemi Intérieur*, dont le livre laisse les rencontres facultatives. Ses rangées sont au catalogue
+(`src/data/tables.json`).
+
+> « Quelques rencontres aléatoires peuvent venir pimenter le voyage de Kemperbad jusqu'à Grissenwald, si vous le souhaitez. Les aventuriers peuvent à tout moment croiser la route des fidèles de la secte de la Couronne Rouge (voir *La Chronologie*, p. 26), mais les risques d'affrontement sont minimes. Après plusieurs jours de voyage, le bateau des aventuriers arrive à Grissenwald. » — `MSR 05 l.7`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-sur-le-reik-de-kemperbad-a-grissenwald-msr)
 
 ---
 

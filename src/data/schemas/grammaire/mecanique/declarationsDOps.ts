@@ -1264,8 +1264,9 @@ export const DECLARATIONS_D_OPS = {
   defricher: nommerChamps(z.strictObject({ op: z.literal('defricher') }), { op: { label: "opération" } }),
   /** `tirageCommun` — op du MONDE : une rangée de la table `table` tirée UNE fois (dé à la porte), ses ops jouées sur
    *  chaque porteur du groupe, cible `porteurs`, ou jouée pour le seul héros que nomme `cible` (`noyau/opsDuMonde.ts`) ;
-   *  sans `table`, la table des Événements de ce héros (`tableDuHeros`). Lustria 87 l.51 ; ADE3 18 l.31 ; DSLF 060 l.27 */
-  tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), table: ref('table', undefined, 'tiree').optional(), target: enumNomme({ heros: 'le héros visé', autreHeros: 'un autre héros, tiré au dé' }).optional() }).refine((o) => o.table || o.target, { path: ['table'], message: 'tirageCommun : sans `table`, `cible` nomme le héros dont la table des Événements se tire.' }), { op: { label: "opération" }, table: { label: "table", hint: "Absente : la table des Événements du héros visé", texte: { regime: "technique" } }, target: { label: "cible" } }),
+   *  sans `table`, la table des Événements de ce héros (`tableDuHeros`) ; `chance` : le tirage n'a lieu qu'à `chance` % ou
+   *  moins. Lustria 87 l.51 ; ADE3 18 l.31 ; DSLF 060 l.27 ; PDTC 63 l.51 ; LRC 093 l.55 */
+  tirageCommun: nommerChamps(z.strictObject({ op: z.literal('tirageCommun'), chance: z.number().int().min(1).max(99).optional(), table: ref('table', undefined, 'tiree').optional(), target: enumNomme({ heros: 'le héros visé', autreHeros: 'un autre héros, tiré au dé' }).optional() }).refine((o) => o.table || o.target, { path: ['table'], message: 'tirageCommun : sans `table`, `cible` nomme le héros dont la table des Événements se tire.' }), { op: { label: "opération" }, chance: { label: "chance (%)", hint: "Absente : à coup sûr" }, table: { label: "table", hint: "Absente : la table des Événements du héros visé", texte: { regime: "technique" } }, target: { label: "cible" } }),
   /** Ops du MONDE de la tenue (`OPS_DE_LA_TENUE`, `engine/famillesDOps.ts`) : jouées sur la carte et les attitudes de l'état
    *  (`noyau/tenueFlow.ts`). MSRC 13 l.185 ; #5473 */
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
@@ -1544,21 +1545,22 @@ export const DECLARATIONS_D_OPS = {
   vivresGates: nommerChamps(z.strictObject({ op: z.literal('vivresGates') }), { op: { label: "opération" } }),
   /** Chaque héros choisit une Activité de voyage supplémentaire à l'Étape terrestre en cours (`TravelPlan.stage`). EDOC 08 l.195 */
   activiteDeVoyageSupplementaire: nommerChamps(z.strictObject({ op: z.literal('activiteDeVoyageSupplementaire') }), { op: { label: "opération" } }),
-  /** Le groupe tombe dans l'embuscade de la route du trajet terrestre en cours (`MapRouteTrace.ambush`), que tend la `bande`
-   *  nommée, ses hommes sous leurs gabarits. EDOC 08 l.227 ; DSLF 113 l.27, l.36-37 */
+  /** Le groupe tombe dans l'embuscade de la route du trajet en cours (`MapRouteTrace.ambush`), que tend la `bande`
+   *  nommée, ses hommes sous leurs gabarits ; hors d'un trajet, la `bande` survient dans la scène du groupe
+   *  (`noyau/bandeEnScene.ts`). EDOC 08 l.227 ; DSLF 113 l.27, l.36-37 ; LRC 093 l.55 */
   embuscadeDeRoute: nommerChamps(z.strictObject({
     op: z.literal('embuscadeDeRoute'), surpris: z.boolean(),
     bande: listeSansCle(z.array(ref('creature', { count: nommerNoeud(z.lazy(() => formulaSchema), { nom: 'effectif' }), gabarits: nommerNoeud(listeSansCle(z.array(ref('gabaritDeCreature')).min(1)).optional(), { nom: 'gabarits' }) })).min(1)).optional(),
-  }), { op: { label: "opération" }, surpris: { label: "groupe surpris" }, bande: { label: "bande", hint: "Vide : ceux que tirent les dangers de la route" } }),
+  }), { op: { label: "opération" }, surpris: { label: "groupe surpris" }, bande: { label: "bande", hint: "Vide : ceux que tirent les dangers de la route ; exigée dans une scène" } }),
   /** Le lieu fragile où se tient le héros visé est mis en jeu par `acte` (`risquerLeLieu`), son score d'abord relevé de `plus`.
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
   /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.137-139 */
   perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
-  /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
-   *  LDB 51 l.215 */
-  jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
+  /** Le trajet en cours prend un jour de retard, ou `heures` : sur terre, l'horloge, l'Exposition et la contagion de ce temps
+   *  de route ; sur le fleuve, des heures de la journée. LDB 51 l.215 ; MSRC 06 l.124 */
+  jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard'), heures: z.number().int().min(1).optional() }), { op: { label: "opération" }, heures: { label: "heures perdues", hint: "Absentes : un jour entier" } }),
   /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`EtatDEtape.montureEnFuite`), ou une bête au Trait
    *  `auTrait` qui suit le héros porteur du Flow, sous le temps de l'Étape. EDOC 08 l.233 ; Lustria 83 l.56 */
   montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite'), auTrait: ref('trait').optional() }), { op: { label: "opération" }, auTrait: { label: "une bête à ce Trait du héros qui a fait le Test" } }),

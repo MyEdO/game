@@ -413,7 +413,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(0);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     // UN seul dé tombé : la séquence est tronquée à l'étape courante (3 étapes construites, 1 gardée).
     expect(steps).toHaveLength(1);
     expect(steps[0].result?.roll).toBeGreaterThan(0);
@@ -427,7 +427,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(-1);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(steps).toHaveLength(3);
     expect(get().travelPlan!.interrupted).toBe(false);
     expect(get().journal).toEqual([
@@ -441,7 +441,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
       planSur(route);
       set({ journal: [] });
       seedBattleRng(5);
-      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!
+      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!
         .map((s2) => ({ qui: String(s2.label), de: s2.result!.roll }));
     };
     const base = routeAvecPerils(-1).perils!;
@@ -459,7 +459,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(get().journal).toEqual([J('P0', 'évité', steps[0]), J('P1', 'évité', steps[1]), J('P2', 'évité', steps[2])]);
   });
 });

@@ -12195,6 +12195,12 @@
           }
         ]
       }
+    ],
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 7
+      }
     ]
   },
   {
@@ -12727,6 +12733,12 @@
             "id": "determine"
           }
         ]
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "rat-cornu",
+        "page": 7
       }
     ]
   },
@@ -128272,5 +128284,2719 @@
     "provenanceDesMilieux": {
       "maison": "Elle vit auprès des Gobelins des Forêts (TT 11 l.292), en forêt."
     }
+  },
+  {
+    "id": "elias-answell",
+    "type": "creatures",
+    "label": "Elias Answell",
+    "titre": "Négociant et chef de bord humain (Argent 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 41,
+      "initiative": 44,
+      "agilite": 38,
+      "dexterite": 41,
+      "intelligence": 35,
+      "force-mentale": 41,
+      "sociabilite": 49,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 41
+      },
+      {
+        "id": "esquive",
+        "value": 48
+      },
+      {
+        "id": "marchandage",
+        "value": 57
+      },
+      {
+        "id": "natation",
+        "value": 53
+      },
+      {
+        "id": "ramer",
+        "value": 51
+      },
+      {
+        "id": "ragot",
+        "value": 58
+      },
+      {
+        "id": "resistance",
+        "value": 51
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 45
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 66
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "destinee",
+        "prediction": "N'a de maître que la rivière"
+      },
+      {
+        "id": "flairer-les-ennuis"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "boulier"
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "ration-nourriture-preservee",
+        "spec": "bocal de poisson vorace mariné",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elias-answell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8d83b87915a8bacc"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 51,
+      "note": "MSRC 10 l.28"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "mia-answell",
+    "type": "creatures",
+    "label": "Mia Answell",
+    "titre": "Canotier humain (Argent 1)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 41,
+      "initiative": 37,
+      "agilite": 33,
+      "dexterite": 38,
+      "intelligence": 26,
+      "force-mentale": 35,
+      "sociabilite": 25,
+      "B": 14
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 36
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 37
+      },
+      {
+        "id": "ragot",
+        "value": 35
+      },
+      {
+        "id": "ramer",
+        "value": 44
+      },
+      {
+        "id": "resistance",
+        "value": 46
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 46
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Tes larmes viendront saler l'eau du Reik"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Fâcheuse tendance à se croire tout permis",
+        "nature": "intangible"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mia-answell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9eda619c09087b21"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 51,
+      "note": "MSRC 10 l.50"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sofia-fischer",
+    "type": "creatures",
+    "label": "Sofia Fischer",
+    "titre": "Alevin humain (Bronze 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 33,
+      "force": 36,
+      "endurance": 30,
+      "initiative": 44,
+      "agilite": 33,
+      "dexterite": 41,
+      "intelligence": 35,
+      "force-mentale": 41,
+      "sociabilite": 49,
+      "B": 13
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 43
+      },
+      {
+        "id": "esquive",
+        "value": 43
+      },
+      {
+        "id": "natation",
+        "value": 52
+      },
+      {
+        "id": "ragot",
+        "value": 51
+      },
+      {
+        "id": "ramer",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 46
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 46
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 41
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Comme les étoiles dans le ciel"
+      },
+      {
+        "id": "nageur-endurant"
+      },
+      {
+        "id": "pecheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "canne-a-peche"
+      },
+      {
+        "id": "appats"
+      },
+      {
+        "label": "Dette considérable",
+        "nature": "intangible"
+      },
+      {
+        "id": "jambieres-en-cuir"
+      },
+      {
+        "id": "seau"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sofia-fischer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f285f351604f49e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 52,
+      "note": "MSRC 10 l.79"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "uwe-wasserhund",
+    "type": "creatures",
+    "label": "Uwe Wasserhund",
+    "titre": "Héritier humain (Or 1)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 32,
+      "force": 33,
+      "endurance": 34,
+      "initiative": 26,
+      "agilite": 31,
+      "dexterite": 25,
+      "intelligence": 31,
+      "force-mentale": 26,
+      "sociabilite": 28,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "fleuret"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "value": 55
+      },
+      {
+        "id": "intimidation",
+        "value": 34
+      },
+      {
+        "id": "pari",
+        "value": 33
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 41
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "value": 36
+      },
+      {
+        "id": "subornation",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Au milieu des parfums raffinés, il s'étouffa"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "noblesse"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "nobles"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bijoux"
+      },
+      {
+        "id": "fleuret"
+      },
+      {
+        "id": "costume-de-cour"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "uwe-wasserhund",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ac761adc6dc8ff21"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 10 l.104"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "emelia-luneburg",
+    "type": "creatures",
+    "label": "Altgräfin Emelia Luneburg",
+    "titre": "Magnat humain (Or 5)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 46,
+      "force": 24,
+      "endurance": 33,
+      "initiative": 41,
+      "agilite": 32,
+      "dexterite": 36,
+      "intelligence": 28,
+      "force-mentale": 45,
+      "sociabilite": 41,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "tromblon",
+        "range": 20
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 34
+      },
+      {
+        "id": "musicien",
+        "spec": "luth",
+        "value": 37
+      },
+      {
+        "id": "pari",
+        "value": 33
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 63
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 43
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique",
+        "value": 35
+      },
+      {
+        "id": "subornation",
+        "value": 52
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Poudre et fumée, tu te tords et t'étouffes"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Bateau de plaisance",
+        "nature": "vehicule"
+      },
+      {
+        "id": "bijoux"
+      },
+      {
+        "id": "costume-de-cour"
+      },
+      {
+        "id": "tromblon"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 6
+        }
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 200
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "altgrafin-emelia-luneburg",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b16a15f99d3b7b3e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 54,
+      "note": "MSRC 10 l.129"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "simone-l-escalier",
+    "type": "creatures",
+    "label": "Simone L'Escalier",
+    "titre": "Musicien de rues humain (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 33,
+      "force": 26,
+      "endurance": 34,
+      "initiative": 44,
+      "agilite": 35,
+      "dexterite": 38,
+      "intelligence": 29,
+      "force-mentale": 31,
+      "sociabilite": 38,
+      "B": 11
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 46
+      },
+      {
+        "id": "divertissement",
+        "spec": "interpretation",
+        "value": 50
+      },
+      {
+        "id": "escamotage",
+        "value": 48
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 41
+      },
+      {
+        "id": "musicien",
+        "spec": "harpe",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 47
+      }
+    ],
+    "talents": [
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "noblesse"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bol"
+      },
+      {
+        "id": "costume",
+        "spec": "de troubadour"
+      },
+      {
+        "id": "instrument",
+        "spec": "magnifique harpe elfique"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "simone-l-escalier",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "481f7a6db96109b6"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 10 l.168"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sigrund-dopplewasser",
+    "type": "creatures",
+    "label": "Sigrund Dopplewasser",
+    "titre": "Filou humain (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": 46,
+      "force": 24,
+      "endurance": 33,
+      "initiative": 41,
+      "agilite": 32,
+      "dexterite": 36,
+      "intelligence": 28,
+      "force-mentale": 45,
+      "sociabilite": 41,
+      "B": 12
+    },
+    "traits": [],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 56
+      },
+      {
+        "id": "escamotage",
+        "value": 44
+      },
+      {
+        "id": "marchandage",
+        "value": 53
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "subornation",
+        "value": 56
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Médecin, trompe-toi toi-même"
+      },
+      {
+        "id": "lire-ecrire"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "rhum-tord-boyaux",
+        "spec": "de Wittgendorf"
+      },
+      {
+        "id": "sac-a-dos",
+        "spec": "rempli de matériel « médical »"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sigrund-dopplewasser",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d687276ce6b5d575"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 56,
+      "note": "MSRC 10 l.195"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "sven-barbedrue",
+    "type": "creatures",
+    "label": "Sven Barbedrue",
+    "titre": "Ingénieur nain (Argent 2)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 31,
+      "force": 43,
+      "endurance": 42,
+      "initiative": 32,
+      "agilite": 21,
+      "dexterite": 34,
+      "intelligence": 36,
+      "force-mentale": 52,
+      "sociabilite": 22,
+      "B": 17
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "pistolet",
+        "range": 20
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 43
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid",
+        "value": 56
+      },
+      {
+        "id": "metier",
+        "spec": "ingenieur",
+        "value": 53
+      },
+      {
+        "id": "perception",
+        "value": 37
+      },
+      {
+        "id": "projectiles",
+        "spec": "ingenierie",
+        "value": 43
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 38
+      },
+      {
+        "id": "resistance",
+        "value": 48
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 53
+      },
+      {
+        "id": "savoir",
+        "spec": "ingenierie",
+        "value": 46
+      }
+    ],
+    "talents": [
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "livre-ingenierie",
+        "spec": "Sempiternels labeurs nautiques II"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "ingenieur"
+      },
+      {
+        "id": "pistolet-a-repetition"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sven-barbedrue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7014ba644aab90a5"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 10 l.226"
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
+    "id": "bella-siffletdecorne",
+    "type": "creatures",
+    "label": "Bella Siffletdecorne",
+    "titre": "Étudiant halfling (Bronze 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 32,
+      "force": 43,
+      "endurance": 42,
+      "initiative": 32,
+      "agilite": 21,
+      "dexterite": 34,
+      "intelligence": 36,
+      "force-mentale": 33,
+      "sociabilite": 32,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 46
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 49
+      },
+      {
+        "id": "marchandage",
+        "value": 41
+      },
+      {
+        "id": "pari",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 39
+      },
+      {
+        "id": "recherche",
+        "value": 51
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 44
+      },
+      {
+        "id": "savoir",
+        "spec": "chaos",
+        "value": 51
+      }
+    ],
+    "talents": [
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "resistance",
+        "spec": "chaos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "livre",
+        "spec": "De l'importance de rester à l'écart"
+      },
+      {
+        "id": "necessaire-d-ecriture"
+      },
+      {
+        "label": "Peur diffuse",
+        "nature": "intangible"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bella-siffletdecorne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b5372c1310c13b2c"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 58,
+      "note": "MSRC 10 l.265"
+    },
+    "appearance": {
+      "species": "halfling"
+    },
+    "grantGroups": [
+      "halfling"
+    ]
+  },
+  {
+    "id": "agrin-losburg",
+    "type": "creatures",
+    "label": "Agrin Losburg",
+    "titre": "Zélote humain (Bronze 0)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": 33,
+      "force": 32,
+      "endurance": 51,
+      "initiative": 33,
+      "agilite": 28,
+      "dexterite": 22,
+      "intelligence": 34,
+      "force-mentale": 72,
+      "sociabilite": 36,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "fleau"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau",
+        "value": 52
+      },
+      {
+        "id": "esquive",
+        "value": 34
+      },
+      {
+        "id": "guerison",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 41
+      },
+      {
+        "id": "intuition",
+        "value": 43
+      },
+      {
+        "id": "resistance",
+        "value": 72
+      },
+      {
+        "id": "savoir",
+        "spec": "sigmar",
+        "value": 39
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 53
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee",
+        "prediction": "Par la foi ta vie prolongée, par le doute ton âme livrée à Morr"
+      },
+      {
+        "id": "frenesie"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "fleau"
+      },
+      {
+        "id": "vetements",
+        "spec": "haillons"
+      },
+      {
+        "id": "onguents-apaisants",
+        "spec": "petit bocal soigneusement dissimulé"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pelerins",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "3f723900690e2667"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 59,
+      "note": "MSRC 10 l.294"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "krazold-poignefer",
+    "type": "creatures",
+    "label": "Krazold Poignefer",
+    "titre": "Guide fluvial nain (Bronze 4)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": 38,
+      "force": 41,
+      "endurance": 45,
+      "initiative": 33,
+      "agilite": 29,
+      "dexterite": 42,
+      "intelligence": 28,
+      "force-mentale": 42,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "gaffe-2"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "intuition",
+        "value": 38
+      },
+      {
+        "id": "natation",
+        "value": 46
+      },
+      {
+        "id": "perception",
+        "value": 37
+      },
+      {
+        "id": "ragot",
+        "value": 55
+      },
+      {
+        "id": "ramer",
+        "value": 52
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "region",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 45
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "carte",
+        "spec": "de la rivière"
+      },
+      {
+        "label": "Barge échouée « Attention en dessous »",
+        "nature": "vehicule"
+      },
+      {
+        "id": "gaffe-2"
+      },
+      {
+        "id": "lampe-tempete"
+      },
+      {
+        "id": "huile-de-lampe"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "krazold-poignefer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45e06448c8da1079"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 60,
+      "note": "MSRC 10 l.323"
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
+    "id": "bernhardt-dampfer",
+    "type": "creatures",
+    "label": "Bernhardt Dampfer",
+    "titre": "Chef de bord humain (Argent 3)",
+    "named": true,
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 36,
+      "capacite-de-tir": 29,
+      "force": 41,
+      "endurance": 45,
+      "initiative": 33,
+      "agilite": 35,
+      "dexterite": 28,
+      "intelligence": 29,
+      "force-mentale": 38,
+      "sociabilite": 31,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 9,
+        "arg": "arbalete",
+        "range": 60
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 42
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "natation",
+        "value": 55
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete",
+        "value": 34
+      },
+      {
+        "id": "ragot",
+        "value": 36
+      },
+      {
+        "id": "ramer",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "voies-fluviales",
+        "value": 41
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "coup-puissant"
+      },
+      {
+        "id": "destinee",
+        "prediction": "Un bec trempé dans le rouge scelle ton funeste destin"
+      },
+      {
+        "id": "marinier"
+      },
+      {
+        "id": "pecheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "outils-professionnels-charpentier"
+      },
+      {
+        "label": "La Maria Borger",
+        "nature": "vehicule"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 3
+        }
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 17
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 6
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bernhardt-dampfer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e674f82e7461ea5b"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 20,
+      "note": "MSRC 05 l.116"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "canotier-de-la-maria-borger",
+    "type": "creatures",
+    "label": "Canotier de la Maria Borger",
+    "titre": "Canotier humain (Argent 1)",
+    "folder": "Riverains",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 33,
+      "capacite-de-tir": 35,
+      "force": 35,
+      "endurance": 31,
+      "initiative": 34,
+      "agilite": 39,
+      "dexterite": 33,
+      "intelligence": 27,
+      "force-mentale": 25,
+      "sociabilite": 33,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 9,
+        "arg": "arbalete",
+        "range": 60
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 36
+      },
+      {
+        "id": "esquive",
+        "value": 44
+      },
+      {
+        "id": "natation",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 36
+      },
+      {
+        "id": "ramer",
+        "value": 44
+      },
+      {
+        "id": "resistance",
+        "value": 34
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 36
+      },
+      {
+        "id": "voile",
+        "choix": true,
+        "value": 42
+      }
+    ],
+    "talents": [
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "epee"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hans-vollrat-reiner-et-karl-dampfer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ad2121d1077daa5a"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 21,
+      "note": "MSRC 05 l.135"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "riviere"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Métier des rivières."
+    }
+  },
+  {
+    "id": "graf-orlok",
+    "type": "creatures",
+    "label": "« Graf » Orlok",
+    "titre": "Noble vampire",
+    "named": true,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 60,
+      "capacite-de-tir": 40,
+      "force": 50,
+      "endurance": 40,
+      "initiative": 50,
+      "agilite": 70,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 60,
+      "sociabilite": 40,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "grimpant"
+      },
+      {
+        "id": "morsure",
+        "value": 8
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "vampirique"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "discretion",
+        "choix": "toutes",
+        "value": 80
+      },
+      {
+        "id": "langue",
+        "spec": "classique",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "estalien",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "tileen",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "histoire",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "vampires",
+        "value": 75
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "sceau-d-argent",
+        "spec": "sceau de la famille Orlok, en or massif"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "graf-orlok",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed1321c74e9d3b7a"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 21,
+      "note": "MSRC 05 l.161"
+    },
+    "appearance": {
+      "species": "vampire"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "genre": {
+      "id": "vampire"
+    }
+  },
+  {
+    "id": "wolmar-rotte",
+    "type": "creatures",
+    "label": "Wolmar Rotte",
+    "titre": "Charlatan humain (Bronze 5)",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 27,
+      "capacite-de-tir": 41,
+      "force": 29,
+      "endurance": 37,
+      "initiative": 36,
+      "agilite": 49,
+      "dexterite": 28,
+      "intelligence": 39,
+      "force-mentale": 29,
+      "sociabilite": 45,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 3,
+        "arg": "Poings",
+        "natural": true
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "mutation",
+        "arg": "accro-a-l-adrenaline"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "calme",
+        "value": 58
+      },
+      {
+        "id": "charme",
+        "value": 59
+      },
+      {
+        "id": "divertissement",
+        "spec": "interpretation",
+        "value": 59
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 54
+      },
+      {
+        "id": "escamotage",
+        "value": 54
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 46
+      },
+      {
+        "id": "marchandage",
+        "value": 54
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 46
+      },
+      {
+        "id": "ragot",
+        "value": 54
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "subornation",
+        "value": 54
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "chanceux",
+        "times": 3
+      },
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "mains-agiles"
+      },
+      {
+        "id": "maitrise-des-des"
+      },
+      {
+        "id": "tricheur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "paquet-de-cartes",
+        "spec": "marqué ou non"
+      },
+      {
+        "id": "des",
+        "spec": "pipés ou non"
+      },
+      {
+        "id": "document-legal",
+        "spec": "faux"
+      },
+      {
+        "id": "vetements",
+        "spec": "à poches secrètes",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "vetements",
+        "spec": "de qualité"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 10,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wolmar-rotte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "884862fda3980482"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 46,
+      "note": "EDOC 11 l.117"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "wilhelm-kind",
+    "type": "creatures",
+    "label": "Wilhelm Kind",
+    "titre": "Bandit humain (Bronze 1)",
+    "named": true,
+    "folder": "Pègre, guet et chasseurs de primes",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 37,
+      "capacite-de-tir": 32,
+      "force": 35,
+      "endurance": 34,
+      "initiative": 39,
+      "agilite": 36,
+      "dexterite": 33,
+      "intelligence": 29,
+      "force-mentale": 32,
+      "sociabilite": 45,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 41
+      },
+      {
+        "id": "calme",
+        "value": 37
+      },
+      {
+        "id": "charme",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 42
+      },
+      {
+        "id": "intimidation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 34
+      },
+      {
+        "id": "resistance",
+        "value": 39
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 39
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 34
+      }
+    ],
+    "talents": [
+      {
+        "id": "affable"
+      },
+      {
+        "id": "nomade"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "boite-a-amadou"
+      },
+      {
+        "label": "Bétail volé",
+        "nature": "bete"
+      },
+      {
+        "id": "arme-simple",
+        "spec": "outils de ferme volés"
+      },
+      {
+        "id": "sac-de-couchage"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 2,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wilhelm-kind",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "948d3df04a0f6b09"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 53,
+      "note": "EDOC 11 l.313"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ]
+  },
+  {
+    "id": "cultiste-du-croc-jaune",
+    "type": "creatures",
+    "label": "Cultiste du Croc Jaune",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 34,
+      "capacite-de-tir": 34,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 33,
+      "agilite": 32,
+      "dexterite": 35,
+      "intelligence": 28,
+      "force-mentale": 31,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 37
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 44
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 37
+      },
+      {
+        "id": "escalade",
+        "value": 45
+      },
+      {
+        "id": "intimidation",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "savoir",
+        "spec": "skavens",
+        "value": 38
+      }
+    ],
+    "talents": [
+      {
+        "id": "frappe-assommante"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "arme-simple",
+        "spec": "gourdin"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gardes-et-cultistes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "124c601fce2391be"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 97,
+      "note": "PDTC 66 l.53"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 9,
+        "note": "LRC 009 l.31"
+      }
+    }
+  },
+  {
+    "id": "cultiste-du-croc-jaune-lrc",
+    "type": "creatures",
+    "label": "Cultiste du Croc Jaune",
+    "titre": null,
+    "folder": "Cultistes, les égarés et les damnés",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "savoir",
+        "spec": "skavens",
+        "value": 40
+      }
+    ],
+    "talents": [],
+    "trappings": [
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "dague"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "rat-cornu",
+      "page": 9,
+      "note": "LRC 009 l.33"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "cultiste"
+    ],
+    "milieux": [
+      "ville",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "rat-cornu",
+        "page": 9,
+        "note": "LRC 009 l.31"
+      }
+    }
+  },
+  {
+    "id": "esclave-skaven",
+    "type": "creatures",
+    "label": "Esclave skaven",
+    "titre": null,
+    "folder": "Les ignobles hommes-rats",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 10,
+      "sociabilite": 10,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 25
+      }
+    ],
+    "talents": [
+      {
+        "id": "rat-d-egout"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "epee"
+      },
+      {
+        "id": "vetements",
+        "spec": "guenilles"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "008",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guerriers-skavens",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2183ffc7297e9142"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 7,
+      "note": "LRC 008 l.11"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
+    }
+  },
+  {
+    "id": "technomage-lrc",
+    "type": "creatures",
+    "label": "Technomage",
+    "titre": null,
+    "folder": "Les ignobles hommes-rats",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 45,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 45,
+      "agilite": 35,
+      "dexterite": 45,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 20,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "souterrains",
+        "value": 45
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "ingenieur",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "rat-d-egout"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels",
+        "spec": "ingenieur"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "008",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chefs-skavens",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dcb7111cf332bf6b"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 7,
+      "note": "LRC 008 l.89"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ],
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Il suit les skavens du LDB (LDB 84 l.69)."
+    }
+  },
+  {
+    "id": "griffe-kassee",
+    "type": "creatures",
+    "label": "Griffe-Kassée",
+    "titre": "Maître espion du clan Skryre",
+    "named": true,
+    "folder": "Les ignobles hommes-rats",
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 58,
+      "capacite-de-tir": 43,
+      "force": 32,
+      "endurance": 38,
+      "initiative": 59,
+      "agilite": 55,
+      "dexterite": 36,
+      "intelligence": 42,
+      "force-mentale": 32,
+      "sociabilite": 29,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "flechette",
+        "range": 10
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "morsure",
+        "value": 5
+      },
+      {
+        "id": "venin",
+        "arg": "complexe"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 67
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "parade",
+        "value": 62
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 52
+      },
+      {
+        "id": "projectiles",
+        "spec": "ingenierie",
+        "value": 51
+      }
+    ],
+    "talents": [
+      {
+        "id": "discret"
+      },
+      {
+        "id": "prevoyant"
+      },
+      {
+        "id": "tir-mortel"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "ingenieur"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "093",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "griffe-kassee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "07124373807986f4"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 141,
+      "note": "LRC 093 l.77"
+    },
+    "appearance": {
+      "species": "skaven"
+    },
+    "grantGroups": [
+      "skaven"
+    ]
   }
 ]

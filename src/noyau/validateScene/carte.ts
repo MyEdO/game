@@ -1,5 +1,5 @@
 /** La carte du monde : les scènes que visent ses lieux, ses routes et ses points d'intérêt, et ce qu'elles en attendent. */
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { worldMapSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { estVoieTerrestre } from '../../engine/coque';
 import { tailleEcrite } from '../../engine/croissances';
@@ -25,15 +25,21 @@ type Signaler = (refId: string, message: string) => void;
 
 const sceneDe = (p: ProjetValide, id: string | undefined): Scene | undefined => p.scenes.find((s) => s.id === id);
 
+/** Une rangée des `tables` peut-elle tendre une embuscade ? */
+const peuventTendreUneEmbuscade = (tables: readonly EntreeDuDataset<'effectTables'>[]): boolean =>
+  tables.some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
+
 /** Un tirage de la route `route` de la carte `carte` peut-il tendre une embuscade : une rangée de ses tables d'Étape, ou de
  *  celles de son jour, de son profil (`tableDuJourDuProfil`), de la pleine nature (`rencontresEnPleineNature`) ou du modèle
- *  (`perilDuJour`). MyEdO/game#7502 */
+ *  (`perilDuJour`), ou de celle qu'elle nomme pour son jour ou ses écluses. MyEdO/game#7502 ; MyEdO/game#6595 */
 function peutTomberDansUneEmbuscade(carte: WorldMap, route: Route, cat: Catalogue): boolean {
   const { tablesDEtape = [], tablesDuJour } = profilDeVoyageDeLaRoute(carte, route.id, cat);
   const dEtape = tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
   const duJour = tablesDuJour ? [tableDuJourDuProfil(carte, route, cat)?.table].filter((table) => table !== undefined) : perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
+  const nommees = [route.rencontres, route.rencontresALEcluse].flatMap((table) => (table && entreeDe('effectTables', table.id, cat)) ?? []);
+  if (route.rencontres) return peuventTendreUneEmbuscade([...dEtape, ...nommees]);
   const enPleineNature = (rencontresEnPleineNature(carte, route, true, cat)?.tables ?? []).flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
-  return [...dEtape, ...duJour, ...enPleineNature].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
+  return peuventTendreUneEmbuscade([...dEtape, ...duJour, ...enPleineNature, ...nommees]);
 }
 
 /** Le service `svc` du lieu `lieu` : sa scène, et qui y accueille à son Échelon. GMB 33 l.23 */

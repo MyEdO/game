@@ -140,7 +140,10 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     expect(get().journal.filter((l) => l.sorte === 'narration' && l.texte === 'La coque frôle un récif.')).toHaveLength(1);
   });
 
-  it('un péril d’auteur `transition` INTERROMPT la traversée (comme l’embuscade)', () => {
+  it.each([
+    ['INTERROMPT la traversée (comme l’embuscade)', undefined, 'ilot'],
+    ['ne remplace pas l’interruption qui attend déjà', { kind: 'effects', effects: [] }, 'port-a'],
+  ] as const)('un péril d’auteur `transition` %s', (_, interrupt, arrivee) => {
     const port = emptyScene('scene-test', 2, 2); port.id = 'port-a'; port.label = 'Port';
     const ilot = emptyScene('scene-test', 10, 10); ilot.id = 'ilot'; ilot.label = 'Îlot';
     const perilDeTransition: WorldMap = {
@@ -154,9 +157,10 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     runSeaDay(get, set);
     // Le péril d'auteur est une ÉTAPE de monde (#1426) : son dé se joue dans la cascade du jour, comme
     // celui du péril à 100 % du cas précédent — on la déroule jusqu'à ce que la traversée s'arrête.
-    for (let i = 0; i < 30 && get().pendingCascade && !get().travelPlan!.interrupted; i++) stepCascade();
+    if (interrupt) set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt } } as never);
+    for (let i = 0; i < 30 && get().pendingCascade && (interrupt || !get().travelPlan!.interrupted); i++) stepCascade();
     expect(get().travelPlan!.interrupted).toBe(true); // la traversée s’arrête sur le péril d’auteur
-    expect(get().scene!.id).toBe('ilot'); // la mer applique ses effets sur-le-champ
+    expect(get().scene!.id).toBe(arrivee); // la mer applique ses effets sur-le-champ
   });
 });
 

@@ -73,7 +73,7 @@ export const refus = {
   'refus.horsDuTrajet': 'Pas de trajet terrestre en cours.',
   'refus.horsDuTrajetParEtapes': 'Pas de trajet terrestre par Étapes en cours.',
   'refus.horsDEtape': 'Pas d’Étape de voyage terrestre en cours.',
-  'refus.horsDeLaJournee': 'Pas de journée de voyage terrestre en cours.',
+  'refus.horsDeLaJournee': 'Pas de journée de voyage en cours.',
   'refus.lieuSansIntegrite': 'Rien ne peut s’effondrer ici.',
   'refus.horsDeLaDescente': 'Pas de descente fluviale en cours.',
   'refus.etapeDejaOuverte': 'Une Étape du trajet est déjà ouverte.',

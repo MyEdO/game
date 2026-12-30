@@ -10,11 +10,14 @@ import { nommerChamps } from './meta';
 export const evenementDeRoundSchema = structureDuDomaine(nommerChamps(z.strictObject({
   round: z.number().int().min(1).optional(),
   when: conditionDeRencontreSchema.optional(),
+  /** Rejoué à l'ouverture de chaque Round, à compter de `round`. LRC 093 l.55 */
+  chaqueRound: z.literal(true).optional(),
   flow: sceneFlowSchema,
 }).superRefine((e, ctx) => {
   if (e.round === undefined && !e.when) ctx.addIssue({ code: 'custom', path: ['when'], message: 'un évènement sans Round attend une condition' });
 }), {
   round: { label: 'Round', hint: 'Absent : au premier Round qui s’ouvre quand la condition tient' },
   when: { label: 'condition' },
+  chaqueRound: { label: 'à chaque Round', hint: 'À compter de ce Round' },
   flow: { label: 'enchaînement', transparent: true },
 }), { raison: 'l’évènement de Round d’une rencontre, que seule la rencontre de la scène compose', ticket: 5211 });

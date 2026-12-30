@@ -46,7 +46,12 @@ import { applierDe } from './cascade';
 import { appliquerEnChaine, inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import { candidatsDeLEtape, composeRollLabel, libelleDuTeste, testeurPrevu } from './rollSeam';
 import { t } from '../i18n';
-import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
+import {
+  composer,
+  entreeDe,
+  collectionDuCatalogue,
+} from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -88,7 +93,7 @@ import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
-import { aguerrir, equipageDeBarge, mettreAQuai, perilsAEchouageCertain, type TrajetDuBanc } from './descente.testkit';
+import { aguerrir, equipageDeBarge, mettreAQuai, perilsAEchouageCertain, quai, riverMap, type TrajetDuBanc } from './descente.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
@@ -1793,8 +1798,8 @@ describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la m
 describe('rencontre du jour sur la rivière : la table que le modèle nomme pour la rivière (#6551)', () => {
   const rangee = (id: string) => ({ id, label: id, min: 1, max: 10 });
   /** Le jour sur la rivière sous l'édition `progression`, le dé du jour à la face de la route : la rangée tirée, aucune
-   *  sans dé du jour. */
-  const tireeSurLaRiviere = (progression?: '5e') => {
+   *  sans dé du jour. `avant` : ce qui survient avant le dé. */
+  const tireeSurLaRiviere = (progression?: '5e', avant?: () => void) => {
     launch(false, 45, { perilDie: 3 });
     if (progression) set({ party: get().party.map((h) => ({ ...h, progression })) });
     banc.recomposer(avecLesTablesDuJour(get().catalogue, [
@@ -1807,13 +1812,20 @@ describe('rencontre du jour sur la rivière : la table que le modèle nomme pour
     const duJour = buildRiverDayCascade(get, set, trajet).steps.find((s) => s.kind === 'rencontreDeVoyageDuJour');
     if (!duJour) return null;
     const tire = { ...duJour, table: { ...duJour.table!, result: { id: 'rencontre', roll: 3, die: 3, lines: [] } } };
-    const [tirage] = applierDe(tire.kind)!(get, set, tire, undefined, { steps: [tire], index: 0 })!.insert!;
+    avant?.();
+    const [tirage] = applierDe(tire.kind)!(get, set, tire, undefined, { steps: [tire], index: 0 })!.insert ?? [];
+    if (!tirage) return null;
     const table = garanti(entreeDe('effectTables', tirage.table!.tableId, get().catalogue), tirage.table!.tableId, 'table tirée');
     return { kind: tirage.kind, rangee: table.entries[0].id };
   };
 
   it('édition 5e : le dé du jour fait tirer la table de rivière du modèle', () => {
     expect(tireeSurLaRiviere('5e')).toEqual({ kind: 'rencontreDeVoyage', rangee: 'rangee-de-la-riviere' });
+  });
+
+  it('le bateau coulé, ou la journée interrompue par une embuscade qui attend, le dé du jour ne fait plus rien rencontrer', () => {
+    expect(tireeSurLaRiviere('5e', () => poserSurLaCoqueDuTrajet(banc, 'naufrage'))).toBeNull();
+    expect(tireeSurLaRiviere('5e', () => set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt: { kind: 'effects', effects: [] } } }))).toBeNull();
   });
 
   it('édition 4e : le modèle ne nomme aucune table pour la rivière, le jour fluvial ne tire rien', () => {
@@ -2065,6 +2077,17 @@ describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
     return applierDe('fleuve-ecluse-travaux')!(get, set, step, undefined, { steps: [step], index: 0 })?.insert ?? [];
   };
 
+  it('chaque écluse franchie tire une fois la table que la route nomme (MSRC 06 l.87-89 ; MyEdO/game#6595)', () => {
+    embarquer(2);
+    expect(manoeuvre(0, true)).toMatchObject({ genres: [], franchies: 1 });
+    embarquer(2);
+    const carte = get().worldMap!;
+    const id = garanti(collectionDuCatalogue('effectTables', get().catalogue).find((table) => table.nature === 'rencontre'), 'rencontre', 'table').id as Id<'table', 'tiree'>;
+    set({ worldMap: { ...carte, routes: carte.routes.map((r) => ({ ...r, rencontresALEcluse: { id } })) } });
+    expect(manoeuvre(0, true)).toMatchObject({ genres: ['rencontreDeVoyage'], franchies: 1 });
+    expect(manoeuvre(0, true)).toMatchObject({ genres: ['rencontreDeVoyage'], franchies: 2 });
+  });
+
   it('sans barreur au jour, qui manœuvre est au choix du groupe, le plus agile proposé (LDB 12 l.189)', () => {
     embarquer(1);
     set({ party: get().party.filter((h) => h.id !== 'r-gunnar') });
@@ -2250,6 +2273,16 @@ describe('les périls subis d’une table du jour', () => {
     expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuvePerilNavigation']);
   });
 
+  it('l’op `jourDeRetard` doit ses heures à la descente, une journée de navigation sans elles (MSRC 06 l.124)', () => {
+    const dues = (heures?: number) => {
+      devant(ALGUES);
+      set({ pendingCascade: null });
+      applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'jourDeRetard', ...(heures ? { heures } : {}) }] }]);
+      return get().travelPlan!.river!.heuresDues;
+    };
+    expect([dues(4), dues()]).toEqual([4, baseHoursPerDay(get().worldMap!)]);
+  });
+
   it('le navire du groupe garde l’État de sa coque jusqu’à un lieu où l’amarrer (SYL 09 l.137)', () => {
     devant(ALGUES);
     set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
@@ -2268,5 +2301,48 @@ describe('les périls subis d’une table du jour', () => {
       return hasCondition(get().travelPlan!.vehicle!, ALOURDI, get().catalogue);
     };
     expect([accoster(), accoster('simple')]).toEqual([true, false]);
+  });
+});
+
+describe('une péripétie de la route interrompt la descente, comme à terre (MyEdO/game#6595)', () => {
+  const SCENE = 'pont-croise';
+  /** Le jour ouvert d'une descente de `km` sur une route portant `extra`, les scènes du projet et celle de la péripétie. */
+  const descendre = (extra: Partial<MapRouteTrace>, km = 400): void => {
+    launch(false, km, extra);
+    get().chargerLeProjet({
+      scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf'), { ...quai(SCENE, 'Pont croisé'), encounters: [{ id: 'abordage', members: [] }] }],
+      entryId: 'quai-a', worldMap: riverMap(km, extra), projet: null,
+    });
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
+  };
+  const peripetie: NonNullable<MapRouteTrace['perils']>[number] = {
+    label: 'Barge en détresse', chance: 100, when: { kind: 'flag', expr: '!croisee' },
+    effects: [{ type: 'setFlag', flag: 'croisee', value: true }, { type: 'transition', scene: { id: SCENE } }],
+  };
+
+  it('elle se joue en plein jour, le récit acquitté ; la reprise finit la journée à la halte', () => {
+    descendre({ perils: [peripetie] });
+    const debut = get().gameTime;
+    expect(get().travelRecap).toMatchObject({ status: 'interrupted', then: { kind: 'effects' } });
+    expect(get().travelPlan?.interrupted).toBe(true);
+    get().fenetreFermer('recitDeVoyage');
+    expect([get().scene?.id, get().gameTime]).toEqual([SCENE, debut]);
+    get().reprendreLeVoyage();
+    expect(get().pendingRest?.travelHalt).toBe(true);
+    expect(get().travelPlan).toMatchObject({ interrupted: false, river: { daysAfloat: 1 } });
+    expect(get().travelPlan!.kmDone).toBeGreaterThan(0);
+  });
+
+  it('sa condition éteinte, elle ne se tire plus', () => {
+    descendre({ perils: [peripetie] });
+    get().fenetreFermer('recitDeVoyage');
+    expect(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.filter((s) => s.kind === 'perilDeScene')).toEqual([]);
+  });
+
+  it('l’embuscade de la route attend elle aussi le récit de la journée', () => {
+    descendre({ perils: [{ label: 'Pirates', chance: 100, effects: [{ type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: false }] }] }], ambush: { scene: { id: SCENE }, encounter: 'abordage' } });
+    expect(get().travelRecap).toMatchObject({ status: 'interrupted', then: { kind: 'ambush', scene: SCENE, encounter: 'abordage' } });
+    get().fenetreFermer('recitDeVoyage');
+    expect(get().scene?.id).toBe(SCENE);
   });
 });
