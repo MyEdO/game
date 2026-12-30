@@ -79,7 +79,7 @@ Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes
 | À cheval | 50 km |
 | En diligence express, qui change de chevaux en route | 100 km |
 | En barge, vers l'aval | 65 km |
-| En barge, vers l'amont | 25 km au plus |
+| En barge, vers l'amont | 24 km au plus |
 
 (CRB 076 l.175)
 
@@ -97,9 +97,11 @@ Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes
 | Barge, à la descente | ~40 miles | `CRB 076 l.175` |
 | Barge, à la remontée | 15 miles au plus | `CRB 076 l.175` |
 
-**Arbitrage maison** (révisable, #6977) : le courant donne 35 % vers l'aval et prend 48 % vers l'amont, ce qui mène la barge, 48 km
-par jour en eau morte, à 65 et 25 km (`CRB 076 l.175`), sous le « as much as half » de la barque (`CRB 032 l.69`). Rien sur un canal,
-ni sur la Bögen (`CRB 078 l.137`). Donnée : `src/data/regles.json › courant-des-rivieres`, variante du cœur 5e.
+**Arbitrage maison** (révisable, #6977) : le courant donne 35 % vers l'aval et prend 50 % vers l'amont, ce qui mène la barge, 48 km
+par jour en eau morte, à 65 et 24 km (`CRB 076 l.175`), dans le « as much as half » de la barque (`CRB 032 l.69`). Rien sur un canal,
+ni sur la Bögen (`CRB 078 l.137`). La surcharge (« overladen with goods », `CRB 032 l.69`) prend 10 % par palier du barème de
+`river-navigation.json`, 50 % au plus ; vers l'amont, seule compte la plus grande des deux pertes ; un passage payé n'est jamais
+surchargé. Donnée : `src/data/regles.json › courant-des-rivieres`, variante du cœur 5e.
 
 Ces valeurs supposent de bonnes routes ; leur réduction (route, météo, terrain) est laissée à l'appréciation (`CRB 076 l.177`) **[au MJ]**.
 

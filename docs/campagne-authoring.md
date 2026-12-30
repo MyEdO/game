@@ -72,7 +72,7 @@ persistance — chaque combat spawn une coque fraîche.
 - `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/voyageEnMer/`, cap `seaHeading`) ;
   `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`), et la route dit où va son eau : `aval: { id }`, celle de ses extrémités où elle descend, ou `sansCourant: true`
-  (canal, lac, cours trop lent), avec `provenances.courant`. Terrestre = table de péripéties + `inns` (relais d'auberge).
+  (canal, lac), avec `provenances.courant` ; `courantNegligeable: true` s'ajoute à l'`aval` d'une eau trop lente pour changer la vitesse. Terrestre = table de péripéties + `inns` (relais d'auberge).
 - `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
   son jet de météo d'étape prend le décalage de cette région. Sans région, la halte n'en a pas.

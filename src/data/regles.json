@@ -7029,8 +7029,12 @@
         },
         "courant": {
           "aval": 35,
-          "amont": 48,
-          "maison": "Le livre donne à la barge 40 milles par jour vers l’aval et 15 au plus vers l’amont (CRB 076 l.175), et à la barque « as much as half » en moins ou en plus (CRB 032 l.69) : ces taux mènent la barge, 48 km par jour en eau morte, à 65 et 25 km."
+          "amont": 50,
+          "surcharge": {
+            "parPalier": 10,
+            "plafond": 50
+          },
+          "maison": "Le livre donne à la barge 40 milles par jour vers l’aval et 15 au plus vers l’amont (CRB 076 l.175), et à la barque « as much as half » en moins, vers l’amont ou surchargée, ou en plus (CRB 032 l.69) : ces taux mènent la barge, 48 km par jour en eau morte, à 65 et 24 km. La surcharge prend 10 % par palier, 50 % au plus ; vers l’amont, seule compte la plus grande des deux pertes."
         }
       }
     ]

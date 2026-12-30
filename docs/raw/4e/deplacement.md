@@ -192,7 +192,8 @@ Ces règles s'appliquent en et hors combat.
 - Le livre donne ailleurs d'autres écarts : 25 % sur le Stir, qui remonte un ravin (MSR 06 l.46) ; 72 et 61 km par jour pour
   l'*Empereur Luitpold* (MSRC 18 l.39).
 - Donnée : `src/data/regles.json › courant-des-rivieres` ; le sens de l'eau est sur la route (`MapRoute.aval`,
-  `MapRoute.sansCourant`).
+  `MapRoute.courantNegligeable`, `MapRoute.sansCourant`). La dérive va vers l'aval (MSRC 07 l.38), sur la Bögen aussi ; nulle sans
+  courant.
 
 ---
 

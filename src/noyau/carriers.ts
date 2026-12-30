@@ -15,6 +15,7 @@ import { porteurLocalise } from './monde/carrier';
 import { ficheDuVivant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import type { NavirePossede, Possession } from '../engine/possession';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
@@ -157,6 +158,11 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
 
 /** La procédure de la première voie du navire de campagne, celle dont il lit le barème de surcharge. */
 const procedureDuNavire = (s: Pick<CarrierStateSlice, 'vessel'>, cat: Catalogue) => procedureDeLaVoie(premiereVoie(s.vessel?.vehicleId, cat), cat);
+
+/** La surcharge de `coque`, bateau d'une descente, quand elle est le navire de campagne ; `undefined` pour toute autre.
+ *  MSRC 07 l.182 ; CRB 032 l.69 */
+export const surchargeDuBateau = (s: CarrierStateSlice, coque: Combatant, cat: Catalogue): CargoOverload | undefined =>
+  s.vessel && estLeNavireDeCampagne(coque, s.vessel) ? cargoOverload(chargeDuNavireDeCampagne(s, cat), contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), 'fleuve', cat) : undefined;
 
 /** Le palier de surcharge (`cargoOverload`) du navire de campagne sous sa charge (`chargeDuNavireDeCampagne`) et `embarque`
  *  Enc de plus. MDG 12 l.70-79 */
