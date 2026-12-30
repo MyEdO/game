@@ -17580,6 +17580,10 @@
      },
      "facing": "S",
      "presetId": "edo-phillipe-descartes",
+     "tavernGame": {
+      "id": "imperatrice-ecarlate",
+      "stakeBrass": 24
+     },
      "dialogueId": {
       "id": "edo-ch1-phillipe"
      }
@@ -20442,8 +20446,23 @@
       },
       {
        "id": "apres",
-       "desc": "« Mes amis ! La route est longue, demain. Reposez-vous. »",
+       "desc": "« Mes amis ! Une autre partie ? Deux pistoles, pas une de plus. Vous m’avez appris la prudence. »",
+       "adapteDe": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 16,
+        "note": "EDO 01 l.200 · l.202"
+       },
        "choix": [
+        {
+         "id": "partie",
+         "label": "« Distribuez. »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "openTavernGames"
+          }
+         }
+        },
         {
          "id": "fin",
          "label": "S’éloigner."
@@ -23308,6 +23327,17 @@
      "start": {
       "id": "n"
      },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "edo-ch1-depart"
+       },
+       "noeud": {
+        "id": "attend"
+       }
+      }
+     ],
      "nodes": [
       {
        "id": "n",
@@ -23369,15 +23399,23 @@
         {
          "id": "partir",
          "label": "En route.",
+         "note": "Quatre pistoles par tête sur le toit, huit à l’intérieur.",
          "flow": {
           "kind": "sequence",
           "etapes": [
            {
-            "kind": "effet",
-            "effet": {
-             "type": "setTime",
-             "heure": 10,
-             "minute": 30
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!edo-ch1-depart"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "heure": 10,
+              "minute": 30
+             }
             }
            },
            {
@@ -23442,6 +23480,101 @@
        ]
       },
       {
+       "id": "attend",
+       "desc": "*Hultz est assis, Gunnar aussi. La voiture n’attend plus que vous.*\n\n« Quatre pistoles par tête sur le toit, huit dedans. Vous montez ? »",
+       "adapteDe": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 14,
+        "note": "EDO 01 l.142"
+       },
+       "choix": [
+        {
+         "id": "partir",
+         "label": "En route.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!edo-ch1-depart"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "heure": 10,
+              "minute": 30
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "edo-ch1-depart"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "edo-ch1-place-a-bord"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "edo-ch1-route",
+             "titre": "En route pour Altdorf",
+             "desc": "Rejoindre Altdorf par la grand-route.",
+             "adapteDe": {
+              "book": "ennemi-dans-l-ombre",
+              "page": 17,
+              "note": "EDO 01 l.247"
+             },
+             "vers": {
+              "lieu": {
+               "id": "croisee-des-chemins"
+              },
+              "who": "voiture-a-la-croisee"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "openWorldMap"
+            }
+           }
+          ]
+         }
+        },
+        {
+         "id": "sans-argent",
+         "label": "« Nous n’avons pas de quoi payer. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "money",
+           "atLeast": {
+            "silver": 16
+           }
+          }
+         },
+         "next": {
+          "id": "sans-argent"
+         }
+        },
+        {
+         "id": "fin",
+         "label": "Redescendre."
+        }
+       ]
+      },
+      {
        "id": "sans-argent",
        "desc": "*Gunnar compte les têtes, puis vos pièces, et renonce aux deux.*\n\n*Janna se penche par la portière. Dame Isolde donne une pistole par malle montée sur le toit. Sans les cogner.*\n\n*Il y a seize malles.*",
        "adapteDe": {
@@ -23496,11 +23629,18 @@
           "kind": "sequence",
           "etapes": [
            {
-            "kind": "effet",
-            "effet": {
-             "type": "setTime",
-             "heure": 10,
-             "minute": 30
+            "kind": "si",
+            "condition": {
+             "kind": "flag",
+             "expr": "!edo-ch1-depart"
+            },
+            "alors": {
+             "kind": "effet",
+             "effet": {
+              "type": "setTime",
+              "heure": 10,
+              "minute": 30
+             }
             }
            },
            {
@@ -39817,7 +39957,31 @@
      }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "edo-ch2-altdorf",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "*Des marais, pendant des heures. Puis des hameaux, puis des villages, puis des murs blancs d’un bout à l’autre de l’horizon. Au-dessus des murs, le Palais Impérial.*\n\n*La route passe sous la porte du Loup. Derrière, il y a plus de toits que vous n’en avez vu de toute votre vie, et des gens qui courent tous dans un sens différent.*",
+       "adapteDe": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 33,
+        "note": "EDO 03 l.5 · l.45"
+       },
+       "choix": [
+        {
+         "id": "fin",
+         "label": "Entrer dans Altdorf."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [
     {
      "id": "edo-ch1-entree-altdorf",
@@ -39843,6 +40007,22 @@
         "effet": {
          "type": "clearObjective",
          "id": "edo-ch1-route"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "clearObjective",
+         "id": "edo-ch2-sept-rayons"
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "startDialogue",
+         "dialogue": {
+          "id": "edo-ch2-altdorf"
+         }
         }
        }
       ]
@@ -40865,7 +41045,7 @@
       "x": 37,
       "y": 3
      },
-     "label": "Corps",
+     "label": "Le corps sous le buisson",
      "usable": {
       "actions": [
        {
@@ -43744,6 +43924,7 @@
      "creature": {
       "id": "cheval-de-trait"
      },
+     "label": "Le cheval de trait",
      "usable": {
       "actions": [
        {
@@ -43934,6 +44115,7 @@
      "creature": {
       "id": "cheval-de-trait"
      },
+     "label": "Le cheval de trait",
      "usable": {
       "actions": [
        {
@@ -44282,7 +44464,7 @@
      "creature": {
       "id": "cheval-de-trait"
      },
-     "label": "Cheval blessé"
+     "label": "Le cheval blessé"
     },
     {
      "id": "cheval-survivant",
@@ -47756,6 +47938,12 @@
           "book": "ennemi-dans-l-ombre",
           "page": 26,
           "note": "EDO 02 l.89"
+         },
+         "vers": {
+          "lieu": {
+           "id": "route-principale"
+          },
+          "who": "cadavre-kastor-lieberung"
          }
         }
        },
@@ -53126,6 +53314,13 @@
        {
         "id": "monter-a-bord",
         "label": "Monter à bord",
+        "when": {
+         "kind": "flag",
+         "expr": "edo-ch2-lendemain"
+        },
+        "refus": {
+         "texte": "Les cochers boivent dans la salle. Personne ne repartira avant demain matin."
+        },
         "flow": {
          "kind": "si",
          "condition": {
@@ -53508,13 +53703,7 @@
           "kind": "flag",
           "expr": "!edo-ch2-places-aux-quatre-saisons"
          },
-         "price": {
-          "montant": {
-           "brass": 240
-          },
-          "payeur": "groupe"
-         },
-         "note": "Vous finirez le voyage avec des cochers sobres.",
+         "note": "Vous finirez le voyage avec des cochers sobres. La place se paie au départ.",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -53848,6 +54037,13 @@
            {
             "kind": "effet",
             "effet": {
+             "type": "clearObjective",
+             "id": "edo-ch2-sept-rayons"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
              "type": "setObjective",
              "id": "edo-ch1-route",
              "titre": "En route pour Altdorf",
@@ -53905,6 +54101,13 @@
          "flow": {
           "kind": "sequence",
           "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "edo-ch2-sept-rayons"
+            }
+           },
            {
             "kind": "effet",
             "effet": {
@@ -53969,6 +54172,40 @@
            "id": "hultz-aux-sept-rayons"
           },
           "remove": true
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "delayedEffect",
+         "atHour": 5,
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "edo-ch2-lendemain"
+          }
+         }
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "setObjective",
+         "id": "edo-ch2-sept-rayons",
+         "titre": "Une nuit aux Sept Rayons",
+         "desc": "Passer la nuit à l’auberge, puis remonter en voiture : elle repart demain matin.",
+         "adapteDe": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 28,
+          "note": "EDO 02 l.184"
+         },
+         "vers": {
+          "lieu": {
+           "id": "auberge-des-sept-rayons"
+          },
+          "who": "sept-rayons-diligence-du-rochet"
          }
         }
        },

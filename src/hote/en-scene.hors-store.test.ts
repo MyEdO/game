@@ -149,8 +149,10 @@ describe('ce que le groupe voit et peut aborder', () => {
       jouer(banc, { type: 'setObjective', id: 'la-voir', titre: 'Voir Ada', desc: 'Elle attend.', vers: { lieu: { id: PORT }, who: 'ada' } } as Effect);
       return enScene(partie(banc))!.but!.aborder!.geste;
     };
-    expect([{ creature: { id: 'humain' } }, { vehicule: { id: 'diligence' } }, { creature: { id: 'cheval-de-trait' } }].map(gesteVers))
-      .toEqual([t('ecran.enScene.parler', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' })]);
+    for (const vue of [{}, { combat: { hiddenUntilCombat: true } }]) {
+      expect([{ creature: { id: 'humain' } }, { vehicule: { id: 'diligence' } }, { creature: { id: 'cheval-de-trait' } }].map((qui) => gesteVers({ ...qui, ...vue })))
+        .toEqual([t('ecran.enScene.parler', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' })]);
+    }
   });
 
   it('le plateau pose le meneur à la case du groupe et chaque compagnon à une case libre voisine', () => {

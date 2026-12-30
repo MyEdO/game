@@ -31,12 +31,11 @@ import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
 import { combatOuvert } from '../combatALEcran';
 import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
-import { type SujetDeConversation, offresDuLieu } from '../../../src/hote/enScene';
+import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
 import type { RegardAuComptoir } from '../../../src/hote/comptoirEnScene';
 import type { OngletDeFiche } from '../../kit/ficheDeScene';
 import type { ChoixDuPersonnage } from '../../../src/hote/herosPrets';
-import { fenetreADessiner } from '../../../src/hote/gestes';
 import { presserDevant } from '../touches';
 
 /** Le personnage que le joueur prend d'un fichier, ou qu'il y garde. MyEdO/game#5004 */
@@ -74,8 +73,8 @@ const jouerLeGeste = (seance: Seance, jeu: Jeu) => (preparerAuDomaine(seance, je
   // Un geste déroulé reste ouvert tant que la fiche ne change pas de porteur ; celui qui se confirme se referme.
   if (seance.deroule === 'poser-le-butin' || !(seance.panneau && 'fiche' in seance.panneau) || ('fiche' in jeu && jeu.fiche?.porteur !== seance.panneau.fiche.porteur)) seance.deroule = '';
   seance.renvoyer = false;
-  // Le choix qu'offrait une chose de la scène se referme au geste joué ; l'écran du lieu tient encore qui il aborde.
-  if (fenetreADessiner(etat(seance))?.disposition !== 'ecranDuLieu') seance.aborde = null;
+  // Le choix qu'offrait une chose de la scène se referme au geste joué ; toute autre personne abordée le reste.
+  if (choixAborde(etat(seance), seance.aborde)) seance.aborde = null;
   const la = seance.joueur.lieu();
   if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') seance.joueur.ouvrirLaCreation(seance.panneau).forEach((c) => poserLeCoup(seance, c));
   poserLeCoup(seance, jouerLeJeu(table(seance), jeu, seance.panneau));

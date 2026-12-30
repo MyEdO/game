@@ -15,6 +15,7 @@ import type { Jeu } from './etat';
 import { servicesDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { dialoguesDeLaScene } from './monde/scene';
+import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { pnjDeSceneEnVue } from './visionDuGroupe';
 import type { ResolvedPlaceService } from './worldMap';
 
@@ -44,8 +45,8 @@ export function metierEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   return service?.metier ? displayLabelForSex(sexe, service.metier, service.metierF) : (pnj.career !== habit && careerLabelFor(pnj, cat)) || null;
 }
 
-/** Le personnage `id` de la scène est-il quelqu'un à qui l'on parle ? Une voiture et une bête s'approchent. PUR. */
+/** Le personnage `id` de la scène, en vue ou non, est-il quelqu'un à qui l'on parle ? Une voiture et une bête s'approchent. PUR. */
 export function estUnePersonneEnScene(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): boolean {
-  const pnj = pnjDeSceneEnVue(s, id);
+  const pnj = pnjDeSceneHorsRencontre(s, id, null);
   return s.scene?.entities.find((e) => e.id === id)?.kind === 'personnage' && !(pnj && (isVehicle(pnj) || estUnAnimal(pnj, catalogueDu(s))));
 }

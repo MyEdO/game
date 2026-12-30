@@ -454,9 +454,12 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
-/** Ce que l'entité abordée offre à choisir, à portée du groupe (`choixDExploration`) ; `null` sans choix. */
+/** Le choix qu'offre l'entité abordée, à portée du groupe (`choixDExploration`) ; `null` sans choix. */
+export const choixAborde = (s: Partie, aborde: string | null) => (aborde === null ? null : choixDExploration(s, aborde));
+
+/** La question du choix que l'entité abordée offre (`choixAborde`) ; `null` sans choix. */
 function choixEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
-  const choix = aborde === null ? null : choixDExploration(s, aborde);
+  const choix = choixAborde(s, aborde);
   if (!choix) return null;
   return {
     orateur: { id: choix.porteurId, nom: choix.porteurLabel ?? '', visage: estUnePersonneEnScene(s, choix.porteurId) },
