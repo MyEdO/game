@@ -208,7 +208,7 @@ export interface CascadeStepMeta {
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
   severite?: number;
-  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.89 */
+  /** La Blessure critique que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;
   /** La Blessure critique ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;

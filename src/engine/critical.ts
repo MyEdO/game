@@ -118,7 +118,7 @@ export interface CriticalResolved {
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.89 */
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.87 */
   naturel?: number;
 }
 
@@ -400,7 +400,7 @@ export type TirageDuCritique = {
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
 } | {
-  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.89 */
+  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.87 */
   entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
 };
 

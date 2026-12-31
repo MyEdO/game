@@ -4922,7 +4922,7 @@
         }
       }
     ],
-    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 41 l.64) : le poison est toujours là."
+    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 41 l.60) : le poison est toujours là."
   },
   {
     "id": "rocher",
@@ -11954,7 +11954,7 @@
       }
     ],
     "roundsDeTraitement": 2,
-    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.333), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.306)."
+    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.333), une prière (LDB 43 l.97) ou une Focalisation (LDB 46 l.147)."
   },
   {
     "id": "necessaire-d-ecriture",

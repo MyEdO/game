@@ -15,6 +15,9 @@
 // 88 de LDB 08 a décalé la fin du chapitre de +44 lignes, 7 réfs committées tombées sur du vide ou sur
 // un autre paragraphe). Stock PROPRE (`scripts/raw/empty-line-code-refs-stock.json`, même écart) pour
 // que l'un des deux contrôles ne dilue pas la tolérance de l'autre.
+// TROISIÈME contrôle, sans stock (#3129) : une phrase du livre que le citant met entre guillemets contre sa réf
+// (`« … » (<ABRÉV> NN l.X)`, `« … », <ABRÉV> NN l.X`, `<ABRÉV> NN l.X : « … »`) se lit à la ligne citée, ou au titre qui
+// la coiffe. Angles morts : une réf sans phrase citée, et une phrase que le chapitre n'écrit nulle part à la lettre.
 // Les deux stocks sont soldés (#583, #1898). Soldé, le stock est un fichier ABSENT, lu comme zéro entrée
 // (`lireEntreesDeSite`) : tolérance ZÉRO. Il se régénère par
 // `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-code-refs.mjs` ; un site différé y entre
@@ -23,12 +26,13 @@
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, ancresDuSuffixe, ancresVides, borneHaute, texteDuChapitre, bookOf } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, ancresVides, borneHaute, texteDuChapitre, bookOf, normalize, ELLIPSIS_SENTINEL } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { buildIndex, offsetToLine, porterLaLigne } from './reanchor.mjs'
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'dead-code-refs-stock.json')
 export const EMPTY_LINE_STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'empty-line-code-refs-stock.json')
@@ -112,6 +116,74 @@ export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, lecteur = LECT
   return vides
 }
 
+/** Le nombre de mots sous lequel une phrase citée est un mot du livre, que son chapitre écrit partout. */
+const MOTS_D_UNE_PHRASE = 3
+/** Ce qui sépare une phrase citée de la réf qui la suit, puis une réf de la phrase qu'elle annonce. */
+const PUIS_LA_REF = /^[\s,*`]*\(?`?$/
+const PUIS_LA_PHRASE = /^`?\)?\s*:\s*$/
+/** Un titre de chapitre extrait : `# …`, ou une ligne entière en gras. */
+const TITRE = /^(?:<span[^>]*><\/span>)?(?:#+ |\*\*[^*]+\*\*:?$)/
+/** Une ligne citée porte le titre qui la coiffe, et celui de la section de ce titre. */
+const TITRES_LUS = 2
+
+/** Les phrases citées de la ligne `ln` contre leur réf : `{ phrase, abbr, ch, full, ancres }`, `ancres` étant tout ce que
+ *  la ligne cite de ce chapitre, continuations comprises. PUR. */
+function* phrasesCitees(ln) {
+  if (!ln.includes('»')) return
+  const refs = porterLaLigne(ln, () => ({ change: false })).sites.map(({ s }) => s).sort((a, b) => a.index - b.index)
+  const nommees = refs.filter((r) => /^\w/.test(r.full) && !r.full.startsWith('l.'))
+  for (const m of ln.matchAll(/«([^«»]+)»/g)) {
+    const fin = m.index + m[0].length
+    const ref = nommees.find((r) => r.index >= fin && PUIS_LA_REF.test(ln.slice(fin, r.index)))
+      ?? nommees.find((r) => r.index < m.index && PUIS_LA_PHRASE.test(ln.slice(r.index + r.full.length, m.index)))
+    if (!ref) continue
+    const ancres = refs.filter((r) => r.abbr === ref.abbr && Number(r.ch) === Number(ref.ch)).flatMap((r) => ancresDuSuffixe(r.depart, r.suffix))
+    yield { phrase: m[1], abbr: ref.abbr, ch: ref.ch, full: ref.full, ancres }
+  }
+}
+
+/** Parcourt `racines` et retourne les phrases citées que le chapitre de leur réf écrit ailleurs qu'à la ligne citée :
+ *  `{ fichier, row, ref, phrase, trouvees }`, `trouvees` étant les lignes qui la portent. */
+export function scanPhrasesMalAncrees(racines = RACINES_CITANTES, lecteur = LECTEUR_DU_DISQUE) {
+  const chapitreDe = lignesDuLecteur(lecteur)
+  const index = new Map()
+  const indexDe = (lignes) => index.get(lignes) ?? index.set(lignes, buildIndex(lignes)).get(lignes)
+  const mal = []
+  for (const f of fichiersCitants(racines)) {
+    const rel = f.split('\\').join('/')
+    readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
+      for (const { phrase, abbr, ch, full, ancres } of phrasesCitees(ln)) {
+        const lignes = chapitreDe(abbr, ch)?.lignes
+        if (!lignes) continue
+        const segments = normalize(phrase).split(ELLIPSIS_SENTINEL).map((s) => s.trim()).filter((s) => s.split(' ').length >= MOTS_D_UNE_PHRASE)
+        const { joined, lineStartOffset } = indexDe(lignes)
+        const trouvees = segments.flatMap((s) => plagesDe(joined, s, lineStartOffset))
+        if (!trouvees.length) continue
+        const lues = ancres.flatMap(([lo, hi]) => [[lo, hi], ...titresDe(lignes, lo)])
+        if (trouvees.some(([a, b]) => lues.some(([lo, hi]) => a <= hi && b >= lo))) continue
+        mal.push({ fichier: rel, row: i + 1, ref: full, phrase: phrase.trim(), trouvees: [...new Set(trouvees.map(([a]) => a))] })
+      }
+    })
+  }
+  return mal
+}
+
+/** Les plages de lignes où le chapitre `joined` (`buildIndex`) écrit `segment`. PUR. */
+function plagesDe(joined, segment, lineStartOffset) {
+  const out = []
+  for (let i = joined.indexOf(segment); i !== -1; i = joined.indexOf(segment, i + 1)) {
+    out.push([offsetToLine(i, lineStartOffset), offsetToLine(i + segment.length - 1, lineStartOffset)])
+  }
+  return out
+}
+
+/** Les titres qui coiffent la ligne `l` de `lignes`, en plages d'une ligne. PUR. */
+function titresDe(lignes, l) {
+  const out = []
+  for (let k = l - 1; k >= 0 && out.length < TITRES_LUS; k--) if (TITRE.test(lignes[k] ?? '')) out.push([k + 1, k + 1])
+  return out
+}
+
 /** Les SITES de réfs du code : le fichier et la réf, rien d'autre (la mesure porte aussi la ligne, le
  *  livre, le chapitre et la cause, qui ne sont pas l'identité du site).
  * @param {readonly import('../guards/lib/stock.mjs').Site[]} refs
@@ -189,7 +261,14 @@ function main() {
     process.exitCode = 1
   }
 
-  if (!neuves.length && !perimees.length && !neuvesV.length && !perimeesV.length) console.log('OK — cliquets alignés, aucune régression.')
+  const mal = scanPhrasesMalAncrees()
+  console.log(`phrases du livre citées contre une ligne qui ne les porte pas : ${mal.length} site(s)`)
+  for (const p of mal) {
+    console.log(`  ${p.fichier}:${p.row} — ${p.ref} : « ${p.phrase} » se lit l.${p.trouvees.join(', l.')}`)
+    process.exitCode = 1
+  }
+
+  if (!mal.length && !neuves.length && !perimees.length && !neuvesV.length && !perimeesV.length) console.log('OK — cliquets alignés, aucune régression.')
 }
 
 if (import.meta.main) {

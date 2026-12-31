@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort change à un Test, lu à chaque porte où le Test se jette : la partie adverse d'une défense et d'une opposition,
  * la relance gratuite de l'IA et d'une attaque manquée, les deux dés des chances annoncées, l'Empoignade, le réveil, la durée
- * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 27 l.175 ; VDM 45 l.187 ; VDM 57 l.125 ; LDB 41 l.64 ;
+ * surincantée et la Zone jouée hors combat. LDB 43 l.204 ; VDM 27 l.177 ; VDM 45 l.187 ; VDM 57 l.125 ; LDB 41 l.64 ;
  * LDB 47 l.15, l.28, l.275 ; LDB 48 l.157, l.252 ; VDM 63 l.303 ; ADE3 47 l.57
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -108,7 +108,7 @@ describe('la partie adverse, à chaque porte où l’on s’oppose', () => {
     expect([cible(e1) - nus[0], cible(e2) - nus[1]]).toEqual([10, 0]);
   });
 
-  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 27 l.175)', (skill, attendu) => {
+  it.each([['charme', 10], ['intimidation', 10], ['intuition', 0]])('résister à %s d’un autre : %i au bonus d’influence (VDM 27 l.177)', (skill, attendu) => {
     const cible = (op?: object) => {
       enCombat();
       if (op) poser('h1', op);

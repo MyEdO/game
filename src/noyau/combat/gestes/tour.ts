@@ -118,7 +118,7 @@ export function gestesDuTour(get: Get, set: Set) {
       maybeRunEnemyTurn(get, set);
     },
     prendreLaDefensive: () => {
-      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.118)
+      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.108-110)
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);

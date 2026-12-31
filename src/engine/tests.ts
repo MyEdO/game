@@ -219,7 +219,7 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique auquel il résiste. LDB 10 l.1045, l.1073 */
   readonly sense?: PairedSense;
   readonly psychGroups?: readonly string[];
-  /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 45 l.204 */
+  /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 45 l.208 */
   readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation };
   /** L'arme que le Test emploie, à l'attaque ou à la Parade. LDB 10 l.477 ; AA 86 l.23 ; LRCC 21 l.39 */
   readonly arme?: Weapon;
@@ -248,7 +248,7 @@ export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
     ...(p.sense ? { sense: p.sense } : {}), ...(p.psychGroups?.length ? { psychGroups: p.psychGroups } : {}), ...(p.arme ? { arme: p.arme } : {}), ...(p.attaque ? { attaque: p.attaque } : {}), ...(p.etendu ? { etendu: true } : {}) };
 }
 
-/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.175). */
+/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.177). */
 const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise

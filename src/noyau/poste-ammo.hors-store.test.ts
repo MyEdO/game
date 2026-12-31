@@ -274,7 +274,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 58 l.29) — tous les se
     draineCascade(get);
     const blessures = (id: string) => get().battle!.combatants.find((c) => c.id === id)!.wounds.current;
     expect(blessures('chef')).toBeLessThan(12); // le tireur encaisse (Bras principal)
-    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (MDG 58 l.27)
+    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (MDG 58 l.29)
   });
 
   it('arme SANS Arme d’équipe → l’Incident ne frappe que le tireur (règle LDB inchangée)', () => {

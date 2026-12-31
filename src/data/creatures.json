@@ -134989,7 +134989,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 57 l.197"
+      "note": "VDM 57 l.199"
     },
     "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
     "appearance": {
@@ -135001,7 +135001,7 @@
     "provenanceDesMilieux": {
       "maison": "Chien né d’un Sort : jamais rencontré au hasard."
     },
-    "sansRecolte": "Une ombre, sans chair ni os (VDM 57 l.197)."
+    "sansRecolte": "Une ombre, sans chair ni os (VDM 57 l.199)."
   },
   {
     "id": "elementaire-de-l-atre",

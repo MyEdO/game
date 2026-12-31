@@ -103,7 +103,7 @@ export interface TirEnAire {
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
    *  (tir direct/bordée — STRICTEMENT inchangé). Présent : l'Explosion frappe tout le rayon autour de la case. */
   center?: Pt;
-  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 41 l.80 */
+  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 41 l.82 */
   ciblesPayees?: number;
   /** La munition tirée. EW 19 l.58 */
   munition?: ItemInstance;
@@ -311,7 +311,7 @@ function aireDuTirDeZone(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor:
 }
 
 /** L'Explosion de l'arme du tir, ceux qu'elle prend, la cible primaire à part, ses cibles payées seules, et ceux que son jet
- *  traverse ; sur une coque à `souffle`, les seuls exposés (`exposesAuSouffle`). LDB 62 l.252 ; CRB 086 l.212 ; ADE I 41 l.80 ;
+ *  traverse ; sur une coque à `souffle`, les seuls exposés (`exposesAuSouffle`). LDB 62 l.252 ; CRB 086 l.212 ; ADE I 41 l.82 ;
  *  EW 19 l.66 ; EER 014 l.85 */
 function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor: (qualite: ResolvedQuality) => AreaTargets): { id: string; indice: number; victimes: Combatant[]; trajet: Combatant[]; souffle?: Souffle } | undefined {
   const s = get();

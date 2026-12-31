@@ -3,7 +3,7 @@
  * (MDG 69 l.5-15) — couche PURE, données verbatim dans `ship-construction.json` / `naval-traits.json`
  * (`install`) / `sea-navigation.json` (`reparation`).
  *
- * Construction en 4 étapes (MDG 55 l.3) : « la Taille du bateau ; son mode de propulsion ; si son style
+ * Construction en 4 étapes (MDG 55 l.5) : « la Taille du bateau ; son mode de propulsion ; si son style
  * affecte ou non la manœuvrabilité, la vitesse ou l'espace pour la cargaison ; et si des Traits ou des
  * Améliorations s'appliquent au navire. »
  *  1. Taille (MDG 55 l.7-22) : le tableau CARACTÉRISTIQUES DE BATEAU STANDARD donne coût/équipage/M/E/B/Contenance.

@@ -98,7 +98,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.183 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.185 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,

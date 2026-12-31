@@ -1,5 +1,6 @@
 // Test du garde `check-code-refs` (node --test) : une réf plantée hors borne du chapitre résolu OU
-// vers un chapitre introuvable est détectée dans le CODE, une réf valide reste silencieuse. Le PLAFOND
+// vers un chapitre introuvable est détectée dans le CODE, comme une phrase du livre citée contre une autre ligne ; une
+// réf valide reste silencieuse. Le PLAFOND
 // des stocks vit ici, jamais dans la garde : les deux sont soldés, ce test exige leur ABSENCE et un VRAI
 // src/ sans aucun site, mesuré aussi par la gate `npm run raw:check-code-refs` (`main()` de
 // check-code-refs.mjs). Lancé par `npm run test:raw`. Un cas nommé lit un chapitre FORGÉ, absent du disque, sous une
@@ -10,7 +11,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { scanDeadCodeRefs, scanEmptyLineCodeRefs, regenerations, sitesDeCode } from './check-code-refs.mjs'
+import { scanDeadCodeRefs, scanEmptyLineCodeRefs, scanPhrasesMalAncrees, regenerations, sitesDeCode } from './check-code-refs.mjs'
 import { BOOKS } from './_lib.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
 import { violationsDuLecteur } from '../source/porteDuSource.mjs'
@@ -20,7 +21,10 @@ import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mj
  *  l.5 pleines, l.2 et l.4 BLANCHES. */
 const CHAPITRE_FORGE = ['Ligne une.', '', 'Ligne trois.', '', 'Ligne cinq.'].join('\n')
 const [[LIVRE, DIR_LIVRE], [AUTRE, DIR_AUTRE]] = BOOKS
-const LIVRES = { [DIR_LIVRE]: { '901 - Forge.md': CHAPITRE_FORGE }, [DIR_AUTRE]: { '901 - Forge.md': CHAPITRE_FORGE } }
+/** Le chapitre forgé `902` du premier livre : trois sections titrées, leur texte à l.3, l.7 et l.11. */
+const CHAPITRE_A_TITRES = ['# **La forge du nain**', '', 'Le marteau tombe sur l’enclume.', '', '**Le puits sans fond**', '',
+  'Le seau remonte *toujours* vide, dit-on au village.', '', '### La cave aux rats', '', 'Trois rats gris y dorment.', 'Un quatrième veille encore.'].join('\n')
+const LIVRES = { [DIR_LIVRE]: { '901 - Forge.md': CHAPITRE_FORGE, '902 - Titres.md': CHAPITRE_A_TITRES }, [DIR_AUTRE]: { '901 - Forge.md': CHAPITRE_FORGE } }
 
 /** Joue `fn(dir, lecteur)` sur un citant `name` de contenu `content` sous un `src/` jetable, au lecteur des livres forgés. */
 function withTempSrcDir(name, content, fn) {
@@ -29,9 +33,9 @@ function withTempSrcDir(name, content, fn) {
   try { avecLivresForges(LIVRES, (lecteur) => fn(dir, lecteur)) } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
-/** Les réfs mortes et sur ligne vide des VRAIS citants, jugées une fois dans la porte du Source. */
+/** Les réfs mortes, sur ligne vide et les phrases mal ancrées des VRAIS citants, jugées une fois dans la porte du Source. */
 let reel
-const reelDuDepot = () => (reel ??= violationsDuLecteur((lecteur) => [scanDeadCodeRefs(undefined, lecteur), scanEmptyLineCodeRefs(undefined, lecteur)]))
+const reelDuDepot = () => (reel ??= violationsDuLecteur((lecteur) => [scanDeadCodeRefs(undefined, lecteur), scanEmptyLineCodeRefs(undefined, lecteur), scanPhrasesMalAncrees(undefined, lecteur)]))
 
 test('réf morte de code (ligne hors borne du chapitre résolu) → détectée, au compte de lignes du chapitre lu', () => {
   withTempSrcDir('x.ts', `// règle ${LIVRE} 901 l.6 hors borne\n`, (dir, lecteur) => {
@@ -86,10 +90,11 @@ test('.json scanné comme .ts/.tsx', () => {
   })
 })
 
-test('non-régression : les VRAIS citants n’ont aucune réf morte ni aucune réf sur ligne VIDE', () => {
-  const [mortes, vides] = reelDuDepot()
+test('non-régression : les VRAIS citants n’ont ni réf morte, ni réf sur ligne VIDE, ni phrase citée contre une autre ligne', () => {
+  const [mortes, vides, mal] = reelDuDepot()
   assert.deepEqual(mortes.map((d) => `${d.fichier}:${d.row} — ${d.ref}`), [], 'réf(s) de code MORTE(S)')
   assert.deepEqual(vides.map((v) => `${v.fichier}:${v.row} — ${v.ref}`), [], 'réf(s) de code sur ligne VIDE')
+  assert.deepEqual(mal.map((p) => `${p.fichier}:${p.row} — ${p.ref} : « ${p.phrase} » se lit l.${p.trouvees.join(', l.')}`), [], 'phrase(s) citée(s) contre une autre ligne')
 })
 
 test('réf dans les bornes mais sur une ligne VIDE → détectée', () => {
@@ -129,11 +134,52 @@ test('liste l.X+Y ou l.X/Y : chaque ANCRE se juge seule, la boîte englobante ne
   }
 })
 
+/** Les phrases mal ancrées de la ligne de code `ligne`, en `[réf, lignes trouvées]`. */
+const malAncrees = (ligne) => {
+  let vues
+  withTempSrcDir('x.ts', `${ligne}\n`, (dir, lecteur) => { vues = scanPhrasesMalAncrees(dir, lecteur).map((p) => [p.ref, p.trouvees]) })
+  return vues
+}
+
+test('phrase citée contre une ligne qui ne la porte pas → refusée, avec la ligne où elle se lit, sous ses trois graphies', () => {
+  for (const ligne of [
+    `// « remonte toujours vide » (${LIVRE} 902 l.3)`,
+    `// « remonte toujours vide », ${LIVRE} 902 l.3`,
+    `// ${LIVRE} 902 l.3 : « remonte toujours vide »`,
+  ]) assert.deepEqual(malAncrees(ligne), [[`${LIVRE} 902 l.3`, [7]]], ligne)
+})
+
+test('phrase citée à sa ligne, dans sa plage, à une continuation de la réf ou d’une ligne à l’autre → silence', () => {
+  for (const ligne of [
+    `// « remonte toujours vide » (${LIVRE} 902 l.7)`,
+    `// « remonte toujours vide » (${LIVRE} 902 l.3-8)`,
+    `// « remonte toujours vide » (${LIVRE} 902 l.3, l.7)`,
+    `// « remonte toujours vide » (${LIVRE} 902 l.3/7)`,
+    `// « y dorment. Un quatrième veille » (${LIVRE} 902 l.12)`,
+    `// « Le seau remonte […] dit-on au village » (${LIVRE} 902 l.7)`,
+  ]) assert.deepEqual(malAncrees(ligne), [], ligne)
+})
+
+test('phrase citée depuis un titre : celui de la ligne citée et celui d’avant se lisent, un titre plus haut non', () => {
+  assert.deepEqual(malAncrees(`// « La cave aux rats » (${LIVRE} 902 l.11)`), [])
+  assert.deepEqual(malAncrees(`// « Le puits sans fond » (${LIVRE} 902 l.11)`), [])
+  assert.deepEqual(malAncrees(`// « La forge du nain » (${LIVRE} 902 l.11)`), [[`${LIVRE} 902 l.11`, [1]]])
+})
+
+test('angles morts déclarés : phrase absente du chapitre, mot isolé, phrase et réf que d’autres mots séparent', () => {
+  for (const ligne of [
+    `// « le seau remonte plein » (${LIVRE} 902 l.3)`,
+    `// « enclume » (${LIVRE} 902 l.7)`,
+    `// « remonte toujours vide » se dit au puits, le marteau à la forge (${LIVRE} 902 l.3)`,
+  ]) assert.deepEqual(malAncrees(ligne), [], ligne)
+})
+
 test('sitesDeCode : le site d’une réf du code est son fichier et sa réf, rien d’autre de la mesure', () => {
   const mesure = { fichier: 'src/a.ts', row: 3, ref: 'LDB 6 l.2', abbr: 'LDB', nn: '06', hi: 2, chapterFile: 'x.md' }
   assert.deepEqual(sitesDeCode([mesure]), [{ fichier: 'src/a.ts', ref: 'LDB 6 l.2' }])
 })
 
 test('régime ZÉRO-TOLÉRANCE (#583, #1898) : les deux stocks restent ABSENTS', () => {
-  for (const r of regenerations(...reelDuDepot())) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
+  const [mortes, vides] = reelDuDepot()
+  for (const r of regenerations(mortes, vides)) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
 })

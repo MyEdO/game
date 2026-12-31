@@ -229,7 +229,7 @@ describe('un objet, un sort et le lieu qui parlent', () => {
     lancer(b, 'telepathie', { choix: 'relayer/collegue' });
     expect(choixOffert(b)).toEqual(['dire', 'donner']);
   });
-  it('Âme emprisonnée : elle ne mène qu’à qui sa victime a rencontré (VDM 57 l.33)', () => {
+  it('Âme emprisonnée : elle ne mène qu’à qui sa victime a rencontré (VDM 57 l.31)', () => {
     const MORT = { combat: { talents: [{ id: 'magie-des-arcanes', spec: 'mort' }] } };
     const b = enScene([pnj('victime', 6), pnj('collegue', 7, MORT)]);
     const { effects } = entreeDe('spells', 'telepathie', cat(b))!;

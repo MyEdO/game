@@ -265,7 +265,7 @@ function etapeDeSeverite(get: Get, etape: TableSpec, inflige: string, garde: Gar
   return gardeDeDeuxJets(get, etape, choisit, { impose: garde.mode === 'auPlusBas' ? plusBas : undefined, inverse: garde.mode === 'inversible' });
 }
 
-/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.89 */
+/** La Blessure critique que le mode de touche ou la règle désigne sur `target`, sans dé. CRB 021 l.191 ; AA 83 l.87 */
 export function critiqueDesigne(target: Combatant, location: HitLocation, designe: { modeDeTouche: ModeDeTouche } | { entree: string }, cat: Catalogue): CriticalResolved {
   const jeu = 'entree' in designe ? garanti(findCritEntrySuffered(designe.entree, cat), designe.entree, 'Blessure critique nommée').jeu : jeuDeCritique(false, cat);
   return resolveCritique(jeu, target, location, designe, cat);

@@ -230,7 +230,7 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
 /** La nature d'un objet : ce que dit sa fiche, sa cueillette, `cru`, cueilli ou chassé que nul état n'assainit ni n'altère, ou `alimentOuVetement`. DSLF 119 l.9 ; LRCC 23 l.399 */
 export const natureDObjetSchema = enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', cru: 'aliment cueilli ou chassé, encore cru', alimentOuVetement: 'aliment ou vêtement' });
 
-/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
+/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.246 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
@@ -699,7 +699,7 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
-/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.204 */
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.208 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */

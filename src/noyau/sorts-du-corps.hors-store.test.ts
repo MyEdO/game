@@ -204,7 +204,7 @@ describe('Caresse maudite (PDTC 27 l.103)', () => {
   });
 });
 
-describe('Flétrissement (LRCC 23 l.303)', () => {
+describe('Flétrissement (LRCC 23 l.301)', () => {
   const fletrir = (dr: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('e', 'groupe', 6, plus), loin()]);
     lesDesA(5, 99, () => lancer(b, 'fletrissement', { sur: ['e'], dr }));
@@ -618,7 +618,7 @@ describe('Commander la Légion (AA 40 l.15)', () => {
   });
 });
 
-describe('Frappe rapide (AA 40 l.65)', () => {
+describe('Frappe rapide (AA 40 l.63)', () => {
   const frapper = (de: number, x: number) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'ennemis', x), pion('autre', 'ennemis', x), loin()]);
     lu(b, 'mage').weapons = [armeDeTest('epee')];

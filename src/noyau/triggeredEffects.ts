@@ -549,7 +549,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id) };
   }
-  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 57 l.33
+  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 57 l.31
     return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (!battle) return { cibles: [] };
@@ -879,7 +879,7 @@ export function ciblesDeLEffet(
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
-    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.344 ; VDM 57 l.33
+    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.344 ; VDM 57 l.29-31
     && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && !(eff.on === 'porteurs' && !t.dead) && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceDuChoix` — le siège qui le tient, quel qu'il soit, hors cadence Auto ; fin de

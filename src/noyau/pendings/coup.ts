@@ -148,7 +148,7 @@ export interface TirsDeBordee {
 /** La bordée dont une étape joue le Test d'équipage : sa cible, et le bord qui porte. MDG 73 l.73 */
 export interface BordeeAJouer { targetId: string; side: FireArc }
 
-/** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. ADE I 41 l.80 */
+/** Ce qu'un tir a dépensé : la munition tirée, et les cibles que l'Atout payant du coup touche. ADE I 41 l.82 */
 export interface DepenseDuTir { firedAmmo?: ItemInstance; ciblesPayees?: number }
 
 /** La touche d'un tourbillon et les Engagés qui l'encaissent encore, à la Localisation du premier (`jouerLeTourbillon`).

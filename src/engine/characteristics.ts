@@ -53,7 +53,7 @@ export function caracDeProfil(
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
-/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.303 */
+/** `rendu` points de `key` revenus à `c` se retirent de ce que ses pertes ont encore à regagner. Mute `c`. LRCC 23 l.301 */
 export function solderLesPertes(c: Combatant, key: CharKey, rendu: number): void {
   let solde = rendu;
   const restantes = (c.caracteristiquesPerdues ?? []).flatMap((perte) => {

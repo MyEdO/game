@@ -60,8 +60,8 @@ function setBattle(combatants: Combatant[]): BattleState {
   return battle;
 }
 
-// ── Règle 1 : « Sur la Défensive » (combat-sur-la-defensive, LDB 13 l.118) ──
-describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.118)', () => {
+// ── Règle 1 : « Sur la Défensive » (combat-sur-la-defensive, LDB 13 l.108-110) ──
+describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.108-110)', () => {
   it('défaut (true) : prendreLaDefensive pose defensiveStance et consomme l’Action', () => {
     const h = hero({});
     setBattle([h, enemy({})]);

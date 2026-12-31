@@ -580,7 +580,7 @@ export function perdreDeLaCaracteristique(
   return [entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { ...op, amount }, valeur: 1 }, source)];
 }
 
-/** Chaque perte de `c` qui se regagne en rend `combien`, sans dépasser ce qu'il en reste. Mute `c`. LRCC 23 l.303 */
+/** Chaque perte de `c` qui se regagne en rend `combien`, sans dépasser ce qu'il en reste. Mute `c`. LRCC 23 l.301 */
 export function regagnerLesCaracteristiques(c: Combatant, combien: (regain: RegainDeCaracteristique, rang: number) => number): Applique {
   const sortie: Applique = [];
   const gains = (c.caracteristiquesPerdues ?? []).map((perte, rang) => ({ ...perte, gain: Math.min(perte.reste, Math.max(0, combien(perte.regain, rang))) }));

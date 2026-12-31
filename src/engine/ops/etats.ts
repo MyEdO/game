@@ -192,7 +192,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 41 l.93 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.97 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });

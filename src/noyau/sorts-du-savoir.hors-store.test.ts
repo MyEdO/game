@@ -56,7 +56,7 @@ const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId:
 /** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */
 
 describe('percer un voile au prix d’un Test', () => {
-  it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 27 l.183)', (forme, sienne, autre, voit) => {
+  it.each([['invisible', 90, 10, true], ['invisible', 10, 90, false], ['leurre', 90, 10, true]] as const)('Lever le voile : qui se cache (%s), Force Mentale %i contre %i : aperçu %s (VDM 27 l.185)', (forme, sienne, autre, voit) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('cache', 'ennemis', 8, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     applyOps(lu(b, 'cache'), [{ op: 'inapercu', forme } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: b.getState().catalogue, label: 'voile', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 5 });
     lancer(b, 'lever-le-voile');
@@ -68,7 +68,7 @@ describe('percer un voile au prix d’un Test', () => {
     expect(vu()).toBe(voit);
   });
 
-  it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 27 l.183)', (sienne, autre, vu) => {
+  it.each([[90, 10, 'plein'], [10, 90, 'noir']] as const)('Lever le voile : l’obscurité magique, Force Mentale %i contre %i : %s (VDM 27 l.185)', (sienne, autre, vu) => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': sienne } as never }), pion('sorcier', 'ennemis', 14, { characteristics: { 'force-mentale': autre } as never }), loin()]);
     lancer(b, 'horreurs-noires', { auteur: 'sorcier', sur: [], centre: { x: 9, y: 5 } });
     lancer(b, 'lever-le-voile');

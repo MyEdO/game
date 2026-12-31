@@ -1,6 +1,6 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
- *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.197 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
+ *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.199 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -466,7 +466,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
   });
 });
 
-describe('les capacités de la créature (VDM 57 l.197)', () => {
+describe('les capacités de la créature (VDM 57 l.199)', () => {
   it('l’inattaquable l’est par son Trait, par le temps suspendu ou, devant ceux d’un Groupe, par un passif', () => {
     const c = combattantDeTest({ id: 'c', camp: 'ennemis' });
     const par = combattantDeTest({ id: 'par', camp: 'groupe' });
@@ -510,7 +510,7 @@ describe('les capacités de la créature (VDM 57 l.197)', () => {
   });
 });
 
-describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.197)', () => {
+describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.199)', () => {
   it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
     const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });

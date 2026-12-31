@@ -133,7 +133,7 @@ export interface GestesDeLObjet {
   emporte: ItemInstance[];
 }
 
-/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.244 */
+/** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.246 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
   ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, reveiller: null, emporte: [],

@@ -57,7 +57,7 @@ export interface CorruptionDue extends SuiteDeCorruption {
 /** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
 export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
 
-/** Ce que la règle qui impose une Blessure critique en dit. AA 85 l.56 ; AA 83 l.89 ; RM 48 l.403-405 */
+/** Ce que la règle qui impose une Blessure critique en dit. AA 85 l.56 ; AA 83 l.87 ; RM 48 l.403-405 */
 export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree' | 'sansFracture'> & { illusion?: IllusionDeCritique };
 
 /** Une sévérité tirée deux fois : au choix, au choix entre le jet et ses chiffres inversés, ou imposée au plus bas.
@@ -81,7 +81,7 @@ export interface DeviationCtx {
   /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
    *  AA 85 l.56 ; ADE II 21 l.147 */
   severite?: number;
-  /** La Blessure que la règle nomme, sans jet. AA 83 l.89 */
+  /** La Blessure que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;
   /** La Blessure ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;

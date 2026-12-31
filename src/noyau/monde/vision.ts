@@ -58,7 +58,7 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
-  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 27 l.183 */
+  /** L'obscurité magique à percer, où il ne voit rien (`tenebresAPercer`). VDM 27 l.185 */
   tenebres?: readonly PartDeZone[];
   /** Le voile de sa vue (`voileDuLieu`), aucun absent. */
   voile?: VoileDeVue;

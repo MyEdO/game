@@ -159,7 +159,7 @@ describe('les rangées tirées couvrent leur jet d’un seul tenant', () => {
   });
 });
 
-describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 044 l.87, l.103)', () => {
+describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 044 l.95, l.103)', () => {
   const rangee = (id: string, min: number, max: number, champs: object = {}) => ({ id, min, max, label: id, descRef: auDisque('vehicule').entries[0].descRef, ops: [], ...champs });
   const table = (...entries: RangeeBrute[]) => fautes({ ...auDisque('vehicule'), entries });
 

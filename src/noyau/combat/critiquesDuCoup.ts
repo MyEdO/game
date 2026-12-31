@@ -526,7 +526,7 @@ export function recompterLeCoupDevie(get: Get, set: SetFn, porteur: Combatant, l
 }
 
 /** La Blessure critique que `voulu` impose à `porteur` à `lieu`, nommée ou tirée à son tableau modifié, sauf si l'armure
- *  l'ignore. ADE II 21 l.341 ; AA 85 l.56 ; AA 83 l.89 */
+ *  l'ignore. ADE II 21 l.341 ; AA 85 l.56 ; AA 83 l.87 */
 export function imposerLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, { illusion, ...voulu }: CritiqueVoulu, log: EntreeDuJournal[]): void {
   const cat = get().catalogue;
   if (illusion) return ouvrirLaSeverite(get, set, { mode: 'self', attackerId: '', targetId: porteur.id, location: lieu, overkill: 0, origine: 'imposee', ctx: {}, illusion }, false, instantaneAvantLeCoup(porteur));

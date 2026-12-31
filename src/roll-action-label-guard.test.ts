@@ -23,7 +23,7 @@ import { fr } from './i18n/messages/fr';
 
 /** Les deux signes RÉSERVÉS du libellé composé : parenthèse (compétence dérivée) et tiret long
  *  (séparateur acteur/action). La ponctuation restante n'est PAS traquée ici — un nom de règle cité
- *  au Source en porte (« Ça va lâcher, capitaine ! », MDG 62 l.11). */
+ *  au Source en porte (« Ça va lâcher, capitaine ! », MDG 62 l.17). */
 const RESERVED = /[()—]/;
 
 /** Les trois ANCRES du slot ACTION. Celle d'`openSkillTest(get, set, { … label: … })` lit le `label:` de

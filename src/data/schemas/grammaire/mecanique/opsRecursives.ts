@@ -550,7 +550,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     ensemble: z.literal(true).optional(),
     /** Le Test par lequel une cible adverse, arrivée, change sa destination d'un mètre par DR, au cap de son choix. LRCC 23 l.117 */
     devie: z.lazy(() => flowTestSchema).optional(),
-    /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 51 l.248 */
+    /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 51 l.260 */
     survolM: formuleSansTirageSchema.optional(),
     /** Les sols d'où il ne part ni ne surgit ; un mur debout ou un bloc plein de l'un d'eux arrête son trajet. LDB 48 l.721 */
     terrainsFermes: refs('terrain', { min: 1 }).optional(),
@@ -604,13 +604,13 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     structure: ref('structure').optional(),
     /** Sans échéance quand la Condition tient, le groupe étant le camp du lanceur. VDM 27 l.110 */
     permanentSi: z.lazy(() => conditionSchema).optional(),
-    /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.27 */
+    /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.21 */
     durationHours: formuleSansTirageSchema.optional(),
     /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 63 l.31 */
     abri: enumNomme({ couvertureTotale: 'la couverture totale' }).optional(),
     /** Ses portes valent celle qui renforce la leur (`structures.renforcee`). HEPG 45 l.217 */
     portes: enumNomme({ renforcees: 'renforcées' }).optional(),
-    /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.27 */
+    /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.21 */
     chasse: enumNomme({ vapeurs: 'les vapeurs' }).optional(),
     /** Combien de zones le lancer pose, une à une. LDB 47 l.158 */
     count: formuleSansTirageSchema.optional(),

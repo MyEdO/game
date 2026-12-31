@@ -420,7 +420,7 @@ export const DECLARATIONS_D_OPS = {
   { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' } }),
   /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
    *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. `entree` : la Blessure que la règle nomme, sans jet.
-   *  CRB 037 l.45 ; AA 85 l.56 ; ZI 47 l.55 ; AA 83 l.89 */
+   *  CRB 037 l.45 ; AA 85 l.56 ; ZI 47 l.55 ; AA 83 l.87 */
   blessureCritique: nommerChamps(z.strictObject({
     op: z.literal('blessureCritique'),
     lieu: enumNomme({ jambe: 'à la jambe', membre: 'à un bras ou une jambe', corps: 'au corps', tete: 'à la tête', aleatoire: 'à une Localisation aléatoire' }),
@@ -580,7 +580,7 @@ export const DECLARATIONS_D_OPS = {
   }).refine((o) => !(o.cibleObjet || o.objet) || (o.forme === 'invisible' && !o.reperage && !o.groupes && !o.saufGroupes && !o.saufTraits && !o.embusqueSaufTalent), { path: ['cibleObjet'], message: 'Un objet inaperçu est « invisible », sans Test qui le repère.' }), {
     op: { label: "opération" }, forme: { label: "forme" }, groupes: { label: "aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufGroupes: { label: "sauf aux yeux de ces Groupes", texte: { regime: 'technique' } }, saufTraits: { label: "sauf aux yeux des porteurs de ces Traits", texte: { regime: 'technique' } }, reperage: { label: "Test qui le repère" }, embusqueSaufTalent: { label: "embusqué, sauf aux yeux des porteurs de ce Talent" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...META_D_OBJET_AU_CHOIX, cibleObjet: { label: 'un objet de la cible', hint: 'Vide : la cible elle-même' },
   }),
-  /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 27 l.183 ; VDM 51 l.21-34 ; MDG 29 l.130 ; DPG 34 l.183 */
+  /** Lu par `apercoit` et `vapeursPercees` (`engine/perception.ts`). VDM 27 l.185 ; VDM 51 l.21-34 ; MDG 29 l.130 ; DPG 34 l.183 */
   percer: nommerChamps(z.strictObject({
     op: z.literal('percer'),
     quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'le brouillard, la brume et la fumée', vapeurMagique: 'toute vapeur, magique comprise', tenebres: 'l’obscurité magique' })).min(1)),
@@ -764,7 +764,7 @@ export const DECLARATIONS_D_OPS = {
     align: chaosAlignSchema.optional(),
     easeSteps: z.number().optional(),
     parade: paradeDeCorruptionSchema.optional(),
-    /** Le Sort contient ses cibles : le Test qu'engendre leur exposition est à `difficulty`. VDM 27 l.258 */
+    /** Le Sort contient ses cibles : le Test qu'engendre leur exposition est à `difficulty`. VDM 27 l.254 */
     contenue: z.literal(true).optional(),
     /** Salzenmund 24 l.28 */
     surEchec: z.number().int().positive().optional(),
@@ -1456,7 +1456,7 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, etatDuLieu: { label: "état" }, duration: { label: "durée" } }),
   /** L'objet en jeu (`OpsCtx.objet`), à défaut un objet que choisit le héros visé à l'intermède (`choixDUnObjet`,
    *  `noyau/opsDIntermede.ts`) : endommagé ou détruit, il est remis en état ; sinon il gagne `quality`, ou l'Indice
-   *  qu'elle nomme. LSS 41 l.113 ; VDM 33 l.256 ; ISS 09 l.47 */
+   *  qu'elle nomme. LSS 41 l.113 ; VDM 33 l.262 ; ISS 09 l.47 */
   reparerUnObjet: nommerChamps(z.strictObject({ op: z.literal('reparerUnObjet'), quality: qualityRefSchema.optional() }), { op: { label: "opération" }, quality: { label: "qualité gagnée par un objet intact" } }),
   /** Une somme selon l'Échelon du héros (`parEchelon`, une somme par Échelon nommé), remise sur-le-champ ou, à
    *  `aLaCloture`, au début de la prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
@@ -2731,7 +2731,7 @@ export const DECLARATIONS_D_OPS = {
     conduite: conduiteDuCombattantSchema.optional(),
     /** Ce qui retient la créature : `metres` au plus de sa place d'arrivée, du lanceur, ou du feu d'où elle sort. `sursis` : elle le
      *  passe, et il lui reste ces Rounds, comptés sur elle ; sans lui, elle ne le passe pas (`laisseDe`). `retour` : sa fin de Tour la
-     *  ramène auprès du lanceur. RM 48 l.435 ; VDM 57 l.197 ; VDM 63 l.65, l.151 */
+     *  ramène auprès du lanceur. RM 48 l.435 ; VDM 57 l.199 ; VDM 63 l.65, l.151 */
     laisse: nommerChamps(z.strictObject({
       metres: formuleSansTirageSchema,
       autour: enumNomme({ arrivee: 'sa place d’arrivée', lanceur: 'le lanceur', feu: 'le feu au contact du lanceur' }),
@@ -2895,7 +2895,7 @@ export const DECLARATIONS_D_OPS = {
     localisationAuChoix: z.literal(true).optional(),
     /** CRB 041 l.25 ; LRCC 23 l.279 */
     vs: enumNomme({ source: 'la source de l’affliction', adverseDuDehors: 'un adversaire que la même zone ne couvre pas' }).optional(),
-    /** VDM 45 l.204 */
+    /** VDM 45 l.208 */
     usage: usageDeModificateurSchema.optional(),
     /** DPG 34 l.231 */
     incantation: z.literal(true).optional(),

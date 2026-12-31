@@ -556,7 +556,7 @@ const NOMMES = [
   'repousse|battement|desarmement|coupBas|renversement',
   // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
   'charge|visee|avantage',
-  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.89
+  // `blessureCritique.entree` : la Blessure critique qu'une règle nomme. AA 83 l.87
   'cheville-tordue',
   'visee|avantage',
   'testsSociaux|interlude',
@@ -806,7 +806,7 @@ const NOMMES = [
   // `reveler.a` et `reveler.nature`. DSLF 018 l.33 ; VDM 39 l.263
   'cible|groupe',
   'naturels|telluriques|receleurs',
-  // `flowTest.contre`. LDB 47 l.230
+  // `flowTest.contre`. LDB 48 l.339
   'incantation',
   // `reveler.vers`. LDB 47 l.239-245 ; RM 48 l.315
   'nord|cible|objetPerdu',

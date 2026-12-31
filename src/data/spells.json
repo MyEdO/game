@@ -57086,7 +57086,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.31). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.33)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.31). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.31)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -65584,7 +65584,7 @@
       "id": "magie-du-marais-de-mona"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 97 l.116), #6255."
+    "maison": "Valeur maison : tirer avec une arme à poudre, c’est tester Projectiles (Poudre noire) ou Projectiles (Ingénierie) (VDM 97 l.114), #6255."
   },
   {
     "id": "piqures-de-moustiques",
@@ -81653,7 +81653,7 @@
       "id": "ombres"
     },
     "famille": "arcane",
-    "maison": "Valeur maison : en combat, le geste feint est celui de qui ne menace personne ; un adversaire ne vise le lanceur qu’après avoir réussi son Test d’Intuition, tenté à chacun de ses Tours, et celui que le lanceur attaque le perce d’office, lui seul (ISS 13 l.17-19), #6255."
+    "maison": "Valeur maison : en combat, le geste feint est celui de qui ne menace personne ; un adversaire ne vise le lanceur qu’après avoir réussi son Test d’Intuition, tenté à chacun de ses Tours, et celui que le lanceur attaque le perce d’office, lui seul (ISS 13 l.19-21), #6255."
   },
   {
     "id": "splendeur-ombreuse",

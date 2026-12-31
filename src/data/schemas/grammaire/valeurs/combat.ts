@@ -16,7 +16,7 @@ import { dosesEnPlusSchema, concoctionSchema, objetPrevuSchema } from './ouvrage
 export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement', coupBas: 'Coup bas', renversement: 'Renversement' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
-/** Les Blessures critiques qu'une règle nomme, par l'id de leur rangée. AA 83 l.89 */
+/** Les Blessures critiques qu'une règle nomme, par l'id de leur rangée. AA 83 l.87 */
 export const blessureNommeeSchema = enumNomme({ 'cheville-tordue': 'Cheville tordue' });
 
 /** CRB 087 l.38 */

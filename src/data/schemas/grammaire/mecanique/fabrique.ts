@@ -614,7 +614,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
     domains: refs('domain', { min: 1 }).optional(),
-    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 57 l.33 */
+    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 57 l.31 */
     spells: refs('spell', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),

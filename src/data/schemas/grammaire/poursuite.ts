@@ -12,12 +12,12 @@ import { maisonSchema, sourceRefSchema } from './valeurs/source';
 
 const OBSTACLES = { collection: 'obstacles', catalogue: 'Obstacles de la poursuite' } as const satisfies PorteeLocale;
 
-/** Un Test à sa Difficulté. AA 83 l.76, l.90 */
+/** Un Test à sa Difficulté. AA 83 l.60, l.82-96 */
 const voieSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' },
 });
 
-/** Un Test et ce que son échec pose sur qui le jette. AA 83 l.90, l.95-96 */
+/** Un Test et ce que son échec pose sur qui le jette. AA 83 l.88, l.93, l.95 */
 const epreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   passant: ref('creature').optional(),
@@ -28,7 +28,7 @@ const epreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   echec: { label: 'À l’échec' },
 });
 
-/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 83 l.90 */
+/** L'enlisement : l'étreinte se resserre d'un dé par Round ; au dernier, l'épreuve, puis, ratée, la noyade. AA 83 l.88 */
 const enlisementSchema = nommerChamps(z.strictObject({ parRound: diceSpecSchema, rounds: z.number().int().positive(), epreuve: voieSchema, noyade: epreuveSchema }), {
   parRound: { label: 'Force ajoutée par Round' }, rounds: { label: 'Rounds avant l’épreuve' }, epreuve: { label: 'Épreuve' }, noyade: { label: 'Noyade, à l’épreuve ratée' },
 });

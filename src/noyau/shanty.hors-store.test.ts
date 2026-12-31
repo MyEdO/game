@@ -51,7 +51,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 }, ...over })) as unknown as Combatant;
 
 describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
-  it('crewTestMod +10 (« Naviguons tous ensemble », MDG 41 l.73) → crewRoleValue du marin +10', () => {
+  it('crewTestMod +10 (« Naviguons tous ensemble », MDG 41 l.77) → crewRoleValue du marin +10', () => {
     const c = mk('m1', { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 } as SkillInstance] });
     const base = crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value!;
     applyOps(c, [{ op: 'crewTestMod', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
@@ -59,7 +59,7 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
     expect(crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value).toBe(base + 10);
   });
 
-  it('skillDRBonus appliqué (« Jacques Bret », MDG 41 l.77) → lu par le lecteur skillDRBonus (effets actifs)', () => {
+  it('skillDRBonus appliqué (« Jacques Bret », MDG 41 l.81) → lu par le lecteur skillDRBonus (effets actifs)', () => {
     const c = mk('m2');
     expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
     applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
@@ -67,14 +67,14 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
     expect(skillDRBonus(c, { id: 'calme' })).toBe(0); // pas de fuite vers une autre Compétence
   });
 
-  it('charDRBonus Soc (« Camarades d’équipage », MDG 41 l.85) → charDRBonusOf', () => {
+  it('charDRBonus Soc (« Camarades d’équipage », MDG 41 l.89) → charDRBonusOf', () => {
     const c = mk('m3');
     applyOps(c, [{ op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'sociabilite', catalogueDuProcessus()))).toBe(1);
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'force-mentale', catalogueDuProcessus()))).toBe(0);
   });
 
-  it('ignoreStatePenalties{count:1} (« Les dames de L’Anguille », MDG 41 l.93) : ignore le PIRE État, pas les autres', () => {
+  it('ignoreStatePenalties{count:1} (« Les dames de L’Anguille », MDG 41 l.97) : ignore le PIRE État, pas les autres', () => {
     const c = mk('m4');
     poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null }); // −10
     expect(testStatePenalty(c, { id: 'calme' })).toBe(-10);

@@ -139,7 +139,7 @@ describe('Hysh, le Domaine de la Lumière', () => {
     expect(mains(c(RATE, 'etouffer'))[0]?.traits?.map((t) => t.id)).toContain('etreinte-etouffante');
   });
 
-  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 27 l.183)', () => {
+  it('Lever le voile : il voit dans le noir et à travers la fumée (VDM 27 l.185)', () => {
     const { qui } = lancer(auCombat(E('i', 5)), 'lever-le-voile');
     expect([hasCapability(qui('l'), 'seesInDark', CAT), vapeursPercees(qui('l'), CAT), vapeursPercees(qui('i'), CAT)]).toEqual([true, 'naturelles', null]);
   });
