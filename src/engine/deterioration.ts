@@ -1,6 +1,6 @@
 /**
  * La DÉTÉRIORATION d'une potion bue (`regles.json › brassage-de-potion`, tables de nature `deterioration`) : son risque,
- * ce qu'elle tire, et les temps de ce qu'elle fait. VDM 12 l.157-328
+ * ce qu'elle tire, et les temps de ce qu'elle fait. VDM 75 l.50-221
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BrassageDePotion } from '../data/schemas/grammaire/fabrication';
@@ -16,16 +16,16 @@ import { valeurAuxDes } from './formule';
 import type { Formula } from './ops/formules';
 import type { Combatant, ItemInstance } from './types';
 
-/** Ce qu'une potion détériorée fait de plus : `flow`, sous le nom `label`, `apres` minutes. VDM 12 l.189 */
+/** Ce qu'une potion détériorée fait de plus : `flow`, sous le nom `label`, `apres` minutes. VDM 75 l.82 */
 export interface SuiteDeDeterioration { label: ReturnType<typeof dataLabel>; flow: Flow; apres?: number }
 
-/** La détérioration d'une potion bue : l'effet voulu joue-t-il, et ce qui s'y ajoute. VDM 12 l.167 */
+/** La détérioration d'une potion bue : l'effet voulu joue-t-il, et ce qui s'y ajoute. VDM 75 l.60 */
 export interface Deterioration { effetVoulu: 'perdu' | 'garde'; suites: SuiteDeDeterioration[] }
 
 /** Les circonstances de la prise : son buveur, sa minute, qui lance les dés que nul ne voit, et le catalogue. */
 interface Prise { buveur: Combatant; maintenant: number; lancer: LancerUnDe; cat: Catalogue }
 
-/** Les seuils du risque de la potion `item` à la minute `maintenant`. VDM 12 l.163, l.170-183 */
+/** Les seuils du risque de la potion `item` à la minute `maintenant`. VDM 75 l.56, l.63-76 */
 function seuilsDuRisque(item: ItemInstance, maintenant: number, { risque, sansCuvee }: BrassageDePotion): { perdu: number; altere: number } {
   const { preparee } = item;
   const age = preparee?.dr === undefined ? sansCuvee.saisons : Math.ceil((maintenant - preparee.le) / (risque.joursParSaison * MINUTES_PER_DAY));
@@ -34,7 +34,7 @@ function seuilsDuRisque(item: ItemInstance, maintenant: number, { risque, sansCu
   return risque.parDR[dr].seuils[colonne < 0 ? risque.saisons.length : colonne];
 }
 
-/** Ce que le risque décide de la potion `item` ; `undefined`, elle fait effet comme prévu. VDM 12 l.165, l.183 */
+/** Ce que le risque décide de la potion `item` ; `undefined`, elle fait effet comme prévu. VDM 75 l.58, l.76 */
 function issueDuRisque(item: ItemInstance, { maintenant, lancer, cat }: Prise): Deterioration['effetVoulu'] | undefined {
   if (entreeDe('etatsDObjet', item.etat?.id, cat)?.tourne) return 'perdu';
   const regle = regleDuBrassage(cat);
@@ -44,7 +44,7 @@ function issueDuRisque(item: ItemInstance, { maintenant, lancer, cat }: Prise): 
 }
 
 /** Les ops `ops` jouées à la minute `debut`, leurs tables dépliées et leurs temps tirés ; et ce que leurs rangées à conséquence
- *  font de leur côté, `apres` minutes. VDM 12 l.189, l.297 */
+ *  font de leur côté, `apres` minutes. VDM 75 l.82, l.190 */
 function opsLiees(ops: readonly GameOp[], debut: number, apres: number, prise: Prise): { feuilles: { ops: GameOp[]; untilTime?: number }[]; suites: SuiteDeDeterioration[] } {
   const { buveur, lancer, cat } = prise;
   const lire = (f: Formula | undefined): number => (f === undefined ? 0 : valeurAuxDes(f, buveur, lancer, cat));
@@ -68,7 +68,7 @@ function opsLiees(ops: readonly GameOp[], debut: number, apres: number, prise: P
   return { feuilles, suites };
 }
 
-/** Ce que font les rangées `rangees`, `apres` minutes. VDM 12 l.205-328 */
+/** Ce que font les rangées `rangees`, `apres` minutes. VDM 75 l.98-221 */
 function suitesDes(rangees: readonly RangeeDeTirage[], apres: number, prise: Prise): SuiteDeDeterioration[] {
   return rangees.flatMap(({ consequence, label }) => {
     if (!consequence || label === undefined) return [];
@@ -86,7 +86,7 @@ function suitesDes(rangees: readonly RangeeDeTirage[], apres: number, prise: Pri
 }
 
 /** Ce que devient la potion `item` avalée dans son usage `vise` ; `undefined`, rien : elle n'est pas de celles qui se brassent, elle
- *  s'applique, ou elle fait effet comme prévu. VDM 12 l.155-328 */
+ *  s'applique, ou elle fait effet comme prévu. VDM 75 l.48-221 */
 export function deteriorationDe(item: ItemInstance, vise: UsageVise | undefined, prise: Prise): Deterioration | undefined {
   const { cat, lancer } = prise;
   const brassage = brassageDe(item.trappingId, cat);

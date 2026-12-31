@@ -72,8 +72,8 @@ export function departLibre(ctx: CtxDeFuite, cat: Catalogue): boolean {
   return voieDeDepartLibre(ctx, cat) !== null;
 }
 
-/** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.591 ; Retraite stratégique
- *  AA 11 l.37, AA 13 l.74 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47 ; fermée à l'acteur Encerclé
+/** Voie de l'option « Utiliser l'Avantage » : LDB 15 l.47 ; Impitoyable LDB 10 l.589 ; Retraite stratégique
+ *  AA 84 l.36, AA 86 l.71 (`retreatAdvantageCost`) ; le Momentum CRB 035 l.47 ; fermée à l'acteur Encerclé
  *  (`estEncerclee`), CRB 035 l.49. `null` = option fermée. */
 export type VoieDAvantage = 'retraite-strategique' | 'impitoyable' | 'avantage-superieur' | 'momentum';
 export function voieDAvantage(ctx: CtxDeFuite, cat: Catalogue): VoieDAvantage | null {
@@ -111,14 +111,14 @@ export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFui
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 
-/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 13 l.193 ; VDM 09 l.353 */
-export function refusDeFuir({ active, battle, scene }: CtxDeFuite): RaisonDuRefus | null {
-  const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
-  return refusDeFuirSousEffet(active) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active) ?? refusDeLaMontureEmportee(battle, active);
+/** Ce qui ferme la Fuite à l'Engagé `ctx.active`. LDB 15 l.61 ; LDB 16 l.125 ; ZI 44 l.55 ; VDM 57 l.117 */
+export function refusDeFuir({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
+  const mouvement = refusDuMouvement(battle, active, echelleDe(scene), cat);
+  return refusDeFuirSousEffet(battle, active, cat) ?? (mouvement && raisonDuMouvementRefuse(active, mouvement)) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat);
 }
 
 /** `ctx.active` est-il Engagé, et la Fuite lui est-elle ouverte (`refusDeFuir`) ? */
-export const peutFuir = (ctx: CtxDeFuite): boolean => adversairesEngages(ctx).length > 0 && !refusDeFuir(ctx);
+export const peutFuir = (ctx: CtxDeFuite, cat: Catalogue): boolean => adversairesEngages(ctx, cat).length > 0 && !refusDeFuir(ctx, cat);
 
 /** La voie que prend d'office celui qui quitte le contact : l'Avantage s'il est ouvert, sinon l'Esquive, ou Représentation
  *  (Acrobaties) quand elle vaut mieux ou que l'Esquive est fermée, sinon la Fuite ; `null` sans voie. LDB 15 l.43-61 ; CRB 035 l.47-49 */
@@ -126,10 +126,10 @@ export type VoieDuDesengagement = 'sacrifier' | 'esquive' | 'acrobaties' | 'fuir
 export function voieDuDesengagement(ctx: CtxDeFuite, cat: Catalogue): VoieDuDesengagement | null {
   if (peutSacrifierLAvantage(ctx, cat)) return 'sacrifier';
   if (!refusDEsquiveDeDesengagement(ctx, cat)) return esquiveInterdite(ctx.active) || acrobatiesMeilleures(ctx.active, cat) ? 'acrobaties' : 'esquive';
-  return peutFuir(ctx) ? 'fuir' : null;
+  return peutFuir(ctx, cat) ? 'fuir' : null;
 }
 
 /** Une option qui ne coûte pas l'Action reste-t-elle ouverte (Avantage, départ libre ou Fuite) ? */
 export function desengagementSansAction(ctx: CtxDeFuite, cat: Catalogue): boolean {
-  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx, cat) || peutFuir(ctx);
+  return peutSacrifierLAvantage(ctx, cat) || departLibre(ctx, cat) || peutFuir(ctx, cat);
 }

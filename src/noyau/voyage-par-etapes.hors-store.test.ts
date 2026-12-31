@@ -1,7 +1,7 @@
 /**
- * LE VOYAGE PAR ÉTAPES (EDOC 08 l.9) : le nombre d'Étapes se fixe au départ du trajet (EDOC 08 l.23, l.25), puis chaque
- * Étape se joue une fois sur sa part du trajet — Météo (l.50), Activités (l.131) et Rencontre à son ouverture, Exposition
- * à sa fin (l.90) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
+ * LE VOYAGE PAR ÉTAPES (EDOC 048 l.9) : le nombre d'Étapes se fixe au départ du trajet (EDOC 050 l.5, l.7), puis chaque
+ * Étape se joue une fois sur sa part du trajet — Météo (EDOC 052 l.5), Activités (EDOC 053 l.5) et Rencontre à son ouverture, Exposition
+ * à sa fin (EDOC 052 l.43) — quel que soit le nombre de jours de marche (LDB 51 l.193-195), qui restent ceux du Livre de base avec
  * leurs péripéties (LDB 51 l.208).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -136,7 +136,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
   });
 }
 
-/** Hilda, Mouvement 4, s'approvisionne (Survie 70) : au dé de 5, son Succès tire une Rencontre. EDOC 08 l.182 */
+/** Hilda, Mouvement 4, s'approvisionne (Survie 70) : au dé de 5, son Succès tire une Rencontre. EDOC 054 l.3 */
 const hilda = (): Combatant => (blessuresSurLeProfil({
   id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
@@ -175,7 +175,7 @@ function poser(route: Partial<MapRouteTrace>, voyageParEtapes = true, variante: 
 /** Une route de `etapes` Étapes, valeur de scénario à sa provenance. */
 const enEtapes = (etapes: number): Partial<MapRouteTrace> => ({ etapes, provenances: { etapes: { maison: 'Banc des Étapes.' } } });
 
-describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le groupe en route ; EDOC 08 l.23, l.25', () => {
+describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le groupe en route ; EDOC 050 l.5, l.7', () => {
   const bete: Possession = { uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
   const MOYENS = [
     { moyen: 'à pied, Mouvement 4', mode: 'pied', montee: false, sansMoitie: true },
@@ -256,7 +256,7 @@ let log: TravelRecapDay[] = [];
 
 const compte = (jouees: readonly { kind: string }[], kind: string) => jouees.filter((j) => j.kind === kind).length;
 
-describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.50, l.90, l.131', () => {
+describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 048 l.9, EDOC 052 l.5, l.43, EDOC 053 l.5', () => {
   it('120 km en trois Étapes, à pied : Météo, Activités et Rencontre à l’ouverture de chacune, Exposition à sa fin, péripéties chaque jour', () => {
     poser({ ...enEtapes(3), perilDie: 8 });
     const jouees = relever();
@@ -287,7 +287,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     expect(compte(jouees, 'etapePosteEnBande')).toBe(4);
   });
 
-  it('une Rencontre qui décale le prochain jet de Météo le verse à l’Étape suivante, ouverte le même jour ; EDOC 08 l.230', () => {
+  it('une Rencontre qui décale le prochain jet de Météo le verse à l’Étape suivante, ouverte le même jour ; EDOC 054 l.51', () => {
     poser({ ...enEtapes(4), km: 40 }, true, { consequence: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'meteoDuProchainJet', mod: 40 }] } } });
     const jouees = relever();
     voyagerJusquALArrivee();
@@ -296,7 +296,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     ]);
   });
 
-  it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 08 l.50, l.90, l.141', () => {
+  it('120 km en trois Étapes, Hilda en Plein air : chaque jour porte la Météo et le Plein air de son Étape ; EDOC 052 l.5, l.43, EDOC 053 l.15', () => {
     poser(enEtapes(3), true, { meteos: [{ min: 1, max: 50, temps: { id: 'pluie' } }, { min: 51, max: null, temps: { id: 'beau' } }] });
     banc.setState({ party: [{ ...hilda(), travelRole: { activityId: 'plein-air' } }] });
     setDesFixes(true);
@@ -312,7 +312,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     expect(new Set(log.map((d) => etapeDuJour(d.kmTo))), 'prémisse : un jour au moins par Étape').toEqual(new Set([0, 1, 2]));
   });
 
-  it('sans aucune Activité de voyage, chaque Étape finit et fait tenter son Exposition ; EDOC 08 l.90', () => {
+  it('sans aucune Activité de voyage, chaque Étape finit et fait tenter son Exposition ; EDOC 052 l.43', () => {
     poser(enEtapes(3), true, { sansActivite: true });
     banc.setState({ party: [{ ...hilda(), travelRole: undefined }] });
     const jouees = relever();
@@ -324,7 +324,7 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
   });
 
   for (const duree of [true, false]) {
-    it(`règle « Durée d’une Étape » ${duree ? 'allumée' : 'éteinte'} : le groupe arrive au jour que le devis annonçait ; EDOC 08 l.9 ; Lustria 83 l.11 ; MyEdO/game#7014`, () => {
+    it(`règle « Durée d’une Étape » ${duree ? 'allumée' : 'éteinte'} : le groupe arrive au jour que le devis annonçait ; EDOC 048 l.9 ; Lustria 83 l.11 ; MyEdO/game#7014`, () => {
       poser({ ...enEtapes(1), km: 40 }, true, { dureeDEtape: duree });
       const devis = devisDeTrajet(get(), 'groupe', get().worldMap!.routes[0], lieuDeTest('pa'), 'pied');
       if (duree) expect(devis.plan?.days, 'une Étape d’une semaine').toBe(joursParSemaine(get().catalogue));
@@ -360,7 +360,7 @@ function jeterLeTest(d100: number): void {
   get().jetValider('cascade');
 }
 
-describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC 08 l.27 ; Lustria 83 l.17', () => {
+describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC 050 l.9 ; Lustria 83 l.17', () => {
   for (const [issue, d100, base, etapes] of [['réussite', 5, 3, 2], ['échec', 96, 3, 3], ['réussite au minimum', 5, 1, 1]] as const) {
     it(`${issue}, ${base} Étape(s) à la route : ${etapes}`, () => {
       poser(enEtapes(base), true, {}, ORIENTATION_INTERMEDIAIRE);
@@ -436,7 +436,7 @@ describe('le Test d’Orientation au départ change le nombre d’Étapes ; EDOC
   });
 });
 
-describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 08 l.50, l.62-66, l.92 ; Lustria 83 l.21, l.25', () => {
+describe('la Météo d’Étape se tire dans la saison du profil de voyage de la route ; EDOC 052 l.5, l.17-21, l.45 ; Lustria 83 l.21, l.25', () => {
   /** 8 h, le jour `day` du mois d'index `mois` de l'année de la campagne. */
   const le = (mois: number, day: number) => fromDate({ annee: toDate(campaignStart()).annee, mois, jour: day, heure: 8, minute: 0 });
   /** L'étape de Météo de la première Étape, ouverte au départ. */
@@ -454,7 +454,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     });
   }
 
-  /** La région mère de la route au nord, au décalage de +20. EDOC 08 l.62-66 */
+  /** La région mère de la route au nord, au décalage de +20. EDOC 052 l.17-21 */
   const auNord = () => {
     const carte = garanti(get().worldMap, 'carte', 'carte du banc');
     banc.setState({ worldMap: { ...carte, regions: carte.regions?.map((r) => (r.id === REGION_MERE ? { ...r, decalageMeteo: 20, provenanceDuDecalage: { maison: 'Banc des Étapes.' } } : r)) } });
@@ -470,7 +470,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
 
   /** Le dé du Test d'Exposition de fin d'Étape tombe à 100 ; tout autre dé suit le jet. */
   const rateLExposition: PoseDe = (etape) => (etape.kind === 'etapeExposition' ? 100 : undefined);
-  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 08 l.50, l.92', () => {
+  it('au galop, la journée passe minuit au jour où s’ouvre l’été : l’Étape garde la saison de sa table tirée, le printemps, froide, et son Exposition ratée contracte la maladie ; EDOC 052 l.5, l.45', () => {
     const { debut } = CALENDRIER_DE_FIXTURE.ete;
     poser({ ...enEtapes(1), km: 20, modes: ['pied', 'diligence'] });
     reglerLaPartie('voyage-heure-de-depart', false);
@@ -505,7 +505,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
   }
 });
 
-describe('une carte du trajet rend le Test d’Orientation au départ Accessible ; EDOC 08 l.163', () => {
+describe('une carte du trajet rend le Test d’Orientation au départ Accessible ; EDOC 053 l.37', () => {
   /** Donne à Hilda la carte de fixture par l'op `giveTrapping` : née sur la route `trajet`, ou du sujet `spec`. */
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
     const h = garanti(get().party[0], 'h', 'Hilda');
@@ -562,7 +562,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   });
 });
 
-describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 08 l.27, l.163 ; LDB 12 l.195', () => {
+describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur la seule voie que le groupe retient ; EDOC 050 l.9, EDOC 053 l.37 ; LDB 12 l.195', () => {
   /** Hilda reconvertie : `orientation` avancée de `orientation`, Savoir (Reikland) avancé de `reikland`. */
   const voyageur = (id: string, avances: { orientation?: number; reikland?: number }): Combatant => ({
     ...hilda(), id, label: id, travelRole: undefined,
@@ -669,7 +669,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   });
 });
 
-describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
+describe('l’op `etapes` du trajet terrestre en cours ; EDOC 050 l.9', () => {
   const op = { op: 'etapes', n: -1 } as const;
 
   it('`n` est un entier non nul', () => {
@@ -803,7 +803,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
   });
 
   for (const [cas, arret, pesent] of [['en route', {}, true], ['interrompue', { interrupted: true }, false], ['close', { stage: { close: true } }, false]] as const) {
-    it(`l’Étape ${cas}, un jour et demi d’horloge : ses pénalités et son abri ${pesent ? 'tiennent' : 'échoient'} ; LDB 18 l.330`, () => {
+    it(`l’Étape ${cas}, un jour et demi d’horloge : ses pénalités et son abri ${pesent ? 'tiennent' : 'échoient'} ; LDB 18 l.328`, () => {
       sousLaPluie(1, { temperature: { id: MOITEUR } });
       partir();
       for (let i = 0; i < 20 && !get().travelPlan?.stage?.results.length; i++) avanceEtapeCascade(get, pluieAuDepart('etapeExposition'));
@@ -834,7 +834,7 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
     });
   }
 
-  describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 08 l.233', () => {
+  describe('un temps qui effraie les bêtes d’un Trait : le Test de chaque cavalier, sinon la bête s’enfuit ; Lustria 83 l.56 ; EDOC 054 l.54', () => {
     const effraie = (trait: Id<'trait'>): Variante['pluie'] => ({ consequence: {
       kind: 'test', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire', chacun: 'pourSoi', when: { kind: 'beteAuTrait', trait: { id: trait } } },
       reussite: { kind: 'sequence', etapes: [] },

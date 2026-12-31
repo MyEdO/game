@@ -33,7 +33,7 @@ export interface RevealEntry {
   actorId?: string;
   /** Arme employée (Coup Critique). */
   weapon?: string;
-  /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.767-773). */
+  /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.763-769). */
   origine?: OrigineCritique;
 }
 /** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
@@ -57,7 +57,7 @@ export interface CorruptionDue extends SuiteDeCorruption {
 /** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
 export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
 
-/** Ce que la règle qui impose une Blessure critique en dit. AA 12 l.57 ; AA 10 l.397 ; RM 48 l.403-405 */
+/** Ce que la règle qui impose une Blessure critique en dit. AA 85 l.56 ; AA 83 l.89 ; RM 48 l.403-405 */
 export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree' | 'sansFracture'> & { illusion?: IllusionDeCritique };
 
 /** Une sévérité tirée deux fois : au choix, au choix entre le jet et ses chiffres inversés, ou imposée au plus bas.
@@ -76,18 +76,18 @@ export interface DeviationCtx {
   /** Le Sort dont l'Incantation critique inflige la Blessure. LDB 46 l.30 */
   sourceSpellId?: string;
   /** La garde de la sévérité tirée deux fois (`combat/arme.gardeDuCritique`) ; absente, un seul jet.
-   *  LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+   *  LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304 */
   critTwice?: GardeDeSeverite;
   /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
-   *  AA 12 l.57 ; ADE II 04 l.147 */
+   *  AA 85 l.56 ; ADE II 21 l.147 */
   severite?: number;
-  /** La Blessure que la règle nomme, sans jet. AA 10 l.397 */
+  /** La Blessure que la règle nomme, sans jet. AA 83 l.89 */
   entree?: string;
   /** La Blessure ne brise aucun os. PDTC 27 l.113 */
   sansFracture?: true;
-  /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.582). */
+  /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 68 l.20). */
   coup?: CoupDeTouche;
-  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.511 */
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 63 l.267 */
   source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
@@ -114,7 +114,7 @@ export interface DecisionDeCritique {
  *    « tail » décision-indépendant — riposte/triggers/ammo… — tourne ainsi une seule fois) ;
  *  - `projectile` : une touche de Projectile magique → la reprise rejoue son application ;
  *  - `sansJet` : une touche sans jet propre (`ToucheSansJet`) → la reprise ré-entre son seul pipeline
- *    (MDG 13 l.582 ; LDB 63 l.30). */
+ *    (MDG 68 l.20 ; LDB 63 l.30). */
 export type CoupSuspendu =
   | CoupDeTouche
   | {
@@ -158,8 +158,8 @@ export type CoupDeTouche =
  *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et l'issue que lisent les effets de touche de
  *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. `critiqueSansTouche` : le seul Critique qu'elle
  *  inflige, celui d'un échange perdu ; `avantLeCoup` : l'instantané de sa cible avant l'échange, par sa clé dans
- *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 13 l.582 ; LDB 85 l.360-361 ; LDB 62 l.254 ;
- *  AA 08 l.93 ; LDB 14 l.3, l.30, l.34, l.163 ; LDB 17 l.32 ; MDG 12 l.351-354 */
+ *  `critiquesSuspendus` ; sans elle, il se prend à l'application. MDG 68 l.20 ; LDB 85 l.360-361 ; LDB 62 l.252 ;
+ *  AA 49 l.17 ; LDB 14 l.3, l.30, l.34, l.161 ; LDB 17 l.32 ; MDG 56 l.155-158 */
 export type ToucheSansJet = CoupDeTouche & {
   attackerId: string | null;
   targetId: string;
@@ -170,7 +170,7 @@ export type ToucheSansJet = CoupDeTouche & {
 };
 
 /** Le coup que sa nouvelle Localisation à tirer suspend, avec les deux camps que sa reprise ré-entre.
- *  LDB 18 l.53 ; AA 07 l.32 */
+ *  LDB 18 l.53 ; AA 45 l.11 */
 export type CoupALocaliser = CoupAReprendre & { attackerId: string; targetId: string };
 
 /** La Blessure critique sans touche que sa Localisation à tirer suspend. LDB 14 l.3 ; LDB 18 l.53 ; LDB 46 l.30 */
@@ -178,9 +178,9 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
-  /** Le sort lancé qui frappe. VDM 10 l.511 */
+  /** Le sort lancé qui frappe. VDM 63 l.267 */
   source?: EffectSource;
-  /** Le jet qui cause le Critique. LDB 63 l.78 */
+  /** Le jet qui cause le Critique. LDB 63 l.76 */
   roll: number;
   cause: CauseCoupCritique;
 }
@@ -224,7 +224,7 @@ export type PendingCritSeverity = {
   location: HitLocation; // LDB 18 l.53, l.55
   overkill: number; // dépassement (LDB 18 l.17) — porté en `mod` par la déclaration
   origine: OrigineCritique;
-  /** La garde de la sévérité double l'étape (`critTwice`, LDB 41 l.170) ; `severite` s'ajoute au jet (ADE II 04 l.147). */
+  /** La garde de la sévérité double l'étape (`critTwice`, LDB 41 l.170) ; `severite` s'ajoute au jet (ADE II 21 l.147). */
   ctx: DeviationCtx;
 } & (
   | (CoupAReprendre & {
@@ -234,7 +234,7 @@ export type PendingCritSeverity = {
   | { mode: 'self'; illusion?: IllusionDeCritique }
 );
 /**
- * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce
+ * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.338`) en DONNÉE (#1508) : ce
  * que l'appelant fera APRÈS la touche, porté PAR la touche. Une fenêtre ouverte sur la cible (sauvegarde
  * `LDB 85 l.98`, Déviation Critique `LDB 63 l.30`) l'emporte dans sa charge, et c'est la reprise qui le
  * JOUE — sur les PB que cette fenêtre vient de fixer, jamais sur ceux d'avant elle.
@@ -255,7 +255,7 @@ export interface RebondDeChaine {
   initialRange: number | null;
   /** La ligne droite du lanceur à la première cible, que suit un Projectile qui traverse (`chain.enLigne`). LDB 48 l.43 */
   ligne?: PartDeZone[];
-  /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.340 ; CRB 070 l.467 */
+  /** Ce que la cible touchée doit vérifier pour que le Projectile la quitte. LDB 47 l.338 ; CRB 070 l.467 */
   when: Condition;
   /** Ce que chaque saut ajoute aux Dégâts du précédent. CRB 070 l.467 */
   degatsParSaut?: number;

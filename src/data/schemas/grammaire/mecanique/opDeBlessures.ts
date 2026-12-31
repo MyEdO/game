@@ -24,13 +24,13 @@ export const opDeBlessuresSchema = nommerChamps(z.strictObject({
   min: z.number().optional(),
   extraAP: z.number().optional(),
   weaponHit: z.boolean().optional(),
-  /** La touche est un Projectile magique du Sort qui joue l'op : ses Dégâts reçoivent DR et Bonus de Force Mentale, et se réduisent des PA et du BE. LDB 46 l.101 ; VDM 10 l.511 */
+  /** La touche est un Projectile magique du Sort qui joue l'op : ses Dégâts reçoivent DR et Bonus de Force Mentale, et se réduisent des PA et du BE. LDB 46 l.104 ; VDM 63 l.267 */
   projectile: z.literal(true).optional(),
   /** La perte qui mène à 0 Blessure ouvre la Blessure critique, et non la seule perte au-delà. CRB 042 l.41 */
   critiqueAZero: z.boolean().optional(),
   /** CRB 042 l.53 */
   jusquAZero: z.boolean().optional(),
-  /** LDB 85 l.174 ; ADE II 04 l.366 ; HEPG 09 l.82 */
+  /** LDB 85 l.174 ; ADE II 21 l.364 ; HEPG 09 l.82 */
   typeDeDegats: ref('damageType').optional(),
   /** Des Dégâts qui ignorent le Bonus d'Endurance (`estUnDegat`). LDB 43 l.107, l.115 ; CRB 067 l.288 */
   enDegats: z.literal(true).optional(),

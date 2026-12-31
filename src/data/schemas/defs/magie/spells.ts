@@ -64,22 +64,22 @@ const conditionDeLancementSchema = conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
 const flowHorsDuLancer = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
-/** VDM 02 l.377-393 */
+/** VDM 12 l.19-35 */
 const ritualSchema = nommerChamps(z.strictObject({
-  /** VDM 02 l.381 */
+  /** VDM 12 l.23 */
   type: z.string(),
-  /** VDM 02 l.414 ; LDB 50 ; LDB 47 l.309 */
+  /** VDM 12 l.56 ; LDB 50 ; LDB 47 l.307 */
   domains: refs('domain'),
-  /** Le NI lu sur la créature du Rituel (`creature`). VDM 02 l.567, l.620, l.718 */
+  /** Le NI lu sur la créature du Rituel (`creature`). VDM 12 l.207, l.260, l.350 */
   cnFrom: formuleSansTirageSchema.optional(),
-  /** La créature que vise ou nomme le Rituel, choisie avant tout paiement. VDM 02 l.571, l.620, l.722 */
+  /** La créature que vise ou nomme le Rituel, choisie avant tout paiement. VDM 12 l.211, l.260, l.354 */
   creature: creaturesDuGroupeSchema.optional(),
-  /** VDM 02 l.383 */
+  /** VDM 12 l.25 */
   xp: z.number(),
-  /** VDM 02 l.398 */
+  /** VDM 12 l.40 */
   reduced: nommerChamps(z.strictObject({
     domains: refs('domain'),
-    /** VDM 02 l.398 */
+    /** VDM 12 l.40 */
     chaosMagic: z.literal(true).optional(),
     cn: z.number(),
     xp: z.number(),
@@ -89,13 +89,13 @@ const ritualSchema = nommerChamps(z.strictObject({
     cn: { label: 'Seuil d’incantation' },
     xp: { label: 'Points d’Expérience' },
   }).optional(),
-  /** Rubrique **Composants** (`l.385`) VERBATIM ; absente, comme les trois suivantes, d'un Rituel que rend son `descRef`. */
+  /** Rubrique **Composants** (`VDM 12 l.27`) VERBATIM ; absente, comme les trois suivantes, d'un Rituel que rend son `descRef`. */
   components: z.string().optional(),
-  /** Rubrique **Conditions** (`l.387`) VERBATIM. */
+  /** Rubrique **Conditions** (`VDM 12 l.29`) VERBATIM. */
   conditions: z.string().optional(),
-  /** Rubrique **Sacrifices** (`l.389`) VERBATIM. */
+  /** Rubrique **Sacrifices** (`VDM 12 l.31`) VERBATIM. */
   sacrifices: z.string().optional(),
-  /** Rubrique **Conséquences** (`l.391`) VERBATIM. */
+  /** Rubrique **Conséquences** (`VDM 12 l.33`) VERBATIM. */
   consequences: z.string().optional(),
   /** Le Rituel vise une bête de son lanceur, en harmonie avec lui : celle que déclare l'`harmonie` de ce Trait (son Groupe,
    *  son prérequis, sa durée). Absent : le Rituel vise son lanceur. ADE3 70 l.7, l.15 */
@@ -103,27 +103,27 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
    *  (`lierLaBete`). ADE3 70 l.23 */
   niParBeteLiee: castingNumberModSchema.optional(),
-  /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 02 l.541, l.738 */
+  /** Les modificateurs du NI là où leur Condition tient, au début du Rituel. VDM 12 l.181, l.370 */
   niMods: z.array(niSousConditionSchema(conditionDeLancementSchema)).min(1).optional(),
-  /** VDM 02 l.571 */
+  /** VDM 12 l.211 */
   portail: z.literal(true).optional(),
   familier: familierDuRituelSchema.optional(),
-  /** VDM 02 l.446-464 */
+  /** VDM 12 l.86-103 */
   sortes: z.array(sorteDuRituelSchema(spellDurationSchema, effetsDeSortSchema)).min(2).optional(),
-  /** VDM 02 l.472-493, l.520-533 */
+  /** VDM 12 l.112-133, l.160-173 */
   traits: listeSansCle(z.array(traitOffertSchema).min(1)).optional(),
-  /** Joués dans l'ordre après le paiement. VDM 02 l.571, l.594 */
+  /** Joués dans l'ordre après le paiement. VDM 12 l.211, l.234 */
   prealables: listeSansCle(z.array(prealableDuRituelSchema).min(1)).optional(),
   recherches: recherchesDuRituelSchema.optional(),
-  /** VDM 02 l.385 */
+  /** VDM 12 l.27 */
   composants: objetsDuPrixSchema.optional(),
-  /** Des bêtes du lanceur mises à mort au début, dont les Blessures valent le NI. VDM 02 l.385, l.624 */
+  /** Des bêtes du lanceur mises à mort au début, dont les Blessures valent le NI. VDM 12 l.27, l.264 */
   carnage: z.literal(true).optional(),
-  /** VDM 02 l.389 */
+  /** VDM 12 l.31 */
   sacrifice: flowHorsDuLancer.optional(),
-  /** VDM 02 l.543 */
+  /** VDM 12 l.183 */
   heuresDePreparation: deDeTirageSchema.optional(),
-  /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
+  /** Joué avant chaque Test de Focalisation du Rituel. VDM 12 l.60 */
   chaqueRound: flowHorsDuLancer.optional(),
 }), {
   type: { label: 'Type' },
@@ -160,20 +160,20 @@ const champs = {
   ecole: z.string(),
   subType: z.string().nullable(),
   domain: ref('domain').optional(),
-  /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
+  /** LDB 47 l.307 ; VDM 11 l.5-7. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
   /** HEPG 37 l.5 */
   ventsDeMagie: refs('domain', { min: 2 }).optional(),
   /** Lustria 53 l.136 */
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-  /** VDM 02 l.363 ; VDM 12 l.644-645 ; VDM 14 l.489 */
+  /** VDM 12 l.5 ; VDM 76 l.22-23 ; VDM 93 l.27 */
   isRitual: z.boolean().optional(),
-  /** VDM 02 l.377-393 */
+  /** VDM 12 l.19-35 */
   ritual: ritualSchema.optional(),
   /** `runique` : DPG 34 l.441-443 */
   famille: castingKindSchema,
   cn: z.number().nullable(),
-  /** VDM 15 l.406 */
+  /** VDM 98 l.37 */
   parts: z.array(partDeSortSchema).length(2).optional(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
@@ -181,7 +181,7 @@ const champs = {
   /** CRB 072 l.124-128 */
   avecUnBienDeLaCible: avecUnBienDeLaCibleSchema.optional(),
   missile: z.boolean().optional(),
-  /** LDB 48 l.423 ; LDB 50 l.71 */
+  /** LDB 48 l.421 ; LDB 50 l.71 */
   damage: formuleSansTirageSchema.optional(),
   /** HEPG 42 l.151 */
   degatsContre: degatsContreSchema.optional(),
@@ -191,17 +191,17 @@ const champs = {
   /** LRCC 23 l.257 */
   bonusFromBypass: z.literal(true).optional(),
   ignoreBE: z.boolean().optional(),
-  /** ADE II 04 */
+  /** ADE II 21-22 */
   severiteDesCritiques: z.number().int().positive().optional(),
-  /** LDB 48 l.582 ; CRB 071 l.127 */
+  /** LDB 48 l.580 ; CRB 071 l.127 */
   missileContre: conditionSurLaVue('Cibles du projectile').optional(),
-  /** LDB 48 l.252 ; CRB 071 l.207 */
+  /** LDB 48 l.250 ; CRB 071 l.207 */
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
   localisationAuChoix: z.literal(true).optional(),
   /** TT 11 l.346 */
   localisation: hitLocationSchema.optional(),
-  /** LDB 48 l.423 ; VDM 05 l.327 ; CRB 071 l.444 */
+  /** LDB 48 l.421 ; VDM 33 l.84 ; CRB 071 l.444 */
   cibleObjet: cibleObjetSchema.optional(),
   impactDiffere: impactDiffereSchema.optional(),
   /** Le Sort joué sur le lanceur à la place de l'Incantation Imparfaite. TOS 28 l.33 */
@@ -220,30 +220,30 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
-  /** VDM 02 l.391 ; LDB 43 l.91 ; EDOC 13 l.327, l.519 */
+  /** VDM 12 l.33 ; LDB 43 l.91 ; EDOC 103 l.66, EDOC 104 l.128 */
   echec: flowHorsDuLancer.optional(),
-  /** LDB 43 l.91, l.115 ; VDM 02 l.326 */
+  /** LDB 43 l.91, l.115 ; VDM 11 l.63 */
   conditionDeLancement: conditionDeLancementSchema.optional(),
-  /** LDB 42 l.86 ; EDOC 13 l.370 */
+  /** LDB 42 l.86 ; EDOC 103 l.109 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
-   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.511 */
+   *  référent (`declenchesDesSorts`). EDOC 104 l.52 ; VDM 63 l.267 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
-  /** LDB 46 l.119 ; LRCC 23 l.361 */
+  /** LDB 46 l.122 ; LRCC 23 l.361 */
   plusieursExemplaires: z.union([
     variante('Sans borne', z.literal(true)),
     variante('Au plus (lu sur le lanceur)', formuleSansTirageSchema),
   ]).optional(),
-  /** VDM 07 l.379 */
+  /** VDM 45 l.131 */
   unSeulParCible: z.literal(true).optional(),
   /** Lustria 35 l.135 ; HEPG 46 l.121 */
   indissipable: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** #7492 */
   coeur: coeurSchema.optional(),
-  /** LDB 48 l.588 ; CRB 071 l.507 */
+  /** LDB 48 l.586 ; CRB 071 l.507 */
   protection: z.literal(true).optional(),
 };
 
@@ -251,7 +251,7 @@ const champs = {
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
-/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
+/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.309 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
 
 const doc = document(
@@ -323,7 +323,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     nullables: ['damageParDR', 'surincantation', 'opposed', 'maison'],
     espace: { discriminant: 'famille', marqueurs: ['cn'] },
-    /** LDB 48 l.495 */
+    /** LDB 48 l.493 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         type Duree = { duration?: { kind?: string } | null; effects?: unknown };
@@ -409,14 +409,14 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
           }
         }
-        // LDB 47 l.340
+        // LDB 47 l.338
         for (const porteur of [{ effects: e.effects, chemin: [] }, ...options]) {
           if (!(v as { missile?: boolean }).missile && !opsRetenues(porteur.effects, (n) => n.op === 'chain').next().done) {
             ctx.addIssue({ code: 'custom', path: [...porteur.chemin, 'effects'], message: 'op « chain » : le rebond est celui d’un Projectile magique (« missile »).' });
           }
         }
         const formes = [{ ...e, chemin: [] as (string | number)[] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))];
-        // LDB 46 l.103 ; #4995
+        // LDB 46 l.106 ; #4995
         const projectile = e as { missile?: boolean; damage?: unknown; breathAttack?: unknown };
         for (const { chemin, ...forme } of formes as ({ chemin: (string | number)[] } & typeof projectile)[]) {
           if (forme.missile && (forme.damage ?? projectile.damage) === undefined && !(forme.breathAttack ?? projectile.breathAttack)) {
@@ -431,7 +431,7 @@ const doc = document(
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
           if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds === undefined).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
-          // LRCC 23 l.245 ; VDM 11 l.280 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
+          // LRCC 23 l.245 ; VDM 69 l.42 ; un Rituel sans durée pose ses effets à demeure (LSS 55 l.49)
           if (!(e.isRitual && forme.duration == null) && !opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches' && [n.sansEcheance, n.jusquALaFinDuTourDuPorteur, n.durationRounds, n.durationHours, n.commeLEffet].every((d) => d === undefined)).next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment, sauf à leur propre échéance.');
           // #1695 ; #6723
           for (const message of portesSansDuree(forme.effects)) refuser(message);
@@ -443,7 +443,7 @@ const doc = document(
           const sort = v as Parameters<typeof clausesDOption>[0];
           const clauses = clausesDOption(sort, cat());
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
-          // VDM 04 l.329
+          // VDM 27 l.65
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
             .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));

@@ -1,5 +1,5 @@
 /** L'occupant d'un objet : il tente chaque jour de prendre la main, puis essaie ses Sorts en combat depuis son porteur.
- *  ADE II 04 l.179 ; LDB 46 l.22-32 ; MyEdO/game#738 */
+ *  ADE II 21 l.177 ; LDB 46 l.22-32 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -169,7 +169,7 @@ describe('la main prise, il essaie un Sort par Round', () => {
     const passee = enCombat(FARFADET, { jusquA: MINUTES_PER_DAY + 600, sorts: 3 });
     expect(finDeRound(passee)).toEqual([]);
   });
-  it.each([[3, ['voleur']], [8, ['h', 'voleur']], [1, []]] as const)('un adversaire siphonne son Sort, %i au dé : pris, partagé, perdu (VDM 15 l.218)', (d10, lanceurs) => {
+  it.each([[3, ['voleur']], [8, ['h', 'voleur']], [1, []]] as const)('un adversaire siphonne son Sort, %i au dé : pris, partagé, perdu (VDM 96 l.101)', (d10, lanceurs) => {
     const b = enCombat(FARFADET, { ...VIVANTE }, [{ id: 'voleur', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(10), traits: [{ id: 'siphonnage-de-sort' }], characteristics: { 'force-mentale': 95 } } as Partial<Combatant>]);
     finDeRound(b, 12);
     expect(sous(b, 'ecorce'), 'rien n’agit avant que l’adversaire n’ait éprouvé le Sort').toEqual([]);
@@ -184,7 +184,7 @@ describe('la main prise, il essaie un Sort par Round', () => {
   });
 });
 
-describe('libérer l’occupant (ADE II 04 l.179)', () => {
+describe('libérer l’occupant (ADE II 21 l.177)', () => {
   const liberer = (qualite: string, de: number) => {
     const compagnon = combattantDeTest({ id: 'c', label: 'Compagnon', camp: 'groupe' });
     const b = enScene(heros([objet(qualite, 'o', { emprise: { ...VIVANTE } })]));

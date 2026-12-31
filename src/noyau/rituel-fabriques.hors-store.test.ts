@@ -1,4 +1,4 @@
-/** Rituels des élémentaires, des Fabriqués et du marais-vivant. VDM 02 l.428-493, l.638-694, l.746-764 */
+/** Rituels des élémentaires, des Fabriqués et du marais-vivant. VDM 12 l.70-133, l.278-327, l.376-394 */
 import { describe, it, expect } from 'vitest';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -35,7 +35,7 @@ import {
   drainer,
 } from './rituel.testkit';
 
-describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
+describe('Les élémentaires incarnés (VDM 12 l.278-327)', () => {
   const MORT = 'invocation-de-l-elementaire-incarne-de-la-mort', JACK = 'invocation-de-jack-des-cendres', BETE = 'invocation-du-predateur-sanglant';
   const COMPOSANT: Record<string, string> = { [MORT]: 'sablier-de-poudre-d-os', [JACK]: 'bois-de-bucher', [BETE]: 'totem-sanglant' };
   const DOMAINE: Record<string, string> = { [MORT]: 'mort', [JACK]: 'feu', [BETE]: 'bete' };
@@ -124,7 +124,7 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
     expect(banc.getState().party.map((c) => stacks(c, COND.enFlammes))).toEqual([4, 0]);
   });
 
-  it.each([[1, true], [0, false]])('abouti en Activité, il attend la première scène, sa vie comptée de la fin de la semaine : à %i minute de son terme, il vient : %s (VDM 02 l.773)', (reste, vient) => {
+  it.each([[1, true], [0, false]])('abouti en Activité, il attend la première scène, sa vie comptée de la fin de la semaine : à %i minute de son terme, il vient : %s (VDM 13 l.9)', (reste, vient) => {
     const { banc, id } = preparer(JACK, { interlude: true });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: JACK });
     jouer(banc, 'commencer');
@@ -143,10 +143,10 @@ describe('Les élémentaires incarnés (VDM 02 l.638-694)', () => {
   });
 });
 
-describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02 l.428-493, l.738, l.746-764)', () => {
+describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 12 l.70-133, l.370, l.376-394)', () => {
   const FABRIQUER = 'creer-un-fabrique', MARAIS = 'materialiser-le-marais-vivant', LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   const GOLEM = 'golem-d-essai';
-  // Une troisième sorte, ajoutée en donnée. VDM 02 l.442
+  // Une troisième sorte, ajoutée en donnée. VDM 12 l.82
   poserLeDataset('spells', (livre) => livre.map((s) => (s.id !== FABRIQUER ? s : { ...s, ritual: { ...s.ritual, sortes: [...s.ritual!.sortes!, {
     id: GOLEM, label: 'Golem', ni: { divide: 2, round: 'superieur' }, composants: [{ objet: { id: 'matiere-organique' }, count: 1 }],
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: 'bete-des-marais' }, count: 1, camp: 'lanceur' }] } },
@@ -234,7 +234,7 @@ describe('Les Fabriqués, les élémentaires mineurs et le marais-vivant (VDM 02
     if (jours === 9) expect(fin - debut).toBe(9 * 1440); else expect(fin - debut).toBeGreaterThan(9 * 1440);
   });
 
-  it.each([[1, 'parti'], [2, 'attaque'], [3, 'obeit']])('incontrôlé, l’élémentaire mineur tire son issue : %i, il %s (VDM 02 l.456)', (de, issue) => {
+  it.each([[1, 'parti'], [2, 'attaque'], [3, 'obeit']])('incontrôlé, l’élémentaire mineur tire son issue : %i, il %s (VDM 12 l.96)', (de, issue) => {
     const { banc, id } = pret(FABRIQUER, { objets: [] });
     banc.actions.focaliserLeSort(id, FABRIQUER);
     choisir(banc, 'elementaire-mineur');

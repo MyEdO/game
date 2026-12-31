@@ -2,7 +2,6 @@ import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema, natureDEntreeSchema } from '../../data/schemas/grammaire/mecanique/declencheurs';
 import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { charKeySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs/durees';
 import { MINUTES_PER_DAY, estPeriodeDHorloge } from '../../engine/clock';
 import { pluriel, t } from '../../i18n';
@@ -40,6 +39,6 @@ export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
 /** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
 export const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPeriodeDHorloge(tousLes) ? libelleDePeriode(tousLes) : libelleDeValeur(effectTriggerSchema, trigger));
 
-/** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
+/** L'en-tête d'un effet déclenché : son moment et ce qui le filtre (type d'attaque, État psychologique, Caractéristique ou Compétences du Test, Sorts), puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>
-  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.enDefense ? t('codex.declencheur.enDefense') : ''}${e.entree ? ` (${libelleDeValeur(natureDEntreeSchema, e.entree)})` : ''}${e.skills ? ` (${e.skills.map((s) => refLabel('skills', s, undefined, cat)).join(', ')})` : ''}${e.characteristic ? ` (${libelleDeValeur(charKeySchema, e.characteristic)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;
+  `${momentLabel(e)}${e.attackType ? ` (${libelleDeValeur(genreDArmeSchema, e.attackType)})` : ''}${e.enDefense ? t('codex.declencheur.enDefense') : ''}${e.entree ? ` (${libelleDeValeur(natureDEntreeSchema, e.entree)})` : ''}${e.psychType ? ` (${refLabel('psychologies', { id: e.psychType }, undefined, cat)})` : ''}${e.characteristic ? ` (${refLabel('characteristics', { id: e.characteristic }, undefined, cat)})` : ''}${e.skills ? ` (${e.skills.map((s) => refLabel('skills', s, undefined, cat)).join(', ')})` : ''}${e.memeRange ? t('codex.trigger.memeRange') : ''}${e.surLeSortOuvert ? t('codex.declencheur.surLeSortOuvert') : ''}${e.spells ? ` (${e.spells.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ')})` : ''}${e.parLeLanceur ? t('codex.declencheur.parLeLanceur') : ''} — ${onLabel(e.on, cat)}`;

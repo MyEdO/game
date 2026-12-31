@@ -1,5 +1,5 @@
 /**
- * Magie ENVIRONNEMENTALE (`VDM 14`, folios 189-207 ; EER 040 l.15 ; EER 084 l.7-423) — POINT DE LECTURE UNIQUE des modificateurs de
+ * Magie ENVIRONNEMENTALE (`VDM 84`, folios 189-207 ; EER 040 l.15 ; EER 084 l.7-423) — POINT DE LECTURE UNIQUE des modificateurs de
  * Test apportés par l'état magique du LIEU : palier de Saturation environnementale et phénomènes
  * arcaniques présents (ligne de force, pierre gardienne, nexus, appui arcanique, Tempête, Corruption).
  *
@@ -48,7 +48,7 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   poses?: readonly ArcaneOccurrence[];
   /** Ceux dont le bonus d'Incantation et de Focalisation est neutralisé. HEPG 42 l.81 */
   neutralises?: readonly string[];
-  /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 14 l.94 */
+  /** Le dé du Flux magique du Round, à la table de la Tempête du lieu. VDM 85 l.84 */
   flux?: number;
   /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
   fluxSansMaitre?: true;
@@ -67,11 +67,11 @@ export function phenomenesOuverts(env: MagicEnvironment, cat: Catalogue): { phen
   });
 }
 
-/** Un phénomène du lieu est-il une Influence malveillante pour qui y incante ? VDM 14 l.221, l.266, l.278 ; LDB 46 l.89 */
+/** Un phénomène du lieu est-il une Influence malveillante pour qui y incante ? VDM 87 l.18, l.63, l.75 ; LDB 46 l.92 */
 export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean =>
   phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.influenceMalveillante);
 
-/** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 14 l.223-229 */
+/** Le phénomène `occ` est-il au lieu à la minute `minute` : né (`des`), et non fini (`jusquA`) ? VDM 87 l.20-26 */
 export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
 
 /** Le phénomène `p` est-il de ceux que nomme `liste` (`saufEnPresenceDe`), par son id ou son type ? */
@@ -79,8 +79,8 @@ const estNomme = (p: ArcanePhenomenon, liste: NonNullable<ArcanePhenomenon['satu
 
 /** Le palier de Saturation du lieu `env` à la minute `minute` : le déclaré, sans effet à défaut, après les niveaux qu'y ont donnés les phénomènes que
  *  leur règle ouvre et que nul autre n'annule (`saufEnPresenceDe`), de leur naissance (`des`, le début de la partie à défaut) à leur fin, borné à chaque
- *  instant au dernier palier. Le Vortex n'évacue rien là où la magie déborde au mois, ni sous le premier palier sans effet (valeur maison, l.19, l.212).
- *  PUR. VDM 14 l.15-19, l.111, l.137, l.179, l.197, l.212, l.258-272 */
+ *  instant au dernier palier. Le Vortex n'évacue rien là où la magie déborde au mois, ni sous le premier palier sans effet (valeur maison, VDM 85 l.9, VDM 87 l.9).
+ *  PUR. VDM 85 l.5-9, l.101, VDM 86 l.22, l.64, l.82, VDM 87 l.9, l.55-69 */
 export function palierDuLieu(env: MagicEnvironment, minute: number, cat: Catalogue): string | undefined {
   const { saturationLevels = [], phenomena = [] } = cat['arcane-phenomena.json'] ?? {};
   const paliers = [...saturationLevels].sort((a, b) => a.ordre - b.ordre);
@@ -109,12 +109,12 @@ export function palierDuLieu(env: MagicEnvironment, minute: number, cat: Catalog
 }
 
 /** Ce qu'une op `phenomene` `aDemeure` change au lieu : le phénomène qu'il gagne, ceux qu'il perd ; `voisin`, au lieu de la pierre gardienne voisine
- *  sur la ligne de force `ligne`. VDM 02 l.426 */
+ *  sur la ligne de force `ligne`. VDM 12 l.68 */
 export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
 
 /** Les phénomènes `presents` d'un lieu une fois `retire` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
  *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; fini, il reste écrit s'il compte au palier (`palierDuLieu`), et reprend, reposé, le temps qu'il a duré ; à venir, il ne naît que si dure jusque-là l'un de ceux qu'il `remplace` ; où les propriétés de pierre ont un plafond
- *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 14 l.156-187, l.223-231, l.260 */
+ *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 86 l.41-72, VDM 87 l.20-28, l.57 */
 export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
   const fiche = (o: ArcaneOccurrence): ArcanePhenomenon | undefined => findArcanePhenomenonById(o.id, cat);
   const annulables = cat['arcane-phenomena.json']?.phenomena ?? [];
@@ -154,14 +154,14 @@ export function ventExige(spell: SpellDomainRef, env: MagicEnvironment, caster: 
     phenomene.seulsSesVents && occ.ventsDeMagie?.length && !occ.ventsDeMagie.some((v) => v === domaine) ? [occ.ventsDeMagie[0]] : [])[0] ?? null;
 }
 
-/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 03 l.775-787 */
+/** Le Sort `spell` au Domaine dont le prisme du lieu lui donne les conditions, le sien sans prisme. VDM 21 l.154-166 */
 export function sousLePrisme<S extends SpellDomainRef>(spell: S, { refraction: r }: MagicEnvironment): S {
   if (!r) return spell;
   const recu = (id: string): string => (id === r.vers.id ? r.de.id : r.echange && id === r.de.id ? r.vers.id : id);
   return { ...spell, ...(spell.domain && { domain: { id: recu(spell.domain.id) } }), ...(spell.ventsDeMagie && { ventsDeMagie: spell.ventsDeMagie.map(recu) }) };
 }
 
-/** Les Vents dominants du lieu, son prisme compris. VDM 03 l.775-787 */
+/** Les Vents dominants du lieu, son prisme compris. VDM 21 l.154-166 */
 export const ventsDominants = ({ dominantWinds, refraction: r }: MagicEnvironment): readonly string[] | undefined =>
   dominantWinds?.flatMap((v) => (r && v === r.de.id ? (r.echange ? [r.vers.id] : [v, r.vers.id]) : r?.echange && v === r.vers.id ? [r.de.id] : [v]));
 
@@ -187,7 +187,7 @@ function scopeMatches(
 }
 
 /** Les Vents déclarés par le site RESTREIGNENT le modificateur qui porte `windRestricted`
- *  (`VDM 14` l.161) : il vaut seulement pour ces Domaines. Un modificateur sans ce drapeau est
+ *  (`VDM 86 l.46) : il vaut seulement pour ces Domaines. Un modificateur sans ce drapeau est
  *  insensible aux Vents du site — une portée fermée ne s'ouvre JAMAIS par cette voie. */
 function windRestrictionHolds(
   mod: PhenomenonTestMod,
@@ -218,7 +218,7 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
 }
 
 /** Ce que chaque phénomène ouvert du lieu ajoute d'office aux Tests de magie de sa portée : le DR le plus fort de ses modificateurs, et les Vents
- *  dont il aide la Focalisation. EDOC 13 l.215 */
+ *  dont il aide la Focalisation. EDOC 098 l.46 */
 export function aidesDuLieu(env: MagicEnvironment, cat: Catalogue): { vents: readonly string[]; dr: number }[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene, occ }) => (phenomene.testMods ?? [])
     .filter((m) => m.surReussite !== true && m.scope?.focalisation?.length && modDR(m, occ.dr) > 0)
@@ -233,7 +233,7 @@ const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
  * (`surReussite`). Aucune pour une Prière, dont le Test n'est ni de Langue (Magick) ni de Focalisation.
- * VDM 14 l.26 ; EER 040 l.15 ; EER 084 l.7 ; LDB 40 l.13
+ * VDM 85 l.16 ; EER 040 l.15 ; EER 084 l.7 ; LDB 40 l.13
  */
 export function lignesDuLieu(
   spell: SpellDomainRef,
@@ -259,26 +259,26 @@ export function lignesDuLieu(
 }
 
 /**
- * Modificateurs de NIVEAU D'INCANTATION apportés par le LIEU (`VDM 14 l.353`, l.437, l.489) : les `niMods` des
+ * Modificateurs de NIVEAU D'INCANTATION apportés par le LIEU (`VDM 89 l.29`, VDM 91 l.56, VDM 93 l.27) : les `niMods` des
  * phénomènes présents que leur règle ouvre. Le calcul lui-même vit dans `effectiveCastingNumber`.
  */
 export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): CastingNumberMod[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.niMods ?? []);
 }
 
-/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 13 l.258 */
+/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 101 l.13 */
 export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
   return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.chiffres ? [{ chiffres: phenomene.chiffres, source: { kind: 'phenomene', id: phenomene.id } }] : []);
 }
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,
- *  `VDM 14` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
+ *  `VDM 87` folio 198) par l'un des phénomènes présents que sa règle ouvre ? */
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
 }
 
 /** La table du Flux magique de la Tempête qui souffle au lieu, et la Difficulté du Test par lequel qui y tient un appui arcanique le
- *  choisit ; `null` sans Tempête. VDM 14 l.94 ; HEPG 42 l.71 */
+ *  choisit ; `null` sans Tempête. VDM 85 l.84 ; HEPG 42 l.71 */
 export function fluxDuLieu(env: MagicEnvironment, cat: Catalogue): { tableId: string; controle?: Difficulty } | null {
   const ouverts = phenomenesOuverts(env, cat).map(({ phenomene }) => phenomene);
   const tempete = ouverts.find((p) => p.fluxTableId);
@@ -287,7 +287,7 @@ export function fluxDuLieu(env: MagicEnvironment, cat: Catalogue): { tableId: st
   return { tableId: tempete.fluxTableId.id, ...(tenu && tempete.controlFlux ? { controle: tempete.controlFlux.difficulty } : {}) };
 }
 
-/** Le Flux magique du Round favorise-t-il `spell`, au Domaine où `caster` le lance ? Jamais une Prière. VDM 14 l.94 */
+/** Le Flux magique du Round favorise-t-il `spell`, au Domaine où `caster` le lance ? Jamais une Prière. VDM 85 l.84 */
 export function favoriDuFlux(spell: SpellDomainRef, env: MagicEnvironment, caster: Combatant, cat: Catalogue): boolean {
   const lieu = env.flux === undefined || isPrayerFamily(spell.famille) ? null : fluxDuLieu(env, cat);
   if (!lieu) return false;

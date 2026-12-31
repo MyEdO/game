@@ -1,6 +1,6 @@
 /**
  * LE SORT DÉTOURNÉ (déclencheur `onSortAdverse`, op `detournerLeSort`) : un adversaire éprouve le Sort qui vient d'aboutir, et le
- * prend à son lanceur. VDM 15 l.214-230
+ * prend à son lanceur. VDM 96 l.97-112
  */
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isOutOfAction } from '../../engine/conditions';
@@ -39,11 +39,11 @@ import { castTargetBlock, centreDeLIA, etapeDIncantation, optionDeDepart, SANS_P
 import { resultatGaranti } from './lancement';
 import { effectiveSpellOf } from './surincantation';
 
-/** Le genre du choix de la cible d'un Sort détourné. VDM 15 l.225 */
+/** Le genre du choix de la cible d'un Sort détourné. VDM 96 l.108 */
 export const CIBLE_DU_SORT_DETOURNE_KIND = 'cibleDuSortDetourne';
 
 /** Le premier adversaire de `lanceur` qu'un effet `onSortAdverse` fait réagir au Sort `sort` acquis, et qui n’y a pas réagi
- *  (`adversairesEprouves`). VDM 15 l.218 */
+ *  (`adversairesEprouves`). VDM 96 l.101 */
 export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: Pick<IncantationDue, 'adversairesEprouves'>, lanceur: Combatant, sort: SortJoue): Combatant | undefined {
   if (castInfoIsPrayer(sort) || estUneRune(sort)) return undefined;
   const { catalogue: cat, campaignNarratif } = s;
@@ -51,7 +51,7 @@ export function adversaireDuSortAcquis(s: ReturnType<Get>, pc: Pick<IncantationD
     && effectSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).some(({ effects }) => effects.some((e) => e.trigger === 'onSortAdverse')));
 }
 
-/** `adversaire` joue ses effets `onSortAdverse` contre `lanceur`, une seule fois pour ce Sort. VDM 15 l.218 */
+/** `adversaire` joue ses effets `onSortAdverse` contre `lanceur`, une seule fois pour ce Sort. VDM 96 l.101 */
 export function eprouverLeSortAcquis(get: Get, set: Set, adversaire: Combatant, lanceur: Combatant, sort: SortJoue): void {
   reglerLIncantation(set, (pc) => ({ adversairesEprouves: [...(pc.adversairesEprouves ?? []), adversaire.id] }));
   emitCombatEvent('onSortAdverse', {
@@ -60,7 +60,7 @@ export function eprouverLeSortAcquis(get: Get, set: Set, adversaire: Combatant, 
   });
 }
 
-/** Ceux sur qui `porteur` peut lancer `spell` qu'il détourne : lui seul, ou ceux que ses règles de ciblage admettent. VDM 15 l.225 */
+/** Ceux sur qui `porteur` peut lancer `spell` qu'il détourne : lui seul, ou ceux que ses règles de ciblage admettent. VDM 96 l.108 */
 function ciblesPermises(get: Get, porteur: Combatant, spell: SpellData): Combatant[] {
   const s = get(), cat = s.catalogue;
   if (spell.target?.kind === 'self' || ancreDeLaZdE(spell) === 'caster') return [porteur];
@@ -71,7 +71,7 @@ function ciblesPermises(get: Get, porteur: Combatant, spell: SpellData): Combata
 }
 
 /** La cible que la machine donne au Sort détourné : celle où il vaut le plus, à défaut l'adversaire le plus blessé puis le plus proche, ou `porteur`
- *  lui-même. VDM 15 l.225 */
+ *  lui-même. VDM 96 l.108 */
 function cibleDeLaMachine(get: Get, porteur: Combatant, spell: SpellData, permises: readonly Combatant[]): Combatant | undefined {
   const { battle, scene, catalogue } = get();
   const offensif = spellIsOffensive(spell, catalogue);
@@ -84,7 +84,7 @@ function cibleDeLaMachine(get: Get, porteur: Combatant, spell: SpellData, permis
 }
 
 /** Le lancement sans jet, par `porteur` sur `cible`, du Sort `spell` détourné à l'incantation `volee` : son DR et ses surplus, ceux que ce Sort a
- *  déjà fait réagir. En combat, sa zone attend sa place, celle de la machine posée d'avance. VDM 15 l.225 */
+ *  déjà fait réagir. En combat, sa zone attend sa place, celle de la machine posée d'avance. VDM 96 l.108 */
 function incantationDuPorteur(get: Get, porteur: Combatant, cible: Combatant, spell: SpellData, volee: IncantationDue): IncantationDue {
   const s = get();
   const { sl, niRequired, niDeReference, surplusDuTalent } = garanti(volee.result, volee.casterId, 'Sort acquis');
@@ -110,7 +110,7 @@ function seLanceSurUneZone(get: Get, porteur: Combatant, spell: SpellData): bool
 }
 
 /** `porteur` lance `spell`, qu'il a détourné à l'incantation `volee` : le joueur pose sa zone ou choisit sa cible, la machine la désigne ; sans cible
- *  permise, le Sort est perdu. VDM 15 l.225 */
+ *  permise, le Sort est perdu. VDM 96 l.108 */
 function lancerPourLePorteur(get: Get, set: Set, porteur: Combatant, spell: SpellData, volee: IncantationDue): EntreeDuJournal[] {
   const humain = surfaceDuChoix(get, porteur.id), zone = seLanceSurUneZone(get, porteur, spell);
   const permises = zone && humain ? [porteur] : ciblesPermises(get, porteur, spell);
@@ -128,7 +128,7 @@ function lancerPourLePorteur(get: Get, set: Set, porteur: Combatant, spell: Spel
   return [];
 }
 
-/** La cible choisie du Sort détourné : le Sort part sur elle. VDM 15 l.225 */
+/** La cible choisie du Sort détourné : le Sort part sur elle. VDM 96 l.108 */
 export function appliquerLaCibleDuSortDetourne(get: Get, set: Set, step: CascadeStep): void {
   const due = garanti(step.meta?.incantationRetenue, step.id, 'Sort détourné');
   const porteur = actorIn(get(), due.casterId);
@@ -138,7 +138,7 @@ export function appliquerLaCibleDuSortDetourne(get: Get, set: Set, step: Cascade
 const MOTIF_DU_DETOURNEMENT = { personne: 'sortPerdu', auteur: 'sortDetourne', lesDeux: 'sortPartage' } as const;
 
 /** Le crochet d'`applyOps` qui JOUE l'op `detournerLeSort` (`OpsCtx.onSortDetourne`) : le Sort en cours de `cible` est perdu, sauf
- *  `lesDeux`, l'auteur le lance, et la suite `puis` attend sur `cible` que son Sort soit joué (`apresLeSort`). VDM 15 l.218-230 */
+ *  `lesDeux`, l'auteur le lance, et la suite `puis` attend sur `cible` que son Sort soit joué (`apresLeSort`). VDM 96 l.101-112 */
 export function crochetDuSortDetourne(get: Get, set: Set): Required<Pick<OpsCtx, 'onSortDetourne'>> {
   return {
     onSortDetourne: (op, cible, ctx) => {

@@ -1,5 +1,5 @@
 /**
- * Magie ENVIRONNEMENTALE des *Vents de Magie* (`VDM 14`, option `magie-vdm-environnementale`) :
+ * Magie ENVIRONNEMENTALE des *Vents de Magie* (`VDM 84-93`, option `magie-vdm-environnementale`) :
  * l'état magique du LIEU (palier de Saturation + phénomènes arcaniques) modifie les Tests
  * d'Incantation / de Focalisation / de Dissipation.
  *
@@ -208,7 +208,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     expect(environmentTestDR(spell('cieux'), 'incantation', 'toujours', env, undefined, ON)).toBe(0);
   });
 
-  it('Vents distincts : la pierre qui réfracte Azyr ne donne son bonus qu’à Azyr (VDM 14 l.161)', () => {
+  it('Vents distincts : la pierre qui réfracte Azyr ne donne son bonus qu’à Azyr (VDM 86 l.46)', () => {
     const env = { phenomena: [{ id: 'pierre-gardienne-refraction', ventsDeMagie: ['cieux'] }] };
     expect(environmentTestDR(spell('cieux'), 'focalisation', 'toujours', env, undefined, ON)).toBe(1);
     // Un Domaine de Collège NON réfracté perd le bonus (la restriction mord)…
@@ -331,7 +331,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
   });
 });
 
-/** Lieux NOMMÉS du chapitre dont le RAW chiffre l'effet magique (`VDM 14` l.324 / l.353 / l.408). */
+/** Lieux NOMMÉS du chapitre dont le RAW chiffre l'effet magique (`VDM 88 l.19 / VDM 89 l.29 / VDM 91 l.27). */
 describe('sites arcaniques nommés (folios 200-204)', () => {
   it('Forge d’Henoth : +2 DR d’Incantation et −2 DR de Focalisation au Domaine du Métal SEUL', () => {
     const env = { phenomena: [{ id: 'forge-d-henoth' }] };
@@ -466,7 +466,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     ...livreDe(CAT_DE_SORTS), ...LIVRE_D_INCANTATION, 'spells.json': [sortAuNi4], 'arcane-phenomena.json': TEMOIN, regles,
   });
 
-  it('option d’incantation des Vents de Magie : le NI réduit lit le lieu et la réserve (VDM 02 l.131-133)', () => {
+  it('option d’incantation des Vents de Magie : le NI réduit lit le lieu et la réserve (VDM 10 l.131-133)', () => {
     const cat = catDeSorts({ 'magie-vdm-incantation': true });
     const c = mk({ focus: { spell: sortAuNi4.id, dr: 1 } });
     expect([castingNumberOf(sortAuNi4, au('ni-allege'), [], c, cat), castingNumberOf(sortAuNi4, {}, [], c, cat)]).toEqual([1, 3]);
@@ -482,7 +482,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
   });
 
-  it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 13 l.264-266)', () => {
+  it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 103 l.3-5)', () => {
     const s = duDomaine('feu', 6);
     expect([castingNumberOf({ ...s, famille: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
   });
@@ -508,7 +508,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
   });
 });
 
-describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
+describe('le lieu changé à demeure (VDM 86 l.41-89, VDM 87 l.3-26)', () => {
   const cat = catalogueDuProcessus();
   const [ATTRACTION, REFRACTION, RESERVE] = ['pierre-gardienne-attraction', 'pierre-gardienne-refraction', 'reserve-de-dhar'];
   const change = (presents: Parameters<typeof lieuChange>[0], c: Parameters<typeof lieuChange>[1], des = 100) => lieuChange(presents, c, 100, des, cat);
@@ -526,14 +526,14 @@ describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
     expect(change([{ id: REFRACTION }], { pose: { id: REFRACTION, ventsDeMagie: ['mort'] } })[0].ventsDeMagie).toBeUndefined();
   });
 
-  it('revenu, un phénomène reprend le temps qu’il a déjà passé au lieu (VDM 14 l.179)', () => {
+  it('revenu, un phénomène reprend le temps qu’il a déjà passé au lieu (VDM 86 l.64)', () => {
     const AMPLIFICATION = 'pierre-gardienne-amplification';
     const otee = change([{ id: AMPLIFICATION, des: 40 }], { retire: [AMPLIFICATION] });
     expect(otee).toEqual([{ id: AMPLIFICATION, des: 40, jusquA: 100 }]);
     expect(lieuChange(otee, { pose: { id: AMPLIFICATION } }, 500, 500, cat)).toEqual([{ id: AMPLIFICATION, pose: true, des: 440 }]);
   });
 
-  it('une pierre gardienne ôtée reste écrite, finie, pour le temps où elle a tenu une faille ; elle ne borne plus les propriétés (VDM 14 l.266)', () => {
+  it('une pierre gardienne ôtée reste écrite, finie, pour le temps où elle a tenu une faille ; elle ne borne plus les propriétés (VDM 87 l.63)', () => {
     const otee = change([{ id: 'cercle-d-oghams' }, { id: ATTRACTION }], { retire: ['cercle-d-oghams'] });
     expect(otee).toEqual([{ id: 'cercle-d-oghams', jusquA: 100 }, { id: ATTRACTION }]);
     expect(change(otee, { pose: { id: REFRACTION } }).filter((o) => phenomeneEnCours(o, 100)).map((o) => o.id)).toEqual([ATTRACTION, REFRACTION]);
@@ -546,7 +546,7 @@ describe('le lieu changé à demeure (VDM 14 l.156-229)', () => {
   });
 });
 
-describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.179, l.197, l.212, l.258-272)', () => {
+describe('le palier de Saturation avance avec le temps (VDM 85 l.9, VDM 86 l.22, l.64, l.82, VDM 87 l.9, l.55-69)', () => {
   const livre = livreDe(catalogueDuProcessus());
   const cat = catalogueDeTest({ ...livre, regles: { ...catalogueDuProcessus().composition.regles, [RULE]: true } });
   const AN = daysPerYear(cat) * MINUTES_PER_DAY, MOIS = AN / 12, DEBUT = campaignStart(cat);
@@ -580,7 +580,7 @@ describe('le palier de Saturation avance avec le temps (VDM 14 l.19, l.137, l.17
     ['une faille du Warp sur une ligne artificielle, que le Vortex évacue', 'extreme', [FAILLE, ARTIFICIELLE], AN, 'elevee'],
     ['une faille du Warp sur une ligne naturelle, que rien ne contrôle', 'normale', [FAILLE, NATURELLE], MOIS, 'elevee'],
     ['la pierre gardienne ôtée au bout d’un an, la faille déborde de là', 'normale', [FAILLE, { ...ATTRACTION, jusquA: DEBUT + AN }], AN + MOIS, 'elevee'],
-    ['une ligne naturelle à la pierre d’Atténuation (l.197)', 'normale', [NATURELLE, ATTENUATION], 5 * AN, 'normale'],
+    ['une ligne naturelle à la pierre d’Atténuation (VDM 86 l.82)', 'normale', [NATURELLE, ATTENUATION], 5 * AN, 'normale'],
     ['une ligne naturelle à la pierre d’Attraction', 'normale', [NATURELLE, ATTRACTION], AN, 'elevee'],
     ['ce qui a cessé laisse la Saturation acquise', 'normale', [{ ...JONCTION, des: DEBUT, jusquA: DEBUT + MOIS }], AN, 'elevee'],
     ['une Tempête survenue, aussitôt', 'normale', [{ ...TEMPETE, des: DEBUT + 5 }], 5, 'elevee'],

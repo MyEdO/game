@@ -63,7 +63,7 @@ describe('lineOfSightCover — LdV de combat CROSS-Z', () => {
   });
 });
 
-describe('le tir vers le rempart, la cible n’en tirant aucun couvert (AA 10 l.23, #4212)', () => {
+describe('le tir vers le rempart, la cible n’en tirant aucun couvert (AA 76 l.15, #4212)', () => {
   const sol = { x: 4, y: 0 }, ronde = { x: 0, y: 0, z: 1 };
   /** La ronde, haute de `hauteurM`, la case de terrain `sous` devant elle, et l'arête au-delà si `muree`, ou les `decors`. */
   const rempart = (hauteurM: number, sous: Terrain, muree: boolean, decors: SceneEntity[] = []): Scene => ({ ...scene(6, 1, {}, muree ? [{ x: 1, y: 0, side: 'E' }] : [], decors), layers: [

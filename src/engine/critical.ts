@@ -1,4 +1,4 @@
-/** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
+/** LDB 18 l.17+53 ; AA 45 l.15 ; CRB 038 l.45-53 */
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
 import { brasPresents } from './localisationDuCoup';
@@ -107,7 +107,7 @@ export interface CriticalResolved {
    *  chez l'appelant ; leurs dés tombent à la porte (`demandesDeDes`). */
   ops: GameOp[];
   /** Le(s) Test(s) que la Blessure impose, à OUVRIR PAR LA PORTE canonique — le nœud `test` de la
-   *  rangée (LDB 18 / AA 07) et ceux qu'un déclencheur de séquelle fait feu (`Trauma.critTrigger`,
+   *  rangée (LDB 18 / AA 45) et ceux qu'un déclencheur de séquelle fait feu (`Trauma.critTrigger`,
    *  LDB 18 l.74), enjeu posé. Un nœud `test` EST déjà un `Flow` ; plusieurs voyagent en `sequence`, joué
    *  en séquence par l'exécuteur. L'appelant (`noyau`) l'ouvre (`routeTriggeredTest`), le moteur ne le
    *  roule jamais — patron `MiscastResult.testFlow` (`miscast.ts`). */
@@ -116,8 +116,8 @@ export interface CriticalResolved {
   traumas: SequelleNeuve[];
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
-  /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 10 l.397 */
+  /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.89 */
   naturel?: number;
 }
 
@@ -151,7 +151,7 @@ function severiteLdb(target: Combatant, overkill: number, cat: Catalogue): numbe
   return overkill > 0 && overkill < bonus(effectiveChar(target, 'endurance', cat)) ? -20 : 0;
 }
 
-/** AA 07 l.36 ; CRB 038 l.45 */
+/** AA 45 l.15 ; CRB 038 l.45 */
 export function aaCriticalOffset(overkill: number): number {
   return 10 * Math.max(0, overkill);
 }
@@ -183,7 +183,7 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
 export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
   opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
-/** LDB 41 l.170 ; AA 06 l.556 */
+/** LDB 41 l.170 ; AA 41 l.5 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   return twice ? tablesDuCoeur : regime;
@@ -196,17 +196,17 @@ export const jeuDuCritique = ({ critique: { rangee } }: Pick<CriticalResolved, '
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
 export type Porteur = 'personnage' | 'immunise' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
- *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
- *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.654), ou une règle qui l'impose
+ *  d'un Personnage, AA 45 l.13, l.15, l.17 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
+ *  LDB 18 l.23 ; EDOC 047 l.25), un coup sur une coque à 0 (AA 77 l.22 ; MDG 70 l.5), ou une règle qui l'impose
  *  (op `blessureCritique`, CRB 037 l.45). */
 export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'imposee';
-/** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.248), palier d'une manœuvre déclarée
- *  (AA 12 l.15), Incantation critique (LDB 46 l.28, l.30). */
+/** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.246), palier d'une manœuvre déclarée
+ *  (AA 85 l.15), Incantation critique (LDB 46 l.28, l.30). */
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'palier' | 'incantation-critique';
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
-/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 07 l.36 ;
- *  AA 10 l.114 ; MDG 13 l.654), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
- *  AA 07 l.25, l.32) ; `blessures` = Blessures du coup à sa Localisation (LDB 13 l.159). */
+/** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 45 l.15 ;
+ *  AA 77 l.22 ; MDG 70 l.5), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
+ *  AA 45 l.5, l.11) ; `blessures` = Blessures du coup à sa Localisation (LDB 13 l.159). */
 export interface CoupACompter {
   coupCritique: CauseCoupCritique | null;
   prise: boolean;
@@ -218,7 +218,7 @@ export interface CoupACompter {
   critiqueAZero?: boolean;
 }
 declare const marqueDuCompte: unique symbol;
-/** `relance` : LDB 17 l.68 ; LDB 18 l.53 ; AA 07 l.32. `blessures` : LDB 13 l.159. Marque anti-littéral :
+/** `relance` : LDB 17 l.68 ; LDB 18 l.53 ; AA 45 l.11. `blessures` : LDB 13 l.159. Marque anti-littéral :
  *  seul `critiquesDuCoup` la pose, le spread la conserve (#2694). */
 export interface CompteDesCritiques {
   critiques: readonly CritiqueDuCoup[];
@@ -232,32 +232,32 @@ export interface CompteDesCritiques {
  *  `onCrit` filtré, titre). Partielle et Points faibles se lisent AVANT le compte : au jet
  *  (`applyHit`, `AttackResult.critical`) et à la Localisation relancée (`woundsAtCritLocation`), qui
  *  n'existe que par `CompteDesCritiques.relance`. Relance ⇒ Coup Critique ; pas la réciproque (#1595 c.6226467544,
- *  branche 2). LDB 13 l.183 ; LDB 14 l.3 ; LDB 18 l.23 ; AA 07 l.34, l.38 ; #1595 c.6226467544. */
+ *  branche 2). LDB 13 l.183 ; LDB 14 l.3 ; LDB 18 l.23 ; AA 45 l.13, l.17 ; #1595 c.6226467544. */
 export function estUnCoupCritique(origine: OrigineCritique | null | undefined): boolean {
   return origine === 'coup-critique';
 }
 
 /** Ce qu'un PORTEUR adresse au compte — table jumelle de `REGIMES_DE_CRITIQUE`. */
 interface RegimeDePorteur {
-  /** AA 10 l.114 ; MDG 13 l.654 ; MSRC 07 l.74. */
+  /** AA 77 l.22 ; MDG 70 l.5 ; MSRC 29 l.31. */
   aZeroToutCoup: boolean;
-  /** AA 10 l.114 ; #1595 c.6221792068 Q5. */
+  /** AA 77 l.22 ; #1595 c.6221792068 Q5. */
   coupCritiqueCompte(lost: number, current: number): boolean;
-  /** LDB 13 l.161 ; AA 07 l.36 ; EDOC 07 l.334, LDB 14 l.3. */
+  /** LDB 13 l.161 ; AA 45 l.15 ; EDOC 047 l.25, LDB 14 l.3. */
   depassement: boolean;
-  /** LDB 14 l.3, LDB 13 l.161, #1595 c.6220635824 ; AA 07 l.42 ; #1595 c.6221792068 Q1. */
+  /** LDB 14 l.3, LDB 13 l.161, #1595 c.6220635824 ; AA 45 l.21 ; #1595 c.6221792068 Q1. */
   plafond(jeu: JeuDeCritique): 0 | 1 | 2;
   /** LDB 18 l.53 : d100 nu du Coup Critique (`ldb`, Personnage). */
   coupCritiqueNu(jeu: JeuDeCritique): boolean;
-  /** AA 07 l.32 ; LDB 18 l.53 ; LDB 13 l.133 ; AA 10 l.105 ; MDG 13 l.569 ; EDOC 07 l.334. */
+  /** AA 45 l.11 ; LDB 18 l.53 ; LDB 13 l.133 ; AA 77 l.13 ; MDG 68 l.7 ; EDOC 047 l.25. */
   relance: boolean;
-  /** AA 07 l.25, l.34, l.36, l.38 ; LDB 18 l.23 ; #1595 c.6226467544, c.6227274650 Q4. */
+  /** AA 45 l.5, l.13, l.15, l.17 ; LDB 18 l.23 ; #1595 c.6226467544, c.6227274650 Q4. */
   passageAZeroEstCoupCritique(jeu: JeuDeCritique): boolean;
   /** LDB 63 l.30 : la victime choisit (fenêtre Dévier/Subir). */
   fenetre: boolean;
   /** Ce que les Blessures d'une attaque règlent de ses Critiques (`tables-de-coque.json`). EW 19 l.124 */
   surBlessures?: { seuil?: number; minimum?: number };
-  /** Le coup se clôt sur les PB du porteur : Premier sang, 0 PB (LDB 18 l.15), liens levés ; AA 10 l.127. */
+  /** Le coup se clôt sur les PB du porteur : Premier sang, 0 PB (LDB 18 l.15), liens levés ; AA 77 l.35. */
   clore: boolean;
 }
 
@@ -286,7 +286,7 @@ export function porteurDeCritique(
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
-/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.654 ; MSRC 07 l.74 ; EDOC 07 l.334 */
+/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 70 l.5 ; MSRC 29 l.31 ; EDOC 047 l.25 */
 export function regimeDePorteur(
   c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label' | 'traits'> & CoqueEnVoie, cat: Catalogue = catalogueDuProcessus(),
 ): RegimeDePorteur {
@@ -299,8 +299,8 @@ export function regimeDePorteur(
 }
 
 /** La Localisation de la Blessure critique se relance-t-elle ? SEUL prédicat, lu à la naissance du coup ;
- *  `current` = Blessures AVANT le coup. AA 07 l.25, l.32, l.52 ; LDB 18 l.53, l.55 ; LDB 18 l.44, l.46 ;
- *  AA 07 l.65, l.67 ; #1595 c.6226467544, c.6227274650 Q1, Q2, Q4. */
+ *  `current` = Blessures AVANT le coup. AA 45 l.5, l.11, l.31 ; LDB 18 l.53, l.55 ; LDB 18 l.44, l.46 ;
+ *  AA 45 l.43, l.45 ; #1595 c.6226467544, c.6227274650 Q1, Q2, Q4. */
 export function relanceLaLocalisation(
   c: Combatant, coup: Pick<CoupACompter, 'coupCritique' | 'prise' | 'current'>,
   jeu: JeuDeCritique | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -312,7 +312,7 @@ export function relanceLaLocalisation(
   return R.relance && (coup.coupCritique !== null || (R.passageAZeroEstCoupCritique(jeu ?? jeuDeCritique(false, cat)) && coup.current <= 0));
 }
 
-/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 07 l.36) ? Une perte hors d'un coup
+/** Le coup est-il « supérieur au total » (LDB 13 l.161) ou fait-il « tomber à 0 » (AA 45 l.15) ? Une perte hors d'un coup
  *  (`touche` faux) dépasse toujours le total. LDB 18 l.17 */
 function depasse(jeu: JeuDeCritique, touche: boolean, lost: number, current: number): boolean {
   return jeu === 'aa' && touche ? lost >= current : lost > current;
@@ -330,10 +330,10 @@ function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, rel
 /**
  * Les Blessures critiques d'UN coup, dans leur ordre d'application — SOURCE UNIQUE du compte, pour l'arme
  * et la magie. `coup.relance` est le verdict de `relanceLaLocalisation`, jamais recalculé ici.
- * Prise : ADE II 08 l.296, l.300 ; MDG 13 l.603, l.612 ; LDB 85 l.98, l.278 ; LDB 47 l.358.
+ * Prise : ADE II 29 l.187, l.191 ; MDG 68 l.41, l.49 ; LDB 85 l.98, l.278 ; LDB 47 l.356.
  * Coque à `surBlessures` : une attaque seule ouvre, au `seuil` ou au Critique d'au moins `minimum` Blessures ; plus rien une fois
  * son État à 0 Blessure tenu. EW 19 l.122-124.
- * Mort subite : LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; CRB 038 l.96-98 ; #1595 c.6219992594.
+ * Mort subite : LDB 18 l.44, l.46 ; AA 45 l.43, l.45 ; CRB 038 l.96-98 ; #1595 c.6219992594.
  */
 export function critiquesDuCoup(
   c: Combatant, coup: CoupACompter, jeuForce: JeuDeCritique | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -361,7 +361,7 @@ export function critiquesDuCoup(
   return compteNe(critiques.slice(0, R.plafond(jeu)), false, coup.relance, lost);
 }
 
-/** AA 07 l.105, l.131, l.157, l.183. */
+/** AA 46 l.38, l.63, l.88, l.113. */
 const rangeesOuvertes = memoParIdentite((cat: Catalogue) =>
   new Map((cat['criticals.json'] ?? []).map((doc: CritDoc) => [doc, tableOuverte(doc.entries)])));
 
@@ -371,7 +371,7 @@ export function critTableRows(
   return rangeesOuvertes(cat).get(critiqueDoc(jeu, key, cat))!;
 }
 
-/** Les Blessures que fait perdre la rangée du dé `roll` à `location` ; une rangée mortelle, le plus haut nombre de sa table. VDM 11 l.146 */
+/** Les Blessures que fait perdre la rangée du dé `roll` à `location` ; une rangée mortelle, le plus haut nombre de sa table. VDM 67 l.19 */
 export function blessuresDeLaRangee(jeu: JeuDeCritique, location: HitLocation, roll: number, cat: Catalogue): number {
   const rangees = critTableRows(jeu, critTableKeyFor(location), cat);
   const perte = (e: CritEntry): number => (e.ops ?? []).reduce((n, o) => (o.op === 'wounds' && typeof o.amount === 'number' ? n + o.amount : n), 0);
@@ -380,7 +380,7 @@ export function blessuresDeLaRangee(jeu: JeuDeCritique, location: HitLocation, r
 }
 
 /**
- * Une Blessure critique est-elle TRIVIALE (« T », AA 07 l.79) — non comptée pour la mort par
+ * Une Blessure critique est-elle TRIVIALE (« T », AA 46 l.13) — non comptée pour la mort par
  * accumulation ? DÉRIVÉE, jamais authorée : une rangée non létale qui ne fait perdre AUCUNE Blessure.
  * Lue par la couche combat pour ne pas incrémenter `criticalWounds`. PUR.
  */
@@ -390,7 +390,7 @@ export function critiqueTriviale(jeu: JeuDeCritique, location: HitLocation, roll
   return !entry.lethal && !(entry.ops ?? []).some((o) => o.op === 'wounds');
 }
 
-/** LDB 18 l.34 ; AA 07 l.73. */
+/** LDB 18 l.34 ; AA 46 l.7. */
 export function aaDeathByCriticalCount(inconscient: boolean, wounds: number, criticalWounds: number, be: number): boolean {
   return inconscient && wounds <= 0 && criticalWounds > be;
 }
@@ -400,22 +400,22 @@ export type TirageDuCritique = {
   /**
    * Le dé de sévérité tombé (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
    * modificateur de sévérité du jeu reste appliqué ICI. Un dé de sévérité tiré deux fois
-   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
+   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304
    */
   forcedRoll: number; modeDeTouche?: undefined; entree?: undefined;
 } | {
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
 } | {
-  /** La rangée que la règle nomme, appliquée sans dé. AA 10 l.397 */
+  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.89 */
   entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
 };
 
 /** Ce que l'appelant peut moduler sur un Coup Critique — tout est optionnel, le socle a ses défauts. */
 export interface ModulationDuCritique {
-  /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 07 l.36. */
+  /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 45 l.15. */
   overkill?: number;
-  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 12 l.57 */
+  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.56 */
   severite?: number;
 }
 
@@ -435,7 +435,7 @@ export function etatsDuModeDeTouche(mode: ModeDeTouche, cat: Catalogue): string[
  * Résout une Blessure critique sur `target` à la `location`, dans le `jeu` donné. Le nœud `test` de
  * l'entrée n'est PAS joué ici : il ressort en `testFlow`, enjeu posé, et l'appelant (`noyau`) l'ouvre
  * par la porte canonique (`user-doctrine-forme-canonique-unique-jets`).
- * La Localisation n'est JAMAIS re-tirée ici (LDB 18 l.53 / AA 07 l.32) — l'appelant la fournit.
+ * La Localisation n'est JAMAIS re-tirée ici (LDB 18 l.53 / AA 45 l.11) — l'appelant la fournit.
  */
 export function resolveCritique(
   jeu: JeuDeCritique,
@@ -458,7 +458,7 @@ export function resolveCritique(
   const rangee = noeudDeRangee(entry, enjeu);
   const tests: Flow[] = rangee ? [rangee] : [];
   // Occurrence-count PAR ID D'ENTRÉE (LDB 18 l.71 : « Si vous tombez une seconde fois sur cette blessure… » ;
-  // AA 07 l.96) : la MÊME entrée déjà subie → effet ALTERNATIF `escalation.onRepeat` (séquelles REMPLACÉES,
+  // AA 46 l.29) : la MÊME entrée déjà subie → effet ALTERNATIF `escalation.onRepeat` (séquelles REMPLACÉES,
   // ops immédiates AJOUTÉES). L'effet IMMÉDIAT de base reste appliqué (le coup blesse toujours).
   const repeated = (target.critEntriesSuffered ?? []).includes(entry.id);
   const escalation: CritEscalation | undefined = entry.escalation;
@@ -466,7 +466,7 @@ export function resolveCritique(
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
   const traumas = traumaRefs.map((id) => traumaAvecConvalescence(id, be, location, cat, jeu === 'crb'));
-  // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
+  // LDB 18 l.124/171/180/235 ; AA 46 l.61/101/110.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
     const amputation = situerAmputation(flow, enjeu, location);
@@ -498,7 +498,7 @@ export { critTableKeyFor };
 
 /** Les ops d'une Blessure critique illusoire, sous le Sort de `rounds` Rounds qui la donne : elles ne durent pas plus que lui.
  *  Ses États et ses membres perdus sont portés par l'effet du Sort et ne laissent pas de suite ; rien n'y blesse ni n'y rend
- *  malade, et sans Hémorragique (`sauf`) aucune main n'est ensanglantée. RM 48 l.403-405 ; AA 07 l.117 */
+ *  malade, et sans Hémorragique (`sauf`) aucune main n'est ensanglantée. RM 48 l.403-405 ; AA 46 l.49 */
 export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], rounds: number | undefined): GameOp[] {
   return ops.flatMap((o): GameOp[] => {
     if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];

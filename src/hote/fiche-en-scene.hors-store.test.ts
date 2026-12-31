@@ -53,7 +53,7 @@ it('la fiche d’un héros dit ses séquelles, hors des seules marques, et ses m
   expect(porteur.elements.map((e) => e.id).filter((id) => /^(sequelle|maladie)\//.test(id))).toEqual(['sequelle/s1', 'maladie/blessure-purulente']);
 });
 
-it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un geste ne s’y dit qu’une fois (VDM 02 l.238)', () => {
+it('la fiche nomme une Marque arcanique et rend son texte ; celle qui offre un geste ne s’y dit qu’une fois (VDM 10 l.239)', () => {
   const banc = groupe(REGLAGE);
   const { forgerUnId: idNeuf, catalogue } = banc.getState();
   const marque = (h: Combatant): Combatant => {

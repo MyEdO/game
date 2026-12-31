@@ -1,8 +1,8 @@
 /**
  * Les options de Surincantation que les Sorts des Vents de Magie et des petits livres écrivent, jouées par les verbes du
  * jeu : la fenêtre les offre, le lanceur les reprend, le Sort joue chaque prise ; le moteur les prend sans se tromper de cible.
- * LDB 47 l.17 ; LDB 48 l.134 ; LRCC 23 l.195, l.385 ; VDM 05 l.424 ; VDM 06 l.347, l.518 ; VDM 07 l.425 ; VDM 08 l.374 ;
- * VDM 09 l.253, l.361 ; VDM 10 l.391, l.406, l.420, l.521 ; VDM 11 l.459-475
+ * LDB 47 l.17 ; LDB 48 l.134 ; LRCC 23 l.195, l.385 ; VDM 33 l.179 ; VDM 39 l.106, l.275 ; VDM 45 l.177 ; VDM 51 l.136 ;
+ * VDM 57 l.17, l.125 ; VDM 63 l.149, l.164, l.176, l.277 ; VDM 69 l.221-237
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -339,7 +339,7 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
   });
 
   it('Transformation de Kadon : l’option ne se paie que pour un allié, jamais pour un adversaire', () => {
-    /** Mieux armé que la bête, le lanceur ne gagne rien à sa forme ; sa Capacité de Combat est la chance de son contact. LDB 46 l.105 */
+    /** Mieux armé que la bête, le lanceur ne gagne rien à sa forme ; sa Capacité de Combat est la chance de son contact. LDB 46 l.108 */
     const ia = { ...IA(), characteristics: { ...IA().characteristics, 'capacite-de-combat': 95 }, weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 60 }, qualities: [] }] } as Combatant;
     const p = (cible: Combatant, lanceur = ia) => { const r = plan('transformation-de-kadon', 'ia', [cible], undefined, lanceur); return [compte(r).autrui, r.extraTargetIds ?? []]; };
     const bretteur = { characteristics: { 'capacite-de-combat': 90 } } as Partial<Combatant>;

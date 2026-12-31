@@ -1,6 +1,6 @@
 /**
  * La potion bue qui a tourné (MyEdO/game#6925) : le risque en secret, le tableau des Effets de détérioration, et ce que le
- * buveur subit. VDM 12 l.157-328
+ * buveur subit. VDM 75 l.50-221
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -94,7 +94,7 @@ const bue = (faces: number[], potion: Partial<ItemInstance> = {}) => effets(boir
 const cuvee = (dr: number, jours: number, voie = 'magie'): Partial<ItemInstance> => ({ preparee: { le: MAINTENANT - jours * MINUTES_PER_DAY, dr, voie } });
 const VOULU = 'Fiole d’essai', MAL = 'Goitre', AUTRE = 'Mycose';
 
-describe('le risque, contre l’âge, les DR et la voie de la cuvée (VDM 12 l.157-183)', () => {
+describe('le risque, contre l’âge, les DR et la voie de la cuvée (VDM 75 l.50-76)', () => {
   it.each([
     ['une cuvée d’une saison', cuvee(3, 10), 8, 16],
     ['une cuvée d’une saison entière', cuvee(3, 100), 8, 16],
@@ -158,7 +158,7 @@ const mal = (banc: Banc, label: string) => (lui(banc).activeEffects ?? []).filte
   return { fin: duration.until === undefined ? `${duration.left ?? ''} ${duration.scale}`.trim() : duration.until - MAINTENANT, porte: JSON.stringify(porte) };
 });
 
-describe('chaque effet du tableau, bu (VDM 12 l.185-328)', () => {
+describe('chaque effet du tableau, bu (VDM 75 l.78-221)', () => {
   it.each([
     // [effet, Instabilité, face, minutes passées, fin en minutes depuis la prise, ce qu'il porte]
     ['Mauvaise haleine', 'mineure', 17, 0, H, ['sociabilite']],
@@ -266,7 +266,7 @@ describe('chaque effet du tableau, bu (VDM 12 l.185-328)', () => {
   });
 });
 
-describe('ce que le Codex dit des retours de l’Ivresse (VDM 12 l.285)', () => {
+describe('ce que le Codex dit des retours de l’Ivresse (VDM 75 l.178)', () => {
   it('une rangée qui revient sur une rangée déjà dite la nomme, et la phrase suivante la redit', () => {
     const dire = () => humanizeOp({ op: 'rollTable', table: { id: 'vdm-potion-ivresse' }, rangee: 'aucune-reussite' }, catalogueDuProcessus());
     const dite = dire();
@@ -275,7 +275,7 @@ describe('ce que le Codex dit des retours de l’Ivresse (VDM 12 l.285)', () => 
   });
 });
 
-describe('les renvois et les retards (VDM 12 l.218-275)', () => {
+describe('les renvois et les retards (VDM 75 l.111-168)', () => {
   it('« Aucun effet » retire l’effet voulu que le risque laissait ; « Hydropisie » le garde alors qu’il le retirait', () => {
     const aVenir = (banc: Banc) => { draineCascade(banc.getState, 50, () => 5); return banc.getState().scheduledEffects.map((e) => (e.flow as unknown as { effet?: { label?: string } }).effet?.label); };
     expect(aVenir(boire('musc-de-sanglier', [20, 1]))).toEqual([]);
@@ -303,7 +303,7 @@ describe('les renvois et les retards (VDM 12 l.218-275)', () => {
   });
 });
 
-describe('la Localisation touchée, et l’Endurance amoindrie (VDM 12 l.279, l.287, l.301)', () => {
+describe('la Localisation touchée, et l’Endurance amoindrie (VDM 75 l.172, l.180, l.194)', () => {
   it.each([['Kystes', 'mineure', 93, 46, 'corps', 'tete'], ['Os pourris', 'extreme', 39, 5, 'tete', 'corps']] as const)('%s ne joue qu’à sa Localisation', (_l, g, face, deLoc, la, ailleurs) => {
     const banc = subir(g, face, { faces: [5, deLoc] });
     const toucher = (location: HitLocation) => fireTriggers(banc.getState, lui(banc), 'onHitTaken', { location, set: banc.setState });
@@ -386,7 +386,7 @@ const enMain = (banc: Banc) => { const p = banc.getState().pendingCascade; const
 /** Ce que portent les effets actifs du buveur. */
 const porte = (banc: Banc) => JSON.stringify(effetsAgissants(lui(banc)));
 
-describe('chaque potion du catalogue n’agit qu’après son temps de réaction (VDM 12 l.395-594)', () => {
+describe('chaque potion du catalogue n’agit qu’après son temps de réaction (VDM 75 l.288-487)', () => {
   it.each([
     // Chaque dé d’une durée tombe à 5, plusieurs dés compris. [potion, délai en minutes, durée (undefined : sans fin), ce que porte le buveur]
     ['l-ami-debauche', 5, 5 * H, 'reussiteDOffice'],
@@ -417,7 +417,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(porte(banc)).not.toContain(mot);
   });
 
-  it('le Nectar de beauté efface les cicatrices le temps de son effet, et leurs modificateurs avec elles (VDM 12 l.486)', () => {
+  it('le Nectar de beauté efface les cicatrices le temps de son effet, et leurs modificateurs avec elles (VDM 75 l.379)', () => {
     const drSociaux = (id: string) => {
       const banc = boire('nectar-de-beaute', [100], { heros: { traumas: [{ uid: 'cicatrice', ...traumaById(id, 'tete') }] } });
       draineCascade(banc.getState, 50, () => 5);
@@ -432,7 +432,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(drSociaux('cicatrice-nez-casse')).toEqual([[1, -1], [0, 0], [1, -1]]);
   });
 
-  it.each([['mineure', 89], ['moderee', 45], ['moderee', 81]] as const)('le Nectar de beauté efface les Verrues, Instabilité %s, face %i (VDM 12 l.332, l.486)', (g, face) => {
+  it.each([['mineure', 89], ['moderee', 45], ['moderee', 81]] as const)('le Nectar de beauté efface les Verrues, Instabilité %s, face %i (VDM 75 l.225, l.379)', (g, face) => {
     const { activeEffects } = lui(subir(g, face));
     const banc = boire('nectar-de-beaute', [100], { heros: { activeEffects } });
     draineCascade(banc.getState, 50, () => 5);
@@ -444,7 +444,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect([avant, pendant, dexterite()]).toEqual([-1, 0, -1]);
   });
 
-  it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 12 l.486)', () => {
+  it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 75 l.379)', () => {
     const cat = catalogueDuProcessus();
     const cicatrices = [...new Set([...JSON.stringify(cat['criticals.json']).matchAll(/"scar":"([^"]+)"/g)].map(([, id]) => id))];
     const nectar = JSON.stringify(entreeDe('trappings', 'nectar-de-beaute', cat)?.consumable);
@@ -487,7 +487,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(vu()).toEqual([true, [], 0]);
   });
 
-  it('la Panacea joue un Test par maladie, et ne guérit que celles dont le Test réussit ; une maladie jusqu’à la mort reste (VDM 12 l.538)', () => {
+  it('la Panacea joue un Test par maladie, et ne guérit que celles dont le Test réussit ; une maladie jusqu’à la mort reste (VDM 75 l.431)', () => {
     const diseases = ['rhume-commun', 'poux', 'scorbut', 'pourriture-de-nurgle'].map((id) => garanti(contractDisease(id, { incubation: 'instant' }, catalogueDuProcessus()), id, 'maladie'));
     const banc = boire('panacea-universalis', [100], { heros: { diseases } });
     draineCascade(banc.getState, 50, () => 1);
@@ -522,7 +522,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(agit(enJeu(banc, 'A'))).toBe(true);
   });
 
-  it('la Potion d’invisibilité bue en combat cache le buveur au bout de ses Rounds ; la Seconde vue seule le cherche, et son coup surprend (VDM 12 l.552-556)', () => {
+  it('la Potion d’invisibilité bue en combat cache le buveur au bout de ses Rounds ; la Seconde vue seule le cherche, et son coup surprend (VDM 75 l.445-449)', () => {
     const banc = boireEnCombat('potion-d-invisibilite', [100]);
     const vu = () => ['B', 'C'].map((id) => apercoit(enJeu(banc, id), enJeu(banc, 'A'), catalogueDuProcessus()));
     franchir(banc, 4);
@@ -564,7 +564,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     banc.getState().utiliserLObjet('potion', 'potion' as never);
     return banc;
   };
-  it('les cheveux de la Lotion se rasent au couteau : ceux de la bouche au prix d’un Test, qui coupe s’il est raté (VDM 12 l.460)', () => {
+  it('les cheveux de la Lotion se rasent au couteau : ceux de la bouche au prix d’un Test, qui coupe s’il est raté (VDM 75 l.353)', () => {
     const sociabilite = (banc: Banc) => passiveMods(lui(banc)).flatMap(({ op }) => (op.op === 'charDRBonus' ? [op.bonus] : []));
     const raser = (de: number) => {
       const banc = avaler([100]);
@@ -595,7 +595,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   });
 });
 
-describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () => {
+describe('ce qui retient un Test hors combat (VDM 75 l.82, l.211, l.391)', () => {
   const pose = (effet: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'effetDurable', effet } as never] } });
   const REUSSI = 'bonne-impression', RATE = 'mauvaise-humeur';
   /** Le buveur entreprend le Test `spec`, réussi ; puis la garde, si elle s'ouvre, tombe sur `calme`. */
@@ -721,7 +721,7 @@ describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () =
     expect([manquee[1], bilan(manquee)]).toEqual([passage, ['adversaire', 0]]);
   });
 
-  it('une fléchette que le Calme retient ne marque aucun point, faute de dé à lire (NADJ 16 l.97)', () => {
+  it('une fléchette que le Calme retient ne marque aucun point, faute de dé à lire (NADJ 62 l.7)', () => {
     const [banc] = attabler('flechettes', 90);
     expect(banc.getState().sequence?.cumuls.joueur).toBe(0);
   });
@@ -750,7 +750,7 @@ describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () =
 });
 
 describe('ce que la potion fait au buveur, par le geste de boire', () => {
-  it('le Goitre et la peau colorée le font passer pour un mutant, sans qu’il en soit un (VDM 12 l.203, l.277)', () => {
+  it('le Goitre et la peau colorée le font passer pour un mutant, sans qu’il en soit un (VDM 75 l.96, l.170)', () => {
     for (const [face, minutes] of [[25, 0], [37, 5 * H]] as const) {
       const c = lui(subir('mineure', face, { minutes }));
       expect([groupesPercus(c).includes('mutants'), groupesDe(c).includes('mutants')]).toEqual([true, false]);

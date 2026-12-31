@@ -16,7 +16,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 75,
-      "note": "ZI 08 l.28"
+      "note": "ZI 35 l.27"
     },
     "deFeu": true
   },
@@ -57,7 +57,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 75,
-      "note": "ZI 08 l.28"
+      "note": "ZI 35 l.27"
     },
     "domain": {
       "id": "feu"
@@ -71,7 +71,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.61"
+      "note": "VDM 80 l.53"
     },
     "domain": {
       "id": "mort"
@@ -84,7 +84,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 176,
-      "note": "VDM 13 l.91"
+      "note": "VDM 80 l.83"
     },
     "domain": {
       "id": "bete"
@@ -99,7 +99,7 @@
       "page": 25,
       "note": "EERC 030 l.17"
     },
-    "maison": "Aucun livre ne donne la liste des armes contondantes : est contondant le coup d’une arme à l’Atout Assommante (AA 08 l.69 ; VDM 06 l.315) ou d’une forme écrasante. Mains nues et attaques naturelles n’en sont pas.",
+    "maison": "Aucun livre ne donne la liste des armes contondantes : est contondant le coup d’une arme à l’Atout Assommante (AA 48 l.59 ; VDM 39 l.74) ou d’une forme écrasante. Mains nues et attaques naturelles n’en sont pas.",
     "coups": {
       "qualities": [
         "assommante"
@@ -136,7 +136,7 @@
       "page": 25,
       "note": "EERC 030 l.17"
     },
-    "maison": "Le livre ne dit pas ce que couvre l’argument : l’Immunité annule le coup entier d’une arme Empaleuse, et non son seul Coup Critique (LDB 62 l.248 ; LDB 85 l.174).",
+    "maison": "Le livre ne dit pas ce que couvre l’argument : l’Immunité annule le coup entier d’une arme Empaleuse, et non son seul Coup Critique (LDB 62 l.246 ; LDB 85 l.174).",
     "coups": {
       "qualities": [
         "empaleuse"
@@ -187,7 +187,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 87,
-      "note": "VDM 06 l.315"
+      "note": "VDM 39 l.74"
     }
   },
   {
@@ -197,7 +197,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 89,
-      "note": "VDM 06 l.484"
+      "note": "VDM 39 l.243"
     }
   }
 ]

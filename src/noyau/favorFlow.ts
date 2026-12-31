@@ -1,7 +1,7 @@
 /**
  * Les Faveurs : création (Activité, événement du Tableau, Effet `grantFavor`), acquittement par Activités, rupture ; la
  * Faveur due au mécène d'une colonie se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`), et la rompre
- * efface le mécène. LDB 23 l.120, l.139-151 ; LDB 22 l.10-12 ; Lustria 86 l.38
+ * efface le mécène. LDB 23 l.118, l.137-149 ; LDB 22 l.10-12 ; Lustria 86 l.38
  */
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait } from '../engine/faits';
@@ -65,7 +65,7 @@ export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId:
 
 /** Acquitte la Faveur `favor` : retirée des Faveurs de la partie ; le mécène qu'elle paie reste (Lustria 86 l.38). Rend
  *  l'entrée du journal qui le dit. Seul chemin d'acquittement : par Activités (`settleFavorActivity`) ou rappelée par son
- *  créancier (`faveurAcquittee`). LDB 23 l.147-149 ; Lustria 87 l.83 */
+ *  créancier (`faveurAcquittee`). LDB 23 l.145-147 ; Lustria 87 l.83 */
 export function acquitterLaFaveur(get: Get, set: Set, favor: Favor): EntreeDuJournal {
   retirerLaFaveur(get, set, favor.id);
   const h = herosDeLInterlude(get()).find((x) => x.id === favor.heroId);
@@ -90,7 +90,7 @@ function retirerLaFaveur(get: Get, set: Set, favorId: string): void {
 
 /** Remet à 0 la progression des Faveurs qui n'ont PAS reçu d'Activité cet interlude — appelé par
  *  `fenetreValider('interlude')`, AVANT que l'interlude ne soit refermé. « Activités consécutives » est RAW
- *  (LDB 23 l.149) ; la rupture par CHOIX SEUL est maison (#509 ; arbitrage utilisateur 2026-08-03,
+ *  (LDB 23 l.147) ; la rupture par CHOIX SEUL est maison (#509 ; arbitrage utilisateur 2026-08-03,
  *  verbatim au ticket #1040) [entériné 2026-08-03] : la chaîne ne casse que si le héros AVAIT au
  *  moins un emplacement d'Activité cet interlude (`InterludeHeroState.granted`) et ne l'a pas
  *  consacré à la Faveur. Un interlude qui ne lui en octroie AUCUN (événement, devoir elfique), ou dont le lieu ne lui
@@ -115,7 +115,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
 
 /** Rompt la Faveur due `favorId` de `heroId`, choix explicite du joueur ; son prix suit le modèle (`faveurRompue`) et la
  *  règle maison `faveur-rumeur-se-repand` (#509) [entériné 2026-08-03]. Rend au journal la rupture, puis le Niveau de
- *  carrière perdu. LDB 23 l.141 ; CRB 048 l.206 */
+ *  carrière perdu. LDB 23 l.139 ; CRB 048 l.206 */
 export function breakFavor(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDeRompreUneFaveur(s))) return;
   const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId && f.sens === 'due');

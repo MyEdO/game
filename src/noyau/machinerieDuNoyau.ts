@@ -67,7 +67,7 @@ export interface MachinerieDuNoyau {
   // ── Horloge ──
   /** Écrivain UNIQUE de l'avance de `gameTime` : pose l'horloge, tire les effets programmés échus
    *  (`fireScheduledEffects`, #668), joue les échéances `onHorloge` puis dissipe les effets à durée d'horloge échus (`purgeSurAvanceDHorloge`, #1599).
-   *  `campeurs` : les ids de ceux qui passent ce temps au feu d'un camp. VDM 10 l.143 */
+   *  `campeurs` : les ids de ceux qui passent ce temps au feu d'un camp. VDM 61 l.22 */
   avancerLHorloge: (minutes: number, campeurs?: readonly string[]) => void;
   /** Avance l'horloge in-game de `minutes` (no-op si ≤ 0) par `avancerLHorloge`, puis ce qui la suit hors combat (#T3 cascade). */
   avancerLeTemps: (minutes: number) => void;
@@ -148,17 +148,17 @@ export interface MachinerieDuNoyau {
   /** Balayage (Frappe Mortelle, LDB 14 l.9) : enchaîne l'attaque sur une cible adjacente (ouvre une
    *  modale d'attaque standard) ; borné à BCC enchaînements. */
   frapperEnBalayage: (targetId: IdDeCombattant) => void;
-  /** Maniement de deux armes (LDB 10 l.767-773) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
+  /** Maniement de deux armes (LDB 10 l.763-769) : 2ᵉ frappe (main secondaire) contre la cible choisie. */
   frapperDeLaSecondeArme: (targetId: IdDeCombattant) => void;
   /** Guérison (LDB 09-Compétences) — ouvre la modale de soin EN COMBAT (soi/allié adjacent). */
   ouvrirLaGuerison: (targetId: IdDeCombattant, voulu?: SoinPret) => void;
   /** Ouvre l'étape du Test de Course vers `dest`, par `chemin` ou par le chemin du clic-sol (`resolveMovement`). LDB 15 l.41 */
   ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => void;
-  /** Bordée (« Tir de batterie », MDG 14 l.128) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */
+  /** Bordée (« Tir de batterie », MDG 73 l.73) : ouvre la modale du Test d'équipage des Artilleurs sur `targetId`. */
   ouvrirLaBordee: (shipId: IdDeCombattant, targetId: IdDeCombattant) => void;
-  /** « Au Contact » (LDB 62 l.176, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
+  /** « Au Contact » (LDB 62 l.174, Option « Longueur d'arme ») : Test opposé de Corps à corps + choix du vainqueur. */
   ouvrirLAuContact: (targetId: IdDeCombattant) => void;
-  /** Empoignade (LDB 14 l.161) : action à son tour entre deux Empoignés ; `membre`, la gratuite de Tentacule qui la paie
+  /** Empoignade (LDB 14 l.159) : action à son tour entre deux Empoignés ; `membre`, la gratuite de Tentacule qui la paie
    *  au lieu de l'Action (LDB 85 l.405). */
   ouvrirLEmpoignade: (targetId: IdDeCombattant, membre?: string) => void;
   // ── La barre de l'actif : ses verbes (`VerbesDeLaBarre`) les appellent ──
@@ -169,18 +169,18 @@ export interface MachinerieDuNoyau {
    *  l'armement d'une offre jugée (`armerLOffre`) et le désarmement (`desarmerLeMode`). */
   poserLIntention: (actionId: IdDIntention | null) => void;
   // ── Navire ──
-  /** Manœuvre NAVALE (MDG 13) : vire le cap (`Dir8`) du navire `shipId` de `turnSteps` crans de 45°
+  /** Manœuvre NAVALE (MDG 59-70) : vire le cap (`Dir8`) du navire `shipId` de `turnSteps` crans de 45°
    *  (>0 = tribord/droite, <0 = bâbord/gauche) → re-mappe d'un coup TOUS ses arcs de bordée. */
   virerLeNavire: (shipId: IdDeCombattant, turnSteps: number) => void;
   /** Avance la coque `shipId` ET son équipage (à bord, formation rigide) de `cases` tuiles le long du cap
-   *  courant (`capEnCombat`, MDG 13), ou `vers` où un courant l'entraîne (MDG 13 l.522). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
+   *  courant (`capEnCombat`, MDG 67), ou `vers` où un courant l'entraîne (MDG 67 l.65). Clampe aux bornes de scène. Une coque terrestre passe par-dessus `traverseId`, qui ne
    *  l'arrête pas. `aReculons` : à l'opposé de son cap, qu'elle garde. Renvoie les cases réellement parcourues. */
   avancerLeNavire: (shipId: IdDeCombattant, cases: number, vers?: Dir8, traverses?: readonly IdDeCombattant[], aReculons?: boolean) => number;
   // ── Effets de scène ──
   ouvrirLeMarchand: (entityId: IdDEntiteDeScene) => void;
   /** Remet un document : l'estampille d'une remise neuve (`remise`). */
   remettreLeDocument: (doc: DocumentRemis) => void;
-  /** Ouvre la DÉSIGNATION d'un héros (Effet `designerHeros`, EDO 02 l.91) : `false` sans héros vivant — rien
+  /** Ouvre la DÉSIGNATION d'un héros (Effet `designerHeros`, EDO 16 l.17) : `false` sans héros vivant — rien
    *  à désigner, la suite se joue sans suspension. */
   ouvrirLaDesignation: (p: PendingDesignationHeros) => boolean;
   // ── Héros et possessions ──

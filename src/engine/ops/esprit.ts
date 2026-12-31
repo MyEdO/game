@@ -133,7 +133,7 @@ export const OPS_DE_L_ESPRIT = {
       return;
     } else if (ctx.onCorruption) {
       ctx.onCorruption(target, amount, {
-        ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}),
+        ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}), ...(ctx.auteurId && ctx.auteurId !== target.id ? { auteurId: ctx.auteurId } : {}),
       }, sortie);
     } else if (recoitLaCorruption(target, cat)) {
       // Sans contexte store (moteur pur, tests unitaires) : simple incrément — align ignoré.
@@ -155,7 +155,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o);
   },
   corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
-    // VDM 05 l.282
+    // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
       const duree = durationFromCtx(ctx);
@@ -173,7 +173,7 @@ export const OPS_DE_L_ESPRIT = {
       appliquer(o, durationFromCtx(ctx));
       return;
     }
-    // LDB 19 l.29 ; VDM 05 l.282
+    // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
     if (ctx.onCorruptionExposure) {
@@ -243,17 +243,18 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
-    // EDOC 13 l.276 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
-    // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
-    const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
+    // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
+    // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur, hors `tantQuePsych`, que la rencontre n'outrepasse pas.
+    const borne = o.tantQuePsych && { tantQuePsych: o.tantQuePsych.id, finDeRencontre: true as const };
+    const dur = o.duration === 'permanent' || borne ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     const lire = (champ: string): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
     const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
     const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
     const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
       dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
-    if (dur.scale !== 'permanent') {
+    if (borne || dur.scale !== 'permanent') {
       target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
+      target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m, ...borne });
     }
   },
   partagerLesTraitsPsy: (o, { target, ctx, cat, ref, source, appliquer }) => {
@@ -266,7 +267,7 @@ export const OPS_DE_L_ESPRIT = {
     }
     appliquer(o, duree);
   },
-  // LDB 47 l.61 ; LDB 48 l.68 ; VDM 02 l.573, l.728-732 ; LSS 55 l.47, l.59
+  // LDB 47 l.61 ; LDB 48 l.68 ; VDM 12 l.213, l.360-364 ; LSS 55 l.47, l.59
   allegeance: (o, { target, ctx, cat, sujets, sortie, appliquer }) => {
     if (!ctx.caster) return;
     const duree = durationFromOp(o, ctx, sujets);

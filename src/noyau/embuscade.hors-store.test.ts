@@ -56,7 +56,7 @@ import type { WorldMap } from './worldMap';
 
 const [X, Y, Z] = ['x', 'y', 'z'].map((id) => lieuDeTest(`embuscade-${id}`));
 const XY = 'embuscade-xy';
-/** Les Vapeurs. VDM 12 l.318 */
+/** Les Vapeurs. VDM 75 l.211 */
 const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DETROUSSEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { detrousser: 1 }, portee: 10 } };
 const jeuDesBandes = (reglage: Partial<ReglageDuTour> = {}): JeuOuvert => {
@@ -163,7 +163,7 @@ describe('le repérage et le barrage', () => {
     });
   });
 
-  it.each([[1, 'detroussement'], [99, 'evitee']] as const)('sous les Vapeurs, la bande passe un Calme au dé %i, la proie aucun : %s (VDM 12 l.318)', (calme, issue) => {
+  it.each([[1, 'detroussement'], [99, 'evitee']] as const)('sous les Vapeurs, la bande passe un Calme au dé %i, la proie aucun : %s (VDM 75 l.211)', (calme, issue) => {
     const sous = (h: Combatant): Combatant => { applyOps(h, [VAPEURS], { idNeuf: idsDeTest, auteurId: null }); return h; };
     sur(ouvrir([BANDE, PROIE], { b1: sous, p1: sous }), (b) => {
       const jets = jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX() }, { perception: 21, discretion: 1, calme: [calme, 1, 99], intimidation: 1 });

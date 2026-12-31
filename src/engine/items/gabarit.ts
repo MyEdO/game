@@ -21,7 +21,7 @@ import type { ContexteDeNaissanceDObjet } from './naissance';
 import { deciderALaNaissance } from './naissance';
 import { garanti } from '../../lib/garanti';
 
-/** Le Domaine de Magie auquel l'objet de sorcier `it` est lié (`ItemInstance.spec`), `undefined` sans lien. VDM 12 l.23, l.48 ; CRB 099 l.9 */
+/** Le Domaine de Magie auquel l'objet de sorcier `it` est lié (`ItemInstance.spec`), `undefined` sans lien. VDM 72 l.19, VDM 73 l.11 ; CRB 099 l.9 */
 export const domaineDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
   (estLieAUnDomaine(it, cat) ? it.spec : undefined);
 
@@ -89,11 +89,11 @@ export function gabaritDObjet(
 }
 
 /** Les unités que porte un objet né d'un lot de la fiche `t` : son paquet pour une munition, qui naît avec ses unités ; une
- *  sinon, le lot (« Épingles (6) ») étant un seul objet. LDB 62 l.115 ; LDB 65 l.19 */
+ *  sinon, le lot (« Épingles (6) ») étant un seul objet. LDB 62 l.113 ; LDB 65 l.19 */
 export const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number => (kindOf(t.categorie) === 'ammo' ? (t.packSize ?? 1) : 1);
 
 /** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
- *  de sa fiche, sinon, des ingrédients d'une potion, celui qu'elle en dit. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 ; VDM 12 l.360 */
+ *  de sa fiche, sinon, des ingrédients d'une potion, celui qu'elle en dit. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 ; VDM 75 l.253 */
 export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
   sujetDeLObjet(t, i.spec, cat)?.price ?? t.price ?? (t.specsSource === 'potions' ? entreeDe('trappings', i.spec, cat)?.fabrication?.brassage?.ingredients : undefined) ?? null;
 
@@ -171,7 +171,7 @@ export function itemFromTrappingRef(
 
 /** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
  *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
- *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
 export function sertLeMetier(
   { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
@@ -219,7 +219,7 @@ export const objetsDuTrapping = (c: Pick<Combatant, 'items'>, trappingId: string
   (c.items ?? []).filter((i) => i.trappingId === trappingId);
 
 /** L'objet `it` se lie-t-il à un Domaine, que porte sa Spécialisation (`trappings.specsSource`) ; sans Spécialisation, il n'est
- *  encore lié à aucun. VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */
+ *  encore lié à aucun. VDM 72 l.5-7, l.19, VDM 73 l.11 ; CRB 099 l.9 */
 export function estLieAUnDomaine(it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
 }
@@ -230,7 +230,7 @@ export function canauxDuDomaine(domaine: string | undefined, cat: Catalogue = ca
   return domaine === undefined ? [] : entreeDe('domains', domaine, cat)?.focalisation ?? [domaine];
 }
 
-/** L'objet lié au Domaine `lie` sert-il le Domaine `domaine` : le sien, ou un que son Vent canalise. VDM 12 l.23, l.48 ;
+/** L'objet lié au Domaine `lie` sert-il le Domaine `domaine` : le sien, ou un que son Vent canalise. VDM 72 l.19, VDM 73 l.11 ;
  *  LDB 50 l.43 */
 export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Catalogue): boolean =>
   lie === domaine || canauxDuDomaine(domaine, cat).includes(lie);

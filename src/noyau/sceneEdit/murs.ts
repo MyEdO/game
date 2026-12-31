@@ -36,7 +36,7 @@ export function toggleDiagonalWall(scene: Scene, x: number, y: number, diag: '\\
 
 /** Forme CANONIQUE compacte d'un segment d'arête : on n'écrit que les champs significatifs (pas de z:0,
  *  pas de door:false, closed sans porte, secret et verrous hors porte fermée, fenêtre sur une porte, shuttered sans
- *  fenêtre, allège et suspendu hors arête franchissable — croisée ou Structure —, structure vide) — même convention que `setEdgeWall`. */
+ *  fenêtre, allège et suspendu hors arête franchissable — croisée ou Structure —, structure vide, Blessures perdues sans elle) — même convention que `setEdgeWall`. */
 function normWall(w: WallSeg): WallSeg {
   const porte = porteAuteur(w);
   const secret = secretAuteur(w);
@@ -49,6 +49,7 @@ function normWall(w: WallSeg): WallSeg {
     ...(porte ? { door: true } : {}),
     ...(porte && w.closed ? { closed: true } : {}),
     ...(w.structure ? { structure: w.structure } : {}),
+    ...(w.structure && w.blessuresPerdues ? { blessuresPerdues: w.blessuresPerdues } : {}),
     ...(w.appearance ? { appearance: w.appearance } : {}),
     ...(porte && w.closed && secret ? { secret } : {}),
     ...(porte && w.closed && verrous.length ? { verrous: [...verrous] } : {}),

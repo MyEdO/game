@@ -56,7 +56,7 @@ let banc: Banc;
 // Magie » → table de Marques du Vent → op `grantTalent`), pas sur un `talents[]` posé à la main.
 // Ce que le trajet doit produire : une POSSESSION au même titre qu'un Talent acheté — `hasTalent`,
 // fiche (`effectiveTalents`) ET +DR de Talent de la ligne « Tests » (`talentTestSLBonus`).
-// `VDM 02 l.238` · `VDM 13 l.461` · `LDB 10 l.19`
+// `VDM 10 l.239` · `VDM 83 l.102` · `LDB 10 l.19`
 
 /** Hysh (Domaine de la Lumière) : sa rangée 10 octroie `empreint-de-hysh`, dont la ligne « Tests »
  *  désigne Recherche. */
@@ -149,7 +149,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     return sommeDesModificateursDR([...lignesDuTesteur(c, sujet, 'intermediaire', catalogue).modsDR, ...drPassifs(c, sujet, catalogue)]);
   };
 
-  it('une Marque déjà possédée relance au Tableau Majeur, sans s’empiler (VDM 02 l.238)', () => {
+  it('une Marque déjà possédée relance au Tableau Majeur, sans s’empiler (VDM 10 l.239)', () => {
     const H = setup();
     marquer(H, 'ombres', 1);
     expect(skillDRBonus(live(H.id), { id: 'charme' })).toBe(-1);
@@ -158,7 +158,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'fiasco' ? [e.tirage.gravite] : []))).toEqual(['majeure']);
   });
 
-  it('jet : la Voix des morts gêne l’Incantation seule, le Stoïcisme la seule Psychologie (VDM 09 l.142 ; VDM 04 l.163)', () => {
+  it('jet : la Voix des morts gêne l’Incantation seule, le Stoïcisme la seule Psychologie (VDM 55 l.21 ; VDM 25 l.24)', () => {
     const H = setup();
     marquer(H, 'mort', 5);
     marquer(H, 'lumiere', 4);
@@ -185,7 +185,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
   const souffler = (c: Combatant, type = 'feu') => subir(c, { op: 'wounds', amount: 20, ignoreTB: false, ignoreAP: false, min: 1, typeDeDegats: { id: type } }, { kind: 'manoeuvre', id: 'souffle' });
   const cometer = (c: Combatant) => subir(c, { op: 'wounds', amount: 20, ignoreTB: true, ignoreAP: true, typeDeDegats: { id: 'feu' } }, { kind: 'sort', id: 'comete-a-deux-queues' });
 
-  it('Résistant au feu : le Bonus d’Endurance se double où il se déduit, contre le feu seul (VDM 10 l.146 ; LDB 43 l.115)', () => {
+  it('Résistant au feu : le Bonus d’Endurance se double où il se déduit, contre le feu seul (VDM 61 l.25 ; LDB 43 l.115)', () => {
     const subis = (marque: boolean) => [bruler, souffler, (c: Combatant) => souffler(c, 'froid'), cometer].map((geste) => {
       const H = setup();
       if (marque) marquer(H, 'feu', 9);
@@ -196,7 +196,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(subis(true)).toEqual([Math.max(1, sans[0] - be), sans[1] - be, sans[2], sans[3]]);
   });
 
-  it('Vulnérabilité au feu : 1 Dégât de plus de l’État En flammes, pas du Souffle ni d’un Sort de feu (VDM 06 l.150)', () => {
+  it('Vulnérabilité au feu : 1 Dégât de plus de l’État En flammes, pas du Souffle ni d’un Sort de feu (VDM 37 l.26)', () => {
     const subis = (marque: boolean) => [bruler, souffler, cometer].map((geste) => {
       const H = setup();
       if (marque) marquer(H, 'vie', 6);
@@ -206,7 +206,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(subis(true)).toEqual([flammes + 1, souffle, comete]);
   });
 
-  it('Nourrir le feu : 1 Dégât d’En flammes de plus au porteur et à 4 mètres, pas au-delà, ni du Souffle (VDM 10 l.145)', () => {
+  it('Nourrir le feu : 1 Dégât d’En flammes de plus au porteur et à 4 mètres, pas au-delà, ni du Souffle (VDM 61 l.24)', () => {
     const subis = (marque: boolean, metres: number, geste: (c: Combatant) => number) => {
       const H = setup();
       if (marque) marquer(H, 'feu', 8);
@@ -219,7 +219,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([deplus(4, bruler), deplus(10, bruler), deplus(4, souffler)]).toEqual([[1, 1], [1, 0], [0, 0]]);
   });
 
-  it('Détermination inébranlable : l’Exténué ne pèse ni sur la Langue (Magick) ni sur la Focalisation ; il pèse sur une autre Langue (VDM 09 l.144)', () => {
+  it('Détermination inébranlable : l’Exténué ne pèse ni sur la Langue (Magick) ni sur la Focalisation ; il pèse sur une autre Langue (VDM 55 l.23)', () => {
     const malus = (marque: boolean) => {
       const H = setup();
       if (marque) marquer(H, 'mort', 7);
@@ -229,7 +229,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([malus(false), malus(true)]).toEqual([[-10, -10, -10, -10], [0, 0, -10, -10]]);
   });
 
-  it('à l’État Surpris, la Brume rouge fait tester le Calme : raté, Frénésie en combat, Animosité hors combat (VDM 10 l.140)', () => {
+  it('à l’État Surpris, la Brume rouge fait tester le Calme : raté, Frénésie en combat, Animosité hors combat (VDM 61 l.19)', () => {
     const surpris = (horsCombat: boolean) => {
       const H = setup();
       marquer(H, 'feu', 3);
@@ -243,7 +243,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([surpris(false), surpris(true)]).toEqual([['frenesie'], ['animosite']]);
   });
 
-  it('geste offert : écouter les morts se joue à volonté, une Maladresse expose à la Corruption (VDM 09 l.145)', () => {
+  it('geste offert : écouter les morts se joue à volonté, une Maladresse expose à la Corruption (VDM 55 l.24)', () => {
     const H = setup();
     marquer(H, 'mort', 8);
     banc.setState({ battle: null, party: [H], pendingCascade: null });
@@ -260,7 +260,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     draineCascade(banc.getState);
   };
 
-  it('issue d’un Test : la Prévision met À Terre au Test raté de Force Mentale de 3 DR, le Fantasmatique se voile au double d’une défense (VDM 07 l.146 ; VDM 08 l.148)', () => {
+  it('issue d’un Test : la Prévision met À Terre au Test raté de Force Mentale de 3 DR, le Fantasmatique se voile au double d’une défense (VDM 43 l.21 ; VDM 49 l.29)', () => {
     const aTerre = (skill: string, dr: number) => {
       const H = setup();
       marquer(H, 'cieux', 1);
@@ -277,7 +277,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([voile(33, true), voile(34, true), voile(33)]).toEqual([[9, null], [], []]);
   });
 
-  it('Solidité : un coup de métal trop faible ne coûte plus sa Blessure minimale, tout autre la garde (VDM 05 l.153)', () => {
+  it('Solidité : un coup de métal trop faible ne coûte plus sa Blessure minimale, tout autre la garde (VDM 31 l.26)', () => {
     const H = setup();
     const epee = banc.getState().battle!.combatants.flatMap((c) => c.weapons).find((w) => w.type === 'melee')!;
     const subies = (matiere: 'metal' | 'organique') => woundsFromHit({ ...epee, matiere }, live(H.id), 'corps', 1, 0, 1, undefined, banc.getState().catalogue);
@@ -286,7 +286,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([subies('metal'), subies('organique')]).toEqual([0, 1]);
   });
 
-  it('tant que : chaussé, dans la vapeur, sous l’Exposition au froid, dans une grande ville (VDM 06 l.146 ; VDM 08 l.141 ; VDM 10 l.141 ; VDM 11 l.148)', () => {
+  it('tant que : chaussé, dans la vapeur, sous l’Exposition au froid, dans une grande ville (VDM 37 l.22 ; VDM 49 l.22 ; VDM 61 l.20 ; VDM 67 l.21)', () => {
     const H = setup();
     marquer(H, 'vie', 2);
     marquer(H, 'ombres', 2);
@@ -316,7 +316,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([reposees('altdorf', 4), reposees('altdorf', 3), reposees('middenheim', 4)]).toEqual([0, 1, 1]);
   });
 
-  it('Au cœur de l’hiver : le réveil éprouve la Résistance en Ulriczeit, pas en Nachhexen (VDM 06 l.147)', () => {
+  it('Au cœur de l’hiver : le réveil éprouve la Résistance en Ulriczeit, pas en Nachhexen (VDM 37 l.23)', () => {
     const reveil = (mois: string) => {
       const H = setup();
       marquer(H, 'vie', 3);
@@ -331,7 +331,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([reveil('ulriczeit'), reveil('nachhexen')]).toEqual([['tresFacile', true], [undefined, false]]);
   });
 
-  it('Poilu : mal vêtu, aucun malus au Test d’Exposition au froid, qui se joue (VDM 11 l.150)', () => {
+  it('Poilu : mal vêtu, aucun malus au Test d’Exposition au froid, qui se joue (VDM 67 l.23)', () => {
     const H = setup(), { catalogue } = banc.getState();
     H.items = [];
     expect(exposureCoatMods(live(H.id), 'froid', catalogue)).toHaveLength(1);
@@ -340,7 +340,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(isWeatherWarded(live(H.id), 'froid', catalogue)).toBe(false);
   });
 
-  it('contexte : l’éclat trahit qui peut voir, la main glacée au toucher, le musc devant l’Or (VDM 05 l.148 ; VDM 09 l.140 ; VDM 11 l.152)', () => {
+  it('contexte : l’éclat trahit qui peut voir, la main glacée au toucher, le musc devant l’Or (VDM 31 l.21 ; VDM 55 l.19 ; VDM 67 l.25)', () => {
     const H = setup();
     marquer(H, 'metal', 3);
     marquer(H, 'mort', 3);
@@ -352,7 +352,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([devant('or'), devant('argent')]).toEqual([-1, 0]);
   });
 
-  it('la flamme trahit qui peut voir, la puanteur gêne toute la Sociabilité (VDM 10 l.144 ; VDM 09 l.143)', () => {
+  it('la flamme trahit qui peut voir, la puanteur gêne toute la Sociabilité (VDM 61 l.23 ; VDM 55 l.22)', () => {
     const H = setup();
     const discretion = { skill: { id: 'discretion' } } as const;
     marquer(H, 'feu', 7);
@@ -361,7 +361,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([sommeDR(H, { skill: { id: 'charme' } }), sommeDR(H, { skill: { id: 'ragot' } }), sommeDR(H, { skill: { id: 'calme' } })]).toEqual([-1, -1, 0]);
   });
 
-  it('l’éclat trahit l’embusqueur devant des guetteurs qui voient, pas devant des Aveuglés (VDM 05 l.148)', () => {
+  it('l’éclat trahit l’embusqueur devant des guetteurs qui voient, pas devant des Aveuglés (VDM 31 l.21)', () => {
     const embuscade = (aveugle: boolean, marque: boolean) => {
       const H = setup();
       if (marque) for (const c of banc.getState().battle!.combatants) if (c.camp !== 'groupe') marquer(c, 'metal', 3);
@@ -375,7 +375,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([ecart(false), ecart(true)]).toEqual([-1, 0]);
   });
 
-  it('Souvenir instantané : la relance d’un Savoir que paie la Chance réussit, à +1 DR au moins ; un autre Test la rejette (VDM 04 l.167)', () => {
+  it('Souvenir instantané : la relance d’un Savoir que paie la Chance réussit, à +1 DR au moins ; un autre Test la rejette (VDM 25 l.28)', () => {
     const relance = (skill: string) => {
       const H = setup();
       marquer(H, 'lumiere', 8);
@@ -390,7 +390,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(relance('athletisme').slice(0, 2)).toEqual([0, false]);
   });
 
-  it('Astronome, Pyromane : chaque nuit sans ciel, chaque jour sans feu durcit d’un cran, une heure de contemplation d’affilée rend le Test normal (VDM 07 l.154 ; VDM 10 l.143)', () => {
+  it('Astronome, Pyromane : chaque nuit sans ciel, chaque jour sans feu durcit d’un cran, une heure de contemplation d’affilée rend le Test normal (VDM 43 l.29 ; VDM 61 l.22)', () => {
     const suivre = (marque: (H: Combatant) => void, voir: (vu: boolean) => void) => {
       const H = setup();
       marque(H);
@@ -427,7 +427,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(suivre((H) => { jouerDesOps(banc.getState, banc.setState, live(H.id), fictive, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque fictive', source: { kind: 'rangee', id: 'marque-feu-pyromane' } }); }, ciel)).toEqual(attendu);
   });
 
-  it('Aura de lumière : les sources à 20 mètres portent 2 mètres plus loin, l’Autoluminescence comprise (VDM 04 l.161-162)', () => {
+  it('Aura de lumière : les sources à 20 mètres portent 2 mètres plus loin, l’Autoluminescence comprise (VDM 25 l.22-23)', () => {
     const H = setup();
     marquer(H, 'lumiere', 3);
     const { scene } = banc.getState(), metres = sceneMetresPerTile(scene), { pos } = live(H.id);
@@ -452,7 +452,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([a22(false), a22(true)]).toEqual([10, 12]);
   });
 
-  it('Autoluminescence : la lueur baisse pendant le sommeil et revient au réveil, en combat comme au groupe (VDM 04 l.162)', () => {
+  it('Autoluminescence : la lueur baisse pendant le sommeil et revient au réveil, en combat comme au groupe (VDM 25 l.23)', () => {
     const lueur = (H: Combatant) => Math.round(sceneLightSources(banc.getState()).find((l) => l.srcId === H.id)!.radiusTiles * sceneMetresPerTile(banc.getState().scene));
     const nuit = (enCombat: boolean) => {
       const H = setup();
@@ -469,7 +469,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([nuit(true), nuit(false)]).toEqual([[2, 1, 2], [2, 1, 2]]);
   });
 
-  it('Affinité métallique : le Numismate ne sert qu’à l’objet en métal (VDM 05 l.154)', () => {
+  it('Affinité métallique : le Numismate ne sert qu’à l’objet en métal (VDM 31 l.27)', () => {
     const H = setup();
     marquer(H, 'metal', 9);
     const marque = live(H.id);
@@ -488,7 +488,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([undefined, 'auToucher' as const].map((contexte) => talentTestSLBonus(live(F.id), { skill: { id: 'marchandage' }, contexte }))).toEqual([0, 1]);
   });
 
-  it('Mains glacées : la Sociabilité au toucher perd 1 DR, celle d’un Sort de Contact comprise, nulle autre (VDM 09 l.140)', () => {
+  it('Mains glacées : la Sociabilité au toucher perd 1 DR, celle d’un Sort de Contact comprise, nulle autre (VDM 55 l.19)', () => {
     const H = setup();
     marquer(H, 'mort', 3);
     const charme = { skill: { id: 'charme' } };
@@ -498,7 +498,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([jet('contact'), jet('distance')]).toEqual([true, undefined]);
   });
 
-  it('Pyromane : la nuit au feu d’un campement lui rend le Test normal, la nuit à l’auberge non (VDM 10 l.143)', () => {
+  it('Pyromane : la nuit au feu d’un campement lui rend le Test normal, la nuit à l’auberge non (VDM 61 l.22)', () => {
     const nuit = (lodging: 'dehors' | 'commune') => {
       const H = setup();
       marquer(H, 'feu', 6);
@@ -514,7 +514,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([nuit('dehors'), nuit('commune')]).toEqual([[true, false], [true, true]]);
   });
 
-  it('Voix murmurée, Voix des morts : ne plus crier borne la voix (VDM 07 l.148 ; VDM 09 l.142)', () => {
+  it('Voix murmurée, Voix des morts : ne plus crier borne la voix (VDM 43 l.23 ; VDM 55 l.21)', () => {
     const entendu = (marque?: ['cieux', 3] | ['mort', 5]) => {
       const H = setup();
       if (marque) marquer(H, marque[0], marque[1]);
@@ -524,7 +524,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([entendu(), entendu(['cieux', 3]), entendu(['mort', 5])]).toEqual([[true, true], [true, false], [true, false]]);
   });
 
-  it('Cheveux de feu : un sort lancé ou la colère les embrase dix Rounds, d’une flamme nue (VDM 10 l.138)', () => {
+  it('Cheveux de feu : un sort lancé ou la colère les embrase dix Rounds, d’une flamme nue (VDM 61 l.17)', () => {
     const feux = (c: Combatant) => (live(c.id).activeEffects ?? []).filter((e) => e.light).map((e) => [e.light!.radiusM, !!e.light!.feu, e.duration]);
     const embraser = (geste: (H: Combatant) => void) => {
       const H = setup();
@@ -544,7 +544,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(embraser((H) => { emitCombatEvent('onCastResolved', { get: banc.getState, set: banc.setState, battle: banc.getState().battle, self: live(H.id), sink: () => {} }); })).toEqual(feu);
   });
 
-  it('Claustrophobe : le Test raté au seuil d’un bâtiment, scène ou toit, donne un État Brisé ; ni réussi, ni au-dedans (VDM 11 l.147)', () => {
+  it('Claustrophobe : le Test raté au seuil d’un bâtiment, scène ou toit, donne un État Brisé ; ni réussi, ni au-dedans (VDM 67 l.20)', () => {
     const scene = (id: string, ambiance?: 'interieur') => ({ ...emptyScene('scene-test', 6, 6), id, ...(ambiance ? { ambiance } : {}) });
     const entrer = (de: number, vers: 'maison' | 'champ') => {
       const H = setup();
@@ -578,7 +578,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([passer({ x: 1, y: 2 }, { x: 2, y: 2 }), passer({ x: 2, y: 2 }, { x: 3, y: 2 }), passer({ x: 2, y: 2 }, { x: 1, y: 2 })]).toEqual([H.id, undefined, undefined]);
   });
 
-  it('Claustrophobe en combat : le pas ou la Charge qui passe sous un toit l’éprouve, lui seul, une fois par entrée (VDM 11 l.147)', () => {
+  it('Claustrophobe en combat : le pas ou la Charge qui passe sous un toit l’éprouve, lui seul, une fois par entrée (VDM 67 l.20)', () => {
     const hameau = [{ id: 'corps', label: 'Corps', style: { id: 'maison' }, storeys: [], facades: [], masses: [{ id: 'nef', z: 0, footprint: [{ x: 2, y: 2, w: 3, h: 2 }], niveaux: 1, profilDuToit: 'gable', ridge: 'x', pitchDeg: 45, material: { id: 'tuile' } }] }] as never;
     const passer = (marque: boolean, chemin: Pt[], mener: 'pas' | 'charge' = 'pas') => {
       const H = setup();
@@ -600,7 +600,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(passer(false, [p(0), p(1), p(2)])).toEqual([false, 0, 0]);
   });
 
-  it('Regard féroce : la Force Mentale défend contre un loup, pas contre un mutant ; Critique, elle le Brise des Blessures d’un Critique à la tête (VDM 11 l.146)', () => {
+  it('Regard féroce : la Force Mentale défend contre un loup, pas contre un mutant ; Critique, elle le Brise des Blessures d’un Critique à la tête (VDM 67 l.19)', () => {
     const REGARD = 'substituee:force-mentale';
     const defendre = (creature: string, de?: number) => {
       const H = setup();
@@ -632,7 +632,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([doffice('loup', 95), doffice('loup', 1), doffice('mutant', 95)]).toEqual([{ characteristic: 'force-mentale' }, undefined, undefined]);
   });
 
-  it('Lueur vacillante : à la Force Mentale, il éteint la flamme de son choix à 20 mètres, du décor ou d’une lanterne portée (VDM 08 l.147)', () => {
+  it('Lueur vacillante : à la Force Mentale, il éteint la flamme de son choix à 20 mètres, du décor ou d’une lanterne portée (VDM 49 l.28)', () => {
     const H = setup();
     marquer(H, 'ombres', 8);
     const { scene, partyPos } = banc.getState(), pas = Math.round(20 / sceneMetresPerTile(scene));
@@ -673,7 +673,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([vue(4), vue(24)]).toEqual([[true], []]);
   });
 
-  it('Ferment : à 10 mètres, une maladie incube deux fois plus vite, dure deux fois plus, et les vivres frais du bord vieillissent deux fois plus vite (VDM 06 l.151)', () => {
+  it('Ferment : à 10 mètres, une maladie incube deux fois plus vite, dure deux fois plus, et les vivres frais du bord vieillissent deux fois plus vite (VDM 37 l.27)', () => {
     const { catalogue, forgerUnId } = banc.getState();
     const jouer = (c: Combatant, ops: unknown) => { jouerDesOps(banc.getState, banc.setState, c, ops as never, { idNeuf: forgerUnId, auteurId: null, catalogue, now: 0, label: 'Marque' }); draineCascade(banc.getState, 20, () => 4); };
     const suivre = (marque?: (H: Combatant) => void) => {
@@ -695,7 +695,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect(suivre((H) => jouer(live(H.id), fictive))).toEqual({ incubation: 12, duree: 4, age: 3 });
   });
 
-  it('Siphon : la mort d’un être vivant de Taille Petite au moins, Exténué par un Sort du porteur, lui rend 1 Blessure, quel que soit le tueur (VDM 09 l.146)', () => {
+  it('Siphon : la mort d’un être vivant de Taille Petite au moins, Exténué par un Sort du porteur, lui rend 1 Blessure, quel que soit le tueur (VDM 55 l.25)', () => {
     const rendues = ({ parId, etat = 'extenue', taille, trait }: { parId?: string; etat?: 'extenue' | 'aveugle'; taille?: string; trait?: string }) => {
       const H = setup();
       marquer(H, 'mort', 9);
@@ -714,7 +714,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([rendues({ taille: 'tresPetite' }), rendues({ parId: 'un-autre' }), rendues({ etat: 'aveugle' }), rendues({ trait: 'mort-vivant' })]).toEqual([0, 0, 0, 0]);
   });
 
-  it('Purification : la Résistance ratée donne la Fièvre 2d10 jours ; la même période passée, réussie ou non, +1 DR contre les maladies (VDM 04 l.168)', () => {
+  it('Purification : la Résistance ratée donne la Fièvre 2d10 jours ; la même période passée, réussie ou non, +1 DR contre les maladies (VDM 25 l.29)', () => {
     const purifier = (enCombat: boolean, de: number) => {
       const H = setup();
       if (!enCombat) banc.setState({ battle: null, pendingCascade: null, party: [H] });
@@ -739,7 +739,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([purifier(true, 100), purifier(false, 100), purifier(true, 1), purifier(false, 1)]).toEqual([ratee, ratee, reussie, reussie]);
   });
 
-  it('Petits amis, Puanteur de la tombe : la Maladresse d’un membre du groupe près du marqué lance une bête sur lui (VDM 11 l.154 ; VDM 09 l.143)', () => {
+  it('Petits amis, Puanteur de la tombe : la Maladresse d’un membre du groupe près du marqué lance une bête sur lui (VDM 67 l.27 ; VDM 55 l.22)', () => {
     const rater = (marque: (H: Combatant) => void, { skill = 'charme', roll = 99, sl = -4, environment = 'sauvage' }: { skill?: string; roll?: number; sl?: number; environment?: Scene['environment'] } = {}) => {
       const H = setup();
       const sain = structuredClone(live(H.id));
@@ -754,7 +754,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     expect([rater(mort, { skill: 'athletisme' }), rater(mort, { roll: 98 }), rater(mort, { roll: 98, sl: -3 }), rater(mort, { environment: 'urbain' })]).toEqual([['vautours'], ['vautours'], [], []]);
   });
 
-  it('Puanteur de la tombe : le charognard vient à la Maladresse commise à 20 mètres, pas au-delà (VDM 09 l.143)', () => {
+  it('Puanteur de la tombe : le charognard vient à la Maladresse commise à 20 mètres, pas au-delà (VDM 55 l.22)', () => {
     const attires = (metres: number) => {
       const H = setup();
       const sain = structuredClone(live(H.id));

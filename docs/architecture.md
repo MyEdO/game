@@ -461,7 +461,7 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   corruption.ts               Corruption & mutations (LDB 19 : expositions, seuil, limites → damné)
   grimoire.ts                 apprentissage/mémorisation des sorts (coûts par Talent) + lecture au livre
   travel.ts                   voyage RAW (#T2) : vitesses km/h, 6 h/jour, marche forcée, coûts diligence/barge
-  provisions.ts               rations & Faim (LDB 18 l.337-342) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 14 l.238)
+  provisions.ts               rations & Faim (LDB 18 l.335-340) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 76 l.5)
   axes.ts                      axes de forces/faiblesses (#409, mécanique MAISON) : axisScore/axesProfile/
                                 partyCoverage/dominantAxes depuis `data/axes.json` (`derivation` en ids de
                                 skills/talents) — SOURCE UNIQUE du mini-radar, du rail de composition (#417)
@@ -481,8 +481,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             pistes de musique), `mapQC.ts` (harnais d'atteignabilité d'une carte),
                             `planDefects.ts`, `dialogueLibelle.ts` (le libellé d'une réponse qui recopie
                             ce que la fenêtre annonce, lu aussi par `scripts/guards/lib/dialogueLabelTest.mjs`).
-                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste),
-                            `stations.ts` (les stations d'une scène pour la vue du dessus). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
+                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept
@@ -556,7 +555,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               (dé choisi, doit rester une réussite). PLUS de dérives `force`/`forceRoll`
                               séparées (l'ancien « code dérivé ») — la résolution forcée VIT dans le
                               résolveur du Test, à côté du jet normal. La localisation suit le dé inversé
-                              (attaque LDB 13 l.142, Projectile magique LDB 46 l.156) : choisir le dé la
+                              (attaque LDB 13 l.142, Projectile magique LDB 46 l.159) : choisir le dé la
                               re-dérive — il n'y a PAS de « coup ciblé » libre pour un Projectile (RAW).
   corruptionFlow.ts           gainCorruption (seuil → mutation → damnation, révélation 🧬) + cibles
   partyFlow.ts                équipement, avancement PX, consommables de fiche, butin
@@ -578,8 +577,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
                             campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 42 types exportés,
-                            dont 25 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 41 types exportés,
+                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
                             MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
                             `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
@@ -1051,7 +1050,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   PASSIF continu (trait/mutation/qualité/trauma/maladie/faim/sort) = une liste de `GameOp` lue par UN
   collecteur `passiveMods(c)` (`engine/trauma.ts`), emballée en `PassiveMod{op, kind}` — le `kind` porte
   l'annulation ; la combinaison suit la SOURCE (`intrinsèque` = Σ dans la base ; États = pool LDB 16 l.13 ;
-  Sorts = pool LDB 46 l.119 ; même Prière = pool LDB 40 l.19 ; le reste = Σ, LDB 14 l.95). `charMod` =
+  Sorts = pool LDB 46 l.122 ; même Prière = pool LDB 40 l.19 ; le reste = Σ, LDB 14 l.93). `charMod` =
   SEUL op de modif de carac (passif ET sort) ; `moveMod` pour le Mouvement (≠ carac : `M` ∉ `CharKey`).
   Traits de profil appliqués `spawn→live` (`Combatant.liveTraits` + `caracDeProfil`, sans double-compte
   du profil bestiaire imprimé FINAL). **Édité en DONNÉES au Codex** : `TraitData`/`QualityData`/`Mutation`

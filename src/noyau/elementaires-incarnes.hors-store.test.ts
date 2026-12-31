@@ -1,4 +1,4 @@
-/** Les trois élémentaires incarnés jouent leur profil. VDM 13 l.26-107 ; VDM 02 l.659 */
+/** Les trois élémentaires incarnés jouent leur profil. VDM 80 l.18-97, VDM 81 l.3 ; VDM 12 l.299 */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -50,8 +50,8 @@ const malEnPoint = (): Combatant => { const e = incarne(MORT, 6, 6, { camp: 'gro
 const engages = (ref: string, over: Partial<Combatant> = {}, h: object = {}) =>
   poser(incarne(ref, 6, 6, { engagedWith: ['h'], ...over }), heros('h', 5, 6, { engagedWith: ['e'], ...h }));
 
-describe('l’élémentaire incarné de la Bête (VDM 13 l.81-107)', () => {
-  it('le Rituel l’appelle, et non le gardien ; tué, il ne revient pas (VDM 02 l.659)', () => {
+describe('l’élémentaire incarné de la Bête (VDM 80 l.74-97, VDM 81 l.3)', () => {
+  it('le Rituel l’appelle, et non le gardien ; tué, il ne revient pas (VDM 12 l.299)', () => {
     expect(JSON.stringify(entreeDe('spells', 'invocation-du-predateur-sanglant', CAT))).toContain(`"${BETE}"`);
     const programmes = [BETE, 'predateur-sanglant'].map((ref) => {
       poser(incarne(ref, 6, 6), heros('h', 1, 1));
@@ -67,12 +67,12 @@ describe('l’élémentaire incarné de la Bête (VDM 13 l.81-107)', () => {
   });
 });
 
-describe('l’élémentaire incarné du Feu (VDM 13 l.26-36)', () => {
-  it('connaît le Blizzard ardent d’Ygethmor (l.36)', () => {
+describe('l’élémentaire incarné du Feu (VDM 80 l.18-28)', () => {
+  it('connaît le Blizzard ardent d’Ygethmor (VDM 80 l.28)', () => {
     expect(incarne(FEU, 6, 6).spells).toContain('blizzard-ardent-d-ygethmor');
   });
 
-  it('Descendre en cendres : Calme raté, −20 au Corps à corps ; réussi, rien ; à distance, rien (l.30)', () => {
+  it('Descendre en cendres : Calme raté, −20 au Corps à corps ; réussi, rien ; à distance, rien (VDM 80 l.22)', () => {
     const malus = (de: number, engage = true) => {
       if (engage) engages(FEU, { meleeThisRound: ['h'] }); else poser(incarne(FEU, 6, 6), heros('h', 1, 1));
       round(1, de);
@@ -81,7 +81,7 @@ describe('l’élémentaire incarné du Feu (VDM 13 l.26-36)', () => {
     expect([malus(99), malus(1), malus(99, false)]).toEqual([[-20], [], []]);
   });
 
-  it('Don du feu : sur 10, le porteur de torche a un Round pour la poser, sinon il prend feu (l.32)', () => {
+  it('Don du feu : sur 10, le porteur de torche a un Round pour la poser, sinon il prend feu (VDM 80 l.24)', () => {
     const flammes = (d10: number, pose: boolean) => {
       poser(incarne(FEU, 6, 6), heros('h', 1, 1, sac('torche')));
       round(d10, 50);
@@ -93,7 +93,7 @@ describe('l’élémentaire incarné du Feu (VDM 13 l.26-36)', () => {
     expect([flammes(10, false), flammes(10, true), flammes(9, false)]).toEqual([[0, true], [0, false], [0, false]]);
   });
 
-  it('Don du feu : sur 10, la poudre explose sur son porteur et ses voisins, et se perd ; un tonnelet le tue (l.34)', () => {
+  it('Don du feu : sur 10, la poudre explose sur son porteur et ses voisins, et se perd ; un tonnelet le tue (VDM 80 l.26)', () => {
     const sauter = (objet: string, d10: number) => {
       poser(incarne(FEU, 6, 6), heros('h', 1, 1, sac(objet)), heros('voisin', 2, 1), heros('loin', 14, 14));
       round(d10, 50);
@@ -105,8 +105,8 @@ describe('l’élémentaire incarné du Feu (VDM 13 l.26-36)', () => {
   });
 });
 
-describe('l’élémentaire incarné de la Mort (VDM 13 l.55-79)', () => {
-  it('Dévoreur de vie : 1d10 Blessures par tranche de 10 de la victime, au-delà de son maximum (l.63)', () => {
+describe('l’élémentaire incarné de la Mort (VDM 80 l.47-70)', () => {
+  it('Dévoreur de vie : 1d10 Blessures par tranche de 10 de la victime, au-delà de son maximum (VDM 80 l.55)', () => {
     const gagne = (max: number) => {
       poser(incarne(MORT, 6, 6), heros('h', 5, 6, { wounds: { ...blessuresDeBase(max), current: 0 }, misHorsDeCombatPar: 'e', dead: true }), heros('autre', 1, 1));
       const avant = { ...vif('e').wounds };
@@ -116,7 +116,7 @@ describe('l’élémentaire incarné de la Mort (VDM 13 l.55-79)', () => {
     expect([gagne(9), gagne(27)]).toEqual([[0, 0], [8, 8]]);
   });
 
-  it('Brouillard d’Améthyste : raté, autant d’Empoisonné que de DR négatifs, immunisé compris (l.65)', () => {
+  it('Brouillard d’Améthyste : raté, autant d’Empoisonné que de DR négatifs, immunisé compris (VDM 80 l.57)', () => {
     const empoisonne = (de: number, h: object = {}) => {
       engages(MORT, { camp: 'groupe' }, { camp: 'ennemis', ...h });
       lesDesA(5, de, () => { g().manoeuvrerSurSoi(BROUILLARD); draineCascade(g, 20, (e) => (e.target != null ? de : undefined)); });
@@ -126,7 +126,7 @@ describe('l’élémentaire incarné de la Mort (VDM 13 l.55-79)', () => {
     expect([empoisonne(1), empoisonne(45), empoisonne(45, immunise)]).toEqual([0, 3, 3]);
   });
 
-  it('Sablier de Shyish : 30 mètres, amis et ennemis, puis 6d10 Blessures moins son Bonus d’Endurance ; une seule fois (l.67-69)', () => {
+  it('Sablier de Shyish : 30 mètres, amis et ennemis, puis 6d10 Blessures moins son Bonus d’Endurance ; une seule fois (VDM 80 l.59-61)', () => {
     poser(malEnPoint(), heros('h', 14, 6, { camp: 'ennemis' }), heros('ami', 6, 14), heros('loin', 6, 25));
     const avant = vif('e').wounds.current;
     lesDesA(5, 45, () => { g().manoeuvrerSurSoi(SABLIER); draineCascade(g, 40, (e) => (e.target != null ? 45 : undefined)); });
@@ -138,7 +138,7 @@ describe('l’élémentaire incarné de la Mort (VDM 13 l.55-79)', () => {
     expect(g().pendingCascade).toBeNull();
   });
 
-  it('Silencieux : +2 DR en Discrétion (l.71)', () => {
+  it('Silencieux : +2 DR en Discrétion (VDM 80 l.63)', () => {
     const dr = (id: string) => skillDRBonus(incarne(MORT, 6, 6), { id }, {}, CAT);
     expect([dr('discretion'), dr('calme')]).toEqual([2, 0]);
   });

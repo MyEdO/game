@@ -67,7 +67,7 @@ export const periodeDuFlow = (s: EtatDInterlude, heroId: string, activiteId: str
 });
 
 /** Le coût de la Réputation `activiteId` pour `h` : « le maximum de vos revenus standards », en sous de cuivre, ajusté du
- *  pourcentage de la période (`pctDuCout`) et arrondi à l'inférieur. LDB 23 l.228-234 ; CRB 048 l.188 ; MyEdO/game#7489 */
+ *  pourcentage de la période (`pctDuCout`) et arrondi à l'inférieur. LDB 23 l.226-232 ; CRB 048 l.188 ; MyEdO/game#7489 */
 export function coutDeReputation(s: EtatDInterlude, h: Combatant, activiteId: string): number {
   const { tier, standing } = actorStatus(h, catalogueDu(s));
   const pct = modificateursDeLActivite(s, h.id, activiteId).reduce((n, m) => n + (m.pctDuCout ?? 0), 0);

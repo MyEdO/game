@@ -103,7 +103,7 @@ describe('Auto-dissipation en fin de Round en DONNÉES (effects: onRoundEnd → 
   const fire = (c: Combatant) =>
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
 
-  // LDB 16 : Aveuglé (l.48) / Assourdi (l.32) / Surpris (l.136) sont retirés à la fin du Round.
+  // LDB 16 : Aveuglé (l.47) / Assourdi (l.33) / Surpris (l.135) sont retirés à la fin du Round.
   for (const name of [COND.aveugle, COND.assourdi, COND.surpris] as const) {
     it(`${name} : 1 pion retiré à la fin du Round`, () => {
       const c = mk(); poserLEtat(c, name, 1, catalogueDuProcessus());

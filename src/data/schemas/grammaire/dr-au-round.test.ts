@@ -1,4 +1,4 @@
-/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée aussi ; une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 10 l.511 ; LDB 46 l.101 ; #6277 */
+/** Une op rejouée chaque Round ne lit que le DR d'Incantation ; une traversée aussi ; une expiration, un filtre de cibles et une zone de scène n'en lisent aucun. VDM 63 l.267 ; LDB 46 l.104 ; #6277 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
@@ -14,7 +14,7 @@ const feuille = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'tar
 const aLExpiration = (flow: object) => ({ op: 'atExpiry', flow });
 const sousUnTest = (op: object) => ({ kind: 'test', test: { characteristic: 'endurance', difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: feuille(op) });
 const TEST_IMBRIQUE = aLExpiration(sousUnTest(blesse(1, PAR_DR)));
-/** Un Flow que l'effet porte avec le DR d'Incantation. VDM 10 l.511 */
+/** Un Flow que l'effet porte avec le DR d'Incantation. VDM 63 l.267 */
 const declenche = (flow: object) => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onTurnEnd', on: 'soi', flow }] });
 const PALIER = { kind: 'slThreshold', op: '>=', value: 2 };
 const PORTEURS = [
@@ -60,7 +60,7 @@ describe.each(PORTEURS)('sous « %s » d’un Sort', (_nom, on, porter) => {
   });
 });
 
-it('ce qu’une zone joue sur qui la voit lit le DR de l’Incantation et de l’option, jamais celui d’aucun Test (VDM 08 l.374)', () => {
+it('ce qu’une zone joue sur qui la voit lit le DR de l’Incantation et de l’option, jamais celui d’aucun Test (VDM 51 l.136)', () => {
   const vue = (parDR: object) => juger('caster', { op: 'zone', shape: 'disc', quiLaVoit: feuille(blesse(1, parDR)) });
   for (const parDR of [INCANTATION, OPTION]) expect(vue(parDR)).toBeNull();
   expect(vue(PAR_DR)).toContain('écrire « de: incantation »');

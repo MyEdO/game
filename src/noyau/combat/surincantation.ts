@@ -49,7 +49,7 @@ export function overcastReset(): Partial<IncantationEnCours> {
 }
 
 /** L'op dont `effects` poserait plus d'une, au-delà de celles que le Sort pose sans option (`propres`) : une zone ou un rebond
- *  par Sort. LDB 47 l.28, l.340 ; VDM 04 l.388-395 */
+ *  par Sort. LDB 47 l.28, l.338 ; VDM 27 l.124-131 */
 function poseEnDouble(effects: Flow | undefined, propres: Flow | undefined): 'zone' | 'chain' | null {
   const nombre = (flow: Flow | undefined, op: 'zone' | 'chain') => spellOps(flow, 'caster').filter((o) => o.op === op).length;
   return (['zone', 'chain'] as const).find((op) => nombre(effects, op) > Math.max(1, nombre(propres, op))) ?? null;
@@ -73,12 +73,12 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
     spellActionValue(caster, spell, { kind: 'self' }, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: id, lieu }))?.item.id;
 }
 
-/** La sorte que `rituel` a choisie parmi celles du Rituel `spell`. VDM 02 l.446-464 */
+/** La sorte que `rituel` a choisie parmi celles du Rituel `spell`. VDM 12 l.86-103 */
 export const sorteDuRituel = (spell: Pick<SpellData, 'ritual'>, rituel: Pick<RituelEnCours, 'sorte'> | undefined) =>
   (rituel?.sorte === undefined ? undefined : spell.ritual?.sortes?.find((x) => x.id === rituel.sorte));
 
 /** Le Rituel `spell` sous les choix de `rituel` : au NI que lui donne sa créature, quand il n'en imprime pas, à la durée, aux effets et aux
- *  composants de sa sorte. VDM 02 l.434-464, l.567, l.620, l.718 */
+ *  composants de sa sorte. VDM 12 l.76-103, l.207, l.260, l.350 */
 export function rituelAuxChoix<S extends SpellData>(spell: S, rituel: Pick<RituelEnCours, 'cn' | 'sorte'> | undefined): S {
   const { duration, effects, composants } = sorteDuRituel(spell, rituel) ?? {};
   const cn = spell.cn === null ? rituel?.cn : undefined;
@@ -86,17 +86,17 @@ export function rituelAuxChoix<S extends SpellData>(spell: S, rituel: Pick<Ritue
     : { ...spell, ...(cn === undefined ? {} : { cn }), ...(duration === undefined ? {} : { duration }), ...(effects === undefined ? {} : { effects }), ...(composants && spell.ritual ? { ritual: { ...spell.ritual, composants } } : {}) };
 }
 
-/** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 12 l.48 ; VDM 02 l.620 */
+/** Le Flow `flow` d'un Rituel, son Domaine et la créature qu'il nomme pour arguments. VDM 73 l.11 ; VDM 12 l.260 */
 export const sousLeRituel = <E>(flow: FlowDe<E>, { domaine, creature }: Pick<RituelEnCours, 'domaine' | 'creature'> = {}): FlowDe<E> =>
   (domaine === undefined && creature === undefined ? flow : avecLArgument(flow, { ...(domaine === undefined ? {} : { domaine }), ...(creature === undefined ? {} : { arg: creature }) }));
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
- *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.310), les options de Surincantation prises (`options`, une fois par
+ *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 57 l.74), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets, ceux d'une épreuve réussie (`dAbord`) avant
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
- *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427), le Domaine de l'objet que lie son Rituel
- *  (`RituelEnCours.domaine`, que lit aussi `domaineDeLObjet` ; VDM 12 l.48, l.723-732), le familier ou l'invoqué qu'il crée, aux Traits choisis (`RituelEnCours.familier`, `traits` ; VDM 02 l.472-493, l.507-533). */
+ *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 39 l.186), le Domaine de l'objet que lie son Rituel
+ *  (`RituelEnCours.domaine`, que lit aussi `domaineDeLObjet` ; VDM 73 l.11, VDM 77 l.7-16), le familier ou l'invoqué qu'il crée, aux Traits choisis (`RituelEnCours.familier`, `traits` ; VDM 12 l.112-133, l.147-173). */
 export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<IncantationEnCours, 'effetAuChoix' | 'directionDePoussee' | 'rituel'> = {}, options: readonly (OptionDuLancement & { dAbord?: SpellData['effects'] })[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
   type Effets = NonNullable<SpellData['effects']>;
@@ -138,9 +138,9 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 }
 
 /** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
- *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.645`,
- *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
- *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
+ *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 76 l.23`,
+ *  `VDM 12 l.11` ; `CRB 070 l.123`), NI réduit compris (`VDM 12 l.40`), lu sur
+ *  son parchemin (ADE II 21 l.418), sans cible ni effet quand il s'inscrit sur un écrit (VDM 74 l.27). */
 export function effectiveSpellOf(
   pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'> & Partial<Pick<IncantationEnCours, 'targetId'>>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
@@ -163,7 +163,7 @@ export function effectiveSpellOf(
   return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
 
-/** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 02 l.369, l.567 */
+/** Le Rituel `sort` tel que le lit `lanceur` : à son grimoire, au NI de sa créature. VDM 12 l.11, l.207 */
 export const sortLu = (lanceur: Combatant, sort: SpellData, rituel: RituelEnCours, cat: Catalogue) =>
   garanti(effectiveSpellOf({ spellId: sort.id, rituel, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur, sort.id)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
 

@@ -2,7 +2,7 @@
 
 ## <span id="page-21-0" data-folio="22"></span>**LIBERATOR-PRIEST**
 
-#### Human
+Human
 
 *You champion the powerless in the name of Ranald the Protector.*
 

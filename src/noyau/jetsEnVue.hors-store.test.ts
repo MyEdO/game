@@ -149,7 +149,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(manquants).toEqual([]);
   });
 
-  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 14 l.13)', () => {
+  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 72 l.9)', () => {
     const rangee = rangeeDuRole(() => ({ ...BASE, catalogue: CATALOGUE }) as JeuDuNoyau, H, 'capitaine', { cumul: true });
     const lue = (result: CascadeRoll | null) => jetsEnVue({ ...BASE, pendingCascade: cascade({ id: 'm', kind: 'manoeuvreDuNavire', participants: [{ ...rangee, result }] }) })[0].lignes[0];
     const [avant, apres] = [lue(null), lue(jet(1, rangee.target!))].map((l) => (l.genre === 'test' ? l : null)!);
@@ -157,7 +157,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
   });
 
-  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 07 l.435)', () => {
+  it('le dé écarté d’un Test jeté deux fois se dit à côté du dé gardé (VDM 45 l.187)', () => {
     const avec = (deEcarte?: number) => {
       const { result } = ATTAQUE;
       return jetsEnVue({ ...BASE, ...attaquePosee({ ...ATTAQUE, result: { ...result!, attackerDetail: { ...result!.attackerDetail!, deEcarte } } }) } as Jeu)[0].lignes.map((l) => (l.genre === 'test' ? l.jet?.ecarte : null));
@@ -260,14 +260,14 @@ describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie'
 it('lit le même Test de corruption sous deux catalogues privés successifs', () => {
   const id = 'foulee-du-temoin-prive';
   const livre = livreDe(CATALOGUE);
-  const a = catalogueDeTest({
+  const nommee = (label: string) => catalogueDeTest({
     ...livre,
     'skills.json': [
       ...collectionDuCatalogue('skills', CATALOGUE),
-      { id, type: 'skills', label: 'Foulée du témoin', characteristic: 'dexterite', acces: 'base', source: { book: 'Témoin' } },
+      { id, type: 'skills', label, characteristic: 'dexterite', acces: 'base', source: { book: 'Témoin' } },
     ],
   });
-  const b = catalogueDeTest(livre);
+  const [a, b] = [nommee('Foulée du témoin'), nommee('Pas du témoin')];
   expect(entreeDe('skills', id, catalogueDu({}))).toBeUndefined();
   const lire = (catalogue: typeof a) => {
     const etat = {
@@ -277,7 +277,7 @@ it('lit le même Test de corruption sous deux catalogues privés successifs', ()
     return jetsEnVue(etat).find((jet) => jet.flux === 'cascadeEnBande')?.lignes[0];
   };
   expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin', reference: { genre: 'competence', id } });
-  expect(lire(b)).toMatchObject({ genre: 'test', test: id, reference: { genre: 'competence', id } });
+  expect(lire(b)).toMatchObject({ genre: 'test', test: 'Pas du témoin', reference: { genre: 'competence', id } });
   expect(lire(a)).toMatchObject({ genre: 'test', test: 'Foulée du témoin' });
   expect(entreeDe('skills', id, catalogueDu({}))).toBeUndefined();
 });

@@ -1,7 +1,7 @@
 /**
  * LE SOIN en étape de la cascade, en combat comme à l'infirmerie : le soin déclaré (`meta.soin`), réglé avant le dé
  * (`cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), son Test, ou sa pose sans Test. Ses
- * conséquences vivent dans `medicFlow`. LDB 09 l.254-269 ; LDB 10 l.184 ; CRB 038 l.17-31, l.88 ; CRB 042 l.57
+ * conséquences vivent dans `medicFlow`. LDB 09 l.254-269 ; LDB 10 l.182 ; CRB 038 l.17-31, l.88 ; CRB 042 l.57
  */
 import type { StakeRef } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -27,7 +27,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 export const SOIN_KIND = 'soin' as const;
 
 /** L'enjeu de la passe d'une opération et le cumul de son Test étendu, ou l'enjeu du seul Test d'une opération simple.
- *  LDB 10 l.184 ; LDB 18 l.120/179 ; RM 31 l.33 ; CRB 038 l.88 */
+ *  LDB 10 l.182 ; LDB 18 l.120/179 ; RM 31 l.33 ; CRB 038 l.88 */
 function passeDe(s: JeuDuNoyau, soin: SoinPret, acte: ActeOperatoire): { stake: StakeRef } & Pick<CascadeStep, 'extendedDrTarget' | 'extendedDrDone'> {
   const { catalogue } = s;
   const enCours = s.medic?.surgery?.kind === acte ? s.medic.surgery : undefined;

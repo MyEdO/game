@@ -69,7 +69,7 @@ function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extr
   return applique.length ? { applique, dejaDites: true } : undefined;
 }
 
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.717 */
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 21 l.96 */
 export const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
   if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
   return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
@@ -80,7 +80,7 @@ export const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
  *  défense `defSL` s'ajoute au jet du défenseur), dont la victoire porte l'op `breakBlade`. Piéger sous `arrachement`
  *  arrache la lame sans Test (`applyBladeTrap`), saisie au vol si l'option le dit ; l'option qui tente la brisure route
  *  d'abord un Test de Force Très difficile, `defSL` en bonus de DR, dont les deux branches portent `breakBlade` et
- *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.278-280 ; LDB 14 l.3 ;
+ *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.276-278 ; LDB 14 l.3 ;
  *  CRB 086 l.270-272 */
 export const appliquerLePiegeALame: CascadeApplier = (get, set, step) => {
   const pbt = step.piegeLame;
@@ -116,7 +116,7 @@ export const appliquerLePiegeALame: CascadeApplier = (get, set, step) => {
     return;
   }
   const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, mode: { regime: 'opposeDeForce' } };
-  // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.280
+  // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.278
   runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
     testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, ...drDuPiege, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
 };

@@ -5,7 +5,6 @@ import { formatDice, totalDuDe } from '../../../../engine/dice';
 import type { DiceSpec } from '../../../../engine/dice';
 import { deDeLaTableTiree, facesDuDe } from '../../../../engine/tables';
 import type { DeDeTable, PorteurDeDe } from '../../../../engine/tables';
-import { structureDuDomaine } from '../interne/domaine';
 import { refusDeSvg } from '../svg';
 import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../ref';
 import type { TypeEntite } from '../ref';
@@ -15,6 +14,9 @@ import { enumNomme } from './enums';
 import { deDeTirageSchema, diceSpecSchema } from './des';
 import { difficultySchema } from './difficulte';
 import { formuleAuDRSchema } from './formules';
+
+/** Une étendue mesurée, aux bornes décimales : `plageSchema` en resserre les bornes aux entiers. */
+export const etendueMesureeSchema = nommerChamps(z.strictObject({ min: z.number(), max: z.number() }), { min: { label: 'Minimum' }, max: { label: 'Maximum' } });
 
 /**
  * FOURCHETTE d'une rangée de table de tirage — forme CANONIQUE du concept `plage`
@@ -34,38 +36,38 @@ import { formuleAuDRSchema } from './formules';
  * ou sur une expression de dé authorée (`structure-criticals.die`). La couverture EXACTE du domaine
  * se vérifie, elle, par `ecartsDeCouverture` ci-dessous.
  */
-export const plageSchema = nommerChamps(z.strictObject({ min: z.number(), max: z.number() }), { min: { label: "Minimum" }, max: { label: "Maximum" } });
+export const plageSchema = nommerChamps(z.strictObject({
+  min: nommerNoeud(etendueMesureeSchema.shape.min.int(), { nom: 'Minimum' }),
+  max: nommerNoeud(etendueMesureeSchema.shape.max.int(), { nom: 'Maximum' }),
+}), { min: { label: "Minimum" }, max: { label: "Maximum" } });
 
-/** Le nom affiché d'une borne de `plageSchema`. */
-const nomDeBorne = (borne: 'min' | 'max'): string => metaDesChamps(plageSchema, { exigees: true })[borne].label;
+/** Juge une plage que ne couvre aucun dé : son minimum au plus égal à son maximum, ses bornes dans le domaine `min`-`max` du
+ *  porteur. */
+export const bornesDuDomaine = ({ min, max }: { min?: number; max?: number }) => (plage: { min: number; max: number }, ctx: z.RefinementCtx): void => {
+  for (const borne of ['min', 'max'] as const) {
+    const v = plage[borne];
+    if ((min !== undefined && v < min) || (max !== undefined && v > max)) ctx.addIssue({ code: 'custom', path: [borne], message: `${v} sort du domaine ${min ?? '…'} à ${max ?? '…'}.` });
+  }
+  if (plage.min > plage.max) ctx.addIssue({ code: 'custom', path: ['max'], message: 'le maximum est sous le minimum.' });
+};
 
 /** Rangée d'une table tirée qui désigne une entrée du catalogue `type`, sa spécialisation si la table la fixe, à sa
  *  fourchette `plageSchema`. */
 export const rangeeDeTable = <T extends TypeEntite>(type: T) =>
-  refOuSpec(type, { min: nommerNoeud(z.number(), { nom: nomDeBorne('min') }), max: nommerNoeud(z.number(), { nom: nomDeBorne('max') }) });
+  refOuSpec(type, plageSchema.shape);
 
-/** Fourchette de résultats entiers. */
-export const plageEntiereSchema = nommerChamps(z.strictObject({
-  min: plageSchema.shape.min.int(),
-  max: plageSchema.shape.max.int(),
-}), metaDesChamps(plageSchema, { exigees: true }));
+/** Fourchette du sous-tirage d'une rangée, au dé du sous-tirage de sa table. ADE II 18 l.36 */
+export const plageDeSousTirageSchema = nommerChamps(z.strictObject({ ...plageSchema.shape }), metaDesChamps(plageSchema, { exigees: true }));
 
-/** Fourchette du sous-tirage d'une rangée, au dé du sous-tirage de sa table. ADE II 03 l.63 */
-export const plageDeSousTirageSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ ...plageEntiereSchema.shape }), metaDesChamps(plageEntiereSchema, { exigees: true })),
-  { raison: 'la fourchette du sous-tirage d’un signe (Étoile du Sorcier), que seul le tableau des signes astrologiques compose', ticket: 5892 },
-);
-
-/** Rangée d'une table de Mutations : la Mutation tirée, et la table qu'elle fait tirer à son tour. LDB 19 l.83 ; EDOC 12 l.63-139 */
-export const rangeeDeMutationSchema = structureDuDomaine(ref('mutation', {
-  min: nommerNoeud(plageEntiereSchema.shape.min, { nom: nomDeBorne('min') }),
-  max: nommerNoeud(plageEntiereSchema.shape.max, { nom: nomDeBorne('max') }),
+/** Rangée d'une table de Mutations : la Mutation tirée, et la table qu'elle fait tirer à son tour. LDB 19 l.83 ; EDOC 084 l.12-88 */
+export const rangeeDeMutationSchema = ref('mutation', {
+  ...plageSchema.shape,
   sousTable: nommerNoeud(ref('mutationTable').optional(), { nom: 'sous-table tirée' }),
-}), { raison: 'une Mutation tirée qui renvoie à une autre table de Mutations, que seules ces tables composent', ticket: 2968 });
+});
 
 /** JOUR DU CALENDRIER impérial hors intercalaire : index 0-based du mois (`calendarMonths`) et jour 1-based
  *  (`DateDuCalendrier`, `engine/clock.ts`), jugé au parse sous le catalogue : le mois et son jour existent. Composé tel
- *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 12 l.32-47 */
+ *  quel par l'ouverture d'une saison (`weather.json`) et par l'échéance d'horloge (`scheduleShape.atDate`). EDO 84 l.24-39 */
 export const jourDuCalendrierSchema = nommerChamps(
   affinerAvecCatalogues(z.strictObject({ mois: z.int().min(0), jour: z.int().min(1) }), (lire) => {
     const cat = lire.catalogueLu('calendarMonths.json');
@@ -92,7 +94,13 @@ export type JourDuCalendrier = z.output<typeof jourDuCalendrierSchema>;
  * donnée sont NOMMÉES, une par document, par `src/data/plage-bornes-contrat.test.ts` (volet E). La
  * couverture d'une suite de telles bandes se vérifie par `ecartsDeCouverture(…, 'ouverte')` ci-dessous.
  */
-export const plageOuverteSchema = nommerChamps(z.strictObject({ min: z.number().nullable(), max: z.number().nullable() }), metaDesChamps(plageSchema, { exigees: true }));
+export const plageOuverteSchema = nommerChamps(z.strictObject({ min: plageSchema.shape.min.nullable(), max: plageSchema.shape.max.nullable() }), metaDesChamps(plageSchema, { exigees: true }));
+
+/** Les DR qu'une issue couvre, bornes comprises ; absente, la bande est ouverte de ce côté. */
+export const bandeDeDR = { drMin: z.number().int().optional(), drMax: z.number().int().optional() };
+
+/** Une chance ou une part sur cent, entière. */
+export const chanceSurCentSchema = z.number().int().min(1).max(100);
 
 /**
  * PALIER d'une table à SEUILS — forme CANONIQUE du concept `palier`
@@ -232,7 +240,7 @@ export function couvertureDuDeDuDocument<T extends TableTiree>(
  * FEUILLE ou VALEUR RÉSERVÉE — un champ qui admet, en plus de sa feuille, un littéral (ou la liste d'un
  * registre) que le moteur lit à part : gabarit d'instance substitué par `avecLArgument` (`engine/indiceDeLInstance ›
  * INDICE_TEMPLATE`, `ARG_TEMPLATE`), mot réservé interprété à l'application (`engine/flowCore › SELF_REF`) ou
- * marqueur narratif (`engine/conditions › NARRATIVE_MARKERS`). La réserve est une branche `z.literal`, ou un
+ * marqueur narratif (`engine/marqueursNarratifs › NARRATIVE_MARKERS`). La réserve est une branche `z.literal`, ou un
  * `enumNomme` quand chaque valeur réservée a son libellé, du MÊME nœud : le parse de mesure n'y pose aucun repère.
  * Une valeur ni feuille ni réservée est refusée par le message de la FEUILLE (celui d'`idDe` nomme
  * l'id absent et son dataset), jamais par l'« Entrée invalide » générique d'une union.
@@ -265,9 +273,9 @@ export const drLuSchema = enumNomme(DRS_DU_LANCER);
 /** Le DR qu'une échelle `PerSL` peut lire : ceux du lancer, et celui du Test de l'auteur. #7491 */
 const drLuDeLEchelleSchema = enumNomme({ ...DRS_DU_LANCER, auteur: "du Test de l'auteur" });
 /** `PerSL` (`src/engine/ops/formules.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.391 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
+export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), enCasDEchec: z.boolean().optional(), de: drLuDeLEchelleSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 51 l.136 ; VDM 63 l.149 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, enCasDEchec: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
 
-/** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.311 ; LRCC 23 l.107 ; ADE3 56 l.21 */
+/** Marqueur « + » de fin de Durée : le Test qui prolonge d'un Round, celui de Force Mentale ou celui qu'il nomme. LDB 47 l.309 ; LRCC 23 l.107 ; ADE3 56 l.21 */
 const plusDeDuree = {
   schema: z.union([
     nommerNoeud(z.literal(true), { label: 'par un Test de Force Mentale' }),
@@ -275,21 +283,24 @@ const plusDeDuree = {
   ]).optional(),
   libelle: { label: 'Ajout' },
 };
+/** La Portée, la Cible ou la Durée d'un Sort que son texte seul dit. */
+export const valeurSpecialeDeSortSchema = nommerChamps(z.strictObject({
+  kind: z.literal('special'), texte: z.string(),
+  /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
+  surUnObjet: z.literal(true).optional(),
+}), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' });
+
 /** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). `de` : `value` par point du dé, tombé une fois
- *  par lancer. VDM 05 l.315 */
+ *  par lancer. VDM 33 l.72 */
 export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
   nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: z.lazy(() => formuleAuDRSchema), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
   nommerChamps(z.strictObject({ kind: z.literal('clock'), value: z.lazy(() => formuleAuDRSchema), de: z.lazy(() => diceSpecSchema).optional(), unite: enumNomme({ minutes: 'minutes', hours: 'heures', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' }), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, de: { label: 'Dé de la durée' }, unite: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
   nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
-  /** VDM 11 l.446-448 */
+  /** VDM 69 l.208-210 */
   nommerChamps(z.strictObject({ kind: z.literal('prochaineFete'), fetes: refs('jourIntercalaire', { min: 1 }) }), { kind: { label: 'Type' }, fetes: { label: 'Jours intercalaires, le premier venu' } }, { label: 'Jusqu’à la prochaine fête' }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('special'), texte: z.string(),
-    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
-    surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
+  valeurSpecialeDeSortSchema,
 ]);
 
-/** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 ; ADE II 04 l.162, l.450 ; TOS 27 l.19 */
+/** La gravité d'un tirage. LDB 46 l.34, l.60 ; LDB 40 l.54 ; ADE II 21 l.162, l.448 ; TOS 27 l.19 */
 export const graviteDuTirageSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux', complication: 'Complication magique' } satisfies Record<MiscastSeverity, string>);

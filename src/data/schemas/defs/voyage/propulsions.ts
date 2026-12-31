@@ -1,5 +1,5 @@
-/** Schéma de `propulsions.json` — ce qui meut un véhicule : MDG 12 l.43, l.133-135, l.311 ; MDG 13 l.17-19, l.62,
- *  l.95-107, l.274-298, l.568-582, l.700-756 ; MSRC 12 l.255 ; SWC 05 l.161. */
+/** Schéma de `propulsions.json` — ce qui meut un véhicule : MDG 54 l.43, MDG 55 l.26-28, MDG 56 l.115 ; MDG 60 l.7-9, MDG 61 l.26,
+ *  MDG 61 l.58-68, MDG 63 l.111-135, MDG 68 l.6-20, MDG 70 l.51-104 ; MSRC 39 l.248 ; SWC 05 l.161. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { machinisteDePropulsionSchema, moteurDePropulsionSchema, rythmeForceSchema } from '../../grammaire/deplacement';
@@ -13,21 +13,21 @@ const doc = document(
   'propulsions',
   famille,
   {
-    /** MDG 13 l.17-19 ; MDG 12 l.311 */
+    /** MDG 60 l.7-9 ; MDG 56 l.115 */
     skill: refOuSpec('skill'),
-    /** MDG 13 l.273-285 ; MSRC 12 l.255 */
+    /** MDG 63 l.110-122 ; MSRC 39 l.248 */
     vent: enumNomme({ voiles: 'Colonne des voiles', autres: 'Colonne des autres propulsions' }).optional(),
     /** EER 014 l.41 */
     sansVentContraire: z.literal(true).optional(),
-    /** MDG 13 l.566-580 */
+    /** MDG 68 l.4-18 */
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
-    /** MDG 13 l.698-754 */
+    /** MDG 70 l.49-102 */
     localisations: refs('localisationDeCoque'),
-    /** MDG 12 l.313-354 ; MSRC 12 l.255-265 ; DPG 28 l.27 */
+    /** MDG 56 l.117-158 ; MSRC 39 l.248-258 ; DPG 28 l.27 */
     moteur: moteurDePropulsionSchema.optional(),
-    /** MDG 13 l.95-107 */
+    /** MDG 61 l.58-68 */
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),
-    /** MDG 13 l.62 */
+    /** MDG 61 l.26 */
     periodeDeTravail: z.number().positive().optional(),
     /** SWC 05 l.161 */
     station: ref('station').optional(),

@@ -1438,7 +1438,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "12",
+      "ch": "084",
       "parts": [
         {
           "kind": "cellule",
@@ -1453,7 +1453,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67,
-      "note": "EDOC 12 l.121"
+      "note": "EDOC 084 l.70"
     },
     "grantsManeuvers": [
       {
@@ -2094,7 +2094,7 @@
     "icon": "voyage/dresse",
     "descRef": {
       "book": "aux-armes",
-      "ch": "09",
+      "ch": "68",
       "parts": [
         {
           "kind": "blocs",
@@ -2365,7 +2365,7 @@
     "label": "Entêté",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "041",
       "parts": [
         {
           "kind": "blocs",
@@ -2677,7 +2677,7 @@
     "label": "Forme de guerrière naïade",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -6333,7 +6333,7 @@
     "specsSource": "ciblesPsy",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -6348,7 +6348,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20,
-      "note": "ADE II 02 l.267-269"
+      "note": "ADE II 08 l.166-168"
     },
     "capabilities": {
       "psychType": "vice"
@@ -6577,7 +6577,7 @@
     "label": "Marque de Tzeentch",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "104",
       "parts": [
         {
           "kind": "blocs",
@@ -6729,7 +6729,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 148,
-      "note": "EDO 11 l.237"
+      "note": "EDO 82 l.67"
     },
     "alsoIn": [
       {
@@ -6745,7 +6745,7 @@
     "label": "Feu de Tzeentch",
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "105",
       "parts": [
         {
           "kind": "blocs",
@@ -6851,7 +6851,7 @@
     "label": "Absorption",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -6966,7 +6966,7 @@
     "label": "Amorphe",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -6995,7 +6995,7 @@
     "specsSource": "diseases",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -7042,7 +7042,7 @@
     "label": "Décérébré",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -7065,14 +7065,14 @@
     "label": "Voleur de chair",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
           "sec": "voleur-de-chair",
           "secOcc": 1,
           "b0": 0,
-          "b1": 1,
+          "b1": 0,
           "sum": "fe4ef4ed4ec280de"
         }
       ]
@@ -7092,7 +7092,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -7192,7 +7192,7 @@
     },
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -7226,7 +7226,7 @@
     "source": {
       "book": "middenheim",
       "page": 115,
-      "note": "MCLB 04 l.18"
+      "note": "MCLB 38 l.18"
     },
     "capabilities": {
       "spellDomainImmunity": {
@@ -7242,7 +7242,7 @@
     "source": {
       "book": "middenheim",
       "page": 115,
-      "note": "MCLB 04 l.20"
+      "note": "MCLB 38 l.20"
     },
     "effects": [
       {
@@ -7280,7 +7280,7 @@
     "label": "Hurlement de la Bête indomptable",
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
@@ -7315,7 +7315,7 @@
     "label": "Frisson paralysant",
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "40",
       "parts": [
         {
           "kind": "blocs",
@@ -7343,7 +7343,7 @@
     "label": "Métamorphose",
     "descRef": {
       "book": "middenheim",
-      "ch": "04",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -7374,7 +7374,7 @@
     "label": "Résistant",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -7400,7 +7400,7 @@
     "label": "Impénétrable (structure)",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -7426,7 +7426,7 @@
     "label": "Créature marine",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -7460,7 +7460,7 @@
     "label": "Marque de Khorne",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "07",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -7819,7 +7819,7 @@
     "label": "Aquatique",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -7851,7 +7851,7 @@
     "label": "S'accrocher pour se nourrir",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -7930,7 +7930,7 @@
     "label": "Capricieux",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -7953,7 +7953,7 @@
     "label": "Engloutir",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -8034,7 +8034,7 @@
     "label": "Hallucinogène",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -8105,7 +8105,7 @@
     "label": "Rampant",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -8131,7 +8131,7 @@
     "label": "Salive analgésique",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -8157,7 +8157,7 @@
     "label": "Salive anticoagulante",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "15",
+      "ch": "52",
       "parts": [
         {
           "kind": "blocs",
@@ -8210,7 +8210,7 @@
     "label": "Déstabilisant",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "14",
+      "ch": "53",
       "parts": [
         {
           "kind": "cellule",
@@ -8367,7 +8367,7 @@
     "label": "Ogre",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -8400,14 +8400,14 @@
     "label": "Lanceur de sorts instinctif",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
           "sec": "elementaire-de-mer",
-          "secOcc": 1,
-          "b0": 10,
-          "b1": 10,
+          "secOcc": 2,
+          "b0": 6,
+          "b1": 6,
           "sum": "1c03af6e82126a2d"
         }
       ]
@@ -8415,7 +8415,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 142,
-      "note": "MDG 16 l.113"
+      "note": "MDG 85 l.29"
     },
     "capabilities": {
       "castingChar": "force",
@@ -8431,7 +8431,7 @@
     "label": "Lanceur de sorts décérébré",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -8446,7 +8446,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 174,
-      "note": "VDM 13 l.36"
+      "note": "VDM 80 l.28"
     },
     "capabilities": {
       "castingChar": "force",
@@ -8462,7 +8462,7 @@
     "label": "Descendre en cendres",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -8477,9 +8477,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 174,
-      "note": "VDM 13 l.30"
+      "note": "VDM 80 l.22"
     },
-    "maison": "VDM 13 l.30 ne dit pas quand le Test se joue : au début de chaque Round, pour ce Round, par chaque ennemi au corps à corps avec lui.",
+    "maison": "VDM 80 l.22 ne dit pas quand le Test se joue : au début de chaque Round, pour ce Round, par chaque ennemi au corps à corps avec lui.",
     "effects": [
       {
         "trigger": "onRoundStart",
@@ -8527,7 +8527,7 @@
     "label": "Don du feu",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -8542,9 +8542,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 174,
-      "note": "VDM 13 l.32-34"
+      "note": "VDM 80 l.24-26"
     },
-    "maison": "Le livre laisse l’objet au MJ (VDM 13 l.32) : un porteur au hasard, à 20 mètres, d’huile de lampe, d’une torche, d’alcool, d’allumettes ou d’amadou. Il a le Round pour poser l’objet, sinon il prend feu. La poudre noire (VDM 13 l.34) se jette au début de chaque Round ; elle explose comme une bombe, 12 Dégâts à son porteur et à 5 mètres (LDB 62 l.78), et un tonnelet tue qui le porte.",
+    "maison": "Le livre laisse l’objet au MJ (VDM 80 l.24) : un porteur au hasard, à 20 mètres, d’huile de lampe, d’une torche, d’alcool, d’allumettes ou d’amadou. Il a le Round pour poser l’objet, sinon il prend feu. La poudre noire (VDM 80 l.26) se jette au début de chaque Round ; elle explose comme une bombe, 12 Dégâts à son porteur et à 5 mètres (LDB 62 l.78), et un tonnelet tue qui le porte.",
     "effects": [
       {
         "trigger": "onRoundStart",
@@ -9291,7 +9291,7 @@
     "label": "Dévoreur de vie",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9306,7 +9306,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.63"
+      "note": "VDM 80 l.55"
     },
     "maison": "Un seul d10 vaut pour toutes les tranches de Blessures de la victime.",
     "effects": [
@@ -9357,7 +9357,7 @@
     "label": "Brouillard d’Améthyste",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9372,7 +9372,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.65"
+      "note": "VDM 80 l.57"
     },
     "grantsManeuvers": [
       {
@@ -9386,7 +9386,7 @@
     "label": "Sablier de Shyish",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9401,7 +9401,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.67-69"
+      "note": "VDM 80 l.59-61"
     },
     "grantsManeuvers": [
       {
@@ -9415,7 +9415,7 @@
     "label": "Sablier brisé",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9430,7 +9430,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.67"
+      "note": "VDM 80 l.59"
     },
     "horsDeLaCreation": true
   },
@@ -9440,7 +9440,7 @@
     "label": "Silencieux",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "80",
       "parts": [
         {
           "kind": "blocs",
@@ -9455,7 +9455,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 175,
-      "note": "VDM 13 l.71"
+      "note": "VDM 80 l.63"
     },
     "passive": [
       {
@@ -9473,7 +9473,7 @@
     "label": "Incantateur hasardeux",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "96",
       "parts": [
         {
           "kind": "blocs",
@@ -9539,7 +9539,7 @@
     "label": "Siphonnage de sort",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "96",
       "parts": [
         {
           "kind": "blocs",
@@ -9613,7 +9613,7 @@
     "label": "Mauvais œil",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "15",
+      "ch": "97",
       "parts": [
         {
           "kind": "blocs",
@@ -9680,7 +9680,7 @@
     "label": "Désespoir",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -10984,12 +10984,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 187,
-      "note": "VDM 13 l.510, l.514, l.518, l.548-550, l.554, l.374, l.501"
+      "note": "VDM 83 l.151, l.155, l.159, l.189-191, l.195, l.15, l.142"
     },
-    "maison": "VDM 13 l.374 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465 Sous Empreint d’Aqshy, un feu sans magie, un miracle et une Bénédiction ne le brûlent pas : VDM 13 l.510 n’excepte que les sources magiques hors du Domaine du Feu.",
+    "maison": "VDM 83 l.15 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465 Sous Empreint d’Aqshy, un feu sans magie, un miracle et une Bénédiction ne le brûlent pas : VDM 83 l.151 n’excepte que les sources magiques hors du Domaine du Feu.",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -11044,12 +11044,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 02 l.515, l.528"
+      "note": "VDM 12 l.155, l.168"
     },
-    "maison": "VDM 02 l.528 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
+    "maison": "VDM 12 l.168 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -11076,12 +11076,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 02 l.515, l.529"
+      "note": "VDM 12 l.155, l.169"
     },
-    "maison": "VDM 02 l.529 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
+    "maison": "VDM 12 l.169 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -11102,12 +11102,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 29,
-      "note": "VDM 02 l.515, l.530"
+      "note": "VDM 12 l.155, l.170"
     },
-    "maison": "VDM 02 l.530 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.117), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.259), et n’en soutient aucun. MyEdO/game#7465",
+    "maison": "VDM 12 l.170 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.120), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.257), et n’en soutient aucun. MyEdO/game#7465",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "02",
+      "ch": "12",
       "parts": [
         {
           "kind": "blocs",
@@ -11147,7 +11147,7 @@
       "page": 81,
       "note": "ADE3 70 l.47, l.49 ; Blessures ADE3 68 l.9, l.35"
     },
-    "maison": "ADE3 70 l.47 ne donne aucune distance : le lien partage l’Exposition où que soient le maître et sa bête, laissée à un lieu comprise, et la mort de l’un éprouve l’autre de même. La bête liée ne se cède pas ; elle part avec un maître renvoyé. Son maître mort, celle qui ne dépense pas de Destin passe à l’héritier en bête ordinaire, sans ce Trait. Sans choix du joueur, son Trauma est une Phobie. Une maladie est une mort naturelle (EDO 05 l.97 : « ce décès de cause naturelle », d’un homme « terrassé par une maladie », l.54) : elle n’inflige pas de Trauma (ADE3 70 l.49), le Test de Calme et ses Blessures restent dus, des deux côtés du lien ; arbitrage d’ingénierie du 2026-12-22 ; MyEdO/game#7465",
+    "maison": "ADE3 70 l.47 ne donne aucune distance : le lien partage l’Exposition où que soient le maître et sa bête, laissée à un lieu comprise, et la mort de l’un éprouve l’autre de même. La bête liée ne se cède pas ; elle part avec un maître renvoyé. Son maître mort, celle qui ne dépense pas de Destin passe à l’héritier en bête ordinaire, sans ce Trait. Sans choix du joueur, son Trauma est une Phobie. Une maladie est une mort naturelle (EDO 39 l.69 : « ce décès de cause naturelle », d’un homme « terrassé par une maladie », l.27) : elle n’inflige pas de Trauma (ADE3 70 l.49), le Test de Calme et ses Blessures restent dus, des deux côtés du lien ; arbitrage d’ingénierie du 2026-12-22 ; MyEdO/game#7465",
     "descRef": {
       "book": "archives-de-l-empire-3",
       "ch": "70",
@@ -13118,7 +13118,7 @@
     "label": "Tir parfait de Fanmaris",
     "descRef": {
       "book": "aux-armes",
-      "ch": "12",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -13147,7 +13147,7 @@
     "label": "Défense de Leitdorf",
     "descRef": {
       "book": "aux-armes",
-      "ch": "12",
+      "ch": "85",
       "parts": [
         {
           "kind": "blocs",
@@ -15047,12 +15047,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 65,
-      "note": "VDM 04 l.496"
+      "note": "VDM 27 l.230"
     },
-    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 04 l.496). MyEdO/game#6255",
+    "maison": "Trait maison des mains qui entraînent sous terre : leur prise n’ouvre que la Suffocation (VDM 27 l.230). MyEdO/game#6255",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "04",
+      "ch": "27",
       "parts": [
         {
           "kind": "blocs",
@@ -15092,7 +15092,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 251,
-      "note": "LDB 48 l.530"
+      "note": "LDB 48 l.528"
     },
     "capabilities": {
       "pasDeGainDElan": true
@@ -15103,7 +15103,7 @@
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -15119,9 +15119,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.393"
+      "note": "VDM 63 l.151"
     },
-    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.393 ; VDM 11 l.446, l.509). MyEdO/game#6255",
+    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 63 l.151 ; VDM 69 l.208, l.271). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "passive": [
       {
@@ -15135,7 +15135,7 @@
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "09",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -15151,9 +15151,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.433"
+      "note": "VDM 57 l.197"
     },
-    "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 09 l.433). MyEdO/game#6255",
+    "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 57 l.197). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "capabilities": {
       "inattaquable": true
@@ -15176,7 +15176,7 @@
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -15192,9 +15192,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 134,
-      "note": "VDM 10 l.307"
+      "note": "VDM 63 l.65"
     },
-    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 10 l.307). MyEdO/game#6255",
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu, une pinte d’eau le détruit (VDM 63 l.65). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "effects": [
       {
@@ -15249,7 +15249,7 @@
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "10",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -15265,9 +15265,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
-      "note": "VDM 10 l.393"
+      "note": "VDM 63 l.151"
     },
-    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.393). MyEdO/game#6255",
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 51 l.209 ; VDM 63 l.151). MyEdO/game#6255",
     "horsDeLaCreation": true
   },
   {
@@ -15275,7 +15275,7 @@
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "11",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",
@@ -15291,9 +15291,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 149,
-      "note": "VDM 11 l.504-509"
+      "note": "VDM 69 l.266-271"
     },
-    "maison": "Trait maison du ver d’ambre : sa prise Empêtre ou dissout le cuir, sans Dégâts (VDM 11 l.504-509). MyEdO/game#6255",
+    "maison": "Trait maison du ver d’ambre : sa prise Empêtre ou dissout le cuir, sans Dégâts (VDM 69 l.266-271). MyEdO/game#6255",
     "horsDeLaCreation": true,
     "capabilities": {
       "issuesDEmpoignade": [

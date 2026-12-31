@@ -105,7 +105,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   if (combatAdvanceBlocked(get())) return;
   if (get().localIntent) set({ localIntent: null }); // l'intention armée appartient au tour qui s'achève
   const battle = get().battle!; // non-null garanti par combatAdvanceBlocked ci-dessus
-  // La Charge ne vaut que pour le tour où elle a lieu (Cornes LDB 85, Épuisante LDB 62 l.319) :
+  // La Charge ne vaut que pour le tour où elle a lieu (Cornes LDB 85, Épuisante LDB 62 l.317) :
   // consommée au passage au combattant suivant (filet de sécurité, l'IA la consomme aussi en chemin).
   const prevActive = inBattleId(battle, battle.order[battle.turn]);
   if (prevActive) effacerLesTelegraphes(get, set, prevActive.id); // les télégraphes de l'acteur sortant appartiennent au tour qui s'achève
@@ -113,7 +113,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
   sealApproachMoves(get, set, prevActive);
   const horsDuTour = battle.actionsImmediates?.reprise !== undefined;
-  if (!horsDuTour && (prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 09 l.27
+  if (!horsDuTour && (prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 67 l.13
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive) delete prevActive.elanDeCharge;
@@ -141,7 +141,7 @@ export function advanceTurn(get: Get, set: SetFn) {
 
 /** Ouvre la prochaine Action jouée hors du tour (`BattleState.actionsImmediates`), avant que le tour avance : ceux qu'un effet
  *  en dote entrent dans la file et le perdent, puis le premier par Initiative prend la main, sans Mouvement ni déclencheur de
- *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 04 l.362 ; VDM 09 l.500 */
+ *  tour. File vide : le tour revient à celui après qui il reprend, et rend `false`. VDM 27 l.98 ; VDM 57 l.264 */
 function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   const { battle, scene, catalogue } = get();
   if (!battle || battle.over) return false;
@@ -170,7 +170,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
 }
 
 /** L'Action hors du tour est jouée : le mourant qui l'a prise meurt, puis la suivante s'ouvre, ou le tour avance.
- *  VDM 04 l.362 ; VDM 09 l.500 */
+ *  VDM 27 l.98 ; VDM 57 l.264 */
 function cloreLActionImmediate(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   const immediates = garanti(battle?.actionsImmediates, undefined, 'Action hors du tour en cours');
@@ -196,9 +196,9 @@ export function franchirLeTour(get: Get, set: SetFn): void {
   for (let i = 0; i < battle.order.length; i++) {
     turn += 1;
     if (turn >= battle.order.length) {
-      // Les vortex dont le lanceur n'a pas eu de tour ce Round. VDM 02 l.82
+      // Les vortex dont le lanceur n'a pas eu de tour ce Round. VDM 10 l.82
       battle.turn = battle.order.length - 1;
-      if (ouvrirLeDeplacementDesVortex(get, set)) return; // VDM 02 l.70-97
+      if (ouvrirLeDeplacementDesVortex(get, set)) return; // VDM 10 l.70-97
       // Franchissement de Round : upkeep (dégâts périodiques + 0 PB→Inconscient), puis la résolution
       // (morts lentes avec sauvetage par Destin) est déléguée à resolveRoundBoundary — résumable,
       // car elle peut suspendre (pendingFateSave / pendingRoundStart).
@@ -317,7 +317,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     constaterDeces(c, causeDeLaMortLente(c), null, a, catalogue);
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, evLines(a, 'mort', c.id));
   }
-  // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
+  // (2bis) LDB 16 l.105 ; AA 42 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])
     .map((id) => inBattleId(battle, id))
     .filter((c): c is Combatant => !!c && !c.dead && !c.outOfRencontre);
@@ -332,7 +332,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, evLines(a, 'mort', c.id));
   }
   battle.bleedDoomed = undefined;
-  // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
+  // (3) Avantage : LDB 14 l.217 ; AA 84 l.43 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
   if (groupAdvantage(catalogue)) {
     const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
     vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle), 'detail'));
@@ -345,11 +345,11 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.partDeSort = undefined;
-    c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
-    c.ripostesThisRound = undefined; // LDB 10 l.1037
-    c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500
+    c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 86 l.79) : « une fois par Round »
+    c.ripostesThisRound = undefined; // LDB 10 l.1033
+    c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498
     c.servisCeRound = undefined; // EW 16 l.17-31
-    c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.156)
+    c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.159)
   }
   // Nuée (LDB 85 l.253) : tout opposant ENGAGÉ avec une nuée perd 1 PB en fin de Round (submergé).
   const swarms = battle.combatants.filter((s) => s.swarm && !isOutOfAction(s, catalogue));
@@ -364,7 +364,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     }
   for (const c of battle.combatants) c.gainedAdvThisRound = false;
   decayEngagement(battle.combatants);
-  // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
+  // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.126-128).
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
   // Zones persistantes (L11) : leur durée ; les zones épuisées se dissipent (fumée, Mur de feu…).
   if (battle.zones?.length) {

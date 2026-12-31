@@ -1,5 +1,5 @@
 /** L'hôte texte dit d'une infraction l'acte, le dieu et le prix à côté de chaque réponse, et la foi du prêtre à sa fiche.
- *  LDB 40 l.25-31, l.97 ; MyEdO/game#7680 */
+ *  LDB 40 l.25-31, l.95 ; MyEdO/game#7680 */
 import { afterEach, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { mettreUneZoneEnPose, ouvrirUneInfraction, PRIX_DU_NAIN } from '../../src/scenes/infractionDeTest.testkit';

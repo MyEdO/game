@@ -643,7 +643,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   });
 });
 
-describe('références des bâtiments et des ancres de bataille', () => {
+describe('références des bâtiments', () => {
   const salle = { id: 'salle', label: 'Salle', area: { kind: 'rect', x: 0, y: 0, w: 2, h: 2 } };
   const avecUnePiece = (roomZoneIds: string[]) => projet({
     scenes: [sceneMinimale({
@@ -692,15 +692,6 @@ describe('références des bâtiments et des ancres de bataille', () => {
       expect.arrayContaining(['battle.scenes.0', 'situations.0.0', 'battle.sceneEncounters.planification']),
     );
   });
-
-  it('une ancre résout une Scène de Round, pas une autre activité', () => {
-    const avecAncre = (sceneId: string) => projet({ scenes: [sceneMinimale({ stations: [{ sceneId, pos: { x: 0, y: 0 } }] })] });
-    expect(parserSousCatalogue(projetSchema, avecAncre('charge'), catalogueDuProcessus()).success).toBe(true);
-    const r = parserSousCatalogue(projetSchema, avecAncre('planification'), catalogueDuProcessus());
-    expect(r.error?.issues).toEqual([
-      expect.objectContaining({ path: ['scenes', 0, 'stations', 0, 'sceneId'], message: expect.stringContaining('activities.json?sceneKind') }),
-    ]);
-  });
 });
 
 describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resolvePortRef)', () => {
@@ -732,14 +723,14 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
     expect(fautes(projet({ scenes: entite({ usable: { assise: false } }) })).length).toBeGreaterThan(0);
   });
 
-  it('un `port` SPARSE `{ ref }` (avant `resolvePortRef`) est VALIDE ; sans `ref`, le profil est exigé EN ENTIER', () => {
+  it('un `port` SPARSE `{ navalPort }` (avant `resolvePortRef`) est VALIDE ; sans `navalPort`, le profil est exigé EN ENTIER', () => {
     const carte = (port: Jouet) => ({
       id: 'carte',
       label: 'Le monde',
       places: [{ id: 'lieu-1', label: 'Port', pos: { x: 1, y: 2 }, scene: { id: 'scene-1' }, port }],
       routes: [],
     });
-    expect(parserSousCatalogue(projetSchema, projet({ worldMap: carte({ ref: 'marienburg', signal: 'phare' }) }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ worldMap: carte({ navalPort: { id: 'marienburg' }, signal: 'phare' }) }), catalogueDuProcessus()).success).toBe(true);
     expect(fautes(projet({ worldMap: carte({ taille: 3 }) }))).toEqual([
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › richesse'),
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › production'),

@@ -103,7 +103,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 ; VDM 07 l.356 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.108 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -138,7 +138,7 @@ export const REGIMES_D_UNE_RANGEE_DU_NAVIRE = { opsDuNavire: 'admis', critiquesD
 
 /** L'op `jauge` d'une famille au régime `quantites` : `controlerLaJaugeDeLEffet` y juge le porteur. EW 18 l.9 */
 export const JAUGE_DE_L_EFFET = opJaugeDe();
-/** Les classes d'ops qu'un crochet d'`applyOps` joue d'une rangée en ligne comme de la feuille qui la porte. EDOC 13 l.443 */
+/** Les classes d'ops qu'un crochet d'`applyOps` joue d'une rangée en ligne comme de la feuille qui la porte. EDOC 104 l.52 */
 export const CLASSES_DES_RANGEES = ['opsDuWalkerDeCombat', 'poussees', 'teleportations'] as const satisfies readonly ClasseRestreinte[];
 
 /** Remplace le diagnostic de la clé réservée et garde les autres clés du même rejet. */
@@ -336,7 +336,7 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?:
 
 /** Le livre des Atouts et des Défauts qu'une option propose : ceux d'une arme, ou de tout objet. LDB 60 ; LDB 62 */
 const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' });
-/** Les créatures d'un Groupe : ses fiches du bestiaire, ou celles que le lanceur a devant lui (`presentes`), à `rangeM` mètres au plus. VDM 02 l.565-638, l.716-732 */
+/** Les créatures d'un Groupe : ses fiches du bestiaire, ou celles que le lanceur a devant lui (`presentes`), à `rangeM` mètres au plus. VDM 12 l.205-278, l.348-364 */
 export const creaturesDuGroupeSchema = nommerChamps(z.strictObject({
   de: z.literal('creatures'), groupe: ref('groupe'), presentes: z.literal(true).optional(), rangeM: formuleSansTirageSchema.optional(),
 }).refine((c) => c.rangeM === undefined || c.presentes, { path: ['rangeM'], message: 'une distance ne se mesure qu’à une créature présente (« presentes »).' }), {
@@ -345,7 +345,7 @@ export const creaturesDuGroupeSchema = nommerChamps(z.strictObject({
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
  *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
- *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.424, l.515-521 ; VDM 09 l.447 */
+ *  LDB 48 l.134, l.444 ; VDM 19 l.17-34 ; VDM 33 l.179, l.270-276 ; VDM 57 l.211 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Créatures d’un Groupe', creaturesDuGroupeSchema),
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
@@ -401,11 +401,11 @@ const auChoixDeLAuteurSchema = nommerChamps(z.strictObject({
 export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 
 /** Les nœuds qu'un régime réserve : `pourChaque` à une manœuvre, `quantite` à un effet du combat, `repeter` et `repartition` à un
- *  Sort. #7491 #6231 ; VDM 06 l.427 */
+ *  Sort. #7491 #6231 ; VDM 39 l.186 */
 type NoeudReserve = 'pourChaque' | 'quantite' | 'repeter' | 'repartition';
 /** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
 interface ReservesDuFlow { noeuds: readonly NoeudReserve[]; parLaCible?: boolean }
-/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 02 l.808 */
+/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 13 l.55 */
 const decideurDuChoixSchema = enumNomme({ cible: 'la cible' });
 
 function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, reserves: ReservesDuFlow) {
@@ -452,7 +452,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
     dispersion: formuleSansTirageSchema.optional(),
     parmi: condition.optional(),
-    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.357 ; VDM 07 l.494 */
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 63 l.115 ; VDM 45 l.246 */
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
@@ -473,7 +473,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     who: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
       variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
-      // VDM 15 l.227
+      // VDM 96 l.110
       variante('Dans une aire', marquerProduit(nommerChamps(z.strictObject({ autourDe: enumNomme({ auteur: 'l’auteur', cible: 'la cible', lesDeux: 'l’auteur et la cible' }), radiusM: z.number().positive() }), {
         autourDe: { label: 'autour de', hint: 'Lui compris ; qui est près des deux n’y passe qu’une fois' }, radiusM: { label: 'rayon en mètres' },
       }), 'arbreDeFlow', 'flow.each.autourDe')),
@@ -611,30 +611,30 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     etat: idDe('etat').optional(),
     /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
     psychType: idDe('psychology').optional(),
-    /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
+    /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.340 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
-    /** Filtre des mêmes déclencheurs : la Caractéristique du Test joué. VDM 07 l.146 */
+    /** Filtre des mêmes déclencheurs : les Tests de cette Caractéristique et de ses Compétences. LDB 19 l.158 ; EDOC 084 l.156 ; VDM 43 l.21 */
     characteristic: charKeySchema.optional(),
-    /** Filtre des mêmes déclencheurs : le Test évite une attaque ou un Sort (`JetDeTest.enDefense`, Dissipation). VDM 08 l.148 */
+    /** Filtre des mêmes déclencheurs : le Test évite une attaque ou un Sort (`JetDeTest.enDefense`, Dissipation). VDM 49 l.29 */
     enDefense: z.literal(true).optional(),
-    /** Filtre d'`onAvantDEntrer`, qui l'exige : la nature du lieu. VDM 10 l.142 ; VDM 11 l.147 */
+    /** Filtre d'`onAvantDEntrer`, qui l'exige : la nature du lieu. VDM 61 l.21 ; VDM 67 l.20 */
     entree: natureDEntreeSchema.optional(),
-    /** À `onAvantDEntrer` : le Test raté retient le porteur dehors jusqu'au lendemain. VDM 10 l.142 */
+    /** À `onAvantDEntrer` : le Test raté retient le porteur dehors jusqu'au lendemain. VDM 61 l.21 */
     retient: z.literal(true).optional(),
     /** Filtre par TYPE d'attaque (`onHit`/`onHitTaken`/`onAttacked`/`onKill`) : ne réagit que si la touche ou la mise hors de combat provient d'une
      *  attaque de ce type (`melee`/`distance`). Absent = tout type. Lu via `ctx.attackType`. */
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
     domains: refs('domain', { min: 1 }).optional(),
-    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 09 l.269 */
+    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 57 l.33 */
     spells: refs('spell', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),
-    /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 13 l.416 */
+    /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 104 l.25 */
     surLeSortOuvert: z.literal(true).optional(),
-    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.248-250 ; VDM 12 l.908. */
+    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.246-248 ; VDM 78 l.125. */
     coupCritique: z.boolean().optional(),
-    /** Effet OPT-IN (LDB 10 l.251-255) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
+    /** Effet OPT-IN (LDB 10 l.249-253) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
      *  silencieuse ni jet caché). */
     optional: z.boolean().optional(),
@@ -642,7 +642,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     memeRange: z.literal(true).optional(),
     /** Période de l'effet : en Rounds à `onRoundEnd`, comptée depuis la pose de l'État ou de l'effet actif, ou celle de l'État
      *  que sa Condition (`when`) exige si elle la suit (`ConditionInstance.roundsDepuisLaPose`), et
-     *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.296 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
+     *  lue par `sourcesDEtats` et `sourcesDesEffetsActifs` (LDB 16 l.74 ; LDB 48 l.294 ; CRB 042 l.73, l.103) ; en temps d'horloge à `onHorloge`, qui l'exige (`echeancesFranchies`). */
     tousLes: z.union([variante('Rounds', z.lazy(() => formuleSansTirageSchema)), ...periodeDHorlogeSchema.options]).optional(),
   }).superRefine((v, ctx) => {
     const { trigger } = v;
@@ -699,7 +699,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     // #5676 #5699
     if ((DECLENCHEURS_SANS_DE as readonly string[]).includes(trigger) && flowHasOpADe(arbre))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.` });
-    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 11 l.154
+    else if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && flowHasImpureOp(arbre, trigger === 'onHorloge' ? ['reveler'] : trigger === 'onOwnTestFailed' ? ['summon'] : [])) // RM 48 l.343 ; VDM 67 l.27
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
@@ -711,7 +711,7 @@ const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
  *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur, celle d'une
  *  table référencée étant d'un personnage (`tables.json`) ; `attaquesSubies` y est seule (#1508) et vise une
- *  cible unique. MDG 15 l.144 ; #5663 */
+ *  cible unique. MDG 79 l.65 ; #5663 */
 export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<{ on?: unknown; ops: readonly unknown[] }> => raffinementDeCatalogue((lire) => {
   const catalogue = lire.catalogueLu('jauge', 'table');
   return (feuille, ctx) => {

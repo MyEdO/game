@@ -4,7 +4,7 @@
  * celui qui reçoit les Dégâts à la place de leur cible ; la Blessure critique qu'une règle impose ; la magie
  * qu'une op dissipe ; le Test qu'une op impose ; le dé d'une pièce d'armure menacée ; la coque qui prend feu ; la chute que
  * son porteur rattrape ; l'appui qu'une cible perd.
- * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68 ; AA 10 l.125
+ * LDB 18 l.17 ; LDB 43 l.107 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109 ; EER 014 l.68 ; AA 77 l.33
  */
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
@@ -33,7 +33,7 @@ import { martyrGuardOf } from './hitModifiers';
 import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
 /** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle, ou avant le coup qui l'inflige (`coupDeLaPerte`) ; celle d'une touche, `porterUneTouche` ;
- *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
+ *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 45 l.15 */
 export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onProjectile' | 'onPerteHorsCoup' | 'martyrDe' | 'onBlessureCritique' | 'onDissiper' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onPerteDAppui' | 'onTempsDeMaladie' | 'onCoqueEnFlammes' | 'onRemontee'>> {
   return {
     ...crochetDuProjectile(get, set),

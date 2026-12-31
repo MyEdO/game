@@ -24,11 +24,11 @@ NPCs use the typical stats in **WFRP** , page 311. Add relevant Skills and Talen
 A close-knit family working the land. The older Limburgs are nearing the end of their tether with Heinrich. 
 
 ## **Luther**
-## **Additional Skills:** Trade (Farmer) 55
+**Additional Skills:** Trade (Farmer) 55
 A hard-working, Sigmar-fearing man. The farm’s been in his family for generations, and he hopes many more. He loves his family dearly, obeying Heinrich more to protect them than himself. He loves Aunt Mags too, although he tries not to be too attached because, well, she’s not getting any younger... 
 
 ## **Rita**
-## **Additional Skills:** Endurance 60
+**Additional Skills:** Endurance 60
 Luther’s loving wife. She works every bit as hard as Luther, caring for the youngest and managing the cattle, finances, and household. She would die (or kill) to protect her children. Rita is less fond of Aunt Mags than her husband, but respects and fears her prophetic ramblings... 
 
 ## **Angie & Mikkel**
@@ -38,7 +38,7 @@ Luther’s loving wife. She works every bit as hard as Luther, caring for the yo
 **Additional Skills:** Dodge 35, Perception 40 The next-to-youngest Limburg children: Albert is 10, Hilda and Karl both 9. Equal parts energy, curiosity, and mischief, they are prone to asking deeply personal questions in public with unwavering stares. 
 
 ## **Irma**
-## **Additional Talents:** Luck
+**Additional Talents:** Luck
 Irma, the youngest, is a substantial toddler, only 3. She is fond of wandering into dangerous situations that she inevitably survives unscathed (although her siblings often get injured saving her). Treat Irma as though she has unlimited Fate points — a trait that is certainly not shared with anyone else about her. She calls all four-legged animals ‘Puppy!’ with great delight. Perhaps unsurprisingly, cats fear her like no other Limburg. She actually possesses the gift of second sight, and insists on calling him Hans', his real name, which … completely unnerves him. He pretends she is saying ‘hands’ as some sort of a game. So any time she calls him by his real name, he has to clap his hands. This adds to his mounting discomfort and stress. 
 
 ## **Aunt Mags**

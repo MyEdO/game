@@ -1,12 +1,12 @@
 """Données de la Guilde des Serruriers (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives
 de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 03 l.82-90 : l'atelier du rez-de-chaussée (`etabli-de-serrurier`, `panneau-d-outils-de-serrurier`,
+D'après BIU 09 l.36-44 : l'atelier du rez-de-chaussée (`etabli-de-serrurier`, `panneau-d-outils-de-serrurier`,
 `mur-de-serrures`, `tableau-de-cles`), son enseigne (`enseigne-a-la-cle`) et la cave où s'entraînent les crocheteurs (`porte-d-exercice`,
 `table-de-crochetage`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 03 l.82-90",)
+REFERENCES = ("BIU 09 l.36-44",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

@@ -1,4 +1,4 @@
-/** Rituels des Faux croisées et des idoles, et la créature qu’un Rituel vise. VDM 02 l.565-583 ; LSS 55 l.29-59 */
+/** Rituels des Faux croisées et des idoles, et la créature qu’un Rituel vise. VDM 12 l.205-223 ; LSS 55 l.29-59 */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type Banc } from './banc.testkit';
@@ -43,7 +43,7 @@ import {
   mener,
 } from './rituel.testkit';
 
-describe('La créature d’un Rituel et ce qui le précède (VDM 02 l.565-638, l.716-732)', () => {
+describe('La créature d’un Rituel et ce qui le précède (VDM 12 l.205-278, l.348-364)', () => {
   const BETE = 'lier-une-bete-monstrueuse';
   const cles = (b: Banc) => etape(b)?.options?.map((o) => [o.key, o.detail, o.refus?.motif]);
 
@@ -61,7 +61,7 @@ describe('La créature d’un Rituel et ce qui le précède (VDM 02 l.565-638, l
 
 });
 
-describe('Les Faux croisées (VDM 02 l.565-583)', () => {
+describe('Les Faux croisées (VDM 12 l.205-223)', () => {
   const FAUX = 'les-faux-croisees', PORTE = '0:7,10:E', NORD = '0:7,8:E';
   const cles = (b: Banc) => etape(b)?.options?.map((o) => o.key);
   const pret = (...presentes: [string, number, number][]) => {

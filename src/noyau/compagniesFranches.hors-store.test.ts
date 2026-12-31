@@ -1,6 +1,6 @@
 /**
  * LES COMPAGNIES DE MERCENAIRES (MyEdO/game#7860) : ce que coûte de les louer, pour qui elles se battent, ce qui les fait changer de camp, et comment un
- * héros en prend la tête. AA 04 l.32, l.57, l.88-92 ; AU2 55 l.83
+ * héros en prend la tête. AA 19 l.11, AA 21 l.5, l.35-39 ; AU2 55 l.83
  */
 import { describe, expect, it } from 'vitest';
 import type { PartieAuGroupe } from '../hote/partie';
@@ -203,7 +203,7 @@ describe('prendre la tête', () => {
     }));
   });
 
-  it.each([[1, 'tete'], [99, 'chasse']] as const)('sous les Vapeurs, le défiant passe un Calme au dé %i, le capitaine aucun : %s (VDM 12 l.318)', (calme, suite) => {
+  it.each([[1, 'tete'], [99, 'chasse']] as const)('sous les Vapeurs, le défiant passe un Calme au dé %i, le capitaine aucun : %s (VDM 75 l.211)', (calme, suite) => {
     const { o: enPaix, id } = enService(4);
     const o = rouverteAuLieu(enPaix, ({ compagnies }) => {
       for (const { heros: h } of compagnies.flatMap((c) => c.reserve)) applyOps(h, [{ op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as GameOp], { idNeuf: idsDeTest, auteurId: null });

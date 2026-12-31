@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort laisse derrière lui : ses effets de déplacement, sa durée au calendrier, sa cadence sur qui n'est pas du
- * groupe, les malus restreints et durables qu'il pose, et qui peut le relancer ou le lever. LDB 46 l.119, l.160 ;
- * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 12 l.60-202 ; CRB 065 l.17 ; VDM 02 l.391
+ * groupe, les malus restreints et durables qu'il pose, et qui peut le relancer ou le lever. LDB 46 l.122, l.163 ;
+ * LDB 48 l.645 ; LDB 43 l.70 ; LDB 47 l.309 ; EDO 84 l.51-229 ; CRB 065 l.17 ; VDM 12 l.33
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -71,7 +71,7 @@ const ctx = (plus: Partial<OpsCtx> = {}): OpsCtx => ({
 const poser = (c: Combatant, op: GameOp, plus?: Partial<OpsCtx>) => applyOps(c, [op], ctx(plus));
 const perdu = (id: string) => 1000 - lu(id).wounds.current;
 
-describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 48 l.647)', () => {
+describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 48 l.645)', () => {
   const EPINE = declenche('onDeplacement', effet('target', perte(7)));
   const loinDe = (c: Combatant) => { c.pos = { x: 10, y: 14 }; };
 
@@ -126,7 +126,7 @@ describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 4
   });
 });
 
-describe('la durée d’un Sort au calendrier (EDO 12 l.60-202)', () => {
+describe('la durée d’un Sort au calendrier (EDO 84 l.51-229)', () => {
   const minutes = (duration: object, now: number) => durationClockMinutes(duration as never, H, now, 0, CAT)!;
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
@@ -168,7 +168,7 @@ describe('la durée d’un Sort au calendrier (EDO 12 l.60-202)', () => {
   });
 });
 
-describe('l’horloge parcourt tout porteur d’un effet daté (LDB 47 l.311)', () => {
+describe('l’horloge parcourt tout porteur d’un effet daté (LDB 47 l.309)', () => {
   it('un ennemi hors du groupe perd ses Blessures chaque heure, son lanceur aucune', () => {
     poser(E, declenche('onHorloge', effet('target', perte(3)), { tousLes: { minutes: 60 } }), { defaultDurationRounds: undefined, defaultUntilTime: banc.getState().gameTime + 600 });
     banc.getState().avancerLHorloge(180);
@@ -209,7 +209,7 @@ describe('le `testMod` restreint posé par une op ne touche que ses Tests (LDB 1
     expect([malus(vise), malus(autre)]).toEqual([-20, 0]);
   });
 
-  it('deux Sorts ne se cumulent pas, un Sort restreint et un global compris (LDB 46 l.119)', () => {
+  it('deux Sorts ne se cumulent pas, un Sort restreint et un global compris (LDB 46 l.122)', () => {
     poser(E, { op: 'testMod', amount: -20, skills: [{ id: 'charme' }] } as unknown as GameOp);
     applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpellId: 'autre-sort', sourceSpell: { spellId: 'autre-sort', ni: 1, casterId: H.id, label: 'A' }, source: { kind: 'sort', id: 'autre-sort' } }));
     expect([malus({ skill: { id: 'charme' } }), malus({ skill: { id: 'perception' } })]).toEqual([-20, -10]);
@@ -229,7 +229,7 @@ describe('relancer et lever un Sort', () => {
   const pose = (lanceur: Combatant, cible: Combatant) => applyOps(cible, [{ op: 'testMod', amount: 10 } as GameOp], ctx({ caster: lanceur, auteurId: lanceur.id, sourceSpell: { spellId: S, ni: 1, casterId: lanceur.id, label: 'S' } }));
   const connus = () => buildAiInput(E, banc.getState).spells.map((x) => x.id);
 
-  it.each([['4e', CAT, false], ['5e', CAT_5E, true]] as const)('en %s, l’IA relance ce que le joueur peut relancer (LDB 46 l.119 ; CRB 065 l.17)', (_ed, cat, permis) => {
+  it.each([['4e', CAT, false], ['5e', CAT_5E, true]] as const)('en %s, l’IA relance ce que le joueur peut relancer (LDB 46 l.122 ; CRB 065 l.17)', (_ed, cat, permis) => {
     ouvrir(cat);
     E.spells = [S];
     expect(connus()).toContain(S);
@@ -238,7 +238,7 @@ describe('relancer et lever un Sort', () => {
     expect(refusDuLancer(banc.getState(), E, H, SORTS[0]) === null).toBe(permis);
   });
 
-  it('l’effet à la touche d’une arme enchantée ne lève que le Sort de son lanceur (LDB 46 l.119)', () => {
+  it('l’effet à la touche d’une arme enchantée ne lève que le Sort de son lanceur (LDB 46 l.122)', () => {
     for (const casterId of [H.id, 'autre']) applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpell: { spellId: S, ni: 1, casterId, label: 'S' } }));
     const arme = garanti(H.weapons.find((w) => w.uid), H.id, 'arme tenue');
     applyOps(H, [{ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: effet('target', { op: 'leverLEffetDurable', spell: { id: S } } as unknown as GameOp) }] } as unknown as GameOp], ctx());
@@ -256,7 +256,7 @@ describe('relancer et lever un Sort', () => {
   });
 });
 
-describe('un Rituel passe la porte de l’incantation (VDM 02 l.391)', () => {
+describe('un Rituel passe la porte de l’incantation (VDM 12 l.33)', () => {
   const RITUEL = SORTS[1];
   it('déjà actif, il se refuse à son lanceur', () => {
     H.spells = [RITUEL.id];

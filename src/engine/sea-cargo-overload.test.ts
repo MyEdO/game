@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { cargoOverload, overloadMaxEnc, overloadHardCapPct } from './seaVoyage';
 
 /**
- * SURCHARGE de la cale (MDG 12 l.72-77, Contenance) : paliers d'assiette au-delà de la Contenance —
+ * SURCHARGE de la cale (MDG 54 l.71-76, Contenance) : paliers d'assiette au-delà de la Contenance —
  * >100 % : −1 M / −1 DR Manœuvre ; >120 % : −2 ; >140 % : −3 ; >150 % : « Impossible de prendre la mer ».
  */
-describe('cargoOverload — paliers d’assiette (MDG 12 l.72-77)', () => {
+describe('cargoOverload — paliers d’assiette (MDG 54 l.71-76)', () => {
   const CAP = 300;
 
   it('charge ≤ Contenance : aucun palier, aucun effet, navigable', () => {
@@ -62,8 +62,8 @@ describe('cargoOverload — paliers d’assiette (MDG 12 l.72-77)', () => {
   });
 });
 
-/** MSRC 07 l.182 */
-describe('cargoOverload — bateau de rivière (MSRC 07 l.182)', () => {
+/** MSRC 32 l.31 */
+describe('cargoOverload — bateau de rivière (MSRC 32 l.31)', () => {
   const CAP = 300;
 
   it('−1 DR par tranche pleine de 10 % au-dessus de la capacité, sans perte de Mouvement', () => {

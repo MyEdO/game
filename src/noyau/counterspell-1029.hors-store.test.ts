@@ -26,7 +26,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #1029 / #1031 / #1040 — Contre-sort (`LDB 46 l.156`) :
+ * #1029 / #1031 / #1040 — Contre-sort (`LDB 46 l.159`) :
  *  - MOMENT : le Contre-sort s'oppose au Test d'Incantation jeté, à la cession de l'hôte ; quand le lanceur doit
  *    encore trancher son Incantation Critique, il attend ce choix (`l.32`) ;
  *  - VERROUS : seuls la Prière et « Force inéluctable » avec DR suffisant (`l.32`) ferment la

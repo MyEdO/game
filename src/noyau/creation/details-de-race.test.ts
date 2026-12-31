@@ -1,6 +1,6 @@
 /**
  * Âge, taille, yeux et cheveux d'un héros se tirent au document de SA race, par la procédure 4e comme par la procédure
- * `creation-5e`, et le Codex de son espèce les affiche. LDB 05 l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315
+ * `creation-5e`, et le Codex de son espèce les affiche. LDB 06 l.389-452 ; NADJ 51 l.80-112 ; ADE II 08 l.177-214
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

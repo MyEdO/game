@@ -169,7 +169,7 @@ export function faireLesEmplettes(actions: ActionsDuNoyau, get: Get, compagnie: 
 
 /** La compagnie `compagnie` fait réparer aux étals de son lieu (`auxEtalsDuLieu`) chaque objet abîmé que le choix
  *  `reparer` admet, de ses membres hors de qui tient sa bourse (`tientSaBourse`), tant que sa cotisation garde `reserve` sous de cuivre ;
- *  `homme` : les siens seuls, sur sa bourse. LDB 62 l.135 ; LDB 63 l.64 ; MyEdO/game#5602 ; MyEdO/game#7875 */
+ *  `homme` : les siens seuls, sur sa bourse. LDB 62 l.133 ; LDB 63 l.62 ; MyEdO/game#5602 ; MyEdO/game#7875 */
 export function faireReparer(actions: ActionsDuNoyau, get: Get, compagnie: IdDeCompagnie, reserve: number, homme?: string): void {
   const abimes = () => effectifDeLaCompagnie(get(), compagnie).some((h) => (homme === undefined ? !tientSaBourse(get(), h) : h.id === homme) && (h.items ?? []).some((i) => isRepairable(i, get().catalogue)));
   if (!abimes()) return;

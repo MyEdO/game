@@ -1,9 +1,8 @@
 /**
  * LA FABRICATION D'UN OUVRAGE (MyEdO/game#738) : ce que demande une Possession (`trappings.json`) à qui la fait, et les
- * Métiers de chaque forme de préparation (`regles.json`). ZI 13 l.436-467, l.760, l.863-883
+ * Métiers de chaque forme de préparation (`regles.json`). ZI 47 l.5-35, ZI 48 l.9, ZI 49 l.5-23
  */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -14,7 +13,7 @@ import { matiereDArmureSchema } from './valeurs/armure';
 import { difficultySchema } from './valeurs/difficulte';
 import { moneySchema } from './valeurs/monnaie';
 
-/** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.760 */
+/** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 48 l.9 */
 const composantSchema = nommerChamps(z.strictObject({
   creatures: refs('creature', { min: 1 }),
   unites: z.number().int().positive(),
@@ -26,7 +25,7 @@ const composantSchema = nommerChamps(z.strictObject({
 });
 
 /** L'objet que vise une matière d'ouvrage ou un genre runique : ses Groupes et sa matière, lus par `repondAuFiltreDObjet`
- *  (`catalogue/objets.ts`). ZI 13 l.762-772 ; DPG 33 l.31, 34 l.7 */
+ *  (`catalogue/objets.ts`). ZI 48 l.11-21 ; DPG 33 l.31, 34 l.7 */
 const CHAMPS_DE_L_OBJET_VISE = {
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   matiere: matiereDArmureSchema.optional(),
@@ -35,8 +34,8 @@ const LIBELLES_DE_L_OBJET_VISE = { groupes: { label: 'Groupes de l’objet' }, m
 
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
  *  d'Encombrement de l'objet à créer, ou d'un exemplaire de l'objet dont elle se tire ; `dr` pèse sur chaque Test de
- *  l'ouvrage. ZI 13 l.762-772, l.807-817, l.854 ; HEPG 09 l.186 */
-export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+ *  l'ouvrage. ZI 48 l.11-21, l.55-65, l.101 ; HEPG 09 l.186 */
+export const matiereDOuvrageSchema = nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   ...CHAMPS_DE_L_OBJET_VISE,
   creatures: refs('creature', { min: 1 }).optional(),
@@ -50,12 +49,10 @@ export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObj
   objet: { label: 'Objet débité', inverseCodex: true, hint: 'L’objet dont la matière se tire, un exemplaire par ouvrage' },
   prixParEnc: { label: 'Prix par point d’Encombrement', hint: 'S’ajoute au prix de l’objet' },
   dr: { label: 'DR de l’ouvrage', hint: 'S’ajoute à chaque Test de l’artisan' },
-}), { raison: 'la matière qu’un artisan emploie à un ouvrage : seule une Qualité la déclare', ticket: 738 });
-
-const admissionRunique = (raison: string) => ({ raison, ticket: 7464 });
+});
 
 /** Des objets qu'admet un genre runique. DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
-const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const supportsRuniquesSchema = nommerChamps(z.strictObject({
   ...CHAMPS_DE_L_OBJET_VISE,
   objets: refs('trapping', { min: 1 }).optional(),
   engins: refs('engin', { min: 1 }).optional(),
@@ -64,16 +61,16 @@ const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ...LIBELLES_DE_L_OBJET_VISE,
   objets: { label: 'Objets nommés', inverseCodex: true, hint: 'Admis quels que soient leurs Groupes et leur matière' },
   engins: { label: 'Engins nommés', inverseCodex: true },
-}), admissionRunique('les supports d’une forme de rune : seul le bloc `runique` d’`artefacts.json` les déclare'));
+});
 
 /** Ce que l'alerte d'une rune dit, selon le nombre de ses exemplaires sur un même objet. DPG 34 l.271 */
-const messageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({ phrase: z.number().int().positive(), graveur: z.number().int().positive() }), {
+const messageDeRuneSchema = nommerChamps(z.strictObject({ phrase: z.number().int().positive(), graveur: z.number().int().positive() }), {
   phrase: { label: 'Phrase dès', hint: 'Les exemplaires sur un même objet dont l’alerte dit la phrase saisie à la gravure' },
   graveur: { label: 'Graveur prévenu dès', hint: 'Les exemplaires sur un même objet dont l’alerte atteint aussi leur graveur, où qu’il soit' },
-}), admissionRunique('le message d’une rune : seule la rune d’une Qualité le déclare'));
+});
 
 /** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, 34 l.13, l.155 */
-export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const runeSchema = nommerChamps(z.strictObject({
   dr: z.number().int().positive().optional(),
   majeure: z.literal(true).optional(),
   exempteDOrgueil: z.literal(true).optional(),
@@ -83,7 +80,7 @@ export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   majeure: { label: 'Rune maîtresse' },
   exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
   message: { label: 'Message enregistré', hint: 'La gravure demande une phrase, que répète l’alerte de la rune' },
-}), admissionRunique('la rune naine : seule une Qualité la déclare'));
+});
 
 /** Ce qu'un objet ajoute aux Tests étendus des ouvrages d'une Compétence. DPG 26 l.43 */
 export const modDOuvrageSchema = nommerChamps(z.strictObject({
@@ -114,7 +111,7 @@ const eveilDeRuneSchema = enumNomme({
 });
 
 /** Ce que les règles des runes chiffrent : combien en tient un objet, l'écart où deux objets runiques se jugent, et la table de leurs défauts. DPG 33 l.17, l.37, l.43, l.51-60 */
-export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const runesNainesSchema = nommerChamps(z.strictObject({
   parObjet: z.number().int().positive(),
   majeuresParObjet: z.number().int().positive(),
   voisinageM: z.number().positive(),
@@ -125,10 +122,10 @@ export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject(
   majeuresParObjet: { label: 'Runes maîtresses au plus' },
   voisinageM: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
   defauts: { label: 'Table des défauts', hint: 'Tirée quand une rune au défaut caché agit pour la première fois' },
-}), admissionRunique('les nombres des règles des runes : seule leur fiche de `regles.json` les déclare'));
+});
 
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
-export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const formeRuniqueSchema = nommerChamps(z.strictObject({
   supports: supportsRuniquesSchema,
   voisins: supportsRuniquesSchema.optional(),
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
@@ -150,14 +147,13 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
   dotes: { label: 'Dotés gravés', hint: 'Les objets qu’une dotation donne gravés de cette forme sans qu’ils en soient un support' },
-}), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
+});
 
-const admissionDuBrassage = (raison: string) => ({ raison, ticket: 6925 });
 
-/** L'Instabilité d'une potion, dont dépend la Difficulté de son brassage. VDM 12 l.378-385 */
+/** L'Instabilité d'une potion, dont dépend la Difficulté de son brassage. VDM 75 l.271-277 */
 const instabiliteSchema = enumNomme({ mineure: 'Mineure', moderee: 'Modérée', majeure: 'Majeure', extreme: 'Extrême' });
 
-/** Ce que demande une potion à qui la brasse. VDM 12 l.341-391 */
+/** Ce que demande une potion à qui la brasse. VDM 75 l.234-284 */
 const brassageSchema = nommerChamps(z.strictObject({
   instabilite: instabiliteSchema,
   ingredients: moneySchema,
@@ -173,10 +169,10 @@ const brassageSchema = nommerChamps(z.strictObject({
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),
   brassage: brassageSchema.optional(),
-  /** ZI 13 l.883 */
+  /** ZI 49 l.23 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
-  /** ADE II 04 l.497 */
+  /** ADE II 21 l.495 */
   unites: z.number().int().min(2).optional(),
 }), {
   composant: { label: 'Composant essentiel', hint: 'Les pièces de créature que l’ouvrage exige en plus de ses matériaux' },
@@ -186,8 +182,8 @@ export const fabricationSchema = nommerChamps(z.strictObject({
   unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, celles de son genre' },
 });
 
-/** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 13 l.446, l.456, l.467 */
-const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 47 l.15, l.25, l.35 */
+const voieDePreparationSchema = nommerChamps(z.strictObject({
   metier: specDe('skill', 'metier'),
   mod: z.number().int().multipleOf(10).optional(),
   subType: ref('weaponGroup').optional(),
@@ -195,27 +191,27 @@ const voieDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
   metier: { label: 'Métier' },
   mod: { label: 'modificateur' },
   subType: { label: 'Sous-type', hint: 'Seulement pour une préparation de ce sous-type' },
-}), { raison: 'un Métier d’une forme de préparation : seule sa fiche de `regles.json` les déclare', ticket: 738 });
+});
 
-/** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 13 l.446-467 */
-const formeDePreparationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Qui prépare une forme, et combien de jours elle se garde selon l'état de son composant. ZI 47 l.15-35 */
+const formeDePreparationSchema = nommerChamps(z.strictObject({
   voies: z.array(voieDePreparationSchema).min(1).optional(),
   jours: z.partialRecord(conservationSchema, z.number().int().positive()),
 }), {
   voies: { label: 'Métiers', hint: 'Vide : aucune Compétence ne la prépare, et elle ne s’achète pas' },
   jours: { label: 'Conservation (jours)', hint: 'Par état du composant ; un état absent ne donne pas cette forme' },
-}), { raison: 'une forme de préparation : seule la fiche `preparation-alchimique` de `regles.json` les déclare', ticket: 738 });
+});
 
-/** Les formes de préparation. ZI 13 l.442-467 */
+/** Les formes de préparation. ZI 47 l.11-35 */
 export const preparationsSchema = z.partialRecord(preparationSchema, formeDePreparationSchema);
 
 /** Qui achète à l'artisan un de ses produits à son prix : la Difficulté du Test qui trouve l'acheteur, et s'il se trouve à
- *  peu près n'importe où. VDM 03 l.681-705 */
+ *  peu près n'importe où. VDM 21 l.60-84 */
 export const clienteleSchema = nommerChamps(z.strictObject({ difficulty: difficultySchema, partout: z.literal(true).optional() }), {
   difficulty: { label: 'Difficulté' }, partout: { label: 'N’importe où', hint: 'Sans la Taille du lieu que demande l’Activité' },
 });
 
-const voieDeBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const voieDeBrassageSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   skill: refOuSpec('skill'),
@@ -239,17 +235,17 @@ const voieDeBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   joursDesIngredients: { label: 'Ingrédients gardés (jours)', hint: 'Passé ce délai, ils sont gâtés' },
   recoltePar: { label: 'Récolte admise par', hint: 'La Compétence sans laquelle la voie refuse les ingrédients récoltés ; absente, elle les admet' },
   modDuRisque: { label: 'Modificateur du risque', hint: 'Ajouté au dé du risque de la potion bue' },
-}), admissionDuBrassage('une approche du brassage : seule la fiche `brassage-de-potion` de `regles.json` en déclare'));
+});
 
-const seuilsDuRisqueSchema = structureDuDomaine(nommerChamps(z.strictObject({ perdu: z.number().int().positive(), altere: z.number().int().positive() }), {
+const seuilsDuRisqueSchema = nommerChamps(z.strictObject({ perdu: z.number().int().positive(), altere: z.number().int().positive() }), {
   perdu: { label: 'Effet de détérioration seul jusqu’à' }, altere: { label: 'Effet voulu et détérioration jusqu’à' },
-}), admissionDuBrassage('les deux seuils du risque : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+});
 
-const rangDuRisqueSchema = structureDuDomaine(nommerChamps(z.strictObject({ dr: z.number().int().min(0), seuils: listeSansCle(z.array(seuilsDuRisqueSchema).min(1)) }), {
+const rangDuRisqueSchema = nommerChamps(z.strictObject({ dr: z.number().int().min(0), seuils: listeSansCle(z.array(seuilsDuRisqueSchema).min(1)) }), {
   dr: { label: 'DR de la cuvée' }, seuils: { label: 'Seuils', hint: 'Un par tranche d’âge' },
-}), admissionDuBrassage('le risque d’une cuvée à un DR : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+});
 
-const risqueDeCuveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const risqueDeCuveeSchema = nommerChamps(z.strictObject({
   joursParSaison: z.number().int().positive(),
   saisons: listeSansCle(z.array(z.number().int().positive()).min(1)),
   parDR: listeCle(rangDuRisqueSchema, 'dr', { min: { taille: 1, message: 'le risque cote au moins un DR' } }),
@@ -257,26 +253,26 @@ const risqueDeCuveeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   joursParSaison: { label: 'Jours par saison' },
   saisons: { label: 'Bornes des tranches d’âge', hint: 'La dernière saison de chaque tranche ; une tranche ouverte suit' },
   parDR: { label: 'Par DR' },
-}), admissionDuBrassage('le risque d’une potion bue : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+});
 
-const sansCuveeSchema = structureDuDomaine(nommerChamps(z.strictObject({ dr: z.number().int().min(0), saisons: z.number().int().positive(), voie: z.string().min(1) }), {
+const sansCuveeSchema = nommerChamps(z.strictObject({ dr: z.number().int().min(0), saisons: z.number().int().positive(), voie: z.string().min(1) }), {
   dr: { label: 'DR' }, saisons: { label: 'Âge (saisons)' }, voie: { label: 'Voie', texte: { regime: 'technique' } },
-}), admissionDuBrassage('ce que vaut une potion sans cuvée connue : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+});
 
-const lieuDesIngredientsSchema = structureDuDomaine(nommerChamps(z.strictObject({ taille: z.number().int().positive(), richesse: z.number().int().positive() }), {
+const lieuDesIngredientsSchema = nommerChamps(z.strictObject({ taille: z.number().int().positive(), richesse: z.number().int().positive() }), {
   taille: { label: 'Taille au moins' }, richesse: { label: 'Richesse au moins' },
-}), admissionDuBrassage('le lieu où s’achètent des ingrédients : seule la fiche `brassage-de-potion` de `regles.json` le déclare'));
+});
 
-const activitesDuBrassageSchema = structureDuDomaine(nommerChamps(z.strictObject({ jours: z.number().int().positive(), auPlus: z.number().int().positive() }), {
+const activitesDuBrassageSchema = nommerChamps(z.strictObject({ jours: z.number().int().positive(), auPlus: z.number().int().positive() }), {
   jours: { label: 'Jours par Activité' }, auPlus: { label: 'Activités au plus' },
-}), admissionDuBrassage('les Activités que prend un brassage : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+});
 
-const drDuTalentSchema = structureDuDomaine(nommerChamps(z.strictObject({ talent: ref('talent'), dr: z.number().int() }), {
+const drDuTalentSchema = nommerChamps(z.strictObject({ talent: ref('talent'), dr: z.number().int() }), {
   talent: { label: 'Talent' }, dr: { label: 'DR' },
-}), admissionDuBrassage('les DR qu’un Talent ajoute au brassage : seule la fiche `brassage-de-potion` de `regles.json` les déclare'));
+});
 
-/** Les règles du brassage d'une potion. VDM 12 l.145-202, l.341-391 */
-export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Les règles du brassage d'une potion. VDM 75 l.38-94, l.234-284 */
+export const brassageDePotionSchema = nommerChamps(z.strictObject({
   voies: listeCle(voieDeBrassageSchema, 'id', { min: { taille: 1, message: 'le brassage a au moins une voie' } }),
   activites: activitesDuBrassageSchema,
   ingredients: ref('trapping'),
@@ -286,9 +282,9 @@ export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictOb
   drDuLaboratoire: z.number().int().positive(),
   risque: risqueDeCuveeSchema,
   sansCuvee: sansCuveeSchema,
-  /** VDM 12 l.205-262 */
+  /** VDM 75 l.98-155 */
   deterioration: z.record(instabiliteSchema, ref('table', undefined, 'tiree')),
-  /** VDM 12 l.155, l.460 */
+  /** VDM 75 l.48, l.353 */
   appliquees: z.array(preparationSchema).min(1),
 }).refine((r) => r.voies.some((v) => v.id === r.sansCuvee.voie), { path: ['sansCuvee', 'voie'], message: 'La voie d’une potion sans cuvée est l’une des voies du brassage.' }), {
   voies: { label: 'Voies' },
@@ -302,7 +298,7 @@ export const brassageDePotionSchema = structureDuDomaine(nommerChamps(z.strictOb
   sansCuvee: { label: 'Sans cuvée', hint: 'Ce que vaut une potion achetée ou trouvée' },
   deterioration: { label: 'Tables de détérioration', hint: 'Par Instabilité de la potion' },
   appliquees: { label: 'Préparations appliquées', hint: 'Celles qui ne s’avalent pas : leur usage ne se détériore pas' },
-}), admissionDuBrassage('les règles du brassage : seule leur fiche de `regles.json` les déclare'));
+});
 
 /** Les règles du brassage (`brassageDePotionSchema`), et l'une de ses voies. */
 export type BrassageDePotion = z.output<typeof brassageDePotionSchema>;

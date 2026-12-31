@@ -2,7 +2,7 @@
  * Les clauses de Sorts qui se jouent : la colonne durable de Tempête de flammes, le portail de Déchirer l'Aethyr, le Coup Critique
  * à « 00 » de Malédiction du Destin, la chute de Collet d'Abulla, le profil entier de Transformation de Kadon, les murs d'Appel
  * fissurant et les comportements de Bête indomptée.
- * VDM 10 l.513 ; EDOC 13 l.319-327 ; VDM 07 l.381 ; VDM 04 l.329 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
+ * VDM 63 l.269 ; EDOC 103 l.58-66 ; VDM 45 l.133 ; VDM 27 l.65 ; VDM 69 l.21-39, l.213-229 ; LRCC 23 l.187-197
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -414,11 +414,11 @@ describe('disparaître et surgir', () => {
     return { combat, a: (x: number) => combat.banc.getState().battle!.reachable.has(`${x},4`) };
   };
   const colonne = (s: Scene, x: number, terrain: string): Scene['layers'] => s.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i % s.dimensions.w === x ? terrain : t)) })) as never;
-  it.each(['eau-de-la-terre', 'portail-d-ombre'])('%s : le mur debout arrête la terre, pas l’ombre (LDB 48 l.725, l.679)', (id) => {
+  it.each(['eau-de-la-terre', 'portail-d-ombre'])('%s : le mur debout arrête la terre, pas l’ombre (LDB 48 l.721, l.677)', (id) => {
     const { a } = arrivees(id, (s) => ({ walls: avecMur(s, 5).walls }));
     expect([a(4), a(8)]).toEqual([true, id === 'portail-d-ombre']);
   });
-  it('Eau de la terre ne surgit ni sur la dalle ni ne part du pavé (LDB 48 l.725)', () => {
+  it('Eau de la terre ne surgit ni sur la dalle ni ne part du pavé (LDB 48 l.721)', () => {
     const { a } = arrivees('eau-de-la-terre', (s) => ({ layers: colonne(s, 6, 'dalle') }));
     expect([a(5), a(6), a(7)]).toEqual([true, false, true]);
     const combat = auCombat({ id: 'c', x: 14 });
@@ -427,7 +427,7 @@ describe('disparaître et surgir', () => {
     combat.banc.setState((s) => ({ scene: { ...s.scene!, layers: colonne(s.scene!, 2, 'pave') } }));
     expect(refus()).toBe('conditionDeLancement');
   });
-  it('Portail d’Ombre surprend les Engagés du départ et ceux de l’arrivée, eux seuls (LDB 48 l.679)', () => {
+  it('Portail d’Ombre surprend les Engagés du départ et ceux de l’arrivée, eux seuls (LDB 48 l.677)', () => {
     const combat = auCombat({ id: 'd', x: 3 }, { id: 'a', x: 10 }, { id: 'n', x: 14 });
     engage(combat.qui('l'), combat.qui('d'));
     incanter(combat, 'portail-d-ombre');
@@ -436,7 +436,7 @@ describe('disparaître et surgir', () => {
     jeterTout(combat, 50);
     expect(['d', 'a', 'n'].map((id) => stacks(combat.qui(id), 'surpris'))).toEqual([1, 1, 0]);
   });
-  it('Eau de la terre surprend à son irruption ceux qu’elle Engage, pas ceux qu’elle quitte (LDB 48 l.725)', () => {
+  it('Eau de la terre surprend à son irruption ceux qu’elle Engage, pas ceux qu’elle quitte (LDB 48 l.721)', () => {
     const combat = auCombat({ id: 'd', x: 3 }, { id: 'a', x: 10 });
     engage(combat.qui('l'), combat.qui('d'));
     incanter(combat, 'eau-de-la-terre');

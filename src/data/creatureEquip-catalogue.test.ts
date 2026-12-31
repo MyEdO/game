@@ -30,7 +30,7 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
     expect(w?.type).toBe('distance');
     expect(w?.trappingId).toBe('arbalete');
     expect(formeResolue(w!, catalogueDuProcessus())).toBe('arbalete'); // #2967
-    expect(w?.reload).toBe(1); // Recharge 1 dérivée de la Qualité du trapping (LDB 62 l.333)
+    expect(w?.reload).toBe(1); // Recharge 1 dérivée de la Qualité du trapping (LDB 62 l.331)
   });
 });
 
@@ -38,7 +38,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
   const paDuProfil = (traits: TraitInstance[]) =>
     tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt({ armour: emptyArmour(), traits }, loc, catalogueDuProcessus()));
 
-  it('Moritz (MCLB 02 l.698) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
+  it('Moritz (MCLB 13 l.132) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.51-56)', () => {
     const moritz = findCreatureById('moritz-valgeir')!;
     expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char), tirerLaFourchette))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
   });
@@ -69,7 +69,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(rangeBandId(10, effectiveWeaponRange(w, undefined, 3)!, 2, {}, {})).not.toBeNull(); // 10 cases = 20 m ≤ 50 m
   });
 
-  it('une Possession de mêlée : type, Dégâts, Allonge du catalogue, `range` null (profil projeté, aucune Portée) ; la Recharge d’une arbalète (LDB 62 l.333)', () => {
+  it('une Possession de mêlée : type, Dégâts, Allonge du catalogue, `range` null (profil projeté, aucune Portée) ; la Recharge d’une arbalète (LDB 62 l.331)', () => {
     const w = parPossession('hache-d-armes')!;
     expect([w.type, w.damage, w.reach, w.range]).toEqual(['melee', { plusBF: true, flat: 4 }, 'Longue', null]);
     expect(parPossession('arbalete')!.reload).toBe(1);
@@ -135,7 +135,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     }
   });
 
-  it('la fiche du Canon à flammes nain fournit le profil du poste servi (ADE II 08 l.233-253, l.270)', () => {
+  it('la fiche du Canon à flammes nain fournit le profil du poste servi (ADE II 29 l.124-144, l.161)', () => {
     const trappingId = 'canon-a-flammes-nain-ade2';
     const arme = mannedPosteWeapon(chef, hydratePoste({ engin: { id: trappingId }, side: 'tribord' }, 'poste-de-test', catalogueDuProcessus()), catalogueDuProcessus());
     expect(arme).toMatchObject({ trappingId, minRangeBand: 'courte', weaponGroup: 'machine-de-guerre', reload: 3 });
@@ -161,7 +161,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(weaponFromTrait(t({ id: 'a-distance', arg: 'lasso', value: 4 }), undefined, undefined, catalogueDuProcessus())!.damage).toEqual({ plusBF: false, flat: 4 });
   });
 
-  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 02 l.746-750) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
+  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 12 l.104-108) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
     expect(weaponFromTrait(t({ id: 'arme', arg: 'massue-ogre', value: 7 }), undefined, undefined, catalogueDuProcessus())!.sizeFor).toBe('grande');
     expect(parPossession('massue-ogre')!.sizeFor).toBe('grande');
   });
@@ -173,12 +173,12 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     return renderWeaponsFromTraits(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette), undefined, catalogueDuProcessus());
   };
 
-  it('Vrisk Gratte-le-fer « Arme (Épée) +12 » : une Arme simple (LDB 62 l.127 ; MDG 16 l.501)', () => {
+  it('Vrisk Gratte-le-fer « Arme (Épée) +12 » : une Arme simple (LDB 62 l.125 ; MDG 95 l.29)', () => {
     const w = armesDe('vrisk-gratte-le-fer').find((a) => a.trappingId === 'arme-simple')!;
     expect([w.type, w.reach, w.qualities, w.damage]).toEqual(['melee', 'Moyenne', [], { plusBF: false, flat: 12, bfInclus: true }]);
   });
 
-  it('le technomage tire au pistolet +9 (20) sans Dangereuse (ZI 13 l.205, l.222, l.224)', () => {
+  it('le technomage tire au pistolet +9 (20) sans Dangereuse (ZI 44 l.67, l.83, l.85)', () => {
     const c = spawnEnemy({ ref: 'technomage-du-clan-skryre' }, 'technomage', undefined, sourceDeLaGraine);
     const distance = c.weapons.filter((a) => a.type === 'distance');
     expect(distance).toHaveLength(2);
@@ -191,7 +191,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect(dangerousNine(weaponFromTrait(t({ id: 'a-distance', arg: 'pistolet-a-malepierre', value: 9 }), undefined, undefined, catalogueDuProcessus())!, 91, false, catalogueDuProcessus())).toBe(true);
   });
 
-  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 13 l.197, l.238-242)', () => {
+  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 44 l.59, l.99-103)', () => {
     const c = spawnEnemy({ ref: 'prototype-du-clan-skryre' }, 'prototype', undefined, sourceDeLaGraine);
     const canon = c.weapons.find((a) => a.trappingId === 'canon-ratling')!;
     expect(canon).toMatchObject({ damage: { plusBF: false, flat: 11 }, range: 40, onHitEffects: [expect.any(Object)] });

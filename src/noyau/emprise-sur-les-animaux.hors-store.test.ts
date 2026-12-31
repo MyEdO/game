@@ -1,6 +1,6 @@
 /**
  * Emprise sur les animaux en combat, au cœur `4e` et à son témoin `5e`, et l'interdit d'attaquer que pose l'op
- * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.208 ;
+ * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.206 ;
  * LDB 21 l.33 ; RM 48 l.257-259
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,6 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { adversairesDe } from './monde/ai/frappe';
 import { tientLeTour } from './monde/combatants';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -249,7 +248,7 @@ describe('Emprise sur les animaux en combat', () => {
 
     it('le jet d’attaque, l’attaque gratuite, la manœuvre, la zone, le balayage et la monture l’écartent tous', () => {
       const { H, A, bete } = detourne();
-      const { battle, scene, catalogue: cat, campaignNarratif } = banc.getState();
+      const { battle, scene, catalogue: cat } = banc.getState();
       const b = battle!, arme = vif(bete).weapons[0];
       expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme, jeterLeD100))).toEqual([false, true]);
       expect([H, A].map((c) => freeAttackTargetOk(scene, b, vif(bete), MORSURE, vif(c), cat))).toEqual([false, true]);
@@ -257,7 +256,7 @@ describe('Emprise sur les animaux en combat', () => {
       expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), banc.getState().possessions, vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
       const zone = { ...morsure, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 1 } } as never;
       expect(ciblesDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), banc.getState().possessions, vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
-      expect(cleaveTargets(objetDuNarratif(campaignNarratif, cat), scene, b, vif(bete), [], cat).map((c) => c.id)).toEqual([A.id]);
+      expect(cleaveTargets({ ...banc.getState(), battle: b }, vif(bete), []).map((c) => c.id)).toEqual([A.id]);
       expect(ciblesDeLaMonture(scene, b, vif(bete), cat).map((c) => c.id)).toEqual([A.id]);
     });
 

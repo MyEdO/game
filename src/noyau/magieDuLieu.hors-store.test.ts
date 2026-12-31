@@ -1,4 +1,4 @@
-/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 14 l.7-24 ; EER 084 l.7 ; LDB 23 l.5 */
+/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -119,7 +119,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
     });
   });
 
-  describe('à demeure, l’op `phenomene` change le lieu (VDM 02 l.414-426)', () => {
+  describe('à demeure, l’op `phenomene` change le lieu (VDM 12 l.56-68)', () => {
     const DHAR = 'reserve-de-dhar';
     const poser = (plus: object = {}) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'phenomene', aDemeure: true, pose: { id: DHAR }, ...plus }] }] as never);
     const ici = () => (magieDuLieu(get(), LANCEUR).phenomena ?? []).map((o) => o.id);

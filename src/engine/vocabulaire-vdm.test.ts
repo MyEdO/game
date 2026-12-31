@@ -41,7 +41,7 @@ const opsOf = (id: string): GameOp[] => {
   return spellEffectOps(s!.effects);
 };
 
-describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 05)', () => {
+describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 33)', () => {
   it('la donnée porte bien un retrait de 2 PA', () => {
     const ap = opsOf('armure-de-fer-blanc').find((o) => o.op === 'ap');
     expect(ap).toEqual({ op: 'ap', amount: -2 });
@@ -66,7 +66,7 @@ const auTerme = (c: Combatant) => {
   for (const e of [...(c.activeEffects ?? [])]) if (e.flowAtExpiry) applyOps(c, spellEffectOps(e.flowAtExpiry), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription' });
 };
 
-describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
+describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (VDM 33)', () => {
   it('au terme, le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
     applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription', location: 'tete' });
@@ -85,7 +85,7 @@ describe('1 bis — `damageArmour` `atHitLocation` : Inscription, volet acide (V
   });
 });
 
-describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
+describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 33)', () => {
   /** Combattant tenant une épée PRÉCISE (Atout `precise` : +10 en attaque, `weaponRollMod`). */
   const wielder = (): Combatant => {
     const item: ItemInstance = { uid: 'w', label: 'Épée', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [{ id: 'precise' }], matiere: 'metal', enc: 1, equipped: true } as ItemInstance;
@@ -122,7 +122,7 @@ const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
   applyOps(c, [{ op: 'corruptionExposure', niveau: level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
 const ABRI = { op: 'corruptionExposure', easeSteps: 2 } as const;
-describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
+describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 28-33)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
     expect(opsOf('bouclier-en-acier-dore').flatMap((o) => (o.op === 'zone' ? o.passive ?? [] : []))).toContainEqual(ABRI);
   });
@@ -146,7 +146,7 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
   });
 });
 
-describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.315)', () => {
+describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 33 l.72)', () => {
   it('la Durée vaut la Force Mentale par point du dé tombé', () => {
     const { duration } = findSpellById('contact-dore')!;
     expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unite: 'minutes' });

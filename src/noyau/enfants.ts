@@ -96,7 +96,7 @@ export const TABLES = {
     /** L'enfant naît, sa pièce tombée. */
     naitre: (get, set, { naissance, terme, sexe: piece }) => {
       const sexe = piece === 1 ? 'F' : 'M';
-      const longevite = facteurDeTemps(parent(get(), naissance.mere.id) ?? {}, 'vie'); // VDM 09 l.141
+      const longevite = facteurDeTemps(parent(get(), naissance.mere.id) ?? {}, 'vie'); // VDM 55 l.20
       ecrireLEnfant(get, set, naissance, terme, (e) => ({ ...e, neLe: terme, sexe, ...(longevite === 1 ? {} : { longevite }) }));
       get().ecrireAuJournal({ sorte: 'enfant', mere: naissance.mere.nom, pere: naissance.pere.nom, sexe });
     },

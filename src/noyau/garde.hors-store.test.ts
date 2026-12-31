@@ -113,7 +113,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       }
     };
     const [siege, plaine] = [rounds([D]), rounds([])];
-    expect([plaine[0] - siege[0], siege[1] - plaine[1]], 'six derrière un mur valent douze : la force relative passe d’écrasante à égale (ADE II 08 l.24-34)').toEqual([20, 20]);
+    expect([plaine[0] - siege[0], siege[1] - plaine[1]], 'six derrière un mur valent douze : la force relative passe d’écrasante à égale (ADE II 27 l.10-20)').toEqual([20, 20]);
     expect(siege.length / 2, 'plus d’un Round').toBeGreaterThan(1);
     expect(siege.length / 2).toBeLessThanOrEqual(5);
     expect(plaine.length / 2, 'un Round au plus').toBeLessThanOrEqual(1);

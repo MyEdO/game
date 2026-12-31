@@ -1,4 +1,4 @@
-/** L'AGRÉGAT D'UNE BANDE : les jets de ses participants réduits à l'issue unique de l'étape. MDG 14 l.19, l.55 */
+/** L'AGRÉGAT D'UNE BANDE : les jets de ses participants réduits à l'issue unique de l'étape. MDG 72 l.15, l.50 */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sommeDesModificateursDR } from '../engine/types';
 import type { CascadeStep, CascadeRoll, BatchParticipant, CascadeAggregate } from './pendings/cascade';
@@ -8,8 +8,8 @@ import { tablesPosees } from './tablesPosees';
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
  *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
  *  pire DR ; `compter` = réussi si chaque participant réussit, au nombre de réussites ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
- *  participants `essential` comptent DOUBLE, MDG 14 l.19) + `flatDR` (modificateur plat versé par le
- *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
+ *  participants `essential` comptent DOUBLE, MDG 72 l.15) + `flatDR` (modificateur plat versé par le
+ *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras MDG 72 l.50) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
  *  le flux propriétaire (naval : `crewTestSuccess`) ; absent = ≥ 1. PUR, aucun concept de domaine.
  */

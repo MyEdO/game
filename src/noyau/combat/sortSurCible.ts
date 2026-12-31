@@ -101,7 +101,7 @@ import { emitCombatEvent } from '../combatEvents';
 
 
 /** Le crochet d'une op `wounds` à `projectile` : le Sort qui joue l'op touche `cible` d'un Projectile magique, de son lanceur et au DR
- *  du lancer, par la même touche qu'au lancer (`appliquerToucheDeProjectile`). LDB 46 l.101 ; VDM 10 l.511 */
+ *  du lancer, par la même touche qu'au lancer (`appliquerToucheDeProjectile`). LDB 46 l.104 ; VDM 63 l.267 */
 export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onProjectile'>> => ({
   onProjectile: (cible, op, { degats, lieu }, ctx, sortie) => {
     const cat = get().catalogue;
@@ -171,7 +171,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
     ...lignes,
   ];
   // Comme le coup d'arme (`appliquerLaTouche`), la touche se tranche à sa Localisation finale, avant toute sauvegarde :
-  // EERC 030 l.39 ; EDOC 12 l.102 ; LDB 18 l.53, l.55.
+  // EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53, l.55.
   if (!ch.critiques && toucheATrancher(ne, cible, get().catalogue)) {
     pousserLaNouvelleLocalisation(get, set, cible, 'localisationDuCoup', { coupALocaliser: { mode: 'projectile', touche: ch, attackerId: caster.id, targetId: cible.id } });
     return { issue: 'suspendue-deviation', lignes, blessures: 0 };
@@ -182,7 +182,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
   if (!ch.critiques) {
     // Sauvegardes « après la touche » — MÊME registre ordonné que le coup physique
     // (`noyau/combat/hitModifiers`), et c'est SON site unique : Démoniaque/Protection (LDB 85 l.98),
-    // Dôme (LDB 47 l.410, qui nomme les attaques magiques), Martyr.
+    // Dôme (LDB 47 l.408, qui nomme les attaques magiques), Martyr.
     // La décision d'une fenêtre déjà tranchée voyage sur la touche (`ch.sauvegarde`, `ch.destin`, `ch.absorption`), que la fenêtre suivante
     // emporte : aucun dé ni choix ne se rejoue à la reprise.
     const apresModifiers = runHitModifiers({
@@ -202,7 +202,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
       ...(coup.incidents ? { incidents: coup.incidents } : {}), ...(coup.degatsTransferes ? { degatsTransferes: true } : {}),
     };
   }
-  // LDB 85 l.98 ; LDB 47 l.410.
+  // LDB 85 l.98 ; LDB 47 l.408.
   if (!toucheNonIgnoree(coup)) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const currentBefore = cible.wounds.current;
   acquerirLesEtapesDuCoup(get, set, cible.id);
@@ -237,7 +237,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
   }
   const infligeesALaCible = Math.min(blessures, currentBefore);
   garderLesBlessures(cible, caster, infligeesALaCible, get().catalogue);
-  // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
+  // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.147).
   if (blessures) checkFocusInterruption(get, set, cible);
   jouerOuConfier(get, set, avantLeCoup, { genre: 'projectile', touche: { ...ch, mres }, lieu: loc, infligees: infligeesALaCible, types: typesDesDegats }, lignes);
   suspendreSesEtapes();
@@ -247,7 +247,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
 /**
  * UNE touche de Projectile POUR UNE CIBLE (#1508) — ÉCRITURE UNIQUE des pré-traitements qui précèdent
  * l'application : immunité de Domaine (Middenheim, #18), re-localisation d'un Coup Critique
- * (`LDB 18 l.53-55`), Résistance à la Magie (`LDB 85 l.302` / `LDB 10 l.1026`). HISSÉE hors de la closure
+ * (`LDB 18 l.53-55`), Résistance à la Magie (`LDB 85 l.302` / `LDB 10 l.1022`). HISSÉE hors de la closure
  * d'`applyCast` pour être RÉ-ENTRANTE, comme `appliquerToucheDeProjectile` qu'elle appelle : la cible
  * initiale, une cible supplémentaire de Surincantation et un maillon de rebond passent tous par ICI.
  */
@@ -262,7 +262,7 @@ export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant,
   const evaluee = atteinte.drMod !== 0
     ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue, touche.rebond?.ligne && touche.rebond.bounce > 0 ? 0 : 1)
     : touche.mres;
-  // LDB 46 l.101 ; EER 014 l.49-58
+  // LDB 46 l.104 ; EER 014 l.49-58
   const emplacement = localisationDeLaCoque(cible, evaluee.roll, provenanceDuCoup(get(), caster, cible).cote, get().catalogue);
   const mres = emplacement ? { ...evaluee, emplacement: { id: emplacement } } : evaluee;
   const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, mres, ...nouvelleLocalisationDuProjectile(touche, cible, get().catalogue) }), true);
@@ -271,7 +271,7 @@ export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant,
 
 /**
  * UN SORT NON PROJECTILE APPLIQUÉ À UNE CIBLE qu'il atteint (`atteinteDuSort`), jumeau d'`appliquerToucheDeProjectile` :
- * RÉ-ENTRANT, la reprise du dé qui le fait échouer (ADE II 04 l.479) et celle du Destin le rappellent avec leur décision
+ * RÉ-ENTRANT, la reprise du dé qui le fait échouer (ADE II 21 l.477) et celle du Destin le rappellent avec leur décision
  * (`SortSurLaCible.sauvegarde`, `SortSurLaCible.destin`). Un sort offensif sur elle
  * (`sortAttaqueSaCible`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
  * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique, le rider de Domaine et le cœur du vortex.
@@ -314,7 +314,7 @@ export function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant,
 }
 
 /**
- * LE REBOND d'« Attaques en chaîne » (`LDB 47 l.340`), JOUÉ depuis la touche qui le DÉCLARE — l'appelant
+ * LE REBOND d'« Attaques en chaîne » (`LDB 47 l.338`), JOUÉ depuis la touche qui le DÉCLARE — l'appelant
  * DÉCLARE, la reprise JOUE. Relit `get().battle` à CHAQUE maillon : « réduit la cible à 0 Blessure » se
  * juge sur l'état FRAIS, jamais sur celui d'avant une fenêtre en vol (sauvegarde, Déviation Critique).
  * Un maillon qui SUSPEND rend la main — sa charge porte le rebond RESTANT (`bounce`/`hitIds` avancés),
@@ -368,7 +368,7 @@ function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Comb
 
 /** Le Sort non Projectile `lancer` sur `cible`. L'opposition résolue dans la modale : la cible qui l'a emportée résiste ; sinon
  *  les ops lisent son issue, à la marge du lanceur. Un Sort Souffle n'atteint que par la touche de sa manœuvre
- *  (`appliquerLaManoeuvreSurCible`). LDB 47 l.509 */
+ *  (`appliquerLaManoeuvreSurCible`). LDB 47 l.505 */
 export function appliquerLeLancerSurCible(
   get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort,
   { contact, opp, horsDePortee, objetVise }: { contact?: ContactDuSort; opp?: IssueDeTest; horsDePortee?: boolean; objetVise?: PasseDuLancer['objetVise'] } = {},
@@ -385,7 +385,7 @@ export function appliquerLeLancerSurCible(
 
 /** Ce que le lancer `lancer` fait à ceux de `couverts` qu'il vise (`viseParLeSort`), qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
  *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; ce que touche le seul cœur n’en subit que les
- *  effets. LDB 47 l.28 ; VDM 02 l.79 ; VDM 07 l.478 ; VDM 09 l.300-302 */
+ *  effets. LDB 47 l.28 ; VDM 10 l.79 ; VDM 45 l.230 ; VDM 57 l.64-66 */
 export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, couverts: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell } = lancer;
   const cat = get().catalogue;

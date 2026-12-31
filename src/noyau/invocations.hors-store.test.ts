@@ -1,6 +1,6 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
- *  LDB 85 l.134 ; VDM 04 l.494-496 ; VDM 08 l.374, l.447 ; VDM 09 l.433 ; VDM 10 l.307, l.391 ; VDM 11 l.504-512 */
+ *  LDB 85 l.134 ; VDM 27 l.228-230 ; VDM 51 l.136, l.209 ; VDM 57 l.197 ; VDM 63 l.65, l.149 ; VDM 69 l.266-274 */
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -53,7 +53,6 @@ import { applySummon, jouerLesAppelsEnAttente, purgeExpiredSummons, type SummonO
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
@@ -119,7 +118,7 @@ const invoquer = (op: Partial<OpDInvocation>, opts: SummonOpts = {}): Combatant[
 };
 const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
-describe('le profil que la créature tient du lanceur (VDM 04 l.494 ; VDM 08 l.447 ; VDM 10 l.307)', () => {
+describe('le profil que la créature tient du lanceur (VDM 27 l.228 ; VDM 51 l.209 ; VDM 63 l.65)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
     const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
@@ -152,11 +151,11 @@ describe('le nombre et l’Indice par DR', () => {
     expect(valeur({ ...OP, count: 1, countParDR: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countParDR: { every: 1, amount: 1 } }));
   });
 
-  it('l’ajout s’arrête à son plafond (VDM 10 l.391)', () => {
+  it('l’ajout s’arrête à son plafond (VDM 63 l.149)', () => {
     expect(invoquer({ countParDR: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
   });
 
-  it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 08 l.374)', () => {
+  it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 51 l.136)', () => {
     const indice = (sl: number) => {
       const avant = invoques().length;
       return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indiceParDR: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
@@ -242,7 +241,7 @@ describe('la perte de Blessures hors coup', () => {
   });
 });
 
-describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', () => {
+describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.163 ; LRCC 23 l.69)', () => {
   const lancerTout = (qui: string, sur: string): void => {
     const centre = lu(sur).pos!;
     applyCast(g, banc.setState, PASSE, lu(qui), [lu(sur)], SORT_COMPLET, incantation(), false, undefined, { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } });
@@ -266,7 +265,7 @@ describe('ce qu’un Sort garde cesse ensemble (LDB 46 l.160 ; LRCC 23 l.69)', (
   });
 });
 
-describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
+describe('l’invocation hors combat (LDB 46 l.96, l.163)', () => {
   const enScene = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const lancerHorsCombat = (): number => {
     const lanceur = structuredClone(lu('lanceur')) as Combatant;
@@ -302,7 +301,7 @@ describe('l’invocation hors combat (LDB 46 l.93, l.160)', () => {
   });
 });
 
-describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)', () => {
+describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)', () => {
   const HEURE = { ...SORT_DE_ZONE, id: 'heure-du-banc', target: { kind: 'self' }, duration: { kind: 'clock', value: 1, unite: 'hours' } } as never as SpellData;
   const posees = () => g().scene!.entities.filter((e) => e.creature?.id === CREATURE);
   const finDe = () => g().journal.filter((e) => JSON.stringify(e).includes('"finDInvocation"')).length + (g().battle?.log.filter((l) => JSON.stringify(l).includes('"finDInvocation"')).length ?? 0);
@@ -330,7 +329,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
   });
 
-  it.each(['en scène', 'au combat'])('%s, chacune joue une fois le déclencheur de son arrivée, et elle seule (VDM 02 l.655 ; LDB 50 l.94)', (ou) => {
+  it.each(['en scène', 'au combat'])('%s, chacune joue une fois le déclencheur de son arrivée, et elle seule (VDM 12 l.295 ; LDB 50 l.94)', (ou) => {
     enExploration();
     if (ou === 'au combat') g().lancerLeCombat('enc');
     const arrivee = { op: 'effetsDeclenches', effects: [{ trigger: 'onInvocation', on: 'invocation', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'extenue' } }] } } }] };
@@ -343,7 +342,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect(fatigues()).toEqual([1, 1]);
   });
 
-  it('appelée hors de toute scène, elle attend la première et s’y pose sans combat ; née d’un Sort en Rounds, elle est perdue (VDM 02 l.773)', () => {
+  it('appelée hors de toute scène, elle attend la première et s’y pose sans combat ; née d’un Sort en Rounds, elle est perdue (VDM 13 l.9)', () => {
     enExploration();
     banc.setState({ enSceneDepuis: null });
     lancerEnScene(HEURE);
@@ -430,7 +429,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);
   });
 
-  it('sans durée, celle qu’un Sort a fait naître reste en scène ; celle que rien ne tient au-delà du combat s’en va (VDM 02 l.428 ; EDOC 13 l.443)', () => {
+  it('sans durée, celle qu’un Sort a fait naître reste en scène ; celle que rien ne tient au-delà du combat s’en va (VDM 12 l.70 ; EDOC 104 l.52)', () => {
     enExploration();
     g().lancerLeCombat('enc');
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { spellId: HEURE.id, label: 'sans durée' });
@@ -505,7 +504,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
   });
 });
 
-describe('les capacités de la créature (VDM 09 l.433)', () => {
+describe('les capacités de la créature (VDM 57 l.197)', () => {
   it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
     const c = combattantDeTest({ id: 'c', camp: 'ennemis' });
     expect(inattaquable(c, CAT)).toBe(false);
@@ -529,7 +528,7 @@ describe('les capacités de la créature (VDM 09 l.433)', () => {
     const heros = lu('lanceur'), cible = lu('cible');
     cible.pos = { x: 2, y: 1 };
     const viseParLIA = () => adversairesDe({ enemy: heros, heroes: [cible], catalogue: CAT }).length;
-    const balaye = () => cleaveTargets(objetDuNarratif(g().campaignNarratif, CAT), g().scene, g().battle!, heros, [], CAT).length;
+    const balaye = () => cleaveTargets({ ...g(), battle: g().battle! }, heros, []).length;
     const offensif = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as never as SpellData;
     const clic = () => combatantClickActs(g, cible);
     const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, clic()];
@@ -546,7 +545,7 @@ describe('les capacités de la créature (VDM 09 l.433)', () => {
   });
 });
 
-describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 09 l.433)', () => {
+describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 57 l.197)', () => {
   it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
     const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
@@ -578,7 +577,7 @@ describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)'
   });
 });
 
-describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 46 l.119)', () => {
+describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 46 l.122)', () => {
   it('le meilleur bonus et la pire pénalité portent seuls', () => {
     for (const [id, amount] of [['zone-du-banc', 1], ['prise-du-banc', 2], ['zone-du-banc', -1], ['prise-du-banc', -3]] as const)
       applyOps(lu('lanceur'), [{ op: 'tantQue', when: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
@@ -589,7 +588,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
   });
 });
 
-describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.494-496)', () => {
+describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () => {
   const lancer = (): Combatant => {
     applyCast(g, banc.setState, PASSE, lu('lanceur'), [lu('cible')], SORT_DE_PRISE, incantation(), false, undefined, {});
     return garanti(invoques()[0], VER, 'créature invoquée');
@@ -630,7 +629,7 @@ describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.494-496)', () =>
     expect([avant - lu('cible').wounds.current, lu('cible').activeEffects?.some((e) => e.suffocates)]).toEqual([1, false]);
   });
 
-  it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 11 l.507)', () => {
+  it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 69 l.269)', () => {
     const ver = lancer(), cible = lu('cible');
     const objet = (id: string, over: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id, ...over });
     cible.items = [

@@ -69,7 +69,7 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     expect(combattreEnAuto(rendu, ['gobelin'], 3, composerLeJeu(JEU_DU_ROGUELITE.composition))).toEqual(combattreEnAuto(temoin, ['gobelin'], 3, composerLeJeu(JEU_DU_ROGUELITE.composition)));
   });
 
-  it('désarmer : chaque héros jette la meilleure des voies qu’il peut tenter, qui n’en tente aucune ne la tente pas (LDB 09 l.30 ; EDOC 08 l.27)', () => {
+  it('désarmer : chaque héros jette la meilleure des voies qu’il peut tenter, qui n’en tente aucune ne la tente pas (LDB 09 l.30 ; EDOC 050 l.9)', () => {
     const [soldat, chasseur] = groupe();
     expect(voiesTentables(soldat, DESARMER.flux)).toEqual([]);
     expect(voiesTentables(soldat, FOUILLE.flux).map((v) => v.skill?.id)).toEqual(['perception']);

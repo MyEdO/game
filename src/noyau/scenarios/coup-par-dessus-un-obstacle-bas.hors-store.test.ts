@@ -26,7 +26,7 @@ import { COND, poserLEtat } from '../../engine/conditions';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
- * Décision du 2026-11-13 (#4105, commentaire 6849608906) ; AA 10 l.48 ; LDB 14 l.72 ; LDB 14 l.86.
+ * Décision du 2026-11-13 (#4105, commentaire 6849608906) ; AA 76 l.39 ; LDB 14 l.72 ; LDB 14 l.86.
  * Plan `courDeFerme`, combattants posés par `placeCombatant`.
  */
 let banc: Banc;
@@ -241,7 +241,7 @@ describe('#4291 — le couvert du coup porte sur son passage, dans les deux sens
   });
 });
 
-describe('#4212 — qui ne se sert pas de sa Structure en perd le couvert (AA 10 l.23)', () => {
+describe('#4212 — qui ne se sert pas de sa Structure en perd le couvert (AA 76 l.15)', () => {
   it.each([COND.surpris, COND.inconscient])('%s derrière le muret : aucune ligne, en mêlée comme au tir', (etat) => {
     const { H, E, poser } = duel();
     poser(H, aLEst(3));

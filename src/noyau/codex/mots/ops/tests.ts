@@ -35,7 +35,7 @@ export const MOTS_DES_TESTS = {
     if (o.comptePour !== undefined) return t('codex.op.deCompte', { de: String(o.comptePour).padStart(2, '0'), quoi, contexte }) + pendant(o, cat);
     return t(o.illimite ? 'codex.op.jetonDInversion.illimite' : 'codex.op.jetonDInversion', { quoi, contexte }) + prix + (o.cessible ? t('codex.op.jetonDInversion.cessible') : '');
   },
-  freeReroll: (o, cat) => o.tables ? t('codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('tables', { id }, undefined, cat)).join(', ') }) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
+  freeReroll: (o, cat) => o.tables ? t('codex.op.relanceGratuite.tables', { noms: o.tables.map((id) => refLabel('effectTables', { id }, undefined, cat)).join(', ') }) : o.contreLui ? t('codex.op.relanceGratuite.contreLui') : (o.skills
     ? t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec.competence' : 'codex.op.relanceGratuite.competence', { noms: o.skills.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') })
     : t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec' : 'codex.op.relanceGratuite'))
     + (o.domains ? t('codex.op.relanceGratuite.domaines', { domaines: listeEt(o.domains.map((id) => refLabel('domains', { id }, undefined, cat))) }) : '')

@@ -10,7 +10,7 @@ import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 import { groupMatch } from '../groups';
 
 /** Les Qualités d'artisanat de `c`, sans celles que lui confère une matière, qui a son prix, ni sa malédiction. LDB 60 l.11 ;
- *  ZI 13 l.815, l.854 ; VDM 12 l.786 */
+ *  ZI 48 l.63, l.101 ; VDM 78 l.13 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
   qualitesDeLObjet(c && { ...c, qualities: (c.qualities ?? []).filter((q) => { const fiche = entreeDe('qualities', q.id, cat); return !fiche?.matiere && !fiche?.malediction; }) }, cat).filter((r) => r.data?.subType === 'objet');
 
@@ -37,7 +37,7 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 13 l.762-772 ; HEPG 09 l.186 */
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-21 ; HEPG 09 l.186 */
 export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
 
 /** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
@@ -48,7 +48,7 @@ export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): Lign
   });
 
 /** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
- *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 13 l.762-772, l.807-817, l.854 */
+ *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 48 l.11-21, l.55-65, l.101 */
 export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): (OrigineDeLaMatiere & { unites: number; prix: number })[] {
   const unites = Math.max(1, encDeLObjet(i, cat));
   return (i.qualities ?? []).flatMap((q) => {
@@ -78,12 +78,12 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 04 l.343, l.347 ; HEPG 09 l.68-89 */
+/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 21 l.341, l.345 ; HEPG 09 l.68-89 */
 export const saitForger = (groupes: readonly string[], qualites: readonly { id: string }[], cat: Catalogue): boolean =>
   qualites.every(({ id }) => entreeDe('qualities', id, cat)?.forgeeParGroupes?.some((g) => groupMatch(g, groupes, cat)) ?? true);
 
 /** Les Qualités de polarité `polarite` qu'on peut encore choisir pour l'objet `c` : celles d'un ouvrage d'Artisanat
- *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */
+ *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 21 l.109, l.113 */
 export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): string[] {
   const { atouts, defauts } = qualitesDArtisanat(cat);
   const portees = new Set(qualitesDeLObjet(c, cat).map((r) => r.id));
@@ -91,7 +91,7 @@ export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier,
 }
 
 /** Les Bienfaits ou les Méfaits (`part`) qui vont à l'objet `it` (`vaALObjet`), une fois par valeur que l'Indice propose.
- *  VDM 02 l.410 ; VDM 12 l.786 */
+ *  VDM 12 l.52 ; VDM 78 l.13 */
 export const partsAuChoix = (part: PartDeMalediction, it: ItemInstance, cat: Catalogue): QualityInstance[] =>
   collectionDuCatalogue('qualities', cat)
     .filter((q) => q.malediction === part)

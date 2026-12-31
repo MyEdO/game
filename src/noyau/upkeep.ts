@@ -8,11 +8,11 @@
  *
  * Par journée écoulée et par héros (#T3 — cascade RAW) :
  *  1. repas sur le garde-manger du jour, le Talent d'un des siens (`nourrisDuJour`), la cale du navire à bord en mer, le sac (LDB 66 l.20) sinon, ou faim
- *     (LDB 18 l.337-343) — cf. `engine/provisions` ;
+ *     (LDB 18 l.335-341) — cf. `engine/provisions` ;
  *  2. cycle du minuit des MALADIES, puis leur vie jusqu'au minuit suivant (LDB 20 : temps CALENDAIRE, repos ou pas) —
  *     `dailyDiseaseUpkeep` ; jusqu'à ce minuit, elles ont vécu au pas de l'horloge (`vivreLesMaladiesDuPas`) (+ soins d'un soignant du groupe ou d'un veilleur de la scène où le groupe se tient
  *     depuis le début de la journée soldée, `enSceneDepuis`, `veilleursDeLaScene`, LDB 09 l.265) ;
- *  3. CONVALESCENCE des Blessures critiques (LDB 18 l.222 : « un nombre de jours égal à 30 – votre Bonus d'Endurance »,
+ *  3. CONVALESCENCE des Blessures critiques (LDB 18 l.220 : « un nombre de jours égal à 30 – votre Bonus d'Endurance »,
  *     calendaire) — `tickTraumaRecovery`.
  *  4. effets du RÉVEIL authorés en DONNÉE (`onWake`, le jour d'une nuit jouée) — `fireWakeTriggers`
  *     (noyau/clockHooks), sans code par KIND de porteur.
@@ -22,7 +22,7 @@
  *     Salzenmund 65 l.74-95.
  * Par journée et par bête ou serviteur possédé (`betesEntretenues`), à sa place (`placesDesBetes`) : pour la bête, pitance, écurie
  * (celle d'une Entreprise, `ecuriesDEntreprise`, puis celle du lieu ou de l'auberge), soins ou négligence ; plaies, maladies, récupération.
- * AA 09 l.13-15, l.167 ; LDB 66 l.14 ; LDB 20 l.10-14 ; LSS 41 l.45
+ * AA 66 l.7-9, AA 70 l.29 ; LDB 66 l.14 ; LDB 20 l.10-14 ; LSS 41 l.45
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
  * mutations à cadence quotidienne des suppléments passent par leurs effets `onHorloge`, que joue l'avance de l'horloge.)
  *
@@ -74,7 +74,7 @@ import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
 import { compagnieParId } from './compagnies';
 
-/** Ce que la nuit qui finit à l'aube du jour `d` fait à chaque dormeur, et le camp de chaque compagnie. LDB 18 l.296 */
+/** Ce que la nuit qui finit à l'aube du jour `d` fait à chaque dormeur, et le camp de chaque compagnie. LDB 18 l.294 */
 const passerLAube = (ent: Entretien, d: number): void => {
   const aube = d * MINUTES_PER_DAY + ent.minuteDAube;
   const dormeurs: Combatant[] = [];
@@ -82,7 +82,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
     const { heros } = entree.membre;
     const borne = lieuALaBorne(entree.membre, aube);
     if (absent(ent, heros) || d <= vecuDe(ent, heros.id).aube) continue;
-    // LDB 18 l.296 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
+    // LDB 18 l.294 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
     const service = borne ? entree.services.get(borne) : undefined;
     if (borne && (!service?.couchage || aubeApresNuits(borne.depuis, 1, ent.cat) > aube)) continue;
     const prise = service?.couchage ? { lodging: service.couchage, food: 'rien' } as const : null;
@@ -104,17 +104,17 @@ const passerLAube = (ent: Entretien, d: number): void => {
       ent.derniereNuitDuGroupe = d;
     }
   }
-  // LDB 18 l.296 ; #7726
+  // LDB 18 l.294 ; #7726
   const duGroupe = idsDesBetesDuGroupe(ent);
   for (const { heros, lieu, compagnie } of betesALaBorne(ent, aube)) {
     if (d <= vecuParLaCompagnie(ent, compagnie).aube || duGroupe.has(heros.id) || inBattleId(ent.bataille, heros.id) || !(lieu ? aubeApresNuits(lieu.depuis, 1, ent.cat) <= aube : ent.compagniesAuMonde.has(compagnie))) continue;
     dormirLaBete(ent, heros, d);
   }
   ent.set({ possessions: possessionsDesBetesTouchees(ent.get()) });
-  ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs));
+  ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs, aube));
   camper(ent, d, aube);
 };
-/** Les Tests du camp de chaque compagnie au monde ; le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.554 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
+/** Les Tests du camp de chaque compagnie au monde ; le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
 const camper = (ent: Entretien, d: number, aube: number): void => {
   for (const compagnie of ent.compagniesAuMonde) {
     const campeurs = ent.servicesDeLaReserve.flatMap(({ membre }) =>
@@ -194,7 +194,7 @@ const vivreLeJour = (ent: Entretien, d: number): void => {
  *  MyEdO/game#5803, MyEdO/game#6112) : joués d'office dans l'itération de l'aube pour une autre compagnie que celle du groupe, remis à `onCamp` pour
  *  la sienne (MyEdO/game#5859). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un membre hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
- *  Une bête ou un serviteur du groupe (`betesALEntretien`) dort avec lui ; tout autre que l'entretien suit, à l'aube (LDB 18 l.296, MyEdO/game#7726).
+ *  Une bête ou un serviteur du groupe (`betesALEntretien`) dort avec lui ; tout autre que l'entretien suit, à l'aube (LDB 18 l.294, MyEdO/game#7726).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un membre hors du groupe
  *  (`estMembreHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`) ; celles d'un repas
@@ -232,6 +232,8 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   debiterLesCarnets(ent);
   if (entretienDu) suitesDeLEntretien(ent, gardees, reposDesGardes);
   ecrireLesLignes(get, lines);
+  // Ce qu'une aube déjà passée a posé peut être échu à l'heure courante.
+  lines.push(...purgeClockEffects(get, set));
   if (entretienDu) for (const id of ent.compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585

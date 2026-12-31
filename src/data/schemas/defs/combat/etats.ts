@@ -36,18 +36,18 @@ const recoverSchema = nommerChamps(z.strictObject({
   form: stakeFormSchema,
   /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
   parDR: perSLSchema.optional(),
-  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.674 */
+  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 70 l.25 */
   aLaReussite: z.number().int().min(0).optional(),
-  /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.489 */
+  /** Le total de DR du Test étendu qui retire l'État entier. MDG 67 l.27 */
   ...cibleEtendueSchema.partial().shape,
-  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.674 */
+  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 70 l.25 */
   rounds: z.number().int().min(1).optional(),
-  /** MDG 12 l.331-350 ; MSRC 12 l.262-264 */
+  /** MDG 56 l.135-154 ; MSRC 39 l.255-257 */
   ensuite: executeesDe().optional(),
-  /** SWC 05 l.101 ; EDOC 07 l.284 ; EW 17 l.20 */
+  /** SWC 05 l.101 ; EDOC 044 l.103 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
   exige: exigenceDeSortieSchema.optional(),
-  /** L'autre Test qui retire l'État entier. EDOC 07 l.182 */
+  /** L'autre Test qui retire l'État entier. EDOC 043 l.47 */
   autrement: autreSortieSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
@@ -70,7 +70,7 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
-    /** MDG 13 l.586 ; MDG 13 l.698-754 */
+    /** MDG 68 l.24 ; MDG 70 l.49-102 */
     localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
@@ -90,10 +90,10 @@ const doc = document(
     resolveHeals: z.number().int().min(1).optional(),
     /** LDB 16 l.74 ; CRB 042 l.103 */
     bloqueLeSoinAZero: z.literal(true).optional(),
-    /** LDB 62 l.250 ; CRB 086 l.234 */
+    /** LDB 62 l.248 ; CRB 086 l.234 */
     blessureRetenueParPion: z.literal(true).optional(),
     retireParSoins: retireParSoinsSchema.optional(),
-    /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.250. */
+    /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.248. */
     persistsAfterCombat: z.boolean().optional(),
     /** LDB 16 l.105 */
     aStabiliserAvantLeRepos: z.literal(true).optional(),
@@ -101,11 +101,11 @@ const doc = document(
     renduParLeRepos: z.literal(true).optional(),
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
-    /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
+    /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11. */
     aLaSortie: executeesDe().optional(),
-    /** MDG 13 l.725 */
+    /** MDG 70 l.74 */
     sansVirage: z.literal(true).optional(),
-    /** EDOC 07 l.280, l.284 */
+    /** EDOC 044 l.99, l.103 */
     aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
@@ -113,13 +113,13 @@ const doc = document(
     delitDeLeFrapper: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
-    /** EDOC 12 l.170-192 ; #3045 */
+    /** EDOC 084 l.119-141 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 85 l.174 ; VDM 10 l.146 */
+    /** LDB 85 l.174 ; VDM 61 l.25 */
     typeDeDegats: ref('damageType').optional(),
-    /** MDG 13 l.586 ; EER 014 l.68 */
+    /** MDG 68 l.24 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),
-    /** EDOC 07 l.255-280 ; EW 17 l.24-28 ; EW 19 l.139 */
+    /** EDOC 044 l.74-99 ; EW 17 l.24-28 ; EW 19 l.139 */
     reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
   },

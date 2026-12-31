@@ -1,4 +1,4 @@
-/** Un décor ou une porte de la scène que vise un Sort : son corps parmi les cibles, et la place où il se pose. LDB 47 l.267, l.392 ; VDM 08 l.403 */
+/** Un décor ou une porte de la scène que vise un Sort : son corps parmi les cibles, et la place où il se pose. LDB 47 l.265, l.390 ; VDM 51 l.165 */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { emprisePlanTournee, empriseLocaleM, type PropData } from '../../data/schemas/props.types';
@@ -35,7 +35,7 @@ export function fermetureDe(scene: Scene, id: string, cat: Catalogue): Fermeture
   return batie && { p: verrousDe(batie), ouvert: porteBatieOuverte(scene, batie), batie };
 }
 
-/** Le corps inanimé de l'arête `w` de `scene`, sur son arête. VDM 09 l.302 */
+/** Le corps inanimé de l'arête `w` de `scene`, sur son arête. VDM 57 l.66 */
 export function corpsDeLArete(scene: Scene, w: WallSeg, cat: Catalogue): Combatant {
   const apparence = garanti(entreeDeLaCollection(cat['structureAppearance.json'] ?? [], apparenceDArete(scene, w), cat), idDeLaStructure(w), 'apparence de l’arête');
   return { ...inanimateCombatant({ id: idDeLaStructure(w), label: apparence.label, refId: apparence.id, bodyShape: 'structure' }, cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: w.z ?? 0 } };
@@ -77,7 +77,7 @@ export const montrerLEntite = (scene: Scene, id: string): Scene => ({
 /** `scene` hors du décor `id` et de ce qu'il porte. */
 export const sansLeDecor = (scene: Scene, id: string): Scene => ({ ...scene, entities: scene.entities.filter((e) => e.id !== id && e.sur !== id) });
 
-/** Le décor `id` tient-il en `to` : chaque case de son empreinte y est praticable, hors de lui-même et de ce qu'il porte ? VDM 08 l.403 */
+/** Le décor `id` tient-il en `to` : chaque case de son empreinte y est praticable, hors de lui-même et de ce qu'il porte ? VDM 51 l.165 */
 export function decorTientEn(scene: Scene, id: string, to: Pt, cat: Catalogue): boolean {
   const ent = decorDeLaScene(scene, id);
   if (!ent) return false;
@@ -91,7 +91,7 @@ export function propEnFeu(scene: Pick<Scene, 'flags'>, e: SceneEntity, cat: Cata
   return prop?.light?.feu && leFeuBrule(scene, e.id) ? prop : undefined;
 }
 
-/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 10 l.406-408 */
+/** La largeur de la flamme du décor `e`, en mètres : celle de la primitive de son type qui émet, à son échelle ; 0 sans elle. VDM 63 l.164-166 */
 export function largeurDeLaFlammeM(e: SceneEntity, cat: Catalogue): number {
   const flamme = entreeDe('props', e.decor?.id, cat)?.volume.primitives.find((p) => p.emet);
   if (!flamme) return 0;

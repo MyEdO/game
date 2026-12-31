@@ -5,7 +5,7 @@
     "label": "Ambition à court terme",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -28,7 +28,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 39,
-      "note": "LDB 05 l.738-740, l.773-777, l.795"
+      "note": "LDB 06 l.422-424, l.455-459, l.477"
     },
     "portee": "heros",
     "coeurs": {
@@ -72,7 +72,7 @@
     "label": "Ambition à long terme",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -87,7 +87,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 41,
-      "note": "LDB 05 l.779-787, l.797-799"
+      "note": "LDB 06 l.461-469, l.479-481"
     },
     "alsoIn": [
       {
@@ -137,7 +137,7 @@
     "label": "Ambition de groupe à court terme",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -152,7 +152,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 41,
-      "note": "LDB 05 l.814-823, l.837"
+      "note": "LDB 06 l.496-505, l.519"
     },
     "portee": "groupe",
     "coeurs": {
@@ -187,7 +187,7 @@
     "label": "Ambition de groupe à long terme",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -202,7 +202,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 42,
-      "note": "LDB 05 l.825-833, l.839-841"
+      "note": "LDB 06 l.507-515, l.521-523"
     },
     "alsoIn": [
       {

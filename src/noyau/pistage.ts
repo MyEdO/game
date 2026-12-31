@@ -61,7 +61,7 @@ function avertie(s: EnJeu, id: IdDeCompagnie, proie: IdDeCompagnie): boolean {
 }
 
 /** La Difficulté `declaree` de suivre la proie `proie` pour `pisteur`, à l'odorat s'il le possède (spécialité), telle que la fixe celui de
- *  ses membres debout qui s'y prête le mieux. PUR. VDM 07 l.153 */
+ *  ses membres debout qui s'y prête le mieux. PUR. VDM 43 l.28 */
 function difficulteDeLaPiste(s: EnJeu, proie: IdDeCompagnie, pisteur: Combatant, declaree: Difficulty): Difficulty {
   const cat = catalogueDu(s);
   const { skill } = testDeRegle(REGLE, 'pister', cat);

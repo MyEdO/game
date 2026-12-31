@@ -1,13 +1,13 @@
 """Données des tapis d'Ubersreik (#7264) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère.
 
-- ceux que vend un marchand d'Arabie, dont Malasa Nusa à la Bourse aux Grains (Livre d'Ubersreik, ch. 04 l.324-331) :
+- ceux que vend un marchand d'Arabie, dont Malasa Nusa à la Bourse aux Grains (BIU 14 l.29-36) :
   `tapis-d-arabie`, `tapis-aux-etoiles` ;
 - ceux qu'on tisse au pays : `tapis-raye`, `chemin-de-couloir`, `natte-de-jonc` ;
 - celui qu'on rapporte de la chasse : `peau-d-ours`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.324-331",)
+REFERENCES = ("BIU 14 l.29-36",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

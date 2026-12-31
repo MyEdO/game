@@ -1,7 +1,7 @@
 /**
  * LE RAGOT SELON LA TAILLE DU LIEU (règle `ragot-selon-la-taille`, MyEdO/game#5480 lot E-b) : la règle posée, le Test
  * d'une Activité qui lit la Taille du lieu (`tailleDuLieu`) la reçoit, figée, du lieu du groupe ; sans la règle ou sans
- * Taille au lieu, le modificateur ne s'applique pas. Lustria 88 l.9 ; LDB 23 l.118
+ * Taille au lieu, le modificateur ne s'applique pas. Lustria 88 l.9 ; LDB 23 l.116
  */
 import { describe, expect, it } from 'vitest';
 import { colonieDeBanc, EXPERT, REGLE_TAILLE } from './colonie-lustrienne.testkit';

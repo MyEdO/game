@@ -1,4 +1,4 @@
-/** LES PERTES DE CARACTÉRISTIQUE au profil : leur pose et ce qui s'en regagne. MSRC 16 l.88-97 ; LRCC 23 l.303 */
+/** LES PERTES DE CARACTÉRISTIQUE au profil : leur pose et ce qui s'en regagne. MSRC 55 l.31-40 ; LRCC 23 l.303 */
 import type { Combatant } from './types';
 import { entreeDeFait, type Applique } from './faits';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -8,7 +8,7 @@ import { caracDeProfil, solderLesPertes } from './characteristics';
 import { campOf } from './relations';
 import type { SourceDuFait } from './journal';
 
-/** La perte permanente de Caractéristique `op`, jamais sous 0 au profil (`caracDeProfil`). MSRC 16 l.88-97 */
+/** La perte permanente de Caractéristique `op`, jamais sous 0 au profil (`caracDeProfil`). MSRC 55 l.31-40 */
 export function perdreDeLaCaracteristique(
   c: Combatant, op: Omit<Extract<GameOp, { op: 'charDamage' }>, 'amount'> & { amount: number }, source: SourceDuFait | undefined, cat: Catalogue,
 ): Applique {

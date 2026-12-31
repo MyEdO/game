@@ -46,7 +46,7 @@ export const ALEAS_DE_FIXTURE = {
   entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, descRef: massBattle.hazards.entries[0].descRef, source: SOURCE_DE_LA_BATAILLE })),
 };
 /** La table des Puissances de bataille d'une fixture, posée par la bibliothèque de l'hôte : la force égale 50 contre 50,
- *  et l'écrasante 160 contre 30, qui décide l'issue (l.47) d'une rencontre résumée. ADE II 08 l.28-34 */
+ *  et l'écrasante 160 contre 30, qui décide l'issue (l.47) d'une rencontre résumée. ADE II 27 l.14-20 */
 export const BATAILLE_DE_FIXTURE = {
   id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
   puissanceDeBase: 50, provenanceDeLaBase: { source: SOURCE_DE_LA_BATAILLE },

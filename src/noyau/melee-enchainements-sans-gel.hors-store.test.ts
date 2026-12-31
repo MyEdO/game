@@ -1,7 +1,7 @@
 /**
  * Mêlée de héros manuels, Deux armes, balayage, Frénésie (#1765) : 25 combats par siège, sans siège MJ et
  * sous siège MJ, pilotés par les portes que la carte et les fenêtres offrent. Aucun combat ne gèle.
- * LDB 10 l.767-773, LDB 85 l.362, LDB 21 l.33.
+ * LDB 10 l.763-769, LDB 85 l.362, LDB 21 l.33.
  */
 import { campOf } from '../engine/relations';
 import { elanFixe } from '../engine/elan.testkit';

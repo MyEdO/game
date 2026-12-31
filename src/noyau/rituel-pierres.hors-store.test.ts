@@ -1,4 +1,4 @@
-/** Rituels des malédictions, des pierres de pouvoir, des pierres gardiennes et des pierres d’ogham. VDM 02 l.390-426, l.535-614, l.696-744 */
+/** Rituels des malédictions, des pierres de pouvoir, des pierres gardiennes et des pierres d’ogham. VDM 12 l.33-68, l.175-254, l.329-374 */
 import { describe, it, expect } from 'vitest';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -46,7 +46,7 @@ import {
   avecPresents,
 } from './rituel.testkit';
 
-describe('Créer une pierre de pouvoir (VDM 02 l.535-547, l.769-777)', () => {
+describe('Créer une pierre de pouvoir (VDM 12 l.175-187, VDM 13 l.5-13)', () => {
   it.each([[['feu'], undefined, 'rubis-igne'], [['feu', 'mort'], 'mort', 'mortegemme']] as const)('en Activité, un sorcier de %j l’accomplit seul à une Jonction, au quart du NI, et reçoit la pierre de son Domaine', (domaines, choisi, pierre) => {
     const { banc, id } = ouvrir({ sorts: [PIERRE], domaines: [...domaines] });
     const avant = [activites(banc), banc.getState().gameTime];
@@ -116,7 +116,7 @@ describe('Créer une pierre de pouvoir (VDM 02 l.535-547, l.769-777)', () => {
     expect([etape(banc), rituelAuJournal(banc), heros(banc).focus]).toEqual([undefined, 1, undefined]);
   });
 
-  it('un lanceur qui n’a plus le Talent d’un Domaine du Rituel appris ne l’accomplit plus (VDM 02 l.381)', () => {
+  it('un lanceur qui n’a plus le Talent d’un Domaine du Rituel appris ne l’accomplit plus (VDM 12 l.23)', () => {
     const { banc, id } = enScene(2);
     heros(banc).talents = heros(banc).talents.map((x) => (x.talentId === 'magie-des-arcanes' ? { ...x, spec: 'dhar' } : x));
     expect(motif(banc, id)).toBe('rituelHorsDomaine');
@@ -125,13 +125,13 @@ describe('Créer une pierre de pouvoir (VDM 02 l.535-547, l.769-777)', () => {
     expect(motif(banc, id), 'un effet qui ouvre le Rituel tient lieu de Talent').not.toBe('rituelHorsDomaine');
   });
 
-  it('Lier un esprit à une pierre de pouvoir est aussi réduit de moitié à une Jonction (VDM 02 l.738)', () => {
+  it('Lier un esprit à une pierre de pouvoir est aussi réduit de moitié à une Jonction (VDM 12 l.370)', () => {
     const ni = (magie?: object) => { const { banc } = enScene(0, magie); const s = banc.getState(); const sort = sortDe(banc, 'lier-un-esprit-a-une-pierre-de-pouvoir'); return niSansFocalisation(sort, heros(banc), {}, s.catalogue, niModsDuRituel(s, heros(banc), sort)); };
     expect([ni(), ni(JONCTION), ni({ phenomena: [{ id: 'portail-magique' }] }), ni({ phenomena: [{ id: 'cercle-d-oghams' }] })]).toEqual([32, 16, 16, 32]);
   });
 });
 
-describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
+describe('L’objet que vise un Rituel (VDM 12 l.366-374)', () => {
   const LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   const rubis = (b: Banc) => heros(b).items!.filter((i) => i.trappingId === 'rubis-igne');
   /** Un esprit semblable à un élémentaire mineur, devant le lanceur. */
@@ -168,7 +168,7 @@ describe('L’objet que vise un Rituel (VDM 02 l.734-744)', () => {
   });
 });
 
-describe('Art de la malédiction, Lever une malédiction (VDM 02 l.390-410, l.696-714)', () => {
+describe('Art de la malédiction, Lever une malédiction (VDM 12 l.33-52, l.329-346)', () => {
   const ART = 'art-de-la-malediction', LEVER = 'lever-une-malediction', DECRYPTER = 'decrypter-une-malediction';
   const objet = (b: Banc, id: string) => heros(b).items!.find((i) => i.trappingId === id)!;
   const ids = (b: Banc, id: string) => objet(b, id).qualities.map((q) => q.id);
@@ -205,7 +205,7 @@ describe('Art de la malédiction, Lever une malédiction (VDM 02 l.390-410, l.69
     expect(ids(banc, 'corde')).toEqual([]);
   });
 
-  it('échoué, il détruit l’objet (l.408), pas les autres', () => {
+  it('échoué, il détruit l’objet (VDM 12 l.50), pas les autres', () => {
     const { banc, id } = maitre(ART, ['epee', 'corde']);
     banc.actions.focaliserLeSort(id, ART);
     jouer(banc, objet(banc, 'epee').uid);
@@ -226,7 +226,7 @@ describe('Art de la malédiction, Lever une malédiction (VDM 02 l.390-410, l.69
     draineCascade(b.getState);
   };
 
-  it('ne se lève que d’un objet que « Décrypter une malédiction » a révélé maudit (l.708), et l’arme reste Magique', () => {
+  it('ne se lève que d’un objet que « Décrypter une malédiction » a révélé maudit (VDM 12 l.340), et l’arme reste Magique', () => {
     const { banc, id } = maitre(LEVER, ['epee-de-retenue', 'dague-voleuse-de-chance']);
     heros(banc).spells!.push(DECRYPTER);
     expect(refus(banc, LEVER), 'su maudit autrement ne suffit pas').toBe('sansObjetVise');
@@ -263,7 +263,7 @@ describe('Art de la malédiction, Lever une malédiction (VDM 02 l.390-410, l.69
   });
 });
 
-describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.586-600)', () => {
+describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 12 l.226-240)', () => {
   const OGHAM = 'graver-une-pierre-d-ogham';
   const graveur = () => {
     const ouvert = lanceurDe(OGHAM, [['art', 'gravure']], ['bloc-de-granite']);
@@ -306,7 +306,7 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.5
   });
 });
 
-describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
+describe('Une pierre de pouvoir est une Qualité (VDM 77 l.22-29)', () => {
   const FICTIVE = 'pierre-fictive', LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   poserLeDataset('trappings', (livre) => [...livre, { ...livre.find((t) => t.id === 'rubis-igne')!, id: FICTIVE, label: 'Pierre fictive', qualities: [{ id: 'pierre-de-pouvoir', arg: 'vie' }] }] as never);
   const DOMAINES = { feu: ['l-egide-d-aqshy', 'corps-de-feu'], vie: ['almanach', 'chute-de-feuilles'] } as const;
@@ -331,7 +331,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     return incantationEnCours(b.getState())!.result!.sl;
   };
 
-  it.each(PIERRES)('%s : tenue, le joueur la dépense pour +3 DR à un Sort de sa couleur, et elle se désintègre (l.743)', (p, d) => {
+  it.each(PIERRES)('%s : tenue, le joueur la dépense pour +3 DR à un Sort de sa couleur, et elle se désintègre (VDM 77 l.27)', (p, d) => {
     const sans = tenant(p);
     const base = lancer(sans.banc, sans.id, DOMAINES[d][0], false);
     expect(objets(sans.banc, p), 'non jouée, elle reste').toHaveLength(1);
@@ -340,7 +340,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect(objets(avec.banc, p)).toHaveLength(0);
   });
 
-  it.each(PIERRES)('%s : rien à un Sort d’une autre couleur, ni rangée (l.743)', (p, d) => {
+  it.each(PIERRES)('%s : rien à un Sort d’une autre couleur, ni rangée (VDM 77 l.27)', (p, d) => {
     const autre = tenant(p);
     autre.banc.actions.incanterLeSort(autre.id, DOMAINES[d === 'feu' ? 'vie' : 'feu'][0], autre.id);
     expect(fermeturesDuFlux(autre.banc.getState(), 'cascade', fenetre(autre.banc)).jouerLeModificateur).toBe('nonOffert');
@@ -350,7 +350,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect(fermeturesDuFlux(rangee.banc.getState(), 'cascade', fenetre(rangee.banc)).jouerLeModificateur).toBe('nonOffert');
   });
 
-  it.each(PIERRES)('%s : sa lueur s’éteint au bout d’un an ou deux (l.741)', (p) => {
+  it.each(PIERRES)('%s : sa lueur s’éteint au bout d’un an ou deux (VDM 77 l.26)', (p) => {
     const { banc } = tenant(p);
     banc.actions.avancerLeTemps(60);
     const terme = pierre(banc, p).qualities[0]!.jusquA!;
@@ -361,7 +361,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect(pierre(banc, p).qualities).toEqual([]);
   });
 
-  it.each(PIERRES)('%s : qui a la Seconde Vue l’identifie sans Test (l.741)', (p) => {
+  it.each(PIERRES)('%s : qui a la Seconde Vue l’identifie sans Test (VDM 77 l.26)', (p) => {
     const { banc } = tenant(p);
     pierre(banc, p).identified = false;
     heros(banc).talents = heros(banc).talents.filter((x) => x.talentId !== 'seconde-vue');
@@ -372,7 +372,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect([pierre(banc, p).identified, etape(banc)]).toEqual([undefined, undefined]);
   });
 
-  it.each(PIERRES)('%s : habitée, elle rend Empreint qui la tient, et lui seul (l.744)', (p, _d, talent) => {
+  it.each(PIERRES)('%s : habitée, elle rend Empreint qui la tient, et lui seul (VDM 77 l.28)', (p, _d, talent) => {
     const { banc } = tenant(p, true);
     const empreint = () => effectiveTalents(heros(banc), banc.getState().catalogue).some((x) => x.talentId === talent);
     expect(empreint()).toBe(true);
@@ -380,7 +380,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect(empreint()).toBe(false);
   });
 
-  it.each(PIERRES)('%s : habitée, elle retient un Sort de sa couleur, le libère sans Test à +0 DR, reste entière et l’oublie (l.745)', (p, d) => {
+  it.each(PIERRES)('%s : habitée, elle retient un Sort de sa couleur, le libère sans Test à +0 DR, reste entière et l’oublie (VDM 77 l.29)', (p, d) => {
     const { banc, id } = tenant(p, true);
     const { uid } = pierre(banc, p);
     const [sort] = DOMAINES[d];
@@ -400,7 +400,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect([objets(banc, p).length, pierre(banc, p).sortRetenu]).toEqual([1, undefined]);
   });
 
-  it('créée par son Rituel, elle reçoit un esprit (l.744 ; VDM 02 l.734-744)', () => {
+  it('créée par son Rituel, elle reçoit un esprit (VDM 77 l.28 ; VDM 12 l.366-374)', () => {
     const { banc, id } = ouvrir({ interlude: false, domaines: ['feu'], sorts: [LIER], objets: [] });
     const creer = spellOps(sortDe(banc, 'creer-une-pierre-de-pouvoir').effects, 'caster');
     const deFeu = creer.slice(creer.findIndex((o) => o.op === 'giveTrapping' && o.objet?.id === 'rubis-igne')).slice(0, 1);
@@ -416,7 +416,7 @@ describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
     expect(pierre(banc, 'rubis-igne')).toMatchObject({ etat: { id: 'habite', esprit: 'elementaire-mineur' }, lieurDeLEsprit: id });
   });
 
-  describe('brisée, elle libère son esprit (l.746)', () => {
+  describe('brisée, elle libère son esprit (VDM 77 l.29)', () => {
     const briser = (p: string, lie: boolean) => {
       const { banc, id } = tenant(p, true);
       if (!lie) pierre(banc, p).lieurDeLEsprit = 'parti';

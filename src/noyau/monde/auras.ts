@@ -2,7 +2,7 @@
  * AURAS : les `passive` d'une aura (Trait, Talent, effet actif, passif, Qualité d'un objet porté ou posé au sol) projetés sur chaque
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Sauf `porteurCompris`, le porteur
  * n'est pas touché ; l'émetteur, entité (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
- * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 21 l.91, l.117 ; DPG 26 l.43 ; DPG 34 l.265, l.407
+ * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 21 l.91, l.117 ; DPG 26 l.43 ; DPG 34 l.265, l.407
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -75,7 +75,7 @@ export function aurasDeLActeur(c: Combatant, cat: Catalogue): AuraEmise[] {
     }),
     ...effetsAgissants(c).flatMap((e) => {
       const src = effectRef(e);
-      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 12 l.874
+      const desPassifs = src?.category === 'qualities' ? (e.passive ?? []).flatMap((op) => (op.op === 'aura' ? [de(op, src)] : [])) : []; // VDM 78 l.95
       return [...(e.aura ? [de(e.aura, src)] : []), ...desPassifs];
     }),
     ...passiveMods(c, cat).flatMap(({ op, src }) => (op.op === 'aura' && src?.category !== 'qualities' ? [de(op, src, 'intrinseque')] : [])),
@@ -115,7 +115,7 @@ const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unkno
  *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
  *  propriétaire et ses bêtes liées sont ensemble ; l'op `porteeDuLien` du maître porte l'aura jusqu'à lui, sans son Assistance (HEPG 47 l.127). Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source ; une rune que
  *  plusieurs objets à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet
- *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 ; DPG 33 l.19 ; DPG 34 l.265 */
+ *  pour le camp des héros. ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 83 l.110 ; DPG 33 l.19 ; DPG 34 l.265 */
 export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[], poses: readonly ObjetPose[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> =>
   surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
 
@@ -157,8 +157,8 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
       return ({ aura, rangeM: porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' || aura.affects === 'engages' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
-        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.605
-        if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.530
+        if (aura.affects === 'cavalier' && porteur?.riderId !== c.id) return false; // LDB 48 l.603
+        if (aura.affects === 'engages' && !(porteur && isEngagedWith(porteur, c, cat))) return false; // LDB 48 l.528
         if (aura.cibleVivante && !vivante(c, cat)) return false; // CRB 115 l.96
         if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
         if (aura.siEngage && !(porteur && engagesDe(porteur, combatants, cat).length)) return false;
@@ -180,7 +180,7 @@ function projeterLesAuras(scene: Scene | null, combatants: readonly Combatant[],
 
 /** Les passifs que les `zones` donnent à ceux qu'elles couvrent et concernent (`zoneTargets`), et à ceux d'entre eux qu'elles ont pris
  *  (`BattleZone.pris`, LDB 49 l.31), par id : une seule fois chaque passif d'un même
- *  Sort, sans cumul. VDM 02 l.349-351 ; LDB 46 l.119 */
+ *  Sort, sans cumul. VDM 11 l.86 ; LDB 46 l.122 */
 export function passifsDesZones(scene: Scene | null, combatants: readonly Combatant[], zones: readonly BattleZone[] = [], cat: Catalogue = catalogueDuProcessus()): Map<string, PassiveMod[]> {
   const out = new Map<string, PassiveMod[]>();
   for (const zone of zones) {

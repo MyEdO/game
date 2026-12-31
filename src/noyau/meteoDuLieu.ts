@@ -3,7 +3,7 @@
  * Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : la visibilité du facteur environnemental d'une
  * bataille de masse, puis le jour de voyage terrestre actif, ou l'Étape de la compagnie du groupe au tour de campagne, puis la
  * scène ; en mer, la scène que la traversée a ouverte, puis le jour de mer. Un intérieur n'en a aucun. #2533 c.6071899887 ;
- * EDOC 08 l.82 ; MDG 13 l.162-247 ; ADE II 08 l.317
+ * EDOC 052 l.35 ; MDG 63 l.3-87 ; ADE II 29 l.208
  */
 import { cielPose, cielPoseEnMer, degreDuCiel, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
 import type { BattleState, Jeu, EtatObserve } from './etat';
@@ -43,11 +43,11 @@ import { voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Le ciel du lieu, chaque axe absent quand rien ne le pose, et `subi`, ce que le groupe en subit aux Tests et aux attaques : son
  *  temps, à son créneau (`tempsPenalise`), sinon à toute heure de l'Étape, et sans son abri (`abriTrouve`) ; sans temps, ses
- *  précipitations ; le vent. EDOC 08 l.82 ; MDG 13 l.185 ; Lustria 83 l.48, l.72 */
+ *  précipitations ; le vent. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.48, l.72 */
 export interface MeteoDuLieu extends Ciel {
   subi?: Ciel;
   /** La portée (m) où ce temps borne la vue (`weatherVisibiliteM`), à son créneau ou à toute heure de l'Étape, abri compris.
-   *  EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.52, l.56 */
+   *  EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.52, l.56 */
   visibiliteM?: number;
 }
 
@@ -67,7 +67,7 @@ export function jourDeVoyageActif(plan: Jeu['travelPlan']): TravelRecapDay | und
   return plan.recap ? plan.recap.days[plan.recap.days.length - 1] : plan.log?.[plan.log.length - 1];
 }
 
-/** Le temps du JOUR de voyage actif (EDOC 08 l.52-59), `undefined` hors voyage terrestre ou règle Étapes éteinte. */
+/** Le temps du JOUR de voyage actif (EDOC 052 l.7-14), `undefined` hors voyage terrestre ou règle Étapes éteinte. */
 export function activeDayWeather(etat: Pick<Jeu, 'travelPlan'>): Weather | undefined {
   return jourDeVoyageActif(etat.travelPlan)?.weather?.id;
 }
@@ -81,7 +81,7 @@ export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Par
 
 /** La météo du lieu où se tient la compagnie `compagnie`, celle du groupe par défaut, repliée axe par axe ; vide en
  *  intérieur. Une autre compagnie n'a que son ciel et le temps de son Étape au tour de campagne. Un jour de mer dit ses quatre
- *  axes, jamais un temps de terre ; un temps dit déjà ce qui en tombe. MyEdO/game#7127 ; TOS 28 l.164 ; MDG 13 l.164 */
+ *  axes, jamais un temps de terre ; un temps dit déjà ce qui en tombe. MyEdO/game#7127 ; TOS 28 l.164 ; MDG 63 l.5 */
 export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | undefined = etat.compagnieDuGroupe): MeteoDuLieu {
   const { scene, travelPlan }: Partial<Pick<Jeu, 'scene' | 'travelPlan'>> = compagnie === etat.compagnieDuGroupe ? etat : {};
   const { sea } = travelPlan ?? {};
@@ -107,21 +107,21 @@ export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | unde
 }
 
 /** Le ciel que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
- *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 08 l.82 ; MDG 13 l.185 ; Lustria 83 l.56 */
+ *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.56 */
 export function cielSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Ciel | undefined {
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
 
-/** Les échelles qu'une zone décale, un cran de plus vers la fin. MDG 13 l.226-247 */
+/** Les échelles qu'une zone décale, un cran de plus vers la fin. MDG 63 l.67-87 */
 const ECHELLES: { [A in 'visibilite' | 'vent']: (cat: Catalogue) => Ciel[A][] } = {
   visibilite: (cat) => degresDeLAxe('visibilite', cat).map((v) => v.id).reverse(),
   vent: windForces,
 };
 
 /** Le degré `id` de `axe` tel qu'il est où se tient `c` : décalé du plus fort des crans des zones du combat qui l'ont à leur portée
- *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 13 l.226-247 ; HEPG 46 l.135 */
+ *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 63 l.67-87 ; HEPG 46 l.135 */
 export function cielAlentour<A extends 'visibilite' | 'vent'>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: A, id: Ciel[A]): Ciel[A] {
   const { battle, scene = null } = etat;
   const corps = corpsDe(c);
@@ -138,7 +138,7 @@ export function cielAlentour<A extends 'visibilite' | 'vent'>(etat: Partial<Pick
   return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.findIndex((degre) => degre === id) + plusFort))];
 }
 
-/** Le temps ou la visibilité du lieu de `compagnie` baignent-ils `c` de brume ou de vapeurs ? VDM 08 l.141 */
+/** Le temps ou la visibilité du lieu de `compagnie` baignent-ils `c` de brume ou de vapeurs ? VDM 49 l.22 */
 export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'battle'>>, c: Combatant, compagnie: IdDeCompagnie | undefined): boolean {
   const cat = catalogueDu(etat), { temps, visibilite } = meteoDuLieu(etat, compagnie);
   const degre = cielAlentour(etat, c, 'visibilite', visibilite);
@@ -146,19 +146,19 @@ export function dansLaBrumeDuTemps(etat: EtatDeLaMeteo & Partial<Pick<Jeu, 'batt
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
- *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ;
- *  Lustria 83 l.48, l.56 ; MDG 06 l.261 ; DPG 34 l.183 */
+ *  personne, toutes), et la portée où le temps la borne. SOURCE UNIQUE de l'exploration et du combat. EDOC 052 l.31, l.35 ;
+ *  Lustria 83 l.48, l.56 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function voileDuLieu(etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }, regard: Combatant | null): VoileDeVue {
   const zones = zonesEnJeu(etat);
   const percees = regard && zones?.some((z) => z.vapeur) ? vapeursPercees(regard, catalogueDu(etat)) : null;
   return { fumee: losBlockingTiles(zones, percees), porteeM: meteoDuLieu(etat).visibiliteM };
 }
 
-/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
+/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 21 l.167 */
 export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
   ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
-/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 15 l.247 ; TOS 28 l.164 */
+/** Les météos imposées au jour de mer : celles du navire, puis celles du ciel. MDG 79 l.167 ; TOS 28 l.164 */
 export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'compagnieDuGroupe' | 'gameTime'>): MeteoImposeeDuNavire[] =>
   [...meteosActives(s.vessel?.meteosImposees, s.gameTime), ...cielDe(s, s.compagnieDuGroupe)];
 
@@ -166,7 +166,7 @@ export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'comp
 const AXES_EN_MER: readonly AxeDuCiel[] = ['precipitations', 'temperature', 'visibilite', 'vent'];
 const AXES_A_TERRE: readonly AxeDuCiel[] = ['temps', 'visibilite'];
 
-/** Les valeurs offertes pour `axe` : des temps, ceux que tirent les saisons datées. EDOC 08 l.52-59 ; MDG 13 l.187-299 */
+/** Les valeurs offertes pour `axe` : des temps, ceux que tirent les saisons datées. EDOC 052 l.7-14 ; MDG 63 l.28-136 */
 function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
   const tires = axe === 'temps' && new Set(collectionDuCatalogue('weather', cat).flatMap((s) => (s.debut ? s.entries.map((e) => e.temps?.id) : [])));
   return degresDeLAxe(axe, cat).filter((d) => !tires || tires.has(d.id as Weather)).map((d) => ({ key: d.id, label: dataLabel(d.label) }));

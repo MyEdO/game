@@ -19,7 +19,7 @@ const garanti = (casterId: string, spellId: string, targetId: string) =>
 const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
-  it('Colérique (VDM 10 l.317-325) : un seul palier, envers la personne désignée, avec sa durée', () => {
+  it('Colérique (VDM 63 l.75-83) : un seul palier, envers la personne désignée, avec sa durée', () => {
     const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s, p] } });
     const maintenant = banc.getState().gameTime;
@@ -35,7 +35,7 @@ describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
       .toEqual([{ scale: 'clock', until: maintenant + bfm(w) * 60 }]);
   });
 
-  it('un Sort à durée en Rounds : l’effet dure (BFM) Rounds et porte son identité dissipable (LDB 46 l.158)', () => {
+  it('un Sort à durée en Rounds : l’effet dure (BFM) Rounds et porte son identité dissipable (LDB 46 l.161)', () => {
     const [w, s] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti(w.id, 'ecorce', s.id)));

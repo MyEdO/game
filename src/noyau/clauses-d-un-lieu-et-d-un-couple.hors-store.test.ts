@@ -346,7 +346,7 @@ describe('`concevoir` (LDB 43 l.50 ; CRB 067 l.258)', () => {
     expect(ficheDuPorteur(relu.getState(), 'm')?.enfants).toEqual([enfant]);
   });
 
-  it('né près de qui porte la Malédiction du vieillissement, l’enfant vit un quart de moins, sa fiche le garde et le dit (VDM 09 l.141)', () => {
+  it('né près de qui porte la Malédiction du vieillissement, l’enfant vit un quart de moins, sa fiche le garde et le dit (VDM 55 l.20)', () => {
     const ne = (aura?: object) => {
       const banc = unir(M('p'), F('m'));
       if (aura) applyOps(membre(banc, 'p'), [aura as never], { idNeuf: idsDeTest, auteurId: null, catalogue: banc.getState().catalogue, now: 0 });

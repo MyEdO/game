@@ -39,7 +39,7 @@ export type TermeDeDR = { dr: true | 'incantation' };
 /** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
  *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/tiragesDeFlow.ts`) avant
  *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
- *  (`noyau/effets/ops.lierLaSuite`). MDG 15 l.244. Lue non liée, elle lève. */
+ *  (`noyau/effets/ops.lierLaSuite`). MDG 79 l.164. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
 
 /** La grammaire d'une quantité, paramétrée par les termes de jet qu'elle admet (`J`). */
@@ -61,20 +61,20 @@ export type FormuleDe<J> =
   | { engagedAdvantageGap: true }
   /** Blessures infligées par l'attaque/lancement courant (`ctx.woundsDealt`) — miroir Formula de la
    *  Condition `woundsDealt`. Absorption « Toute attaque qui touche la créature inflige une quantité ÉGALE
-   *  de Dégâts à la victime absorbée » (EDO 11 l.222) : `wounds { amount: { woundsDealt: true } }`. 0 hors contexte. */
+   *  de Dégâts à la victime absorbée » (EDO 82 l.53) : `wounds { amount: { woundsDealt: true } }`. 0 hors contexte. */
   | { woundsDealt: true }
-  /** Dégâts du coup qui cause l'effet, avant l'encaisse de sa cible (`ctx.degatsDuCoup`). 0 hors contexte. EDOC 07 l.347 */
+  /** Dégâts du coup qui cause l'effet, avant l'encaisse de sa cible (`ctx.degatsDuCoup`). 0 hors contexte. EDOC 047 l.38 */
   | { degatsDuCoup: true }
   /** BLESSURES MAXIMALES du référent (`wounds.max`) — « Le vaisseau perd 75 % de ses Blessures »
-   *  (MDG 15 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, facteur:3}}}`. 0 sans combattant. */
+   *  (MDG 78 l.33) s'écrit `{parTranche:4, of:{times:{of:{blessuresMax:true}, facteur:3}}}`. 0 sans combattant. */
   | { blessuresMax: true }
-  /** BLESSURES RESTANTES du référent (`wounds.current`). 0 sans combattant. AA 10 l.127 */
+  /** BLESSURES RESTANTES du référent (`wounds.current`). 0 sans combattant. AA 77 l.35 */
   | { blessuresRestantes: true }
-  /** TAILLE du navire référent, sa longueur en mètres (MDG 12 l.56) : « payer 1d10 CO plus la Taille du
-   *  navire en pistoles » (MDG 15 l.245). 0 hors du référent du navire de campagne (`referentDuNavire`). */
+  /** TAILLE du navire référent, sa longueur en mètres (MDG 54 l.55) : « payer 1d10 CO plus la Taille du
+   *  navire en pistoles » (MDG 79 l.165). 0 hors du référent du navire de campagne (`referentDuNavire`). */
   | { tailleDuNavire: true }
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
-   *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.246). 0 hors du référent du navire de campagne. `illicite` : celle
+   *  « 10 % de la valeur de toute la cargaison » (MDG 79 l.166). 0 hors du référent du navire de campagne. `illicite` : celle
    *  des lots illicites du groupe (`lotsIllicites`, `noyau/carriers.ts`), avec ou sans navire (`referentDuHeros`). Salzenmund 69 l.46 */
   | { valeurCargaison: true | 'illicite' }
   /** NOMBRE de combattants distincts que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`),
@@ -90,7 +90,7 @@ export type FormuleDe<J> =
   /** FACTEUR multiplicatif (« 1d10 × 10 minutes » — Mystracine/Mandragore, LDB 71 l.33/35) : résout `of`
    *  puis multiplie par `facteur`. NB : `10d10` n'est PAS équivalent (distribution différente) — fidélité RAW.
    *  `facteur` est lui-même une `Formula` : le PRODUIT DE DEUX FORMULES (« (Force Mentale) × 1d10 minutes »,
-   *  VDM 05 — Contact doré) s'écrit `{times:{of:{charOf:'force-mentale'}, facteur:{dice:{n:1,sides:10}}}}`. */
+   *  VDM 33 — Contact doré) s'écrit `{times:{of:{charOf:'force-mentale'}, facteur:{dice:{n:1,sides:10}}}}`. */
   | { times: { of: FormuleDe<J>; facteur: FormuleDe<J> } }
   /** VALEUR d'une RÈGLE OPTIONNELLE du registre (`src/data/reglesOptionnelles.json`, lue par
    *  `regle(id, cat)`, `formule.ts`) — terme GÉNÉRAL : toute quantité qu'un livre ne chiffre pas (`maison`) reste ÉDITABLE
@@ -99,7 +99,7 @@ export type FormuleDe<J> =
   | { rule: RegleOptionnelleId }
   /** BORNE BASSE d'un terme (`max(minimum, of)`) — clause d'ENTRÉE du livre, portée par la formule
    *  qui la reçoit : « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »
-   *  (`AA 07 l.113`, `LDB 18 l.110`) s'écrit `{minimum:1, of:{sum:[…]}}`. Récursif. `minimum` nomme CE
+   *  (`AA 46 l.45`, `LDB 18 l.110`) s'écrit `{minimum:1, of:{sum:[…]}}`. Récursif. `minimum` nomme CE
    *  concept seul — `atLeast` est déjà le seuil d'un palier (`rollThreshold`) et d'une Condition. */
   | { minimum: number; of: FormuleDe<J> }
   /** NOMBRE DE TRANCHES ENTIÈRES de `parTranche` dans `of` (`⌊of / parTranche⌋`) — « l'État Sonné pour
@@ -110,7 +110,7 @@ export type FormuleDe<J> =
   | { corruption: true }
   /** Le nombre de mutations (`mutationsComptees`). HEPG 47 l.212 */
   | { mutations: true }
-  /** DOSES de l'objet nommé que le référent a prises ce jour (`Combatant.dosesDuJour`). MSRC 04 l.171 */
+  /** DOSES de l'objet nommé que le référent a prises ce jour (`Combatant.dosesDuJour`). MSRC 10 l.77 */
   | { dosesDuJour: { id: string } }
   /** PA PORTÉS par le référent, sommés sur ses Localisations (`paPortes`, `engine/armourBypass`). Lustria 53 l.73 */
   | { paPortes: true }
@@ -125,7 +125,7 @@ export type FormuleDe<J> =
    *  DPG 21 l.55, l.79 */
   | { niveauDuTalent: { id: string } }
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
-   *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
+   *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.116 */
   | { tailleDuLieu: true }
   /** MISE du joueur, en sous de cuivre, figée en littéral à la composition de l'Activité qui la lit (`flowDeLActivite`) ;
    *  0 hors d'elle. DSLF 040 l.17-19 */
@@ -136,7 +136,7 @@ export type FormuleDe<J> =
   /** Les vivants à `radiusM` au plus du lanceur, hors lui et ses adversaires, figés en littéral au lancer du Sort qui les
    *  lit (`avecLesPresents`, `noyau/combat/imparfaite.ts`) ; 0 hors de lui. DSLF 024 l.43 */
   | { presents: { radiusM: FormuleDe<J> } }
-  /** Les pions que le référent porte de l'État. MDG 11 l.215 */
+  /** Les pions que le référent porte de l'État. MDG 53 l.72 */
   | { etat: Id<'etat'> }
   /** STANDING du référent dans son Échelon (`actorStatus`, `engine/social`). LSS 41 l.41 */
   | { standing: true }
@@ -144,7 +144,7 @@ export type FormuleDe<J> =
 
 /** Le contenu lu sur la CIBLE de l'op, et non sur le lanceur : un terme d'application, admis dans la seule grammaire
  *  avec jet (la cible n'est connue qu'à l'application). Évalué sans cible, il lève (`cibleNonLiee`). #6215 ;
- *  ISS 09 l.49 ; VDM 09 l.337 ; LDB 48 l.353 */
+ *  ISS 09 l.49 ; VDM 57 l.101 ; LDB 48 l.351 */
 export type SurLaCible<J> = [J] extends [never] ? never : { surLaCible: FormuleDe<J> };
 
 /** Quantité résolue à l'application : littéral, « (Bonus de X) », « (X) », dés, terme de jet. */
@@ -159,7 +159,7 @@ export type FormuleSansTirage = FormuleDe<never>;
 export type FormuleAuDR = FormuleDe<TermeDeDR>;
 
 /** Le prix d'un nœud `choix` : sans tirage, hormis la valeur liée qu'il définit, liée au départ du Flow
- *  (`lierLesTirages`) ; son évaluation (`valeurLiee`) ne tire rien. MDG 15 l.244-246 */
+ *  (`lierLesTirages`) ; son évaluation (`valeurLiee`) ne tire rien. MDG 79 l.164-166 */
 export type FormuleLiee = FormuleDe<TermeLie>;
 
 /** L'Avantage d'un CAMP SANS FICHE (habitué, figurants) après des ops DÉCLARÉES : seul le vocabulaire
@@ -201,7 +201,7 @@ export function isValidFormula(f: unknown): f is Formula {
 }
 
 /** Fenêtre d'une dépense de Point de Détermination sur l'État que porte une op `condition` PASSIVE, distincte de la durée
- *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.170, l.188 */
+ *  de l'État posé (`durationRounds`/`durationMinutes`/`durationHours`). LDB 16 l.117 ; LDB 17 l.61 ; LDB 20 l.164, l.182 */
 export type ResolveWindow = z.output<typeof fenetreDeDeterminationSchema>;
 
 /** Résout la fenêtre ci-dessus en `Duration` sous `cat`, `undefined` pour un refus. PURE (`now` injecté). */

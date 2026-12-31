@@ -84,7 +84,7 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
   });
 });
 
-describe('qui pue la malédiction, chacun l’évite (VDM 12 l.900)', () => {
+describe('qui pue la malédiction, chacun l’évite (VDM 78 l.117)', () => {
   /** L'effet que le premier tir du pistolet maudit laisse à son porteur. */
   const puer = (c: Combatant) => {
     const [tir] = garanti(entreeDe('qualities', 'puanteur-maudite', g().catalogue), 'puanteur-maudite', 'Qualité').effects!;

@@ -83,7 +83,7 @@ export const optionsDuContrecoup = (caster: Combatant, spell: SpellData, test: '
   regimeDuSort(caster, contrecoupsDuSort(caster, spell, test, cat), spell, composant, cat);
 
 /** Ce que coûte à `caster` le dé `test` d'un Test sous `contrecoups` (`suitesDuDe`) : les chiffres de ses Vents, ceux du lieu
- *  et ceux d'une Influence corruptrice proche, aucun sans dé. LDB 46 l.89 ; EDOC 13 l.230-232, l.258 */
+ *  et ceux d'une Influence corruptrice proche, aucun sans dé. LDB 46 l.92 ; EDOC 100 l.5-7, EDOC 101 l.13 */
 export function suitesDuTest(
   get: Get, caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], test: Parameters<typeof suitesDuDe>[0], sansDe = false,
 ): ReturnType<typeof suitesDuDe> {
@@ -96,19 +96,19 @@ export function suitesDuTest(
   ]);
 }
 
-/** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 13 l.232 */
+/** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 100 l.7 */
 function dansLaZoneDuContrecoup(get: Get, set: SetFn, caster: Combatant, { radiusM: rayon, onlyGroups }: ZoneDuContrecoup): readonly Combatant[] {
   const cat = get().catalogue;
   return hebergerLesCibles(get, set, autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
     !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises);
 }
 
-/** Les options d'`applyMiscast` propres au tirage dû par le dé : ceux qui le subissent avec `caster`. EDOC 13 l.232 */
+/** Les options d'`applyMiscast` propres au tirage dû par le dé : ceux qui le subissent avec `caster`. EDOC 100 l.7 */
 export const sujetsDuTirage = (get: Get, set: SetFn, caster: Combatant, zone: ZoneDuContrecoup | undefined): Pick<OptionsDeLImparfaite, 'sujets'> =>
   (zone ? { sujets: dansLaZoneDuContrecoup(get, set, caster, zone).map((c) => c.id) } : {});
 
 /** Joue ce que le dé du Test coûte à `caster` ou à ceux de leur zone, moins `epargne` Points de Corruption pour `caster`,
- *  et rend ce qu'il en reste. EDOC 13 l.230-232, l.258 ; TOS 27 l.13, l.33 */
+ *  et rend ce qu'il en reste. EDOC 100 l.5-7, EDOC 101 l.13 ; TOS 27 l.13, l.33 */
 export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites: ReturnType<typeof suitesDuDe>['ops'], epargne = 0): number {
   let reste = epargne;
   for (const { ops, zone, source } of suites) {
@@ -122,8 +122,8 @@ export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites:
   return reste;
 }
 
-/** Le Domaine que lisent les rangées à `domainTable` du contrecoup `ctx` de `caster` : celui où il lance le Sort. VDM 02 l.238 ;
- *  LDB 47 l.309 */
+/** Le Domaine que lisent les rangées à `domainTable` du contrecoup `ctx` de `caster` : celui où il lance le Sort. VDM 10 l.239 ;
+ *  LDB 47 l.307 */
 export function domaineDuContrecoup(caster: Combatant, ctx: Pick<PendingMiscastStep, 'sort'>, cat: Catalogue): string | undefined {
   const sort = ctx.sort && entreeDe('spells', ctx.sort, cat);
   return sort ? domaineDuLancement(caster, sort, cat) : undefined;
@@ -138,7 +138,7 @@ export function coutDuLancement(get: Get, set: SetFn, caster: Combatant, ops: Ga
 }
 
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
- *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.766 */
+ *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 13 l.13 */
 export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (spell.cn == null) return;
   const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
@@ -147,7 +147,7 @@ export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell
 }
 
 // ---------------------------------------------------------------------------
-// Les tirages d'INCANTATION IMPARFAITE / COLÈRE en étapes à TABLE (#942 L6) — LDB 46 l.34-80 et
+// Les tirages d'INCANTATION IMPARFAITE / COLÈRE en étapes à TABLE (#942 L6) — LDB 46 l.34-83 et
 // LDB 40 l.52-86 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
 // ---------------------------------------------------------------------------
 
@@ -203,7 +203,7 @@ export function corruptionDuTirage(get: Get, set: SetFn, caster: Combatant, ctx:
 }
 
 /** Ceux que `compte` retient à `metres` de `centre`, et cette aire : les combattants du champ de bataille ; hors de lui, ceux de la
- *  scène autour de sa case (`acteursPlaces`), à défaut le groupe et lui. CRB 070 l.173, l.196, l.207, l.209 ; EDOC 13 l.232 */
+ *  scène autour de sa case (`acteursPlaces`), à défaut le groupe et lui. CRB 070 l.173, l.196, l.207, l.209 ; EDOC 100 l.7 */
 export function autourDe(get: Get, centre: Combatant, metres: number, compte: (c: Combatant) => boolean): { vises: Combatant[]; aire?: AireDEffet } {
   const s = get(), { battle, scene, party } = s;
   const places = battle ? battle.combatants.map((c) => ({ acteur: c, place: c })) : scene ? acteursPlaces(s) : [];

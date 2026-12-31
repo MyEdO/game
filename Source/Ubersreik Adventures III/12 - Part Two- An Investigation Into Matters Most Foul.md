@@ -6,9 +6,7 @@
 
 Beginning day two and the second part of the adventure presents the Characters with the opportunity to conduct an open-ended investigation into the location and residents of Grunewald Lodge.
 
-#### **Layout of Grunewald Lodge**
-
-#### **and Grounds**
+#### **Layout of Grunewald Lodge and Grounds**
 
 Each location entry includes a basic description, notes on which of the manor's inhabitants may be in the area, and details concerning any clues that the Characters might find there. You should feel free to elaborate on these descriptions, including as much detail as you think necessary to bring Grunewald Lodge to life.
 

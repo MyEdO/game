@@ -39,7 +39,7 @@ export interface EffectEnv {
   objet?: ObjetEnJeu;
   /** L'ouvrage que ce lot avance (`PorteurDuFlow.ouvrage`). DPG 33 l.49 */
   ouvrage?: PorteurDuFlow['ouvrage'];
-  /** La cuvée que donne ce lot (`PorteurDuFlow.cuvee`). VDM 12 l.387 */
+  /** La cuvée que donne ce lot (`PorteurDuFlow.cuvee`). VDM 75 l.280 */
   cuvee?: PorteurDuFlow['cuvee'];
   /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
   activite?: PorteurDuFlow['activite'];

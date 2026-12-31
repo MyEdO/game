@@ -68,7 +68,7 @@ export function acteursEnJeu(s: Partial<Pick<Jeu, 'battle' | 'party' | 'compagni
   return [...places, ...battle.combatants.filter((c) => !ids.has(c.id)).map((c) => acteurApresLeReport({ battle, possessions, catalogue }, c))];
 }
 
-/** Ceux sur qui un Sort peut tenir : les acteurs en jeu (`acteursEnJeu`) et la coque du trajet. LDB 46 l.119, l.158 */
+/** Ceux sur qui un Sort peut tenir : les acteurs en jeu (`acteursEnJeu`) et la coque du trajet. LDB 46 l.122, l.161 */
 export function porteursDeSorts(s: Parameters<typeof acteursEnJeu>[0]): readonly Combatant[] {
   const acteurs = acteursEnJeu(s);
   const coque = s.travelPlan?.vehicle;
@@ -95,7 +95,7 @@ const betesPossedees = memoParIdentite((possessions: readonly Possession[]) => {
 });
 
 /** Hors combat, les bêtes et serviteurs possédés parmi les acteurs, chacun par sa projection : les bêtes nées en Personnage
- *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 02 l.509 */
+ *  qui accompagnent le groupe (`betesHorsRencontre`), et ceux que vise un lancement (`ciblesDesLancements`). ADE3 70 l.11-17 ; VDM 12 l.149 */
 export function betesActrices(s: Parameters<typeof acteursEnJeu>[0]): Combatant[] {
   const { party, possessions, compagnies, compagnieDuGroupe, detenus = [], catalogue } = s;
   if (!possessions?.length) return [];
@@ -126,7 +126,7 @@ export function fichesDeLaCourse(s: Partial<Pick<Jeu, 'sequence'>>): Combatant[]
 }
 
 /** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : lus par `acteursEnJeu`.
- *  MDG 15 l.144 */
+ *  MDG 79 l.65 */
 export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Combatant[] {
   return s.serieSubie ? [s.serieSubie.assaillant, ...(s.serieSubie.membre ? [s.serieSubie.membre.combattant] : [])] : [];
 }
@@ -205,18 +205,18 @@ export const aAgiCeRound = (battle: Pick<BattleState, 'order' | 'turn'>, id: str
 };
 
 /** Les corps du couple de `c` en combat, `c` en tête : lui seul, ou avec sa monture s'il est cavalier, son cavalier s'il
- *  est monture chevauchée. LDB 14 l.179 ; CRB 032 l.53 */
+ *  est monture chevauchée. LDB 14 l.177 ; CRB 032 l.53 */
 export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
   const partenaire = inBattleId(battle, c.mountId ?? c.riderId);
   return partenaire ? [c, partenaire] : [c];
 }
 
-/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 04 l.329 */
+/** Est-il tenu au-dessus d'un autre (`ActiveEffect.suspendu`), qu'il suit ? VDM 27 l.65 */
 export const estSuspendu = (c: Combatant, parId?: string): boolean =>
   !!c.activeEffects?.some(({ suspendu }) => suspendu?.attire && (parId === undefined || suspendu.parId === parId));
 
 /** Les corps que `c` emmène où il va, `c` en tête : son couple (`corpsDuCouple`) et ceux que l'un d'eux tient au-dessus de lui
- *  (`estSuspendu`). LDB 14 l.179 ; VDM 04 l.329 */
+ *  (`estSuspendu`). LDB 14 l.177 ; VDM 27 l.65 */
 export function corpsEntraines(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {
   const couple = corpsDuCouple(battle, c);
   return [...couple, ...(battle?.combatants ?? []).filter((x) => !couple.includes(x) && couple.some((k) => estSuspendu(x, k.id)))];
@@ -252,7 +252,7 @@ export function porteurParId(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, id: st
 
 /** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière et les sorts que sa bête
  *  tient de lui (`skillSlots`, `verdictApprentissage`) ; sans Compétence ni sort s'il n'a plus de place, `undefined` pour un
- *  porteur qui n'est la possession de personne. ADE3 72 l.35 ; VDM 13 l.284 */
+ *  porteur qui n'est la possession de personne. ADE3 72 l.35 ; VDM 82 l.104 */
 export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'possessions'>, id: string): Pick<Combatant, 'skills' | 'spells' | 'careerLevel'> | undefined {
   const possession = possessionEnJeu(s, id);
   return possession && (placeDuHeros(s, possession.ownerId)?.heros ?? { skills: [] });
@@ -275,7 +275,7 @@ export function minuteVecue(s: Jeu, id: string): number | undefined {
 export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
   faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
-/** Hors combat, les bêtes et serviteurs possédés des `voyageurs` (`betesALEntretien`) : le repos les compte avec les héros. LDB 18 l.296 ;
+/** Hors combat, les bêtes et serviteurs possédés des `voyageurs` (`betesALEntretien`) : le repos les compte avec les héros. LDB 18 l.294 ;
  *  #4804 ; #6144 */
 export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
   return s.battle ? [] : betesALEntretien(s, voyageurs);
@@ -311,7 +311,7 @@ export function autresDuLien(s: Jeu & Partial<CatalogueDeLaPartie>, c: Pick<Comb
 export interface BeteEntretenue { heros: Combatant; possession: PossessionVivante; porteuse: Possession }
 
 /** Les bêtes et serviteurs que l'entretien suit, chacun une fois, en rencontre comme hors d'elle, leur propriétaire placé
- *  (`placeDuHeros`) : déposés à un lieu, ou avec un maître qu'il suit lui-même, engagé au groupe, en réserve (`membreSoumisALEntretien`) ou détenu. AA 09 l.15 ; LDB 20 l.12-13 ;
+ *  (`placeDuHeros`) : déposés à un lieu, ou avec un maître qu'il suit lui-même, engagé au groupe, en réserve (`membreSoumisALEntretien`) ou détenu. AA 66 l.9 ; LDB 20 l.12-13 ;
  *  #7726 ; #6307 */
 export function betesEntretenues(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne' | 'travelPlan'>): BeteEntretenue[] {
   return s.possessions.flatMap((possession) => {
@@ -346,7 +346,7 @@ export function porteursDeLaCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'possess
   return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && estVivante(p) && duGroupe(p.ownerId)));
 }
 
-/** Les porteurs du groupe (`porteursDeLaCompagnie` de la compagnie du groupe) : les patients de l'infirmerie. LDB 09 l.521 ;
+/** Les porteurs du groupe (`porteursDeLaCompagnie` de la compagnie du groupe) : les patients de l'infirmerie. LDB 09 l.519 ;
  *  MyEdO/game#5251 ; #6145 */
 export const porteursDuGroupe = (s: Parameters<typeof porteursDeLaCompagnie>[0]): Combatant[] => porteursDeLaCompagnie(s, s.compagnieDuGroupe);
 
@@ -383,7 +383,7 @@ export function rencontreEngagee(s: Pick<Jeu, 'battle' | 'serieSubie'>): boolean
 }
 
 /** `a` et `b` sont-ils l'assaillant et la cible de la série d'attaques subies, que la série déclare au contact ?
- *  MDG 15 l.144 */
+ *  MDG 79 l.65 */
 export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: Combatant): boolean {
   const serie = s.serieSubie;
   if (!serie) return false;
@@ -416,7 +416,7 @@ export function estDebout(h: Combatant): boolean {
 
 /**
  * ÉQUIPAGE APTE : la POPULATION des postes de bord (barre, rame, rôle d'équipage, moteur), hors
- * d'action exclus (`isOutOfAction`, LDB 16 l.113 ; MDG 14 l.39). Population, pas élection : qui MÈNE
+ * d'action exclus (`isOutOfAction`, LDB 16 l.113 ; MDG 72 l.34). Population, pas élection : qui MÈNE
  * un Test se désigne par la porte du Test de groupe (`candidatsDuTest`, `noyau/rollSeam.ts`).
  */
 export function equipageApte(party: readonly Combatant[]): Combatant[] {

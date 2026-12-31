@@ -1,6 +1,6 @@
 /**
  * Ce qu'un Domaine compte autour du lanceur (`domains.castBonus`) : les pions d'un État, ou les combattants de Groupes nommés,
- * et ce que ce compte donne à ses Tests de magie et à ses Imparfaites. LDB 48 l.203 ; TT 11 l.19-23 ; CRB 070 l.71, l.109
+ * et ce que ce compte donne à ses Tests de magie et à ses Imparfaites. LDB 48 l.201 ; TT 11 l.19-23 ; CRB 070 l.71, l.109
  */
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -67,7 +67,7 @@ function lignesDeFoule(s: Jeu, lanceur: Combatant, { compte }: Foule, rayon: Ray
   });
 }
 
-/** Les pions de l'État que compte `foule` à portée de `lanceur`, les siens compris, en combat. LDB 48 l.203 */
+/** Les pions de l'État que compte `foule` à portée de `lanceur`, les siens compris, en combat. LDB 48 l.201 */
 function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, radiusM: rayon }: Foule, cat: Catalogue): number {
   if (!('etat' in compte) || !lanceur.pos) return 0;
   const portee = porteeEnCases(valeurSansTirage(rayon, lanceur, cat), echelleDe(s.scene));
@@ -80,7 +80,7 @@ function pionsDeLEtat(s: Jeu, lanceur: Combatant, { compte, radiusM: rayon }: Fo
 const estIsole = (s: Jeu, lanceur: Combatant, { compte }: Foule, comptees: readonly FouleComptee[], cat: Catalogue): boolean =>
   'groupes' in compte && (comptees.some((f) => f.isole) || (!comptees.length && !autresPresents(s, lanceur, cat).some(({ c }) => !c.dead && compte.groupes.some(({ groupe }) => membreDe(c, groupe.id, cat)))));
 
-/** Ce que la foule du Domaine `domaine` donne au Test `test` de `lanceur`. LDB 48 l.203 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
+/** Ce que la foule du Domaine `domaine` donne au Test `test` de `lanceur`. LDB 48 l.201 ; TT 11 l.21-22 ; CRB 070 l.71, l.109 */
 export function apportDeLaFoule(s: Jeu, lanceur: Combatant, domaine: string | undefined, test: 'incantation' | 'focalisation', cat: Catalogue): ApportDeLaFoule {
   const foule = entreeDe('domains', domaine, cat)?.castBonus;
   if (!domaine || !foule) return { mod: 0, dr: [], sources: [] };

@@ -1,5 +1,5 @@
 /**
- * Influences malfaisantes — « Règle du 8 » (LDB 46 l.89) : câblage du noyau. Près d'une source de
+ * Influences malfaisantes — « Règle du 8 » (LDB 46 l.92) : câblage du noyau. Près d'une source de
  * Corruption (flag de scène/campagne `corruption`), un Test de Langue (Magick) dont le dé des unités
  * vaut 8 déclenche une Incantation Imparfaite Mineure, même si le Sort réussit par ailleurs.
  */
@@ -29,7 +29,7 @@ function castFrozen(casterId: string, spellId: string, roll: number, corruption:
   banc.getState().jetValider('cascade');
 }
 
-describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
+describe('Règle du 8 — câblage store (LDB 46 l.92)', () => {
   beforeEach(() => { banc.getState().ensemencerLeTirage(7); });
 
   it('dé des unités = 8 près d’une Corruption → Incantation Imparfaite', () => {
@@ -53,7 +53,7 @@ describe('Règle du 8 — câblage store (LDB 46 l.89)', () => {
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Imparfaite/);
   });
 
-  it.each([['ligne-de-dhar', true, true], ['reserve-de-dhar', true, true], ['ligne-de-force-naturelle', true, false], ['ligne-de-dhar', false, false]] as const)('au lieu où passe %s, sa règle ouverte : %s, le 8 est funeste : %s (VDM 14 l.221, l.278)', (id, ouverte, funeste) => {
+  it.each([['ligne-de-dhar', true, true], ['reserve-de-dhar', true, true], ['ligne-de-force-naturelle', true, false], ['ligne-de-dhar', false, false]] as const)('au lieu où passe %s, sa règle ouverte : %s, le 8 est funeste : %s (VDM 87 l.18, l.75)', (id, ouverte, funeste) => {
     const mage = herosDeScenario(idsDeTest, 'sorcier');
     reglerLaPartie('magie-vdm-environnementale', ouverte);
     banc.setState({ party: [mage], scene: { ...testScene(), magie: { phenomena: [{ id }] } } as never, enSceneDepuis: 0 });

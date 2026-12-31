@@ -18,7 +18,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
+import { aupresDe, compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu, EtatObserve } from './etat';
 import {
   magieDuLieu,
@@ -68,7 +68,7 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
 };
 
 /** Les créatures d'un Groupe que `lanceur` a devant lui, en vie, à la distance que la source leur donne, dans sa scène, et celles qu'il ne voit pas
- *  s'il les `cherche` ; entre deux aventures, celles qu'il a invoquées et qui le suivent. VDM 02 l.571, l.722, l.738 */
+ *  s'il les `cherche` ; entre deux aventures, celles qu'il a invoquées et qui le suivent. VDM 12 l.211, l.354, l.370 */
 export function creaturesPresentes(s: EtatDuLieu, { groupe, rangeM }: Extract<SourceDOptions, { de: 'creatures' }>, lanceur: Combatant | undefined, cherche = false): Combatant[] {
   const cat = catalogueDu(s), scene = sceneDuLieu({ ...s, interlude: s.interlude ?? null }), ici = lanceur && caseDuCorps(s, lanceur);
   if (s.interlude) return presentsConnus(s).filter((c) => c.summon?.byId === lanceur?.id && !c.dead && campOf(c) === 'groupe' && groupMatch(groupe.id, c.groups ?? [], cat));
@@ -82,7 +82,7 @@ export function creaturesPresentes(s: EtatDuLieu, { groupe, rangeM }: Extract<So
   });
 }
 
-/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 15 l.85 */
+/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 79 l.7 */
 function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
   const combattants = s.battle?.combatants ?? [];
   const sienne = shipOfCrew(combattants, c.id) ?? combattants.find((h) => h.bodyShape === 'vehicule' && !!h.pos && !!c.pos && distanceDeCombat(s.scene, h, c, catalogueDu(s)) === 0);
@@ -91,7 +91,7 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
- *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
+ *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 21 l.365 ; VDM 75 l.40
  *  `visee` : le lanceur et le point du sort en jeu, et le feu du camp, que lit `regarde`. */
 export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly compagnie: ConditionCtx['compagnie']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt; auFeuDuCamp?: true }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'vessel'> & Omit<EtatDuVent, 'catalogue'> } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
@@ -139,6 +139,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         if (pos && zonesEnJeu(s).some((z) => z.vapeur && zoneCovers(z, { ...c, pos }, s.scene, catalogueDu(s)))) return true;
         return dansLaBrumeDuTemps(s, { ...c, ...(pos ? { pos } : {}) }, porteurDuFlow(s, c.id)?.compagnie);
       },
+      get seul() {
+        const s = get(), cat = catalogueDu(s);
+        const autres = s.battle ? s.battle.combatants.filter((a) => campOf(a) === campOf(c) && !isOutOfAction(a, cat)) : aupresDe(s, c.id).filter((h) => !h.dead);
+        return !autres.some((a) => a.id !== c.id);
+      },
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
@@ -178,7 +183,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui, decors }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         if (vers === 'feu' && visee?.auFeuDuCamp && feuMaxM === Infinity) return true;
@@ -189,6 +194,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
           const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
           return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
         }
+        if (decors) return scene.entities.some((e) => e.kind === 'prop' && !!e.decor && decors.some((id) => id === e.decor!.id) && casesDuDecor(scene, e, cat).some((p) => (p.z ?? 0) === (de.z ?? 0) && distanceEntre(echelleDe(scene), de, p) <= 1));
         if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);

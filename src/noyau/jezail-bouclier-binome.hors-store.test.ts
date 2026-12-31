@@ -1,6 +1,6 @@
 /**
  * Le bouclier du binôme du jezaïl à malepierre : Protectrice 2 au tireur et à son partenaire au contact, ni Course ni
- * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 13 l.193 ; #4202
+ * Fuite volontaires, et la fuite forcée qui fait tomber le bouclier. ZI 44 l.55 ; #4202
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -65,7 +65,7 @@ const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: false, 
 describe.each([
   { nom: 'héros', camp: 'groupe' as const, tireur: (pos: { x: number; y: number }) => porteur('tireur', 'groupe', pos, [JEZAIL]) },
   { nom: 'PNJ', camp: 'ennemis' as const, tireur: technomage },
-])('le binôme au bouclier du jezaïl, $nom — ZI 13 l.193', ({ camp, tireur }) => {
+])('le binôme au bouclier du jezaïl, $nom — ZI 44 l.55', ({ camp, tireur }) => {
   function binome(): { T: Combatant; P: Combatant } {
     return { T: tireur({ x: 5, y: 5 }), P: porteur('partenaire', camp, { x: 6, y: 5 }, [BOUCLIER]) };
   }
@@ -151,11 +151,11 @@ describe.each([
     for (const X of [T, P]) {
       X.engagedWith = [ennemi.id];
       ennemi.engagedWith = [...(ennemi.engagedWith ?? []), X.id];
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(false);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(false);
       expect(refusDEsquiveDeDesengagement({ active: X, battle, scene: null }, catalogueDuProcessus())).toBeNull();
       poserLEtat(X, COND.brise, 1, catalogueDuProcessus());
       expect(refusDuBinome(null, battle, X)).toBeNull();
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(true);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(true);
     }
   });
 
@@ -181,7 +181,7 @@ describe.each([
   });
 });
 
-describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110 ; arbitrage du 2026-11-16, #4202', () => {
+describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.108 ; arbitrage du 2026-11-16, #4202', () => {
   it('cavalier + monture au contact : 1 ; + un allié à pied : 2 ; une monture libre compte', () => {
     const cible = combattantDeTest({ id: 'cible', label: 'cible', camp: 'groupe', pos: { x: 5, y: 5 } });
     const cavalier = combattantDeTest({ id: 'cavalier', label: 'cavalier', camp: 'ennemis', pos: { x: 6, y: 5 } });
@@ -215,7 +215,7 @@ describe('le Surnombre compte un cavalier et sa monture pour un — LDB 14 l.110
   });
 });
 
-describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 13 l.193', () => {
+describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit — ZI 44 l.55', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -241,7 +241,7 @@ describe('la fuite forcée du partenaire : le bouclier tombe au sol, il fuit —
   });
 });
 
-describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 13 l.193', () => {
+describe('la fenêtre de Défense du héros contre un tir s’ouvre par le bouclier du binôme — ZI 44 l.55', () => {
   it('le tireur héros seul ne pare pas le tir ; au contact de son partenaire, la fenêtre s’ouvre', () => {
     const banc = ouvrirLeBanc();
     const T = porteur('tireur', 'groupe', { x: 5, y: 5 }, [JEZAIL]);
@@ -255,7 +255,7 @@ describe('la fenêtre de Défense du héros contre un tir s’ouvre par le boucl
   });
 });
 
-describe('donnée : le bouclier d’équipe du jezaïl — ZI 13 l.193', () => {
+describe('donnée : le bouclier d’équipe du jezaïl — ZI 44 l.55', () => {
   it('`bouclierDEquipe` se résout vers un bouclier à la seule Protectrice 2', () => {
     const b = findTrappingById(findTrappingById(JEZAIL)!.bouclierDEquipe!.id)!;
     expect(b.shield).toBe(true);

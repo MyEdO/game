@@ -18,12 +18,12 @@ Certains Personnages imprudents peuvent refuser de se laisser intimider par un p
 
 | DR          | Résultat                 | Conséquences                                                                                   |
 |-------------|--------------------------|------------------------------------------------------------------------------------------------|
-| +4 ou plus  | Succès<br>Impressionnant | Aucun autre danger                                                                             |
-| +2 à +3     | Succès                   | Serpent<br>!                                                                                   |
-| +0 à +1     | Succès Minime            | Serpent !, Survivants du clan<br>Galeux                                                        |
-| -0 à -1     | Échec Minime             | Fantôme vengeur, Serpent !,<br>Survivants du clan Galeux                                       |
-| -2 à -3     | Échec                    | Fantôme vengeur, Météo peu<br>clémente, Serpent !, Survivants<br>du clan Galeux                |
-| -4 ou moins | Échec<br>Impressionnant  | Fantôme vengeur, Jeune vouivre,<br>Météo peu clémente, Serpent !,<br>Survivants du clan Galeux |
+| +4 ou plus  | Succès Impressionnant    | Aucun autre danger                                                                             |
+| +2 à +3     | Succès                   | Serpent !                                                                                      |
+| +0 à +1     | Succès Minime            | Serpent !, Survivants du clan Galeux                                                           |
+| -0 à -1     | Échec Minime             | Fantôme vengeur, Serpent !, Survivants du clan Galeux                                          |
+| -2 à -3     | Échec                    | Fantôme vengeur, Météo peu clémente, Serpent !, Survivants du clan Galeux                      |
+| -4 ou moins | Échec Impressionnant     | Fantôme vengeur, Jeune vouivre, Météo peu clémente, Serpent !, Survivants du clan Galeux       |
 
 Les chevaux deviennent nerveux et rechignent à avancer. Les cavaliers, qu'ils chevauchent leur monture ou se tiennent à côté, doivent réussir un Test d'**Emprise sur les animaux Complexe (-10)**. En cas d'échec, la bête passe le Round suivant à se cabrer, à hennir et refuse catégoriquement de bouger. Les bêtes de somme ont 5 % de chances de se délester de leur charge. Sur un Échec Impressionnant ou pire, l'animal attaque tout Personnage qui tente de le forcer à avancer.
 
@@ -97,10 +97,10 @@ Si le fantôme réussit à infliger un État *Brisé* à un Personnage ou à sa 
 
 Lorsque les Personnages s'approchent de l'entrée d'une grotte qui longe un col, ils doivent effectuer un Test de **Perception Complexe (-10)**. Ceux qui réussissent entendent des bavardages et des couinements émanant de l'intérieur. Un groupe de misérables skavens se dirige vers Karak Skygg : il s'agit de survivants de la bataille du Fort d'Airain. Ces cinq membres du clan Galeux n'ont pas encore réalisé qu'ils avaient été trahis. Ils sont dans un piteux état et tentent d'éviter les humains à tout prix, mais si les Personnages insistent pour entrer dans la grotte, ces skavens devront se battre comme les rats acculés qu'ils sont.
 
-|                                                               | SURVIVANTS DU CLAN GALEUX |    |    |    |    |    |    |    |    |    |       |
-|---------------------------------------------------------------|---------------------------|----|----|----|----|----|----|----|----|----|-------|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                           |    |    |    |    |    |    |    |    |    | B     |
-| 5                                                             | 30                        | 30 | 30 | 30 | 40 | 35 | 30 | 30 | 20 | 20 | 1d10* |
+| SURVIVANTS DU CLAN GALEUX |     |     |     |     |     |     |     |     |     |     |       |
+|---------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-------|
+| M                         | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B     |
+| 5                         | 30  | 30  | 30  | 30  | 40  | 35  | 30  | 30  | 20  | 20  | 1d10* |
 
 **Traits :** Arme (Epée, Bouclier) +7, Armure 1, Infecté, Maladie (Fièvre du rongeur), Nerveux, Pisteur, Vision nocturne
 
@@ -114,9 +114,9 @@ Si les Personnages réussissent à l'éviter à 3 reprises, ils seront sauvés p
 
 Si la vouivre repère les Personnages, elle les suit à une distance de 200 mètres. La créature n'attaquera pas si le groupe reste uni, mais elle profitera de la moindre ouverture pour enlever tout animal ou Personnage qui sera à la traîne de plus de 30 mètres.
 
-| JEUNE VOUIVRE                                                 |    |   |    |    |    |    |   |    |    |   |    |
-|---------------------------------------------------------------|----|---|----|----|----|----|---|----|----|---|----|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |    |   |    |    |    |    |   |    |    |   | B  |
-| 4                                                             | 50 | – | 55 | 50 | 15 | 45 | – | 10 | 40 | – | 38 |
+| JEUNE VOUIVRE |     |     |     |     |     |     |     |     |     |     |     |
+|---------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M             | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 4             | 50  | –   | 55  | 50  | 15  | 45  | –   | 10  | 40  | –   | 38  |
 
 **Traits :** Affamé, Arme +10, Armure 2, Attaque caudale +9, Bestial, Cornes +8, Taille (Grande), Venin (Complexe), Vol 90

@@ -1,6 +1,6 @@
 /**
  * Les porteurs d'une mutation au spawn et la garde de PROPRIÉTÉ de #1853 (`fautesDuPorteur`), jouées par le commun
- * (`spawn-mutations.hors-store.test.ts`) et par chaque projet sur ses paquets. LDB 85 l.245 ; ZI 04 l.118 ; #1853.
+ * (`spawn-mutations.hors-store.test.ts`) et par chaque projet sur ses paquets. LDB 85 l.245 ; ZI 18 l.33 ; #1853.
  */
 import { presetDuNarratif, resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from './monde/spawn';
@@ -109,7 +109,7 @@ export function fautesDuPorteur(p: Porteur): string[] {
     const w = weaponFromTrait(t, undefined, undefined, cat);
     if (w && !c.weapons.some((x) => x.label === w.label)) fautes.push(`${p.ou} : (d) arme « ${w.label} » du trait « ${t.id} » absente de weapons`);
   }
-  // (g) un plancher de `charMod` est résolu à l'attache : aucune instance ne le porte (EDO 11 l.190).
+  // (g) un plancher de `charMod` est résolu à l'attache : aucune instance ne le porte (EDO 82 l.21).
   for (const m of mutations) for (const op of m.passive ?? []) {
     if (op.op === 'charMod' && op.min != null) fautes.push(`${p.ou} : (g) charMod « ${op.characteristic} » de « ${m.id} » porte encore son plancher`);
   }

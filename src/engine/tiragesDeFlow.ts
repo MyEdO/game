@@ -1,4 +1,4 @@
-/** LES VALEURS LIÉES D'UN FLOW : leurs définitions, leur liaison aux dés tirés, et les passages d'un corps répété. MDG 15 l.244 ; #6231 */
+/** LES VALEURS LIÉES D'UN FLOW : leurs définitions, leur liaison aux dés tirés, et les passages d'un corps répété. MDG 79 l.164 ; #6231 */
 import type { ArbreDeFlow, FormesDeFlow } from '../data/schemas/grammaire/mecanique/fabrique';
 import { t } from '../i18n';
 import type { Formula } from './ops/formules';
@@ -50,7 +50,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
 
 /** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
  *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
- *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 15 l.244 */
+ *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
 export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
   const { definitions, nonLies } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);

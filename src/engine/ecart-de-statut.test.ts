@@ -78,7 +78,7 @@ describe('les refus au parse', () => {
   const parLeGroupe = { kind: 'interlocuteur', groupes: ['noble'] };
   const deTest = (when: unknown, plus = {}) => ({ skill: { id: 'charme' }, difficulty: 'intermediaire', modificateurs: [{ when, mod: 10, label: 'sonde' }], ...plus });
 
-  it('l’Échelon d’un interlocuteur exige son Statut, ses Groupes les leurs, les deux ensemble les deux (VDM 11 l.152)', () => {
+  it('l’Échelon d’un interlocuteur exige son Statut, ses Groupes les leurs, les deux ensemble les deux (VDM 67 l.25)', () => {
     const [groupes, echelon] = [['noble'], 'or'];
     const manque = (when: object, plus = {}) => messages(flowTestDeSceneSchema, deTest({ kind: 'any', of: [when] }, plus)).flatMap((m) => /`(vs\w+)`/.exec(m)?.[1] ?? []);
     expect(manque({ kind: 'interlocuteur', echelon })).toEqual(['vsStatus']);

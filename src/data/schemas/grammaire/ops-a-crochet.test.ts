@@ -217,7 +217,7 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
   });
 });
 
-describe('EDOC 13 l.443 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
+describe('EDOC 104 l.52 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
   const enLigne = (o: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] });
   const TIRENT = TOUS.filter((c) => CONTENEURS[c](enLigne(JOUEE)));
 
@@ -325,14 +325,14 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it('l’échéance d’horloge attend son dé : la chute y est admise, la zone y manque de crochet', () => {
-    expect(fautes(effets, declenche([OPS_A_DE.chute], 'onHorloge'))).toEqual([]);
-    expect(fautes(effets, declenche([OPS_A_DE.zone], 'onHorloge'))).toEqual([
-      '0.trigger op à crochet au déclencheur « onHorloge » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.',
+  it.each(['onHorloge', 'onOwnTestFailed'])('%s attend son dé : la chute y est admise, la zone y manque de crochet', (trigger) => {
+    expect(fautes(effets, declenche([OPS_A_DE.chute], trigger))).toEqual([]);
+    expect(fautes(effets, declenche([OPS_A_DE.zone], trigger))).toEqual([
+      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);
   });
 
-  it.each(cas(['onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onWake', 'onAgression']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.`,
     ]);
@@ -371,7 +371,7 @@ describe('#5698 — l’op d’un crochet du walker de combat ne se joue pas d�
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it('l’invocation se joue du Test raté de son porteur, hors du combat aussi : admise (VDM 11 l.154)', () => {
+  it('l’invocation se joue du Test raté de son porteur, hors du combat aussi : admise (VDM 67 l.27)', () => {
     expect(fautes(effets, declenche([INVOCATION], 'onOwnTestFailed'))).toEqual([]);
   });
 

@@ -11,7 +11,7 @@ export const libelleDAltitude = (altitude: number) => (altitude > 0 ? t('ecran.e
 
 /** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
  *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
- *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.654-700 */
+ *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 70 l.5-51 */
 export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
   const etats = c.conditions.map((e) => {
     const libelle = conditionLabel(e.id);

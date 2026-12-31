@@ -205,7 +205,7 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
  *  (`lieuAffame`) ; établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
- *  compagnie, puis, d'une sorte que tient quelqu'un (`metier`), ses membres que tous évitent (`refusDesEvites`, VDM 12 l.900) ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
+ *  compagnie, puis, d'une sorte que tient quelqu'un (`metier`), ses membres que tous évitent (`refusDesEvites`, VDM 78 l.117) ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const occupe = refusDuLieuOccupe(s, compagnie ?? s.compagnieDuGroupe);
   if (occupe) return occupe;
@@ -599,7 +599,7 @@ const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
   membresDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
 /** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
- *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.384 */
+ *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 81 l.78 */
 function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDuPrix, meta: CascadeStepMeta, porteur: Combatant): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
@@ -640,7 +640,7 @@ const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant 
   marchandeurDuGroupe(marchandeursDe(s, id), s.catalogue);
 
 /** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
- *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.334, l.336, l.384 ; LDB 59 l.43 */
+ *  l'achat, `etapeDeConclusion` à la vente). MDG 81 l.29, l.31, l.78 ; LDB 59 l.43 */
 function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }: IdentiteDeLaPrise, tirer: TirerAuLot): RenduDuLot {
   const id: IdentiteDeLaPrise = { etablissement, offre, ...(compagnie === undefined ? {} : { compagnie }) };
   const sens = garanti(priseDuService(s, id).offre.negoce, offre, 'offre qui se marchande');
@@ -683,7 +683,7 @@ const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le
- *  marché refusé (`step.chosen`). MDG 15 l.384 */
+ *  marché refusé (`step.chosen`). MDG 81 l.78 */
 const appliqueDuMarchandage = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix) =>
   (estJete(step.result) && step.chosen === 'conclure' ? { applique: conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, issueDeLOffre(get(), step, sens)) } : {});
 

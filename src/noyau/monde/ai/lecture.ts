@@ -144,7 +144,7 @@ export const visible = (ia: Arsenal, h: Combatant): boolean => cibleDegagee(ia.s
 export const fpDist = (ia: Arsenal, h: Combatant) => distanceDe(ia, ia.pos, h);
 /** La distance de combat (`distanceDeCombat`) de l'acteur posé en `place` au corps qui porte `h`. LDB 15 l.12 */
 export const distanceDe = (ia: Arsenal, place: Pt, h: Combatant): number =>
-  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat);
+  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat, ia.voile);
 // La portée du sort, à la distance que mesure le lancer (`castTargetBlock`). LDB 47 ; LDB 85 l.437
 export const aPorteeDuSort = (ia: Arsenal, sp: CastableSpell, h: Combatant): boolean =>
   sp.range == null || (sp.data.range?.kind === 'touch' ? distanceDeContact : distanceDeCombat)(ia.scene, ia.enemy, h, ia.cat) <= sp.range;
@@ -157,7 +157,7 @@ export const aPorteeDeTir = (ia: Arsenal, d: number, cible: Combatant): boolean 
 export const aPorteeDe = (ia: Arsenal, w: Weapon, cible: Combatant): boolean => dansUneBandeDe(ia, ia.enemy, w, fpDist(ia, cible), cible);
 // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
 export const frappableAuContact = (ia: Arsenal, h: Combatant) => inMelee(ia, h) && (ia.frenzied || cibleDeMeleeOuverte(ia.enemy, h, ia.input.combatants ?? ia.input.heroes, ia.input.catalogue));
-// LDB 62 l.258 ; CRB 086 l.238
+// LDB 62 l.256 ; CRB 086 l.238
 export const meleeLibreContre = (ia: Tour, t: Combatant): boolean => ia.enemy.weapons.some((w) => w.type === 'melee' && !ia.input.attaqueRefusee?.(w, t));
 // LdV vers un point (centre de ZdE) — de l'énumération de zone.
 export const losAt = (ia: Arsenal, pt: PoseDeZone['centre']): boolean => ia.los.clear(ia.regard, pt);

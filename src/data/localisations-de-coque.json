@@ -6,7 +6,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-582"
+      "note": "MDG 68 l.9-20"
     },
     "frappeEquipage": true
   },
@@ -17,7 +17,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     }
   },
   {
@@ -27,7 +27,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     }
   },
   {
@@ -37,7 +37,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     },
     "ebranleLeMoteur": true
   },
@@ -48,7 +48,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     }
   },
   {
@@ -58,7 +58,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     }
   },
   {
@@ -68,7 +68,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.50-58"
+      "note": "MSRC 29 l.9-17"
     }
   },
   {
@@ -78,7 +78,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.50-58"
+      "note": "MSRC 29 l.9-17"
     }
   },
   {
@@ -88,7 +88,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 29,
-      "note": "EDOC 07 l.336-338"
+      "note": "EDOC 047 l.27-29"
     }
   },
   {
@@ -98,7 +98,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.341-343"
+      "note": "EDOC 047 l.32-34"
     }
   },
   {
@@ -108,7 +108,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.345-347"
+      "note": "EDOC 047 l.36-38"
     }
   },
   {
@@ -169,7 +169,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.313-351 ; MSRC 12 l.255-265 ; EER 014 l.53-58"
+      "note": "MDG 56 l.117-155 ; MSRC 39 l.248-258 ; EER 014 l.53-58"
     },
     "alsoIn": [
       {

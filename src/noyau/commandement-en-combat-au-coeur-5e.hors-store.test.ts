@@ -96,7 +96,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       expect([stacks(vif(A), 'panique'), stacks(vif(B), COND.brise)]).toEqual([0, 1]);
     });
 
-    it('la voix qui ne crie plus : dans le bruit, qui rate sa Perception n’entend pas (VDM 07 l.148)', () => {
+    it('la voix qui ne crie plus : dans le bruit, qui rate sa Perception n’entend pas (VDM 43 l.23)', () => {
       const encourage = (dansLeBruit: object | undefined, d100: number) => {
         const { H: [M, A] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
         applyOps(vif(M), [{ op: 'porteeDeVoix', facteur: 0.9, ...(dansLeBruit ? { dansLeBruit } : {}), durationRounds: 5 } as never], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });

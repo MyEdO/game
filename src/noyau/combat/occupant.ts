@@ -1,9 +1,9 @@
 /**
  * L'OCCUPANT D'UN OBJET (ops `empriseDeLOccupant`, `sortDeLOccupant`) : une créature enfermée dans l'objet, jamais un
- * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 04 l.179
+ * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 21 l.177
  */
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
@@ -97,7 +97,7 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   ];
 }
 
-/** Le Sort acquis de l'occupant part de son porteur, à moins qu'un adversaire ne l'ait pris ou perdu (`crochetDuSortDetourne`). ADE II 04 l.179 ; VDM 15 l.218 */
+/** Le Sort acquis de l'occupant part de son porteur, à moins qu'un adversaire ne l'ait pris ou perdu (`crochetDuSortDetourne`). ADE II 21 l.177 ; VDM 96 l.101 */
 export function jouerLeSortDeLOccupant(get: Get, set: Set, pc: IncantationDue): void {
   const s = get(), cat = s.catalogue;
   const { nom, valeur } = garanti(pc.occupant, pc.casterId, 'occupant');

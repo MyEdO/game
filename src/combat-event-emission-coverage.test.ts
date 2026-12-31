@@ -14,7 +14,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * CYCLE, la boucle `fireTriggers`/`fireTurnEdgeTriggers` interne aux modules BUS-OWNED
  * (roundHooks/turnHooks/clockHooks) — la machinerie du bus, whitelistée par la quarantaine d'import — OU, pour un
  * trigger CADENCE-AGNOSTIQUE fié aux seams HORS cycle de combat (`onOwnTestPassed`, `onOwnTestFailed` : l'issue
- * d'un Test du porteur, combat OU scène OU entretien, MSRC 16, LDB 17), sa PORTE DÉDIÉE `fireTriggers(…, '<trigger>'` dans le
+ * d'un Test du porteur, combat OU scène OU entretien, MSRC 53-56, LDB 17), sa PORTE DÉDIÉE `fireTriggers(…, '<trigger>'` dans le
  * module ÉMETTEUR whitelisté (`triggeredEffects.ts` porte `jouerLIssueDuTest`, l'unique point d'émission).
  */
 const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks.ts', 'src/noyau/clockHooks.ts'];
@@ -31,7 +31,7 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
 //  - `franchirLesAuras` (entreeDansLAura) : l'entrée dans une aura, aux effets de cette aura seule. DPG 34 l.331
-//  - `eprouverLEntree` (entree) : le seuil d'un bâtiment ou d'un bateau. VDM 11 l.147
+//  - `eprouverLEntree` (entree) : le seuil d'un bâtiment ou d'un bateau. VDM 67 l.20
 const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts', 'src/noyau/combat/entreeDansLAura.ts', 'src/noyau/entree.ts'];
 
 

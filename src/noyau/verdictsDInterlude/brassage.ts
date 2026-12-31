@@ -1,5 +1,5 @@
 /**
- * Le verdict d'un BRASSAGE de potion en interlude : la voie, le laboratoire, la recette, les ingrédients et le temps. VDM 12 l.341-391
+ * Le verdict d'un BRASSAGE de potion en interlude : la voie, le laboratoire, la recette, les ingrédients et le temps. VDM 75 l.234-284
  */
 import type { VoieDeBrassage } from '../../data/schemas/grammaire/fabrication';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -45,12 +45,12 @@ import { refusDActivite } from './revenus';
 type EtatDuBrassage = EtatDInterlude & EtatDuMarche;
 type Composition = Pick<CompositionDActivite, 'ouvrage' | 'options' | 'cibles'>;
 
-/** Les Talents de `h` qui mènent sans laboratoire un brassage : ceux dont l'usage de la séance reste. CRB 021 l.149 ; VDM 12 l.419 */
+/** Les Talents de `h` qui mènent sans laboratoire un brassage : ceux dont l'usage de la séance reste. CRB 021 l.149 ; VDM 75 l.312 */
 const talentsLibres = (h: Combatant, cat: Catalogue): string[] =>
   concoctionsDe(h, cat).flatMap(({ talent }) => (usagesDeSeancePris(h, { id: talent }) > 0 ? [] : [talent]));
 
 /** Refus à `h` de brasser par la voie `voie`, sans laboratoire sous le Talent `parTalent` : la Compétence, celles du Talent, l'atelier,
- *  puis les objets. VDM 12 l.345-354, l.419 */
+ *  puis les objets. VDM 75 l.238-247, l.312 */
 function refusDeLaVoie(s: EtatDInterlude, h: Combatant, def: ActivityDef, voie: VoieDeBrassage, potion: string | undefined, parTalent: string | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const sues = metiersAppris(h, { tests: [{ skill: voie.skill }] });
@@ -65,7 +65,7 @@ function refusDeLaVoie(s: EtatDInterlude, h: Combatant, def: ActivityDef, voie: 
   return manque ? { motif: 'objetManquant', qui: nomDe(h), objet: { id: manque } } : null;
 }
 
-/** Refus de prendre à `h` (`siens`), ou d'acheter au lieu, les ingrédients de la potion `potion` pour la voie `voie`. VDM 12 l.360-366 */
+/** Refus de prendre à `h` (`siens`), ou d'acheter au lieu, les ingrédients de la potion `potion` pour la voie `voie`. VDM 75 l.253-259 */
 function refusDesIngredients(s: EtatDuBrassage, h: Combatant, potion: string, voie: VoieDeBrassage, siens: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { ingredients, lieuDesIngredients: seuil } = regleDuBrassage(cat);
@@ -76,7 +76,7 @@ function refusDesIngredients(s: EtatDuBrassage, h: Combatant, potion: string, vo
   return refusDeBourse(h, fromBrass(coutDesMateriaux(s, prixDesIngredients(potion, voie, cat))), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
-/** Refus du choix `choix` d'un brassage que compose `c` : une voie, ou l'origine des ingrédients sous la voie prise. VDM 12 l.345-366 */
+/** Refus du choix `choix` d'un brassage que compose `c` : une voie, ou l'origine des ingrédients sous la voie prise. VDM 75 l.238-259 */
 export function refusDuChoixDeBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition, choix: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { voies } = regleDuBrassage(cat);
@@ -87,7 +87,7 @@ export function refusDuChoixDeBrassage(s: EtatDuBrassage, h: Combatant, def: Act
   return brassageDe(c.ouvrage, cat) ? refusDesIngredients(s, h, garanti(c.ouvrage, def.id, 'potion composée'), prise, choix === 'siens') : null;
 }
 
-/** Ce que choisit la composition `c` d'un brassage : sa voie, et si ses ingrédients sont ceux du héros. VDM 12 l.345-362 */
+/** Ce que choisit la composition `c` d'un brassage : sa voie, et si ses ingrédients sont ceux du héros. VDM 75 l.238-255 */
 export function brassageCompose(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition): { voie: VoieDeBrassage; siens: boolean } {
   const cat = catalogueDu(s);
   const prises = optionsDuChantier(s, h, garanti(travailAOptions(def, cat), def.id, 'choix du brassage'), c, (v) => refusDuChoixDeBrassage(s, h, def, c, v.id));
@@ -95,14 +95,14 @@ export function brassageCompose(s: EtatDuBrassage, h: Combatant, def: ActivityDe
   return { voie: voieDeBrassage(prise('voie'), cat), siens: prise('ingredients') === 'siens' };
 }
 
-/** Le coût en bourse des ingrédients de la potion `potion` que compose `c`, 0 de ceux qu'il porte. VDM 12 l.360 */
+/** Le coût en bourse des ingrédients de la potion `potion` que compose `c`, 0 de ceux qu'il porte. VDM 75 l.253 */
 export function prixDuBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition, potion: string): number {
   const { voie, siens } = brassageCompose(s, h, def, { ...c, ouvrage: potion });
   return siens ? 0 : coutDesMateriaux(s, prixDesIngredients(potion, voie, catalogueDu(s)));
 }
 
 /** L'état `s` où l'Activité que le Talent `parTalent` offre à `heroId` lui est comptée ; brouillon en cours, celle qu'un de ses Talents
- *  libres lui offrirait. CRB 021 l.149 ; VDM 12 l.419 */
+ *  libres lui offrirait. CRB 021 l.149 ; VDM 75 l.312 */
 export function avecLOffreDuTalent(s: EtatDuBrassage, h: Combatant, parTalent: string | undefined, conclue: boolean): EtatDuBrassage {
   const st = s.interlude?.perHero[h.id];
   if (!s.interlude || !st || (parTalent === undefined && (conclue || !talentsLibres(h, catalogueDu(s)).length))) return s;
@@ -110,7 +110,7 @@ export function avecLOffreDuTalent(s: EtatDuBrassage, h: Combatant, parTalent: s
 }
 
 /** Refus de brasser ce que compose `c`, ou de reprendre (`chantier`) la cuvée engagée : le Talent, la voie, la potion et sa recette, les
- *  ingrédients, puis les Activités qu'elle prend. VDM 12 l.341-391 */
+ *  ingrédients, puis les Activités qu'elle prend. VDM 75 l.234-284 */
 export function refusDeBrasser(s: EtatDuBrassage, h: Combatant, def: ActivityDef, chantier: Chantier | undefined, c: Composition, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const engage = chantier?.ouvrage.objet;
@@ -131,7 +131,7 @@ export function refusDeBrasser(s: EtatDuBrassage, h: Combatant, def: ActivityDef
 }
 
 /** Les voies du Test d'un brassage de `h`, engagé (`chantier`) ou composé (`c`), à la Difficulté de son instabilité, et ce qui s'ajoute à son
- *  DR : la potion, le Talent, et chaque Atout ou Défaut de son laboratoire. VDM 12 l.354, l.374, l.391, l.397-417 */
+ *  DR : la potion, le Talent, et chaque Atout ou Défaut de son laboratoire. VDM 75 l.247, l.267, l.284, l.290-310 */
 export function voiesDuBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, chantier: Chantier | undefined, c: Composition): { voies: VoieDActivite[]; surLeDR: LigneDeDR[] } {
   const cat = catalogueDu(s);
   const objet = chantier?.ouvrage.objet;

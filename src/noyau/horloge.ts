@@ -212,14 +212,14 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
     const entretien = compteurDeSequence(s, 'upkeep');
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée ; le camp d'une aube nourrit le
-    // minuit suivant (LDB 09 l.554 ; MyEdO/game#5859) ; la fin du jour éprouve ceux qu'une maladie y expose (LRCC 65 l.59).
+    // minuit suivant (LDB 09 l.552 ; MyEdO/game#5859) ; la fin du jour éprouve ceux qu'une maladie y expose (LRCC 65 l.59).
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const aube = prochaineAubeDuCamp(s);
     const coupes = s.battle ? [] : [
       ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) || attendLaFinDuJour(get, set) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? pasDeLaReserve(get, Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime)));
-    // LDB 20 l.206 ; MSR 08 l.72
+    // LDB 20 l.200 ; MSR 53 l.21
     const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
     const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {

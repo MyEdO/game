@@ -1,7 +1,7 @@
 /**
  * L'option « par +N DR » d'un Sort, de bout en bout par les verbes du jeu : le lanceur lui alloue des DR du surplus au-delà
  * du NI (`jetRegler('incantation', 'surincantationOption', …)`), dans le budget commun de la Surincantation, et l'effet joue
- * les crans alloués. LDB 47 l.17 ; LDB 42 l.13 ; VDM 02 l.196 ; CRB 070 l.75-77
+ * les crans alloués. LDB 47 l.17 ; LDB 42 l.13 ; VDM 10 l.196 ; CRB 070 l.75-77
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -168,7 +168,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
     expect(aveugles(cible())).toBe(4);
   });
 
-  it('sous VDM, un pas général coûte 1 DR et l’option garde ses crans (VDM 02 l.196)', () => {
+  it('sous VDM, un pas général coûte 1 DR et l’option garde ses crans (VDM 10 l.196)', () => {
     const { banc } = ouvrirLeCombat('ennemis', { 'magie-vdm-incantation': true });
     jeter(banc, AVEUGLANT_DURABLE);
     banc.getState().jetRegler('cascade', 'surincantationDuree', 3, idDeLIncantation(banc.getState()));
@@ -191,7 +191,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(aveugles(cible())).toBe(3);
   });
 
-  it.each([[0, 'intermediaire'], [2, 'complexe'], [4, 'difficile']])('à la Difficulté du Test de la cible : %i DR, %s (LDB 47 l.390)', (dr, difficulty) => {
+  it.each([[0, 'intermediaire'], [2, 'complexe'], [4, 'difficile']])('à la Difficulté du Test de la cible : %i DR, %s (LDB 47 l.388)', (dr, difficulty) => {
     const { banc } = ouvrirLeCombat('groupe');
     jeter(banc, TEST_DURCI);
     if (dr) allouer(banc, dr);
@@ -199,7 +199,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(banc.getState().pendingCascade?.participants.find((p) => p.kind === 'testDeclenche')).toMatchObject({ actorId: 'cible', difficulty });
   });
 
-  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 04 l.329)', (dr, questions) => {
+  it.each([[0, 0], [2, 1]])('au choix qu’ouvre le premier cran : %i DR, %i question(s) (VDM 27 l.65)', (dr, questions) => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, AU_CHOIX);
     if (dr) allouer(banc, dr);
@@ -234,7 +234,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
     expect(pertes(PROJECTILE, 4).perdues - pertes(PROJECTILE, 0).perdues).toBe(4);
   });
 
-  it.each([[0, 1], [2, 2], [4, 3]])('à la longueur d’un mur : %i DR, %i case(s) (LDB 48 l.252)', (dr, cases) => {
+  it.each([[0, 1], [2, 2], [4, 3]])('à la longueur d’un mur : %i DR, %i case(s) (LDB 48 l.250)', (dr, cases) => {
     const { banc } = ouvrirLeCombat();
     jeter(banc, MUR);
     if (dr) allouer(banc, dr);

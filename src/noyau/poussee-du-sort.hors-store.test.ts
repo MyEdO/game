@@ -97,7 +97,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
   poserLeDataset('stakes', (livre) => [...livre, ENJEU_DE_PROJECTION]);
   poserLeDataset('effectTables', (livre) => [...livre, PROJECTION]);
 
-  it('repousse à l’opposé du lanceur de BFM + BFM par +2 DR alloués à l’option, et le mur inflige la distance parcourue (LDB 47 l.479)', () => {
+  it('repousse à l’opposé du lanceur de BFM + BFM par +2 DR alloués à l’option, et le mur inflige la distance parcourue (LDB 47 l.477)', () => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     const avant = cible().wounds.current;
     lancer(banc, lanceur.id, REPOUSSE.id, undefined, 2);
@@ -106,7 +106,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(avant - cible().wounds.current).toBe(4);
   });
 
-  it.each<[string, Partial<Combatant>]>([['une structure', { bodyShape: 'structure' }], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }]])('%s au bord d’une falaise ne bouge ni ne tombe (LDB 47 l.479)', (_nom, corps) => {
+  it.each<[string, Partial<Combatant>]>([['une structure', { bodyShape: 'structure' }], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }]])('%s au bord d’une falaise ne bouge ni ne tombe (LDB 47 l.477)', (_nom, corps) => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     const { scene } = banc.getState(), [sol] = scene!.layers;
     banc.setState({ scene: { ...scene!, layers: [{ ...sol, height: sol.tiles.map((_, i) => (i % scene!.dimensions.w <= 4 ? 4 : 0)) }] } });
@@ -120,7 +120,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
 
   it.each<[string, Partial<Combatant>, boolean]>([
     ['une structure', { bodyShape: 'structure' }, false], ['une charrette', { bodyShape: 'vehicule', creatureId: 'charrette' }, false], ['un corps ordinaire', {}, true],
-  ])('%s collé au mur ne bouge pas ; seul un corps que la poussée peut déplacer le heurte (VDM 07 l.478)', (_nom, corps, heurte) => {
+  ])('%s collé au mur ne bouge pas ; seul un corps que la poussée peut déplacer le heurte (VDM 45 l.230)', (_nom, corps, heurte) => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     const { scene } = banc.getState(), [sol] = scene!.layers;
     banc.setState({ scene: { ...scene!, layers: [{ ...sol, tiles: sol.tiles.map((t, i) => (i === 4 * scene!.dimensions.w + 5 ? 'mur' : t)) }] } });
@@ -132,7 +132,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(avant - cible().wounds.current).toBe(heurte ? 5 : 0);
   });
 
-  it('projette un Projectile au cap que le lanceur règle avant le jet (VDM 06 l.427)', () => {
+  it('projette un Projectile au cap que le lanceur règle avant le jet (VDM 39 l.186)', () => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     lancer(banc, lanceur.id, PROJETTE.id, () => {
       expect(fenetreADessiner(banc.getState())?.gestes.find((g) => g.cle === CAP)).toMatchObject({ ouvert: true, rendu: 'liste' });
@@ -141,7 +141,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(cible().pos).toMatchObject({ x: 4, y: 2 });
   });
 
-  it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 07 l.478)', () => {
+  it('un personnage sur le chemin arrête la poussée et inflige les Dégâts d’impact (VDM 45 l.230)', () => {
     const obstacle = combattantDeTest({ id: 'obstacle', label: 'Obstacle', camp: 'ennemis', pos: { x: 6, y: 4 } });
     const { banc, lanceur, cible } = ouvrirLeCombat(obstacle);
     const avant = cible().wounds.current;
@@ -151,7 +151,7 @@ describe('Poussée d’un Sort (op push, crochet du walker de combat)', () => {
     expect(avant - cible().wounds.current).toBe(5);
   });
 
-  it.each([[3, { x: 4, y: 3 }], [8, { x: 4, y: 5 }]])('le d10 posé à %i sur la table du sort, tirée à la porte des jets, pousse la cible au cap de sa rangée (VDM 02 l.84)', (de, arrivee) => {
+  it.each([[3, { x: 4, y: 3 }], [8, { x: 4, y: 5 }]])('le d10 posé à %i sur la table du sort, tirée à la porte des jets, pousse la cible au cap de sa rangée (VDM 10 l.84)', (de, arrivee) => {
     const { banc, lanceur, cible } = ouvrirLeCombat();
     lancer(banc, lanceur.id, PROJETTE_SUR_TABLE.id);
     expect(cible().pos).toMatchObject({ x: 4, y: 4 });

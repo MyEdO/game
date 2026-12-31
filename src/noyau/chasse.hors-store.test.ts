@@ -95,7 +95,7 @@ const LIVRE = {
 const CATALOGUE = catalogueAvec(LIVRE as never);
 const PANNEAU = etablissementDeTest('panneau');
 const PRIME = 480;
-/** Les Vapeurs. VDM 12 l.318 */
+/** Les Vapeurs. VDM 75 l.211 */
 const VAPEURS = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as unknown as GameOp;
 const DATE = '2026-12-22T00:00:00.000Z';
 
@@ -287,7 +287,7 @@ describe('la sommation', () => {
     expect(chasses(seme.banc, seme.limiers)[0].mandat, 'la chasse continue').toEqual({ target: 'r1', lieu: B });
   });
 
-  it.each([[1, 'pris'], [99, 'fuite']] as const)('sous les Vapeurs, le poursuivant passe un Calme au dé %i, le fuyard aucun : %s (VDM 12 l.318)', (calme, issue) => {
+  it.each([[1, 'pris'], [99, 'fuite']] as const)('sous les Vapeurs, le poursuivant passe un Calme au dé %i, le fuyard aucun : %s (VDM 75 l.211)', (calme, issue) => {
     const { banc, issues } = traque();
     for (const id of ['l1', 'r1']) jouer(banc, id, VAPEURS);
     const jets = poserLesDes({ intimidation: [99], calme: [1, calme], athletisme: [1, 11] });
@@ -477,7 +477,7 @@ describe('le recherché caché', () => {
     expect(issues()).toEqual(['piste', 'debusque', 'pris']);
   });
 
-  // VDM 06 l.518
+  // VDM 39 l.275
   it('qui ne laisse aucune trace ne se piste pas, tant que l’effet dure', () => {
     const { banc, larrons, issues } = traqueCachee();
     const porter = (effectId?: 'sans-trace') => banc.setState((s) => ecrireActeur(s, 'r1', (h) => ({ ...h, activeEffects: effectId ? [{ label: fixtureText('Sort'), bonus: 0, duration: { scale: 'permanent' }, effectId }] : [] })));
@@ -500,7 +500,7 @@ describe('le recherché caché', () => {
     expect([issues(), compagnieParId(banc.getState(), larrons)?.cachee]).toEqual([['sansTrace'], true]);
   });
 
-  // ISS 11 l.61 ; MDG 11 l.177
+  // ISS 11 l.61 ; MDG 53 l.34
   it('la piste d’un blessé se suit au contexte qui l’aide, et finit le Sort de qui débusque sa proie', () => {
     const debusquer = (blessures: number, de: number) => {
       const { banc, limiers, issues } = traqueCachee();

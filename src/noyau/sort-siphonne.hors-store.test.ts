@@ -1,4 +1,4 @@
-/** LE SORT SIPHONNÉ (`onSortAdverse`, `detournerLeSort`) : l'adversaire d'un Sort acquis le perd, le prend ou le partage. VDM 15 l.214-230 */
+/** LE SORT SIPHONNÉ (`onSortAdverse`, `detournerLeSort`) : l'adversaire d'un Sort acquis le perd, le prend ou le partage. VDM 96 l.97-112 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -53,7 +53,7 @@ const lanceur = (id: string, camp: 'groupe' | 'ennemis', intelligence: number, a
   id, label: id, camp, characteristics: { intelligence, 'force-mentale': 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: avances }],
 });
 
-describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VDM 15 l.214-230', () => {
+describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VDM 96 l.97-112', () => {
   type Camp = 'groupe' | 'ennemis';
   const face = (camp: Camp): Camp => (camp === 'groupe' ? 'ennemis' : 'groupe');
   /** `mage` et `compagnon` font face à `porteur`, du camp `camp`, qui tient `trait` ; `mage` réussit `sort` contre lui. */
@@ -98,33 +98,33 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
 
   const ACQUIS = [['ennemis', 1], ['ennemis', 3], ['ennemis', 8], ['ennemis', 10], ['groupe', 1], ['groupe', 3], ['groupe', 8], ['groupe', 10]] as const;
 
-  it.each(ACQUIS)('Projectile magique, porteur %s, %i au dé : perdu, pris, partagé, ou perdu dans deux Explosions (l.224-227)', (camp, d10) => {
+  it.each(ACQUIS)('Projectile magique, porteur %s, %i au dé : perdu, pris, partagé, ou perdu dans deux Explosions (VDM 96 l.107-110)', (camp, d10) => {
     poser(camp, MISSILE);
     const vues = jouer({ d10 });
     const siennes = camp === 'ennemis' ? ['mage', 'compagnon'] : ['compagnon']; // la machine dépense la Surincantation
     expect(blesses()).toEqual({ 1: [], 3: siennes, 8: [...siennes, 'porteur'], 10: ['mage', 'compagnon', 'porteur'] }[d10]);
     if (d10 === 10) expect(perdues('mage'), '6 Dégâts moins le Bonus d’Endurance').toBe(3);
     expect(motifs()).toEqual([{ 1: 'sortPerdu', 3: 'sortDetourne', 8: 'sortPartage', 10: 'sortPerdu' }[d10]]);
-    expect(inconscient(), 'le Calme raté du lanceur, de 3 à 10 (l.229-230)').toBe(d10 > 1);
+    expect(inconscient(), 'le Calme raté du lanceur, de 3 à 10 (VDM 96 l.112)').toBe(d10 > 1);
     expect(combattant('mage').corruption ?? 0).toBe(d10 > 1 ? 2 : 0);
     expect(vues.filter((e) => e.kind === 'cibleDuSortDetourne').map((e) => [e.actorId, e.options!.map((o) => o.key)]))
       .toEqual(camp === 'groupe' && (d10 === 3 || d10 === 8) ? [['porteur', ['mage', 'compagnon']]] : []);
   });
 
-  it.each(ACQUIS)('Sort de zone, porteur %s, %i au dé : le porteur le pose sur ses adversaires (l.225)', (camp, d10) => {
+  it.each(ACQUIS)('Sort de zone, porteur %s, %i au dé : le porteur le pose sur ses adversaires (VDM 96 l.108)', (camp, d10) => {
     poser(camp, ZONE);
     jouer({ d10 });
     expect(aveugles()).toEqual({ 1: [], 3: ['mage', 'compagnon'], 8: ['mage', 'compagnon', 'porteur'], 10: [] }[d10]);
   });
 
-  it.each(ACQUIS)('Sort sur soi, porteur %s, %i au dé : le porteur en est la cible, sa durée courante (l.225)', (camp, d10) => {
+  it.each(ACQUIS)('Sort sur soi, porteur %s, %i au dé : le porteur en est la cible, sa durée courante (VDM 96 l.108)', (camp, d10) => {
     poser(camp, SOI);
     jouer({ d10 });
     expect(hates()).toEqual({ 1: [], 3: ['porteur'], 8: ['mage', 'porteur'], 10: [] }[d10]);
     if (d10 === 3) expect(combattant('porteur').activeEffects![0].duration).toEqual({ scale: 'rounds', left: camp === 'ennemis' ? 6 : 3 });
   });
 
-  it.each(['ennemis', 'groupe'] as const)('opposition perdue ou refusée, porteur %s : le Sort part tel quel, DR compris (l.218)', (camp) => {
+  it.each(['ennemis', 'groupe'] as const)('opposition perdue ou refusée, porteur %s : le Sort part tel quel, DR compris (VDM 96 l.101)', (camp) => {
     const issue = (volonte: number, trait: string, voie?: string) => {
       rouvrir();
       poser(camp, MISSILE, { trait, volonte });
@@ -139,7 +139,7 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     if (camp === 'groupe') expect({ ...issue(80, 'siphonnage-de-sort', 'Non'), perdues: 0 }).toEqual({ ...sansTrait, perdues: 0 });
   });
 
-  it('le porteur lance le Sort au DR acquis par le lanceur (l.225)', () => {
+  it('le porteur lance le Sort au DR acquis par le lanceur (VDM 96 l.108)', () => {
     poser('ennemis', SOI);
     const { sl } = incantationEnCours(g())!.result!;
     expect(sl, 'prémisse : un DR autre que le NI').not.toBe(SOI.cn);
@@ -147,26 +147,26 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'incantation' ? [[entree.lanceur, entree.issue]] : []))).toContainEqual(['porteur', { genre: 'lance', dr: sl, garanti: true }]);
   });
 
-  it('un Sort détourné n’est pas un Sort dissipé (l.224)', () => {
+  it('un Sort détourné n’est pas un Sort dissipé (VDM 96 l.107)', () => {
     poser('ennemis', MISSILE, { traitDuMage: AVEUGLE_SI_DISSIPE });
     jouer({ d10: 1 });
     expect([motifs(), aveugles()]).toEqual([['sortPerdu'], []]);
   });
 
-  it('le Calme réussi laisse le lanceur debout, sans Corruption (l.229)', () => {
+  it('le Calme réussi laisse le lanceur debout, sans Corruption (VDM 96 l.112)', () => {
     poser('groupe', SOI, { volonte: 95 });
     jouer({ d100: 1 });
     expect([hates(), inconscient(), combattant('mage').corruption ?? 0]).toEqual([['porteur'], false, 0]);
   });
 
-  it('sans cible que ce Sort permette, le Sort détourné est perdu, et le dit (l.225)', () => {
+  it('sans cible que ce Sort permette, le Sort détourné est perdu, et le dit (VDM 96 l.108)', () => {
     poser('ennemis', { ...MISSILE });
     for (const id of ['mage', 'compagnon']) combattant(id).pos = { x: 200, y: 200 };
     jouer();
     expect([blesses(), motifs()]).toEqual([[], ['sortDetourne', 'sortDetourneSansCible']]);
   });
 
-  it('hors combat, un héros d’un autre camp siphonne de même le Sort d’un héros (l.218)', () => {
+  it('hors combat, un héros d’un autre camp siphonne de même le Sort d’un héros (VDM 96 l.101)', () => {
     poser('groupe', SOI);
     const party = g().battle!.combatants.map((c): Combatant => ({ ...c, camp: 'groupe', ...(c.id === 'porteur' ? { activeEffects: [{ effectId: 'allegeance', label: 'charme', bonus: 0, duration: { scale: 'permanent' }, allegeance: { camp: 'ennemis' } }] } : {}) }));
     banc.setState({ battle: null, mode: 'exploration', party });
@@ -183,13 +183,13 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect([blesses(), motifs(), inconscient()]).toEqual([['mage', 'compagnon'], ['sortDetourne'], false]);
   });
 
-  it.each(['ennemis', 'groupe'] as const)('un Sort à trois cibles, un Trait fictif, porteur %s : il en vise autant que son lanceur (l.225)', (camp) => {
+  it.each(['ennemis', 'groupe'] as const)('un Sort à trois cibles, un Trait fictif, porteur %s : il en vise autant que son lanceur (VDM 96 l.108)', (camp) => {
     poser(camp, TROIS, { trait: TRAIT_FICTIF, volonte: 5 });
     jouer({ d10: 1, cible: 'compagnon', autres: camp === 'groupe' ? ['mage'] : [] });
     expect([blesses(), motifs()]).toEqual([['mage', 'compagnon'], ['sortDetourne']]);
   });
 
-  it.each([['ennemis', 100, ['mage']], ['ennemis', 1, []], ['groupe', 100, ['mage']], ['groupe', 1, []]] as const)('un Sort opposé détourné, porteur %s : sa cible s’y oppose, %i au dé (l.225)', (camp, de, touches) => {
+  it.each([['ennemis', 100, ['mage']], ['ennemis', 1, []], ['groupe', 100, ['mage']], ['groupe', 1, []]] as const)('un Sort opposé détourné, porteur %s : sa cible s’y oppose, %i au dé (VDM 96 l.108)', (camp, de, touches) => {
     poser(camp, OPPOSE);
     combattant('compagnon').pos = { x: 200, y: 200 };
     const vues = jouer({ auTest: { oppositionAuSort: de } });
@@ -197,20 +197,20 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     if (de === 100) expect(aveugles()).toEqual(touches);
   });
 
-  it.each(['ennemis', 'groupe'] as const)('un Sort de contact détourné, porteur %s : il doit toucher (LDB 46 l.105)', (camp) => {
+  it.each(['ennemis', 'groupe'] as const)('un Sort de contact détourné, porteur %s : il doit toucher (LDB 46 l.108)', (camp) => {
     poser(camp, CONTACT, { x: [5, 1, 6] });
     const vues = jouer({ auTest: { contactDuSort: 100 } });
     expect(vues.filter((e) => e.kind === 'contactDuSort')).toHaveLength(1);
     expect(aveugles(), 'à 100, le porteur manque').toEqual([]);
   });
 
-  it('le porteur centre la zone où il veut, case libre comprise (l.225)', () => {
+  it('le porteur centre la zone où il veut, case libre comprise (VDM 96 l.108)', () => {
     poser('groupe', ZONE);
     jouer({ pose: { x: 4, y: 2 } });
     expect(aveugles()).toEqual(['compagnon']);
   });
 
-  it('à la carte, un clic donne au porteur la cible de plus, au tour de son adversaire (l.225)', () => {
+  it('à la carte, un clic donne au porteur la cible de plus, au tour de son adversaire (VDM 96 l.108)', () => {
     poser('groupe', TROIS);
     let pris: string[] | undefined;
     const viser = (): void => {
@@ -230,14 +230,14 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect(pris).toEqual(['mage']);
   });
 
-  it('la machine centre la zone détournée où elle prend le plus d’adversaires en sus des siens (l.225)', () => {
+  it('la machine centre la zone détournée où elle prend le plus d’adversaires en sus des siens (VDM 96 l.108)', () => {
     // Centrée sur le premier, elle prendrait aussi le porteur, à son contact.
     poser('ennemis', ZONE, { x: [3, 4, 2] });
     jouer({ d10: 3 });
     expect(aveugles()).toEqual(['mage', 'compagnon']);
   });
 
-  it.each([8, 9])('partagé, %i au dé : le Sort du lanceur part, puis il tombe inconscient (l.226, l.229)', (d10) => {
+  it.each([8, 9])('partagé, %i au dé : le Sort du lanceur part, puis il tombe inconscient (VDM 96 l.110, VDM 96 l.112)', (d10) => {
     poser('ennemis', MISSILE);
     const vues = jouer({ d10 });
     const calme = vues.findIndex((e) => e.label === 'Calme');
@@ -245,13 +245,13 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect([perdues('porteur') > 0, inconscient()]).toEqual([true, true]);
   });
 
-  it('qui se tient dans les deux Explosions ne perd ses Blessures qu’une fois (l.227)', () => {
+  it('qui se tient dans les deux Explosions ne perd ses Blessures qu’une fois (VDM 96 l.110)', () => {
     poser('ennemis', MISSILE, { x: [2, 3, 4] });
     jouer({ d10: 10 });
     expect(['mage', 'compagnon', 'porteur'].map(perdues)).toEqual([3, 3, 3]);
   });
 
-  it('hors combat, les deux Explosions touchent ceux de la scène à 5 mètres, pas au-delà (l.227)', () => {
+  it('hors combat, les deux Explosions touchent ceux de la scène à 5 mètres, pas au-delà (VDM 96 l.110)', () => {
     poser('groupe', SOI);
     const party = g().battle!.combatants.filter((c) => c.id !== 'porteur').map((c): Combatant => ({ ...c, camp: 'groupe' }));
     const porteur = { ...combattant('porteur'), camp: 'groupe' as const, activeEffects: [{ effectId: 'allegeance', label: 'charme', bonus: 0, duration: { scale: 'permanent' as const }, allegeance: { camp: 'ennemis' as const } }] };
@@ -263,7 +263,7 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     expect(['pres', 'loin'].map((id) => manque(ficheDuPnjDeScene(g(), id, null)!))).toEqual([3, 0]);
   });
 
-  it('chaque porteur éprouve le Sort une seule fois (l.218)', () => {
+  it('chaque porteur éprouve le Sort une seule fois (VDM 96 l.101)', () => {
     poser('ennemis', MISSILE, { volonte: 5 });
     const vues = jouer({ d100: 1 });
     expect(vues.filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);

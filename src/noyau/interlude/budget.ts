@@ -32,7 +32,7 @@ function plafondDesActivites(h: Combatant, cat: Catalogue): number | undefined {
  *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique de son modèle de progression
  *  (`devoirElfique`), plus celles que donnent ses passifs (`activitesPassives`), au-delà du
  *  plafond. PUR. Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a
- *  pas. LDB 23 l.5, l.54-56 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 ; HEPG 20 l.24 ; DPG 34 l.243 */
+ *  pas. LDB 23 l.5, l.52-54 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 ; HEPG 20 l.24 ; DPG 34 l.243 */
 export function budgetDActivites(h: Combatant, semaines: number, permises: readonly string[] | undefined, cat: Catalogue): { budget: number; devoirElfique: boolean; plafond?: number } {
   if (permises?.length === 0) return { budget: 0, devoirElfique: false };
   const { groupe, sousRegle, saufSousRegle, semainesMin = 0 } = modeleDe(h).intermede.devoirElfique;

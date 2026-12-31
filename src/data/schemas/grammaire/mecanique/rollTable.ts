@@ -61,18 +61,18 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
   extraRollsPerStep: z.number().optional(),
   table: ref('table'),
   memoriser: enumNomme({ destinee: 'Destinée', marque: 'Marque arcanique' }).optional(),
-  /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 04 l.293 */
+  /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 21 l.291 */
   diviseur: z.number().int().min(2).optional(),
   sansMunitions: z.literal(true).optional(),
-  /** Les objets que donne le tirage arrivent non identifiés. ADE II 04 l.41, l.154 */
+  /** Les objets que donne le tirage arrivent non identifiés. ADE II 21 l.41, l.154 */
   nonIdentifie: z.literal(true).optional(),
-  /** La rangée jouée sans dé, que choisit celui qui tire. VDM 03 l.491, l.493 */
+  /** La rangée jouée sans dé, que choisit celui qui tire. VDM 19 l.28, l.30 */
   rangee: z.string().min(1).optional(),
-  /** Les modificateurs de Test de la rangée `rangee` au signe contraire, à la place de ceux qu'elle a posés. VDM 03 l.485 */
+  /** Les modificateurs de Test de la rangée `rangee` au signe contraire, à la place de ceux qu'elle a posés. VDM 19 l.22 */
   inverse: z.literal(true).optional(),
-  /** VDM 12 l.297 */
+  /** VDM 75 l.190 */
   differentes: z.number().int().min(2).optional(),
-  /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 04 l.112 ; ou
+  /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 21 l.112 ; ou
    *  `auChoix` : qui le subit peut rejouer tout tirage une fois, le second tient, DSLF 022 l.5 */
   relance: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ rangees: z.array(z.string()).min(1), mod: z.number() }), { rangees: { label: 'rangées relancées', texte: { regime: 'technique' } }, mod: { label: 'modificateur ajouté' } }), { label: 'sur des rangées' }),

@@ -69,7 +69,7 @@ function regenerer(c: Combatant, occurrence: string, log: Applique, cat: Catalog
 }
 
 /** Ce qui reste de `t`, `occurrence` rendue : rien, ou les pertes des autres, à la fiche du cumul quand son seuil n'est plus
- *  atteint. LDB 18 l.251 ; CRB 038 l.144, l.272 */
+ *  atteint. LDB 18 l.249 ; CRB 038 l.144, l.272 */
 function resteDe(t: Trauma, occurrence: string, portees: readonly Trauma[], cat: Catalogue): Trauma[] {
   const parts = partsDe(t).filter((p) => p.regenerable !== occurrence);
   if (!t.parts || !parts.length) return [];
@@ -83,7 +83,7 @@ function resteDe(t: Trauma, occurrence: string, portees: readonly Trauma[], cat:
 }
 
 /** Lève la séquelle qu'un cumul avait ajoutée (`cumulDe`) quand il n'atteint plus son seuil : la vue ou l'ouïe revient.
- *  LDB 18 l.273, l.277 */
+ *  LDB 18 l.271, l.275 */
 function leverLesCumulsRompus(c: Combatant, cat: Catalogue): void {
   c.traumas = c.traumas!.filter((t) => {
     if (!t.cumulDe || t.parts) return true;

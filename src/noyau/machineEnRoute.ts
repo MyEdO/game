@@ -100,7 +100,7 @@ function poursuivreLaMarche(get: Get, set: Set, { marche }: Extract<Cloture, { v
 }
 
 /** Chacun du groupe prend sa station à bord du véhicule possédé `p` : le meilleur machiniste à la machine, le meilleur conducteur à la
- *  conduite, les autres aux places qui restent, bord fermé d'abord ; sans place, on va à pied. EW 16 l.11-31 ; SWC 05 l.99, l.165 ; EDOC 07 l.190-223 */
+ *  conduite, les autres aux places qui restent, bord fermé d'abord ; sans place, on va à pied. EW 16 l.11-31 ; SWC 05 l.99, l.165 ; EDOC 044 l.9-42 */
 export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePossede): Jeu['party'] {
   const { party, catalogue: cat } = s;
   const fiche = fichePossedee(p, cat), propulsion = propulsionDeRoute(p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);

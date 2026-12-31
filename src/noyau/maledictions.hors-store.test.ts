@@ -1,6 +1,6 @@
 /**
  * Le Bienfait et le Méfait d'un objet maudit jouent par ses seules Qualités, d'où qu'elles viennent.
- * VDM 12 l.776-924 ; VDM 02 l.410
+ * VDM 78 l.3-139 ; VDM 12 l.52
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -67,7 +67,7 @@ poserLeDataset('qualities', (livre) => {
 });
 poserLeDataset('trappings', (livre) => [...livre, { ...livre.find((t) => t.id === 'hache-de-fureur-incessante')!, id: 'arme-du-banc', label: 'arme-du-banc', qualities: [{ id: 'maudit' }, { id: AUTRE_FUREUR }] } as never]);
 
-describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-924)', () => {
+describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-139)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
 
   const objet = (id: string, qualities?: QualityInstance[]): ItemInstance => {
@@ -108,7 +108,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     const arme = weaponFromItem(epee);
     expect(lignesDAttaqueDeLObjet(arme, { attaquant: H, cible: E }, cat()).map((l) => l.value)).toEqual([20]);
     expect(lignesDeParadeDeLObjet(arme, cat()).map((l) => l.value)).toEqual([20]);
-    expect(lignesDAttaqueDeLObjet(weaponFromItem(objet('dague')), { attaquant: H, cible: E }, cat()), 'une autre arme n’y gagne rien (VDM 12 l.827)').toEqual([]);
+    expect(lignesDAttaqueDeLObjet(weaponFromItem(objet('dague')), { attaquant: H, cible: E }, cat()), 'une autre arme n’y gagne rien (VDM 78 l.52)').toEqual([]);
     frapper(H, E, epee, { woundsLost: 0 });
     expect(isFrenzied(acteur(H.id)), 'sans Blessure, aucun Test').toBe(false);
     frapper(acteur(H.id), acteur(E.id), epee, {});
@@ -171,7 +171,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(false);
   });
 
-  it.each(['corps', 'jambeG'] as const)('l’épée lit l’armure de la Localisation touchée : %s (l.853)', (location) => {
+  it.each(['corps', 'jambeG'] as const)('l’épée lit l’armure de la Localisation touchée : %s (VDM 78 l.76)', (location) => {
     const epee = objet('epee-de-retenue');
     const { H, E } = setup(epee);
     E.items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
@@ -179,7 +179,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(location === 'corps');
   });
 
-  it('le vacarme n’assourdit pas qui porte un casque, mais le blesse (l.837)', () => {
+  it('le vacarme n’assourdit pas qui porte un casque, mais le blesse (VDM 78 l.62)', () => {
     const marteau = objet('dechireur-de-sociabilite');
     const { H, E } = setup(marteau);
     E.items = [objet('heaume')];
@@ -190,7 +190,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect([H, E].map((c, i) => avant[i]! - acteur(c.id).wounds.current)).toEqual([1, 1]);
   });
 
-  it.each(['sonne', 'inconscient'])('la fureur finit quand son porteur est %s (l.891)', (etat) => {
+  it.each(['sonne', 'inconscient'])('la fureur finit quand son porteur est %s (VDM 78 l.109)', (etat) => {
     const hache = objet('hache-de-fureur-incessante');
     const { H, E } = setup(hache);
     frapper(H, E, hache, {});
@@ -200,7 +200,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect([isFrenzied(acteur(H.id)), effetAgit(acteur(H.id), 'frenesie-tenace')]).toEqual([false, false]);
   });
 
-  it('la cotte et la hache portées ensemble comptent chacune ses essais (l.818, l.891)', () => {
+  it('la cotte et la hache portées ensemble comptent chacune ses essais (VDM 78 l.44, VDM 78 l.109)', () => {
     const hache = objet('hache-de-fureur-incessante');
     const { H, E } = setup(hache);
     const calme = () => testValue(acteur(H.id), { skill: { id: 'calme' } }, undefined, cat()) + combatTestPenalty(acteur(H.id), { skill: { id: 'calme' }, contexte: 'malediction' }, cat());
@@ -220,7 +220,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(saigne()).toEqual([true, true]);
   });
 
-  it('le fléau désigne son porteur à tous ses adversaires dès sa première attaque, pas avant (l.873)', () => {
+  it('le fléau désigne son porteur à tous ses adversaires dès sa première attaque, pas avant (VDM 78 l.95)', () => {
     const fleau = objet('fleau-d-attention-non-sollicitee');
     const { H, E } = setup(fleau);
     frapper(E, H, objet('epee'), {});
@@ -231,7 +231,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(attaqueImposee(acteur(E.id), cat())).toMatchObject({ parmi: 'designee', designee: H.id });
   });
 
-  it('les bottes ne laissent pas de trace aux pieds, et ratent toute Discrétion, 01 compris, jusque dans le sac (l.808)', () => {
+  it('les bottes ne laissent pas de trace aux pieds, et ratent toute Discrétion, 01 compris, jusque dans le sac (VDM 78 l.35)', () => {
     for (const equipped of [true, false]) {
       const { H } = setup({ ...objet('bottes-du-remords-soudain'), equipped });
       const servent = qualitesQuiServent(H, H.items![0], cat());
@@ -242,7 +242,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     }
   });
 
-  it.each([[6, 0], [7, 1], [10, 4]])('la fibule au sac, d10 à %i : le coup manqué touche à +%i DR (l.866)', (de, dr) => {
+  it.each([[6, 0], [7, 1], [10, 4]])('la fibule au sac, d10 à %i : le coup manqué touche à +%i DR (VDM 78 l.89)', (de, dr) => {
     const { H, E } = setup({ ...objet('fibule-d-attraction-non-souhaitee'), equipped: false });
     const avant = H.wounds.current;
     const jet = { label: 'Attaque', base: 40, modifier: 0, target: 40, roll: 62, sl: -2, success: false } as AttackResult['attackerDetail'];
@@ -260,7 +260,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
   const battle = () => banc.getState().battle!;
   const aSonTour = (id: string) => banc.setState((x) => ({ battle: x.battle && { ...x.battle, turn: x.battle.order.indexOf(id), acted: false } }));
 
-  it('coincée, seule l’épée quitte la main : l’autre arme et le second membre servent, et la vulnérabilité finit avec l’Action (l.853)', () => {
+  it('coincée, seule l’épée quitte la main : l’autre arme et le second membre servent, et la vulnérabilité finit avec l’Action (VDM 78 l.76)', () => {
     const [epee, dague] = [objet('epee-de-retenue'), objet('dague')];
     const { H, E } = setup(epee);
     H.items = [epee, dague];
@@ -282,7 +282,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(vulnerable(), 'le Round passé').toBe(false);
   });
 
-  it('sans armure, l’épée se coince au premier Critique, pas avant (l.855)', () => {
+  it('sans armure, l’épée se coince au premier Critique, pas avant (VDM 78 l.78)', () => {
     const epee = objet('epee-de-retenue');
     const { H, E } = setup(objet('cape'));
     E.items = [epee];
@@ -296,7 +296,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(enMain()).toBe(false);
   });
 
-  it('sous la fureur, nul ennemi debout, l’allié conscient le plus proche devient la cible, et le combat dure (l.891)', () => {
+  it('sous la fureur, nul ennemi debout, l’allié conscient le plus proche devient la cible, et le combat dure (VDM 78 l.109)', () => {
     const hache = objet('hache-de-fureur-incessante');
     const { H, E } = setup(hache);
     frapper(H, E, hache, {});
@@ -313,7 +313,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(checkBattleOver(banc.getState, banc.setState), 'sonné').toBe(true);
   });
 
-  it('la puanteur colle un jour : qui a l’odorat fin et entre à 6 mètres résiste ou vomit, un autre non (l.900)', () => {
+  it('la puanteur colle un jour : qui a l’odorat fin et entre à 6 mètres résiste ou vomit, un autre non (VDM 78 l.117)', () => {
     const pistolet = objet('pistolet-de-solitude-involontaire');
     const { H, E } = setup(pistolet);
     H.pos = { x: 4, y: 4 };
@@ -339,7 +339,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(approcher(nez!)).toBe(true);
   });
 
-  it.each(['capuchon', 'echarpe'])('%s sur les oreilles protège de l’assourdissement, pas du bruit (l.837)', (id) => {
+  it.each(['capuchon', 'echarpe'])('%s sur les oreilles protège de l’assourdissement, pas du bruit (VDM 78 l.62)', (id) => {
     for (const equipped of [true, false]) {
       const marteau = objet('dechireur-de-sociabilite');
       const { H, E } = setup(marteau);
@@ -350,7 +350,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     }
   });
 
-  it('la cotte ne fait trembler que si le coup touche ce qu’elle couvre, fût-ce sous une autre armure (l.814-818)', () => {
+  it('la cotte ne fait trembler que si le coup touche ce qu’elle couvre, fût-ce sous une autre armure (VDM 78 l.42-44)', () => {
     for (const [location, attendu] of [['corps', true], ['jambeG', false]] as const) {
       const cotte = objet('cotte-de-mailles-de-bravoure-usurpee');
       const { H, E } = setup(cotte);
@@ -361,7 +361,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     }
   });
 
-  it.each(['arc', 'naturelle'])('la fibule rattrape aussi le coup manqué d’une attaque : %s (l.866)', (genre) => {
+  it.each(['arc', 'naturelle'])('la fibule rattrape aussi le coup manqué d’une attaque : %s (VDM 78 l.89)', (genre) => {
     const { H, E } = setup({ ...objet('fibule-d-attraction-non-souhaitee'), equipped: false });
     const arme = genre === 'arc' ? weaponFromItem(objet('arc')) : { ...weaponFromItem(objet('epee')), uid: undefined, trappingId: undefined, naturelle: true } as never;
     const jet = { label: 'Attaque', base: 40, modifier: 0, target: 40, roll: 62, sl: -2, success: false } as AttackResult['attackerDetail'];
@@ -401,7 +401,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     return { H: acteur(H.id), E: acteur(E.id) };
   };
 
-  it.each(['lieur', 'inconnu'])('la pierre brisée d’un coup libère son esprit dans la mêlée : %s (l.746)', (lie) => {
+  it.each(['lieur', 'inconnu'])('la pierre brisée d’un coup libère son esprit dans la mêlée : %s (VDM 77 l.29)', (lie) => {
     const { H } = sorcier();
     poser(H, { op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-mineur' } }, pierreDe(H.id).uid);
     if (lie === 'inconnu') pierreDe(H.id).lieurDeLEsprit = 'parti';
@@ -418,7 +418,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(pierreDe(H.id).etat).toBeUndefined();
   });
 
-  it('la pierre prend une main libre (l.743)', () => {
+  it('la pierre prend une main libre (VDM 77 l.27)', () => {
     const { H } = sorcier();
     const jouable = () => {
       recomputeLoadout(acteur(H.id));
@@ -450,7 +450,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     banc.actions.jetValider('cascade');
     draineCascade(banc.getState, 200, () => 99);
   };
-  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('%s libre(s), pierre jouée : %s — il reste %i Composant (l.743)', (mains, pierre, reste) => {
+  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('%s libre(s), pierre jouée : %s — il reste %i Composant (VDM 77 l.27)', (mains, pierre, reste) => {
     const { H } = sorcier();
     const epee = objet('epee');
     H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
@@ -460,7 +460,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     incanter(H.id, pierre);
     expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
   });
-  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('Langue (Magick) manquée, %s libre(s), pierre jouée : %s — il reste %i Composant (l.743)', (mains, pierre, reste) => {
+  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('Langue (Magick) manquée, %s libre(s), pierre jouée : %s — il reste %i Composant (VDM 77 l.27)', (mains, pierre, reste) => {
     const { H } = sorcier();
     const epee = objet('epee');
     H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
@@ -471,7 +471,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
   });
 
-  it('le mot de pouvoir se dit d’une voix, par qui le sait, pierre en main (l.745)', () => {
+  it('le mot de pouvoir se dit d’une voix, par qui le sait, pierre en main (VDM 77 l.29)', () => {
     const { H } = sorcier();
     poser(H, { op: 'poserLEtatDeLObjet', etat: { id: 'habite' }, esprit: { id: 'elementaire-mineur' } }, pierreDe(H.id).uid);
     pierreDe(H.id).sortRetenu = 'corps-de-feu';
@@ -491,7 +491,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(refus()).toBe('incantationBloquee');
   });
 
-  it('le butin décrit sans lot dit ses Qualités à qui a la Seconde vue (l.741)', () => {
+  it('le butin décrit sans lot dit ses Qualités à qui a la Seconde vue (VDM 77 l.26)', () => {
     const { H } = setup(objet('epee'));
     const ligne = { uid: 'l1', label: 'Pierre', effect: { type: 'giveTrapping', objet: { id: 'rubis-igne' } } } as never;
     const cible = cibleDeLaLigne(banc.getState(), ligne);
@@ -503,7 +503,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(refus()).toBeUndefined();
   });
 
-  it('la maladie de l’ignominie dure jusqu’à un Test de Sociabilité, puis un jour (l.916)', () => {
+  it('la maladie de l’ignominie dure jusqu’à un Test de Sociabilité, puis un jour (VDM 78 l.131)', () => {
     const local = ouvrirLeBanc();
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     local.setState({ party: [hero] });
@@ -525,7 +525,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(malade(), 'l’interaction passée').toBe(false);
   });
 
-  it('au terme de son service, la bête s’en va seule : l’autre, liée du même Sort, reste (VDM 02 l.732)', () => {
+  it('au terme de son service, la bête s’en va seule : l’autre, liée du même Sort, reste (VDM 12 l.364)', () => {
     const { H } = setup(objet('epee'));
     const [une, autre] = battle().combatants.filter((c) => c.camp === 'ennemis');
     for (const c of [une!, autre!]) c.summon = { byId: H.id, spellId: 'lier-une-bete-monstrueuse' } as Combatant['summon'];

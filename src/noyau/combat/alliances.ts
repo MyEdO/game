@@ -14,7 +14,7 @@ import { batailleEnCours } from '../objectifDeBataille';
 import { tableTotale } from '../../lib/tableTotale';
 
 /** Les réserves d'Avantage de `battle` sous les camps `camps`, où `camp` a changé de bloc : il emporte la sienne, au prorata de ses
- *  combattants au combat, arrondie en dessous ; deux blocs qui s'allient réunissent les leurs. PUR. AA 11 l.11-13 ; MyEdO/game#5275 */
+ *  combattants au combat, arrondie en dessous ; deux blocs qui s'allient réunissent les leurs. PUR. AA 84 l.11-13 ; MyEdO/game#5275 */
 function reservesApres(battle: BattleState, pools: Readonly<AdvantagePools>, camps: BattleState['camps'], camp: CampDeLaRencontre, cat: Catalogue): AdvantagePools {
   const ancien = blocDuCamp(battle, camp), total = pools[ancien] ?? 0;
   const rompus = campsDuBloc(battle, ancien).filter((c) => c !== camp);

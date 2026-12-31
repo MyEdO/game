@@ -2,7 +2,7 @@
  * LA MAGIE D'UN OBJET DORT, S'ÉVEILLE ET S'ÉTEINT (MyEdO/game#738) : seul écrivain d'`ItemInstance.magieEndormie`, lu
  * sur les Qualités de l'objet (`magieSi`, `entretien`, `QualityInstance.jusquA`), son porteur et où il se trouve, et du
  * sommeil d'une rune (`QualityInstance.rune`), lu sur les objets runiques voisins (`jugerLesRunesVoisines`). Les lecteurs qui agissent passent par `resolveQualities`, `sansMagieEndormie` et `passifsDeLaFiche`
- * (`engine/qualities/dispatch.ts`). ADE II 04 l.159-172, l.289-297 ; DPG 33 l.35-43
+ * (`engine/qualities/dispatch.ts`). ADE II 21 l.159-172, l.287-295 ; DPG 33 l.35-43
  */
 import type { Combatant, ItemInstance, QualityInstance, SommeilDeRune } from './types';
 import type { EntreeDuJournal } from './journal';
@@ -13,6 +13,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex, daysPerYear, MINUTES_PER_DAY } from './clock';
 import type { DiceSpec } from './dice';
+import { parOrdreDeForge } from './fabriqueDId';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
@@ -28,11 +29,11 @@ export interface CirconstancesDeLaMagie { gameTime: number; pleinAir: boolean }
 
 type Qualite = { instance: QualityInstance; data: EntreeDuDataset<'qualities'> };
 
-/** Le matin dont relève la minute `minute` : le jour de la dernière aube. ADE II 04 l.172 */
+/** Le matin dont relève la minute `minute` : le jour de la dernière aube. ADE II 21 l.172 */
 export const matinDe = (minute: number, cat: Catalogue): number => dayIndex(minute - dawnMinute(cat));
 
 /** `c` peut-il prononcer un mot : aucun contrecoup ne lui interdit la Compétence Langue, aucune séquelle ne lui ôte la
- *  parole. LDB 46 ; LDB 18 l.225-285 ; ADE II 04 l.161 */
+ *  parole. LDB 46 ; LDB 18 l.223-283 ; ADE II 21 l.161 */
 const peutParler = (c: Combatant, cat: Catalogue): boolean =>
   castBlockedBy(c, 'langue', cat) === null && !c.traumas?.some((t) => entreeDe('traumas', t.traumaId, cat)?.effetCrb?.atteinte === 'parole');
 
@@ -44,18 +45,18 @@ const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
   });
 
 /** Donne son terme à chaque Qualité de `it` qui en a un (`dureeEnAnnees`) et ne l'a pas encore, `lancer` tirant ses années depuis la minute
- *  `maintenant`. VDM 12 l.740 */
+ *  `maintenant`. VDM 77 l.24 */
 export function daterLesQualites(it: ItemInstance, maintenant: number, lancer: (de: DiceSpec) => number, cat: Catalogue): void {
   const duree = (q: QualityInstance) => (q.jusquA === undefined ? entreeDe('qualities', q.id, cat)?.dureeEnAnnees : undefined);
   if (!it.qualities.some(duree)) return;
   it.qualities = it.qualities.map((q) => { const de = duree(q); return de ? Object.assign({ ...q }, { jusquA: maintenant + lancer(de) * daysPerYear(cat) * MINUTES_PER_DAY }) : q; });
 }
 
-/** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 04 l.163, l.293 */
+/** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 21 l.163, l.291 */
 const echue = ({ jusquA }: QualityInstance, a: number): boolean => jusquA !== undefined && jusquA <= a;
 
 /** La Condition `condition` de la magie de `it`, que tient `c`, est-elle remplie sous `ou` ; `arg`, `tue` : ceux de la
- *  Qualité qui la porte. ADE II 04 l.159-167 ; SHP 06 l.23 */
+ *  Qualité qui la porte. ADE II 21 l.159-167 ; SHP 06 l.23 */
 export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemInstance, 'tenuDepuis'>, ou: CirconstancesDeLaMagie, cat: Catalogue, { arg, tue }: Pick<QualityInstance, 'arg' | 'tue'> = {}): boolean {
   const aujourdhui = dayIndex(ou.gameTime);
   const magie: MagieEnLecture = {
@@ -82,7 +83,7 @@ function etatDeLaMagie(c: Combatant, it: ItemInstance, tue: ItemInstance['magieE
 }
 
 /** Accorde la magie de chaque objet de `c` aux circonstances `ou`, et rejoue `recomputeLoadout` si un objet s'éveille,
- *  s'endort ou perd une Qualité échue ; rend si `c` a changé. SEUL écrivain de `magieEndormie`. ADE II 04 l.159-172, l.293 */
+ *  s'endort ou perd une Qualité échue ; rend si `c` a changé. SEUL écrivain de `magieEndormie`. ADE II 21 l.159-172, l.291 */
 export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLaMagie, cat: Catalogue): boolean {
   let change = false;
   let rejouer = false;
@@ -108,9 +109,9 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
  *  première Chance dite. */
 export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: () => string; chance?: number }
 
-/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
+/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre de forge (`parOrdreDeForge`). */
 type Rang = { le: number; uid: string };
-const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.uid ? -1 : 1) : a.le - b.le);
+const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? parOrdreDeForge(a.uid, b.uid) : a.le - b.le);
 
 /** Les Qualités du catalogue qui sont des runes, par id. */
 const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>
@@ -191,7 +192,7 @@ function endormie(q: QualityInstance, sommeil: SommeilDeRune | undefined): Quali
   return Object.keys(suivie).length ? { ...reste, rune: suivie } : reste;
 }
 
-/** La Qualité de `it` à nourrir chaque matin et ce qu'elle prend, ou `undefined`. ADE II 04 l.172 */
+/** La Qualité de `it` à nourrir chaque matin et ce qu'elle prend, ou `undefined`. ADE II 21 l.172 */
 export const entretienDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): { qualite: string; du: NonNullable<Qualite['data']['entretien']> } | undefined =>
   it.qualities.flatMap(({ id }) => { const du = entreeDe('qualities', id, cat)?.entretien; return du ? [{ qualite: id, du }] : []; })[0];
 
@@ -200,7 +201,7 @@ type LiberationDeLEsprit = Extract<Liberation, { auLieur: unknown }>;
 type Occupant = { qualite: string; table: Exclude<Liberation, LiberationDeLEsprit> } | { qualite: string; esprit: string; issues: LiberationDeLEsprit };
 
 /** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou l'esprit lié à l'objet et ce qu'il fait, l'objet
- *  brisé ; ou `undefined`. ADE II 04 l.179 ; VDM 12 l.745 */
+ *  brisé ; ou `undefined`. ADE II 21 l.177 ; VDM 77 l.29 */
 export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat'>, cat: Catalogue): Occupant | undefined =>
   it.qualities.flatMap(({ id }): Occupant[] => {
     const liberation = entreeDe('qualities', id, cat)?.liberation;
@@ -210,7 +211,7 @@ export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat'>, c
   })[0];
 
 /** Chaque matin passé de la minute `depuis` à la minute `a`, `c` nourrit ses objets à nourrir (`aNourrir`) : la veille
- *  servie, l'entretien ; sinon la reprise ; rien s'il ne lui restait aucune Blessure. Rend si un objet l'a été. ADE II 04 l.172 */
+ *  servie, l'entretien ; sinon la reprise ; rien s'il ne lui restait aucune Blessure. Rend si un objet l'a été. ADE II 21 l.172 */
 export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie: Applique, cat: Catalogue): boolean {
   let nourri = false;
   const affames = c.dead ? [] : (c.items ?? []).flatMap((it) => { const entretien = it.aNourrir && entretienDeLObjet(it, cat); return entretien ? [{ it, ...entretien }] : []; });
@@ -218,7 +219,7 @@ export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie
   for (let matin = matinDe(depuis, cat) + 1; matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
     const cout = it.nourriLe === matin - 1 ? du.blessures : du.reprise;
     if (c.wounds.current <= cout) continue;
-    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: sourceDeSaQualite(it, qualite, cat) }); // ADE II 04 l.172
+    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: sourceDeSaQualite(it, qualite, cat) }); // ADE II 21 l.172
     it.nourriLe = matin;
     nourri = true;
   }

@@ -1,7 +1,7 @@
 /**
  * LA MAGIE DU LIEU : l'état magique là où se tient le groupe, que lisent l'Incantation, la Focalisation et la
  * Dissipation. C'est celui que déclare la scène où il se tient ; la région s'y replie axe par axe, la scène l'emportant
- * (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
+ * (MyEdO/game#5492). VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  */
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -34,7 +34,7 @@ function dansSonRayon(etat: Pick<Jeu, 'scene' | 'battle' | 'partyPos'> & { reado
 
 type EtatDesScenes = Pick<Jeu, 'scene' | 'sceneInstances' | 'gameTime'>;
 
-/** Les phénomènes en cours (`phenomeneEnCours`) de la scène `sceneId`, telle que le jeu l'a changée (`magieDeLaScene`). VDM 14 l.223-229 */
+/** Les phénomènes en cours (`phenomeneEnCours`) de la scène `sceneId`, telle que le jeu l'a changée (`magieDeLaScene`). VDM 87 l.20-26 */
 export const phenomenesDeLaScene = (s: EtatDesScenes, sceneId: string): NonNullable<MagicEnvironment['phenomena']> =>
   (magieDeLaScene(s, sceneId)?.phenomena ?? []).filter((o) => phenomeneEnCours(o, s.gameTime));
 
@@ -62,7 +62,7 @@ function ecrireLaMagie(set: Set, s: Jeu, id: string, magie: Scene['magie']): voi
 
 /** La scène de la pierre gardienne la plus proche du lieu du groupe sur la ligne de force `ligne`, en amont ou en aval : la magie coule vers
  *  l'ouest de la carte, où est le Grand Vortex (valeur maison, #6925). En amont, aucune quand elle est de celles qui empêchent une jonction de
- *  se saturer ou où ne se propage pas la Saturation. VDM 02 l.426 ; VDM 14 l.152, l.167, l.173, l.204 */
+ *  se saturer ou où ne se propage pas la Saturation. VDM 12 l.68 ; VDM 86 l.37, l.52, l.58, l.89 */
 function megalitheVoisin(s: Jeu & { readonly catalogue: Catalogue }, { ligne, sens }: NonNullable<ChangementDuLieu['voisin']>): string | undefined {
   const { worldMap: carte, catalogue: cat } = s, ici = lieuDuGroupe(s);
   if (!carte || !ici) return undefined;
@@ -77,7 +77,7 @@ function megalitheVoisin(s: Jeu & { readonly catalogue: Catalogue }, { ligne, se
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `phenomene` `aDemeure` (`OpsCtx.onPhenomeneADemeure`) : écrit `Scene.magie` de la scène où se tient son porteur, celle du
- *  groupe à défaut, un phénomène à rayon sur sa case, les phénomènes hors de portée laissés là, ou sa mutation gardée quand une autre est en état. VDM 02 l.414-426 */
+ *  groupe à défaut, un phénomène à rayon sur sa case, les phénomènes hors de portée laissés là, ou sa mutation gardée quand une autre est en état. VDM 12 l.56-68 */
 export function crochetDuPhenomene(get: Get, set: Set): Required<Pick<OpsCtx, 'onPhenomeneADemeure'>> {
   return {
     onPhenomeneADemeure: (change, minutes, porteur) => {
@@ -113,7 +113,7 @@ export function sceneDuLieu(etat: EtatDuLieu): Jeu['scene'] {
   return enScene && !etat.interlude ? etat.scene : null;
 }
 
-/** L'état magique du site où `lanceur` accomplit son Rituel entre deux aventures (`InterludeHeroState.site`). VDM 02 l.775 */
+/** L'état magique du site où `lanceur` accomplit son Rituel entre deux aventures (`InterludeHeroState.site`). VDM 13 l.11 */
 function siteDeLActivite(etat: Pick<Jeu, 'interlude'> & { readonly catalogue?: Catalogue }, lanceur: Combatant): MagicEnvironment | undefined {
   const site = etat.interlude?.perHero[lanceur.id]?.site;
   return site && entreeDe('activities', site.activite, catalogueDu(etat))?.sites?.find((x) => x.id === site.id)?.etatMagique;

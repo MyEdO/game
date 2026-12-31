@@ -3,8 +3,8 @@
  * la fiche jugée (`../../../maquettes/fiche-du-heros.jpg`), en zones de la fiche que le kit monte (`GABARITS.fiche`,
  * `hotes/kit/fiche.ts`) : les panoplies et la ligne pressée, dont les gestes sont ceux de
  * `src/noyau/gestesDeLObjet.ts` ; panoplies `creerLaPanoplie`, `supprimerLaPanoplie`, `garnirLaPanoplie`
- * (`src/noyau/partyFlow.ts`, LDB 14 l.138), composant `acheterLaComposante` (LDB 46 l.107-113), prothèse
- * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur `src/noyau/favorFlow.ts` (LDB 23 l.141-151).
+ * (`src/noyau/partyFlow.ts`, LDB 14 l.136), composant `acheterLaComposante` (LDB 46 l.110-116), prothèse
+ * `entrainerLaProthese` (LDB 73 l.19, l.23), Faveur `src/noyau/favorFlow.ts` (LDB 23 l.139-149).
  */
 import type { Bouton, Element, Entite, Icone, Puce } from '../../../../../../src/hote/elements.ts';
 import { bouton, choix, entite, herosDuBandeau, jauge, ligne, puce, type ZonesDuKit } from './elements.ts';
@@ -72,7 +72,7 @@ const panoplie = (id: string, main: [string, string] | null, secondaire: [string
 const objet = (id: string, dessin: string, nom: string, ou: string, pressee = false, fin: 'ou' | 'nombre' = 'ou'): Bouton =>
   ({ ...geste(`possession/${id}`, nom, null, pressee), page: entite(id, nom, [icone(dessin), puce(fin, ou, null)]) });
 
-/** Une pièce d'armure portée : son id de possession, son nom, sa couche (LDB 63 l.60, l.74), les localisations
+/** Une pièce d'armure portée : son id de possession, son nom, sa couche (LDB 63 l.58, l.72), les localisations
  *  qu'elle couvre et ses Points d'Armure. */
 type Couche = 'souple' | 'flexible' | 'rigide';
 type Localisation = 'tete' | 'brasG' | 'brasD' | 'corps' | 'jambeG' | 'jambeD';

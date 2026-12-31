@@ -2,7 +2,7 @@
  * LA FENÊTRE D'INCANTATION EN DONNÉES (#3059) : chaque réglage que `fenetreDIncantation` annonce refuse exactement ce
  * que son verbe refuse, au banc du noyau (`desFixes` : le dé se pose par `jetImposerLeResultat('incantation')`). Incantation
  * Critique : LDB 46 l.26-32 (« si le Sort inflige des Dégâts, il inflige également une Blessure Critique », l.30) ;
- * Projectile en Zone d'Effet : LDB 47 l.453 ; Prières : LDB 40 ; Surincantation : LDB 47 l.15 ; pose de la zone :
+ * Projectile en Zone d'Effet : LDB 47 l.451 ; Prières : LDB 40 ; Surincantation : LDB 47 l.15 ; pose de la zone :
  * LDB 47 l.15, l.28. Lanceur au siège MJ : réponse Q3 du design jugé (#3059).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -46,7 +46,7 @@ const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellDat
 const BLESSURES: SpellData['effects'] = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } }] };
 const ROUNDS = { kind: 'rounds', value: { charOf: 'force-mentale' } } as const;
 const FIXTURES = {
-  // Rituel au NI réduit pour un lanceur du Domaine du Feu (VDM 02 l.398) : armure durable, donc dissipable.
+  // Rituel au NI réduit pour un lanceur du Domaine du Feu (VDM 12 l.40) : armure durable, donc dissipable.
   rituel: epreuve('epreuve-rituel', {
     cn: 10,
     range: { kind: 'self' },
@@ -243,7 +243,7 @@ describe('pose de la Zone d’Effet : refusée sur un Sort qui ne part pas, la p
     expect(incantationEnCours(banc.getState())!.zone!.placing, 'la fenêtre ne s’efface pas').toBeFalsy();
     banc.getState().jetValider('cascade');
     const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
-    expect(courante().kind, 'le jet raté reste dissipable : l’ennemi témoin contre (LDB 46 l.156)').toBe('contre-sort');
+    expect(courante().kind, 'le jet raté reste dissipable : l’ennemi témoin contre (LDB 46 l.159)').toBe('contre-sort');
     banc.getState().jetValider('cascade');
     banc.getState().jetValider('cascade');
     expect(incantationEnCours(banc.getState()), 'l’incantation ratée se clôt : rien ne bloque').toBeNull();
@@ -308,7 +308,7 @@ describe('le lanceur que conduit le moteur écrit sa politique au jet ; le lance
 });
 
 describe('le NI d’un Sort se lit à un seul site, `castingNumberOf` (B3)', () => {
-  it('Rituel au NI réduit : l’effet durable porte le NI que le lanceur a vaincu, celui que la Dissipation visera (VDM 02 l.398 ; LDB 46 l.158)', () => {
+  it('Rituel au NI réduit : l’effet durable porte le NI que le lanceur a vaincu, celui que la Dissipation visera (VDM 12 l.40 ; LDB 46 l.161)', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
     const L = lanceur('L');
     L.talents = [...L.talents.filter((t) => t.talentId !== 'magie-des-arcanes'), { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
@@ -339,7 +339,7 @@ describe('Registre des règles optionnelles — l’option VDM s’auto-rend dan
     expect(def!.group).toBe('Magie');
     expect(def!.kind).toBe('flag');
     expect(def!.default).toBe(false);
-    expect(def!.ref).toBe('VDM 02 l.5-7');
+    expect(def!.citation).toBe('VDM 10 l.5-7');
     expect(def!.label).toBeTruthy();
     expect(def!.hint).toBeTruthy();
   });
@@ -360,10 +360,10 @@ describe('« Force inéluctable » et la Dissipation — la CONDITION diffère p
     expect(isDispellableCast(pc(false), projectile as never, ldb), 'DR insuffisant → dissipable').toBe(true);
   });
 
-  it('option ON (`VDM 02 l.56`) : le choix suffit, sans condition de DR', () => {
+  it('option ON (`VDM 10 l.56`) : le choix suffit, sans condition de DR', () => {
     expect(isDispellableCast(pc(true), projectile as never, vdm)).toBe(false);
     expect(isDispellableCast(pc(false), projectile as never, vdm), 'aucune condition de DR sous VDM').toBe(false);
-    // « Puissance totale » (`VDM 02 l.55`) reste dissipable dans le régime révisé.
+    // « Puissance totale » (`VDM 10 l.55`) reste dissipable dans le régime révisé.
     const puissance = { ...pc(false), critChoice: 'puissance' } as unknown as IncantationEnCours;
     expect(isDispellableCast(puissance, projectile as never, vdm)).toBe(true);
   });

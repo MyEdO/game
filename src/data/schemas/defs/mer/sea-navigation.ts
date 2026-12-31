@@ -1,6 +1,6 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
-/** MDG 13 l.39-350 */
+/** MDG 61 l.3-72, MDG 62 l.3-49, MDG 63 l.3-140, MDG 64 l.3-47 */
 import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../../grammaire/document';
 import { deDuParse, plageOuverteSchema } from '../../grammaire/valeurs/plages';
@@ -61,22 +61,20 @@ const champs = {
     source: sourceRefSchema,
     reperes: z.array(
       nommerChamps(proseAdressable(tableRange.extend({
-        issue: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
+        tenueDuCap: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
         source: sourceRefSchema,
       }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
-        issue: { label: 'Issue' },
+        tenueDuCap: { label: 'Tenue du cap' },
         ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
     bonusDeDeriveMajeure: z.number(),
     coteDeLaDerive: nommerChamps(z.strictObject({ tribordMax: z.number() }), { tribordMax: { label: 'Maximum vers tribord' } }),
-    /** MDG 13 l.325 */
+    /** MDG 64 l.22 */
     changementDeCap: tableTiree(
       nommerChamps(proseAdressable(tableRange.extend({
-        /** ISSUE tirée du Changement de cap — même graphie que `reperes.issue` ci-dessus, qui est
-         *  déjà la forme du dépôt pour une issue de table. */
         issue: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
         delayPct: z.number().optional(),
         source: sourceRefSchema,
@@ -116,6 +114,8 @@ const champs = {
   longsVoyages: nommerChamps(z.strictObject({
     millesParJourParM: z.number(),
     sansVoguerDeNuitDiviseur: z.number(),
+    /** MDG 54 l.41-43 ; MDG 78 l.75 */
+    bordeesDeNuit: z.number().positive(),
     progressionPctParDR: z.number(),
     source: sourceRefSchema,
     vivresDeCale: z.array(ref('trapping')).min(1),
@@ -124,6 +124,7 @@ const champs = {
   }), {
     millesParJourParM: { label: 'Milles par jour et par point de Mouvement' },
     sansVoguerDeNuitDiviseur: { label: 'Diviseur sans navigation de nuit' },
+    bordeesDeNuit: { label: 'Bordées pour voguer de nuit', hint: 'Combien de fois le minimum requis (É) se relaie pour naviguer jour et nuit, sans dépasser l’Équipage du navire' },
     progressionPctParDR: { label: 'Progression par DR (%)' },
     source: { label: 'Source' },
     vivresDeCale: { label: 'Vivres de la cale, dans l’ordre où l’équipage les mange', texte: { regime: 'technique' } },
@@ -189,7 +190,7 @@ const champs = {
     joursDePose: { label: 'Durée de pose d’une Amélioration (jours)' },
     maison: { label: 'Arbitrage maison' },
   }),
-  /** Le vent qui mène un navire. MDG 13 l.249-305 */
+  /** Le vent qui mène un navire. MDG 63 l.89-140 */
   vent: ventDeNavigationSchema,
 };
 
@@ -214,8 +215,8 @@ const doc = document(
   },
   { codex: { keys: ['seaNavigation'] }, edit: { object: 'unique' } },
   {
-    // MDG 13 l.125, l.140 (vitesseMax) ; l.315, l.319 (reperes) ; l.319, l.325 (changementDeCap) ;
-    // l.380, l.394 (drDeltas) ; l.343, l.345 (phares.voirLaLumiere) ; patron `structure-criticals.ts`.
+    // MDG 62 l.15, l.30 (vitesseMax) ; MDG 64 l.12, l.16 (reperes) ; l.16, l.22 (changementDeCap) ;
+    // MDG 65 l.30, l.44 (drDeltas) ; MDG 64 l.40, l.41 (phares.voirLaLumiere) ; patron `structure-criticals.ts`.
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {
         type Bande = { min?: number | null; max?: number | null };

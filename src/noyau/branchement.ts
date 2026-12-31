@@ -85,7 +85,7 @@ export interface Branchement {
 let branche: Branchement | null = null;
 
 /** Les Avantages que `c` garde de ceux que `auteur`, un ennemi, lui fait perdre au contact d'un allié actif du même rang
- *  (`avantagesGardes`). LDB 10 l.279 */
+ *  (`avantagesGardes`). LDB 10 l.277 */
 function avantagesGardesAuRang({ battle, scene, catalogue: cat }: ReturnType<Get>, c: Combatant, auteur: string): number {
   const ennemi = inBattleId(battle, auteur);
   if (!battle || !ennemi || campOf(ennemi) === campOf(c)) return 0;
@@ -174,7 +174,7 @@ function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Co
   get().ecrireAuJournal(dit);
 }
 
-/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 12 l.742, l.745 */
+/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 77 l.26, l.29 */
 function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   const dit: Applique = [];
   set(ecrireActeur(get(), id, (x) => {
@@ -185,7 +185,7 @@ function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   get().ecrireAuJournal(dit);
 }
 
-/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.742) : celui que
+/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 77 l.26) : celui que
  *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
  *  portée, politique maison. PDTC 27 l.363 */
 function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {
@@ -201,7 +201,7 @@ function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee
 
 /** Ce que le jet neuf `jet` reçoit de son porteur, bonus de l'IA (`bonusAuChoix`) et sources (`avantageDuPorteur`), puis la fin des
  *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`consommerLesProchains`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
- *  VDM 05 l.448 ; VDM 07 l.452 */
+ *  VDM 33 l.203 ; VDM 45 l.204 */
 function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet): ReturnType<ModulateurDesJets> {
   if (origine.relance) return avantageDuPorteur(get, set, jet, roll, cible, origine);
   const joue = bonusAuChoix(get, set, jet, cible, origine);

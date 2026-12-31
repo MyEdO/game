@@ -690,6 +690,10 @@ const ATTENDU = {
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/construire-une-page.mjs',
     'scripts/web/construire-une-page.test.mjs',
+    // +2 le 2026-12-30 (#8044) : le banc du rangement des communs bâtit son mini-site sous un `mkdtempSync`
+    // d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
+    'scripts/web/communs.mjs',
+    'scripts/web/communs.test.mjs',
   ],
   typecheck: [],
   lint: [],
@@ -779,6 +783,8 @@ const ATTENDU = {
     // sur un livre FORGÉ en mémoire ; ses `writeFileSync`/`rmSync` vivent dans `main()`, sous sa porte
     // `import.meta.main` (`main` de recouper-source.mjs) — déclarés en `ecritFerme` de `test:raw` (ECRIT_LU).
     'scripts/raw/recouper-source.mjs',
+    // #5377 : le banc pose un livre vide sous un `mkdtempSync` de os.tmpdir(), `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/raw/recouper-source.test.mjs',
     // +3 le 2026-09-20 (#1825) : les deux bancs neufs posent leurs fixtures (fiche à intégrer,
     // fiche d'un autre cœur) sous `mkdtempSync` de os.tmpdir(), `rmSync` en finally ;
     // l'assembleur est ACQUIS parce que son banc l'importe. Mesure du 2026-09-21 (#1825 F1-0-C) :

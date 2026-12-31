@@ -151,7 +151,7 @@ describe('prendre une station', () => {
     expect([lu('s').station, gestes(), lu('char').crewIds]).toEqual(['conduite-de-test', ['Geste conduite'], ['p', 'q', 'r', 's']]);
   });
 
-  it('l’Aquaphobe ne monte sur un bateau qu’au Test de Calme réussi, jamais éprouvé par un char (VDM 10 l.142)', () => {
+  it('l’Aquaphobe ne monte sur un bateau qu’au Test de Calme réussi, jamais éprouvé par un char (VDM 61 l.21)', () => {
     const embarquer = (type: string, de: number) => {
       lancer([vehicule(type, ['p']), corps('p', 5, 5, tient('conduite')), corps('s', 7, 5)]);
       const { catalogue, forgerUnId } = g();

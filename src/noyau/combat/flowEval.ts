@@ -64,7 +64,7 @@ export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur:
   deployerLesOptions(options, cible, cat, 0, lieu?.entreesDuMonde(lanceur ?? cible)).filter((o) => !o.when || evalCondition(o.when, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }, lieu), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
- *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */
+ *  un Test ou qu'il paie de sa Détermination ou de son Destin, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 13 l.55 ; EDOC 104 l.39 */
 export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant): OptionDeChoix<E> {
   const resiste = (o: OptionDeChoix<E>): boolean => deSaReserve(o.cout) || (!!o.flow && flowHasTest(o.flow));
   const derniere = optionDOffice(options);
@@ -73,7 +73,7 @@ export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceu
   return options.find((o) => resiste(o) === veutResister) ?? derniere;
 }
 
-/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
+/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.580 ;
  *  CRB 071 l.127 */
 export function projectileFrappe(caster: Combatant, spell: Pick<EntreeDuDataset<'spells'>, 'missileContre'>, cible: Combatant, now: number | undefined, cat: Catalogue): boolean {
   return !spell.missileContre || evalCondition(spell.missileContre, combatConditionCtx(cible, { caster, now, catalogue: cat }), cat);

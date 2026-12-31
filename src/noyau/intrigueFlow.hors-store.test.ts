@@ -197,7 +197,7 @@ describe('en cours de jeu', () => {
     expect(etatDe()).toBe('rempli');
   });
 
-  it.each([[1, 'tout'], [99, undefined]] as const)('sous les Vapeurs, l’intrigant passe un Calme au dé %i, sa cible aucun : il lit « %s » (VDM 12 l.318)', (calme, devinee) => {
+  it.each([[1, 'tout'], [99, undefined]] as const)('sous les Vapeurs, l’intrigant passe un Calme au dé %i, sa cible aucun : il lit « %s » (VDM 75 l.211)', (calme, devinee) => {
     observer(4);
     persuader(1);
     const vapeurs = { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'accessible' }], avantUnTest: { sauf: ['calme'] } } as never;

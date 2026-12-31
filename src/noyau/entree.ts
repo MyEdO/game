@@ -1,4 +1,4 @@
-/** AVANT D'ENTRER : le Test qu'un héros passe au seuil d'un bâtiment, ou avant d'embarquer (`onAvantDEntrer`). VDM 10 l.142 ; VDM 11 l.147 */
+/** AVANT D'ENTRER : le Test qu'un héros passe au seuil d'un bâtiment, ou avant d'embarquer (`onAvantDEntrer`). VDM 61 l.21 ; VDM 67 l.20 */
 import type { NatureDEntree } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ const eprouvesPar = (s: EtatDuSeuil, entree: NatureDEntree, qui: readonly Combat
 /** Ce que l'effet `e` ferme ou ouvre à son porteur, par clé d'acte. */
 const cleDeLEntree = ({ entree, source }: TriggeredEffect): string => `entree:${entree}:${source?.id ?? ''}`;
 
-/** Celui de `qui`, le groupe d'office, qu'un Test raté du jour retient hors d'un lieu de nature `entree` ; `null` sans aucun. VDM 10 l.142 */
+/** Celui de `qui`, le groupe d'office, qu'un Test raté du jour retient hors d'un lieu de nature `entree` ; `null` sans aucun. VDM 61 l.21 */
 export function refusDEntrer(s: EtatDuSeuil, entree: NatureDEntree, qui?: readonly Combatant[]): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const retenu = eprouvesPar(s, entree, qui).find(({ h, effets }) => effets.some((e) => e.retient && gesteFerme(h, cleDeLEntree(e), s.gameTime, cat)));
@@ -50,7 +50,7 @@ export function refusDEntrer(s: EtatDuSeuil, entree: NatureDEntree, qui?: readon
 }
 
 /** `qui`, le groupe d'office, franchit-il le seuil d'un lieu de nature `entree` : le Test de chaque effet qui retient son porteur (`retient`) est réussi. Sinon la
- *  fenêtre du premier garde `geste`, rejoué à sa réussite, et son échec le perd pour le jour. VDM 10 l.142 */
+ *  fenêtre du premier garde `geste`, rejoué à sa réussite, et son échec le perd pour le jour. VDM 61 l.21 */
 export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, geste: GesteRetenu, qui?: readonly Combatant[]): boolean {
   const cat: Catalogue = catalogueDu(get());
   for (const { h, effets } of eprouvesPar(get(), entree, qui)) {
@@ -69,7 +69,7 @@ export function franchirLEntree(get: Get, set: SetFn, entree: NatureDEntree, ges
   return true;
 }
 
-/** Joue, sur chacun de `qui`, le groupe d'office, qui entre dans un lieu de nature `entree`, ses effets qui ne le retiennent pas. VDM 11 l.147 */
+/** Joue, sur chacun de `qui`, le groupe d'office, qui entre dans un lieu de nature `entree`, ses effets qui ne le retiennent pas. VDM 67 l.20 */
 export function eprouverLEntree(get: Get, set: SetFn, entree: NatureDEntree, qui?: readonly Combatant[]): void {
   const lignes: EntreeDuJournal[] = [];
   for (const { h } of eprouvesPar(get(), entree, qui)) emitCombatEvent('onAvantDEntrer', { get, set, battle: get().battle, self: h, sink: (e) => { lignes.push(e); }, triggerCtx: { entree } });
@@ -87,7 +87,7 @@ export function passeSousUnToit(scene: Scene, de: Pt, vers: Pt, cat: Catalogue):
 }
 
 /** `qui`, le groupe d'office, vient de suivre `trajet`, départ compris : s'il y entre sous un toit, ceux que cela éprouve le sont
- *  (`eprouverLEntree`). Rend si l'un d'eux l'est. VDM 11 l.147 */
+ *  (`eprouverLEntree`). Rend si l'un d'eux l'est. VDM 67 l.20 */
 export function eprouverLeSeuil(get: Get, set: SetFn, scene: Scene, trajet: readonly Pt[], qui?: readonly Combatant[]): boolean {
   const cat = catalogueDu(get());
   if (!eprouvesPar(get(), 'batiment', qui).length || !trajet.some((pt, i) => i > 0 && passeSousUnToit(scene, trajet[i - 1], pt, cat))) return false;

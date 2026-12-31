@@ -1,5 +1,6 @@
 /** Les fenêtres du combat : leurs choix, leurs réglages, leurs sorties, leurs validations et leurs clôtures. */
 import type { Get, Set } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
@@ -104,7 +105,7 @@ import { jouerLeLancer } from '../contactDuSort';
 import { jouerLeSortDeLOccupant } from './occupant';
 import type { CloturesDuJet } from '../rollFlowSpecs';
 
-/** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 09 l.15 */
+/** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 32 l.5 */
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
   const tueur = foeId === undefined || foeId === hero.id ? undefined : porteurParId(get(), foeId);
   if (tueur) testerLAnimosite(get, set, hero, ciblesDAnimositeAcquise(hero, tueur, get().catalogue));
@@ -179,7 +180,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         Object.assign(hero, p.avantLeCoup);
         relierDAvantLeCoup(get, hero, p.avantLeCoup);
         const reserves = get().battle?.advantagePools;
-        if (reserves) mirrorPools(reserves, [hero]); // AA 11 l.11-13
+        if (reserves) mirrorPools(reserves, [hero]); // AA 84 l.11-13
       }
       const sacrifice = varierLIndice(hero, 'fate', -1, get().catalogue);
       journaliser(get, set, sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: t('journal.destin.eviter') })), 'information', { actorId: hero.id });
@@ -210,7 +211,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
     destin: { issue: (issue) => issues[issue]() },
-    // LDB 14 l.181 : l'attaque ou la charge se relance sur l'id choisi, la modale court-circuitée (`skipMountChoice`).
+    // LDB 14 l.179 : l'attaque ou la charge se relance sur l'id choisi, la modale court-circuitée (`skipMountChoice`).
     cibleDeMonture: {
       cible: (id) => {
         const pm = garanti(get().pendingMountTarget, id, 'cible de la case partagée');
@@ -220,7 +221,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       },
     },
     debutDuRound: {
-      // LDB 17 l.25 ; LDB 62 l.298-300
+      // LDB 17 l.25 ; LDB 62 l.296-298
       promouvoir: (heroId) => {
         const battle = garanti(get().battle, heroId, 'bataille de la pause');
         const hero = garanti(inBattleId(battle, heroId), heroId, 'héros promu');
@@ -273,14 +274,14 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       const attaquant = inBattleId(battle, pa.attackerId);
       const cible = inBattleId(battle, pa.targetId);
       if (!battle || pa.weapon || !attaquant || !cible) return;
-      const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat);
+      const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant));
       if (!arme.uid || !atoutsAChoisir(attaquant, arme, cat).some((q) => q.id === id)) return;
       reglerLAttaque(get, set, { atoutChoisi: { weaponUid: arme.uid, id } });
     },
     deuxArmes: (on) => {
       const pa = attaque();
       if (pa.suite) return;
-      // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
+      // LDB 10 l.763-769 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
       const a = inBattleId(get().battle, pa.attackerId);
       const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
       if (on && !paire) return;
@@ -300,7 +301,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       const cible = inBattleId(battle, pa.targetId);
       const pose = pa.result?.attackerDetail;
       if (!pa.result || !pose || !attaquant || !cible) return;
-      // Le Critique qui porte à la Localisation du coup la suit. AA 12 l.13 ; DPG 34 l.437
+      // Le Critique qui porte à la Localisation du coup la suit. AA 85 l.13 ; DPG 34 l.437
       const suitLeCoup = !!pa.weapon?.critiqueChoisi && pa.result.critLocation === pa.result.location;
       const declaree = { ...pa, localisationAuPalier: lieu, ...(suitLeCoup ? { result: { ...pa.result, critLocation: undefined } } : {}) };
       reglerLAttaque(get, set, { localisationAuPalier: lieu, result: rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, attaquant, cible, declaree, hydrateAttackTR(pose, cat), cat) });
@@ -311,7 +312,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       const cible = inBattleId(battle, pa.targetId);
       const attaquant = inBattleId(battle, pa.attackerId);
       if (!battle || !cible || !attaquant) return;
-      const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat);
+      const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant));
       const localisee = localiserLeCritique(s, pa, attaquant, cible, arme, loc);
       if (localisee) reglerLAttaque(get, set, localisee);
     },
@@ -419,7 +420,7 @@ function reglagesDeLIncantation(get: Get, set: Set) {
       reglerLIncantation(set, { directionDePoussee: cap });
     },
     discret: (discreet) => reglerLIncantation(set, { discreet }),
-    /** Refusé par `refusDesBlessuresContreDR`, que la fenêtre lit aussi. ADE II 04 l.452 */
+    /** Refusé par `refusDesBlessuresContreDR`, que la fenêtre lit aussi. ADE II 21 l.450 */
     blessuresContreDR: (n) => {
       if (refuseSi(get, set, (s) => refusDesBlessuresContreDR(s, n))) return;
       perdreDesBlessuresContreDR(get, set, n);
@@ -557,7 +558,7 @@ export function sortiesDuCombat(get: Get, set: Set) {
       if (attaqueEnCours(get())?.suite) return;
       fermerLEnchainement(get, set, { pendingCleave: null, ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
     },
-    /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.767-773 */
+    /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.763-769 */
     secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, { pendingDualStrike: null }); },
   } satisfies Partial<SortiesDeFenetre>;
 }
@@ -568,8 +569,8 @@ export function validationsDuCombat(get: Get, set: Set) {
 }
 
 /** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
- *  `passerDevant`) : le Contre-sort (LDB 46 l.156), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
- *  aboutit (VDM 05 l.317 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 15 l.218). La zone à poser attend ensuite la carte, et le Sort part. */
+ *  `passerDevant`) : le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
+ *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
   const pc = garanti(incantationCourante(get()), 'incantation', 'incantation validée');
   const { catalogue: cat } = get();

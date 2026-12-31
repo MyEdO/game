@@ -161,7 +161,7 @@ describe('qui réagit, et à qui', () => {
     expect(accueil(banc)).toEqual({});
   });
 
-  it('une identité d’emprunt compte à l’accueil, là où elle est établie et au plus petit écart (LDB 10 l.570)', () => {
+  it('une identité d’emprunt compte à l’accueil, là où elle est établie et au plus petit écart (LDB 10 l.568)', () => {
     const sous = (tier: StatusTier, region: string) => ({
       ...visiteur('gueux', 'bronze'), activeEffects: [{ label: 'papiers', bonus: 0, duration: { scale: 'permanent' as const }, identite: { region: region as never, statut: { tier, standing: 1 } } }],
     });
@@ -286,7 +286,7 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
     expect([...haisDeLInterlocuteur(banc.getState())]).toEqual(['gueux']);
   });
 
-  it('l’évité de tous n’ouvre rien et n’y jette rien ; un compagnon, si (VDM 12 l.900)', () => {
+  it('l’évité de tous n’ouvre rien et n’y jette rien ; un compagnon, si (VDM 78 l.117)', () => {
     const evite = (id: string) => {
       const h = visiteur(id, 'or');
       applyOps(h, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
@@ -299,7 +299,7 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
     expect([...haisDeLInterlocuteur(suivi.getState())]).toEqual(['puant']);
   });
 
-  it('nul de ceux qui tiennent un service du lieu ne sert les évités de tous, la place publique les laisse passer (VDM 12 l.900)', () => {
+  it('nul de ceux qui tiennent un service du lieu ne sert les évités de tous, la place publique les laisse passer (VDM 78 l.117)', () => {
     const evite = visiteur('puant', 'or');
     applyOps(evite, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
     const refus = (party: Combatant[], kind: string) => {
@@ -312,7 +312,7 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
     expect(refus([evite], 'place')[0]).toBeUndefined();
   });
 
-  it('le soigneur ne soigne pas les évités de tous (VDM 12 l.900)', () => {
+  it('le soigneur ne soigne pas les évités de tous (VDM 78 l.117)', () => {
     const evite = visiteur('puant', 'or');
     applyOps(evite, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
     const soin = (party: Combatant[]) => { const r = soigneurDuSoinPayant(entrer(party).getState(), { type: 'medicalAid', entityId: { id: 'dame' }, acts: [] } as never); return 'refus' in r ? r.refus.motif : null; };

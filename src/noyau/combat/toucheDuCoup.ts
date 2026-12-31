@@ -1,6 +1,7 @@
 /** Ce qu'un coup porté fait à sa cible : Blessures, effets et suites de la défense. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant, Weapon } from '../../engine/types';
 import {
   type AttackResult,
@@ -141,7 +142,7 @@ export function applyAttackResult(
   }
   const avant = comptePorteursDeSuite(get());
   const avaitLElan = elanDe(target) > 0;
-  if (weapon.type === 'melee') delete attacker.elanDeCharge; // AA 11 l.92
+  if (weapon.type === 'melee') delete attacker.elanDeCharge; // AA 84 l.89
   // CRB 087 l.40
   if (bouclierQuiCompte({ weapons: [weapon] }, undefined, 'melee', get().catalogue)) attacker.bouclierAFrappe = weapon.uid;
   const finale = dansUnEvenement(() => appliquerLaTouche(get, set, attacker, target, weapon, res, coup), true);
@@ -159,10 +160,10 @@ export function applyAttackResult(
 }
 
 /** Ce que le Test de défense de `target` contre `attacker` produit de lui-même, quoi qu'il advienne du coup : son Critique,
- *  et la nausée d'une Esquive ratée. LDB 13 l.183 ; LDB 20 l.194 ; CRB 036 l.72 */
+ *  et la nausée d'une Esquive ratée. LDB 13 l.183 ; LDB 20 l.188 ; CRB 036 l.72 */
 export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, critLog: EntreeDuJournal[]): void {
   const dd = res.defenderDetail;
-  // LDB 13 l.183 ; LDB 62 l.278 ; CRB 036 l.72. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
+  // LDB 13 l.183 ; LDB 62 l.276 ; CRB 036 l.72. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
   if (dd && (weapon.type === 'melee' || jeuDeCritique(false, get().catalogue) === 'crb') && dd.success && isDoubleRoll(dd.roll) && !isOutOfAction(attacker, get().catalogue) && res.parryWeapon) {
     acquerirLesEtapesDuCoup(get, set, attacker.id);
     const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
@@ -172,13 +173,13 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
       proposerLePiegeALame(get, set, pbt, target, attacker, res.parryWeapon);
     } else {
       critLog.push(entreeDeGeste({ id: target.id, nom: nomDe(target) }, { verbe: 'placerUnCritique', cible: { id: attacker.id, nom: nomDe(attacker) }, circonstance: 'enDefense' }));
-      // L'instantané garde l'Avantage que l'échange laisse à l'attaquant. LDB 14 l.219 ; LDB 17 l.32
+      // L'instantané garde l'Avantage que l'échange laisse à l'attaquant. LDB 14 l.217 ; LDB 17 l.32
       const avant = instantaneAvantLeCoup(attacker);
       poserLElan(avant, avantageDuCoup('apresCoup', res, weapon, attacker, target, etatDAvantage(get().battle, attacker, target), false, get().catalogue).etat.attaquant);
       applyCoupCritiqueSec(get, set, attacker, dd.roll, 'double', { attackerId: target.id, weapon: res.parryWeapon?.label, weaponObj: res.parryWeapon }, critLog, target, avant);
     }
   }
-  // LDB 20 l.194.
+  // LDB 20 l.188.
   const nausee = res.defenderDetail?.mode === 'esquive' && !res.defenderDetail.success ? symptomeALaCapacite(target, 'nausea', get().catalogue) : undefined;
   if (nausee) critLog.push(...poserLEtat(target, COND.sonne, 1, get().catalogue, { source: { entite: nausee } }));
 }
@@ -186,7 +187,7 @@ export function suitesDeLaDefense(get: Get, set: SetFn, attacker: Combatant, tar
 /** Les modificateurs de la touche, en registre ordonné (`noyau/combat/hitModifiers.ts`) : chacun relit la touche courante et la
  *  transforme. Celui qui attend une fenêtre la déclare ici et arrête la chaîne (`suspendu`) avant toute mutation de la cible ; sa
  *  reprise rejoue la chaîne entière, la décision portée par la touche (`res.sauvegarde`, `res.destin`). LDB 85 l.98, l.278 ;
- *  LDB 47 l.410 ; CRB 025 l.25 */
+ *  LDB 47 l.408 ; CRB 025 l.25 */
 function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite: SuiteDeCoup): ReturnType<typeof runHitModifiers> {
   const laSuite = (courant: AttackResult): Extract<SauvegardeSuite, { mode: 'melee' }> => ({
     mode: 'melee', attackerId: attacker.id, targetId: target.id, weapon, res: courant, suite,
@@ -241,7 +242,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
 }
 
 /** L'arme lancée quitte la main : elle tombe aux pieds de sa cible, ou se disperse quand elle la manque ; conjurée, son Sort finit et
- *  rien ne tombe. LDB 14 l.34, l.142-151 ; CRB 036 l.102 ; DPG 34 l.91 ; LRCC 23 l.69 ; #4330 */
+ *  rien ne tombe. LDB 14 l.34, l.140-149 ; CRB 036 l.102 ; DPG 34 l.91 ; LRCC 23 l.69 ; #4330 */
 function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, incident: ReturnType<typeof incidentDuCoup>): CombatEvent[] {
   if (!attacker.pos || !target.pos) return [];
   const { battle, catalogue: cat } = get();
@@ -264,7 +265,7 @@ function laisserLArmeLancee(get: Get, set: SetFn, attacker: Combatant, target: C
   return lignes;
 }
 
-/** Une Blessure interrompt le rechargement étendu de `cible` et le traitement qu'elle reçoit. LDB 62 l.335 ; CRB 086 l.296 ; LDB 09 l.308 ;
+/** Une Blessure interrompt le rechargement étendu de `cible` et le traitement qu'elle reçoit. LDB 62 l.333 ; CRB 086 l.296 ; LDB 09 l.306 ;
  *  LDB 43 l.97 ; CRB 070 l.65 ; CRB 067 l.296. Valeur maison, MyEdO/game#3549 */
 function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
   cible.traitement = undefined;
@@ -277,7 +278,7 @@ function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
 const avantageDiffere = (suite: SuiteDeCoup): boolean => !!(suite.deferAttackerAdvantage || suite.eperonnage);
 
 /** Le coup consomme la visée et la pénalité de Maladresse de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
- *  LDB 10 l.1037 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
+ *  LDB 10 l.1033 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
 function employerLaVisee(get: Get, attacker: Combatant, suite: SuiteDeCoup): void {
   const declare = suite.enchainement;
   if ((declare?.mode === 'defenseVisee' ? declare.queue.suite.enchainement : declare)?.mode === 'apresCoup') return;
@@ -295,7 +296,7 @@ function critiqueMalgreLaDefaite(get: Get, set: SetFn, attacker: Combatant, targ
   applyCoupCritiqueSec(get, set, target, jet.roll, 'double', { attackerId: attacker.id, weapon: weapon.label, weaponObj: weapon }, critLog, attacker, avantLeCoup);
 }
 
-/** Les corps se tournent l'un vers l'autre (la monture du tireur si le tir le demande, AA 09 l.40) et le geste se montre, avec l'arme
+/** Les corps se tournent l'un vers l'autre (la monture du tireur si le tir le demande, AA 67 l.25) et le geste se montre, avec l'arme
  *  employée et celle qui a paré. */
 function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, coup: EntreeDuCoup): void {
   const { battle, catalogue: cat } = get();
@@ -309,8 +310,8 @@ function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combat
 }
 
 /** Ce que le coup résolu fait savoir, dans l'ordre : l'Influence de la défense, l'attaque résolue ou perdue, l'agression, la réaction du
- *  visé, les délits, puis l'issue des deux Tests de l'échange. LDB 09 l.103-108, l.287 ; LDB 12 l.160 ; AA 12 l.30 ; LDB 48 l.134 ;
- *  LDB 43 l.281 ; MSRC 16 l.146 ; LDB 17 l.81 */
+ *  visé, les délits, puis l'issue des deux Tests de l'échange. LDB 09 l.103-108, l.287 ; LDB 12 l.160 ; AA 85 l.30 ; LDB 48 l.134 ;
+ *  LDB 43 l.281 ; MSRC 56 l.9 ; LDB 17 l.81 */
 function signalerLeCoup(get: Get, set: SetFn, coup: {
   attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; suite: SuiteDeCoup;
   vulnerable: ReturnType<typeof auteursDeSaVulnerabilite>; battle: BattleState | null; issues: ReturnType<typeof issuesDuCoup>;
@@ -356,7 +357,7 @@ function appliquerLaTouche(
   const { critiques: decides = [], suite } = coup;
   const { passe } = suite;
   const differe = avantageDiffere(suite);
-  const { damage: degatsDuTir } = res; // LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93
+  const { damage: degatsDuTir } = res; // LDB 62 l.252 ; CRB 086 l.212 ; AA 49 l.17
   const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
   leverParLaTrahison(get, set, attacker, target);
   clearActorAim(get, set, attacker.id); // #1143
@@ -375,7 +376,7 @@ function appliquerLaTouche(
   res = apresModifiers.res;
   if (apresModifiers.suspendu) return null;
   acquerirLesEtapesDuCoup(get, set, target.id);
-  // LDB 14 l.159.
+  // LDB 14 l.157.
   res = coupAApplique(res, suite.grapple, target);
   // LDB 16 l.113 ; LDB 17 l.29
   if (res.hit && res.autoKill) {
@@ -398,9 +399,9 @@ function appliquerLaTouche(
   const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, target.id, avantLeCoup);
   const opposant = opposantDuCoup(get(), target, res);
   retenirLesEffets(avantLeCoup, get().catalogue);
-  // Crédité avant les Critiques : `onCrit` et `onHit` lisent la même réserve. LDB 13 l.123, l.177 ; AA 08 l.87
+  // Crédité avant les Critiques : `onCrit` et `onHit` lisent la même réserve. LDB 13 l.123, l.177 ; AA 49 l.11
   critLog.push(...faitsDuRenversement(jouerLAvantageDuCoup(get, set, 'touche', attacker, target, weapon, res, differe, avantLeCoup), [attacker, opposant]));
-  if (res.sansPrise === 'empoignade') { // LDB 14 l.159
+  if (res.sansPrise === 'empoignade') { // LDB 14 l.157
     applyOps(target, reglesDEmpoignade(get().catalogue).init, { idNeuf: get().forgerUnId, caster: attacker, auteurId: attacker.id, source: GRAPPLE_SOURCE, catalogue: get().catalogue });
   }
   // `res` prend ensuite le compte de l'application ; le coup du contexte garde celui du jet (`recompterLeCoupDevie`).
@@ -409,12 +410,12 @@ function appliquerLaTouche(
   };
   const { compte, lieu, lieuDuDouble, coupCritique } = coupCompte;
   const { relance, blessures } = compte;
-  // CRB 038 l.51-53 ; EDOC 12 l.102
+  // CRB 038 l.51-53 ; EDOC 084 l.51
   if (lieuDuDouble && localisationsAbsentes(target, get().catalogue).has(lieuDuDouble)) {
     critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
   }
   if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
-    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.654 ; MDG 12 l.234.
+    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 45 l.5 ; AA 77 l.13, l.22 ; MDG 70 l.5 ; MDG 56 l.39.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;
     const { lancerDuTableau, infligees } = encaisserLeCoup({
@@ -428,12 +429,12 @@ function appliquerLaTouche(
   suitesDeLaDefense(get, set, attacker, target, weapon, res, critLog);
   const cat = get().catalogue;
   const taille = entamerLArmure(res, weapon, attacker, target, lieu, cat);
-  if (taille) { // LDB 62 l.307
+  if (taille) { // LDB 62 l.305
     ouvrirLUsure(get, set, target, taille, { avantLeCoup });
     critLog.push(entreeDeFait(target, taille));
   }
   const objetDuCoup = suite.volee ? undefined : objetSourceDeLArme(attacker, weapon);
-  // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 04 l.287
+  // Un projectile de volée naît du tir : il ne charge, ne décharge ni ne consomme rien. ADE II 21 l.285
   if (weapon.type !== 'distance') compterLaSurchauffe(attacker, weapon, get().battle?.round);
   const { firedAmmo, ciblesPayees }: DepenseDuTir = weapon.type !== 'distance' || suite.volee ? {} : suite.depense ?? servirLeTir(get, set, attacker, weapon, critLog, { cible: target, res });
   if (res.hit && res.woundsLost) interrompreParLaBlessure(target, cat);
@@ -455,8 +456,8 @@ function appliquerLaTouche(
   if (!res.hit || !confierAuCoup(get, set, avantLeCoup, { genre: 'touche', coup: porte })) for (const l of emettreLaTouche(get, set, porte, attacker, target)) log.push(ev('etat', l.entree, l.de));
   garderLesBlessures(target, attacker, res.woundsLost ?? 0, get().catalogue);
   log.push(...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, { ciblesPayees, firedAmmo }), 'tir', attacker.id, target.id));
-  if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target); // LDB 46 l.144
-  // Une arme à Salve encore chargée laisse l’Action au tireur. AA 10 l.262
+  if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target); // LDB 46 l.147
+  // Une arme à Salve encore chargée laisse l’Action au tireur. AA 79 l.36
   const salvoContinues = weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
     && !refusDeLaPiece(battle?.combatants ?? [], weapon.uid, cat);
   signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
@@ -471,7 +472,7 @@ function appliquerLaTouche(
 
 /** PILONNAGE INDIRECT de la case `centre` par la pièce de `attacker`, le jet `res` porté contre `repere`, l'ennemi le plus
  *  proche de l'impact : l'aire touche sans touche directe ni Critique, le tir se dépense, et sa Maladresse se joue en
- *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 10 l.169, l.171 ; LDB 62 l.254 ;
+ *  après-coup. Une bombe larguée à côté explose où elle se disperse, sauf Incident de Tir. AA 78 l.35, l.37 ; LDB 62 l.252 ;
  *  LDB 14 l.19 ; DPG 27 l.115-117 */
 export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, repere: Combatant, weapon: Weapon, res: AttackResult, centre: Pt): void {
   const cat = get().catalogue;
@@ -479,7 +480,7 @@ export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   const touche = res.hit && res.damage != null;
   const souffle: SouffleAuPoint = {
     passe, attaquantId: attacker.id, arme: structuredClone(weapon), degats: res.damage ?? degatsAuDR(attacker, weapon, res.attackerRoll, 0, cat), // #2097
-    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat), ...(touche ? { margin: res.netSL } : {}),
+    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat, voileDuLieu(get(), attacker)), ...(touche ? { margin: res.netSL } : {}),
   };
   const incident = incidentDuCoup(get(), attacker, repere, weapon, res);
   if (touche) lignes.push(...exploser(get, set, attacker, souffle, centre));

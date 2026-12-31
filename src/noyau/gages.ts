@@ -5,7 +5,7 @@
  * rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec marque la semaine ; et la Conscience
  * professionnelle de tout employé, à gages ou d'une compagnie de l'IA : le sédentaire qui ne voyage pas, le travail bâclé
  * en rencontre. LDB 75 l.5, l.7 ;
- * CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#7018
+ * CRB 101 l.13 ; AA 74 l.186-206 ; MyEdO/game#7018
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -54,7 +54,7 @@ import { entrepris } from './gardesDuTest';
 const PAIE_DOUBLE = 'paieDouble';
 const ORDRE_A_L_ENGAGE = 'ordreALEngage';
 
-/** LDB 75 l.7 ; AA 09 l.467 */
+/** LDB 75 l.7 ; AA 74 l.203 */
 export const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
 
 /** Les vivants à gages parmi `heros`. */
@@ -103,7 +103,7 @@ const auTermeDeSonService = (s: Pick<JeuDuNoyau, 'faitsDuTour' | 'catalogue'>, h
 const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurChoisi'>): Combatant | undefined =>
   meneurDeboutDuMonde({ party: party.filter((h) => !h.gages), meneurChoisi });
 
-/** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 09 l.461 */
+/** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 74 l.197 */
 export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
   const partis = sedentairesParmi(get(), voyageurs).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
   if (partis.length) get().ecrireAuJournal(partis, voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie);
@@ -178,14 +178,14 @@ const testDuDanger: CombatHook = {
 };
 
 /** L'employé `id` de la rencontre bâcle son travail jusqu'à sa fin, au modificateur de sa Conscience professionnelle.
- *  AA 09 l.467-470 */
+ *  AA 74 l.203-206 */
 function bacler(get: Get, set: Set, id: string): void {
   const bacle = conscienceDe(placeDuHeros(get(), id)?.heros.conscience, get().catalogue)?.bacle;
   if (bacle) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: id, ops: [{ op: 'effetDurable', effet: 'travail-bacle', finDeRencontre: true, passive: [{ op: 'testMod', amount: bacle.mod }] }] }], undefined, undefined, { heroId: id }));
 }
 
 /** L'employeur debout de la compagnie `compagnie` dans la rencontre `battle` : son meneur parmi ses membres engagés que
- *  personne n'emploie. AA 09 l.467-470 */
+ *  personne n'emploie. AA 74 l.203-206 */
 function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompagnie): Combatant | undefined {
   const siens = battle.combatants.filter((c) => {
     const place = c.gages || c.conscience !== undefined ? undefined : placeDuHeros(s, c.id);
@@ -196,7 +196,7 @@ function employeurEnRencontre(s: Jeu, battle: BattleState, compagnie: IdDeCompag
 
 /** À son entrée dans une rencontre, chaque employé d'une compagnie engagée que sa Conscience professionnelle fait bâcler
  *  (`conscienceDe`, `bacle`) : sans ordre, sous un Test de Commandement de son employeur (`employeurEnRencontre`) ; sans
- *  lui, chacun. AA 09 l.467-470 */
+ *  lui, chacun. AA 74 l.203-206 */
 const travailEnRencontre: CombatHook = {
   id: 'gages-conscience-professionnelle',
   phase: 'onCombatStart',
@@ -231,7 +231,7 @@ export const TABLES = {
       if (step.result && !step.result.success) marquerLaSemaine(get, set);
       return {};
     },
-    /** Le Test raté laisse l'engagé visé bâcler son travail. AA 09 l.467 */
+    /** Le Test raté laisse l'engagé visé bâcler son travail. AA 74 l.203 */
     [ORDRE_A_L_ENGAGE]: entrepris((get, set, step) => {
       if (step.result && !step.result.success) bacler(get, set, garanti(step.meta?.choiceTargetId, step.id, 'engagé visé'));
       return {};

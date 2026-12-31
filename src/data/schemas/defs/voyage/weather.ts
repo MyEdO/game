@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** EDOC 08 l.50-92 ; MDG 13 l.162-305 */
+/** EDOC 052 l.5-45 ; MDG 63 l.3-140 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
@@ -38,7 +38,7 @@ export const famille = 'config';
 const PROSE: ContexteProse = { type: 'weather', exigeProse: false, porteurs: ['descRef'] };
 
 /** Les axes que tire une table dont la première rangée est `premiere`, un dé chacun : le temps d'une Étape, ou les quatre d'un
- *  jour de mer. EDOC 08 l.52-59 ; MDG 13 l.164 */
+ *  jour de mer. EDOC 052 l.7-14 ; MDG 63 l.5 */
 const axesDeLaTable = (premiere: Partial<Record<AxeDuCiel, unknown>>): AxeDuCiel[] => axeDuCielSchema.options.filter((axe) => (axe === 'temps') === !!premiere.temps);
 
 const doc = document(
@@ -55,15 +55,15 @@ const doc = document(
         champs: {
           id: z.string(),
           label: z.string().min(1),
-          /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 12 l.66-180 */
+          /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 84 l.57-203 */
           debut: jourDuCalendrierSchema.optional(),
           provenanceDuDebut: provenanceDeValeurSchema.optional(),
-          /** Le lieu où le trajet tire sa météo à cette table (`saisonDeLaRoute`). LSS 35 l.9-13 ; MDG 13 l.164 */
+          /** Le lieu où le trajet tire sa météo à cette table (`saisonDeLaRoute`). LSS 35 l.9-13 ; MDG 63 l.5 */
           lieu: ref('milieu').optional(),
-          /** EDOC 08 l.92 */
+          /** EDOC 052 l.45 */
           froide: z.literal(true).optional(),
           /** Ce qui décale ses dés, au lieu de la latitude de la région : la saison du calendrier, puis, axe par axe, une mer
-           *  plus chaude. MDG 13 l.164-166 */
+           *  plus chaude. MDG 63 l.5-7 */
           decalages: decalagesSchema.optional(),
           source: sourceRefSchema.optional(),
         },
@@ -82,7 +82,7 @@ const doc = document(
     'id',
     { espace: {} },
   ),
-  /** EDOC 8 l.82 */
+  /** EDOC 052 l.35 */
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
     nommerChamps(proseAdressable(z.strictObject({
@@ -94,7 +94,7 @@ const doc = document(
       icon: idDIconeSchema,
       /** Ce que ce temps pose devant le paysage du voyage. */
       couche: idDeCoucheSchema.optional(),
-      /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 08 l.76, l.82 */
+      /** La portée (m) où ce temps borne la vue (`VoileDeVue`) ; absente, il ne la réduit pas. EDOC 052 l.31, l.35 */
       visibiliteM: z.number().positive().optional(),
       /** Une tempête, que le Sort qui les révèle nomme. HEPG 46 l.111 */
       tempete: z.literal(true).optional(),
@@ -109,10 +109,10 @@ const doc = document(
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
       lightningNervous: z.boolean().optional(),
-      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 08 l.90 ; LDB 18 l.328 */
+      /** La température du temps, dont l'Exposition se dérive (`severiteDExposition`). EDOC 052 l.43 ; LDB 18 l.326 */
       temperature: ref('temperature').optional(),
       /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
-       *  EDOC 08 l.76, l.82 */
+       *  EDOC 052 l.31, l.35 */
       attaque: ref('regle').optional(),
       /** Le créneau de la journée où tiennent ses pénalités en un lieu, une Étape les subissant à toute heure ; absent :
        *  tout le jour. Lustria 83 l.48 */
@@ -120,7 +120,7 @@ const doc = document(
       /** Ce qu'il ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
       contraction: modDeContractionSchema.optional(),
       /** Ce que joue l'ouverture de l'Étape sous ce temps, un Flow de la famille de scène (`etapeEpreuve`,
-       *  `src/noyau/travelPostes.ts`). EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+       *  `src/noyau/travelPostes.ts`). EDOC 052 l.39, l.80 ; LSS 35 l.65, l.75-77 */
       epreuve: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** L'énoncé VERBATIM de l'enjeu de l'épreuve, que nomme la clé `meteo` d'un Test (`texteDeLEnjeu`). */
       stake: z.string().optional(),
@@ -170,25 +170,25 @@ const doc = document(
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.183-200 */
+  /** MDG 63 l.24-41 */
   precipitations: listeCle(
     precipitationSchema,
     'id',
     { espace: {} },
   ),
-  /** De la plus claire à la plus bouchée (`cielAlentour`). MDG 13 l.226-242 */
+  /** De la plus claire à la plus bouchée (`cielAlentour`). MDG 63 l.67-83 */
   visibilites: listeCle(
     visibiliteSchema,
     'id',
     { espace: {} },
   ),
-  /** De la plus faible à la plus forte. MDG 13 l.245-285 ; MDG 12 l.248-266 */
+  /** De la plus faible à la plus forte. MDG 63 l.85-122 ; MDG 56 l.53-71 */
   vents: listeCle(
     forceDeVentSchema,
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.202-224 ; EDOC 08 l.90 ; LDB 18 l.328 */
+  /** MDG 63 l.43-65 ; EDOC 052 l.43 ; LDB 18 l.326 */
   temperatures: listeCle(
     temperatureSchema,
     'id',
@@ -213,7 +213,7 @@ const doc = document(
   {
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
-    //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.86 ; MDG 15 l.174
+    //    au-delà de la dernière face. EDOC 054 l.51 ; LDB 40 l.86 ; MDG 79 l.95
     // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`) ; une autre n'est datée que si elle suit l'année.
     // AXES : chaque rangée porte ceux de sa table (`axesDeLaTable`), et eux seuls ; sans `temps`, la table a un lieu.
     // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `ligneDAttaqueDuCiel` (engine) émet.

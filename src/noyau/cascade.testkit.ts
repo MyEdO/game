@@ -90,7 +90,7 @@ export function inexplique(st: LigneJugeable): number {
 }
 
 /** Rangées d'un Test d'équipage qui ne jouent PAS leur Test individuel à la Difficulté `d`, cible expliquée
- *  (`inexplique`) ; une étape sans rangée en rend une fictive. `[]` attendu. MDG 14 l.13 */
+ *  (`inexplique`) ; une étape sans rangée en rend une fictive. `[]` attendu. MDG 72 l.9 */
 export function membresHorsDifficulte(st: { participants?: readonly BatchParticipant[] }, d: Difficulty): string[] {
   const rangees = st.participants ?? [];
   if (!rangees.length) return ['(aucune rangée)'];

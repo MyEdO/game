@@ -15,7 +15,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
  * Ce combattant peut-il AGIR EN PREMIER ce Round (réordonnancement d'initiative) sous `cat` ? Lu par la frise
  * d'initiative pendant la pause de début de Round ; le CONTRÔLE (qui réordonne qui) est filtré par `actFirstIds`
  * (`controlsCombatant`). La Chance n'y paie que si sa dépense `promouvoir` est offerte. Tir rapide :
- * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.298-300 ; LDB 11 l.97-103 ; Lustria 83 l.126 ; #1816
+ * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.296-298 ; LDB 11 l.97-103 ; Lustria 83 l.126 ; #1816
  */
 export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (isOutOfAction(c)) return false;
@@ -35,7 +35,7 @@ export function actFirstIds(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
   });
 }
 
-/** Le RÉORDONNANCEMENT d'initiative est-il gratuit pour `c` ? LDB 62 l.298-300 ; LDB 17 l.25 */
+/** Le RÉORDONNANCEMENT d'initiative est-il gratuit pour `c` ? LDB 62 l.296-298 ; LDB 17 l.25 */
 export function freeActFirst(c: Combatant): boolean {
   return canStrikeFirst(c.weapons);
 }

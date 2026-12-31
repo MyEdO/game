@@ -2,6 +2,7 @@
 import type { Catalogue } from '../../../../data/schemas/catalogue/catalogue';
 import { findFallTable } from '../../../../data/schemas/catalogue/shipCriticals';
 import { t } from '../../../../i18n';
+import { garanti } from '../../../../lib/garanti';
 import { humanizeFormula, humanizePerSL, metresParDR, plural } from '../nombres';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { libelleDesPAIgnores } from '../../../../engine/armourBypass';
@@ -16,12 +17,10 @@ import type { MotsDesOps } from '../../humanize';
 
 /**
  * Phrase JOUEUR d'une CHUTE (op `fall`) — la hauteur vient de la TABLE, colonne par colonne : rien
- * n'est écrit en dur ici, une bande ou une station de plus s'y lit d'elle-même. Table inconnue de
- * l'authoring : son id RESTE visible (un libellé inventé masquerait l'erreur).
+ * n'est écrit en dur ici, une bande ou une station de plus s'y lit d'elle-même.
  */
 function humanizeFall(tableId: string, cat: Catalogue): string {
-  const table = findFallTable(tableId, cat);
-  if (!table) return t('codex.chute.inconnue', { table: tableId });
+  const table = garanti(findFallTable(tableId, cat), tableId, 'table de chute');
   const stations = [...new Set(table.bandes.flatMap((b) => Object.keys(b.hauteurs)))];
   const colonnes = stations.map((id) => {
     const parBande = table.bandes.map((b) => {
@@ -43,6 +42,7 @@ export const MOTS_DES_BLESSURES = {
   },
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
+    if (o.ouvrage) return t('codex.op.soin.ouvrage', { n });
     return (o.perdues ? t('codex.op.soin.exposition', { n, volet: t(`step.${o.perdues}`) }) : t('codex.op.soin', { n })) + (o.saufLeFeu ? t('codex.op.soin.horsFeu') : '');
   },
   guerisonComplete: (o) => t(o.releve ? 'codex.op.guerisonComplete.releve' : 'codex.op.guerisonComplete') + auDebutDeLAventure(o),

@@ -7,6 +7,7 @@ import type { CombatEvent } from '../combatLog';
 import { refusSetDejaChange } from '../refusDuTour';
 import { auContact, distanceDeContact } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
+import { voileDuLieu } from '../meteoDuLieu';
 import { bestAttackEV } from '../monde/aiSpellValue';
 import { maxBy } from '../../engine/pick';
 import { jouerLePort } from '../triggeredEffects';
@@ -38,7 +39,7 @@ export function objetsPrisEnMain(c: Combatant, loadoutId: string | undefined, te
 export const armesNeuves = (c: Combatant, tenus: ReadonlySet<string | undefined>): ItemInstance[] =>
   (c.items ?? []).filter((i) => !tenus.has(i.uid) && c.weapons.some((w) => w.uid === i.uid));
 
-/** `c` prend sa place à la pièce `poste` (`serveAtPoste`), Action gratuite, et le geste entre au journal. MDG 12 ; LDB 13 l.106 */
+/** `c` prend sa place à la pièce `poste` (`serveAtPoste`), Action gratuite, et le geste entre au journal. MDG 54-58 ; LDB 13 l.106 */
 export function servirLaPiece(get: Get, set: SetFn, passe: LaissezPasser, c: Combatant, poste: ShipPoste): void {
   const { catalogue: cat } = get();
   serveAtPoste(passe, c, poste, garanti(get().battle, c.id, 'combat de la pièce servie').combatants, cat);
@@ -55,7 +56,7 @@ export function changerDePiece(get: Get, set: SetFn, passe: LaissezPasser, c: Co
 }
 
 /** `c` prend son set `loadoutId`, tenu de lui (`refusDePrendreLaPanoplie`) : ses armes re-dérivées et, en combat, le geste au
- *  journal, le plafond du Tour, puis `onDegaine` pour chaque arme qu'il ne tenait pas. LDB 13 l.106 ; ADE II 04 l.225 */
+ *  journal, le plafond du Tour, puis `onDegaine` pour chaque arme qu'il ne tenait pas. LDB 13 l.106 ; ADE II 21 l.223 */
 export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: Combatant, loadoutId: string): void {
   const cat = get().catalogue;
   const tenues = new Set(c.weapons.map((w) => w.uid));
@@ -107,7 +108,7 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
   const retientSesTirs = (tireur: Combatant): boolean => {
     const ctx = contexteDesCoups(get), [arme] = tireur.weapons;
     const enVue = foes.filter((f) => !ctx.environ(tireur, f, arme).blocked);
-    return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat), cat));
+    return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat, voileDuLieu(get(), tireur)), cat));
   };
   const auCorpsACorps = foes.some((f) => auContact(scene, enemy, f, cat)) || isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger') || (!!tir && !!melee && retientSesTirs(tir.porteur));
   const voulue = auCorpsACorps ? melee ?? tir : tir ?? melee;

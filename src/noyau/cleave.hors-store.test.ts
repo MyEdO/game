@@ -73,9 +73,9 @@ describe('cleaveTargets — cibles de balayage adjacentes (pur)', () => {
     const ally = at('ennemis', 'E2', 4, 5); // même camp que l'attaquant
     const battle = { combatants: [attacker, adj1, adj2, far, dead, ally] } as unknown as BattleState;
 
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
     // une cible déjà frappée ce balayage est exclue
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
   });
 });
 
@@ -99,7 +99,7 @@ describe('Balayage en combat (store)', () => {
     { arme: 'arme-simple', distance: 2, aPortee: false, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: true },
-  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; 62 l.163)', ({ arme, distance, aPortee, monte }) => {
+  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; 62 l.161)', ({ arme, distance, aPortee, monte }) => {
     const get = banc.getState;
     const battle = setupBattle(1);
     const [hero, primaire, suivante, horsAllonge] = [
@@ -173,11 +173,11 @@ describe('Balayage en combat (store)', () => {
     expect(reluDans(get, suivante).wounds.current).toBeLessThan(60);
     expect(reluDans(get, suivante).wounds.current).toBeGreaterThan(0);
     expect(isOutOfAction(reluDans(get, reserve!))).toBe(false);
-    expect(cleaveTargets(findTrappingById, get().scene, get().battle!, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
+    expect(cleaveTargets({ ...get(), battle: get().battle! }, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
     expect(get().pendingCleave).toBeNull();
   });
 
-  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; 62 l.163)', () => {
+  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; 62 l.161)', () => {
     const get = banc.getState;
     const battle = setupBattle(2);
     const [primaire, suivante] = battle.combatants.filter((c) => c.camp === 'groupe');

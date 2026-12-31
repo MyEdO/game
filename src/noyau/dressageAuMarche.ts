@@ -1,4 +1,4 @@
-/** Le dressage d'une bête au rayon d'une échoppe : ce que le groupe en sait, et le Test qui le juge. AA 09 l.67 */
+/** Le dressage d'une bête au rayon d'une échoppe : ce que le groupe en sait, et le Test qui le juge. AA 68 l.5 */
 import type { Jeu } from './etat';
 import { entreeDeFait, faitDeConnaissance, type Applique, type ObjetTenu } from '../engine/faits';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -18,7 +18,7 @@ import { membreParId } from './compagnies';
 import { type RaisonDuRefus } from '../engine/journal';
 import { joursAvantDeRetenter, MERCHANT_DRESSAGE_KIND, porteursDeLaVisite, type MerchantState } from './merchantFlow';
 
-/** Les bêtes au rayon de l'échoppe `m`. AA 09 l.67 */
+/** Les bêtes au rayon de l'échoppe `m`. AA 68 l.5 */
 export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
   m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
 
@@ -28,17 +28,17 @@ const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
   return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
 };
 
-/** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 09 l.67 */
+/** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 68 l.5 */
 function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
   const { traits, purchase } = beteDeLArticle(id, cat);
   return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
 }
 
-/** Les Traits Dressé que le groupe a reconnus à la bête `id` de l'échoppe `m` ; `null` : personne ne les a jugés. AA 09 l.67 */
+/** Les Traits Dressé que le groupe a reconnus à la bête `id` de l'échoppe `m` ; `null` : personne ne les a jugés. AA 68 l.5 */
 export const dressagesReconnus = (s: Pick<Jeu, 'merchantStocks'>, m: MerchantState, id: IdDArticle, cat: Catalogue): { id: string }[] | null =>
   (s.merchantStocks[m.entityId]?.dressages?.[id] === 'reconnu' ? dressagesDe(id, cat) : null);
 
-/** Le Test de `juger-le-dressage`, à la Spécialisation de la bête `id`. AA 09 l.67 ; LDB 09 l.200-204 */
+/** Le Test de `juger-le-dressage`, à la Spécialisation de la bête `id`. AA 68 l.5 ; LDB 09 l.200-204 */
 function testDuDressage(id: IdDArticle, cat: Catalogue) {
   const spec = beteDeLArticle(id, cat).specialisationDeDressage;
   const test = testDeRegle('juger-le-dressage', 'juger', cat);
@@ -46,7 +46,7 @@ function testDuDressage(id: IdDArticle, cat: Catalogue) {
 }
 
 /** Refus de juger le dressage de la bête `id` au rayon de `m` : reconnu, manqué trop récemment (règle maison
- *  `marche-evaluation-delai-jours`), ou personne ne peut le tenter ; `null` sinon. AA 09 l.67 ; LDB 09 l.30 */
+ *  `marche-evaluation-delai-jours`), ou personne ne peut le tenter ; `null` sinon. AA 68 l.5 ; LDB 09 l.30 */
 export function refusDeJugerLeDressage(s: Jeu, m: MerchantState, id: IdDArticle, cat: Catalogue): RaisonDuRefus | null {
   const objet = dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête du rayon').label);
   const deja = s.merchantStocks[m.entityId]?.dressages?.[id];
@@ -57,7 +57,7 @@ export function refusDeJugerLeDressage(s: Jeu, m: MerchantState, id: IdDArticle,
   return porteursDeLaVisite(s, m).some((h) => peutTenter(h, { skill }, cat)) ? null : refusPersonneNePeutTenter({ skill });
 }
 
-/** Ouvre le Test de Dressage que la compagnie de la visite tente sur la bête `id` du rayon. AA 09 l.67 ; LDB 12 l.187-200 */
+/** Ouvre le Test de Dressage que la compagnie de la visite tente sur la bête `id` du rayon. AA 68 l.5 ; LDB 12 l.187-200 */
 export function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
   const s = get(), cat = s.catalogue;
   const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
@@ -71,7 +71,7 @@ export function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
   ouvrirLEtape(get, set, garanti(step, id, 'étape du dressage jugé (`refusDeJugerLeDressage`)'), titre);
 }
 
-/** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 09 l.67 ; LDB 12 l.94 */
+/** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 68 l.5 ; LDB 12 l.94 */
 export function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const id = String(step.meta?.bete), echoppe = String(step.meta?.entityId);

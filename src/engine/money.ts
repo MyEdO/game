@@ -90,7 +90,7 @@ export function withinStatusBudget(priceBrass: number, tier: StatusTier, standin
 }
 
 /** Somme par Standing de chaque Échelon : ses dés (`n` à 0 = somme fixe `plus`) et sa pièce.
- *  LDB 08 l.115-119, LDB 05 l.576-578 */
+ *  LDB 08 l.115-119, LDB 06 l.260-262 */
 const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }> = {
   bronze: { de: { n: 2, sides: 10 }, unite: 'brass' },
   argent: { de: { n: 1, sides: 10 }, unite: 'silver' },
@@ -99,7 +99,7 @@ const GAIN_PAR_STANDING: Record<StatusTier, { de: DiceSpec; unite: keyof Money }
 
 /** Le gain de Statut d'un `standing` (plancher 0) : les dés de TOUS ses Standings réunis et la pièce
  *  qu'ils comptent. SOURCE UNIQUE de la grille, que lisent Revenus, leur plafond et la richesse
- *  initiale. LDB 08 l.115-119, LDB 05 l.576-578 */
+ *  initiale. LDB 08 l.115-119, LDB 06 l.260-262 */
 export function gainDeStatut(tier: StatusTier, standing: number): { de: DiceSpec; unite: keyof Money } {
   const { de, unite } = GAIN_PAR_STANDING[tier];
   return { de: desReunis(de, Math.max(0, standing)), unite };
@@ -112,7 +112,7 @@ export const desReunis = (de: DiceSpec, k: number): DiceSpec => ({ n: de.n * k, 
 export const enPieces = (unite: keyof Money, valeur: number): Money => ({ gold: 0, silver: 0, brass: 0, [unite]: valeur });
 
 /** La formule joueur du gain de Statut (« 4d10 sous de cuivre », « 3 couronnes d'or ») ; sans
- *  `standing`, celle d'UN Standing. LDB 08 l.115-119, LDB 05 l.576-578 */
+ *  `standing`, celle d'UN Standing. LDB 08 l.115-119, LDB 06 l.260-262 */
 export function formuleDeRevenus(tier: StatusTier, standing = 1): string {
   const { de, unite } = gainDeStatut(tier, standing);
   return formuleDeMonnaie(de, unite);
@@ -125,7 +125,7 @@ export function formuleDeMonnaie(de: DiceSpec, unite: keyof Money): string {
   return t(`money.${unite}`, de.n > 0 ? { n: formatDice(de), s: 's' } : { n: fixe, s: fixe > 1 ? 's' : '' });
 }
 
-/** Affichage canon de la monnaie (LDB 57 « La monnaie », l.25/31/33). Abréviations canon : couronne
+/** Affichage canon de la monnaie (LDB 57 « La monnaie », LDB 57 l.7/11/13). Abréviations canon : couronne
  *  d'or = `CO`, sou de cuivre = `sc`, pistole d'argent = la notation `/` (PAS « pa »). Les pistoles
  *  et les sous se combinent en `S/C` — « 6/8 » = 6 pistoles 8 sous, « 20/– » = 20 pistoles sans sou
  *  (le livre écrit « si la monnaie est un peu mélangée : 6/8 »). Sous seuls = `N sc` ; or = `N CO`.

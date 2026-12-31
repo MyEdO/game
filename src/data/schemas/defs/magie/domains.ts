@@ -16,7 +16,7 @@ import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 
-/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 02 l.238. */
+/** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
 export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
 
 export const file = 'domains.json';
@@ -28,7 +28,7 @@ const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
 
-/** VDM 04 ; VDM 11. */
+/** VDM 22-27 ; VDM 11. */
 export const domainCircumstanceSchema = enumNomme({
   'feu-proche': 'Proche d’un feu',
   'volcan-actif': 'Volcan actif',
@@ -70,7 +70,7 @@ const doc = document(
   {
 
     ventDeMagie: z.string().optional(),
-    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1012 ; CRB 070 l.99 ; CRB 072 l.81 */
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 16 l.25 ; CRB 070 l.99 ; CRB 072 l.81 */
     focalisation: refs('domain', { min: 1 }).optional(),
     /** HEPG 38 l.9 */
     plafondDeFocalisation: refs('domain', { min: 1 }).optional(),
@@ -80,7 +80,7 @@ const doc = document(
     sansComposant: z.literal(true).optional(),
     /** HEPG 39 l.11-15 ; HEPG 41 l.21 */
     surmenage: surmenageSchema.optional(),
-    /** LDB 46 l.150-152 ; HEPG 41 l.11 */
+    /** LDB 46 l.153-155 ; HEPG 41 l.11 */
     armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
@@ -89,23 +89,23 @@ const doc = document(
     /** #3771 */
     rendu: ref('rendu').optional(),
 
-    /** LDB 47 l.509 */
+    /** LDB 47 l.505 */
     arcane: ref('breathType').optional(),
-    /** ADE II 02 l.773. */
+    /** ADE II 13 l.20. */
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-    /** VDM 02 l.192 ; LDB 50. */
+    /** VDM 10 l.192 ; LDB 50. */
     dark: z.boolean().optional(),
-    /** VDM 12 l.46-50 */
+    /** VDM 73 l.9-13 */
     famille: castingKindSchema.optional(),
-    /** LRCC 23 l.105 ; VDM 15 l.408. MyEdO/game#5868 */
+    /** LRCC 23 l.105 ; VDM 98 l.39. MyEdO/game#5868 */
     extraSpells: refs('spell', { min: 1 }).optional(),
-    /** LDB 50 l.9 ; EDOC 13 l.606 */
+    /** LDB 50 l.9 ; EDOC 105 l.28 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** VDM 13 l.203-210 */
+    /** VDM 82 l.23-30 */
     familiers: refs('creature', { min: 1 }).optional(),
-    /** VDM 13 l.384-386, l.461-485 */
+    /** VDM 83 l.25-27, l.102-126 */
     empreinte: ref('talent').optional(),
-    /** VDM 02 l.238. */
+    /** VDM 10 l.239. */
     tables: z.partialRecord(cleDeTableDuDomaineSchema, idDe('table', 'tiree')).optional(),
 
     effects: z.array(effetDeclencheHorsSourcesSchema).optional(),
@@ -114,14 +114,14 @@ const doc = document(
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
     casterOps: executeesDe().optional(),
 
-    /** LDB 48 l.203 ; TT 11 l.21-22 */
+    /** LDB 48 l.201 ; TT 11 l.21-22 */
     castBonus: foulePorteeSchema.optional(),
     /** TT 11 l.17 */
     sortsSansDomaine: z.literal(true).optional(),
     /** TT 11 l.124 */
     surincantation: surincantationHorsDuSortSchema.optional(),
 
-    /** LDB 48 l.690 ; CRB 070 l.71, l.95-109 */
+    /** LDB 48 l.686 ; CRB 070 l.71, l.95-109 */
     environmentBonus: nommerChamps(z.strictObject({
       environments: z.array(environnementDeSceneSchema),
       mod: z.number().optional(),
@@ -139,9 +139,9 @@ const doc = document(
     }).optional(),
     /** LDB 49 l.5 ; CRB 072 l.9-11, l.81 */
     composant: composantDuDomaineSchema.optional(),
-    /** EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
+    /** EDOC 100 l.3-7 ; LDB 49 l.5 ; TOS 27 l.11-13 */
     contrecoup: contrecoupSchema.optional(),
-    /** MDG 02 l.177-185. */
+    /** MDG 11 l.7-15. */
     seaModifier: nommerChamps(z.strictObject({
 
       focalisationDR: z.number().optional(),
@@ -162,7 +162,7 @@ const doc = document(
       incantationCalmDR: { label: 'DR d’Incantation par temps calme' },
       critFumbleOnTens: { label: 'critiques et maladresses sur les dizaines' },
     }).optional(),
-    /** VDM 04 l.48-56 ; VDM 05 l.38-44 ; VDM 06 l.34-38 ; VDM 07 l.42-48 ; VDM 08 l.36-40 ; VDM 09 l.38-42 ; VDM 10 l.38-42 ; VDM 11 l.38-44. */
+    /** VDM 23 l.25-33 ; VDM 29 l.21-27 ; VDM 35 l.19-23 ; VDM 41 l.25-31 ; VDM 47 l.19-23 ; VDM 53 l.19-23 ; VDM 59 l.23-27 ; VDM 65 l.19-25. */
     windModifiers: z.array(nommerChamps(proseAdressable(z.strictObject({
       /** Tests portés par le modificateur. */
       tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation', 'seconde-vue': 'Seconde Vue' })).min(1),
@@ -207,7 +207,7 @@ const doc = document(
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
-    arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
+    arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.505)' },
     onlyGroups: { label: 'Groupes autorisés' },
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
     famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons, les parchemins et la Focalisation' },

@@ -11,10 +11,10 @@ const byId = (id: string): TrappingData => {
 };
 const partsDe = (t: TrappingData) => t.qualities.map((q) => qualities.find((x) => x.id === q.id)?.malediction).filter((p) => p !== undefined);
 
-describe('objets maudits : le Bienfait et le Méfait vivent dans les Qualités (VDM 12 l.776-924)', () => {
+describe('objets maudits : le Bienfait et le Méfait vivent dans les Qualités (VDM 78 l.3-139)', () => {
   const MAUDITS = TRAPPINGS.filter((t) => t.qualities.some((q) => q.id === 'maudit'));
 
-  it('chacun des onze porte un Méfait et un Bienfait, hors la fibule sans Bienfait (l.864)', () => {
+  it('chacun des onze porte un Méfait et un Bienfait, hors la fibule sans Bienfait (VDM 78 l.87)', () => {
     expect(MAUDITS).toHaveLength(11);
     expect(MAUDITS.filter((t) => !partsDe(t).includes('mefait')).map((t) => t.id)).toEqual([]);
     expect(MAUDITS.filter((t) => !partsDe(t).includes('bienfait')).map((t) => t.id)).toEqual(['fibule-d-attraction-non-souhaitee']);
@@ -24,7 +24,7 @@ describe('objets maudits : le Bienfait et le Méfait vivent dans les Qualités (
     expect(MAUDITS.filter((t) => t.passive || t.onHitEffects).map((t) => t.id)).toEqual([]);
   });
 
-  it('l’adresse maudite suit l’Indice du livre (l.796, l.826, l.835, l.847, l.875, l.899)', () => {
+  it('l’adresse maudite suit l’Indice du livre (VDM 78 l.23, VDM 78 l.52, VDM 78 l.60, VDM 78 l.70, VDM 78 l.97, VDM 78 l.117)', () => {
     expect(Object.fromEntries(MAUDITS.flatMap((t) => t.qualities.flatMap((q) => (q.id === 'adresse-maudite' ? [[t.id, q.value]] : []))))).toEqual({
       'arc-d-empathie-sanglante': 20, 'dague-voleuse-de-chance': 20, 'dechireur-de-sociabilite': 30, 'epee-de-retenue': 20,
       'fleau-d-attention-non-sollicitee': 10, 'pistolet-de-solitude-involontaire': 20,
@@ -66,7 +66,7 @@ describe('armures — le PA annoncé dans la desc concorde avec le champ `pa` d�
   }
 });
 
-describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.727-745)', () => {
+describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 77 l.11-29)', () => {
   const PIERRES: [string, string, string][] = [
     ['saphir-veritable', 'Azyr', 'Céleste'],
     ['mortegemme', 'Shyish', 'Améthyste'],
@@ -96,7 +96,7 @@ describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.727-
       expect(p.alsoIn).toBeUndefined();
     });
 
-    it(`${id} : aucun \`consumable\` — le +3 DR ne vaut que pour « un Sort d'une couleur associée » (VDM 12 l.742)`, () => {
+    it(`${id} : aucun \`consumable\` — le +3 DR ne vaut que pour « un Sort d'une couleur associée » (VDM 77 l.26)`, () => {
       const p = byId(id);
       expect(p.consumable).toBeUndefined();
       expect(p.consumableDuration).toBeUndefined();

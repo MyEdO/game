@@ -1,5 +1,5 @@
 /** LA PORTE OU LE CONTENANT qu'un sort déverrouille ou referme (op `porteDuDecor`), à son état dans les drapeaux de la scène
- *  (`defaireLesVerrous`, `setDoorOpen`, `basculerLaPorteBatie`). LDB 42 l.181 ; LDB 47 l.107, l.267 */
+ *  (`defaireLesVerrous`, `setDoorOpen`, `basculerLaPorteBatie`). LDB 42 l.179 ; LDB 47 l.107, l.265 */
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { EntreeDuJournal } from '../engine/journal';
 import { distanceEntre } from '../engine/grid';
@@ -26,11 +26,11 @@ import { portesBatiesAuContact } from './monde/roomPortals';
 import { basculerLaPorteBatie, defaireLesVerrous, porteEnJeu, setDoorOpen, setStructureDown, structureIsDown, verrousMis, type Verrou } from './monde/scene';
 import { cederALaForce } from './verrous';
 
-/** La Structure d'une porte qui n'en déclare aucune. EDO 11 l.89-95 */
+/** La Structure d'une porte qui n'en déclare aucune. EDO 80 l.11-17 */
 const PORTE = 'porte';
 
 /** `cible` brise ce que nomme `op` de plus proche à sa portée : une porte ou un mur s'abat, une porte du bâti s'ouvre, un décor disparaît. Vide sans
- *  rien à briser. LSS 55 l.45 ; EDO 11 l.89-95 ; EW 18 l.35 */
+ *  rien à briser. LSS 55 l.45 ; EDO 80 l.11-17 ; EW 18 l.35 */
 function briserAupres(get: Get, set: Set, { renverse = [], abat = [] }: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant): EntreeDuJournal[] {
   const { scene, battle, catalogue: cat } = get(), ici = caseDuCorps(get(), cible);
   if (!scene || !ici) return [];

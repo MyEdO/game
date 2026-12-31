@@ -1,4 +1,4 @@
-/** Les gestes et les scènes communs aux essais de Rituel (`noyau/rituelFlow.ts`). VDM 02 l.361-393 */
+/** Les gestes et les scènes communs aux essais de Rituel (`noyau/rituelFlow.ts`). VDM 12 l.3-35 */
 import { expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -92,7 +92,7 @@ export const HORS_D_ETAT: [string, (b: Banc) => void, string][] = [
 ];
 
 /** Focalise un Round en Critique, l'Incantation Imparfaite de ce Round tirée à « Propos ésotériques » : l'Incantation est
- *  bloquée 1d10 Rounds. LDB 46 l.54-55, l.136 */
+ *  bloquée 1d10 Rounds. LDB 46 l.56-57, l.139 */
 export const focaliserEnPerdantLesMots = (b: Banc, mineure: number, majeure: number) => {
   focaliser(b, 11);
   const tables: string[] = [];

@@ -5,7 +5,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const cat = catalogueDuBanc();
 
-describe('lireCritiqueDeStructure (AA 10 l.112-127)', () => {
+describe('lireCritiqueDeStructure (AA 77 l.20-35)', () => {
   it('Effondrement (96+) : destruction sans Blessures supplémentaires', () => {
     const r = lireCritiqueDeStructure(98, cat);
     expect(r.critique).toEqual({ rangee: { category: CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, id: 'effondrement' }, effondree: true });

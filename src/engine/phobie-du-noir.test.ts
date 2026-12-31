@@ -1,5 +1,5 @@
 /**
- * PHOBIE DU NOIR (ADE II 09 l.9-11 ; #3045) : au cumul des États Brisé des Terreurs subies, la Phobie offre la
+ * PHOBIE DU NOIR (ADE II 31 l.5-7 ; #3045) : au cumul des États Brisé des Terreurs subies, la Phobie offre la
  * cause la plus récente ou la plus fréquente ; par défaut, le premier Groupe de la plus récente.
  */
 import { describe, it, expect } from 'vitest';
@@ -13,7 +13,7 @@ const porteur = { characteristics: { 'force-mentale': FM }, conditions: [], tale
 const seuil = bonus(FM);
 const groupes = (...ids: string[]) => ids.map((id) => ciblePsy.groupe(id));
 
-describe('ciblesDePhobieDuNoir — le seuil (ADE II 09 l.9)', () => {
+describe('ciblesDePhobieDuNoir — le seuil (ADE II 31 l.5)', () => {
   it('sous le Bonus de Force Mentale, aucune Phobie ; atteint, une Phobie', () => {
     expect(ciblesDePhobieDuNoir(porteur, [{ brise: seuil - 1, groupes: ['skaven'] }])).toBeUndefined();
     expect(ciblesDePhobieDuNoir(porteur, [{ brise: seuil - 1, groupes: ['skaven'] }, { brise: 1, groupes: ['skaven'] }])?.candidats).toEqual(groupes('skaven'));
@@ -24,7 +24,7 @@ describe('ciblesDePhobieDuNoir — le seuil (ADE II 09 l.9)', () => {
   });
 });
 
-describe('ciblesDePhobieDuNoir — « la cause de la Terreur qu’il a subi le plus récemment ou le plus souvent » (ADE II 09 l.9)', () => {
+describe('ciblesDePhobieDuNoir — « la cause de la Terreur qu’il a subi le plus récemment ou le plus souvent » (ADE II 31 l.5)', () => {
   it('la cause la plus récente, puis la plus fréquente ; par défaut, le premier Groupe de la plus récente', () => {
     const terreurs: TerreurSubie[] = [
       { brise: 1, groupes: ['skaven'] },

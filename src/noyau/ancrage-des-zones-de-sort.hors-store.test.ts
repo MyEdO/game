@@ -92,7 +92,7 @@ function poserLePoint(jeu: Banc['getState'], pt: Pt): void {
   jeu().cliquerLaCaseDuCombat(pt);
 }
 
-describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.747)', () => {
+describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.250, l.387, l.743)', () => {
   it('les Grands feux exigent un ennemi et persistent dans la ZdE autour de sa case', () => {
     const { banc, jeu, allie, lanceur, ennemi, neutre, zones } = ouvrir(cible);
     expect(incantationEnCours(jeu())).toBeNull();

@@ -1,6 +1,6 @@
 /**
  * Le DR d'Incantation suit l'effet porté (`ActiveEffect.drDIncantation`) et la zone (`BattleZone.drDIncantation`) jusqu'à
- * leur re-jeu de chaque Round. VDM 10 l.511, l.271 ; LDB 46 l.101 ; #6277
+ * leur re-jeu de chaque Round. VDM 63 l.267, l.29 ; LDB 46 l.104 ; #6277
  */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
@@ -104,8 +104,8 @@ describe('Les Dégâts rejoués chaque Round ajoutent le DR d’Incantation', ()
 
   it.each([
     ['le Trait de l’ancre ne réduit que pour elle (LDB 85 l.302)', { traits: [{ id: 'resistance-a-la-magie', value: 2 }] }, DR - 2, DR],
-    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.156
-    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1026)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
+    // Son Contre-sort du Round déjà tenté. DPG 21 l.139 ; LDB 46 l.159
+    ['le plus haut Talent des occupants réduit pour tous (LDB 10 l.1022)', { talents: [{ talentId: 'resistance-a-la-magie', times: 1 }], dispelledThisRound: true }, DR - 2, DR - 2],
   ])('zone ancrée sur un résistant : %s', (_nom, resistance, pourLAncre, pourLeVoisin) => {
     for (const [id, dr] of [['cible', pourLAncre], ['voisin', pourLeVoisin]] as const) {
       const banc = ouvrirLeCombat(resistance as Partial<Combatant>);

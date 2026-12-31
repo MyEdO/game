@@ -1,4 +1,4 @@
-/** Rituels d’invocation de démon et de bête monstrueuse. VDM 02 l.616-638, l.716-732 */
+/** Rituels d’invocation de démon et de bête monstrueuse. VDM 12 l.256-278, l.348-364 */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type Banc } from './banc.testkit';
@@ -40,7 +40,7 @@ import {
   drainer,
 } from './rituel.testkit';
 
-describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
+describe('« Invocation de démon » (VDM 12 l.256-278)', () => {
   const JUMEAU = 'appel-d-essai', OCTOGRAMME = 'octogramme', DEMON = 'invocation-de-demon';
   // Le même Rituel sous un autre Groupe et une autre durée : aucun code ne le nomme.
   poserLeDataset('spells', (livre) => [...livre, { ...livre.find((s) => s.id === DEMON)!, id: JUMEAU, label: 'Appel d’essai', duration: { kind: 'clock', value: 2, unite: 'days' }, ritual: { ...livre.find((s) => s.id === DEMON)!.ritual!, creature: { de: 'creatures', groupe: { id: 'demons-de-khorne' } } } }] as never);
@@ -123,7 +123,7 @@ describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
     expect([invoquees(banc), zones(banc)]).toEqual([[], []]);
   });
 
-  it.each([['faille-du-warp', 2], ['portail-magique', 2], ['jonction-saturee', 1]])('au lieu d’un phénomène « %s », il en vient %i (VDM 14 l.266, l.272)', (phenomene, nombre) => {
+  it.each([['faille-du-warp', 2], ['portail-magique', 2], ['jonction-saturee', 1]])('au lieu d’un phénomène « %s », il en vient %i (VDM 87 l.63, l.69)', (phenomene, nombre) => {
     const { banc, id } = pret({ vies: 9 });
     reglerLaPartie('magie-vdm-environnementale', true);
     banc.setState((s) => ({ scene: { ...s.scene!, magie: { phenomena: [{ id: phenomene }] } } }) as never);
@@ -182,7 +182,7 @@ describe('« Invocation de démon » (VDM 02 l.616-638)', () => {
   });
 });
 
-describe('la faille du Warp ne double que les démons, et que d’un Sort (VDM 14 l.266)', () => {
+describe('la faille du Warp ne double que les démons, et que d’un Sort (VDM 87 l.63)', () => {
   it.each([['sanguinaire-de-khorne', 'dechirer-l-aethyr', 2], ['loup', 'roi-de-la-nature', 1], ['sanguinaire-de-khorne', undefined, 1]])('%s, du Sort %s : %i', (creature, spellId, nombre) => {
     const { banc } = ouvrir({ interlude: false });
     reglerLaPartie('magie-vdm-environnementale', true);
@@ -193,7 +193,7 @@ describe('la faille du Warp ne double que les démons, et que d’un Sort (VDM 1
   });
 });
 
-describe('« Lier une bête monstrueuse » (VDM 02 l.716-732)', () => {
+describe('« Lier une bête monstrueuse » (VDM 12 l.348-364)', () => {
   const LIER = 'lier-une-bete-monstrueuse', GRIFFON = 'griffon-0';
   const pret = () => {
     const ouvert = lanceurDe(LIER);

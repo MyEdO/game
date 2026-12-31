@@ -1,6 +1,6 @@
 /**
  * L'alchimie en interlude (MyEdO/game#7701) : l'alchimiste choisit son produit, le réussit, le reçoit et le vend ; la Haute
- * Alchimie demande Seconde vue, la substance ordinaire puis ses DR. VDM 03 l.634-744
+ * Alchimie demande Seconde vue, la substance ordinaire puis ses DR. VDM 21 l.13-123
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -82,7 +82,7 @@ function seance(banc: Banc, def: string, dr: number, c: Composee = {}) {
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('l’alchimie ordinaire (VDM 03 l.634-681)', () => {
+describe('l’alchimie ordinaire (VDM 21 l.13-60)', () => {
   it('le produit choisi se paie, se réussit, se reçoit, puis se vend à son prix', () => {
     const banc = monter(alchimiste());
     const [avant, avantReste] = [brass(banc), reste(banc)];
@@ -121,7 +121,7 @@ describe('l’alchimie ordinaire (VDM 03 l.634-681)', () => {
   });
 });
 
-describe('trouver un client (VDM 03 l.683-705)', () => {
+describe('trouver un client (VDM 21 l.62-84)', () => {
   it('hors d’une ville, seul l’argent se vend', () => {
     const banc = monter(alchimiste([], [objet('demi-kilo-d-argent'), objet('teinture-verte-ou-jaune', 120), objet('epee')]), BOURG);
     banc.actions.fenetreChoisir('interlude', 'activite', VENDRE, 'A');
@@ -130,7 +130,7 @@ describe('trouver un client (VDM 03 l.683-705)', () => {
   });
 });
 
-describe('la Haute Alchimie (VDM 03 l.732-744)', () => {
+describe('la Haute Alchimie (VDM 21 l.111-123)', () => {
   it('demande Seconde vue, en plus du laboratoire', () => {
     expect(refusDEntrer(monter(alchimiste()), HAUTE)).not.toBeNull();
     expect(refusDEntrer(monter(alchimiste(['seconde-vue'], [])), HAUTE)).not.toBeNull();
@@ -156,7 +156,7 @@ describe('la Haute Alchimie (VDM 03 l.732-744)', () => {
   });
 });
 
-describe('le brassage d’une potion (VDM 12 l.341-433)', () => {
+describe('le brassage d’une potion (VDM 75 l.234-326)', () => {
   const [BRASSER, POTION, CINQUIEME, LABO] = ['brasser-une-potion', 'potion-de-test', 'cinquieme', 'laboratoire-alchimique'];
   const reel = catalogueDuBanc();
   const net = <T,>(x: T): T => structuredClone(x);
@@ -358,7 +358,7 @@ describe('le brassage d’une potion (VDM 12 l.341-433)', () => {
     expect(refus(alchimie, 'ajouterLOption', 'ingredients|siens')).toBe('objetManquant');
   });
 
-  it('En fumée : la potion est perdue, et le brasseur sent le soufre 1d10 jours (VDM 12 l.424)', () => {
+  it('En fumée : la potion est perdue, et le brasseur sent le soufre 1d10 jours (VDM 75 l.318)', () => {
     const { b, h } = catastrophe('alchimie', 4, 0, [3]);
     const odeur = () => (lui(b).activeEffects ?? []).filter((e) => e.effectId === 'odeur-de-soufre');
     expect([doses(b), odeur().length]).toEqual([undefined, 1]);

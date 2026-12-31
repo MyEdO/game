@@ -1,8 +1,8 @@
 /**
  * Les capacités de Talent de l'intermède et du voyage que le moteur lit seul, un cas positif et un cas négatif, sur des
- * Talents de fixture : encombrement et force opposée (CRB 021 l.644, l.660 ; LDB 10 l.271), jeu et lecture (l.97, l.608),
- * Statut (l.440, l.672), gains (l.169, l.236-238, l.736), ouvrages (l.149, l.482), Carrière et PX (l.51, l.171, l.374,
- * l.382, l.566), équipage (l.452, l.732). #7376
+ * Talents de fixture : encombrement et force opposée (CRB 021 l.644, l.660 ; LDB 10 l.269), jeu et lecture (l.97, l.607),
+ * Statut (l.441, l.673), gains (l.170, l.236-238, l.737), ouvrages (l.150, l.482), Carrière et PX (l.50, l.172, l.374,
+ * l.382, l.566), équipage (l.453, l.731). #7376
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

@@ -104,7 +104,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const lines: EntreeDuJournal[] = [];
   const party = herosDeLInterlude(get()).filter((h) => !h.dead);
   // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »
-  // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
+  // (LDB 23 l.207/216/232 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   // ADE3 09 l.15, l.115
@@ -124,7 +124,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   lines.push(...tomberLesRuines(get, set));
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
   for (const h of blesses) applyHealWounds(h, h.wounds.max - h.wounds.current, lines, {}, cat); // CRB 044 l.19 ; CRB 101 l.17
-  // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
+  // Passer commande (LDB 23 l.180) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   const livraisons: CascadeStep[] = [];
   const expeditions: CascadeStep[] = [];
@@ -145,7 +145,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       else lines.push(entreeDeConsequencePerdue({ libelle: dataLabel(o.label) }, 'cible'));
       continue;
     }
-    if (o.genre === 'ouvrage') { // ADE II 04 l.102, l.111
+    if (o.genre === 'ouvrage') { // ADE II 21 l.102, l.111
       if (hero && o.aSolder) { aSolder.push(o); continue; }
       const echu = hero && estEchu(o);
       if (echu && !o.commande) lines.push(recevoirLOuvrage(hero, o.objet, { kind: 'activite', id: creationDArtefact(cat).produitFini.id }, cat));
@@ -177,7 +177,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const { budget: left, devoirElfique: elfDuty, plafond } = budgetDActivites(h, w, permises, cat);
     if (refus) lines.push(entreeDeDonnee({ category: 'factions', id: refus.faction }, { nature: 'accueilRefuse', nom: nomDe(h), ...(refus.activites.length && { exceptions: true }) }));
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(permises && { activitesPermises: permises }), ...(elfDuty && { elfDuty }), ...(plafond !== undefined && { plafond }) };
-    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: modeleDe(h).intermede.devoirElfique.source })); // LDB 23 l.54-56 ; CRB 048 l.35
+    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: modeleDe(h).intermede.devoirElfique.source })); // LDB 23 l.52-54 ; CRB 048 l.35
     for (const { delta, entite } of activitesPassives(h, cat)) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: delta }, entite && { entite })); // DPG 34 l.243
   }
   const regional = regionalDe(party, get());

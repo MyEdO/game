@@ -128,7 +128,7 @@ async function runSeaActivities() {
   }
 }
 
-describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
+describe('#27 Forcer le rythme (MDG 61 l.58-68)', () => {
   beforeEach(freshState);
 
   it('planEnMer({pace}) porte le bonus de M demandé sur l’état naval', () => {
@@ -138,7 +138,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     expect(plain.sea!.forcePace).toBeUndefined();
   });
 
-  it('une journée à rythme forcé → Test de Voile puis Test d’Épuisement Complexe de qui a forcé (MDG 13 l.111)', async () => {
+  it('une journée à rythme forcé → Test de Voile puis Test d’Épuisement Complexe de qui a forcé (MDG 61 l.72)', async () => {
     seedBattleRng(1); // jour 1 navigable (ni Encalminé ni Affaler) → la Voile/le rythme se joue
     // Voile est une Compétence Avancée (LDB 09 l.30) : un PJ formé tente le Test du rythme forcé.
     const [marin, ...reste] = get().party;
@@ -152,7 +152,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
     expect(bande.participants!.find((r) => r.id === marin.id)?.difficulty, 'qui a forcé teste en Complexe').toBe('complexe');
   });
 
-  it('la bande d’Épuisement à deux rangées, l’une ratée : exactement le fait de +1 Exténué de qui l’a ratée (MDG 13 l.111)', () => {
+  it('la bande d’Épuisement à deux rangées, l’une ratée : exactement le fait de +1 Exténué de qui l’a ratée (MDG 61 l.72)', () => {
     // Qui rate n'est pas Surchargé : ni la bourse du groupe (`party[0]`) ni objet porté. LDB 61 l.33
     const [, sansCharge, tient] = get().party;
     const rate = { ...sansCharge!, items: [] };
@@ -179,7 +179,7 @@ describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
   });
 });
 
-describe('#28 Température en mer (MDG 13 l.202-224) — câblée au jour', () => {
+describe('#28 Température en mer (MDG 63 l.43-65) — câblée au jour', () => {
   beforeEach(freshState);
 
   it('la journée en mer consomme de l’eau selon la bande de Température (tonneaux suivis)', async () => {
@@ -196,7 +196,7 @@ describe('#28 Température en mer (MDG 13 l.202-224) — câblée au jour', () =
   });
 });
 
-describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
+describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
   beforeEach(freshState);
 
   it('la semaine de 8 jours ouvre la modale d’Activités (déclencheur hebdomadaire)', async () => {
@@ -211,7 +211,7 @@ describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
     expect(get().pendingSeaActivities).toBeTruthy();
   });
 
-  it('la semaine validée — Cartographie réussie → la Carte marine de la route sur le héros, valant ses DR en CO (MDG 15 l.289)', async () => {
+  it('la semaine validée — Cartographie réussie → la Carte marine de la route sur le héros, valant ses DR en CO (MDG 80 l.27)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     // Un cartographe hors pair : Métier (Cartographe) à 90.
@@ -253,7 +253,7 @@ describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
     expect(toBrass(partyMoneyTotal(get))).toBe(avant);
   });
 
-  it('Cartographie réussie + stashGold → Planque gratuite (MDG 15 l.291, découverte ≤ 50)', async () => {
+  it('Cartographie réussie + stashGold → Planque gratuite (MDG 80 l.29, découverte ≤ 50)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     // Même cartographe hors pair que le test précédent, jet déterministe (roll 73 ≤ cible 99).
@@ -267,7 +267,7 @@ describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
     const dep = get().bank.find((b) => b.heroId === heroes[0].id && b.kind === 'planque');
     expect(dep).toBeTruthy();
     expect(dep!.brass).toBe(50 * PA_PER_CO);
-    expect(dep!.rate).toBe(50); // MDG 15 l.291
+    expect(dep!.rate).toBe(50); // MDG 80 l.29
     expect(get().party[0].items!.find((i) => i.uid === dep!.carte), 'la planque est sur la carte née de cette confection').toMatchObject({ trappingId: 'carte-marine' });
     expect(toBrass(bourseOf(get().party[0]))).toBe(before - 50 * PA_PER_CO);
     const h = get().party[0];
@@ -287,7 +287,7 @@ describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
     expect(get().bank.find((b) => b.heroId === heroes[0].id && b.kind === 'planque')).toBeUndefined();
   });
 
-  it('Commerce d’opportunité — Test étendu SÉQUENCÉ (#273 Étape 1, ≤ 3 tentatives, MDG 15 l.273-285)', async () => {
+  it('Commerce d’opportunité — Test étendu SÉQUENCÉ (#273 Étape 1, ≤ 3 tentatives, MDG 80 l.11-23)', async () => {
     seedBattleRng(3);
     const heroes = get().party;
     (heroes[0] as Combatant).skills = [{ id: 'marchandage', advances: 40 } as never];
@@ -311,7 +311,7 @@ describe('#29 Activités en mer (MDG 15 l.265-305)', () => {
     expect(get().pendingSeaActivities).toBeNull();
   });
 
-  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 15 l.283)', () => {
+  it('Commerce d’opportunité : la mise prise à deux bourses, sa moitié rendue à chacune, l’autre à l’échec (MDG 80 l.21)', () => {
     const [a, b] = get().party;
     set({ party: [a, b], pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } }, journal: [] });
     fund(a.id, { gold: 6, silver: 0, brass: 0 });
@@ -348,11 +348,11 @@ function entrerAuPort(): void {
   if (lotOuvert(get())) get().jetValider('cascade');
 }
 
-describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
+describe('#30 Écran Port — commerce maritime (MDG 81 l.3-92)', () => {
   beforeEach(freshState);
 
   it('ouvrirLePort génère les offres d’achat de l’escale (Production + Surplus)', () => {
-    seedBattleRng(2); // d10 non-1 → disponibilités non nulles (le 1 sur le d10 = « aucune », l.327)
+    seedBattleRng(2); // d10 non-1 → disponibilités non nulles (le 1 sur le d10 = « aucune », MDG 81 l.21)
     entrerAuPort();
     const st = get().port!;
     expect(st.placeId).toBe('A');
@@ -383,7 +383,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
-    // MDG 12 l.21-35 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
+    // MDG 54 l.21-35 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
     set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }], cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
     expect(encLibreNominale(get())).toBe(12); // 300 − (270 + 18) (nominal)
     expect(encEmbarquable(get())).toBe(162); // 450 − (270 + 18) (surcharge possible)
@@ -392,7 +392,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
     expect(encEmbarquable(get())).toBe(12); // 450 − (420 + 18)
   });
 
-  it('l’escale dit, au navire, combien de recrues il prend sans surcharge, et le marché qu’un achat surcharge la cale (MDG 12 l.21, l.72-77)', () => {
+  it('l’escale dit, au navire, combien de recrues il prend sans surcharge, et le marché qu’un achat surcharge la cale (MDG 54 l.21, l.71-76)', () => {
     seedBattleRng(2);
     // 15 inscrits remplissent l'Équipage 15 et les 3 héros en surnombre prennent 18 Enc de cale.
     const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 15 }], cargo: [{ uid: 'lot-s', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
@@ -416,7 +416,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
     expect(achatEnSurcharge().every((a) => a), 'un achat au-delà de la Contenance surcharge la cale').toBe(true);
   });
 
-  it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 12 l.70-79)', () => {
+  it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 54 l.69-78)', () => {
     seedBattleRng(2);
     // 5 inscrits et les 3 héros laissent 7 places d'Équipage libres, hors cale.
     const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ role: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
@@ -440,7 +440,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
     entrerAuPort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)
     get().fenetreChoisir('port', 'offre', offer.cargoId);
-    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-35)
+    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 54 l.21-35)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toEqual({ motif: 'choixHorsBornes' });
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
@@ -461,7 +461,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.308-398)', () => {
     expect(partyMoneyTotal(get).gold).toBeGreaterThan(before); // ¼ × 100 × 2 = 50 CO
   });
 
-  it('Gangs des quais : la perte en attente frappe le premier lot déchargé dans ce port, puis se lève (MDG 15 l.249)', () => {
+  it('Gangs des quais : la perte en attente frappe le premier lot déchargé dans ce port, puis se lève (MDG 79 l.169)', () => {
     seedBattleRng(2);
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-4', cargoId: 'bois-mer', enc: 100, basePriceGold: 2 }, { uid: 'lot-5', cargoId: 'bois-mer', enc: 10, basePriceGold: 2 }], perteAuDechargement: 30, escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
     entrerAuPort();

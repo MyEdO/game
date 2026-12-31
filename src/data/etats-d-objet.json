@@ -117,11 +117,11 @@
         }
       }
     },
-    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 10 l.460). Valeur maison révisable (#6255).",
+    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 63 l.216). Valeur maison révisable (#6255).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 136,
-      "note": "VDM 10 l.458"
+      "note": "VDM 63 l.214"
     }
   },
   {
@@ -177,7 +177,7 @@
       {
         "book": "vents-de-la-magie",
         "page": 33,
-        "note": "VDM 02 l.746"
+        "note": "VDM 12 l.376"
       }
     ]
   },
@@ -233,7 +233,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.425"
+      "note": "VDM 75 l.318"
     },
     "tourne": true
   },
@@ -248,7 +248,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.427"
+      "note": "VDM 75 l.320"
     }
   },
   {
@@ -262,7 +262,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.430"
+      "note": "VDM 75 l.323"
     }
   },
   {
@@ -276,7 +276,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.431"
+      "note": "VDM 75 l.324"
     }
   },
   {
@@ -290,7 +290,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.432"
+      "note": "VDM 75 l.325"
     }
   },
   {

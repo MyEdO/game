@@ -42,7 +42,7 @@ type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 export interface ExpositionRetenue { cible: string; source: SourceDExposition; nature: NatureDInfluence; difficulty?: Difficulty }
 
 /** Une échéance d'effet `onHorloge` : l'effet de rang `rang` de la source `cle` du porteur `porteur`, due à `minute` ;
- *  `auFeuDuCamp`, son porteur est alors au feu d'un camp. VDM 10 l.143 */
+ *  `auFeuDuCamp`, son porteur est alors au feu d'un camp. VDM 61 l.22 */
 export interface EcheanceDHorloge { minute: number; porteur: string; cle: string; rang: number; auFeuDuCamp?: true }
 
 /** Les sources d'effets `onHorloge` de `h`, par clé propre à chaque instance : un effet actif se reconnaît à son id, à sa
@@ -215,7 +215,7 @@ export function reposSansReserve(get: Get, minutes: number): number | undefined 
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Celle d'une coque joue
  *  aussi ses gens sans fiche (`eprouverLesSansFiche`). Ses Influences
- *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 04 l.166, l.183 */
+ *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 21 l.166, l.181 */
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang, auFeuDuCamp }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get(), h).get(cle);
   if (!source) return [];
@@ -232,7 +232,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
-/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 04 l.166, l.183 */
+/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 21 l.166, l.181 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
   const sortie: Applique = [];
@@ -244,18 +244,18 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
 }
 
 /**
- * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
+ * Déclenche `onWake`, à la minute `now` de leur réveil, sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Un Test ouvre sa fenêtre (`resolveFlowTest`). Renvoie les lignes produites, que l'appelant range dans le bilan du jour. TOS 28 l.125
  */
-export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[], now = get().gameTime): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', { set }).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', { set, now }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

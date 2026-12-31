@@ -1,5 +1,5 @@
 /**
- * CÂBLAGE de l'ANATOMIE D'UN RITUEL (`VDM 02 l.377-393`), part de la FICHE : les rubriques de
+ * CÂBLAGE de l'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`), part de la FICHE : les rubriques de
  * `SpellData.ritual` atteignent la fiche Codex des Sorts (`registry.ts`). Débrancher `ritualSection`
  * ou le fait `NI`/`PX` le rend rouge. La donnée et le grimoire : `src/data/rituel-anatomie.test.ts`.
  */
@@ -36,7 +36,7 @@ describe('fiche Codex — chaque rubrique admise atteint le lecteur', () => {
   });
 
   it('NI : le nombre imprimé, ou ce qu’il lit sur la créature visée', () => {
-    // `VDM 02 l.398` : « **NI :** 50 (25) » — la parenthèse de difficulté réduite est imprimée.
+    // `VDM 12 l.40` : « **NI :** 50 (25) » — la parenthèse de difficulté réduite est imprimée.
     expect(factOf(items.get('art-de-la-malediction')!, 'NI')).toBe('50 (25)');
     expect(factOf(items.get('art-de-la-malediction')!, 'PX d’apprentissage')).toBe('200 (100)');
     const variable = RITUELS.filter((r) => r.cn == null);

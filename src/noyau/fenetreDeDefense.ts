@@ -68,7 +68,7 @@ export interface FenetreDeDefense {
   test: string;
   jete: boolean;
   /** Les défenses dans une Compétence substituée : l'imposée (feinte, pilote d'une coque), ou celles qui s'offrent à la place de
-   *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée et pour une Caractéristique (VDM 11 l.146). */
+   *  Corps à corps (`combatSubstitute`), chacune avec la condition qui l'ouvre, `null` pour l'imposée et pour une Caractéristique (VDM 67 l.19). */
   substituees: { valeur: IdDeDefenseSubstituee; competence: SujetSubstitue; libelle: string; gate: ReturnType<typeof combatSubstitute>[number]['gate'] | null }[];
   /** Les armes de mêlée qui parent (hors Mains nues) et celle du jet (`parryWeaponOf`). */
   armesDeParade: Weapon[];
@@ -76,9 +76,9 @@ export interface FenetreDeDefense {
   /** La réaction et l'arme de parade se règlent avant le jet ; `null` une fois jeté. */
   reaction: ChoixDeReaction | null;
   armeDeParade: ChoixNomme | null;
-  /** AA 13 l.84 : son coût en Avantages dans son libellé. */
+  /** AA 86 l.79 : son coût en Avantages dans son libellé. */
   porteBouclier: ChoixNomme<ReactionDeBouclier> | null;
-  /** LDB 10 l.1037 : aucune valeur retenue quand les Ripostes du Round sont portées. */
+  /** LDB 10 l.1033 : aucune valeur retenue quand les Ripostes du Round sont portées. */
   riposte: ChoixNomme<boolean> | null;
   /** Le défenseur renonce à s'opposer : aucun jet. CRB 036 l.187 */
   renonce: boolean;
@@ -105,7 +105,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const jete = !!pd.result;
   const imposee = pd.feinte || pd.cibleId !== undefined;
   const ouvert = (m: ModeDeDefenseArmee) => !imposee && (!pd.modes || pd.modes.includes(m));
-  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116
+  // LDB 09 l.103-105, l.207, l.287 ; LDB 85 l.59 ; CRB 021 l.262 ; EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116
   const substituts = imposee ? (pd.competenceSubstituee ? [{ competence: pd.competenceSubstituee, gate: null }] : [])
     : pd.weapon.type === 'melee' && ouvert('parade')
       ? combatSubstitute(defenseur, attaquant, 'defense', cat, vehiculeDeBord(s.battle?.combatants ?? [], defenseur, cat)).filter(({ gate }) => gate !== 'sensible' || !!s.battle).map(({ skillId, gate }) => ({ competence: { id: skillId } as SujetSubstitue, gate: gate as typeof gate | null })).concat(caracteristiquesDeDefense(defenseur, attaquant, cat).map(({ characteristic }) => ({ competence: { characteristic }, gate: null }))) : [];
@@ -131,7 +131,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const res = pd.result;
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, cible, pd.weapon, res, cat);
   const jetLance: RaisonDuRefus = { motif: 'jetFerme', fermeture: 'jetLance' };
-  // AA 13 l.84 ; LDB 13 l.123 ; CRB 021 l.592
+  // AA 86 l.79 ; LDB 13 l.123 ; CRB 021 l.592
   const coutDuBouclier = pd.cibleId !== undefined ? 0 : shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
   const refusDuBouclier = (genre: ReactionDeBouclier): RaisonDuRefus | null => {
     if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? { motif: 'defenseNonGagnee', geste: genre } : jetLance;
@@ -140,7 +140,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
     const avantage = spendableAdvantage(s.battle, defenseur);
     return avantage < coutDuBouclier ? { motif: 'elanInsuffisant', qui: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), cout: coutDuBouclier, avantage } : null;
   };
-  // LDB 10 l.1037 ; CRB 021 l.526
+  // LDB 10 l.1033 ; CRB 021 l.526
   const contre = pd.cibleId !== undefined ? undefined : contreSurDefenseGagnee(defenseur, pd.mode === 'parade' ? parade : undefined, cat);
   const portees = contre ? contresEpuisees(defenseur, contre) : null;
   const plafond = contre?.plafond;

@@ -711,9 +711,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   const durable = sortDurable(cat);
   const projectiles = sortsDuCombat(cat).filter((x) => x.missile).sort((a, b) => (b.cn ?? 0) - (a.cn ?? 0));
   const projectile = garanti(projectiles[0], 'projectile', 'sort');
+  /** Une Mutation qui ouvre un Sort sans Test, et ce Sort, que son porteur connaît aussi. */
+  const ouvrante = garanti(collectionDuCatalogue('mutations', cat).flatMap((mutation) =>
+    (mutation.passive ?? []).flatMap((o) => (o.op === 'sortOuvert' && o.sansTest && o.spell ? [{ mutation, sort: sortNomme(o.spell.id) }] : [])))[0], 'sortOuvert', 'Mutation');
   const lanceur = (over: SurchargeDeCombattant = {}) => expert({ spells: [projectile.id], talents: [...talents, ...exigencesDuSort(projectile, talentsDeLanceur(cat), cat).talents], ...over });
   return {
     lanceur: { combattants: () => [lanceur(), adversaire(1, 9, 5)] },
+    sortOuvertSansTest: { combattants: () => [expert({ spells: [ouvrante.sort.id], mutations: [ouvrante.mutation], talents: [...talents, ...exigencesDuSort(ouvrante.sort, talentsDeLanceur(cat), cat).talents] }), adversaire(1, 5, 5)] },
     reserveFaite: { combattants: () => [pret(lanceur(), projectile), adversaire(1, 9, 5)] },
     sousUnSort: {
       combattants: () => [lanceur(), allie(3, 6), adversaire(1, 9, 5)],
@@ -746,7 +750,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); },
       preparer: () => banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 5, ennemis: 0 } } })),
     },
-    // La réserve du camp, sous l'option qui l'ouvre. AA 11 l.30-40
+    // La réserve du camp, sous l'option qui l'ouvre. AA 84 l.29-39
     aLaReserve: {
       combattants: () => auContact(ordinaire(), adversaire(1, 4, 5)),
       preparer: () => { reglerLaPartie('combat-aa-avantage-groupe', true); verserLesReserves(banc, 0, 6); },

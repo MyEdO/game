@@ -539,7 +539,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
       for (const op of ['kill', 'reduceToZero', 'banish'] as const) expect(contre([{ op }]), `${op} à ${restantes}`).toBeGreaterThanOrEqual(Math.max(...arrets));
     }
     expect(opIsDamage({ op: 'kill' })).toBe(true);
-    // Achever les souffrances d'un des siens reste offert. LDB 48 l.546
+    // Achever les souffrances d'un des siens reste offert. LDB 48 l.544
     for (const id of ['mort-rapide', 'rites-funeraires']) expect(spellAffinity(garanti(entreeDe('spells', id, CATALOGUES[coeur]), id, 'sort'), CATALOGUES[coeur]), id).toBe('tout');
   });
 

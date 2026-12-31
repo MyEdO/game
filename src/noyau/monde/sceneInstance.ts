@@ -32,7 +32,7 @@ export interface SceneMutation {
   seatAssignments?: SeatAssignments;
   /** L'Intégrité de la scène, dès que le jeu l'a dégradée. LSS 38 l.96-98 */
   integrite?: Scene['integrite'];
-  /** L'état magique du lieu, dès que le jeu l'a changé. VDM 02 l.414-426 ; VDM 03 l.771-787 */
+  /** L'état magique du lieu, dès que le jeu l'a changé. VDM 12 l.56-68 ; VDM 21 l.150-166 */
   magie?: Scene['magie'];
   /** Les sols changés en jeu (`poserLesSols`). Absent = aucun. */
   solsPoses?: SolPose[];

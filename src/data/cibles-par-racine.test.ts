@@ -15,7 +15,7 @@ import type { EffectOp } from '../engine/flowCore';
  */
 const DATA = __dirname;
 
-/** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 04 l.168 */
+/** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 25 l.29 */
 const TABLES_DE_MARQUES = new Set<unknown>((JSON.parse(readFileSync(join(DATA, 'domains.json'), 'utf8')) as { tables?: { arcaneMark?: string } }[]).map((d) => d.tables?.arcaneMark));
 
 /** Le champ porteur, et l'entrée quand elle en décide (`selon`) → sa racine. L'ordre compte : le plus spécifique d'abord. */

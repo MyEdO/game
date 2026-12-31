@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-/** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 13 l.44-50 */
+/** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 40 l.43-49 */
 
 const MARCHE: MarcheDAuteur = { produits: ['vivres'] };
 const lieu = (over: Partial<MapPlace>): MapPlace => ({ id: lieuDeTest('l'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's' }, ...over });
@@ -25,20 +25,20 @@ function marcheAuLieu(place: MapPlace) {
 /** Les chemins des refus que le schéma du lieu oppose à `place`. */
 const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
-describe('Taille du lieu (MSRC 13 l.44-50)', () => {
-  it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 13 l.24-26)', () => {
+describe('Taille du lieu (MSRC 40 l.43-49)', () => {
+  it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 40 l.23-25)', () => {
     const market = marcheAuLieu(lieu({ taille: 3, richesse: 2, market: MARCHE }));
     expect([market?.taille, market && availabilityPct(market)]).toEqual([3, 50]);
   });
 
   it('un lieu à port du catalogue : son marché lit la Taille du port', () => {
     const ref = navalPorts.find((p) => p.taille !== 3)!;
-    const market = marcheAuLieu(lieu({ port: resolvePortRef({ ref: ref.id }), market: MARCHE }));
+    const market = marcheAuLieu(lieu({ port: resolvePortRef({ navalPort: { id: ref.id } }), market: MARCHE }));
     expect([market?.taille, market && availabilityPct(market)]).toEqual([ref.taille, (ref.taille + ref.richesse) * 10]);
   });
 
   it('le schéma refuse la Taille posée avec un port, et un marché sans Taille', () => {
-    const port = { ref: navalPorts[0].id };
+    const port = { navalPort: { id: navalPorts[0].id } };
     expect(refus(lieu({ taille: 3, port: port as MapPlace['port'] }))).toContain('taille');
     expect(refus(lieu({ market: MARCHE }))).toContain('market');
     expect(refus(lieu({ taille: 3, richesse: 2, market: MARCHE }))).toEqual([]);

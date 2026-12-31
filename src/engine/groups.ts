@@ -24,16 +24,16 @@ import { effectiveTalents } from './talentEffects';
 import { effetsAgissants } from './suspension';
 import { casierPorte, type Casier } from './justice';
 
-/** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
+/** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 084 l.5, l.130. */
 export const GROUPE_DES_MUTANTS = 'mutants';
 
-/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.205 ; Q13 A, #3045 */
+/** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 21 l.154 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
 
-/** Groupe de tout combattant plus grand que « Grande » (`groups.json`). VDM 13 l.256, l.430 */
+/** Groupe de tout combattant plus grand que « Grande » (`groups.json`). VDM 82 l.76, VDM 83 l.71 */
 const GROUPE_DES_TAILLES_SUPERIEURES_A_GRANDE = 'taille-superieure-a-grande';
 
-/** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 12 l.170-192 ; Q2 A, #3045 */
+/** Groupe de tout porteur d'une maladie déclarée (`groups.json`). EDOC 084 l.119-141 ; Q2 A, #3045 */
 const GROUPE_DES_MALADES = 'maladie';
 
 /** Groupe de qui répond d'un délit ou en a été condamné (`Combatant.casier`, `groups.json`). LDB 43 l.281 ; CRB 067 l.468 (maison) */
@@ -104,7 +104,7 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>, cat: Catalogue): s
 }
 
 /** Les Classes (ids de `ClassData`) d'un porteur : celle de sa carrière courante ; `depuis: 'toujours'`, celles de
- *  toutes les carrières qu'il a eues (`Combatant.careerHistory`, absent : la courante). LDB 23 l.197 ; AA 12 l.5 */
+ *  toutes les carrières qu'il a eues (`Combatant.careerHistory`, absent : la courante). LDB 23 l.195 ; AA 85 l.5 */
 export function classesDeCarriere(
   h: { career?: string; careerHistory?: Readonly<Record<string, number>> },
   depuis: 'toujours' | undefined = undefined,
@@ -152,7 +152,7 @@ function collecterLesGroupes(c: PorteurDeGroupes, cat: Catalogue): string[] {
 
 /** Vue PERÇUE des Groupes d'un porteur, celle que lit l'observateur : ses Groupes effectifs moins ceux de ses
  *  Traits dissimulés (`hiddenGroupsOf`) et celui de son casier, plus ceux pour lesquels ses effets durables le font passer
- *  (`GroupData.passePour`, VDM 12 l.203, l.277). */
+ *  (`GroupData.passePour`, VDM 75 l.96, l.170). */
 export function groupesPercus(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProcessus()): string[] {
   const caches = hiddenGroupsOf(c, cat);
   const vrais = groupesDe(c.casier ? { ...c, casier: undefined } : c, cat).filter((g) => !caches.includes(g));
@@ -161,7 +161,7 @@ export function groupesPercus(c: PorteurDeGroupes, cat: Catalogue = catalogueDuP
 }
 
 /** Ids de Groupe accordés par un Trait porté DISSIMULÉ (`TraitInstance.hidden`, arbitrage `maison`
- *  MDG 07 l.250 ; `groupesDuTrait`), lus en direct sur `c.traits` : `groupesPercus` les retire des Groupes
+ *  MDG 34 l.56 ; `groupesDuTrait`), lus en direct sur `c.traits` : `groupesPercus` les retire des Groupes
  *  effectifs. */
 export function hiddenGroupsOf(c: Pick<PorteurDeGroupes, 'traits'>, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];
@@ -176,7 +176,7 @@ export function hiddenGroupsOf(c: Pick<PorteurDeGroupes, 'traits'>, cat: Catalog
 export const selonLOrdreDesGroupes = (ids: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] =>
   collectionDuCatalogue('groups', cat).map((g) => g.id).filter((id) => ids.includes(id));
 
-/** Les Races (`GroupData.race`) parmi `groupIds`, dans leur ordre. ADE II 09 l.15 ; #3045 */
+/** Les Races (`GroupData.race`) parmi `groupIds`, dans leur ordre. ADE II 32 l.5 ; #3045 */
 export function racesDe(groupIds: readonly string[], cat: Catalogue = catalogueDuProcessus()): string[] {
   return groupIds.filter((g) => entreeDe('groups', g, cat)?.race);
 }

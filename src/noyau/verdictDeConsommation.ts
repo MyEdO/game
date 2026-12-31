@@ -21,7 +21,8 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -82,7 +83,7 @@ export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flo
 export type EtatDeConsommation = EtatDuLieu & Pick<Jeu, 'campaignNarratif'>;
 
 /** L'objet et la préparation dont `item` donne l'usage `vise` : les siens, ou ceux qu'une pièce récoltée donne telle quelle
- *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 04 l.77-93 ; ZI 13 l.458-461 */
+ *  (`usageBrutDe`) ; `undefined` hors catalogue. MSRC 09 l.7-23 ; ZI 47 l.27-30 */
 function objetDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Catalogue): { trappingId: string; spec?: string; preparation?: PreparationId } | undefined {
   const brut = usageBrutDe(item, cat, vise);
   if (brut) return { trappingId: brut.produit, preparation: brut.preparation };
@@ -90,7 +91,7 @@ function objetDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Cat
   return item.trappingId ? { trappingId: item.trappingId, ...(item.spec !== undefined ? { spec: item.spec } : {}), ...(preparation ? { preparation } : {}) } : undefined;
 }
 
-/** La provenance de ce que pose l'usage `vise` de l'objet `item` (`objetDeLUsage`), `undefined` hors catalogue. MSRC 04 l.77-93 */
+/** La provenance de ce que pose l'usage `vise` de l'objet `item` (`objetDeLUsage`), `undefined` hors catalogue. MSRC 09 l.7-23 */
 export function sourceDeLUsage(item: ItemInstance, vise: UsageVise | undefined, cat: Catalogue): EffectSource | undefined {
   const objet = objetDeLUsage(item, vise, cat);
   return objet && tuSi(item.nomTu !== undefined, { kind: 'objet' as const, id: objet.trappingId, ...(objet.preparation ? { preparation: objet.preparation } : {}) });
@@ -113,7 +114,7 @@ export function refusHorsDuJeu(s: Pick<Jeu, 'battle' | 'party'>, hero: Combatant
 }
 
 /** La Compétence qu'exige la première branche de `f` que `cc` ferme sans rien poser à la place, `undefined` sans elle.
- *  MSRC 04 l.81, l.85, l.89 */
+ *  MSRC 09 l.11, l.15, l.19 */
 function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { kind: 'skill' }> | undefined {
   if (f.kind === 'sequence') return f.etapes.map((x) => competenceManquante(x, cc)).find((x) => x);
   if (f.kind !== 'si') return undefined;
@@ -141,7 +142,7 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
 
 /** Refus de prendre `item` dans son usage `vise`, sinon la première forme de sa fiche : une forme que l'état de son
  *  composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle qu'aucun Métier
- *  ne prépare. ZI 13 l.446-465 */
+ *  ne prépare. ZI 47 l.15-33 */
 function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));
@@ -155,7 +156,7 @@ function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVi
 
 /** Le nom de l'usage `vise` de l'objet `item` : sa préparation, ou l'objet dont la pièce récoltée tient lieu (`UsageVise`). */
 export const libelleDeLUsage = (vise: UsageVise, cat: Catalogue): string =>
-  preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : dataLabel(entreeDe('trappings', vise, cat)?.label ?? vise);
+  preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : refLabel('trappings', { id: vise }, undefined, cat);
 
 /** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
  *  un usage payé du Mouvement (`usagePayeDuMouvement`) hors combat ou sans le Mouvement entier,

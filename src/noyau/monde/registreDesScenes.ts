@@ -52,7 +52,7 @@ export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party' | 'gameT
   return solsDesZones(avecLesZonesPosees(scene, zones), zones);
 }
 
-/** L'état magique de la scène `id`, jouée ou non, tel que la partie `s` l'a changé (`SceneMutation.magie`), sans entrer la scène. VDM 14 l.223-229 */
+/** L'état magique de la scène `id`, jouée ou non, tel que la partie `s` l'a changé (`SceneMutation.magie`), sans entrer la scène. VDM 87 l.20-26 */
 export const magieDeLaScene = (s: Pick<Jeu, 'scene' | 'sceneInstances'>, id: string): Scene['magie'] =>
   (s.scene?.id === id ? s.scene.magie : s.sceneInstances[id]?.magie ?? sceneAuteurDuRegistre(id)?.magie);
 

@@ -1,7 +1,7 @@
 /**
  * Un modificateur de Test posé par un Sort, à chaque site du noyau : le contexte que le site pose, la partie adverse, la
- * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.179-189 ; LDB 21 l.31 ; VDM 04 l.439 ;
- * VDM 07 l.452 ; VDM 08 l.548 ; VDM 11 l.475, l.489
+ * cible du Sort, et le modificateur que le premier jet de sa portée éteint. LDB 46 l.182-192 ; LDB 21 l.31 ; VDM 27 l.175 ;
+ * VDM 45 l.204 ; VDM 51 l.310 ; VDM 69 l.237, l.251
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attackModifiers } from '../engine/combat';
@@ -59,7 +59,7 @@ const ecart = (lire: () => number, poseur: () => void): number => { const nu = l
 describe('le contexte que pose chaque site', () => {
   const contre = (contexte: string, amount = 10) => ({ op: 'testMod', amount, contexte });
 
-  it('Intimider : le Test de l’adversaire résiste à une influence (VDM 04 l.439)', () => {
+  it('Intimider : le Test de l’adversaire résiste à une influence (VDM 27 l.175)', () => {
     const calme = () => {
       s().tenterDIntimider('intimider', e1);
       return s().pendingCascade!.participants.find((p) => p.kind === 'intimider')!.meta!.opposed!.aT.target;
@@ -69,7 +69,7 @@ describe('le contexte que pose chaque site', () => {
     expect(ecart(calme, () => poser(e1, contre('localiser')))).toBe(0);
   });
 
-  it('repérer un inaperçu localise quelqu’un, sous le malus que porte l’inaperçu (VDM 11 l.489)', () => {
+  it('repérer un inaperçu localise quelqu’un, sous le malus que porte l’inaperçu (VDM 69 l.251)', () => {
     const INAPERCU = { op: 'inapercu', forme: 'invisible', reperage: { characteristic: 'initiative', difficulty: 'intermediaire' } };
     const cible = () => {
       poser(e1, INAPERCU);
@@ -86,7 +86,7 @@ describe('le contexte que pose chaque site', () => {
     expect(ecart(cible, () => poser('h1', contre('frenesie')))).toBe(10);
   });
 
-  it('percevoir les Vents par la Seconde vue (LDB 46 l.179-189)', () => {
+  it('percevoir les Vents par la Seconde vue (LDB 46 l.182-192)', () => {
     const cible = () => {
       lu('h1').talents = [{ talentId: 'seconde-vue', times: 1 }];
       tirerLesVents(banc.getState, banc.setState);
@@ -96,7 +96,7 @@ describe('le contexte que pose chaque site', () => {
   });
 });
 
-describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
+describe('le bonus contre la cible du Sort (VDM 51 l.310)', () => {
   const OP = { op: 'testMod', amount: 20, characteristic: 'capacite-de-combat', when: { kind: 'interlocuteur', cibleDuSort: true } };
   const e2 = () => s().battle!.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id)[1];
   const contre = (id: string) => attackModifiers(lu('h1'), lu(id), MELEE, { kind: 'melee' }, s().catalogue).mods.reduce((n, l) => n + l.value, 0);
@@ -112,7 +112,7 @@ describe('le bonus contre la cible du Sort (VDM 08 l.548)', () => {
   });
 });
 
-describe('le modificateur du seul prochain jet (VDM 07 l.452)', () => {
+describe('le modificateur du seul prochain jet (VDM 45 l.204)', () => {
   const PROCHAIN = { op: 'testMod', amount: 20, skills: [{ id: 'escalade' }], usage: 'prochain' };
   /** Le Test de scène de `skill` que jette `h1`, au d100 `de`, resté ouvert. */
   const tester = (skill: string, ...des: number[]) => {
@@ -229,7 +229,7 @@ describe('le bonus au choix de son porteur (PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF
     expect(testOuvert(s())).toMatchObject({ roll: 95, sl: nu + dr });
   });
 
-  it('un bonus de Sort plus fort sur le même Test le rend sans gain, donc non offert (LDB 46 l.119)', () => {
+  it('un bonus de Sort plus fort sur le même Test le rend sans gain, donc non offert (LDB 46 l.122)', () => {
     enScene(AU_CHOIX);
     applyOps(lu('h1'), [{ ...AU_CHOIX, amount: 30, usage: undefined } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue, label: 'autre sort', source: { kind: 'sort', id: 'carreau' }, defaultDurationRounds: 5 });
     ouvrir();

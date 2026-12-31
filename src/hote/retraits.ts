@@ -16,5 +16,6 @@ export function nommerLesRetraits(r: RetraitsDElagage): string {
     ...(r.groupes.length ? [t('elagage.groupes', { ids: r.groupes.join(', ') })] : []),
     ...DATASETS_A_ENTREE.flatMap((cle) => (r.entrees[cle]?.length ? [t('elagage.entrees', { catalogues: nomDuCatalogue(cle), ids: r.entrees[cle].join(', ') })] : [])),
     ...(r.profils.length ? [t('elagage.profils', { ids: r.profils.join(', ') })] : []),
+    ...(r.journal?.length ? [t('elagage.journal', { ids: r.journal.join(', ') })] : []),
   ].join(' ; ');
 }

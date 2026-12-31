@@ -1,7 +1,7 @@
 /**
  * TOUT TEST REÇOIT UNE FOIS LES DR DE SON PORTEUR (#6808), par quelque voie que son dé naisse et quel que soit son
- * porteur : la part de toute issue (LDB 85 l.154 ; MDG 09 l.236 ; MDG 16 l.17) et celle d'une réussite (LDB 10 l.19 ;
- * MDG 09 l.232). Chaque cas compare le porteur à son jumeau sans DR, au même dé.
+ * porteur : la part de toute issue (LDB 85 l.154 ; MDG 41 l.85 ; MDG 82 l.17) et celle d'une réussite (LDB 10 l.19 ;
+ * MDG 41 l.81). Chaque cas compare le porteur à son jumeau sans DR, au même dé.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -164,7 +164,7 @@ describe('chaque jet d’un coup, au 4e', () => {
     expect([t.success, t.sl, t.isDouble]).toEqual([true, dr, true]);
   });
 
-  it('la chanson qui veut un Corps à corps réussi n’ajoute rien au raté (MDG 09 l.232)', () => {
+  it('la chanson qui veut un Corps à corps réussi n’ajoute rien au raté (MDG 41 l.81)', () => {
     const chanson = (nu: boolean, de: number) => {
       const a = porteur('corps-a-corps', {}, true); const d = adversaire();
       engager(a, d);
@@ -191,7 +191,7 @@ it('au 5e, un DR nommé de l’attaque, à terre, compte à l’opposition comme
   expect([aTerre.sl - nu.sl, aTerre.netSL - nu.netSL]).toEqual([aTerre.nomme - nu.nomme, aTerre.nomme - nu.nomme]);
 });
 
-it.each([23, 78])('le Tonifiant de lucidité, une heure bu (VDM 12 l.612), compte à l’Incantation, Intelligence ou Force Mentale, au dé %i', (de) => {
+it.each([23, 78])('le Tonifiant de lucidité, une heure bu (VDM 75 l.505), compte à l’Incantation, Intelligence ou Force Mentale, au dé %i', (de) => {
   banc = ouvrirLeBanc();
   const cat = g().catalogue;
   const { consumable } = entreeDe('trappings', 'tonifiant-de-lucidite', cat)!;
@@ -208,7 +208,7 @@ it.each([23, 78])('le Tonifiant de lucidité, une heure bu (VDM 12 l.612), compt
   expect(dr(true) - dr(false)).toBe(1);
 });
 
-describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
+describe('le marin d’un Test d’équipage (MDG 39 l.54)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
   const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
@@ -236,7 +236,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
-    const cle = 'voiles-trouees'; // MDG 13 l.708-712
+    const cle = 'voiles-trouees'; // MDG 70 l.58-62
     const barreur = combattantDeTest({ id: 'T', label: 'T', camp: 'groupe', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => {
       banc.setState({ party: [{ ...barreur }] });

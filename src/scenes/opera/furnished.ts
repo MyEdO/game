@@ -1,5 +1,5 @@
 /**
- * Meublage FIDÈLE du Théâtre Staatsoper d'après le plan officiel (NADJ 08 folio 38 rez / folio 39 étage, images) — la
+ * Meublage FIDÈLE du Théâtre Staatsoper d'après le plan officiel (NADJ 29 folio 38 rez / folio 39 étage, images) — la
  * géométrie vit dans `opera/floorplan.ts`, ce module ne porte que le MOBILIER posé pièce par pièce.
  * Consommateurs du jour : le scénario de recette `test-scenarios/opera-plan.ts` (rendu EN JEU de ce
  * meublage), `scripts/qc/opera-furniture-check.mts` (placement contre la géométrie) et les deux gardes
@@ -206,7 +206,7 @@ export function scenarioEntities(): SceneEntity[] {
     ...seatCol('et-Rring2', 36, 18, 30, 'O', 1),
     ...seatRow('et-balc-43', 43, 11, 19, 'N', 1), ...seatRow('et-balc-43b', 43, 23, 31, 'N', 1),
     ...seatRow('et-balc-45', 45, 9, 19, 'N', 1), ...seatRow('et-balc-45b', 45, 23, 33, 'N', 1),
-    // GARDE-CORPS du puits (NADJ 08 folio 39 : le bord de balcon court tout autour de l'ovale) : une
+    // GARDE-CORPS du puits (NADJ 29 folio 39 : le bord de balcon court tout autour de l'ovale) : une
     // travée de `balustrade-loge` par case de RIVE, cap sur le puits — la liste vient de `puitsRim`, seule
     // lecture de l'ovale, et l'id de chaque travée est celui de sa case.
     ...puitsRim().map(({ x, y, facing }): SceneEntity => ({ id: `bal-${x}-${y}`, kind: 'prop', decor: { id: 'balustrade-loge' }, pos: { x, y }, facing, z: 1 })),

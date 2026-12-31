@@ -1,18 +1,17 @@
 /**
  * L'ÉTAT MAGIQUE D'UN LIEU : son palier de Saturation, ses Vents prépondérants et ses phénomènes arcaniques, que
- * la scène déclare (`Scene.magie`), ou le site d'une Activité (`ActivityDef.sites`), et que lit `engine/magicEnvironment.ts`. VDM 14 l.7-24 ; EER 084 l.7
+ * la scène déclare (`Scene.magie`), ou le site d'une Activité (`ActivityDef.sites`), et que lit `engine/magicEnvironment.ts`. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7
  */
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { nommerChamps, nommerNoeud } from './meta';
 import { idDe, ref, refs } from './ref';
-import { structureDuDomaine } from './interne/domaine';
 import { ptSchema } from '../defs-scenes/communs';
 
 /** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
  *  basse ; `ventsDeMagie`, les Vents que le site réfracte, qui restreignent les seuls modificateurs `windRestricted` ; `case`, où il se
  *  dresse, pour le `radiusM` du phénomène ; `pose`, posé en jeu, il se passe de la règle optionnelle de son entrée ; `des` et
- *  `jusquA`, les minutes de jeu où il naît et où il cesse ; `remplace`, à venir, il ne naît que si l'un d'eux dure jusque-là (`lieuChange`). VDM 14 l.223-229 */
+ *  `jusquA`, les minutes de jeu où il naît et où il cesse ; `remplace`, à venir, il ne naît que si l'un d'eux dure jusque-là (`lieuChange`). VDM 87 l.20-26 */
 const phenomeneDuLieuSchema = ref('phenomeneArcanique', {
   dr: nommerNoeud(z.number().int().optional(), { nom: 'DR retenu' }),
   ventsDeMagie: nommerNoeud(refs('domain').optional(), { nom: 'Vents réfractés' }),
@@ -24,7 +23,7 @@ const phenomeneDuLieuSchema = ref('phenomeneArcanique', {
 });
 
 /** Le prisme de pouvoir posé au lieu : le Vent `vers` y reçoit ce que le lieu donne à `de`, et `de` ce qu'il donnait à
- *  `vers` quand il les échange. VDM 03 l.775-787 */
+ *  `vers` quand il les échange. VDM 21 l.154-166 */
 const refractionDuLieuSchema = nommerChamps(z.strictObject({
   de: ref('domain'),
   vers: ref('domain'),
@@ -46,8 +45,8 @@ export const etatMagiqueSchema = nommerChamps(z.strictObject({
   refraction: { label: 'prisme de pouvoir' },
 });
 
-/** Un site où une Activité s'accomplit, et son état magique. VDM 02 l.775 */
-export const siteDActiviteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Un site où une Activité s'accomplit, et son état magique. VDM 13 l.11 */
+export const siteDActiviteSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   etatMagique: etatMagiqueSchema,
@@ -55,4 +54,4 @@ export const siteDActiviteSchema = structureDuDomaine(nommerChamps(z.strictObjec
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   etatMagique: { label: 'État magique' },
-}), { raison: 'le site d’un Rituel accompli entre deux aventures : seule une Activité le compose', ticket: 6925 });
+});

@@ -1,4 +1,4 @@
-/** La pierre habitée brisée par un geste de la partie : l'esprit s'en libère à la fin de l'appel (`acheverLAppel`), quelle que soit la casse. VDM 12 l.745 */
+/** La pierre habitée brisée par un geste de la partie : l'esprit s'en libère à la fin de l'appel (`acheverLAppel`), quelle que soit la casse. VDM 77 l.29 */
 import { expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
 import { findSpellById } from '../data';
@@ -68,7 +68,7 @@ it('par un Sort qui détruit un objet magique, dans la mêlée (HEPG 42 l.35)', 
   });
 });
 
-it('par un Rituel échoué qui la visait (VDM 02 l.408)', () => {
+it('par un Rituel échoué qui la visait (VDM 12 l.50)', () => {
   avec(mage(RITUEL, garanti(findSpellById(RITUEL)!.ritual?.domains, RITUEL, 'Domaines du Rituel')[0]!), (p, jouer) => {
     drainer(p, 5);
     lier(p);

@@ -1,4 +1,4 @@
-/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 07 l.283-298 */
+/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 45 l.35-50 */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -134,7 +134,7 @@ describe('Comète de Cassandora : l’attente', () => {
     expect(perdu(autre, 'vise')).toBeGreaterThan(10);
   });
 
-  it('dissipée avant sa chute, elle ne tombe pas (LDB 46 l.160)', () => {
+  it('dissipée avant sa chute, elle ne tombe pas (LDB 46 l.163)', () => {
     const banc = ouvrirLeCombat({ ...magicien('rival', 'ennemis', 6, 10), skills: [], spells: [] }, ennemi('vise', 12, 10));
     lancer(banc);
     const { skills, spells } = magicien('rival', 'ennemis', 6, 10);
@@ -182,7 +182,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
     expect(perdu(banc, 'nord')).toBe(0);
   });
 
-  it('DR négatif : une direction tirée l’emporte, à la même distance par DR (LDB 14 l.144)', () => {
+  it('DR négatif : une direction tirée l’emporte, à la même distance par DR (LDB 14 l.142)', () => {
     const banc = auTest(-1, ennemi('est', 14, 10), ennemi('ouest', 9, 10));
     expect(avanceEtapeCascade(banc.getState, des(0, 5))).toBe('dispersionDe'); // la cinquième direction du diagramme : +x
     expect(perdu(banc, 'est')).toBeGreaterThan(10);
@@ -234,7 +234,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
     expect([perdu(banc, 'vise'), perdu(banc, 'au-dela')]).toEqual([0, 0]);
   });
 
-  it('sur une scène sans cases, un DR négatif l’emporte de la distance exacte (LDB 15 l.12 ; LDB 14 l.144)', () => {
+  it('sur une scène sans cases, un DR négatif l’emporte de la distance exacte (LDB 15 l.12 ; LDB 14 l.142)', () => {
     const banc = sansCases(-1, ennemi('vise', 12, 10), ennemi('est', 14, 10));
     avanceEtapeCascade(banc.getState, des(0, 5));
     expect(zones(banc)).toHaveLength(0);

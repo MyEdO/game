@@ -3,7 +3,7 @@
  * (`conclureLaPrise`), portée par le héros qui la pratique ; il jette lui-même le Test de son Flow, même quand un autre
  * membre du groupe le réussirait mieux, sa Difficulté se décide sur lui seul, l'issue tombe sur lui, l'Activité est
  * dépensée sur son budget. Un héros qui ne peut pas tenter la Compétence du Test est refusé, sans Activité dépensée.
- * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.197 ; CRB 048 l.180-194, l.208-212
+ * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.195 ; CRB 048 l.180-194, l.208-212
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -65,7 +65,7 @@ const noteDe = (id: string, branche: 'reussite' | 'echec'): string => {
   return feuille(test?.[branche] ?? flow);
 };
 
-describe('Entrée d’offre — le héros qui la pratique la porte et jette son Test (LDB 23 l.197)', () => {
+describe('Entrée d’offre — le héros qui la pratique la porte et jette son Test (LDB 23 l.195)', () => {
   it('Observer une cible : le Test de Perception est jeté par le héros qui la pratique, l’Avantage tombe sur lui, son Activité est dépensée (CRB 048 l.208-212)', () => {
     const [a, b] = [heros('A', 11), heros('B', 12)];
     const banc = intermede([a, b]);
@@ -137,7 +137,7 @@ describe('Recherche de savoir — la Compétence avancée du preneur (LDB 09 l.3
   });
 });
 
-describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 15 l.156 ; LDB 23 l.197)', () => {
+describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le testeur seul (MDG 79 l.77 ; LDB 23 l.195)', () => {
   /** Ragot durci pour qui n'est pas Mendiant : décidé sur le groupe, le Mendiant B l'adoucirait pour A. */
   const DURCI: Flow = {
     kind: 'test',
@@ -161,7 +161,7 @@ describe('Le nœud `test` sous un sujet imposé : la décision se juge sur le te
   });
 });
 
-describe('Activités de Classe en offre : Test du preneur, plus dur d’un Niveau hors de sa Classe, issue sur lui (LDB 23 l.197-209 ; AA 12 l.5-143)', () => {
+describe('Activités de Classe en offre : Test du preneur, plus dur d’un Niveau hors de sa Classe, issue sur lui (LDB 23 l.195-207 ; AA 85 l.5-141)', () => {
   it.each([
     ['Colporteur (Itinérants)', 'colporteur', 'intermediaire'],
     ['Charlatan (Roublards)', 'charlatan', 'complexe'],
@@ -177,7 +177,7 @@ describe('Activités de Classe en offre : Test du preneur, plus dur d’un Nivea
     ['réussite : la rumeur', true, 2, [noteDe('dernieres-nouvelles', 'reussite')]],
     ['Échec Impressionnant : la nouvelle fausse', false, -4, [noteDe('dernieres-nouvelles', 'echec')]],
     ['échec ordinaire : rien', false, -3, []],
-  ] as const)('Dernières nouvelles — %s (LDB 23 l.200-202)', (_cas, success, sl, notes) => {
+  ] as const)('Dernières nouvelles — %s (LDB 23 l.198-200)', (_cas, success, sl, notes) => {
     const a = heros4e('A', 11, 'colporteur');
     const banc = intermede([a]);
     pratiquer(banc.getState, a.id, 'dernieres-nouvelles');
@@ -215,7 +215,7 @@ describe('Activités de Classe en offre : Test du preneur, plus dur d’un Nivea
   });
 });
 
-describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le preneur, consulté librement ensuite', () => {
+describe('Consulter un expert (LDB 23 l.108-124) : l’expert trouvé par le preneur, consulté librement ensuite', () => {
   const consulter = 'consulter-un-expert';
   const lui = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
 
@@ -228,7 +228,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
     expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([undefined, false]);
   });
 
-  it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.126)', () => {
+  it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.124)', () => {
     const a: Combatant = { ...heros4e('A', 11, 'soldat'), expertConnu: expertDeTest() };
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
@@ -237,7 +237,7 @@ describe('Consulter un expert (LDB 23 l.110-126) : l’expert trouvé par le pre
   });
 });
 
-describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LDB 12 l.127 ; VDM 12 l.387)', () => {
+describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LDB 12 l.127 ; VDM 75 l.280)', () => {
   /** Un Test d'Athlétisme dont l'échec tire le Tableau des Catastrophes de brassage sur Maladresse, aggravé des DR négatifs. */
   const BRASSAGE: Flow = {
     kind: 'test',
@@ -284,7 +284,7 @@ describe('Maladresse : la branche d’échec d’un Test la lit comme son DR (LD
   });
 });
 
-describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symboles tirés à la porte (VDM 03 l.480-497)', () => {
+describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symboles tirés à la porte (VDM 19 l.17-34)', () => {
   /** Toutes les lignes de journal que le Flow d'Augure peut écrire. */
   const lignesDAugure = (() => {
     const out: string[] = [];
@@ -313,7 +313,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     expect(restantes(banc, a.id)).toBe(avant - 1);
   });
 
-  it.each([[true, 'augure-la-tour', ['subornation', 'discretion'], 1], [false, 'augure-la-tour-inverse', ['perception'], -1]] as const)('le symbole tiré deux fois (réussite : %s) ne tient qu’une fois, « %s », et vaut une fois par Compétence %j, à %i DR ; Destin éclairci le lit (VDM 03 l.480-487 ; VDM 07 l.310)', (success, effet, competences, dr) => {
+  it.each([[true, 'augure-la-tour', ['subornation', 'discretion'], 1], [false, 'augure-la-tour-inverse', ['perception'], -1]] as const)('le symbole tiré deux fois (réussite : %s) ne tient qu’une fois, « %s », et vaut une fois par Compétence %j, à %i DR ; Destin éclairci le lit (VDM 19 l.17-24 ; VDM 45 l.62)', (success, effet, competences, dr) => {
     const a = heros4e('A', 11, 'soldat');
     a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
     const banc = intermede([a]);
@@ -339,7 +339,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     expect(lus()).toEqual([[]]);
   });
 
-  it('à +6, deux symboles se choisissent, jamais deux fois le même, celui qui sert le plus d’abord ; chacun vaut +1 DR, ou −1 au choix (VDM 03 l.480-491)', () => {
+  it('à +6, deux symboles se choisissent, jamais deux fois le même, celui qui sert le plus d’abord ; chacun vaut +1 DR, ou −1 au choix (VDM 19 l.17-28)', () => {
     const a = heros4e('A', 11, 'soldat');
     a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
     const banc = intermede([a]);
@@ -361,7 +361,7 @@ describe('Augure : le Tableau d’Augure par le DR du Test du preneur, les symbo
     expect((sien().activeEffects ?? []).flatMap((e) => (e.effectId?.startsWith('augure-') ? [e.effectId] : [])).sort()).toEqual(['augure-la-tour', 'augure-verena']);
   });
 
-  it('Blitzbeil ne porte que la Spécialisation qu’il nomme : l’Escrime ne lui prend rien, le Corps à corps (Base) l’éteint (VDM 03 l.485, l.497)', () => {
+  it('Blitzbeil ne porte que la Spécialisation qu’il nomme : l’Escrime ne lui prend rien, le Corps à corps (Base) l’éteint (VDM 19 l.22, l.34)', () => {
     const a = heros4e('A', 11, 'soldat');
     a.skills = [...a.skills, { id: 'augure', characteristic: 'intelligence', advances: 5 } as Combatant['skills'][number]];
     const banc = intermede([a]);

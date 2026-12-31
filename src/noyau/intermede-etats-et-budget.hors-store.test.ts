@@ -4,7 +4,7 @@
  * Activité juge le budget NET du porteur (les retraits du tirage en attente déduits) ; un achat de rangée juge la Bourse
  * du porteur, jamais celle du groupe.
  * L'expert connu du LDB se consulte sans dépenser d'Activité ; celui du CRB coûte son Endeavour.
- * CRB 047 l.47, l.65-69, l.87-89 ; CRB 046 l.87-89 ; LDB 23 l.126 ; CRB 048 l.88
+ * CRB 047 l.47, l.65-69, l.87-89 ; CRB 046 l.87-89 ; LDB 23 l.124 ; CRB 048 l.88
  *
  * Les rangées et les entrées se lisent dans la donnée par leur FORME (ops, champs), jamais par leur id.
  */
@@ -169,7 +169,7 @@ describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 0
   });
 });
 
-describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (LDB 23 l.126, CRB 048 l.88)', () => {
+describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (LDB 23 l.124, CRB 048 l.88)', () => {
   const consulter = (edition: '4e' | '5e') => ACTIVITIES.find((a) => offreALOp(a, 'expertTrouve') && !a.blocked && offertASonEdition(a, edition))!;
 
   it('héros 4e qui connaît son expert : la consultation ne coûte aucune Activité ; héros 5e : une', () => {

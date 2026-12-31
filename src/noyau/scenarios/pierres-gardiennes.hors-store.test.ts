@@ -1,4 +1,4 @@
-/** Le scénario « La pierre gardienne » joué par ses gestes : ses trois Rituels et ce que devient le lieu. VDM 02 l.414-426, l.546-600 ; VDM 14 l.156-229 */
+/** Le scénario « La pierre gardienne » joué par ses gestes : ses trois Rituels et ce que devient le lieu. VDM 12 l.56-68, l.187-240 ; VDM 86 l.41-89, VDM 87 l.3-26 */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
@@ -60,7 +60,7 @@ function accomplir(b: Banc, sort: string, { propriete, choix = [] }: { propriete
   draineCascade(b.getState);
 }
 
-describe('Créer une propriété de pierre gardienne (VDM 02 l.546-560)', () => {
+describe('Créer une propriété de pierre gardienne (VDM 12 l.187-199)', () => {
   it('s’ajoute à l’Attraction, restreinte aux deux couleurs choisies, et tient au retour', () => {
     const b = ouvrir();
     accomplir(b, CREER, { propriete: 'amplification', choix: ['deux', 'couleur/feu', 'couleur/mort'] });
@@ -96,7 +96,7 @@ describe('Créer une propriété de pierre gardienne (VDM 02 l.546-560)', () => 
   });
 });
 
-describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
+describe('Corrompre une pierre gardienne (VDM 87 l.20-26)', () => {
   it.each([
     [ATTRACTION, 7, 'reserve-de-dhar'], ['pierre-gardienne-amplification', 4, 'reserve-de-dhar'], ['pierre-gardienne-refraction', 1, 'ligne-de-dhar'],
   ])('%s : la ligne cesse aussitôt, et %i jours plus tard naît %s', (propriete, jours, ne) => {
@@ -116,7 +116,7 @@ describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
     expect(b.getState().scheduledEffects, 'aucune ligne coupée, aucun traqueur').toEqual([]);
   });
 
-  it('la ligne coupée, les traqueurs hauts elfes viennent à échéance (VDM 02 l.426)', () => {
+  it('la ligne coupée, les traqueurs hauts elfes viennent à échéance (VDM 12 l.68)', () => {
     const b = ouvrir();
     accomplir(b, CORROMPRE);
     const [promis] = b.getState().scheduledEffects;
@@ -130,7 +130,7 @@ describe('Corrompre une pierre gardienne (VDM 14 l.223-229)', () => {
   });
 });
 
-describe('La ligne de force coupée (VDM 02 l.426)', () => {
+describe('La ligne de force coupée (VDM 12 l.68)', () => {
   const CORROMPUE = [LIGNE, ATTRACTION], SAINE = [LIGNE, 'pierre-gardienne-amplification'];
   /** Le lanceur à la pierre corrompue `ici`, deux pierres à l'est, une à l'ouest, un lieu sans pierre au plus près, la plus proche de l'est portant `est`. */
   const surLaLigne = (est: string[] = SAINE) => {
@@ -153,13 +153,13 @@ describe('La ligne de force coupée (VDM 02 l.426)', () => {
     expect(a('sans-pierre')).toEqual([LIGNE]);
   });
 
-  it('une année plus tard, la jonction saturée est une réserve de Dhar (VDM 14 l.260)', () => {
+  it('une année plus tard, la jonction saturée est une réserve de Dhar (VDM 87 l.57)', () => {
     const { b, a } = surLaLigne();
     b.setState({ gameTime: b.getState().gameTime + 400 * MINUTES_PER_DAY });
     expect(a('est')).toEqual([LIGNE, 'pierre-gardienne-amplification', 'reserve-de-dhar']);
   });
 
-  it.each([[CREER], [GRAVER]])('%s : une pierre d’Atténuation dressée à la jonction avant l’année l’élimine, et la réserve ne naît pas (VDM 14 l.167, l.210, l.260)', (rituel) => {
+  it.each([[CREER], [GRAVER]])('%s : une pierre d’Atténuation dressée à la jonction avant l’année l’élimine, et la réserve ne naît pas (VDM 86 l.52, VDM 87 l.7, l.57)', (rituel) => {
     const { b, a } = surLaLigne();
     expect(a('est')).toContain('jonction-saturee');
     accomplir(b, rituel!, { propriete: 'attenuation' });
@@ -168,23 +168,23 @@ describe('La ligne de force coupée (VDM 02 l.426)', () => {
     expect(phenomenes(b)).toEqual([LIGNE, 'pierre-gardienne-amplification', 'pierre-gardienne-attenuation']);
   });
 
-  it('la pierre corrompue regravée avant l’échéance ne devient pas une réserve de Dhar (VDM 14 l.223, l.231)', () => {
+  it('la pierre corrompue regravée avant l’échéance ne devient pas une réserve de Dhar (VDM 87 l.20, l.28)', () => {
     const { b } = surLaLigne();
     accomplir(b, GRAVER, { propriete: 'attraction' });
     b.setState({ gameTime: b.getState().gameTime + 7 * MINUTES_PER_DAY });
     expect(phenomenes(b)).toEqual([ATTRACTION]);
   });
 
-  it('l’Atténuation empêche la jonction de se saturer (VDM 14 l.167)', () => {
+  it('l’Atténuation empêche la jonction de se saturer (VDM 86 l.52)', () => {
     expect(surLaLigne([LIGNE, 'pierre-gardienne-attenuation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-attenuation']);
   });
 
-  it('la Saturation ne se propage pas à une pierre d’Isolation (VDM 14 l.173)', () => {
+  it('la Saturation ne se propage pas à une pierre d’Isolation (VDM 86 l.58)', () => {
     expect(surLaLigne([LIGNE, 'pierre-gardienne-isolation']).a('est')).toEqual([LIGNE, 'pierre-gardienne-isolation']);
   });
 });
 
-describe('La Saturation du lieu avance (VDM 14 l.179, l.212, l.260)', () => {
+describe('La Saturation du lieu avance (VDM 86 l.64, VDM 87 l.9, l.57)', () => {
   const AN = 400 * MINUTES_PER_DAY;
   const palier = (b: Banc) => magieDuLieu(b.getState(), morwen(b)).saturationLevelId;
   const attendre = (b: Banc, minutes: number) => b.setState((s) => ({ gameTime: s.gameTime + minutes }));
@@ -201,7 +201,7 @@ describe('La Saturation du lieu avance (VDM 14 l.179, l.212, l.260)', () => {
     expect([palier(b), tient()]).toEqual(['elevee', true]);
   });
 
-  it('une faille du Warp ne sature pas le lieu près d’une pierre gardienne ; celle-ci ôtée, elle le sature de là (VDM 14 l.266)', () => {
+  it('une faille du Warp ne sature pas le lieu près d’une pierre gardienne ; celle-ci ôtée, elle le sature de là (VDM 87 l.63)', () => {
     const b = ouvrir('faille-du-warp', ATTRACTION);
     reglerLaPartie('magie-vdm-environnementale', true);
     attendre(b, 2 * AN);
@@ -220,7 +220,7 @@ describe('La Saturation du lieu avance (VDM 14 l.179, l.212, l.260)', () => {
   });
 });
 
-describe('Isoler ou atténuer une pierre peut attirer Saphery (VDM 02 l.563)', () => {
+describe('Isoler ou atténuer une pierre peut attirer Saphery (VDM 12 l.203)', () => {
   it.each([['isolation', 5, 0], ['isolation', 6, 4], ['attenuation', 5, 0], ['attenuation', 6, 4]])('%s : 60 + 3d10 jours plus tard, au d10 %i, %i Fils d’Asuryan', (propriete, de, venus) => {
     const b = ouvrir();
     accomplir(b, CREER, { propriete });
@@ -233,8 +233,8 @@ describe('Isoler ou atténuer une pierre peut attirer Saphery (VDM 02 l.563)', (
   });
 });
 
-describe('Graver une pierre d’ogham (VDM 02 l.586-600)', () => {
-  it('pose sa propriété hors de toute pierre ; dans un cercle, elle prend la seule place (VDM 14 l.187)', () => {
+describe('Graver une pierre d’ogham (VDM 12 l.226-240)', () => {
+  it('pose sa propriété hors de toute pierre ; dans un cercle, elle prend la seule place (VDM 86 l.72)', () => {
     const nu = ouvrir('grand-vortex');
     accomplir(nu, GRAVER, { propriete: 'attenuation' });
     expect(phenomenes(nu)).toEqual(['grand-vortex', 'pierre-gardienne-attenuation']);

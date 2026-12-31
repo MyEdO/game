@@ -182,16 +182,16 @@ export interface EffectOp {
   /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
   source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
-   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.163, l.173 */
+   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 79 l.84, l.94 */
   pendantJours?: Formula;
 }
 
 /** Cible d'une feuille de SCÈNE : le ou les marins ÉPINGLÉS au rôle d'équipage `role` (`Combatant.shipRole`),
- *  forme de `crewTargetSchema`. MDG 15 l.173 */
+ *  forme de `crewTargetSchema`. MDG 79 l.94 */
 export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 
 /** Cible d'une feuille de SCÈNE : les héros qui choisissent d'en être, chacun à son siège, sous `volontaires`
- *  (la question posée). MDG 15 l.154 */
+ *  (la question posée). MDG 79 l.75 */
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille
@@ -227,7 +227,7 @@ export type ActorRef = 'target' | 'caster' | 'victime';
 export type ActorField = 'woundsCurrent' | 'woundsMax' | 'altitude' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'armureDeLaTete' | 'armureTouchee' | 'armureDeLObjet' | 'armureDeMetal' | 'enCourse' | 'meilleureArme' | 'armesAPoudre' | 'piecesEnEtat' | 'allonge' | 'joursSansManger' | 'initiativeDeCombat' | 'age' | 'blessuresCritiques' | 'destin' | 'mouvement' | 'altitudeEnPieds' | 'excesDeProfondeur' | 'mats' | 'chance' | 'focalisation' | 'minutesDepuisCorruption' | 'heuresDepuisLaMort' | 'corruption' | 'peche' | 'echelonDeStatut';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
- *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
+ *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 59-70). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
@@ -247,19 +247,19 @@ export interface ActorView {
   immunities?: string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
-  /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 13 l.493 */
+  /** Les objets de l'acteur (`Combatant.items`), lus par `has what:'possession'` et par `hasItem` sous `provenance`. HEPG 40 l.5 ; EDOC 104 l.102 */
   objets?: Combatant['items'];
-  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 06 l.146 */
+  /** Ceux qu'il porte ou tient (`isHeld`), lus par `has what:'possession'` sous `porte`. VDM 37 l.22 */
   objetsPortes?: Combatant['items'];
-  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.674 */
+  /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 47 l.237 */
   objetsAgissants?: string[];
-  /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 06 l.391 ; EDOC 13 l.493 */
+  /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
   sorts?: string[];
   /** Effets durables qui agissent sur l'acteur (`effetsAgissants`), lus par `has what:'effet'`. HEPG 45 l.55 */
   effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation; groupe?: string }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
-  /** Maladies que porte l'acteur, incubation comprise, guéries exclues, lues par `has what:'maladie'`. VDM 12 l.538 */
+  /** Maladies que porte l'acteur, incubation comprise, guéries exclues, lues par `has what:'maladie'`. VDM 75 l.431 */
   maladies?: string[];
   conditions: Record<string, number>;
   /** États PSYCHOLOGIQUES actifs portés (`psychState` — types dont l'affliction n'est pas résistée) —
@@ -272,7 +272,7 @@ export interface ActorView {
   /** Niveau des CAPACITÉS de combat (`CombatFeature` agrégées) — lu par la Condition `capability`
    *  (Cœur vaillant `braveheart`…). Absent → toute capacité vaut 0. */
   capabilities?: Record<string, number>;
-  /** Domaine du Chaos de l'acteur (`chaosDomainOf` — spec du Talent Magie du Chaos, EDOC 13) — lu par la
+  /** Domaine du Chaos de l'acteur (`chaosDomainOf` — spec du Talent Magie du Chaos, EDOC 085-106) — lu par la
    *  Condition `casterChaosDomain`. Absent = non porteur du Talent Magie du Chaos. */
   chaosDomain?: string;
   /** Les sorts lancés qui tiennent des pions de chaque État porté (`pionsLies`), par id d'État — lus par `parCeSort`. */
@@ -290,7 +290,7 @@ export interface ActorView {
   personnageJoueur?: boolean;
   /** L'acteur ignore-t-il la Psychologie (`isPsychImmune`) ? Lu par la Condition `immunitePsychologique`. CRB 115 l.136 */
   immunitePsychologique?: boolean;
-  /** L'acteur est-il profane (`isProfane`) ? Lu par la Condition `profane`. LDB 48 l.393 */
+  /** L'acteur est-il profane (`isProfane`) ? Lu par la Condition `profane`. LDB 48 l.391 */
   profane?: boolean;
   /** L'acteur est-il hors de son terrain d'élection (`Combatant.offTerrain`) ? Lu par la Condition `horsDeSonTerrain`. */
   horsDeSonTerrain?: boolean;
@@ -300,27 +300,27 @@ export interface ActorView {
    *  `possesses`, 0 sinon), lue par `compare` via `{who, skill}`. LDB 09 l.17, l.25, l.30 */
   competences?: Record<string, number>;
   /** L'acteur possède-t-il la Compétence désignée, l'une de ses spécialisations quand elle n'en nomme aucune (`possesses`) ?
-   *  Lu par `has`. ADE II 04 l.162 */
+   *  Lu par `has`. ADE II 21 l.162 */
   possede?: (ref: RefDesignee) => boolean;
   /** Points d'Armure PORTÉE au corps (`sourcesDArmureA`, hors Armure de Trait). LDB 63 l.13 */
   armureDuCorps?: number;
-  /** Points d'Armure PORTÉE à la tête. VDM 12 l.837 */
+  /** Points d'Armure PORTÉE à la tête. VDM 78 l.62 */
   armureDeLaTete?: number;
-  /** Points d'Armure PORTÉE à la Localisation `loc`, ou de la seule pièce `uid`, lus aux champs `armureTouchee` et `armureDeLObjet`. VDM 12 l.817, l.853 */
+  /** Points d'Armure PORTÉE à la Localisation `loc`, ou de la seule pièce `uid`, lus aux champs `armureTouchee` et `armureDeLObjet`. VDM 78 l.44, l.76 */
   armureA?: (loc: HitLocation, uid?: string) => number;
-  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 05 l.410 */
+  /** Points d'Armure PORTÉE de métal, toutes Localisations (`sourcesDArmureA`). VDM 33 l.165 */
   armureDeMetal?: number;
   /** 1 si l'acteur court encore de son dernier Tour (`Combatant.aCouru`), 0 sinon. LDB 49 l.45 */
   enCourse?: number;
-  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 04 l.329 */
+  /** Mètres au-dessus du sol (`altitudeDe`, `Combatant.altitude`), 0 au sol. VDM 27 l.65 */
   altitude?: number;
-  /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.135 */
+  /** Dégâts de la meilleure arme, hors Bonus de Force (`effectiveWeaponDamage`), 0 sans arme. LDB 62 l.133 */
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
   /** Pièces du véhicule qui ne sont ni hors service (`ShipPoste.horsService`) ni détruites, 0 sans pièce. EW 17 l.32 */
   piecesEnEtat?: number;
-  /** LDB 62 l.158 */
+  /** LDB 62 l.156 */
   allonge?: number;
   /** Valeur d'Initiative qui range l'acteur dans le combat (`Combatant.initiative`). SWC 05 */
   initiativeDeCombat?: number;
@@ -332,19 +332,19 @@ export interface ActorView {
   echelonDeStatut?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
-  /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 04 l.148 */
+  /** Doses prises ce jour, par objet (`Combatant.dosesDuJour`), lues par `compare` via `{who, dosesDuJour}`. MSRC 10 l.55 */
   dosesDuJour?: Readonly<Record<string, number>>;
-  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.546 */
+  /** Blessures critiques portées (`Combatant.criticalWounds`). LDB 48 l.544 */
   blessuresCritiques?: number;
-  /** Points de Chance (`Combatant.fortune`). LDB 42 l.187 */
+  /** Points de Chance (`Combatant.fortune`). LDB 42 l.185 */
   chance?: number;
-  /** DR de la Focalisation en cours (`Combatant.focus`), 0 sans elle. VDM 02 l.326 */
+  /** DR de la Focalisation en cours (`Combatant.focus`), 0 sans elle. VDM 11 l.63 */
   focalisation?: number;
   /** Minute de son dernier gain de Corruption (`Combatant.derniereCorruption`), absente s'il n'en a gagné aucun. LDB 43 l.91 */
   derniereCorruption?: number;
-  /** Minute de sa mort (`Combatant.deces`) ; `Infinity` du mort qui vient de tomber. LDB 48 l.522 */
+  /** Minute de sa mort (`Combatant.deces`) ; `Infinity` du mort qui vient de tomber. LDB 48 l.520 */
   mortA?: number;
-  /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
+  /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 06 l.395 */
   age?: number;
   /** Points de Destin (`Combatant.fate`), absents d'un porteur qui n'en a pas. LDB 17 l.9 */
   destin?: number;
@@ -367,13 +367,13 @@ export interface ActorView {
 export type Quantificateur = z.output<typeof partyWhoSchema>;
 
 /** SÉLECTEUR de héros d'une Condition de groupe : le quantificateur du groupe (`auQuantificateur`), ou
- *  le héros que DÉSIGNE l'état de campagne `etat` (forme `heros`, `GameState.etats`) — EDO 02 l.91.
+ *  le héros que DÉSIGNE l'état de campagne `etat` (forme `heros`, `GameState.etats`) — EDO 16 l.17.
  *  Référence non désignée → le prédicat sélectionné est faux. */
 export type PartySelector = Quantificateur | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 
-/** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
+/** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 21 l.159-167 */
 export interface MagieEnLecture {
   /** L'argument de la Qualité qui porte la Condition. */
   arg?: string;
@@ -393,19 +393,21 @@ export interface FaitsDuLieu {
   /** L'éclairage de sa case, quel que soit le regard, et l'id de son terrain (`terrains.json`) : aucun sans scène ni case. */
   readonly eclairage: Extract<Condition, { kind: 'eclairage' }>['est'][number] | undefined;
   readonly terrain: string | undefined;
-  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 08 l.530-534 */
+  /** L'éclairage de chaque case du décor `id` de la scène, ou de l'objet au sol qu'il montre ; aucun s'il n'y est pas. VDM 51 l.292-296 */
   readonly eclairagesDuDecor: (id: string) => readonly NonNullable<FaitsDuLieu['eclairage']>[];
   /** Aucun intérieur ne l'abrite du ciel. */
   readonly pleinAir: boolean;
-  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 08 l.141 */
+  /** Une vapeur baigne sa case, ou la brume le lieu. VDM 49 l.22 */
   readonly dansLaBrume: boolean;
-  /** Le navire de campagne calcule l'Humeur de Manann. MDG 10 l.284 */
+  /** Aucun des siens n'est avec lui : debout dans la rencontre en combat, vivant à sa place hors combat. LDB 19 l.155 ; EDOC 084 l.174-176 */
+  readonly seul: boolean;
+  /** Le navire de campagne calcule l'Humeur de Manann. MDG 50 l.55 */
   readonly calculDHumeur: boolean;
   /** Les milieux du site (`milieux.json`). */
   readonly milieux: readonly string[];
   /** Les phénomènes de la magie du lieu (`arcane-phenomena.json`), et ceux des lieux à `kmALaRonde` de lui ; `enJeu` : les seuls que le jeu y a posés. HEPG 47 l.228 ; Lustria 53 l.136 */
   readonly phenomenes: (kmALaRonde?: Extract<Condition, { kind: 'phenomene' }>['kmALaRonde'], enJeu?: true) => readonly string[];
-  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 02 l.644 */
+  /** Le palier de Saturation que déclare le lieu (`arcane-phenomena.json`). VDM 12 l.284 */
   readonly saturation: string | undefined;
   readonly enEspaceClos: boolean;
   /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
@@ -415,9 +417,9 @@ export interface FaitsDuLieu {
   /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
   readonly nearestFoeDist: number;
   /** Il voit le lanceur, le point visé, ou un feu qui brûle (`feuMaxM`, la largeur de sa flamme au plus), et ne lui tourne pas le dos ; `auContact` : un feu du décor à portée de sa main, ou lui à portée de celle du lanceur ;
-   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.355-365 ; VDM 10 l.406 ; LDB 42 l.215 */
+   *  `qui: 'adversaire'` : un adversaire du lanceur, quel qu'il soit. LDB 48 l.353-363 ; VDM 63 l.164 ; LDB 42 l.213 */
   readonly regarde: (cond: Omit<Extract<Condition, { kind: 'regarde' }>, 'kind'>) => boolean;
-  /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 15 l.85 */
+  /** Le score des jauges du navire de campagne à son bord, par id ; aucune hors de lui. MDG 79 l.7 */
   readonly jaugesDuBord: Readonly<Record<string, number>>;
 }
 
@@ -432,11 +434,11 @@ export interface ConditionCtx {
    *  `activitesDuGroupe`. Absent hors intermède. */
   activites?: Readonly<Record<string, number>>;
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
-   *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.54-56 */
+   *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.52-54 */
   devoirs?: Readonly<Record<string, true>>;
   /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
-  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 12 l.389 */
+  /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 75 l.282 */
   cuvee?: Pick<Cuvee, 'sansAtelier'>;
   /** La compagnie pour les Conditions qui la déclarent (MyEdO/game#5251), et les lieux que ses rumeurs lui font connaître,
    *  lus par son brouillard (`visiblePlaces`). MyEdO/game#7128 */
@@ -452,7 +454,7 @@ export interface ConditionCtx {
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
    *  `mouvementDuGroupe` et `groupeEnSelle`, et l'Étape ouverte des voyageurs (`StageContext`, posée par `conditionCtxDe`),
    *  dont la saison est celle de sa table tirée, lue par `etapeEnSaisonFroide`, et les issues celles que ses Activités ont
-   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 08 l.25, l.50, l.92, l.157 ; Lustria 83 l.72 ;
+   *  ouvertes, lues par `issueDEtape`, les Activités qu'on y a tentées, lues par `activiteDEtape`, et `derniere`, l'Étape qui finit le trajet, lue par `derniereEtape`. Absents → elles sont fausses. EDOC 050 l.7, EDOC 052 l.5, l.45, EDOC 053 l.31 ; Lustria 83 l.72 ;
    *  LSS 36 l.21 ; MyEdO/game#6498 */
   enRoute?: { groupe?: GroupeEnRoute; etape?: { saison: SaisonDeMeteo['id']; issues: readonly StageOutcome[]; activites: readonly string[]; derniere: boolean }; betes?: Readonly<Record<string, readonly string[]>> };
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
@@ -476,7 +478,7 @@ export interface ConditionCtx {
   incantationCritique?: boolean;
   /** Combien de cibles le lancer a atteintes : lu par `touches`. ADE3 64 l.21 */
   touches?: number;
-  /** Le sort dont vient l'effet, et la cause de l'événement qui le déclenche — lus par la Condition `parCeSort`. EDOC 13 l.443 */
+  /** Le sort dont vient l'effet, et la cause de l'événement qui le déclenche — lus par la Condition `parCeSort`. EDOC 104 l.52 */
   source?: EffectSource;
   causeDeLEvenement?: EffectSource;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -515,7 +517,7 @@ export interface ConditionCtx {
   elanEnJeu?: boolean;
   /** Les Types des Dégâts de l'événement — lus par `typeDesDegats`. */
   typesDesDegats?: readonly string[];
-  /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 02 l.300 */
+  /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 11 l.37 */
   qualitesDeLObjetVise?: readonly string[];
   /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
   sortEnJeu?: { durable: boolean; protecteur: boolean };
@@ -586,7 +588,7 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
 
 /** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
  *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
- *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 08 l.163 ; MDG 15 l.289 ;
+ *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 053 l.37 ; MDG 80 l.27 ;
  *  MyEdO/game#7023 */
 export function objetsQuiCouvrent<I extends { spec?: string }>(
   porteurs: readonly { items?: readonly I[] }[], endroit: { routes: readonly string[]; regions: readonly string[] },
@@ -596,7 +598,7 @@ export function objetsQuiCouvrent<I extends { spec?: string }>(
 }
 
 /** Les `porteurs`, chacun réduit aux objets qui couvrent le trajet `trajet` (`objetsQuiCouvrent`) ; aucun hors trajet.
- *  EDOC 08 l.163 ; MDG 15 l.289 */
+ *  EDOC 053 l.37 ; MDG 80 l.27 */
 function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
   return trajet ? objetsQuiCouvrent(porteurs, { routes: [trajet.route], regions: trajet.regions }) : [];
 }
@@ -870,6 +872,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'dansLaBrume': return !!faitLu(ctx, cond.kind, 'dansLaBrume');
+    case 'seul': return !!faitLu(ctx, cond.kind, 'seul');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
     case 'phenomene': {
@@ -1022,7 +1025,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
-    case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 02 l.571
+    case 'hasItem': return cond.portee === 'compagnie' && !cond.provenance ? undefined : 'corps'; // VDM 12 l.211
     case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
@@ -1031,7 +1034,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
 
 /** La table de `tables` qui se joue à la place de `tableId`, `undefined` si aucune : la remplaçante dont la Condition est
  *  vraie sous `ctx` (`remplace`), puis celle qui la remplace, jusqu'à épuisement, chacune une fois. Les tables `levees` ne remplacent rien.
- *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 10 l.218, l.248 */
 export function tableQuiRemplace(
   tables: readonly { readonly id: string; readonly remplace?: { readonly tables: readonly string[]; readonly when: Condition } }[],
   tableId: string, ctx: ConditionCtx, cat: Catalogue, levees: readonly string[] = [],
@@ -1083,24 +1086,24 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   testeur?: z.output<typeof testDeSceneSchema>['testeur'];
   /** L'id de l'autre partie du Test, que nomme son émetteur (`JetDeTest.autrePartie`). LDB 43 l.200 */
   autrePartie?: string;
-  /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 08 l.227 */
+  /** Chaque héros vivant admis fait le Test (`runFlow`). EDOC 054 l.48 */
   chacun?: z.output<typeof flowTestDeSceneSchema>['chacun'];
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
-   *  EDOC 08 l.27 ; ZI 13 l.314 ; LDB 12 l.195 */
+   *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Le dé que le Test vaut, sans jet ni relance, quand sa Condition est vraie. SWC 05 l.125 */
   deImpose?: { when: Condition; de: 100 };
-  /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 06 l.403 */
+  /** La cible montée peut faire jeter sa monture à sa place, ses branches visant la cible. VDM 39 l.162 */
   parLaMonture?: true;
-  /** L'un des gens à bord du véhicule visé jette à sa place, ses branches visant le véhicule. MDG 04 l.150 */
+  /** L'un des gens à bord du véhicule visé jette à sa place, ses branches visant le véhicule. MDG 21 l.39 */
   parLeBord?: true;
   /** La valeur que l'auteur qui jette le Test compte au moins (`skillBaseValue`). TT 11 l.248 */
   value?: number;
   /** Le Test se refait pour chacun des pions de cet État que la cible porte quand il s'ouvre, aucun sans pion. TOS 28 l.107 */
   parPion?: { id: Id<'etat'> };
-  /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.118 ; CRB 048 l.90 */
+  /** Tiré par le noyau sans fenêtre ni influence. LDB 23 l.116 ; CRB 048 l.90 */
   secret?: z.output<typeof testDeSceneSchema>['secret'];
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
@@ -1108,9 +1111,9 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
    *  pose. LDB 21 l.27 ; GMB 23 l.23 */
   psych?: string;
   psychGroups?: readonly string[];
-  /** L'État que sa réussite retire au testeur : le moteur le pose (`avecLeContexteDEtat`). LDB 48 l.353 */
+  /** L'État que sa réussite retire au testeur : le moteur le pose (`avecLeContexteDEtat`). LDB 48 l.351 */
   etat?: string;
-  /** L'interlocuteur du dialogue fait le Test. ADE II 04 l.498 */
+  /** L'interlocuteur du dialogue fait le Test. ADE II 21 l.496 */
   interlocuteur?: z.output<typeof testDeSceneSchema>['interlocuteur'];
 }
 
@@ -1138,7 +1141,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
  *  - `repartition` : l'auteur du Flow désigne une cible, `count` + `parDR` fois, et `effects` se joue sur elle, ou, sans
- *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.478 ;
+ *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 39 l.186 ; VDM 45 l.230 ;
  *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
  *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
  */
@@ -1160,7 +1163,7 @@ export type FlowTestNode<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
 /** Une option d'un nœud `choix`. */
 export type OptionDeChoix<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'choix' }>['options'][number];
 
-/** Le nœud qui laisse l'auteur du Flow désigner une cible par effet. VDM 06 l.427 */
+/** Le nœud qui laisse l'auteur du Flow désigner une cible par effet. VDM 39 l.186 */
 export type NoeudDeRepartition<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'repartition' }>;
 
 /** L'option qui se joue sans décision quand les autres se ferment ou se refusent : la dernière, toujours ouverte
@@ -1190,11 +1193,11 @@ export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestP
  *  (`jouerLeGainDeCorruption`), le délit (`jouerLeDelit`), l'acte accompli (`jouerLAgression`, `jouerLePort`, `jouerLActivite`, `jouerLAugmentation`),
  *  l'issue d'un Test (`jouerLIssueDuTest`), l'issue décidée (`jouerLIssueChoisie`) et le champ de bataille traversé
  *  (`traverserLeChamp`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onAvantDEntrer', 'onProieTrouvee', 'onGainDeCorruption', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onDeplacement', 'onRencontre', 'onFinDuVoyage', 'onAvantDEntrer', 'onProieTrouvee', 'onGainDeCorruption', 'onCorruptionProvoquee', 'onDelit', 'onEtatPsychologique', 'onAgression', 'onPort', 'onActivite', 'onAugmentation', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST, 'onIssueChoisie', 'onDeplacement'] as const satisfies readonly EffectTrigger[];
 
 /** Ceux d'entre eux dont les ops n'ouvrent aucun dé : l'échéance d'horloge, elle, attend le sien (`clockHooks.jouerLEcheance`,
  *  clôture `echeancesDHorloge`). #7587 */
-export const DECLENCHEURS_SANS_DE = ['onWake', 'onOwnTestFailed', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
+export const DECLENCHEURS_SANS_DE = ['onWake', 'onAgression', 'onPort', 'onActivite', 'onAugmentation'] as const satisfies readonly (typeof DECLENCHEURS_HORS_COMBAT)[number][];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique/declencheurs.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -1293,7 +1296,7 @@ const refuseLAdversaire = (c: Condition): boolean =>
 
 /** Celles de `spellOpsVisees` à la cible, hors des branches qu'aucun adversaire n'ouvre : une op hostile n'y rend pas le
  *  sort offensif. LDB 42 l.94 ; CRB 067 l.107. Celles que ses zones jouent sur qui les voit (`quiLaVoit`) en sont, sauf d'une zone qui
- *  trie qui elle gêne (`barriere`, `qui`). VDM 08 l.374 ; EDOC 13 l.325 */
+ *  trie qui elle gêne (`barriere`, `qui`). VDM 51 l.136 ; EDOC 103 l.64 */
 export function opsContreUnAdversaire(flow: Flow | undefined): GameOp[] {
   if (!flow) return [];
   const ouvert = reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n));
@@ -1318,7 +1321,7 @@ function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navi
 }
 
 /** Les ops d'un sort au navire (feuilles `on: navire`), hors celles d'une option à source (`parmi`), que l'absence de navire ferme seule.
- *  MDG 10 l.284 ; HEPG 46 l.123 ; ISS 14 l.19 */
+ *  MDG 50 l.55 ; HEPG 46 l.123 ; ISS 14 l.19 */
 export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] =>
   opsDuSort(flow && reecrireFlow(flow, (n) => (n.kind === 'choix' ? { ...n, options: n.options.filter((o) => !o.parmi) } : n)), 'navire', false);
 
@@ -1652,7 +1655,7 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
 }
 /** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une
  *  `sequence` d'une feuille `on:'heros'` par participant ; les branches d'un `test` imbriqué cuisent à leur propre
- *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.199 ; #4834 ; #6561 */
+ *  résolution, sur leurs participants. Immuable. LDB 12 l.189, l.200 ; #4834 ; #6561 */
 export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, participants: readonly string[]): ArbreDeFlow<E, T, C, D> {
   switch (flow.kind) {
     case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLesParticipants(s, participants)) };
@@ -1674,7 +1677,7 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
 
 /** Les chemins des feuilles `on:'participants'` de `flow` qu'aucun Test à jeteur unique ne porte : le nœud `test` le
  *  plus proche au-dessus d'elles manque, ou c'est un Test d'équipage (`crewTestType`, N marins) ou un Test que chaque
- *  héros fait (`chacun`, N héros). #4834 ; EDOC 08 l.227 */
+ *  héros fait (`chacun`, N héros). #4834 ; EDOC 054 l.48 */
 export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown; chacun?: unknown }, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   chemin: CheminDeFlow = [],
@@ -1746,7 +1749,7 @@ export interface ArgumentDInstance {
 export const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** L'op `op` paramétrée par l'instance : chaque gabarit reçoit l'argument ou l'Indice, un État `argDifficulty` la
- *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
+ *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 73 l.11 */
 export function opAvecLArgument<O extends GameOp>(op: O, instance: ArgumentDInstance): O | null;
 export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp | null {
   const { arg, valeur, difficulty: difficulte } = instance;
@@ -1773,7 +1776,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
-  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 02 l.620
+  if (op.op === 'summon' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg as Id<'creature'> } }; // VDM 12 l.260
   if ((op.op === 'effetDurable' || (op.op === 'leverLEffetDurable' && op.effet)) && op.groupe && designeLArgument(op.groupe)) {
     return arg === undefined ? null : { ...op, groupe: { id: arg } };
   }
@@ -1843,7 +1846,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 08 l.534 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
   walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
@@ -1882,7 +1885,7 @@ export function conditionRemplie(c: Condition, arg: string): Condition {
 
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op ou de Condition reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
- *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
+ *  LDB 85 l.423-425 ; AA 49 l.11 ; CRB 097 l.37 ; ADE II 21 l.243, l.265 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDInstance): Flow<E> {
   const { arg, valeur, difficulty: difficulte, domaine } = instance;
   const visit = (f: Flow<E>): Flow<E> => {
@@ -1920,7 +1923,7 @@ function branchePorteSurLeTesteur(branche: unknown, op: 'condition' | 'removeCon
 
 /** Le nœud `test` à l'État que sa réussite retire au testeur (`etat`) et à son contexte : celui que sa donnée déclare, sinon `empetre` quand son échec pose au testeur un État dont
  *  on se libère contre sa source (`recover.opposedBy`), `etat` quand il en pose un autre ou que sa réussite en retire un.
- *  DPG 19 l.103 ; VDM 11 l.475 ; LDB 16 l.66 ; LDB 48 l.353 */
+ *  DPG 19 l.103 ; VDM 69 l.237 ; LDB 16 l.66 ; LDB 48 l.351 */
 export function avecLeContexteDEtat<N extends { test: { contexte?: ContexteDeTest; etat?: string }; reussite: unknown; echec: unknown }>(declare: N, cat: Catalogue = catalogueDuProcessus()): N {
   let etat: string | undefined;
   const retire = branchePorteSurLeTesteur(declare.reussite, 'removeCondition', undefined, (id) => { etat = id; return true; });
@@ -2007,7 +2010,7 @@ export interface HoteDeFlow<E, R> {
 }
 
 /** Le `repartition` d'un hôte qui ne joue pas le lancer d'un sort : la grammaire n'y admet pas ce nœud, il lève.
- *  `noyau/combat/triggeredTest.runCombatFlow` le joue. VDM 06 l.427 */
+ *  `noyau/combat/triggeredTest.runCombatFlow` le joue. VDM 39 l.186 */
 export const repartitionHorsDuLancer = (): never => {
   throw new Error('executerFlow: un nœud `repartition` ne se joue qu’au lancer d’un sort (runCombatFlow).');
 };

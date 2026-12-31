@@ -1,6 +1,6 @@
 /**
  * LE SIÈGE D'UNE PLACE AU TOUR DE CAMPAGNE (MyEdO/game#7708) : qui met le siège, ce que la clôture du tour fait des vivres, de la faim et du camp, et la reddition,
- * offerte, exigée ou arrachée par la faim. AA 04 l.319-321 ; ADE II 08 l.56 ; EERC 102 l.45
+ * offerte, exigée ou arrachée par la faim. AA 21 l.261-263 ; ADE II 27 l.42 ; EERC 102 l.45
  */
 import type { PlayerText } from '../i18n/playerText';
 import type { Jeu } from './etat';
@@ -93,7 +93,7 @@ const marquerLeSiege = (get: Get, set: Set, id: IdDeCompagnie, assiege: boolean)
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ assiege: _assiege, ...c }) => (assiege ? { ...c, assiege: s.gameTime } : c)) }));
 };
 
-/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 04 l.319 */
+/** La compagnie `id`, qui entre au lieu où elle se tient, y met le siège si sa garde la combattrait (`placeAssiegee`). AA 21 l.261 */
 export function mettreLeSiege(get: Get, set: Set, id: IdDeCompagnie): void {
   const { lieu } = garanti(compagnieParId(get(), id)?.position, id, 'lieu de la compagnie');
   if (placeAssiegee(get(), lieu)?.camps.some((camp) => camp.some((c) => c.id === id))) marquerLeSiege(get, set, id, true);
@@ -154,7 +154,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
 }
 
 /** Le Test qui retient la garnison affamée du lieu `lieu` (`JOURS_SANS_VIVRES`) : réussi, elle tient autant de jours que son DR `sl` ; raté, elle se rend prisonnière à qui en fait,
- *  sinon se disperse (`livrerLaPlace`). ADE II 08 l.56 */
+ *  sinon se disperse (`livrerLaPlace`). ADE II 27 l.42 */
 function jugerLaFaim(get: Get, set: Set, lieu: IdDeLieu, { success, sl }: { success: boolean; sl: number }): void {
   const s = get();
   const p = placeAssiegee(s, lieu);
@@ -178,7 +178,7 @@ const etapeDeLaFaim = (s: EnJeu, lieu: IdDeLieu, heros: Combatant) => {
 
 const titre = (s: EnJeu): PlayerText => dataLabel(garanti(entreeDe('regles', REGLE_DU_SIEGE.id, catalogueDu(s)), REGLE_DU_SIEGE.id, 'règle du siège').label);
 
-/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.319 */
+/** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 21 l.261 */
 function souffrirAuCamp(get: Get, set: Set, lieu: IdDeLieu, assiegeantes: PlaceAssiegee['garde'][], debut: number): void {
   const { gameTime } = get();
   const cat = catalogueDu(get());
@@ -226,7 +226,7 @@ function tenirLeSiege(get: Get, set: Set, lieu: IdDeLieu, debut: number): Combat
 
 /** La garnison enfermée du lieu `lieu` se rend, ou tient : sans joueur qui la commande (`commandantDeLaGarnison`), elle se rend à l'IA à la première condition où l'un et l'autre
  *  s'accordent (`consenties`, `accepte`), et dit au joueur la plus dure qu'elle accepterait (`VivresDUnePlace.offre`) ; affamée depuis `JOURS_SANS_VIVRES` jours, et plus retenue, son
- *  chef la retient au Test (`jugerLaFaim`), rendu s'il est un héros. ADE II 08 l.56 */
+ *  chef la retient au Test (`jugerLaFaim`), rendu s'il est un héros. ADE II 27 l.42 */
 function traiterOuTenir(get: Get, set: Set, lieu: IdDeLieu): Combatant | undefined {
   const s = get();
   const p = placeAssiegee(s, lieu);
@@ -390,7 +390,7 @@ export const GENRES_D_ETAPE = ['faimDeLaGarnison', 'sommation'] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le Test qui retient une garnison affamée (`jugerLaFaim`). ADE II 08 l.56 */
+    /** Le Test qui retient une garnison affamée (`jugerLaFaim`). ADE II 27 l.42 */
     faimDeLaGarnison: (get, set, step) => jugerLaFaim(get, set, garanti(step.meta?.lieu, step.id, 'place affamée'), garanti(step.result, step.id, 'jet du capitaine')),
     /** La sommation d'une place (`jugerLaSommation`). LDB 09 l.273 */
     sommation: entrepris((get, set, step) => jugerLaSommation(get, set, step)),

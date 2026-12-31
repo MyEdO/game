@@ -41,59 +41,45 @@ Les Sorts du Domaine de la Bête permettent à un Chamane de communiquer avec le
 
 ### **Domaine des Cieux**
 
-Le Domaine des Cieux est lié à *Azyr*, le Vent bleu. Il cascade à travers le ciel du Vieux Monde, crépitant au firmament comme un gros nuage
-
-chargé. Les Astromanciens de l'Ordre Céleste, réputés pour leurs attitudes calmes et contemplatives, utilisent le vent pour prédire l'avenir, la lentille d'*Azyr* influençant ce qu'ils peuvent voir dans les étoiles.
+Le Domaine des Cieux est lié à *Azyr*, le Vent bleu. Il cascade à travers le ciel du Vieux Monde, crépitant au firmament comme un gros nuage chargé. Les Astromanciens de l'Ordre Céleste, réputés pour leurs attitudes calmes et contemplatives, utilisent le vent pour prédire l'avenir, la lentille d'*Azyr* influençant ce qu'ils peuvent voir dans les étoiles.
 
 Les Sorts du Domaine des Cieux impliquent la manipulation du destin, la création de barrières de protection ou la malédiction d'un ennemi avec série de malchances contre nature. Sur le champ de bataille, les Astromanciens contrôlent aussi les forces élémentaires, frappant leurs ennemis avec des éclairs, ou faisant même tomber des étoiles filantes du ciel.
 
 
 ### <span id="page-232-0" data-folio="231"></span>**Domaine du Feu**
 
-Le Domaine du Feu est lié à *Aqshy*, le Vent rouge. *Aqshy* est un vent brûlant et sec associé à la fougue, au courage et à la ferveur et attiré par la
-
-chaleur empirique. Les Pyromanciens de l'Ordre Flamboyant sont braves et colériques, ce qui en fait des Magisters de bataille incroyablement destructeurs.
+Le Domaine du Feu est lié à *Aqshy*, le Vent rouge. *Aqshy* est un vent brûlant et sec associé à la fougue, au courage et à la ferveur et attiré par la chaleur empirique. Les Pyromanciens de l'Ordre Flamboyant sont braves et colériques, ce qui en fait des Magisters de bataille incroyablement destructeurs.
 
 Beaucoup des Sorts du Domaine du Feu sont offensifs de nature, permettant au lanceur de conjurer de grandes boules de feu, ou d'enflammer les lames de leurs alliés. Même leurs Sorts non offensifs, comme les grossières magies de guérison, sont toujours destructeurs par nature. Les Sorciers Flambloyants sont également capables d'inspirer leurs alliés, rassemblant leur courage et inspirant bravoure et loyauté aux troupes qu'ils servent.
 
 ### **Domaine de la Lumière**
 
-Le Domaine de Lumière est en lien avec *Hysh*, le Vent blanc. *Hysh* est considéré comme le Vent le plus difficile à percevoir et à manipuler. Il paraît
-
-confus même pour ceux qui possèdent la Seconde Vue. Ce qui le rend difficile à dompter même s'il est moins imprévisible que les autres. On associe *Hysh* à la patience, l'intelligence et la pureté. Les Hiérophantes de l'Ordre Lumineux sont reconnus pour leur discipline, leurs connaissances et leur dévotion à la lutte contre le Chaos.
+Le Domaine de Lumière est en lien avec *Hysh*, le Vent blanc. *Hysh* est considéré comme le Vent le plus difficile à percevoir et à manipuler. Il paraît confus même pour ceux qui possèdent la Seconde Vue. Ce qui le rend difficile à dompter même s'il est moins imprévisible que les autres. On associe *Hysh* à la patience, l'intelligence et la pureté. Les Hiérophantes de l'Ordre Lumineux sont reconnus pour leur discipline, leurs connaissances et leur dévotion à la lutte contre le Chaos.
 
 Les Sorts du Domaine de la Lumière sont parmi les plus puissants, et on trouve, entre autres, des cônes de lumière aveuglante ainsi que les Sorts permettant de bannir les démons et les morts-vivants du plan des mortels. *Hysh* permet également de soigner ses compagnons ou de remettre de l'ordre dans les pensées.
 
 # **Domaine du Métal**
 
-Le Domaine du Métal est associé à *Chamon*, le Vent doré. Pour ceux qui ont la Seconde vue, *Chamon* apparaît comme un Vent fort et dense,
-
-s'enfonçant dans la terre avant de se fondre avec des métaux denses, comme le plomb et l'or. Les Alchimistes de l'Ordre Doré ont la réputation d'être étrangement prosaïques, ce qui est rare parmi les Sorciers, et ils sont nombreux à désirer approfondir leurs connaissances en physique et en chimie tout en travaillant à leur magie.
+Le Domaine du Métal est associé à *Chamon*, le Vent doré. Pour ceux qui ont la Seconde vue, *Chamon* apparaît comme un Vent fort et dense, s'enfonçant dans la terre avant de se fondre avec des métaux denses, comme le plomb et l'or. Les Alchimistes de l'Ordre Doré ont la réputation d'être étrangement prosaïques, ce qui est rare parmi les Sorciers, et ils sont nombreux à désirer approfondir leurs connaissances en physique et en chimie tout en travaillant à leur magie.
 
 Les Sorts du Domaine du Métal impliquent bien souvent la transmutation ou la modification des métaux. Lorsqu'ils se retrouvent sur les champs de bataille, on sait que les Alchimistes ont la capacité d'éroder les armes et les armures, d'alourdir subitement leurs adversaires en jouant sur la densité de leurs protections ou encore d'enchanter les armes de leurs alliés grâce à leur mystérieux pouvoir.
 
 
 ### <span id="page-233-0" data-folio="232"></span>**Domaine de la Mort**
 
-Le Domaine de la Mort est relié à *Shyish*, le Vent violet. Il est attiré par les endroits funestes, tels que les champs de bataille, les Jardins de Morr
-
-et les sites d'exécutions. Comme on dit que le vent souffle plus fort pendant les périodes de transition, les Sorciers de l'Ordre d'Améthyste ont donc tendance à effectuer leurs plus grands rites au crépuscule, ou juste avant l'aube. Bien que *Shyish* soit relié au temps et à la mortalité, il se distingue de la Nécromancie, la pratique illégale consistant à relever et contraindre les morts, qui utilise la Magie noire de *Dhar* au lieu de *Shyish*. En effet, l'Ordre d'Améthyste, tout comme le Culte de Morr, œuvre inlassablement à combattre la menace de la Nécromancie.
+Le Domaine de la Mort est relié à *Shyish*, le Vent violet. Il est attiré par les endroits funestes, tels que les champs de bataille, les Jardins de Morr et les sites d'exécutions. Comme on dit que le vent souffle plus fort pendant les périodes de transition, les Sorciers de l'Ordre d'Améthyste ont donc tendance à effectuer leurs plus grands rites au crépuscule, ou juste avant l'aube. Bien que *Shyish* soit relié au temps et à la mortalité, il se distingue de la Nécromancie, la pratique illégale consistant à relever et contraindre les morts, qui utilise la Magie noire de *Dhar* au lieu de *Shyish*. En effet, l'Ordre d'Améthyste, tout comme le Culte de Morr, œuvre inlassablement à combattre la menace de la Nécromancie.
 
 Néanmoins, les Sorts du Domaine de la Mort ressemblent à ceux de la Nécromancie pour un œil non averti. Ils peuvent drainer la force de vie de leurs cibles, répandre la peur parmi leurs ennemis et contacter les esprits des défunts.
 
 ### **Domaine des Ombres**
 
-Le Domaine des Ombres est relié à *Ulgu*, le Vent gris. Pour la Seconde vue, il apparaît comme un brouillard épais, se rassemblant en
-
-zones où intrigues et tromperies sont pratiquées, se changeant en tornades et tempêtes lorsqu'un conflit éclate. Les Magisters de l'Ordre Gris, connus sous le nom de Gardiens gris, ont des manières mystérieuses et des loyautés incertaines. Malgré cela, l'Ordre Gris, réputé pour sa sagesse et son habileté dans les négociations, est souvent appelé pour des missions diplomatiques.
+Le Domaine des Ombres est relié à *Ulgu*, le Vent gris. Pour la Seconde vue, il apparaît comme un brouillard épais, se rassemblant en zones où intrigues et tromperies sont pratiquées, se changeant en tornades et tempêtes lorsqu'un conflit éclate. Les Magisters de l'Ordre Gris, connus sous le nom de Gardiens gris, ont des manières mystérieuses et des loyautés incertaines. Malgré cela, l'Ordre Gris, réputé pour sa sagesse et son habileté dans les négociations, est souvent appelé pour des missions diplomatiques.
 
 Les Sorts du Domaine des Ombres peuvent être utilisés pour masquer ou obscurcir, déconcerter ou désorienter les ennemis. En combat, les tentacules sombres et intangibles d'*Ulgu* peuvent transpercer le cœur de leurs ennemis, éviscérant les troupes les mieux protégées, tout en laissant des armures étrangement intactes.
 
 ### **Domaine de la Vie**
 
-Le Domaine de la Vie est lié à *Ghyran*, le Vent vert. *Ghyran* est associé à la croissance, à la fertilité et à la nourriture. Pour ceux qui
-
-possèdent la Seconde vue, *Ghyran* ressemble beaucoup à une pluie légère, tombant sur le sol et se regroupant en rapides tourbillons. Il s'enfonce dans le sol pour y être aspiré par les racines des plantes et nourrir tous les êtres vivants. Les Druides de l'Ordre de Jade préfèrent souvent une vie éloignée des cités, en accord avec les saisons et la nature.
+Le Domaine de la Vie est lié à *Ghyran*, le Vent vert. *Ghyran* est associé à la croissance, à la fertilité et à la nourriture. Pour ceux qui possèdent la Seconde vue, *Ghyran* ressemble beaucoup à une pluie légère, tombant sur le sol et se regroupant en rapides tourbillons. Il s'enfonce dans le sol pour y être aspiré par les racines des plantes et nourrir tous les êtres vivants. Les Druides de l'Ordre de Jade préfèrent souvent une vie éloignée des cités, en accord avec les saisons et la nature.
 
 Les Sorts du Domaine de la Vie impliquent souvent la guérison et le rajeunissement, allant du soin des blessures à l'éclosion de la vie dans un désert stérile. Ils peuvent également avoir des applications défensives. Les ennemis d'un Druide peuvent se retrouver soudain enchevêtrés dans des ronces et des plantes grimpantes acérées.
 

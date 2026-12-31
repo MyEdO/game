@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { listerDossier } from './lister.mjs'
-import { histoiresDeCompte, renommagesDeStructure } from './occurrencesStock.mjs'
+import { histoiresDeCompte } from './occurrencesStock.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 const DOSSIER = 'scripts/guards/lib'
@@ -43,14 +43,4 @@ test('HISTOIRE DE COMPTE : fin de ligne et bloc sont vus, dans la collection seu
     { ligne: 8, commentaire: '// +1 (#862) : un delta en bloc' },
   ])
   assert.deepEqual(histoiresDeCompte(texte, 'D', 'x.mjs').map((h) => h.ligne), [10])
-})
-
-test('RENOMMAGE DE STRUCTURE : un champ renommé avec un champ de son nœud n’est pas une naissance ; un nœud d’une autre forme en est une', () => {
-  const site = (ref, empreinte) => ({ fichier: 'src/scenes#projet', ref, occurrence: 1, empreinte })
-  const base = [site('.nodes[].choices[]', 'id:string,label:string,prix:optional')]
-  const nes = (ref, empreinte) => [...renommagesDeStructure(base, [site(ref, empreinte)])].length
-  assert.equal(nes('.nodes[].choix[]', 'id:string,label:string,price:optional'), 1)
-  assert.equal(nes('.nodes[].choix[]', 'id:string,label:string,price:string'), 0, 'le type a changé')
-  assert.equal(nes('.nodes[].choix[]', 'id:string,label:string,note:optional,price:optional'), 0, 'un champ de plus')
-  assert.equal(nes('.lieux[].choix[]', 'id:string,label:string,price:optional'), 0, 'un autre parent')
 })

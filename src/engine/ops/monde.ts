@@ -51,7 +51,7 @@ export const OPS_DE_LA_SCENE = {
     const leve = (m: number) => Math.min(m + o.metres, o.max ?? Infinity);
     const metres = leve(deja?.souleveDe ?? 0);
     const suspendu = o.attireA !== undefined && ctx.caster ? { parId: ctx.caster.id, metres: o.attireA }
-      : deja?.suspendu && { ...deja.suspendu, metres: leve(deja.suspendu.metres) }; // VDM 04 l.329
+      : deja?.suspendu && { ...deja.suspendu, metres: leve(deja.suspendu.metres) }; // VDM 27 l.65
     const tantQueEtat = o.tantQueEtat?.id ?? deja?.tantQueEtat;
     target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e !== deja), {
       label: nomDeSource(ctx), bonus: 0, duration: duree, souleveDe: metres, ...traceDuLancement(ctx),
@@ -99,10 +99,10 @@ export const OPS_DE_LA_SCENE = {
   push: (o, { target, ctx, sujets, appliquer, absorber, lecteurDe, applyOps }, rang) => {
     if (!ctx.onPoussee) return;
     if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, [...capsAuChoix(), { key: SUR_PLACE, label: t('incantation.direction.surPlace') }], ctx)) return;
-    const direction = o.direction === 'auHasard' ? DIR8_ORDER[lecteurDe(rang, desDeclaresDe(o, target, ctx))('direction') - 1] : o.direction; // VDM 11 l.273
+    const direction = o.direction === 'auHasard' ? DIR8_ORDER[lecteurDe(rang, desDeclaresDe(o, target, ctx))('direction') - 1] : o.direction; // VDM 69 l.35
     const poussee = ctx.onPoussee({ ...o, direction }, distanceDuCtx(o, sujets, ctx), target, ctx);
     if (poussee.parcourus > 0) appliquer({ op: 'push', metres: poussee.parcourus });
-    // LDB 47 l.479 ; VDM 07 l.478 ; LDB 13 l.159
+    // LDB 47 l.477 ; VDM 45 l.230 ; LDB 13 l.159
     if (o.impact && (poussee.heurte === 'obstacle' || (poussee.heurte === 'occupant' && o.impact.personnages))) {
       const degats = o.impact.damage === 'distance' ? poussee.parcourus : formuleDuCtx(o.impact.damage, sujets, ctx);
       absorber(applyOps(target, [{ op: 'wounds', amount: degats, ignoreTB: false, ignoreAP: false, min: 1 }], ctx));

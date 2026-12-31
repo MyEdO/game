@@ -1,7 +1,7 @@
 /**
  * LES GARDES D'UN TEST (`testDAgir.avantUnTest`) : ce que ses effets exigent de son porteur avant un Test de Compétence qu'il
  * entreprend hors combat. `entrepris`, à la déclaration d'un genre d'étape, les passe seul.
- * VDM 12 l.189, l.318, l.498
+ * VDM 75 l.82, l.211, l.391
  */
 import { aggregateBatchStep } from './agregatDeBande';
 import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
@@ -22,10 +22,10 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { Get } from './flowTypes';
 import type { GenreDEtape } from './tablesPosees';
 
-/** L'issue d'un Test que sa garde fait manquer. VDM 12 l.318 */
+/** L'issue d'un Test que sa garde fait manquer. VDM 75 l.211 */
 const MANQUE = { issue: 'echec', sl: 0, de: null } as const;
 
-/** Le Test de l'étape se joue-t-il en Rounds, que la même étape rouvre ? LDB 12 l.170-185 ; EDO 11 l.89-95 */
+/** Le Test de l'étape se joue-t-il en Rounds, que la même étape rouvre ? LDB 12 l.170-185 ; EDO 80 l.11-17 */
 const enPlusieursRounds = ({ meta }: CascadeStep): boolean => !!(meta?.testEtendu ?? meta?.porte);
 
 /** Les Tests de l'étape `etape` : le sien, ou celui de chacune de ses rangées. */
@@ -33,7 +33,7 @@ const testsDeLEtape = (etape: CascadeStep) => etape.participants?.map((r) => ({ 
   ?? (etape.actorId ? [{ ...etape, id: etape.actorId }] : []);
 
 /** Les gardes que les Tests jetés de `etape` rencontrent chez leurs porteurs, hors combat ; aucune devant un Test subi, ni
- *  devant un Test simple déjà manqué. VDM 12 l.189, l.318, l.498 */
+ *  devant un Test simple déjà manqué. VDM 75 l.82, l.211, l.391 */
 function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
@@ -63,7 +63,7 @@ function etapeDeGarde(get: Get, { etape, gardes: [garde, ...gardes] }: TestReten
 }
 
 /** `etape`, où le Test de `porteur` est manqué : le sien ; d'une bande, celui de sa rangée, qui quitte un Test en plusieurs Rounds
- *  tant qu'une autre y reste. VDM 12 l.318 */
+ *  tant qu'une autre y reste. VDM 75 l.211 */
 function manqueePar(etape: CascadeStep, porteur: string, cat: Catalogue): CascadeStep {
   const meta = { ...etape.meta, gardes: 'manquees' as const };
   if (!etape.participants) {
@@ -97,7 +97,7 @@ export function sansLesGardes<C extends Parameters<CascadeApplier>[4]>({ steps, 
   return { steps: rendues, index: rang };
 }
 
-/** Rend à la bande jetée dont `jugee` est le Test jugé, parmi `steps`, ce que chacune de ses rangées a subi. EDOC 08 l.176 */
+/** Rend à la bande jetée dont `jugee` est le Test jugé, parmi `steps`, ce que chacune de ses rangées a subi. EDOC 053 l.50 */
 function rendreLesRangees(steps: readonly CascadeStep[], jugee: CascadeStep): void {
   for (const rangee of steps.find((s) => s.id === jugee.id)?.participants ?? []) {
     const { outcome, faits } = jugee.participants?.find((r) => r.id === rangee.id) ?? {};
@@ -109,7 +109,7 @@ function rendreLesRangees(steps: readonly CascadeStep[], jugee: CascadeStep): vo
 /**
  * L'applier d'un genre dont le Test de Compétence est ENTREPRIS : les gardes de ses porteurs se jettent une fois par Test, puis
  * `applier` juge le Test, manqué par qui a manqué la sienne. Un Test manqué qui laisse un choix le rend à son joueur.
- * VDM 12 l.189, l.318, l.498
+ * VDM 75 l.82, l.211, l.391
  */
 export function entrepris(applier: CascadeApplier): CascadeApplier {
   return (get, set, step, hero, ctx) => {

@@ -7,7 +7,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const cat = catalogueDuBanc();
 const rows = collectionDuCatalogue('artilleryMisfire', cat);
 
-describe('lireSalveMisfire (AA 10 l.270-277)', () => {
+describe('lireSalveMisfire (AA 79 l.44-51)', () => {
   it('1-4 : Bras principal, 1 hit, pièce détruite', () => {
     const r = lireSalveMisfire(2, 5, cat);
     expect(r.id).toBe('bras-principal');

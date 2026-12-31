@@ -60,8 +60,8 @@ export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boo
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
- * Chanceux, LDB 10 l.160), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
- * LDB 10 l.1016-1020 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
+ * Chanceux, LDB 10 l.158), celle de ses objets portés comprise, et ses usages par séance remis (`usagesDeSeance`,
+ * LDB 10 l.1012-1016 ; CRB 021 l.514 ; `ItemInstance.chanceDonnee`, DPG 34 l.207). PUR : rend la copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (effets/), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
@@ -121,7 +121,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 const DECAPITATION = 'decapitation';
 
 /** `c` a-t-il été tué depuis `minutes` au plus à la minute `now`, sans être décapité ? Une mort que rien n'a encore
- *  notifiée est de l'instant. VDM 06 l.270 */
+ *  notifiée est de l'instant. VDM 39 l.29 */
 export function peutEtreRanime(c: Combatant, minutes: number, now: number | undefined): boolean {
   if (!c.dead || !c.deces || c.critEntriesSuffered?.includes(DECAPITATION)) return false;
   return c.deces.a === undefined ? !c.mortNotifiee : now !== undefined && now - c.deces.a <= minutes;
@@ -131,7 +131,7 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
 
-/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.500 */
+/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 57 l.264 */
 export function defaireLeDeces(c: Combatant): void {
   c.dead = false;
   for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
@@ -147,7 +147,7 @@ export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = cata
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.511 ; LDB 48 l.341 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 63 l.267 ; LDB 48 l.339 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
   ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 

@@ -2,7 +2,7 @@
 
 ## <span id="page-107-0" data-folio="108"></span>**LOREMASTER OF HOETH**
 
-#### High Elf
+High Elf
 
 *You are a mage, warrior, and scholar, seeking to expand the library at the White Tower and vanquish the forbidden cults plaguing Ulthuan.*
 

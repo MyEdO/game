@@ -1,4 +1,4 @@
-/** Les Vortex aléatoires et leurs cinq Sorts, joués depuis le livre. VDM 02 l.70-97 */
+/** Les Vortex aléatoires et leurs cinq Sorts, joués depuis le livre. VDM 10 l.70-97 */
 import { describe, expect, it } from 'vitest';
 import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -84,7 +84,7 @@ function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   if (drDOption) jeu().jetRegler('cascade', 'surincantationOption', drDOption, idDeLIncantation(jeu()));
   jeu().jetValider('cascade');
   const suite = jeu().pendingCascade;
-  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 05 l.315
+  if (suite?.participants[suite.cursor].kind === 'deDuSort') { // VDM 33 l.72
     avanceEtapeCascade(jeu);
     jeu().jetValider('cascade');
   }
@@ -112,7 +112,7 @@ poserLeDataset('traits', (livre) => [...livre,
 poserLeDataset('spells', (livre) => livre.map((s) => (SORTS.includes(s.id) ? { ...s, cn: 2 } : s)));
 
 describe('Vortex aléatoires : la pose et le premier déplacement', () => {
-  it('le vortex naît au contact du lanceur sans le toucher, puis attend son Test (VDM 02 l.78)', () => {
+  it('le vortex naît au contact du lanceur sans le toucher, puis attend son Test (VDM 10 l.78)', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 22, 22));
     lancer(banc, CENDRE);
     expect(avanceEtapeCascade(banc.getState, undefined, vers('E'))).toBe('vortexCap');
@@ -123,7 +123,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect(banc.getState().pendingCascade?.participants[banc.getState().pendingCascade!.cursor]).toMatchObject({ kind: 'vortexTrajectoire', difficulty: 'accessible' });
   });
 
-  it('Test réussi : 2d10 m dans la direction choisie, chaque cible touchée une fois, le lanceur épargné (VDM 02 l.79)', () => {
+  it('Test réussi : 2d10 m dans la direction choisie, chaque cible touchée une fois, le lanceur épargné (VDM 10 l.79)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('proche', 13, 10), ennemi('chemin', 16, 11), ennemi('hors', 10, 16));
     lancer(banc, CENDRE);
     const domaines: unknown[] = [];
@@ -136,7 +136,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect([perdu(lu('proche')), perdu(lu('chemin')), perdu(lu('hors')), perdu(lu('lanceur'))]).toEqual([6, 6, 0, 0]);
   });
 
-  it('Test raté : la direction se tire au Tableau et ramène le vortex sur le lanceur (VDM 02 l.79)', () => {
+  it('Test raté : la direction se tire au Tableau et ramène le vortex sur le lanceur (VDM 10 l.79)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('oppose', 6, 10));
     lancer(banc, CENDRE);
     jouer(banc, des({ test: 95, direction: 9 }));
@@ -144,7 +144,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect([perdu(lu('lanceur')), perdu(lu('oppose'))]).toEqual([6, 6]);
   });
 
-  it('sur une scène sans cases, il avance de sa distance exacte et touche ce que sa bande couvre (LDB 15 l.12 ; VDM 02 l.78-79)', () => {
+  it('sur une scène sans cases, il avance de sa distance exacte et touche ce que sa bande couvre (LDB 15 l.12 ; VDM 10 l.78-79)', () => {
     const cote = Math.SQRT1_2;
     /** Le point à `avant` unités du lanceur vers le nord-est, à `ecart` de l'axe. */
     const aLAxe = (avant: number, ecart: number) => [10 + (avant + ecart) * cote, 10 - (avant - ecart) * cote] as const;
@@ -172,7 +172,7 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect(vortex()).toHaveLength(0);
   });
 
-  it('un Sort dissipé n’invoque aucun vortex (LDB 46 l.156)', () => {
+  it('un Sort dissipé n’invoque aucun vortex (LDB 46 l.159)', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 22, 22));
     const { getState: jeu } = banc;
     jeu().incanterLeSort('lanceur', CENDRE);
@@ -194,14 +194,14 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     return c;
   }
 
-  it('il ne se déplace pas de nouveau à la fin du tour où il est né (VDM 02 l.82)', () => {
+  it('il ne se déplace pas de nouveau à la fin du tour où il est né (VDM 10 l.82)', () => {
     const { banc, vortex } = pose(CENDRE, ennemi('loin', 2, 22));
     passer(banc);
     expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'vortexDirection') ?? false).toBe(false);
     expect(vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
   });
 
-  it('à la fin du tour du lanceur, il part à la direction tirée (VDM 02 l.82)', () => {
+  it('à la fin du tour du lanceur, il part à la direction tirée (VDM 10 l.82)', () => {
     const { banc, lu, vortex } = pose(CENDRE, ennemi('sud', 18, 15));
     auRound(banc, 2);
     passer(banc);
@@ -212,7 +212,7 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     expect(perdu(lu('sud'))).toBe(6);
   });
 
-  it.each([[1, 0, 0], [5, 1, 6]])('le Tableau à %i laisse %i vortex et inflige %i à celui qu’il couvre (VDM 02 l.88, l.92)', (de, reste, degats) => {
+  it.each([[1, 0, 0], [5, 1, 6]])('le Tableau à %i laisse %i vortex et inflige %i à celui qu’il couvre (VDM 10 l.88, l.92)', (de, reste, degats) => {
     const { banc, lu, vortex } = pose(CENDRE, ennemi('loin', 2, 22), ennemi('dedans', 18, 6));
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === 'dedans' ? { ...c, pos: { x: 18, y: 11 } } : c)) } });
     auRound(banc, 2);
@@ -221,7 +221,7 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     expect([vortex().length, perdu(lu('dedans'))]).toEqual([reste, degats]);
   });
 
-  it('il dure les Rounds du Sort, puis se dissipe (VDM 09 l.298)', () => {
+  it('il dure les Rounds du Sort, puis se dissipe (VDM 57 l.62)', () => {
     const { banc, vortex } = pose(CENDRE, ennemi('loin', 2, 22));
     let zones = vortex();
     expect(zones[0].duration).toEqual({ scale: 'rounds', left: 4 });
@@ -231,7 +231,7 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
-  it('son lanceur mort, il se déplace encore, à la fin du Round (VDM 02 l.82)', () => {
+  it('son lanceur mort, il se déplace encore, à la fin du Round (VDM 10 l.82)', () => {
     const { banc, lu, vortex } = pose(CENDRE, ennemi('loin', 2, 22));
     lu('lanceur').dead = true;
     banc.setState({ battle: { ...banc.getState().battle!, round: 2, turn: 1 } });
@@ -250,7 +250,7 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
     expect(vortex()).toHaveLength(0);
   });
 
-  it('rechargé d’une sauvegarde, il reprend son déplacement et touche encore (VDM 02 l.82)', () => {
+  it('rechargé d’une sauvegarde, il reprend son déplacement et touche encore (VDM 10 l.82)', () => {
     const { banc } = pose(CENDRE, ennemi('sud', 18, 15));
     auRound(banc, 2);
     const save = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null, banc.getState().catalogue);
@@ -274,14 +274,14 @@ describe('Vortex aléatoires : les Rounds suivants', () => {
 });
 
 describe('Vortex aléatoires : la règle, le siège distant, le Contre-sort', () => {
-  it('la distance et le Test de trajectoire sont ceux du Tableau, jamais ceux d’un Sort (VDM 02 l.78-82)', () => {
+  it('la distance et le Test de trajectoire sont ceux du Tableau, jamais ceux d’un Sort (VDM 10 l.78-82)', () => {
     const { catalogue } = ouvrirLeBanc().getState();
     const effets = (plus: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', vortex: { mouvements: { id: 'vdm-mouvements-du-vortex' }, ...plus } }] } });
     expect(parserSousCatalogue(effetsDeSortSchema, effets({}), catalogue).success).toBe(true);
     expect(parserSousCatalogue(effetsDeSortSchema, effets({ distance: { n: 1, sides: 4 } }), catalogue).success).toBe(false);
   });
 
-  it('le siège distant qui tient le lanceur choisit le cap (VDM 02 l.78)', () => {
+  it('le siège distant qui tient le lanceur choisit le cap (VDM 10 l.78)', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, CENDRE);
     banc.setState({ net: netDuTest('hote', 0, 'lanceur') });
@@ -294,7 +294,7 @@ describe('Vortex aléatoires : la règle, le siège distant, le Contre-sort', ()
     expect(vortex()[0].vortex?.centre).toMatchObject({ x: 10, y: 13 });
   });
 
-  it('un Contre-sort qui l’emporte : aucun vortex (LDB 46 l.156)', () => {
+  it('un Contre-sort qui l’emporte : aucun vortex (LDB 46 l.159)', () => {
     const rival = ennemi('rival', 14, 10, { characteristics: { intelligence: 90, 'force-mentale': 90, endurance: 20 } as never, spells: [CENDRE],
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as never });
     const { banc, vortex } = ouvrirLeCombat(rival);
@@ -316,7 +316,7 @@ describe('Vortex aléatoires : la règle, le siège distant, le Contre-sort', ()
 });
 
 describe('Vortex aléatoires : l’IA', () => {
-  it('annonce la trajectoire du vortex, jamais un disque sur son lanceur (VDM 02 l.78-79)', () => {
+  it('annonce la trajectoire du vortex, jamais un disque sur son lanceur (VDM 10 l.78-79)', () => {
     const { banc } = ouvrirLeCombat(ennemi('sorcier', 4, 10, {
       characteristics: { intelligence: 90, 'force-mentale': 40, endurance: 20 } as never, spells: [CENDRE], movement: 0,
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as never,
@@ -328,7 +328,7 @@ describe('Vortex aléatoires : l’IA', () => {
     expect([5, 7, 10].map((x) => cases.some((c) => c.x === x && c.y === 10))).toEqual([true, true, true]);
   });
 
-  it('lancé sans siège, le vortex se dirige, se déplace et touche sans rien demander (VDM 02 l.78-79)', () => {
+  it('lancé sans siège, le vortex se dirige, se déplace et touche sans rien demander (VDM 10 l.78-79)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('sorcier', 4, 10, {
       characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 } as never, spells: SORTS,
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }] as never,
@@ -352,7 +352,7 @@ describe('Vortex aléatoires : l’IA', () => {
     };
     return chooseEnemyAction(input).kind;
   };
-  it('lance le vortex vers les ennemis groupés, jamais quand il couvre d’abord les siens (VDM 02 l.72)', () => {
+  it('lance le vortex vers les ennemis groupés, jamais quand il couvre d’abord les siens (VDM 10 l.72)', () => {
     const groupe = [heros('a', 15, 10), heros('b', 16, 10), heros('c', 15, 11)];
     expect(decision(groupe, [])).toBe('incantationDeZone');
     const siens = [[7, 10], [13, 10], [10, 7], [10, 13], [7, 7], [13, 13], [7, 13], [13, 7]].map(([x, y], i) => ennemi(`allie-${i}`, x, y));
@@ -361,14 +361,14 @@ describe('Vortex aléatoires : l’IA', () => {
 });
 
 describe('Vortex aléatoires : les cinq Sorts', () => {
-  it('Globe doré de Gehenna : une cible balayée qui rate sa Force Mentale est statufiée (VDM 05 l.400)', () => {
+  it('Globe doré de Gehenna : une cible balayée qui rate sa Force Mentale est statufiée (VDM 33 l.155)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('statue', 15, 10), ennemi('hors', 10, 16));
     lancer(banc, GLOBE);
     jouer(banc);
     expect([lu('statue'), lu('hors')].map((c) => c.activeEffects?.some((e) => e.source?.kind === 'sort' && e.source.id === GLOBE) ?? false)).toEqual([true, false]);
   });
 
-  it('Tornade de Thorsen : Projectile magique +8, puis projection et À Terre (VDM 07 l.504)', () => {
+  it('Tornade de Thorsen : Projectile magique +8, puis projection et À Terre (VDM 45 l.256)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('balaye', 15, 10, { wounds: blessuresDeBase(60) }));
     lancer(banc, TORNADE);
     const etapes = jouer(banc);
@@ -378,7 +378,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.map((c) => c.id)).toContain('a-terre');
   });
 
-  it('Cendre et poussière : la Suffocation tient ceux qui sont dedans, plus après (VDM 09 l.300)', () => {
+  it('Cendre et poussière : la Suffocation tient ceux qui sont dedans, plus après (VDM 57 l.64)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('etouffe', 18, 11, { wounds: blessuresDeBase(60) }), ennemi('dehors', 2, 22));
     lancer(banc, CENDRE);
     jouer(banc);
@@ -394,7 +394,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('etouffe')) - avant, manqueDAir(lu('etouffe'))]).toEqual([2, false]);
   });
 
-  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 09 l.302)', (dr, attendu) => {
+  it.each([[0, []], [4, [['peur', 2]]]])('Cendre et poussière : %i DR à l’option, à la fin du Round ceux qui voient le Soleil, sous le nuage ou non, subissent %j (VDM 57 l.66)', (dr, attendu) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }), ennemi('hors', 10, 16));
     lancer(banc, CENDRE, dr);
     jouer(banc);
@@ -404,7 +404,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(peurs()).toEqual([attendu, attendu]);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 09 l.302)', (dr, tombe) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, la porte que balaie le Soleil violet s’effondre : %s (VDM 57 l.66)', (dr, tombe) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('loin', 2, 22));
     const { catalogue } = banc.getState();
     const mur = (x: number, y: number) => ({ x, y, side: 'E' as const, structure: 'porte-blindee' });
@@ -421,7 +421,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('structure-14-10') === undefined).toBe(tombe);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, un mur nu et une porte nue que touche le Soleil violet se consument : %s (VDM 09 l.302)', (dr, tombe) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, un mur nu et une porte nue que touche le Soleil violet se consument : %s (VDM 57 l.66)', (dr, tombe) => {
     const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
     const walls = [{ x: 14, y: 10, side: 'E' as const }, { x: 16, y: 10, side: 'E' as const, door: true, closed: true }, { x: 14, y: 12, side: 'E' as const }];
     banc.setState({ scene: { ...banc.getState().scene!, walls } as Scene });
@@ -441,7 +441,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
   it.each([
     ['un Fabriqué, dont le Test est réussi d’office (LDB 85 l.142)', { traits: [{ id: 'fabrique' }] }, 0, false],
     ['une créature sans Force Mentale ni ce Trait', {}, 1, true],
-  ] as const)('Cendre et poussière : au centre du Soleil violet, %s (VDM 09 l.302)', (_nom, champs, tests, meurt) => {
+  ] as const)('Cendre et poussière : au centre du Soleil violet, %s (VDM 57 l.66)', (_nom, champs, tests, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60), characteristics: { endurance: 20, force: 30, 'force-mentale': 0 } as never, ...champs } as Partial<Combatant>));
     lancer(banc, CENDRE, 4);
     const etapes = jouer(banc);
@@ -449,7 +449,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([perdu(lu('centre')) > 0, lu('centre').dead ?? false]).toEqual([true, meurt]);
   });
 
-  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 09 l.302)', (dr, meurt) => {
+  it.each([[0, false], [4, true]])('Cendre et poussière : %i DR à l’option, le Soleil violet tue au centre : %s (VDM 57 l.66)', (dr, meurt) => {
     const { banc, lu } = ouvrirLeCombat(ennemi('centre', 15, 10, { wounds: blessuresDeBase(60) }), ennemi('bord', 15, 12, { wounds: blessuresDeBase(60) }));
     lancer(banc, CENDRE, dr);
     jouer(banc);
@@ -457,7 +457,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect([lu('centre').dead ?? false, lu('bord').dead ?? false]).toEqual([meurt, false]);
   });
 
-  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 10 l.533-535)', () => {
+  it('Tempête de magma : Projectile +12 et 2 En flammes ; 4 DR et 8 m, deux petits vortex d’un déplacement (VDM 63 l.289-291)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 15, 10, { wounds: blessuresDeBase(90) }));
     lancer(banc, MAGMA, 4);
     const etapes = jouer(banc, des({ metres: 8, direction: 9 }));
@@ -469,13 +469,13 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('balaye').conditions.find((c) => c.id === 'en-flammes')?.value).toBe(2 + 2 + 3);
   });
 
-  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 10 l.535)', () => {
+  it('Tempête de magma : au-delà de 8 m, aucun petit vortex (VDM 63 l.291)', () => {
     const { banc } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);
     expect(jouer(banc, des({ metres: 9 })).map((e) => e.kind)).toEqual(['vortexCap', 'vortexTrajectoire', 'vortexDistance']);
   });
 
-  it('Que soufflent les Quatre Vents ! : quatre vortex d’un déplacement, qui repoussent et mettent À Terre sans Dégâts (VDM 07 l.478)', () => {
+  it('Que soufflent les Quatre Vents ! : quatre vortex d’un déplacement, qui repoussent et mettent À Terre sans Dégâts (VDM 45 l.230)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('balaye', 14, 10));
     lancer(banc, VENTS, 0, 'vortex');
     const caps = ['E', 'N', 'S', 'O'];
@@ -492,7 +492,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     return etapes.filter((e) => e.kind === 'cibleRepartie').map((e) => (e.options ?? []).map((o) => o.key));
   };
 
-  it('Que soufflent les Quatre Vents ! : quatre groupes, chacun repoussé et À Terre, une fois chacun (VDM 07 l.478)', () => {
+  it('Que soufflent les Quatre Vents ! : quatre groupes, chacun repoussé et À Terre, une fois chacun (VDM 45 l.230)', () => {
     const { banc, lu, vortex } = ouvrirLeCombat(
       ennemi('n1', 10, 5), ennemi('n2', 11, 5), ennemi('n3', 12, 5), ennemi('s', 10, 15), ennemi('e', 15, 10), ennemi('o', 5, 10), ennemi('reste', 15, 15), ennemi('loin', 10, 34));
     lancer(banc, VENTS, 0, 'groupes');
@@ -505,7 +505,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(['n1', 'n2', 'n3', 's', 'e', 'o', 'reste'].map((id) => lu(id).conditions.filter((c) => c.id === 'a-terre').length)).toEqual([1, 1, 1, 1, 1, 1, 0]);
   });
 
-  it('Que soufflent les Quatre Vents ! : couvert par deux groupes, repoussé une seule fois, l’option comprise (VDM 07 l.478)', () => {
+  it('Que soufflent les Quatre Vents ! : couvert par deux groupes, repoussé une seule fois, l’option comprise (VDM 45 l.230)', () => {
     const { banc, lu } = ouvrirLeCombat(ennemi('a', 10, 6), ennemi('milieu', 11, 6), ennemi('b', 12, 6));
     lancer(banc, VENTS, 2, 'groupes');
     designer(banc, 'a', 'b');
@@ -514,7 +514,7 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     expect(lu('b').conditions.filter((c) => c.id === 'a-terre')).toHaveLength(1);
   });
 
-  it('Que soufflent les Quatre Vents ! : l’IA prend le terme qui vaut le plus (VDM 07 l.478)', () => {
+  it('Que soufflent les Quatre Vents ! : l’IA prend le terme qui vaut le plus (VDM 45 l.230)', () => {
     const joues = (...places: [number, number][]) => {
       const cibles = places.map(([x, y], i) => heros(`h${i}`, x, y));
       const { banc, lu } = ouvrirLeCombat(ennemi('sorcier', 12, 12, { characteristics: { intelligence: 50, 'force-mentale': 40, endurance: 20 } as never, spells: SORTS,
@@ -593,7 +593,7 @@ describe('Vortex aléatoires : le cœur suit le sort de la touche (CRB 025 l.25)
   });
 });
 
-describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.300)', () => {
+describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.256 ; VDM 57 l.64)', () => {
   /** Un vortex de `sort` centré en (18,10), de (16,8) à (20,12). */
   function pose(sort: string, drDOption: number, ...autres: Combatant[]) {
     const c = ouvrirLeCombat(...autres);
@@ -642,7 +642,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.
     expect(perdu(lu('balaye'))).toBe(6);
   });
 
-  it('poussé dedans, il est touché (LDB 47 l.479)', () => {
+  it('poussé dedans, il est touché (LDB 47 l.477)', () => {
     const { banc, lu } = pose(CENDRE, 0, ennemi('pousse', 18, 14, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 6, lu('pousse'), {} as never);
     expect(lu('pousse').pos).toMatchObject({ x: 18, y: 11 });
@@ -659,7 +659,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.
     expect(perdu(lu('coureur'))).toBe(6);
   });
 
-  it('au recul d’une arme Perturbante, il est touché (LDB 62 l.272-274)', () => {
+  it('au recul d’une arme Perturbante, il est touché (LDB 62 l.270-272)', () => {
     const { banc, lu } = pose(CENDRE, 0, ennemi('recule', 18, 14, { wounds: blessuresDeBase(60) }), heros('frappeur', 18, 15), ennemi('loin', 2, 22));
     const recul = reculPerturbant(banc.getState(), lu('frappeur'), lu('recule'), 6, banc.getState().catalogue);
     poserLeRecul(banc.getState, banc.setState, lu('recule'), recul!, 'repousse');
@@ -667,14 +667,14 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.
     expect(perdu(lu('recule'))).toBe(6);
   });
 
-  it.each([[12, false], [10, true]])('jusqu’à la rangée %i, le Soleil violet le tue : %s (VDM 09 l.302)', (y, meurt) => {
+  it.each([[12, false], [10, true]])('jusqu’à la rangée %i, le Soleil violet le tue : %s (VDM 57 l.66)', (y, meurt) => {
     const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('marcheur', 18, 15, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     marcher('marcheur', ...[14, 13, 12, 11, 10].filter((r) => r >= y).map((r): [number, number] => [18, r]));
     jouer(banc);
     expect([perdu(lu('marcheur')) >= 6, lu('marcheur').dead ?? false]).toEqual([true, meurt]);
   });
 
-  it.each([['à pied', false], ['poussé', true]])('déjà touché par le nuage, il entre au centre %s : le Soleil violet le tue sans que le nuage le retouche (VDM 09 l.302)', (_nom, pousse) => {
+  it.each([['à pied', false], ['poussé', true]])('déjà touché par le nuage, il entre au centre %s : le Soleil violet le tue sans que le nuage le retouche (VDM 57 l.66)', (_nom, pousse) => {
     const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('bord', 18, 12, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
     expect([perdu(lu('bord')), lu('bord').dead ?? false]).toEqual([6, false]);
     if (pousse) crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 4, lu('bord'), {} as never);
@@ -701,7 +701,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.
     expect(perdu(lu('petit'))).toBe(6);
   });
 
-  it('sur une scène sans cases, qui le traverse sans s’y arrêter est touché, un grand corps par son bord, et le cœur de même (LDB 15 l.12 ; VDM 09 l.302)', () => {
+  it('sur une scène sans cases, qui le traverse sans s’y arrêter est touché, un grand corps par son bord, et le cœur de même (LDB 15 l.12 ; VDM 57 l.66)', () => {
     const endurant = { wounds: blessuresDeBase(90) };
     const { banc, lu, vortex } = ouvrirLeCombat(ennemi('homme', 12, 22, endurant), ennemi('geant', 6, 22, { ...endurant, size: 'monstrueuse' } as never), ennemi('central', 2, 22, endurant));
     banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
@@ -722,13 +722,13 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.504 ; VDM 09 l.
     expect([perdu(lu('homme')), lu('homme').dead ?? false, lu('central').dead ?? false]).toEqual([6, false, true]);
   });
 
-  it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 07 l.504)', () => {
+  it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 45 l.256)', () => {
     const { lu } = pose(TORNADE, 0, ennemi('balaye', 18, 10, { wounds: blessuresDeBase(90) }), ennemi('loin', 2, 22));
     expect(perdu(lu('balaye'))).toBe(17);
   });
 });
 
-describe('Vortex aléatoires : une grande créature se touche par toute son empreinte (VDM 02 l.79 ; LDB 47 l.28)', () => {
+describe('Vortex aléatoires : une grande créature se touche par toute son empreinte (VDM 10 l.79 ; LDB 47 l.28)', () => {
   const grand = (x: number, y: number) => ennemi('grand', x, y, { size: 'monstrueuse', wounds: blessuresDeBase(90) } as never);
 
   it('le vortex la balaie par un bord, son ancre hors du chemin, et la frappe une fois', () => {
@@ -738,7 +738,7 @@ describe('Vortex aléatoires : une grande créature se touche par toute son empr
     expect(perdu(lu('grand'))).toBe(6);
   });
 
-  it('elle étouffe au Round quand un bord est dans le nuage (VDM 09 l.300)', () => {
+  it('elle étouffe au Round quand un bord est dans le nuage (VDM 57 l.64)', () => {
     const { banc, lu } = ouvrirLeCombat(grand(17, 5), ennemi('loin', 2, 22));
     lancer(banc, CENDRE);
     jouer(banc);
@@ -755,7 +755,7 @@ describe('Vortex aléatoires : une grande créature se touche par toute son empr
   });
 });
 
-describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10 l.535)', () => {
+describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 63 l.291)', () => {
   it('le Tableau à 5, aucun petit vortex, 4 DR à l’option', () => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
     lancer(banc, MAGMA, 4);
@@ -764,7 +764,7 @@ describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10
   });
 });
 
-describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.317, l.400)', () => {
+describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 33 l.74, l.155)', () => {
   const effetsDe = (id: string) => findSpellById(id)!.effects as unknown as { etapes: { kind: string }[] };
 
   it('les deux Sorts écrivent les mêmes clauses', () => {
@@ -793,7 +793,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.31
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 
-  it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 05 l.315, l.400)', () => {
+  it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 33 l.72, l.155)', () => {
     const { banc, lu, vortex } = sousLeGlobe(95);
     const durees = (lu('statufie').activeEffects ?? []).map((e) => e.duration);
     expect(vortex()[0].duration).toEqual({ scale: 'rounds', left: 4 });
@@ -810,7 +810,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.31
     expect([etats(), lu('statufie').activeEffects ?? [], lu('statufie').loseNextAction]).toEqual([[], [], undefined]);
   });
 
-  it.each(['fabrique', 'mort-vivant', 'demoniaque'])('%s : pas une créature vivante, aucun effet (VDM 05 l.317 ; VDM 06 l.248)', (trait) => {
+  it.each(['fabrique', 'mort-vivant', 'demoniaque'])('%s : pas une créature vivante, aucun effet (VDM 33 l.74 ; VDM 39 l.7)', (trait) => {
     const { lu, etats } = sousLeGlobe(95, { traits: [{ id: trait }] as never });
     expect([etats(), lu('statufie').activeEffects ?? []]).toEqual([[], []]);
   });

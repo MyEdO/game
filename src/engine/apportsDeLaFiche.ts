@@ -52,8 +52,8 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  bras, et, hors attaque et parade (`combat`), États et passifs ; puis, hors d'un jet qui les compose (`composeSonDR`), ses
  *  bonus par Compétence et par Caractéristique, ses Traits hors de leur terrain, ses Talents, et ceux que la partie lui
  *  donne (`aLaReussite`). Au cœur où tout DR juge la réussite (`drDesEffetsDansLaCible`), ils comptent tous à toute issue, et
- *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
- *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
+ *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 82 l.17 ;
+ *  MDG 41 l.85 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
   c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'autrePartie' | 'cadre' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
@@ -89,7 +89,7 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
  *  jetons, États et privations (sa monture ; son incantation que l'ennemi gêne ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), les issues que ses passifs donnent (`issuesDuTest`), le Test que
  *  lisent ses jetons (`q`), dont l'inversion passive compte en Avantage au cœur 5e (`PolitiqueDuCoeur.inversion`), et les DR que sa composition ne range pas (`drDuPorteur`) ; `malus` : la part négative de ces DR, que la levée ôte
  *  (`drCompte`) ; la cible prend aussi son plafond de DR (`plafondDeDR`).
- *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
+ *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 40-45 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, psych } = jet;
   const { monture = [], incantationAdverse = [], whenHolds = () => false, monde, requete } = partie;

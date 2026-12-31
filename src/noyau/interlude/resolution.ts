@@ -84,7 +84,7 @@ import { INTERLUDE_PURPOSE } from './budget';
 import { openCatalogActivity } from './catalogue';
 
 /** Verse à l'artefact le DR le plus faible des deux Tests de sa séance, puis joue la conséquence de la bande de son Activité ;
- *  à sa cible, les deux Tests du produit fini la suivent, au Savoir et au Métier des mêmes créateurs. ADE II 04 l.94-104 ;
+ *  à sa cible, les deux Tests du produit fini la suivent, au Savoir et au Métier des mêmes créateurs. ADE II 21 l.94-104 ;
  *  DPG 33 l.49 */
 export const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const paire = paireDeLArtefact(step, sctx);
@@ -115,7 +115,7 @@ export const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) =
 /** Les Revenus de `h` (`gagnerLesRevenus`) : ils maintiennent le rang
  *  (`didRevenus`), rendent un Standing perdu aux devoirs du rang, lèvent l'interdit d'une autre ville
  *  (`Combatant.revenusInterditsAux`), et acquièrent les Activités que la période leur fait
- *  valoir. LDB 23 l.191-193 ; CRB 048 l.19 ;
+ *  valoir. LDB 23 l.189-191 ; CRB 048 l.19 ;
  *  CRB 046 l.49 ; ADE3 06 l.40 ; ADE3 09 l.31 ; Salzenmund 71 l.96 */
 function prendreLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise: PriseDesRevenus): ResolverResult {
   const cat = get().catalogue;
@@ -160,7 +160,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     case 'income': {
       // Revenus : le gain du Statut à la part de la bande (`payoutPct`), crédité après le gaspillage ; une autre Activité
       // à `income` qui compte son propre Statut (`statut`) n'en a que le gain, sauf à compter comme les Revenus ; les Revenus par une Source de
-      // l'Entreprise du héros, au Statut de la Source, la Source notée pour son repos. LDB 08 l.110-118 ; LDB 23 l.191 ;
+      // l'Entreprise du héros, au Statut de la Source, la Source notée pour son repos. LDB 08 l.110-118 ; LDB 23 l.189 ;
       // CRB 048 l.143-155 ; Lustria 88 l.49-52 ; ADE3 06 l.40 ; ADE3 18 l.27 ; ADE3 19 l.25
       const pct = bande?.payoutPct ?? 100;
       const gain = { carriere: carriereDesRevenus(h, pa.identite, cat), reussi: pa.success, parTalent: pa.parTalent };
@@ -172,7 +172,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { ...revenus, lines: [...revenus.lines, ...jouerLesSuitesDuGain(get, set, h, source.id)], patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } };
     }
     case 'learnTalent': {
-      // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
+      // Apprentissage particulier (LDB 23 l.64-70) : « Sur un succès, vous avez appris le Talent. Sinon,
       // vous avez échoué […] et gagnez un modificateur de +10 pour chaque tentative ratée » ; « dépensant
       // en vain des PX et de l'argent » → argent du tuteur ET PX consommés MÊME sur échec.
       const cle = pa.talent;
@@ -209,7 +209,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [entreeDeFait(h, fait, { entite: activite })] };
     }
     case 'identify': {
-      // ADE II 04 l.43-52 ; paliers du cœur, CRB 024 l.97-108
+      // ADE II 21 l.43-52 ; paliers du cœur, CRB 024 l.97-108
       const { paliers } = getTestPolicy(cat);
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
@@ -218,20 +218,20 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         recomputeLoadout(h, cat);
         return { lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), { entite: activite })] };
       };
-      if (isImpressiveSuccess(pa.success, pa.sl, paliers)) { // ADE II 04 l.45-46
+      if (isImpressiveSuccess(pa.success, pa.sl, paliers)) { // ADE II 21 l.45-46
         return apprend(toutApprendre(it, cat));
       }
-      if (pa.success) { // ADE II 04 l.47-48
+      if (pa.success) { // ADE II 21 l.47-48
         const minime = pa.sl < paliers.normal;
         return apprend({ issue: 'identifiee', valeur: 1, ...quiSApprennent(identifierLObjet(it, h, cat, (_q, rang) => minime && rang === 0)) });
       }
-      const { apprises } = quiSApprennent(reconnaitreLesEvidentes(it, h, cat)); // ADE II 04 l.49-52
+      const { apprises } = quiSApprennent(reconnaitreLesEvidentes(it, h, cat)); // ADE II 21 l.49-52
       const reconnues = apprises ? apprend({ issue: 'reconnues', valeur: 1, apprises }).lines : [];
-      if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 04 l.51-52
+      if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 21 l.51-52
         return { lines: [...reconnues, ...seMeprendre(get, set, h, { objet: it.uid, activite, nombre: isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, soupcons: [] })] };
       }
-      if (pa.sl <= -2) return { lines: [...reconnues, ...apprend({ issue: 'meprise', valeur: 0 }).lines] }; // ADE II 04 l.50
-      return { lines: reconnues }; // ADE II 04 l.49
+      if (pa.sl <= -2) return { lines: [...reconnues, ...apprend({ issue: 'meprise', valeur: 0 }).lines] }; // ADE II 21 l.50
+      return { lines: reconnues }; // ADE II 21 l.49
     }
     case 'masterWeapon': {
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
@@ -242,7 +242,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [entreeDeFait(h, faitDAcquis(h, { quoi: 'maitrise', objet: objetTenu(it) }, false), { entite: activite })] };
     }
     case 'identifyByResearch': {
-      // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
+      // ACE 93 l.33-42 ; paliers du cœur, CRB 024 l.97-108
       const it = ciblesDActivite(get(), h, def).artefacts.find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
       const activite = activitySource(pa);
@@ -262,12 +262,12 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
     }
     case 'memorizeDiscount': {
       if (!pa.spellId) return { lines: [] };
-      // ACE 12 l.55
+      // ACE 93 l.55
       jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [h.id, pa.spellId] }, { discountXp: Math.max(0, pa.sl) * 100 });
       return { lines: [] };
     }
     case 'combatTraining': {
-      // Entraînement au Combat (LDB 23 l.205-209) : « sur un succès, vous pouvez inverser un Test de
+      // Entraînement au Combat (LDB 23 l.203-207) : « sur un succès, vous pouvez inverser un Test de
       // la Compétence associée une fois pendant votre prochaine aventure » — jeton d'inversion SCOPÉ
       // (op existant, MÊME canal que « Observer une cible »).
       const competence = pa.teste.skill;
@@ -275,7 +275,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: applyOps(h, [{ op: 'grantReverseToken', skill: competence }], { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) };
     }
     case 'punchausen': {
-      // AA 12 l.45-49
+      // AA 85 l.44-48
       const competence = pa.teste.skill;
       if (!pa.success || !competence) return { lines: [] };
       const ops: GameOp[] = [{ op: 'grantReverseToken', skill: competence }, { op: 'money', montant: { brass: { times: { of: { dice: { n: 2, sides: 10 } }, facteur: PA_PER_SC } } } }];
@@ -288,7 +288,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         { entite });
     }
     case 'dissensionScout': {
-      // Semer la dissension (LDB 23 l.236-248), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
+      // Semer la dissension (LDB 23 l.234-246), 1ʳᵉ des DEUX Activités requises : Ragot Accessible
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE
       // interlude ; aucun effet mécanique en soi (pas de GameOp : la 2ᵉ Activité seule agit).
       if (!pa.success) {
@@ -298,7 +298,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
-      // LDB 23 l.242-248 ; CRB 048 l.133-137
+      // LDB 23 l.240-246 ; CRB 048 l.133-137
       const revenus = revenusDeLActivite(get, set, pa, h, pa.success);
       const cible = pa.designee;
       const gagnes = pa.success && cible ? applyOps(h, FOULE_ACQUISE.map((effet) => ({ op: 'effetDurable', effet, target: cible, pourLaProchaineAventure: 'pendant' })), { idNeuf: get().forgerUnId, auteurId: null, label: pa.label, source: activitySource(pa), catalogue: cat }) : [];
@@ -335,14 +335,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
 }
 
 /** Les Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, ni en propre ni de famille, hors
- *  `deja` et celles que `c` verrait (`estEvidente`). ADE II 04 l.49-52 */
+ *  `deja` et celles que `c` verrait (`estEvidente`). ADE II 21 l.49-52 */
 function particularitesASoupconner(item: ItemInstance, c: Combatant, deja: readonly string[], cat: Catalogue): string[] {
   const exclues = new Set([...qualitesDeLObjet(item, cat).map((r) => r.id), ...deja]);
   return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !exclues.has(q.id) && !estEvidente(q.id, c, cat)).map((q) => q.id);
 }
 
 /** `h` se méprend sur l'objet étudié (`etude`) : un dé désigne chaque Particularité qu'il lui prête à tort, la seule
- *  candidate sans dé ; toutes désignées, l'objet les porte et l'entrée rendue le dit. ADE II 04 l.51-52 */
+ *  candidate sans dé ; toutes désignées, l'objet les porte et l'entrée rendue le dit. ADE II 21 l.51-52 */
 export function seMeprendre(get: Get, set: Set, h: Combatant, etude: SoupconDObjet): EntreeDuJournal[] {
   const item = garanti(h.items?.find((i) => i.uid === etude.objet), etude.objet, 'objet étudié');
   const { activite, soupcons } = etude;
@@ -379,7 +379,7 @@ function leverLeTirage(s: Jeu, h: Combatant, cat: Catalogue): Pick<Jeu, 'interlu
 }
 
 /** Joue sur `h` les ops d'issue `ops` de l'Activité `def` sous l'issue `issue` : une issue sans objet se DIT (`applyOps` la tait),
- *  le reste suit le chemin d'une feuille (`jouerDesOps`). Rend les lignes du journal. ACE 12 l.15 */
+ *  le reste suit le chemin d'une feuille (`jouerDesOps`). Rend les lignes du journal. ACE 93 l.15 */
 function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def: ActivityDef, issue: IssueDeTest): EntreeDuJournal[] {
   const source: EffectSource = { kind: 'activite', id: def.id };
   const lines: EntreeDuJournal[] = [];
@@ -389,7 +389,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return lines;
 }
 
-/** La clôture qui joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId`, sur ce que la séance met en jeu (`enJeu`). DPG 33 l.49 ; VDM 12 l.387-389 */
+/** La clôture qui joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId`, sur ce que la séance met en jeu (`enJeu`). DPG 33 l.49 ; VDM 75 l.280-282 */
 const suiteDeLIssue = (suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, enJeu: Pick<PorteurDuFlow, 'ouvrage' | 'cuvee' | 'objet'>): Cloture =>
   ({ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: suites }, label: def.label, porteur: { heroId, activite: def.id, ...enJeu }, issue });
 
@@ -410,7 +410,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   let patch: Partial<InterludeHeroState> = {};
   const suites: Flow[] = [];
   const source = activitySource(pa);
-  // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
+  // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 93 l.15
   const issue = issueDeTest(result, { requis: 0 }, get().catalogue);
   // TT 11 l.114-120
   if (!pa.success) {
@@ -449,7 +449,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
-  // VDM 03 l.638 ; VDM 12 l.389
+  // VDM 21 l.17 ; VDM 75 l.282
   const voie = seance?.cuvee?.preparee.voie;
   const materiel = voie === undefined ? testsDeLActivite(def).flatMap(({ skill }) => (skill && atelierDuHeros(h, skill, get().catalogue)) ?? [])[0] : materielDuBrassage(h, voieDeBrassage(voie, get().catalogue), get().catalogue);
   const objet = materiel && { uid: materiel.uid };

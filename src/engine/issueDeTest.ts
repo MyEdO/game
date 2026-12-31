@@ -28,7 +28,7 @@ export interface IssueDeTest {
   readonly sl: DR;
   /** Échec sur un double. LDB 12 l.127 ; CRB 024 l.43-46 */
   readonly maladresse: boolean;
-  /** Le jet est un double ; absent, il n'en est pas un ou n'en a pas. VDM 08 l.148 */
+  /** Le jet est un double ; absent, il n'en est pas un ou n'en a pas. VDM 49 l.29 */
   readonly double?: true;
   /** Le verdict que le double du jet rend Stupéfiant (`verdictStupefiantAuDouble`) ; absent d'un Test de groupe. LDB 12 l.127 */
   readonly stupefiant?: VerdictDuJet;
@@ -39,8 +39,8 @@ export interface IssueDeTest {
  *  Maladresse se lit (une seule suffit), vide pour un Test d'équipage, dont le total n'est pas un dé (valeurs maison,
  *  #6204) ; combiné, `lectures` dit le dé contre chacune de ses valeurs, qu'une Maladresse rate toutes. Opposé :
  *  `gagne` et le DR `net` signé, vus du jeteur, la Maladresse au verdict naturel du jet porté à son DR final (`bumpSL`), ou celle que
- *  l'arme et la main lui donnent (`maladroit`, LDB 62 l.315 ; LDB 18 l.251).
- *  LDB 12 l.92-94, l.127, l.164, l.206 ; LDB 14 l.15 ; CRB 024 l.81 ; CRB 036 l.96 ; EDOC 08 l.227 ; MDG 14 l.13 */
+ *  l'arme et la main lui donnent (`maladroit`, LDB 62 l.313 ; LDB 18 l.249).
+ *  LDB 12 l.92-94, l.127, l.164, l.206 ; LDB 14 l.15 ; CRB 024 l.81 ; CRB 036 l.96 ; EDOC 054 l.48 ; MDG 72 l.9 */
 type LectureDuTest =
   | {
     readonly requis: number;

@@ -2,7 +2,7 @@
  * Effect `document { documentId }` (#679) — `apply` résout l'entrée au registre `narratif.documents` de
  * la campagne chargée (`documentDuNarratif`) et pose la surface EXISTANTE `document` de l'état (titre, prose, origine) ; un
  * id inconnu n'ouvre rien et le dit en console (patron `revealClue`). Le document SUSPEND la suite jusqu'à
- * sa fermeture (`fenetreFermer('document')`, EDO 02 l.89-95, #686).
+ * sa fermeture (`fenetreFermer('document')`, EDO 16 l.15-21, #686).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';

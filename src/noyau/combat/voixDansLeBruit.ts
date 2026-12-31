@@ -1,4 +1,4 @@
-/** Qui entend une voix que le bruit d'un combat couvre. VDM 07 l.148 */
+/** Qui entend une voix que le bruit d'un combat couvre. VDM 43 l.23 */
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
 import { opsDuPorteur } from '../../engine/trauma';
@@ -10,7 +10,7 @@ import { effectiveTarget } from '../rollSeam';
 import { jetEnSecret } from '../testSansFenetre';
 
 /** Ceux d'`auditeurs` qui entendent `orateur` : tous, ou, dans une rencontre, ceux dont réussit le Test que demande sa voix
- *  (`porteeDeVoix.dansLeBruit`), tiré une fois à l'insu de tous ; le journal dit les autres. VDM 07 l.148 */
+ *  (`porteeDeVoix.dansLeBruit`), tiré une fois à l'insu de tous ; le journal dit les autres. VDM 43 l.23 */
 export function ceuxQuiEntendent(get: Get, orateur: Combatant, auditeurs: readonly Combatant[]): Combatant[] {
   const { battle, catalogue: cat } = get();
   const tests = opsDuPorteur(orateur, 'porteeDeVoix', cat).flatMap((o) => o.dansLeBruit ?? []);

@@ -8,10 +8,10 @@ import { t } from '../i18n';
 
 type ShipSize = (typeof shipSizeSchema.options)[number];
 
-/** MDG 13 l.473-497 */
+/** MDG 67 l.11-35 */
 export type SeaHazardDef = Catalogue['sea-perils.json']['hazards'][number];
 
-/** MDG 13 l.512-535 */
+/** MDG 67 l.55-78 */
 export type WhirlpoolDef = Catalogue['sea-perils.json']['tourbillons'][number];
 
 export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus()): SeaHazardDef | undefined {
@@ -19,7 +19,7 @@ export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.hazards, id, cat);
 }
 
-/** MDG 13 l.499-509 */
+/** MDG 67 l.37-47 */
 export type StraitDef = Catalogue['sea-perils.json']['detroits'][number];
 
 export function findStrait(id: string, cat: Catalogue = catalogueDuProcessus()): StraitDef | undefined {
@@ -32,7 +32,7 @@ export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.tourbillons, id, cat);
 }
 
-/** MDG 13 l.428-436 */
+/** MDG 66 l.9-17 */
 export function perilManagement(distanceM: number, cat: Catalogue): { spot: Difficulty; avoid: Difficulty } {
   const rows = [...(cat['sea-perils.json']?.gestionDesPerils ?? [])].sort((a, b) => a.distanceM - b.distanceM);
   const row = rows.find((r) => distanceM <= r.distanceM) ?? rows[rows.length - 1];
@@ -40,18 +40,18 @@ export function perilManagement(distanceM: number, cat: Catalogue): { spot: Diff
   return { spot: row.spot, avoid: row.avoid };
 }
 
-/** MDG 13 l.471 */
+/** MDG 67 l.9 */
 export function strandingPenalty(shipEnc: number, cargoEnc: number): number {
   return -(Math.max(0, shipEnc) + Math.max(0, cargoEnc));
 }
 
-/** MDG 13 l.471 ; MSRC 07 l.99 */
+/** MDG 67 l.9 ; MSRC 29 l.55 */
 export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: CibleEnVue): ModLine | null {
   const value = strandingPenalty(shipEnc, cargoEnc);
   return value ? { label: t('tp.modStranding'), value, famille: 'circonstance', ref } : null;
 }
 
-/** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 13 l.485-487 */
+/** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 67 l.23-25 */
 export function penaliteDEmpetrement(peril: SeaHazardDef, taille: ShipSize): { manDR: number; mMod: number } {
   const sizes = shipSizeSchema.options;
   const idx = sizes.indexOf(taille);

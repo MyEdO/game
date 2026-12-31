@@ -2,8 +2,8 @@
  * Le tour d'un combattant (#4411) : la barre de l'actif et ce qui s'y pose, sur la cour (`../../combat.md`, sections
  * `tour-adverse`, `journal-ouvert`, `fiche-au-clic`, `cible-survolee`, `meuble-*`, `cible-montee`, `visee-de-siege`).
  * Actions : ids de `src/data/actions.json` ; États : LDB 16 ; À Terre : LDB 15 l.45-49, LDB 16 l.35 ; Viser : LDB 14 ;
- * Recharger : LDB 62 ; pièce : LDB 13 l.106, MDG 09 l.44-46 ; cavalier ou monture : LDB 14 l.180 ; tir indirect :
- * AA 10 l.169, l.171.
+ * Recharger : LDB 62 ; pièce : LDB 13 l.106, MDG 39 l.44-46 ; cavalier ou monture : LDB 14 l.178 ; tir indirect :
+ * AA 78 l.35, l.37.
  */
 import {
   actifDuTour,

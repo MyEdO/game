@@ -1,6 +1,6 @@
 /**
  * LE DÉ DE LA DURÉE D'UN SORT à la porte (`pousserLeDeDeLaDuree`) : un seul par lancer, après le jet d'incantation, avant
- * ses effets. VDM 05 l.315 ; LRCC 23 l.81 ; #7587
+ * ses effets. VDM 33 l.72 ; LRCC 23 l.81 ; #7587
  */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

@@ -189,7 +189,7 @@ const marin = (skills: { id: string; advances: number; spec?: string }[]): Comba
   return { ...c, skills: skills.map((s) => ({ ...s, characteristic: 'agilite' }) as SkillInstance) } as Combatant;
 };
 
-describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)', () => {
+describe('Spécialisation de Voile du navire (LDB 09 l.30, l.569 ; MDG 60 l.8)', () => {
   const caravelle = marin([{ id: 'voile', spec: 'caravelle', advances: 20 }]);
   const chaland = marin([{ id: 'voile', spec: 'chaland', advances: 15 }]);
   const sansVoile = marin([]);

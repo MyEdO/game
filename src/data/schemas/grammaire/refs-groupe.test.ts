@@ -90,7 +90,7 @@ describe('feuilles `idDe(\'groupe\')` — un id de Groupe résout au parse', () 
   });
 });
 
-describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (LDB 10 l.1051 ; Q13 A, #3045)', () => {
+describe('Sans Peur (Ennemi) — sa source est la sous-liste d’appartenance (LDB 10 l.1047 ; Q13 A, #3045)', () => {
   it('le pool de la source du Talent qui vise un ennemi est exactement `CIBLE_D_APPARTENANCE`, dans l’ordre du registre', () => {
     const sansPeur = talents.find((t) => t.combat?.fearImmune && t.specsSource);
     expect(sansPeur).toBeDefined();

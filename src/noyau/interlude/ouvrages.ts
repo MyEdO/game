@@ -114,7 +114,7 @@ import { executantDe } from './activiteConfiee';
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
  *  Par le Talent `parTalent`, une Activité lui est offerte (`offrirLaConcoction`).
- *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 ; ZI 13 l.760 ; CRB 021 l.149 */
+ *  LDB 23 l.74 ; ADE II 21 l.94-98 ; ADE3 11 l.19 ; ZI 48 l.9 ; CRB 021 l.149 */
 export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
   const { atouts, defauts, cibles: { parTalent } } = c;
   const trappingId = garanti(c.ouvrage, heroId, 'ouvrage composé');
@@ -146,7 +146,7 @@ export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: Activit
 
 /** Engage le brassage que compose `c`, que le choix `pratiquer` a jugé (`refusDeBrasser`) : ses ingrédients payés ou versés, les Activités
  *  qu'il prend en plus dépensées, celle que son Talent lui offre (`offrirLaConcoction`) ; rend l'ouvrage, qu'un seul Test tranche.
- *  VDM 12 l.341-391, l.419 */
+ *  VDM 75 l.234-284, l.312 */
 export function commencerLeBrassage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): OuvrageEnCours {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const cat = get().catalogue;
@@ -174,7 +174,7 @@ export function commencerLeBrassage(get: Get, set: Set, h: Combatant, def: Activ
   return ouvrage;
 }
 
-/** La cuvée que tranche au DR `dr` le Test du brassage `ouvrage` de `h`, testé par `teste`. VDM 12 l.387 ; CRB 021 l.149, l.482 */
+/** La cuvée que tranche au DR `dr` le Test du brassage `ouvrage` de `h`, testé par `teste`. VDM 75 l.280 ; CRB 021 l.149, l.482 */
 function cuveeDe(get: Get, h: Combatant, { objet }: OuvrageEnCours, dr: number, teste: ActiviteJetee['teste']): Cuvee | undefined {
   if (!objet?.brassage) return undefined;
   const cat = get().catalogue;
@@ -203,7 +203,7 @@ function viserLOuvrageEngage(set: Set, heroId: string, c: CompositionDActivite, 
 }
 
 /** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend ce qu'elle verse.
- *  LDB 23 l.76 ; LSS 42 l.50 */
+ *  LDB 23 l.74 ; LSS 42 l.50 */
 function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): Record<string, Money> {
   const cout = coutDesMateriaux(get(), brass);
   const debits = cout ? soloPayer(heroId, fromBrass(cout)) : {};
@@ -213,7 +213,7 @@ function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): R
 
 /** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, les Activités que son
  *  premier Test prend en plus dépensées, ses DR comptés option par option (`coteDeLOuvrage`), le lieu noté de celui qui se mène
- *  sur place ; rend l'ouvrage. LSS 42 l.15-73 ; VDM 03 l.663-705 */
+ *  sur place ; rend l'ouvrage. LSS 42 l.15-73 ; VDM 21 l.42-84 */
 export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: ActivityDef, o: OuvrageFixe, c: CompositionDActivite): OuvrageEnCours {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const prises = optionsDuChantier(get(), h, o, c);
@@ -282,7 +282,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.387-399, l.446-465, l.803 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 46 l.123-135, ZI 47 l.15-33, ZI 48 l.51 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -291,7 +291,7 @@ function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<Ouvra
 }
 
 /** Verse les `composants` d'un ouvrage, des pièces que porte `heroId` (`prisesDesComposants`), sous `source` ; rend ces
- *  pièces et ce qui le dit. ZI 13 l.760 */
+ *  pièces et ce qui le dit. ZI 48 l.9 */
 export function verserLesComposants(get: Get, set: Set, heroId: string, composants: readonly ComposantEssentiel[], source: SourceDuFait): { faits: Applique; pieces: ItemInstance[] } {
   const cat = get().catalogue;
   const faits: Applique = [];
@@ -305,7 +305,7 @@ export function verserLesComposants(get: Get, set: Set, heroId: string, composan
   return { faits, pieces };
 }
 
-/** L'ouvrage de `h` sur l'objet `objet`, ou la `rune` qu'il y grave, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.76 ; DPG 33 l.7 */
+/** L'ouvrage de `h` sur l'objet `objet`, ou la `rune` qu'il y grave, à `dr` DR, installé sous `source` à la Compétence `metier`. LDB 23 l.74 ; DPG 33 l.7 */
 const ouvrageInstalle = (h: Combatant, { type, id, rune }: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee }, dr: number, metier: RefDesignee, source: SourceDuFait): EntreeDuJournal =>
   entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { ...(type ? { type } : {}), id, ...(rune ? { rune } : {}) }, etape: 'engage', valeur: 1, dr, metier }, source);
 
@@ -343,7 +343,7 @@ export function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: Ef
 }
 
 /** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend
- *  l'objet, ses termes, et la ligne qui le dit. ADE II 04 l.83, l.102 */
+ *  l'objet, ses termes, et la ligne qui le dit. ADE II 21 l.83, l.102 */
 function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite: EffectSource): { objet: ItemInstance; commande?: CommandeDOuvrage; ligne: EntreeDuJournal } {
   const attendu = (o: Jeu['pendingOrders'][number]) => o.genre === 'ouvrage' && o.objet.uid === uid;
   const { pendingOrders, catalogue } = get();
@@ -355,7 +355,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.446-465, l.803 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.76 ; ADE II 21 l.102 ; ZI 47 l.15-33, ZI 48 l.51 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
@@ -375,7 +375,7 @@ function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activi
 
 /** Le travail à DR fixe `ouvrage` de `h` s'achève, sous l'Activité `activite` : l'objet qu'il donne naît chez `h`, aux Qualités
  *  et à la spécialisation de ses options, ou la ligne dit l'achèvement ; rend ces lignes, et ce que jouent l'ouvrage puis ses
- *  options (`acheve`) ; `sl`, les DR du Test qui l'achève (`unitesRendues`). LSS 42 l.15-73 ; VDM 03 l.663-669 */
+ *  options (`acheve`) ; `sl`, les DR du Test qui l'achève (`unitesRendues`). LSS 42 l.15-73 ; VDM 21 l.42-48 */
 export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, def: ActivityDef, o: OuvrageFixe, sl: number): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const activite: EffectSource = { kind: 'activite', id: def.id };
@@ -395,7 +395,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
 /** Le Test de `h` avance ou achève l'ouvrage que vise `pa`, engagé par `def` : rend ce qui se dit, puis ce que joue son
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
  *  (`equipe.voie`) s'il l'a passé. Un ouvrage qui se joue d'un seul Test (`seJoueDUnTest`) attend sa réussite.
- *  Celui d'une potion rend sa cuvée et s'éteint (`cuveeDe`). LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 12 l.387 ; VDM 03 l.663-679, l.734 ; #897 */
+ *  Celui d'une potion rend sa cuvée et s'éteint (`cuveeDe`). LDB 23 l.76, l.100 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 75 l.280 ; VDM 21 l.42-58, l.113 ; #897 */
 export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[]; cuvee?: Cuvee } {
   const cat = get().catalogue;
   const { proprietaire, ouvrage } = chantierDe(get, garanti(pa.chantier, h.id, 'ouvrage du Test'));
@@ -424,7 +424,7 @@ export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Comba
 }
 
 /** Verse l'ingrédient exotique `ingredient` (uid) à la séance d'artefact de `h` : ses unités le quittent, sous
- *  l'Activité `def`, et sa composition ne le garde pas. ADE II 04 l.98 */
+ *  l'Activité `def`, et sa composition ne le garde pas. ADE II 21 l.98 */
 function verserLIngredient(get: Get, set: Set, h: Combatant, c: CompositionDActivite, ingredient: string, def: ActivityDef): void {
   const cat = get().catalogue;
   const faits: Applique = [];
@@ -439,7 +439,7 @@ function verserLIngredient(get: Get, set: Set, h: Combatant, c: CompositionDActi
 
 /** Une séance de l'artefact `ouvrage` de `h`, seul ou avec l'associé de `c` : chacun y dépense son Activité, l'ingrédient
  *  exotique choisi se verse (`verserLIngredient`) et allège le Savoir, puis le Savoir et le Métier se jettent, chacun par
- *  qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 04 l.94-98 */
+ *  qui le tient (`rolesDeLArtefact`), en une séquence. ADE II 21 l.94-98 */
 export function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDef, ouvrage: OuvrageEnCours, c: CompositionDActivite): void {
   const cat = get().catalogue;
   const { difficulty, id: trappingId } = garanti(ouvrage.objet, h.id, 'artefact en cours');
@@ -471,11 +471,11 @@ export function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDe
   openSequence(get, set, { title: titre(def.label), icon: def.icon, purpose: INTERLUDE_PURPOSE, steps });
 }
 
-/** Le Test du produit fini que tient chaque rôle, dans l'ordre où ils se jettent. ADE II 04 l.104 */
+/** Le Test du produit fini que tient chaque rôle, dans l'ordre où ils se jettent. ADE II 21 l.104 */
 const TESTS_DU_PRODUIT_FINI = [['savant', 'achever-la-magie'], ['artisan', 'achever-l-ouvrage']] as const;
 
 /** Les deux Tests du produit fini d'un artefact, chacun par l'auteur de son rôle : `ouvrage` les lie au héros qui le reçoit,
- *  et à l'objet s'il l'a commandé, sous ses modificateurs `mods`. ADE II 04 l.102-104 ; ADE3 11 l.19 */
+ *  et à l'objet s'il l'a commandé, sous ses modificateurs `mods`. ADE II 21 l.102-104 ; ADE3 11 l.19 */
 export function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' | 'chantier' | 'objetCommande'>, icon: CascadeStep['icon'], auteur: (role: keyof RolesDArtefact, test: TestNomme) => { actor: Combatant; test: NonNullable<CascadeStep['teste']>; titre: PlayerText; mods?: ModLine[] }, cat: Catalogue): BuiltCascadeStep[] {
   const { produitFini } = creationDArtefact(cat);
   return TESTS_DU_PRODUIT_FINI.flatMap(([role, cle]) => {
@@ -490,7 +490,7 @@ export function etapesDuProduitFini(ouvrage: Pick<CascadeStepMeta, 'ouvrageDe' |
 }
 
 /** Le produit fini de l'artefact `objet` que le héros `heroId` a commandé, jeté par les `artisans`, chacun un PNJ de carrière
- *  nommé par la sienne, né aux dés de `des`. ADE II 04 l.58, l.83, l.102 */
+ *  nommé par la sienne, né aux dés de `des`. ADE II 21 l.58, l.83, l.102 */
 export function etapesDeLaCommande(heroId: string, objet: Pick<ItemInstance, 'uid'>, artisans: CommandeDOuvrage['artisans'], des: SourceDeDes, cat: Catalogue): BuiltCascadeStep[] {
   const { icon } = garanti(activityById(creationDArtefact(cat).produitFini.id, cat), heroId, 'Activité du produit fini');
   return etapesDuProduitFini({ ouvrageDe: heroId, objetCommande: objet.uid }, icon, (role, { skill, label }) => {
@@ -514,7 +514,7 @@ const sansLesAleas = (n: Flow): Flow => (n.kind === 'effet' && n.effet.type === 
   ? { ...n, effet: { ...n.effet, ops: n.effet.ops.filter((o) => o.op !== 'rollTable' && !(o.op === 'poserDesQualites' && o.auChoix === 'defaut')) } } : n);
 
 /** Le total des deux Tests du produit fini dit ce que devient l'artefact, né chez le héros du projet ou livré à qui l'a
- *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 04 l.102-115 */
+ *  commandé : la conséquence de sa bande sur l'objet, puis ses ops sur chacun des créateurs. ADE II 21 l.102-115 */
 export const appliquerLeProduitFini: CascadeApplier = (get, set, step, _hero, sctx) => {
   const paire = paireDeLArtefact(step, sctx);
   if (!paire) return {};

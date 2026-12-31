@@ -1,4 +1,4 @@
-/** LDB 05 l.214-299 ; CRB 013 l.21-100 ; MDG 09 l.9, l.21-30 ; AA 02 l.109-128 ; VDM 03 l.17-31 */
+/** LDB 05 l.214-299 ; CRB 013 l.21-100 ; MDG 39 l.9, l.21-30 ; AA 10 l.5-24 ; VDM 14 l.17-31 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
@@ -22,7 +22,7 @@ const etendue = (portion: readonly Fourchette[]): Fourchette => ({
   max: Math.max(...portion.map((r) => r.max)),
 });
 
-/** La TABLE EFFECTIVE d'une colonne (MDG 09 l.9) : sans portion, la base ; avec, les rangées de la base
+/** La TABLE EFFECTIVE d'une colonne (MDG 39 l.9) : sans portion, la base ; avec, les rangées de la base
  *  hors de l'étendue de la portion, puis celles de la portion, triées. Lue par `carriereAuJet` et par la
  *  validation de ce fichier. */
 export function tableDeCarrieres<R extends Fourchette>(base: readonly R[], portion?: readonly R[]): R[] {
@@ -31,7 +31,7 @@ export function tableDeCarrieres<R extends Fourchette>(base: readonly R[], porti
   return [...base.filter((r) => r.max < min || r.min > max), ...portion].sort((a, b) => a.min - b.min);
 }
 
-/** Sortes d'un document du tableau (`kind`) : LDB 05 l.214 ; MDG 09 l.9 ; AA 02 l.117. */
+/** Sortes d'un document du tableau (`kind`) : LDB 05 l.214 ; MDG 39 l.9 ; AA 10 l.13. */
 const LIBELLES_DE_KIND = { colonne: 'Colonne', portion: 'Portion', variante: 'Variante' } as const;
 
 /** Un document du tableau tel que le lit l'affinage du fichier : sa charge, bornée par sa sorte
@@ -47,11 +47,11 @@ const doc = document(
   famille,
   {
     kind: enumNomme(LIBELLES_DE_KIND),
-    /** MDG 09 l.9 */
+    /** MDG 39 l.9 */
     colonne: ref('carrieresAleatoires', undefined, 'colonne').optional(),
-    /** AA 02 l.117 */
+    /** AA 10 l.13 */
     carriere: ref('career').optional(),
-    /** AA 02 l.109 ; VDM 03 l.17 */
+    /** AA 10 l.5 ; VDM 14 l.17 */
     tableauDuLdb: z.boolean().optional(),
   },
   {
@@ -101,7 +101,7 @@ const doc = document(
             if (effective.length) refus(i, 'entries', `la table de « ${base.id} » avec la portion ne couvre pas le ${formatDice(base.die)} d'un seul tenant — ${effective.join(' ; ')}${sousLeCoeur}`);
           }
         }
-        /** AA 02 l.115-128 */
+        /** AA 10 l.11-24 */
         const variantes = new Map<string, string>();
         for (const [i, d] of documents.entries()) {
           if (d.kind !== 'variante' || d.carriere === undefined) continue;

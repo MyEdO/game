@@ -95,7 +95,7 @@ describe('sceneInstance — helpers PURS (#707)', () => {
     expect(JSON.parse(JSON.stringify(out.encounters))).toEqual(SANS_CHEVAL_NI_ARCHER);
   });
 
-  it('l’état magique changé en jeu se capture et se rend, effacé compris ; inchangé, il ne se garde pas (VDM 03 l.771-787)', () => {
+  it('l’état magique changé en jeu se capture et se rend, effacé compris ; inchangé, il ne se garde pas (VDM 21 l.150-166)', () => {
     const auteur: Scene = { ...fixtureScene('s10'), magie: { phenomena: [{ id: 'pierre-gardienne-attraction' as never }] } };
     const change: Scene = { ...auteur, magie: { phenomena: [{ id: 'reserve-de-dhar' as never, pose: true, des: 100 }] } };
     const { magie: _magie, ...efface } = auteur;

@@ -1,6 +1,6 @@
 /**
  * Schéma de `etats-d-objet.json` — l'ÉTAT d'un vivre ou d'un objet (`ItemInstance.etat`), que pose l'op `poserLEtatDeLObjet` : ce qu'il
- * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.458 ; ADE3 64 l.11 ; DPG 25 l.83
+ * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 63 l.214 ; ADE3 64 l.11 ; DPG 25 l.83
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -22,11 +22,11 @@ const doc = document(
     aLAbri: z.literal(true).optional(),
     sansFlamme: z.literal(true).optional(),
     empeche: refs('etatDObjet', { min: 1 }).optional(),
-    /** VDM 12 l.424 */
+    /** VDM 75 l.318 */
     tourne: z.literal(true).optional(),
-    /** VDM 12 l.427-432 */
+    /** VDM 75 l.320-325 */
     reparation: z.number().int().min(1).max(100).optional(),
-    /** VDM 12 l.391 */
+    /** VDM 75 l.284 */
     defautARabais: ref('quality').optional(),
   },
   {

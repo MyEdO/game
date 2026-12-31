@@ -8,7 +8,7 @@ import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { addTalents, boostSkill, lanceuse } from './_casters';
 import type { TestScenario } from './_shared';
 
-/** Les Rituels d'un lieu : une pierre gardienne sur une ligne de force artificielle, et une idole inanimée. VDM 02 l.414-426, l.546-600 ; LSS 55 l.29-41 */
+/** Les Rituels d'un lieu : une pierre gardienne sur une ligne de force artificielle, et une idole inanimée. VDM 12 l.56-68, l.187-240 ; LSS 55 l.29-41 */
 const construireScene = (cat: Catalogue): Scene => ({
   ...buildScene({
     id: 'test-pierres-gardiennes',

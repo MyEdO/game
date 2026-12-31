@@ -167,7 +167,7 @@ describe('pister une bande (MyEdO/game#7875)', () => {
     expect(juge(), 'la bande cachée ne se voit pas').toBe(true);
   });
 
-  it('à l’odorat, une bande tout inodore se piste au moins à Difficile ; à la vue, ou suivie sur l’odeur d’un autre membre, non (VDM 07 l.153)', () => {
+  it('à l’odorat, une bande tout inodore se piste au moins à Difficile ; à la vue, ou suivie sur l’odeur d’un autre membre, non (VDM 43 l.28)', () => {
     const difficulte = (inodores: readonly string[], spec: string | undefined, op: object = { op: 'incomingTestMod', skills: [{ id: 'pistage' }], sense: 'odorat', auMoins: 'difficile' }) => {
       groupe();
       const x = proieEnB();

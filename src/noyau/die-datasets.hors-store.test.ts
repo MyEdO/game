@@ -25,7 +25,7 @@ describe('dés authorés des tables — câblage aux lecteurs', () => {
     const cat = catalogueDeTest({ 'critiques-de-coque.json': [documentDeCritiques('navire', 'avirons', [{ id: 'rangee-de-test', label: 'Rangée de test', min: 1, max: 6, note: 'Fixture.' }], 6)] });
     expect(deDuDocument('navire-avirons', cat)).toEqual({ n: 1, sides: 6 });
   });
-  it('le critique fluvial certain n’a aucune table à tirer (MSRC 07 l.72-94)', () => {
+  it('le critique fluvial certain n’a aucune table à tirer (MSRC 29 l.29-51)', () => {
     expect(deDuDocument('navire-fluvial-avirons')).toBeUndefined();
   });
 });

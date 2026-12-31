@@ -1,18 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { inanimateCombatant } from './inanimate';
 import { structureCombatant } from './structures';
-import { vehicleCombatant } from './vehicle';
+import { profilDeLaPiece, vehicleCombatant } from './vehicle';
+import { isOutOfAction } from './conditions';
 import { woundsFromHit } from './woundsCalc';
-import { findStructureById, findVehicleById } from '../data';
+import { findSiegeEngineById, findStructureById, findVehicleById, siegeEngines } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Weapon } from './types';
 
 /**
  * Builder UNIQUE des OBJETS INANIMÉS (`inanimateCombatant`) et ses trois saveurs :
- *  - STRUCTURE de siège (ADE II 8) — DESTRUCTIBLE, profil {E,B} ;
- *  - VÉHICULE-coque (MDG 12-13) — DESTRUCTIBLE, profil {E,B} (+ empreinte de navire) ;
- *  - ENGIN de siège INERTE (AA 10 l.136-195) — NON-DESTRUCTIBLE : 0 Blessure, immune via `woundsFromHit`.
+ *  - STRUCTURE de siège (ADE II 29) — DESTRUCTIBLE, profil {E,B} ;
+ *  - VÉHICULE-coque (MDG 54-70) — DESTRUCTIBLE, profil {E,B} (+ empreinte de navire) ;
+ *  - ENGIN de siège (AA 78 l.3-61) — DESTRUCTIBLE, profil {E,B} de sa carcasse (#1595).
  */
 
+const CATALOGUE = catalogueDuProcessus();
 const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
   label: 'arme',
   type: 'melee',
@@ -21,7 +24,7 @@ const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
   ...over,
 });
 
-describe('structureCombatant (adaptateur destructible — ADE II 8)', () => {
+describe('structureCombatant (adaptateur destructible — ADE II 29)', () => {
   it('Porte : BE 2 → E 20, Blessures 8, Atout Résistant, forme structure', () => {
     const c = structureCombatant(findStructureById('porte')!);
     expect(c.bodyShape).toBe('structure');
@@ -31,7 +34,7 @@ describe('structureCombatant (adaptateur destructible — ADE II 8)', () => {
   });
 });
 
-describe('vehicleCombatant (adaptateur destructible — MDG 12-13)', () => {
+describe('vehicleCombatant (adaptateur destructible — MDG 54-70)', () => {
   it('Barge : coque {E,B} + empreinte de coque reportée', () => {
     const v = findVehicleById('barge-fluviale')!;
     const c = vehicleCombatant(v)!;
@@ -42,20 +45,34 @@ describe('vehicleCombatant (adaptateur destructible — MDG 12-13)', () => {
   });
 });
 
-describe('inanimateCombatant — engin de siège INERTE (AA 10 l.136-195)', () => {
-  it('aucun profil à PV : Blessures 0, E 0, immune à la Psychologie, immobile', () => {
-    const c = inanimateCombatant({ id: 'e', label: 'Baliste', refId: 'baliste', bodyShape: 'engin', inert: true });
-    expect(c.inert).toBe(true);
-    expect(c.wounds.max).toBe(0);
-    expect(c.characteristics.endurance).toBe(0);
-    expect(c.bodyShape).toBe('engin');
-    expect(c.psychImmune).toBe(true);
-    expect(c.movement).toBe(0);
+describe('inanimateCombatant — engin de siège posé au sol (#1595)', () => {
+  const canon = findSiegeEngineById('canon-moyen')!;
+  const profil = profilDeLaPiece(canon, CATALOGUE);
+  const piece = () => inanimateCombatant({ id: 'e', label: canon.label, refId: canon.id, bodyShape: 'engin', hull: { e: profil.endurance, woundsB: profil.B }, inert: true });
+
+  it('chaque engin prend l’Endurance et les Blessures d’une coque de son poids', () => {
+    expect(profil).toEqual({ endurance: 50, B: 60 }); // Chariot moyen, AA 76 l.24
+    for (const engin of siegeEngines()) {
+      const { endurance, B } = profilDeLaPiece(engin, CATALOGUE);
+      expect(endurance > 0 && B > 0, engin.id).toBe(true);
+    }
   });
 
-  it('NON-DESTRUCTIBLE : `woundsFromHit` retourne 0 même pour un coup énorme (immune via `target.inert`)', () => {
-    const c = inanimateCombatant({ id: 'e', label: 'Baliste', refId: 'baliste', bodyShape: 'engin', inert: true });
-    const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'siege' }] });
-    expect(woundsFromHit(canon, c, 'corps', 999, 0, 1, undefined)).toBe(0);
+  it('immune à la Psychologie, immobile, en jeu tant qu’il lui reste des Blessures', () => {
+    const c = piece();
+    expect(c).toMatchObject({ inert: true, bodyShape: 'engin', psychImmune: true, movement: 0, wounds: { max: 60 } });
+    expect(isOutOfAction(c)).toBe(false);
+    c.wounds.current = 0;
+    expect(isOutOfAction(c)).toBe(true);
+  });
+
+  it('un coup la blesse de ses Dégâts moins son Bonus d’Endurance', () => {
+    expect(woundsFromHit(mkWeapon(), piece(), 'corps', 12, 0, 1, undefined)).toBe(7);
+  });
+
+  it('un décor visé, sans profil, ne s’abîme pas', () => {
+    const c = inanimateCombatant({ id: 'd', label: 'Caisse', refId: 'caisse', bodyShape: 'objet', inert: true });
+    expect(woundsFromHit(mkWeapon(), c, 'corps', 999, 0, 1, undefined)).toBe(0);
+    expect(isOutOfAction(c)).toBe(false);
   });
 });

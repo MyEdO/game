@@ -45,11 +45,11 @@ const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', 'gran
 const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
-/** Ce que devient l'effet voulu de la potion gâtée. VDM 12 l.187, l.281 */
+/** Ce que devient l'effet voulu de la potion gâtée. VDM 75 l.80, l.174 */
 const effetVouluSchema = enumNomme({ perdu: 'Perdu', garde: 'Gardé' });
 
 /** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.
- *  VDM 02 l.84-97 */
+ *  VDM 10 l.84-97 */
 export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile: 'Ne bouge pas', disparition: 'Disparaît' })]);
 
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
@@ -57,7 +57,7 @@ export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
  *  (`sea-events.json`), jouée par `runFlow` sous le porteur que nomme le site qui tire la rangée (`jouerLaRangee`),
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
- *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 13 l.599) ;
+ *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 68 l.37) ;
  *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
  *  `foisLeRevenu`, ce que multiplie du revenu, selon la gravité, le pot-de-vin de qui la tire ; une gravité absente se refuse. DSLF 096 l.13-18 ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
@@ -116,7 +116,7 @@ const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((vale
 
 /** La nature d'une table (`nature`) : `rencontre`, une table de rencontre de voyage, ouvre son lieu (`lieu`) et sa catégorie
  *  (`categorie`), et la famille de scène de ses conséquences ; toute autre, ni l'un ni l'autre, et la famille du monde.
- *  EDOC 08 l.182-233 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+ *  EDOC 054 l.3-54 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
 const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
   const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown; effetVoulu?: unknown }[] };
   if (table.nature === 'rencontre') return;
@@ -153,16 +153,16 @@ const doc = document(
   // L'enjeu du tirage de la table (`stake`) : son texte et la règle dont la table est l'outil. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
   // La table qu'elle remplace (`remplace`), quand sa Condition est vraie au lieu du groupe (`tableDuHeros`). Lustria 87 l.7 ; Lustria 86 l.5
   // La table qu'un héros peut tirer à la place (`auChoix`), quand sa Condition est vraie pour lui (`tablesOffertes`). ADE3 09 l.5
-  // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 08 l.186 ; CRB 076 l.183 ; Lustria 83 l.131
+  // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 054 l.7 ; CRB 076 l.183 ; Lustria 83 l.131
   // La nature `accueil` (`formeDeLAccueil`). GMB 33 l.27-31
-  // La nature `deterioration`. VDM 12 l.205-262
+  // La nature `deterioration`. VDM 75 l.98-155
   {
     kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur' }),
     borneHauteOuverte: z.boolean().optional(), borneBasseOuverte: z.boolean().optional(), stake: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun` ou de l'`expertTrouve`, le total borné aux rangées.
-     *  DSLF 084 l.13-22 ; LDB 23 l.118 */
+     *  DSLF 084 l.13-22 ; LDB 23 l.116 */
     modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet', taille: 'La taille du lieu' }).optional(),
     /** La table que le groupe tire une fois l'interlude, après les Événements de ses héros, quand `quand` est vrai au lieu du groupe ;
      *  son dé, au solde des Ambitions de `modDesAmbitions.sortes` depuis le dernier interlude, dans sa `borne`. LSS 48 l.39-48 */
@@ -193,7 +193,7 @@ const doc = document(
     rangee,
     deDeTirage: true,
     espace: { discriminant: ['kind', 'nature'], champDeCharge: 'kind', chargeParDiscriminant: { tiree: ['die'], parValeur: [] }, requisesParDiscriminant: { tiree: ['die'] } },
-    // VDM 12 l.433.
+    // VDM 75 l.326.
     affinerEntree: (entree) => formeDeLAccueil(formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree))))),
   },
 );

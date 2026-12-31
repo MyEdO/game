@@ -3,7 +3,7 @@ import { blessuresReconciliees } from '../characteristics';
 import { damageWeapon, isImprovised } from '../weaponDamage';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { armureOtee } from '../suspension';
-import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from '../corruption';
+import { attachMutation, localisationsDeLaMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from '../corruption';
 import type { Mutation } from '../corruption';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -71,7 +71,8 @@ export function attacherLaMutation(
 ): Mutation {
   return rapprocherDesMutations(c, () => {
     const inst = attachMutation(c, m, cibles, cat);
-    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
+    const lieux = localisationsDeLaMutation(inst);
+    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, ...(lieux ? { lieux, ...(c.bodyShape ? { forme: c.bodyShape } : {}) } : {}), valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
 }
@@ -124,7 +125,7 @@ export function paParMatiereA(
   });
 }
 
-/** L'objet est-il fragilisé par un enchantement ? VDM 05 l.424 */
+/** L'objet est-il fragilisé par un enchantement ? VDM 33 l.179 */
 const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.fragile);
 
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
@@ -159,7 +160,7 @@ export function degatSansRempart(items: readonly ItemInstance[], it: ItemInstanc
 }
 
 /** L'issue du premier Dégât du jour qu'ignore `it`, `intacte` d'une magie que le groupe ne connaît pas ; l'use alors
- *  (`premierDegatDuJour`), `null` s'il porte. ADE II 04 l.349, l.376 */
+ *  (`premierDegatDuJour`), `null` s'il porte. ADE II 21 l.347, l.374 */
 function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): 'epargnee' | 'intacte' | null {
   const magies = it.premierDegatDuJour ? [] : resolveQualities(it, cat).filter((q) => q.caps?.premierDegatDuJourIgnore);
   if (!magies.length) return null;
@@ -169,7 +170,7 @@ function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): 'epargnee' | '
 
 /** 1 Dégât qui menace la pièce d'armure `it` de `c` à `loc` : `userLaPieceA`, sauf le premier du jour qu'elle ignore
  *  (`ignorerLePremierDegat`), et une pièce dont le modèle tire son usure (`avantagesDuModele`), que son fait `menacee` laisse
- *  intacte ; le noyau en ouvre le dé. ADE3 27 l.21 ; ADE II 04 l.349 */
+ *  intacte ; le noyau en ouvre le dé. ADE3 27 l.21 ; ADE II 21 l.347 */
 function endommagerLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
   const ignore = ignorerLePremierDegat(it, cat);
   if (ignore) return faitDObjet(c, { armure: loc }, ignore);
@@ -194,7 +195,7 @@ export const blessuresDeCritiqueEnMoins = (c: Combatant, loc: HitLocation, cat: 
   Math.max(0, ...piecesPorteesA(c, loc, cat).map((i) => avantagesDuModele(i, cat)?.blessuresDeCritiqueEnMoins ?? 0));
 
 /** Le dommage `endommager` subi par la pièce portée `piece`, sauf si un objet porté se brise à sa place
- *  (`briseALaPlaceDeLArmure`) : rend le fait de ce qui l'a pris. ADE II 04 l.480 */
+ *  (`briseALaPlaceDeLArmure`) : rend le fait de ce qui l'a pris. ADE II 21 l.478 */
 function subirLeDommage(c: Combatant, piece: ItemInstance, endommager: () => FaitDObjet, cat: Catalogue): FaitDObjet {
   const protecteur = passifsDesObjetsPortes(c, cat).find(({ objet, ops }) => objet !== piece && ops.some((o) => o.op === 'briseALaPlaceDeLArmure'))?.objet;
   if (!protecteur) return endommager();
@@ -227,7 +228,7 @@ export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalog
   return fait;
 }
 
-/** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 ; DPG 34 l.167 */
+/** LDB 63 l.19, l.21, l.30 · EDO 82 l.27 ; DPG 34 l.167 */
 export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
   return piecesUsablesA(c, loc, cat).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) - wornArmourPoints(armureOtee(c) ? [] : c.items ?? [], undefined, cat)[loc] > 0;
 }
@@ -258,7 +259,7 @@ function userLArmurePlate(c: Combatant, loc: HitLocation, cat: Catalogue): boole
   return true;
 }
 
-/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
+/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO 82 l.27 */
 function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): boolean {
   const derivee = armureDerivee(c);
   if (derivee && userLePADeMutation(c, loc, 'deviable')) {
@@ -317,13 +318,13 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   return { faits, uids: [...uids] };
 }
 
-/** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
+/** 1 Dégât à l'objet d'arme `it` (LDB 62 l.133, l.260). L'appelant re-dérive les armes tenues. */
 function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
   return ignorerLePremierDegat(it, cat) ?? degatALArme(it, cat);
 }
 
-/** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.135, l.262 */
+/** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.133, l.260 */
 function degatALArme(it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
   const deja = !!it.destroyed;
   if (estFragile(it) || it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
@@ -331,7 +332,7 @@ function degatALArme(it: ItemInstance, cat: Catalogue): 'usee' | 'brisee' {
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }
 
-/** LDB 62 l.135, l.262 ; LDB 14 l.155 */
+/** LDB 62 l.133, l.260 ; LDB 14 l.153 */
 export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (weapon.natural || isUnarmed(weapon)) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
@@ -353,12 +354,12 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
 
 type UsureDArmure = Extract<GameOp, { op: 'damageArmour' }>;
 
-/** Les Localisations où l'op `visee` userait l'armure de `c` (`armureAUser`). VDM 11 l.507 */
+/** Les Localisations où l'op `visee` userait l'armure de `c` (`armureAUser`). VDM 69 l.269 */
 export const armuresAUser = (c: Combatant, visee: UsureDArmure, cat: Catalogue): HitLocation[] => LOCALISATIONS_DE_COUP.filter((loc) => armureAUser(c, visee, cat, undefined, loc));
 
 /** L'armure que l'op `visee` userait chez `c` : l'exemplaire porteur de l'effet, même rangé, sinon la première pièce portée, qui protège
  *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait , à la seule `lieu` si elle est dite ; `undefined` sans rien à user.
- *  LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.507 */
+ *  LDB 47 l.236 ; TOS 20 l.9 ; VDM 69 l.269 */
 export function armureAUser(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
     if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
@@ -388,7 +389,7 @@ export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' 
 }
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
- *  LDB 47 l.238 ; VDM 05 l.339, l.422 */
+ *  LDB 47 l.236 ; VDM 33 l.96, l.177 */
 export function deLaMatiereVisee(it: { matiere?: MatiereDObjet; subType?: ItemInstance['subType'] }, visee: FiltreDObjet['matiere'], cat: Catalogue): boolean {
   const m = it.matiere ?? matiereDuGroupe(it.subType, cat);
   return visee === undefined || (visee === 'nonMetal' ? m !== 'metal' : m === visee || (visee === 'organique' && (m === 'leather' || m === 'peau')));
@@ -437,7 +438,7 @@ export function enVersionMetallique(it: ItemInstance, resolveTrapping: TrappingR
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.423 ; VDM 05 l.327, l.422 ; VDM 08 l.482 ; CRB 071 l.444 */
+ *  comme un seul objet. La Bourse pleine est de valeur (DSLF 018 l.49). LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const duGroupe = (it: { subType?: string }): boolean => vise.groupe === undefined || it.subType === vise.groupe.id;
@@ -476,19 +477,19 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
   return faitDObjet(c, objet, 'brisee');
 }
 
-/** Une unité de l'objet `uid` de `c` se consume ou se détruit, dite dans `a` sous `source` : elle sort (`retirerLesUnites`) ; habitée, elle reste, brisée. VDM 12 l.742, l.745 */
+/** Une unité de l'objet `uid` de `c` se consume ou se détruit, dite dans `a` sous `source` : elle sort (`retirerLesUnites`) ; habitée, elle reste, brisée. VDM 77 l.26, l.29 */
 export function consumerLObjet(c: Combatant, uid: string, a: Applique, source: SourceDuFait | undefined, cat: Catalogue): void {
   const brise = c.items?.some((i) => i.uid === uid && i.etat?.esprit !== undefined) ? detruireLObjetVise(c, uid, cat) : null;
   if (brise) a.push(entreeDeFait(c, brise, source));
   else retirerLesUnites(c, { [uid]: 1 }, a, source, cat);
 }
 
-/** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 11 l.507 */
+/** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 69 l.269 */
 export const objetsDissous = (c: Combatant, vise: FiltreDObjet, cat: Catalogue): string[] =>
   objetsVisables(c, vise, cat).flatMap((o) => (o.lieu === 'surLui' ? [] : [o.uid]));
 
 /** Vide les contenants `uids` de `c` de ce qui n'est pas détruit : il tombe (`tombe`), quitte `c` et se rend, ou reste à `c`, en vrac.
- *  VDM 11 l.507 */
+ *  VDM 69 l.269 */
 export function viderLesContenants(c: Combatant, uids: readonly string[], tombe: boolean, cat: Catalogue): ItemInstance[] {
   const contenu = (c.items ?? []).filter((it) => it.inside !== undefined && uids.includes(it.inside) && !uids.includes(it.uid));
   for (const it of contenu) it.inside = undefined;
@@ -498,7 +499,7 @@ export function viderLesContenants(c: Combatant, uids: readonly string[], tombe:
   return contenu;
 }
 
-/** À la seule `lieu` si elle est dite : VDM 11 l.507. LDB 47 l.238 ; TOS 20 l.9 */
+/** À la seule `lieu` si elle est dite : VDM 69 l.269. LDB 47 l.236 ; TOS 20 l.9 */
 export function userLArmure(c: Combatant, visee: UsureDArmure, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string, lieu?: HitLocation): FaitDObjet | null {
   const armure = armureAUser(c, visee, cat, exemplaire, lieu);
   if (!armure) return null;

@@ -96,7 +96,7 @@ describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 
   });
 });
 
-it('l’ordre d’aller par les eaux éprouve l’Aquaphobe de la compagnie : réussi, il est donné ; raté, il se ferme ; à pied, rien (VDM 10 l.142)', () => {
+it('l’ordre d’aller par les eaux éprouve l’Aquaphobe de la compagnie : réussi, il est donné ; raté, il se ferme ; à pied, rien (VDM 61 l.21)', () => {
   const ordonne = (route: (carte: WorldMap) => WorldMap, mode: string, de: number) => {
     const o = lancerSur(route(carteDuChemin(12)), JEU_D_UN_JOUR);
     const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
@@ -387,7 +387,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
-  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 57 l.36 ; LDB 09 l.554)', (giteEtCouvert, faim, campent) => {
+  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 57 l.36 ; LDB 09 l.552)', (giteEtCouvert, faim, campent) => {
     const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, giteEtCouvert }));
     const o = lancerSur(carteAAuberge(Y, true), jeuDuTour);
     const { m } = guildeDe(o);

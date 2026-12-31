@@ -44,7 +44,7 @@ const vautPour = (o: Extract<OpPassive, { op: 'percer' }>, cible: Combatant, cat
 const cachesDeLEffet = (e: ActiveEffect) =>
   (e.passive ?? []).flatMap((o) => (o.op === 'tantQue' ? o.passive : [o])).flatMap((o) => (o.op === 'inapercu' && cacheLeCorps(o) ? [o] : []));
 
-/** Ce qui farde l'apparence d'un corps visible, et que son op laisse déceler. EDOC 13 l.288 */
+/** Ce qui farde l'apparence d'un corps visible, et que son op laisse déceler. EDOC 103 l.27 */
 const fardsDeLEffet = (e: ActiveEffect): Inapercu[] => (e.passive ?? []).flatMap((o) => (o.op === 'inapercu' && o.forme === 'sansTache' && o.reperage ? [o] : []));
 
 /** La marque que garde l'observateur d'avoir repéré `cible` sous un `cache` qu'aucun effet ne porte : un Trait, une aura, une zone. */
@@ -65,31 +65,31 @@ function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
 export type VapeursPercees = 'naturelles' | 'toutes';
 
-/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 04 l.447 ; MDG 06 l.261 ; DPG 34 l.183 */
+/** Les vapeurs que perce le regard de `c` (op `percer`, sans Test), `null` pour aucune. VDM 27 l.183 ; MDG 29 l.130 ; DPG 34 l.183 */
 export function vapeursPercees(c: Combatant, cat: Catalogue): VapeursPercees | null {
   const quoi = ops(c, 'percer', cat).flatMap((o) => (o.test ? [] : o.quoi));
   return quoi.includes('vapeurMagique') ? 'toutes' : quoi.includes('fumee') ? 'naturelles' : null;
 }
 
-/** Le Test au prix duquel `c` perce l'obscurité magique (op `percer`), absent sans lui. VDM 04 l.447 */
+/** Le Test au prix duquel `c` perce l'obscurité magique (op `percer`), absent sans lui. VDM 27 l.183 */
 export const testDesTenebres = (c: Combatant, cat: Catalogue): TestDeReperage | undefined =>
   ops(c, 'percer', cat).find((o) => o.test && o.quoi.includes('tenebres'))?.test;
 
 /** La marque que garde `c` d'avoir percé les ténèbres posées par le lancer de `casterId`. */
 const marqueDesTenebres = (casterId: string): string => `tenebres-percees:${casterId}`;
 
-/** `c`, qui ne perce l'obscurité magique qu'au prix d'un Test, l'a-t-il encore à réussir contre celle de `casterId` ? VDM 04 l.447 */
+/** `c`, qui ne perce l'obscurité magique qu'au prix d'un Test, l'a-t-il encore à réussir contre celle de `casterId` ? VDM 27 l.183 */
 export const tenebresAPercer = (c: Combatant, casterId: string | undefined, cat: Catalogue): boolean =>
   !!testDesTenebres(c, cat) && !(c.activeEffects ?? []).some((e) => e.effectId === marqueDesTenebres(casterId ?? ''));
 
-/** `c` a percé les ténèbres de `casterId`, jusqu'à la fin de la rencontre. VDM 04 l.447 */
+/** `c` a percé les ténèbres de `casterId`, jusqu'à la fin de la rencontre. VDM 27 l.183 */
 export function percerLesTenebres(c: Combatant, casterId: string, cat: Catalogue): void {
   (c.activeEffects ??= []).push(marqueDObservateur(marqueDesTenebres(casterId), cat));
 }
 
 /** Ce qui cache `cible`, ou farde l'apparence de l'adversaire qu'il voit (`fardsDeLEffet`), et que `observateur` peut encore percer par un Test : un de ses effets (`ActiveEffect.repereePar`), ou ce
  *  qu'elle tient d'un Trait, d'une aura ou d'une zone ; et les Tests que lui ouvrent leur op `inapercu` ou son op `percer`.
- *  CRB 071 l.565-571 ; EDOC 13 l.288 ; LDB 48 l.625-637 ; VDM 04 l.447 ; ADE3 71 l.81 */
+ *  CRB 071 l.565-571 ; EDOC 103 l.27 ; LDB 48 l.623-635 ; VDM 27 l.183 ; ADE3 71 l.81 */
 export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: Catalogue): { effet?: ActiveEffect; tests: TestDeReperage[] }[] {
   const visible = apercoit(observateur, cible, cat, 'adversaire');
   if (visible && campOf(observateur) === campOf(cible)) return [];
@@ -111,7 +111,7 @@ export const decelableEnEmbuscade = (observateur: Combatant, cible: Combatant, c
   || ops(cible, 'inapercu', cat).filter(cacheLeCorps).every((o) => !o.embusqueSaufTalent || !trompe(o, observateur, cat) || effectiveTalents(observateur, cat).some((x) => x.talentId === o.embusqueSaufTalent!.id));
 
 /** `observateur` a repéré `cible` : chaque effet qui la cache le retient (`repereePar`), et lui-même, jusqu'à la fin de la rencontre,
- *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 12 l.554 */
+ *  ce qu'elle tient d'ailleurs (`marqueDeReperage`). VDM 75 l.447 */
 export function reperer(observateur: Combatant, cible: Combatant, cat: Catalogue): void {
   for (const { effet } of reperagesOuverts(observateur, cible, cat)) {
     if (effet) effet.repereePar = [...(effet.repereePar ?? []), observateur.id];
@@ -133,8 +133,8 @@ export function demasquer(victime: Combatant, auteur: Combatant): void {
 }
 
 /** `observateur` aperçoit-il `cible`, la Ligne de Vue mise à part ? `comme` : son `corps`, qu'un leurre laisse voir ; un
- *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.625-637 ;
- *  VDM 04 l.447 ; VDM 08 l.259-272 ; VDM 12 l.554 */
+ *  `adversaire` à viser ; ou `net`, sans le malus d'un invisible repéré. Le même camp s'aperçoit toujours. LDB 48 l.623-635 ;
+ *  VDM 27 l.183 ; VDM 51 l.21-34 ; VDM 75 l.447 */
 export function apercoit(
   observateur: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), comme: 'corps' | 'adversaire' | 'net' = 'corps',
 ): boolean {

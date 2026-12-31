@@ -235,7 +235,7 @@ export const prixDuSort = (c: Combatant, id: string, cat: Catalogue): number | n
 export const nomDeCreature = (id: string, cat: Catalogue): string => entreeDe('creatures', id, cat)?.label ?? id;
 
 /** Les sorts ou miracles que le Talent `talent` spécialisé en `spec` ouvre (`talentOuvre`), du domaine ou culte `spec`
- *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.309 */
+ *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.307 */
 export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): string[] => {
   const kind = castingKindOf(talent, cat)!;
   return collectionDuCatalogue('spells', cat).filter((s) => talentOuvre({ kind, spec }, s, cat) && !s.ventsDeMagie && (s.famille !== 'arcane' || !s.domain || s.domain.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);

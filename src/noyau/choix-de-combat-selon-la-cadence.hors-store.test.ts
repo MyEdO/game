@@ -1,7 +1,7 @@
 /**
  * LES CHOIX DE COMBAT SELON LA CADENCE (#7854) : en Rapide, chaque choix d'un porteur tenu par un siège attend le joueur ; en
- * Auto, aucun ne l'attend. LDB 10 l.251-255 ; LDB 14 l.161 ; LDB 47 l.311 ; LDB 71 l.35 ; LDB 85 l.213 ; VDM 06 l.427 ;
- * VDM 10 l.320 ; HEPG 30 ; SWC 05
+ * Auto, aucun ne l'attend. LDB 10 l.249-253 ; LDB 14 l.159 ; LDB 47 l.309 ; LDB 71 l.35 ; LDB 85 l.213 ; VDM 39 l.186 ;
+ * VDM 63 l.78 ; HEPG 30 ; SWC 05
  */
 import { describe, expect, it } from 'vitest';
 import type { ManeuverDef } from '../data';
@@ -49,7 +49,7 @@ const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de f
 
 const CAS: readonly Cas[] = [
   { nom: 'la Cible d’un Trait acquis', kind: 'cibleAcquise',
-    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('orque'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
+    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('peau-verte'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
   { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', who: { auChoix: { count: 1 } }, faire: blesse(1) }) },
   { nom: 'l’option d’un effet', kind: 'choixDeclenche',
     jouer: (c) => jouerLeFlow(c, { kind: 'choix', invite: 'Frapper ?', options: [{ id: 'oui', label: 'Oui', flow: blesse(1) }, { id: 'non', label: 'Non' }] }) },

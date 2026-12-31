@@ -1,4 +1,4 @@
-/** VDM 12 l.794-904 : le `skillMod` d'une arme vaut pour la Spécialisation qu'il nomme, au Test comme à l'attaque. */
+/** VDM 78 l.21-121 : le `skillMod` d'une arme vaut pour la Spécialisation qu'il nomme, au Test comme à l'attaque. */
 import { describe, expect, it } from 'vitest';
 import { combatValue, combatValueModParts } from './combat';
 import { testValue } from './skills';

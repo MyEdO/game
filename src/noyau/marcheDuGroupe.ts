@@ -56,7 +56,7 @@ import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Combatant } from '../engine/types';
 
-/** L'épaisseur (m) du seuil d'une porte bâtie : celle d'un mur de zone. LDB 48 l.286 */
+/** L'épaisseur (m) du seuil d'une porte bâtie : celle d'un mur de zone. LDB 48 l.284 */
 const EPAISSEUR_D_UN_SEUIL_M = 1;
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
@@ -87,7 +87,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   bus.emit(EVT.SCENE_DIRTY);
   const meneur = meneurDuMonde(get());
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
-  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 04 l.386-393
+  if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 27 l.122-129
   if (meneur && !memeCase(from, pt)) emettreLeDeplacement(get, set, meneur);
   eprouverLeSeuil(get, set, scene, [from, pt]);
   eclairerLesPassages(get, set);
@@ -183,7 +183,7 @@ export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'bat
 export interface AccesVers { id: IdDePorte; kind: RoomPortal['kind']; seuil: PoseDeZone; audela: string[] }
 
 /** Les accès du groupe (`portesDuMobile`) que passe, chaque porte poussée, son plus court chemin vers l'un de `corps`. Le seuil est la case d'où
- *  le groupe y entre, ou l'ouverture d'une porte bâtie. VDM 02 l.571 ; valeur maison, #6925 */
+ *  le groupe y entre, ou l'ouverture d'une porte bâtie. VDM 12 l.211 ; valeur maison, #6925 */
 export function accesVers(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>, corps: readonly { id: string; pos: Pt }[]): AccesVers[] {
   const { scene, partyPos, party } = s, cat = catalogueDu(s);
   if (!scene || !corps.length) return [];
@@ -223,7 +223,7 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
   return 'refus' in tour ? refusDuTour(tour) : null;
 }
 
-/** Ce qui défend au mobile du monde de manier des volets : en combat, une Action qu'il n'a plus à donner. MDG 12 l.364 */
+/** Ce qui défend au mobile du monde de manier des volets : en combat, une Action qu'il n'a plus à donner. MDG 56 l.168 */
 export function refusDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
   const actif = s.battle && activeCombatant(s.battle);
   return actif ? refusActionIndisponible(s.battle!, actif, catalogueDu(s)) ?? refusVerrouDAction(actif, catalogueDu(s)) ?? refusPriereImposee(actif) : null;

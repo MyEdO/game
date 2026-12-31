@@ -1,7 +1,7 @@
 /**
  * « Rencontres du Reik » : un voyage en barge de Kemperbad à Grissenwald et sur le Stir, sa table de rencontres et celle de
- * l'écluse, la Couronne Rouge aperçue sur la berge, les incendiaires du quai et la Maria Borger. MSR 04 l.39-53 ; MSR 05 l.7 ;
- * MSR 06 l.40-48 ; MSRC 05 l.59-186 ; MSRC 06 l.87-130 ; MSRC 10 ; MyEdO/game#6595
+ * l'écluse, la Couronne Rouge aperçue sur la berge, les incendiaires du quai et la Maria Borger. MSR 19 l.28-42 ; MSR 25 l.7 ;
+ * MSR 40 l.3-11 ; MSRC 15 ; MSRC 16 ; MSRC 17 ; MSRC 18 l.3-9 ; MSRC 25 l.3-45 ; MSRC 37 ; MyEdO/game#6595
  *
  * Valeurs d'adaptation : la Couronne Rouge au premier jour et la Maria Borger au premier jour du
  * Stir ; 120 km de Kemperbad à Grissenwald, 10 jusqu'à l'écluse ; le bateau laissé sans garde perd la moitié de ses Blessures.
@@ -18,7 +18,7 @@ export const COURONNE_ROUGE = 'couronne-rouge-croisee';
 const NUIT_PASSEE = 'nuit-de-kemperbad-passee';
 const VEHICULE = 'barge-fluviale' as const;
 
-/** L'apothicaire à la barre, qui sait lire le fleuve. MSRC 06 l.93, l.118 */
+/** L'apothicaire à la barre, qui sait lire le fleuve. MSRC 25 l.9, l.33 */
 function batelier(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const heros = herosDeScenario(idNeuf, 'apothicaire');
   renforcerCompetence(heros, 'voile', 40, 'chaland', cat);
@@ -26,7 +26,7 @@ function batelier(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   return heros;
 }
 
-/** Le prêtre, qui sait nommer une morsure et lire un blason. MSRC 05 l.81, l.94 */
+/** Le prêtre, qui sait nommer une morsure et lire un blason. MSRC 15 l.25 ; MSRC 16 l.5 */
 function erudit(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const heros = herosDeScenario(idNeuf, 'pretre');
   renforcerCompetence(heros, 'savoir', 20, 'mort-vivant', cat);
@@ -34,7 +34,7 @@ function erudit(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   return heros;
 }
 
-/** Le quai de Kemperbad, où deux loubards viennent la nuit brûler le bateau. MSR 04 l.49-53 */
+/** Le quai de Kemperbad, où deux loubards viennent la nuit brûler le bateau. MSR 19 l.38-42 */
 const construireQuai = (cat: Catalogue, brulure: number): Scene => bergeDuReik({
   id: QUAI, label: 'Kemperbad, les quais', barge: 'Votre barge',
   startMessage: { texte: 'Votre barge est à quai. Ouvrez la carte pour descendre vers Grissenwald ou remonter le Stir : le dé du jour y fait une rencontre à 8, l’écluse a les siennes ; si des cavaliers vous ont vus sur le fleuve, revenez passer une nuit ici.' },
@@ -73,7 +73,7 @@ const construireQuai = (cat: Catalogue, brulure: number): Scene => bergeDuReik({
   }],
 }, cat);
 
-/** La rive où passent les deux cavaliers de la Couronne Rouge. MSR 04 l.43-47 */
+/** La rive où passent les deux cavaliers de la Couronne Rouge. MSR 19 l.32-36 */
 const construireCavaliers = (cat: Catalogue): Scene => {
   const cavaliers = [{ id: 'cavalier', label: 'Voyageur au chapeau', x: 11 }, { id: 'cavaliere', label: 'Voyageuse', x: 12 }];
   const partir = cavaliers.map(({ id, x }) => ({ type: 'moveEntity' as const, id: { id }, to: { x, y: 11 }, remove: true }));
@@ -111,7 +111,7 @@ const construireEmbuscade = (cat: Catalogue): Scene => bergeDuReik({
 const construireHalte = (id: string, label: string, cat: Catalogue): Scene =>
   bergeDuReik({ id, label, barge: 'Votre barge', startMessage: { texte: `${label}. (Reprenez la carte pour repartir.)` } }, cat);
 
-/** Le Stir remonté : le Mouvement de 8 de la barge moins un quart, le malus de ses eaux, et le chemin qu'elle y fait en six jours. MSR 06 l.46-48 */
+/** Le Stir remonté : le Mouvement de 8 de la barge moins un quart, le malus de ses eaux, et le chemin qu'elle y fait en six jours. MSR 40 l.9-11 */
 const VITESSE_DU_STIR = 6, MALUS_DU_STIR = -10, KM_DU_STIR = 216;
 
 const construireCarte = () => {
@@ -137,7 +137,7 @@ const construireCarte = () => {
       },
       {
         id: 'r-stir', a: { id: 'ecluse-du-stir' }, b: { id: 'haut-stir' }, km: KM_DU_STIR, ...commun,
-        navPenalty: MALUS_DU_STIR, speed: { [VEHICULE]: VITESSE_DU_STIR }, provenances: { speed: { source: { book: 'mort-sur-le-reik', page: 55, note: 'MSR 06 l.46' } } },
+        navPenalty: MALUS_DU_STIR, speed: { [VEHICULE]: VITESSE_DU_STIR }, provenances: { speed: { source: { book: 'mort-sur-le-reik', page: 55, note: 'MSR 40 l.9' } } },
         perils: [{
           label: 'Une barge en détresse', chance: 100, when: { kind: 'flag', expr: `!${CROISEE}` },
           effects: [{ type: 'setFlag', flag: CROISEE }, { type: 'transition', scene: { id: MARIA_BORGER } }],

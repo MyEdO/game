@@ -1,6 +1,6 @@
 /**
- * Ce qu'un sort révèle (`reveler`), et les objets qu'il altère (`prixFeint`, `horsDuMonde`) ou vise au sol. #6255 ; VDM 05 l.353 ;
- * VDM 04 l.540 ; LDB 50 l.23 ; LDB 43 l.22, l.291 ; ISS 13 l.37-39 ; VDM 08 l.476-484
+ * Ce qu'un sort révèle (`reveler`), et les objets qu'il altère (`prixFeint`, `horsDuMonde`) ou vise au sol. #6255 ; VDM 33 l.110 ;
+ * VDM 27 l.272 ; LDB 50 l.23 ; LDB 43 l.22, l.291 ; ISS 13 l.37-39 ; VDM 51 l.238-246
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -265,7 +265,7 @@ describe('`reveler` un indice', () => {
   });
 });
 
-describe('`mort` et `meteo` : ADE II 02 l.826 ; VDM 09 l.464 ; ISS 12 l.33-35', () => {
+describe('`mort` et `meteo` : ADE II 13 l.73 ; VDM 57 l.228 ; ISS 12 l.33-35', () => {
   const MOIS = 40 * 24 * 60;
   const defunt = (id: string, x: number, a: number, over: Partial<Combatant> = {}) =>
     pion(id, 'ennemis', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });

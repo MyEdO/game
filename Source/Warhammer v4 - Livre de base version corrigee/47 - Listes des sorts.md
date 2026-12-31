@@ -143,9 +143,7 @@ La cible gagne un État *Aveuglé*, puis un autre État *Aveuglé* au début de 
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Vous téléportez un petit objet – pas plus gros que votre poing –
-
-proche de votre personne entre vos mains.
+Vous téléportez un petit objet – pas plus gros que votre poing – proche de votre personne entre vos mains.
 
 # **Feux follets**
 
@@ -496,9 +494,7 @@ Vous vous enveloppez d'une magie protectrice, gagnez le Trait de créature Prote
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Vous vous imprégnez de magie, donnant à votre sang une puissance effroyable. Vous gagnez le Trait de créature Sang
-
-corrosif (voir page 341).
+Vous vous imprégnez de magie, donnant à votre sang une puissance effroyable. Vous gagnez le Trait de créature Sang corrosif (voir page 341).
 
 # **Souffle**
 
@@ -514,9 +510,7 @@ Vous effectuez immédiatement une attaque de Souffle, comme si vous aviez dépen
 
 **Portée :** Vous **Cible :** Vous
 
-**Durée :** Instantané En utilisant la magie, vous pouvez vous téléporter jusqu'à une
-
-distance en mètres égale à votre Bonus de Force Mentale. Ce déplacement vous permet de traverser des espaces, d'éviter des dangers et des pièges et d'ignorer les obstacles. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Bonus de Force Mentale.
+**Durée :** Instantané En utilisant la magie, vous pouvez vous téléporter jusqu'à une distance en mètres égale à votre Bonus de Force Mentale. Ce déplacement vous permet de traverser des espaces, d'éviter des dangers et des pièges et d'ignorer les obstacles. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Bonus de Force Mentale.
 
 # **Terrifiant**
 
@@ -534,6 +528,4 @@ Vous gagnez le Trait de créature *Terreur 1* (voir page 343).
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Vous renforcez votre Seconde vue pour aider vos sens ordinaires. Tant que le Sort est actif, vous gagnez le Trait de
-
-créature Infravision (voir page 340).
+Vous renforcez votre Seconde vue pour aider vos sens ordinaires. Tant que le Sort est actif, vous gagnez le Trait de créature Infravision (voir page 340).

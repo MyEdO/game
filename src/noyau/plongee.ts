@@ -1,7 +1,7 @@
 /**
  * LA PLONGÉE D'UN VÉHICULE : l'ordre de plonger ou de remonter, qui prend effet en fin de Round, la remontée qu'un effet
  * force, l'équipage qui sent venir la limite de la coque, et la plongée d'une traversée, par pas de dix minutes, celle du navire ou
- * d'une coque qu'il porte et met à l'eau. DPG 30 l.107-119 ; MDG 04 l.142-150 ; #7491
+ * d'une coque qu'il porte et met à l'eau. DPG 30 l.107-119 ; MDG 21 l.31-39 ; #7491
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -37,6 +37,7 @@ import { eauxDeLaPlongee, motifDeSeparation, poserLAltitude, shipOfCrew, transla
 import type { CascadeStep } from './pendings/cascade';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { coqueDuNavireDeCampagne, persistHullWounds } from './voyageEnMer/coque';
+import { vogueDeNuit } from './voyageEnMer/croisiere';
 import { millesDeCroisiere } from './voyageEnMer/traversee';
 import { navigationDuNavire, propulsionEnJeu } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -54,11 +55,11 @@ const PAS_DE_PLONGEE = 10;
 
 type Etat = Pick<Jeu, 'battle' | 'scene'> & Partial<CatalogueDeLaPartie>;
 
-/** Le véhicule `vehicleId` n'avance-t-il par aucune de ses propulsions : un câble le tient ? MDG 04 l.142-150 */
+/** Le véhicule `vehicleId` n'avance-t-il par aucune de ses propulsions : un câble le tient ? MDG 21 l.31-39 */
 const tenuParUnCable = (vehicleId: string | undefined, cat: Catalogue): boolean => !!entreeDe('vehicles', vehicleId, cat)?.propulsions?.every(({ m }) => m === 0);
 
 /** La coque que mène `active`, elle-même ou celle qui le porte, si son véhicule plonge ; sinon celle de son camp que la sienne touche et
- *  descend au bout de son câble (`tenuParUnCable`, valeur maison). DPG 30 l.107 ; MDG 04 l.142-150 */
+ *  descend au bout de son câble (`tenuParUnCable`, valeur maison). DPG 30 l.107 ; MDG 21 l.31-39 */
 export function coqueQuiPlonge(battle: Pick<BattleState, 'combatants'>, active: Combatant, cat: Catalogue): Combatant | undefined {
   const bord = [active, shipOfCrew(battle.combatants, active.id)].filter((c) => !!c && isVehicle(c)), plonge = (c: Combatant | undefined) => !!c && !!voieDePlongee(c.creatureId, cat);
   const coque = bord.find(plonge) ?? battle.combatants.find((c) => isVehicle(c) && plonge(c) && tenuParUnCable(c.creatureId, cat)
@@ -196,12 +197,12 @@ function choixDeRemonter(get: Get, coque: Combatant, qui: string): BuiltCascadeS
 
 // ── En mer, par pas de dix minutes ───────────────────────────────────────────────────────────────
 
-/** Le véhicule qui plonge que le groupe a avec lui sur le navire de campagne, sa coque encore entière. MDG 04 l.142-150 */
+/** Le véhicule qui plonge que le groupe a avec lui sur le navire de campagne, sa coque encore entière. MDG 21 l.31-39 */
 const plongeurEmbarque = (s: EtatDePlongee, cat: Catalogue): VehiculePossede | undefined => s.possessions.find((p): p is VehiculePossede =>
   p.nature === 'vehicule' && !p.destroyed && !!voieDePlongee(p.vehicleId, cat) && p.wounds?.current !== 0 && possessionLaOuEstLeGroupe(s, p));
 
 /** Ce qui plonge en mer : le navire de campagne, sinon la coque qu'il a mise à l'eau, sinon le véhicule qu'il porte (`plongeurEmbarque`) ;
- *  `null` : rien ne plonge. DPG 30 l.107 ; MDG 04 l.142-150 */
+ *  `null` : rien ne plonge. DPG 30 l.107 ; MDG 21 l.31-39 */
 export function plongeurEnMer(s: EtatDePlongee): { coque: Combatant } | { embarque: VehiculePossede } | null {
   const cat = catalogueDu(s), navire = coqueDuNavireDeCampagne(s.travelPlan, s.vessel);
   if (!navire || !s.travelPlan?.sea) return null;
@@ -218,7 +219,7 @@ export function refusDePlongerEnMer(s: EtatDePlongee & Pick<Jeu, 'battle' | 'pen
   return s.battle || s.pendingCascade ? { motif: 'mainTenue' } : null;
 }
 
-/** Met à l'eau le véhicule embarqué `p` : ceux du groupe qui sont en état y montent, à ses places. MDG 04 l.142-150 */
+/** Met à l'eau le véhicule embarqué `p` : ceux du groupe qui sont en état y montent, à ses places. MDG 21 l.31-39 */
 function mettreALEau(get: Get, set: SetFn, p: VehiculePossede): Combatant {
   const { catalogue, party } = get(), plan = garanti(get().travelPlan, p.uid, 'traversée de la plongée');
   const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), camp: 'groupe', crewIds: equipageApte(party).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
@@ -228,14 +229,14 @@ function mettreALEau(get: Get, set: SetFn, p: VehiculePossede): Combatant {
 
 const placesDe = (vehicleId: string | undefined, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.bords?.reduce((n, b) => n + b.places, 0) ?? Infinity;
 
-/** Hisse à bord la coque mise à l'eau, dans l'état qu'elle a (`persistHullWounds`). MDG 04 l.142-150 */
+/** Hisse à bord la coque mise à l'eau, dans l'état qu'elle a (`persistHullWounds`). MDG 21 l.31-39 */
 function hisserABord(get: Get, set: SetFn, coque: Combatant): void {
   persistHullWounds(get, set, coque);
   const { aLEau: _hissee, ...plan } = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
   set({ travelPlan: plan });
 }
 
-/** À la surface, ceux du groupe qui montent dans la coque mise à l'eau ou en descendent, au choix du joueur, à ses places. MDG 04 l.142-150 */
+/** À la surface, ceux du groupe qui montent dans la coque mise à l'eau ou en descendent, au choix du joueur, à ses places. MDG 21 l.31-39 */
 function embarquements(get: Get, coque: Combatant): { key: string; label: PlayerText }[] {
   const { travelPlan, party, catalogue } = get(), abord = coque.crewIds ?? [];
   if (coque !== travelPlan?.aLEau || coque.altitude) return [];
@@ -275,12 +276,12 @@ function plongerEnMer(get: Get, set: SetFn): void {
 export const creerActionsDeLaPlongee = (get: Get, set: SetFn) => ({ plongerEnMer: () => plongerEnMer(get, set) });
 
 /** Un pas sous l'eau : la route de la coque à son Mouvement de plongée, puis dix minutes au plus, moins quand l'air s'épuise avant, un
- *  Round à la fois sans air. DPG 30 l.115-119 ; MDG 15 l.57-70 */
+ *  Round à la fois sans air. DPG 30 l.115-119 ; MDG 78 l.56-69 */
 function faireUnPas(get: Get, set: SetFn, coque: Combatant): BuiltCascadeStep[] {
   const minutes = reserveEpuisee(get()) ? 1 : pasDeLaReserve(get, PAS_DE_PLONGEE);
   const { catalogue } = get(), plan = garanti(get().travelPlan, coque.id, 'traversée de la plongée');
   const { m, avarie } = propulsionEnJeu(get, coque);
-  const milles = avarie.bloque ? 0 : (millesDeCroisiere(mApresAvarie(m, avarie), catalogue) * minutes) / MINUTES_PER_DAY;
+  const milles = avarie.bloque ? 0 : (millesDeCroisiere(mApresAvarie(m, avarie), vogueDeNuit(get, coque), catalogue) * minutes) / MINUTES_PER_DAY;
   set({ travelPlan: { ...plan, kmDone: Math.min(plan.km, plan.kmDone + milles) } });
   return avancerLeTrajet(get, minutes, 'plongee');
 }

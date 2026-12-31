@@ -1,5 +1,5 @@
-/** Schéma de `localisations-de-coque.json` — où porte un coup sur une coque : MDG 13 l.569-582 ; MSRC 07 l.48-70 ;
- *  MDG 12 l.313-354 ; MSRC 12 l.255-265. */
+/** Schéma de `localisations-de-coque.json` — où porte un coup sur une coque : MDG 68 l.7-20 ; MSRC 29 l.7-27 ;
+ *  MDG 56 l.117-158 ; MSRC 39 l.248-258. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 
@@ -10,9 +10,9 @@ const doc = document(
   'localisations-de-coque',
   famille,
   {
-    /** MDG 13 l.582 ; MSRC 07 l.70 */
+    /** MDG 68 l.20 ; MSRC 29 l.27 */
     frappeEquipage: z.literal(true).optional(),
-    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    /** MDG 56 l.117 ; MSRC 39 l.248 */
     ebranleLeMoteur: z.literal(true).optional(),
     /** EW 19 l.120 */
     nonVisable: z.literal(true).optional(),

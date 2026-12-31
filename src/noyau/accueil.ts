@@ -30,7 +30,7 @@ import { etablissementDeLaScene, regionsDe, type PlaceService } from './worldMap
 
 /** L'accueil du groupe dans l'établissement de la scène lue : chaque héros vivant qu'on n'y connaît pas
  *  (`PlaceService.habitue`, jugée sur lui seul). `null` quand la scène n'est pas celle du groupe, ou d'un établissement à
- *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.570 */
+ *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.568 */
 export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
   const lieu = etablissementDeLaScene(s.worldMap, s.scene?.id);
   if (!lieu?.echelon) return null;
@@ -84,17 +84,17 @@ export function visiteursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, lieu: Plac
 /** Ce que lit le verdict d'un personnage de la scène sur les héros présents. */
 export type EtatDesRapports = EtatDesConditions & Omit<EtatDesFichesDePnj, 'scene'>;
 
-/** Ce qui fait que tous évitent `heros` (`GatingDeStatut.interlocuteurs`) ; `undefined` : rien. PUR. VDM 12 l.900 */
+/** Ce qui fait que tous évitent `heros` (`GatingDeStatut.interlocuteurs`) ; `undefined` : rien. PUR. VDM 78 l.117 */
 export const evitePour = (heros: Combatant, cat: Catalogue): NomDeDonnee | undefined => conditionGating(heros, cat).evite;
 
-/** Pourquoi `qui` refuse chacun de `heros`, morts exceptés : tous l'évitent (`evitePour`) ; `null` : un au moins peut l'aborder. PUR. VDM 12 l.900 */
+/** Pourquoi `qui` refuse chacun de `heros`, morts exceptés : tous l'évitent (`evitePour`) ; `null` : un au moins peut l'aborder. PUR. VDM 78 l.117 */
 export function refusDesEvites(heros: readonly Combatant[], qui: NomDeDonnee, cat: Catalogue): RaisonDuRefus | null {
   const [premier, ...autres] = heros.filter((h) => !h.dead).map((h) => evitePour(h, cat));
   return premier && autres.every(Boolean) ? { motif: 'refuseDInteragir', qui, source: premier } : null;
 }
 
 /** Les héros vivants du groupe avec qui le personnage `pnj` de la scène refuse d'interagir, chacun sous ce qui le fait éviter de tous (`evitePour`), ou
- *  sous la Psychologie qui l'interdit (`psychologieQuiInterdit`), hors ceux qu'il a oubliés. PUR. LDB 21 l.39 ; VDM 12 l.900 */
+ *  sous la Psychologie qui l'interdit (`psychologieQuiInterdit`), hors ceux qu'il a oubliés. PUR. LDB 21 l.39 ; VDM 78 l.117 */
 export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, pnj: Combatant): { heros: Combatant; cause: { source?: NomDeDonnee; psychologie?: { id: string } } }[] =>
   s.party.filter((h) => !h.dead).flatMap((heros): ReturnType<typeof haisDuPnj> => {
     const source = evitePour(heros, catalogueDu(s));
@@ -103,7 +103,7 @@ export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, 
     return psychologie === undefined ? [] : [{ heros, cause: { psychologie: { id: psychologie } } }];
   });
 
-/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`), et que nul n'évite (`evitePour`). LDB 21 l.39 ; VDM 12 l.900 */
+/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`), et que nul n'évite (`evitePour`). LDB 21 l.39 ; VDM 78 l.117 */
 export function sansLesHais(s: Parameters<typeof haisDuPnj>[0], pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
   const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
   return heros.filter((h) => !hais.has(h.id) && !evitePour(h, catalogueDu(s)));
