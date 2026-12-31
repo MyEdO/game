@@ -35,6 +35,9 @@ async function moyenneDe(source) {
   return `#${somme.multiplyScalar(3 / pixels.length).getHexString()}`
 }
 
+/** Ce qui nomme l'image `source` compressée selon `tache`. */
+const sommeDe = (tache, source) => createHash('sha256').update(JSON.stringify(tache)).update(readFileSync(source)).digest('hex')
+
 /** Les `images` qui tiennent, compressées, en `place` octets. */
 async function choisir(images, place) {
   const pesees = await Promise.all(images.map(async (image) => {
@@ -50,8 +53,8 @@ async function choisir(images, place) {
 export async function compresserLesTextures(dossier, cache = CACHE, place = Infinity) {
   const liste = join(dossier, 'provenance.json'), provenance = JSON.parse(readFileSync(liste, 'utf8'))
   const images = Object.keys(provenance).filter((nom) => /\.(?:jpg|webp)$/.test(nom)).map((nom) => {
-    const source = join(dossier, nom), octets = readFileSync(source), entiere = { ...REGLAGE, mesure: DE_MESURE.test(nom), cote: COTE, sol: nom.startsWith('terrain--') }, reduite = { ...entiere, part: 1 / 2 }
-    const [range, legere] = [entiere, reduite].map((tache) => join(cache, `${createHash('sha256').update(JSON.stringify(tache)).update(octets).digest('hex')}.ktx2`))
+    const source = join(dossier, nom), entiere = { ...REGLAGE, mesure: DE_MESURE.test(nom), cote: COTE, sol: nom.startsWith('terrain--') }, reduite = { ...entiere, part: 1 / 2 }
+    const range = join(cache, `${sommeDe(entiere, source)}.ktx2`), legere = join(cache, `${sommeDe(reduite, source)}.ktx2`)
     return { nom, source, range, legere, sol: entiere.sol, taches: [{ source, range, tache: entiere }, { source, range: legere, tache: reduite }] }
   })
   mkdirSync(cache, { recursive: true })
