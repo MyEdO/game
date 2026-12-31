@@ -2,7 +2,7 @@
  * RÉUNIR DES INGRÉDIENTS (MyEdO/game#5491) : l'Activité donne un objet dont le trapping déclare le registre des potions
  * (`specsSource`) ; la composition choisit la potion visée (`ouvrage`), son Test est modifié par la Difficulté des
  * ingrédients de la potion, et sa réussite donne l'objet spécialisé par la potion. Sous la règle maison
- * `ingredients-a-proximite`, seule une potion dont un milieu se trouve là où se tient le groupe est admise.
+ * `ingredients-a-proximite`, seule une potion dont un milieu ou un palier de Saturation se trouve là où se tient le groupe est admise.
  * VDM 75 l.40, l.42, l.255 ; VDM 13 l.36
  *
  * Activité, objets, potions, milieux, carte et herboriste DÉCLARÉS par la suite.
@@ -43,7 +43,7 @@ const AJOUTS = {
   'trappings.json': [
     potion(DES_BOIS, 'Potion des bois', -20, [FORET]),
     potion(DES_PRES, 'Potion des prés', 10, [PRAIRIE]),
-    potion(SATUREE, 'Potion saturée', -30),
+    { ...potion(SATUREE, 'Potion saturée', -30), saturations: ['elevee', 'extreme'] },
     objet(INGREDIENTS, 'Ingrédients de fixture', { specsSource: 'potions' }),
     objet(CORDE, 'Corde de fixture'),
   ],
@@ -92,13 +92,22 @@ const recus = (banc: Banc, h: Combatant) => (banc.getState().party.find((x) => x
   .map((it) => ({ objet: it.trappingId, spec: it.spec, nom: itemLabel(it, banc.getState().catalogue) }));
 
 describe('Réunir des ingrédients (VDM 75 l.255)', () => {
-  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise ; sans milieu, refusée (VDM 13 l.36)', () => {
+  it('règle active : seule la potion dont un milieu se trouve là où se tient le groupe est admise (VDM 13 l.36)', () => {
     const { banc, h } = cueillette(true);
     expect(potionsOffertes(banc, h)).toEqual([
       { potion: DES_BOIS, libelle: 'Potion des bois', admise: true },
       { potion: DES_PRES, libelle: 'Potion des prés', admise: false },
       { potion: SATUREE, libelle: 'Potion saturée', admise: false },
     ]);
+  });
+
+  it('une potion des lieux saturés est admise là où la région a l’un de ses paliers (VDM 75 l.441)', () => {
+    const { banc, h } = cueillette(true);
+    const admise = (saturationLevelId: 'normale' | 'elevee') => {
+      banc.setState({ gameTime: 0, worldMap: { ...CARTE, regions: CARTE.regions!.map((r) => ({ ...r, magie: { saturationLevelId } })) } });
+      return potionsOffertes(banc, h).find((p) => p.potion === SATUREE)?.admise;
+    };
+    expect([admise('normale'), admise('elevee')]).toEqual([false, true]);
   });
 
   it('règle inactive : toute potion est admise', () => {

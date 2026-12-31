@@ -908,6 +908,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'imposee'
   | 'imposer'
   | 'inapercu'
+  | 'inattaquable'
   | 'incantation'
   | 'incident'
   | 'incision'

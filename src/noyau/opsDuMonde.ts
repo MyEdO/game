@@ -122,6 +122,7 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
+import { miraclesDuDieu } from '../engine/grimoire';
 import { jouerLaJaugeDeCampagne } from './jaugesDeCampagne';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import {
@@ -460,7 +461,7 @@ function recevoirLaGrace(get: Get, set: Set, ref: RefDeLieu, o: Extract<OpDeLEnt
     ]);
   }
   if (!siens.some((x) => x.spec === dieu.id)) return [];
-  const options = (entreeDe('gods', dieu.id, cat)?.miracles ?? []).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
+  const options = miraclesDuDieu(dieu.id, cat).map((id) => ({ key: id, label: dataLabel(refLabel('spells', { id }, undefined, cat)) }));
   return pousserLeChoixDeLEntreprise(set, heroId, t('entreprise.choisirUnMiracle'), options, { miracle: true });
 }
 
@@ -487,7 +488,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   if (!ref) return [];
   if (step.meta?.miracle) {
     const dieu = garanti(etablissementDe(get().worldMap, ref)?.dieu, ref.lieu, 'dieu du temple');
-    const id = garanti(entreeDe('gods', dieu.id, catalogueDu(get()))?.miracles.find((x) => x === chosen), chosen, 'Miracle du dieu');
+    const id = garanti(miraclesDuDieu(dieu.id, catalogueDu(get())).find((x) => x === chosen), chosen, 'Miracle du dieu');
     return accorderPourLAventure(get, set, heroId, sorteDeLEntreprise(get(), ref), [{ op: 'sortOuvert', spell: { id }, dieu, pourLaProchaineAventure: 'pendant' }]);
   }
   const effet = effetDurableSchema.options.find((x) => x === step.meta?.effet);
