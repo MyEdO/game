@@ -9,9 +9,9 @@ const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.u
 /** Au-delà de ce nombre de caractères, un texte part au complément. */
 const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
-const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenanceDesMilieux']);
-/** Ce que la page ne lit qu'en dessinant un décor, en habillant ou en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
-const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
+const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'page', 'provenanceDesMilieux']);
+/** Ce que la page ne lit qu'en dessinant un décor, en habillant, en décrivant ou en nommant un personnage, ou en jouant un effet ou une issue, de toute longueur, part au complément. */
+const A_LA_DEMANDE = new Set(['appearance', 'consequence', 'couleurs', 'echec', 'effects', 'femaleFirstNames', 'lastNames', 'maleFirstNames', 'pieces', 'primitives', 'sortie', 'surincantation', 'texts', 'variantesPieces']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
