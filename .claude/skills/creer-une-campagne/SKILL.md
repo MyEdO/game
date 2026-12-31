@@ -79,6 +79,5 @@ valide ; un bloc mal formé fait échouer `parseProject`.
   identifiant de code, ni tag d'auteur, ni citation RAW (garde de jargon de `bundled-projects.test.ts`).
 
 Renvois : `docs/campagne-effects.md` (Effects de scène, `npm run docs:effects`) · `docs/map-authoring.md`
-· `docs/test-scenarios.md` · gardes `projets/jeu-de-role/campagnes/arene/lib-validators.test.ts` (id-only) et
-`projets/jeu-de-role/suites/arene-flow.hors-store.test.ts` (Trigger→Effect→transition). Campagne publiée à adapter : skill
+· `docs/test-scenarios.md` · garde `projets/jeu-de-role/suites/arene-flow.hors-store.test.ts` (Trigger→Effect→transition). Campagne publiée à adapter : skill
 `adapter-une-campagne`.
