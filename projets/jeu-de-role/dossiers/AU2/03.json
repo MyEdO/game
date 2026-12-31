@@ -1,0 +1,3550 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "2e91b28ecaff91f206e40dcb3c8bc6b6d79e3fd7"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "La vérité de l'intrigue : le doppelgänger Brandt tue et remplace les habitants pour approcher Hellin Karstadt-Stampf et la remplacer. Il se fait passer pour la gouvernante Brunhilde, sa dernière victime, depuis trois semaines.",
+      "ref": [
+        "AU2 15 l.15"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les Personnages moins expérimentés que la deuxième ou troisième Carrière doivent se créer un passé qui explique pourquoi Lucius a pu les convoquer.",
+      "ref": [
+        "AU2 15 l.7"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "L'aventure repose sur le recrutement par Lucius : sous prétexte d'un poème épique, il engage les Personnages comme gardes du corps.",
+      "ref": [
+        "AU2 15 l.11",
+        "AU2 15 l.39"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Trame en trois actes : arrivée puis nuit où les plans de Brandt échouent ; enquête sur la disparition de Brunhilde ; sauver Dietgar, la nouvelle cible, et vaincre Brandt.",
+      "ref": [
+        "AU2 15 l.23"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "La difficulté de tous les Tests de Discrétion dans le labyrinthe végétal est réduite de deux rangs ; le livre le rappelle pour la poursuite.",
+      "ref": [
+        "AU2 16 l.17",
+        "AU2 20 l.73"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Le groupe doit convaincre Hellin qu'il n'est pour rien dans la disparition de Brunhilde et qu'il s'agit d'un coup monté.",
+      "ref": [
+        "AU2 20 l.15"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Si Brandt tente de tuer Hellin dans son bureau, les Personnages doivent agir rapidement pour l'en empêcher.",
+      "ref": [
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Face à une accusation infondée d'un joueur, la plupart des PNJ prennent la défense du membre de la maisonnée en qui ils ont confiance.",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Pour la suite de la campagne : les Karstadt-Stampf joueront presque indéniablement un rôle dans le destin d'Ubersreik ; la mort de Hellin et de Lucius affaiblit la famille.",
+      "ref": [
+        "AU2 21 l.41"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Pour la suite : Hellin, reconnaissante, pourrait proposer aux Personnages des missions d'agents secrets dans l'agitation d'Ubersreik.",
+      "ref": [
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Barème de PX du scénario : session, Brandt battu ou aidé, Dietgar sauvé, bonne impression sur Hellin, autel détruit, restes d'Etti découverts.",
+      "ref": [
+        "AU2 21 l.25",
+        "AU2 21 l.27",
+        "AU2 21 l.28",
+        "AU2 21 l.29",
+        "AU2 21 l.30",
+        "AU2 21 l.31",
+        "AU2 21 l.32",
+        "AU2 21 l.33"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Le délai du sauvetage : si les Personnages mettent plus de trois Rounds à atteindre le cœur du labyrinthe, Brandt tue Dietgar et prend sa forme.",
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "L'invitation : un serviteur en livrée remet la missive de Lucius, qui attend les Personnages avant midi",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Lucius envoie aux Personnages une invitation au domaine de Karstadt-Stampf » : aucun passage ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 15 l.27",
+        "AU2 15 l.37"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Arrivée au domaine : gardes méfiants, Jurgen conduit le groupe par une entrée latérale vers l'aile ouest",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les gardes de la Maison Karstadt ouvrent les portes aux Personnages à leur arrivée » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.7",
+        "AU2 18 l.9"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Entretien avec Lucius au salon : offre du gîte et de 8 pistoles, marchandage, récit des aventures",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Lucius les attend dans le salon » : la suite est conditionnée à l'acceptation, sans qualification de la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.11",
+        "AU2 18 l.15"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Dietgar apporte le repas et la bière ; Jurgen, pris à part, avoue que Hellin n'est pas prévenue",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Jurgen revient juste au moment où les Personnages ont fini de s'installer » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 18 l.19",
+        "AU2 18 l.23"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Exploration libre du manoir et du domaine pendant quelques heures",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il suggère aux Personnages d'explorer le manoir et le domaine. Le groupe est libre de faire ce qu'il veut pendant quelques heures. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.27"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Conversations avec le personnel, les gardes et les palefreniers sur les troubles récents",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages qui parlent aux membres du personnel peuvent apprendre certains des récents problèmes du manoir. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 17 l.156",
+        "AU2 18 l.29"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Josef observe les Personnages de loin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« demandez aux Personnages d'effectuer un Test opposé de Perception à la Discrétion de Josef Specht » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 18 l.31"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "« Brunhilde » salue trop familièrement les Personnages et les convie à dîner",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« À l'approche de la soirée, les Personnages sont abordés par « Brunhilde » » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.33"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Dîner avec Hellin, Lucius et Dietgar : bonne impression et boisson",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les serviteurs finissent de dresser la table au moment où les Personnages arrivent » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.37",
+        "AU2 18 l.39"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Au milieu du repas, « Brunhilde » fait le tour de la table et surprend Hellin",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Vers la moitié du repas, Brunhilde fait son apparition » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.41"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Fin du repas : Josef murmure à Hellin, qui se retire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Rien de suspect cette fois-ci » : le passage qualifie le soupçon, pas le statut de la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 18 l.43"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Lucius, éméché, rejoint les Personnages après le dîner",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Lucius rejoint les Personnages après le dîner » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 18 l.45"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La nuit : se coucher, veiller ou errer dans les couloirs",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ils peuvent se retirer pour la nuit, et peut-être mettre en place une sorte de surveillance »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.49",
+        "AU2 18 l.51"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Au grenier, Brandt surprend Josef devant l'autel : fracas et pas précipités",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Tous les Personnages éveillés entendent un grand bruit en provenance du grenier » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.53",
+        "AU2 18 l.55",
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "À la porte de l'aile est, « Dietgar » (Brandt) barre la route aux poursuivants",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages curieux peuvent suivre les sons depuis l'étage inférieur »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 18 l.59",
+        "AU2 18 l.63"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Au lever du soleil, confusion en cuisine : Brunhilde n'a pas paru",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Au lever du soleil, la maison est dans la confusion la plus totale » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.7"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Examen de la chambre vide de Brunhilde",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Tout Personnage peut examiner la pièce pendant que les membres du personnel chuchotent entre eux. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.9",
+        "AU2 19 l.11"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Dietgar arrive décoiffé, la marque sur sa main aperçue",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Au moment où ils finissent de fouiller la pièce, Dietgar arrive » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Hellin ordonne la recherche de Brunhilde",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Hellin arrive et ordonne aux serviteurs de fouiller la maison » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.21"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Lucius demande discrètement aux Personnages d'enquêter et de surveiller sa mère",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Lucius s'approche des Personnages avant qu'ils ne puissent parler à Hellin » : aucun passage ne qualifie la scène (seule la surveillance de Hellin est au choix).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.23",
+        "AU2 19 l.25",
+        "AU2 19 l.29"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Fouille du grenier : découverte de l'autel de Khaine",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Leurs options se résument principalement à fouiller le grenier, parler avec le personnel, fouiller la maison et passer l'extérieur au peigne fin. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.25",
+        "AU2 19 l.33",
+        "AU2 16 l.39"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Fouille de la maison : Josef cache le bonnet taché sous le lit d'un Personnage",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Leurs options se résument principalement à fouiller le grenier, parler avec le personnel, fouiller la maison et passer l'extérieur au peigne fin. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.25",
+        "AU2 19 l.37",
+        "AU2 19 l.39"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Un « Dietgar » grognon part vers le labyrinthe ; le suivre",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si un Personnage décide de le suivre, « Dietgar » a disparu le temps qu'ils sortent »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 19 l.41"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Hellin chasse Lucius de la grande salle pour qu'il aide aux recherches",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Elle lui ordonne avec colère de se rendre utile » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "interlude",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 19 l.43"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Fouille à l'extérieur : labyrinthe (restes d'Etti), campement de Brandt, murmures sur Rainer",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages qui décident de chercher ailleurs pourront tomber sur l'ancien campement de Brandt »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 19 l.47",
+        "AU2 19 l.49",
+        "AU2 16 l.13",
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Procès dans la grande salle : Josef brandit le bonnet, les Personnages plaident devant Hellin",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Le groupe doit convaincre Hellin qu'il n'a rien à voir avec la disparition de Brunhilde »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "AU2 20 l.7",
+        "AU2 20 l.9",
+        "AU2 20 l.15"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Combat pour s'échapper contre les gardes, puis avis de recherche",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si à un moment donné les Personnages décident de se battre pour s'échapper, les gardes attaquent. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Lucius fait sortir discrètement les Personnages confinés",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages se retrouvent enfermés dans l'aile ouest (avec ou sans leurs armes), Lucius viendra les trouver » : la scène est conditionnée à l'issue du jugement, aucun passage ne la dit optionnelle ni obligatoire.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.41"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Libres de chercher d'autres indices, filés par Josef",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages ne sont pas enfermés, ils sont libres de chercher d'autres indices. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 20 l.43"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Brandt, sous les traits de Brunhilde, attire Dietgar dans le labyrinthe",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Brandt, quant à lui, a perdu toute patience et décide de passer à l'action » : aucun passage ne qualifie la scène (l'acte 3 impose de sauver Dietgar, pas d'assister au leurre).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.45",
+        "AU2 20 l.47"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "Course à travers le labyrinthe pour atteindre Dietgar avant sa mort",
+      "statut": "obligatoire",
+      "preuveDuStatut": "« Dans l'Acte 3, les Personnages doivent agir rapidement pour sauver la nouvelle cible de Brandt, Dietgar »",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 15 l.23",
+        "AU2 20 l.49",
+        "AU2 20 l.51",
+        "AU2 20 l.55"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Dietgar face à Dietgar : démasquer le doppelgänger",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si le groupe arrive à temps, il trouve Dietgar face à... Dietgar » : la scène est conditionnée au délai, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "AU2 20 l.57",
+        "AU2 20 l.59",
+        "AU2 20 l.61",
+        "AU2 20 l.65"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Poursuite de Brandt dans le labyrinthe",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent essayer de se lancer à la poursuite de Brandt. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.73",
+        "AU2 20 l.75"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Lucius à plat ventre, pris pour le doppelgänger",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages réduisent la Distance à 1 ou moins, ils tombent soudain sur Lucius » : conditionné, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 20 l.77"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Brandt attaque par surprise sous des formes successives",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Alors que le groupe est distrait par Lucius, Brandt passe à l'attaque » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "AU2 20 l.79"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Brandt échappé se barricade avec Hellin pour la tuer",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si Brandt parvient à s'échapper du labyrinthe, il se dirige vers le manoir pour rejoindre Hellin » : la scène est conditionnée à l'évasion de Brandt, aucun passage ne la dit optionnelle ; une fois ouverte, « Les Personnages devront agir rapidement pour l'en empêcher ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "b37",
+      "titre": "Brandt à terre retrouve sa forme et supplie d'être épargné",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Une fois réduit à 0 Blessure, Brandt retrouve sa forme naturelle et hideuse » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.83"
+      ]
+    },
+    {
+      "id": "b38",
+      "titre": "Épilogue : explications et récompense de Hellin",
+      "statut": "optionnel",
+      "preuveDuStatut": "« les Personnages peuvent expliquer à Hellin et aux autres résidents ce qui est arrivé. »",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 21 l.5",
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "b39",
+      "titre": "Épilogue : excuses de Josef, qui veut récupérer la Lame sans nom",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Le trésorier s'excuse pour ses accusations » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "b40",
+      "titre": "Épilogue : paiement de Lucius et pièce « Meurtres au Manoir »",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Lucius est aux anges » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 21 l.17"
+      ]
+    },
+    {
+      "id": "b41",
+      "titre": "Épilogue : remerciements de Dietgar et faveur promise",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Dietgar remercie les Personnages de lui avoir sauvé la vie » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 21 l.21"
+      ]
+    },
+    {
+      "id": "b42",
+      "titre": "À minuit, « Brunhilde » fait irruption dans l'aile ouest avec une bougie et propose ses services : dernière fois que les Personnages la voient",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Brunhilde/Brandt se promène dans les couloirs avec une bougie et fait irruption dans l'aile ouest à minuit » : aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 18 l.51"
+      ]
+    },
+    {
+      "id": "b43",
+      "titre": "Garder un œil sur Hellin à la demande de Lucius pendant la fouille",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Que quelqu'un se porte volontaire pour la surveiller ou non, il retourne ensuite dans la grande salle. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 19 l.25",
+        "AU2 19 l.29",
+        "AU2 19 l.37"
+      ]
+    },
+    {
+      "id": "b44",
+      "titre": "Arrivée trop tardive au cœur du labyrinthe : le corps de Dietgar gît au pied de la statue de Shallya, Brandt repart sous ses traits",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages mettent plus de trois Rounds à atteindre le cœur du labyrinthe » : scène conditionnée au délai, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    },
+    {
+      "id": "b45",
+      "titre": "Démasquage précoce : Brandt accusé de façon convaincante s'échappe par une fenêtre, une autre version de « Vision double » prend place",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si l'un de vos joueurs y arrive [...] vous pouvez gérer la situation de plusieurs manières. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Déplacer l'aventure hors d'Ubersreik ou remplacer les Karstadt-Stampf par une famille de la région de la campagne.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 15 l.17",
+        "AU2 15 l.19",
+        "AU2 15 l.21"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Fournir des informations supplémentaires sur la famille à un Personnage au résultat particulièrement bon.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 15 l.35"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Comment Lucius a entendu parler des Personnages est à la décision du MJ.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "AU2 15 l.39"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "L'issue du procès se décide à l'impression laissée par les Personnages ou au compte de points.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 20 l.15"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Ajouter ou retirer des points pour tout autre argument des Personnages, plus un point pour un jeu de rôle réussi ou divertissant.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 20 l.25"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Proposer aux joueurs de se séparer dans le labyrinthe pour essayer d'autres itinéraires.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 20 l.53"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les Personnages peuvent décider de tuer les deux « Dietgar ».",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 20 l.63"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Épargné, Brandt disparaît : son sort dépend de l'humeur des Personnages.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 20 l.83"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Hellin pourrait proposer des missions aux Personnages à l'avenir.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "Si les Personnages ont pris la Lame sans nom, Josef peut réapparaître pour en faire son offrande ; sinon on pourra entendre parler d'un assassin qui prélève les pouces.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Démasquage précoce : plusieurs manières de le gérer ; accusation convaincante, on accélère et Brandt fuit par une fenêtre vers une autre version de « Vision double ».",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Brandt peut se faire passer pour un ou plusieurs PNJ ; le domaine peut être condamné jusqu'à ce qu'on le retrouve.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Laisser planer le doute : Brandt agissait-il seul ?",
+      "type": "veracite-rumeur",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Si Brandt remplace Hellin, avec ou sans l'aide des Personnages, il cherche le confort et pourrait leur rendre des services.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 21 l.43"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Aucun membre particulier de la famille n'a besoin de rester en vie ; si Hellin et Lucius périssent tous deux, un des fils pourrait reprendre le patrimoine, avec une influence affaiblie.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 21 l.41"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Les formes que Brandt prend pendant ses embuscades : d'abord Brunhilde, puis au hasard Hellin, Josef, Dietgar et tout serviteur ou garde rencontré, enfin les Personnages eux-mêmes.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 20 l.79"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Campement clandestin abandonné sur le domaine (appentis, sac de couchage, vêtements, bourse de 17 pistoles et 13 sous) : celui de Brandt.",
+      "ref": [
+        "AU2 16 l.13"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Les gardes ont rossé et chassé il y a six mois un mendiant étrange qui campait près de la maison.",
+      "ref": [
+        "AU2 17 l.160"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Haie endommagée du labyrinthe, vêtements en lambeaux tachés de sang et, avec 2 DR, un bras en décomposition en livrée de femme de chambre (Etti).",
+      "ref": [
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Trois serviteurs partis sans préavis (Lorentz, Adelheid, Etti), tous étranges avant de disparaître ; Etti vue en dernier avec Brunhilde, qui donne une explication peu crédible.",
+      "ref": [
+        "AU2 17 l.158"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Les palefreniers racontent que Rainer a poignardé à mort Talbot puis disparu sans que les gardes le voient sortir.",
+      "ref": [
+        "AU2 17 l.162"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Des palefreniers murmurent : « C'est comme si Rainer était de retour ».",
+      "ref": [
+        "AU2 19 l.49"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Tension, stress et paranoïa anormaux chez les serviteurs.",
+      "ref": [
+        "AU2 17 l.156",
+        "AU2 18 l.29"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Lucius décrit le comportement étrange de sa mère, victime d'un « sort ».",
+      "ref": [
+        "AU2 17 l.45",
+        "AU2 19 l.29"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Selon Lucius, Brunhilde n'est plus tout à fait elle-même ces derniers temps.",
+      "ref": [
+        "AU2 17 l.47"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Familiarité excessive de « Brunhilde » envers des étrangers, qui surprend ou contrarie Hellin.",
+      "ref": [
+        "AU2 18 l.33",
+        "AU2 18 l.41"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Selon Lucius, Dietgar est un dur à cuire malgré sa tenue et ses gants.",
+      "ref": [
+        "AU2 17 l.49"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Craquements au-dessus de la tête puis fracas et pas précipités dans le grenier pendant la nuit.",
+      "ref": [
+        "AU2 18 l.55",
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Robe de Brunhilde couverte de sang séché depuis environ un mois, identique à celle portée la veille, blessure probable au cou.",
+      "ref": [
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Lit fait mais non défait, fenêtre presque trop petite pour quiconque.",
+      "ref": [
+        "AU2 19 l.13"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Pendentif en colombe et argent laissés dans la chambre : Brunhilde n'est pas partie avec ses biens.",
+      "ref": [
+        "AU2 19 l.14"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Marque en « V » sur la main droite de Dietgar, signe d'un châtiment de voleur, habituellement cachée par des gants ; Brandt ne l'a pas copiée.",
+      "ref": [
+        "AU2 17 l.89",
+        "AU2 19 l.17",
+        "AU2 20 l.59"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Autel de Khaine caché au grenier, avec treize pouces prélevés à un mois d'intervalle et une dague serpentine.",
+      "ref": [
+        "AU2 16 l.39",
+        "AU2 16 l.41",
+        "AU2 17 l.11"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Traces du passage récent et précipité de deux personnes dans le grenier.",
+      "ref": [
+        "AU2 19 l.33"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Josef observe de loin, se glisse dans la chambre de Brunhilde pour voler le bonnet et le cache sous le lit d'un Personnage.",
+      "ref": [
+        "AU2 18 l.31",
+        "AU2 19 l.39"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "« Dietgar » est vu dans la maison alors qu'il l'avait quittée sur ordre de Hellin.",
+      "ref": [
+        "AU2 19 l.41"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Dietgar nie avoir parlé aux Personnages la veille au soir (c'était Brandt), et Josef paraît surpris mais satisfait de ce démenti.",
+      "ref": [
+        "AU2 20 l.19"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Un des deux « Dietgar » est nerveux devant la lumière d'une lanterne ou d'une torche ; la flamme lui fait perdre sa forme.",
+      "ref": [
+        "AU2 20 l.61"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "Brandt qui retire un vêtement grimace de douleur et l'ôte avec précaution ; l'objet se décompose au bout d'une heure.",
+      "ref": [
+        "AU2 20 l.69"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Ceux qui connaissent la victime peuvent sentir par un Test d'Intuition que quelque chose se trame chez le sosie.",
+      "ref": [
+        "AU2 17 l.26"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Le bonnet usé se trouvait le matin même dans l'armoire de Brunhilde ; Dietgar pense l'y avoir vu lui aussi : la preuve brandie par Josef est un coup monté.",
+      "ref": [
+        "AU2 19 l.13",
+        "AU2 20 l.17"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "La nervosité de Lucius et son soupir de soulagement quand le groupe accepte : il ne dit pas toute la vérité.",
+      "ref": [
+        "AU2 18 l.13",
+        "AU2 18 l.15"
+      ]
+    },
+    {
+      "id": "ind27",
+      "texte": "Pris à part, Jurgen admet que Lucius n'a pas informé sa mère de la visite.",
+      "ref": [
+        "AU2 18 l.23"
+      ]
+    },
+    {
+      "id": "ind28",
+      "texte": "Des serviteurs prient de plus en plus au petit sanctuaire de Sigmar, signe de la peur qui gagne le personnel.",
+      "ref": [
+        "AU2 16 l.11"
+      ]
+    },
+    {
+      "id": "ind29",
+      "texte": "Le corps de Dietgar trouvé au pied de la statue de Shallya : tout « Dietgar » revu ensuite est Brandt.",
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le doppelgänger Brandt frappe le manoir et veut remplacer Hellin pour s'approprier richesse et pouvoir ; il a parfois pris sa forme pour s'entraîner.",
+      "ref": [
+        "AU2 15 l.15",
+        "AU2 17 l.7"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Brandt, incapable d'émotions humaines, ne peut tenir longtemps une identité et a une peur instinctive du feu.",
+      "ref": [
+        "AU2 17 l.7",
+        "AU2 20 l.61"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Chronologie des meurtres : Rainer tué, puis Talbot mortellement blessé, puis Lorentz tué et remplacé ; ensuite Adelheid, Etti, et enfin Brunhilde.",
+      "ref": [
+        "AU2 17 l.31",
+        "AU2 17 l.32",
+        "AU2 17 l.33"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Brunhilde est morte et Brandt tient son rôle depuis trois semaines ; il envisage désormais de remplacer Josef ou Dietgar.",
+      "ref": [
+        "AU2 15 l.15",
+        "AU2 17 l.33",
+        "AU2 17 l.35"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Etti a été tuée dans le labyrinthe il y a deux mois par Brandt sous la forme de Hellin, puis Brandt a tenu son rôle : toutes les femmes de chambre semblaient présentes le lendemain, et l'« Etti » vue pour la dernière fois il y a trois semaines, parlant à Brunhilde, était le doppelgänger.",
+      "ref": [
+        "AU2 16 l.19",
+        "AU2 17 l.158"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Josef Specht est un assassin dévot de Khaine, à l'insu des Karstadt ; l'autel du grenier et ses trophées sont les siens.",
+      "ref": [
+        "AU2 17 l.106",
+        "AU2 16 l.39"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Lucius soupçonne sa mère : il l'a vue entrer au labyrinthe avec une femme de chambre et en ressortir tachée de sang, sans savoir à qui le dire.",
+      "ref": [
+        "AU2 15 l.13",
+        "AU2 17 l.41"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Lucius n'a pas dit à sa mère qu'il recevait des invités.",
+      "ref": [
+        "AU2 18 l.7",
+        "AU2 18 l.23"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Lucius ne veut pas un poème avant tout : il craint pour sa vie et cherche des gardes du corps.",
+      "ref": [
+        "AU2 15 l.11"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Dietgar est un ancien voleur de Bögenhafen marqué au fer, venu à l'origine cambrioler le manoir ; Hellin connaît ce passé.",
+      "ref": [
+        "AU2 17 l.87",
+        "AU2 17 l.89",
+        "AU2 20 l.20"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Le « Dietgar » rencontré la nuit à la porte de l'aile est était Brandt.",
+      "ref": [
+        "AU2 18 l.59"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "La Lame sans nom, consacrée à Khaine, est une arme magique, Empaleuse, et Dangereuse pour qui n'a pas tué au nom de Khaine depuis un mois.",
+      "ref": [
+        "AU2 17 l.17"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Hellin ignore les incidents survenus au manoir, que Dietgar et Jurgen peuvent confirmer.",
+      "ref": [
+        "AU2 20 l.22"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "Le mendiant ou vagabond chassé par les gardes, occupant du campement, était Brandt qui espionnait le personnel.",
+      "ref": [
+        "AU2 17 l.30",
+        "AU2 17 l.160"
+      ]
+    },
+    {
+      "id": "sec15",
+      "texte": "La preuve contre les Personnages est fabriquée par Josef : il a volé le bonnet de Brunhilde, s'est coupé le pouce pour le tacher et l'a placé sous un lit.",
+      "ref": [
+        "AU2 19 l.39"
+      ]
+    },
+    {
+      "id": "sec16",
+      "texte": "La nuit du fracas, Brandt suivait Josef, sa prochaine cible, et l'a découvert en train de vénérer l'autel de Khaine.",
+      "ref": [
+        "AU2 15 l.23",
+        "AU2 18 l.53"
+      ]
+    },
+    {
+      "id": "sec17",
+      "texte": "Ce que Josef murmure à Hellin au dîner n'a rien de suspect : un partenaire commercial, inquiet de l'agitation à Ubersreik, envisage de traiter avec quelqu'un d'autre.",
+      "ref": [
+        "AU2 18 l.43"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un serviteur en livrée noir et or remet aux Personnages l'invitation de Lucius.",
+      "condition": "à l'ouverture de l'aventure : « Lucius envoie aux Personnages une invitation »",
+      "ref": [
+        "AU2 15 l.27"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Jurgen apparaît et escorte le groupe vers l'aile ouest.",
+      "condition": "« lorsque les Personnages arrivent au pied de la façade du manoir »",
+      "ref": [
+        "AU2 18 l.7"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Jurgen revient avec Dietgar et deux bonnes apportant nourriture et bière.",
+      "condition": "« au moment où les Personnages ont fini de s'installer »",
+      "ref": [
+        "AU2 18 l.19"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Lucius se retire à la bibliothèque et invite à explorer.",
+      "condition": "quand il a « suffisamment de notes pour le moment »",
+      "ref": [
+        "AU2 18 l.27"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Josef observe les Personnages au loin, puis les salue s'il est repéré.",
+      "condition": "« Une fois qu'ils ont passé un certain temps à se familiariser avec les lieux »",
+      "ref": [
+        "AU2 18 l.31"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "« Brunhilde » aborde les Personnages et les invite à dîner.",
+      "condition": "« À l'approche de la soirée » ; le dîner est servi « dans une heure »",
+      "ref": [
+        "AU2 18 l.33"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "« Brunhilde » fait son apparition au dîner.",
+      "condition": "« Vers la moitié du repas »",
+      "ref": [
+        "AU2 18 l.41"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Josef murmure à l'oreille de Hellin, qui souhaite la bonne nuit.",
+      "condition": "« À la fin du repas »",
+      "ref": [
+        "AU2 18 l.43"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Brunhilde/Brandt fait irruption dans l'aile ouest avec une bougie.",
+      "condition": "« à minuit »",
+      "ref": [
+        "AU2 18 l.51"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Josef monte au sanctuaire du grenier et Brandt le suit.",
+      "condition": "« Vers une heure du matin », Josef persuadé que tout le monde dort",
+      "ref": [
+        "AU2 18 l.53"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Brandt surprend Josef devant l'autel et fuit en renversant une caisse ; grand bruit dans le grenier.",
+      "condition": "alors que Josef s'agenouille devant l'autel ; les endormis se réveillent sur un Test de Perception",
+      "ref": [
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Brandt se retire au rez-de-chaussée et Josef fouille la maison à la recherche de Brunhilde.",
+      "condition": "« Supposant que les Personnages retournent dans l'aile ouest »",
+      "ref": [
+        "AU2 18 l.65"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Le personnel s'inquiète de l'absence de Brunhilde au petit-déjeuner.",
+      "condition": "« Au lever du soleil »",
+      "ref": [
+        "AU2 19 l.7"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Lucius va lui-même voir dans la chambre de Brunhilde et fait chercher Dietgar.",
+      "condition": "« Si aucun des Personnages ne se porte volontaire pour aller la voir » (face à la chambre vide pour l'appel à Dietgar)",
+      "ref": [
+        "AU2 19 l.9"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Dietgar arrive puis part informer Hellin.",
+      "condition": "« Au moment où ils finissent de fouiller la pièce »",
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Hellin ordonne de fouiller la maison et envoie Dietgar lancer les recherches dehors.",
+      "condition": "à son arrivée, après que Dietgar l'a informée",
+      "ref": [
+        "AU2 19 l.21"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Lucius prend les Personnages à part pour leur demander de retrouver Brunhilde.",
+      "condition": "« avant qu'ils ne puissent parler à Hellin »",
+      "ref": [
+        "AU2 19 l.23"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Josef vole le bonnet, y met son sang et le cache sous le lit d'un Personnage.",
+      "condition": "pendant la fouille de la maison",
+      "ref": [
+        "AU2 19 l.39"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Brandt sous les traits de Dietgar grogne sur un valet et sort ; un palefrenier (Brandt) indique le labyrinthe.",
+      "condition": "pendant la fouille ; le palefrenier « Si un Personnage décide de le suivre »",
+      "ref": [
+        "AU2 19 l.41"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Hellin ordonne à Lucius de sortir aider aux recherches.",
+      "condition": "quand « elle remarque Lucius qui rôde dans les parages »",
+      "ref": [
+        "AU2 19 l.43"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Un serviteur convoque les Personnages dans la grande salle, où Josef les accuse avec le bonnet.",
+      "condition": "« Une fois que les Personnages ont fouillé les lieux »",
+      "ref": [
+        "AU2 20 l.7",
+        "AU2 20 l.9"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Les gardes attaquent et deux autres entrent en renfort.",
+      "condition": "si les Personnages décident de se battre ; les renforts « après le premier Round »",
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Des avis de recherche sont affichés dans toute la ville.",
+      "condition": "si les Personnages s'enfuient, « dès le lendemain »",
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Lucius vient faire sortir les Personnages et signale Brunhilde et Dietgar allant vers le labyrinthe.",
+      "condition": "« Si les Personnages se retrouvent enfermés dans l'aile ouest »",
+      "ref": [
+        "AU2 20 l.41"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Josef prend les Personnages en filature, Dietgar rejoint les recherches, Hellin se retire avec deux gardes.",
+      "condition": "« Si les Personnages ne sont pas enfermés »",
+      "ref": [
+        "AU2 20 l.43"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Brandt, sous la forme de Brunhilde, attire Dietgar dans le labyrinthe.",
+      "condition": "Brandt « a perdu toute patience » ; il attend que Dietgar sorte du manoir",
+      "ref": [
+        "AU2 20 l.45"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Lucius accourt vers les Personnages, ayant tout vu.",
+      "condition": "« Si aucun des Personnages n'est dans les parages »",
+      "ref": [
+        "AU2 20 l.47"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Brandt attaque Dietgar au centre du labyrinthe, qui repousse le premier assaut.",
+      "condition": "« Au moment où les Personnages entrent dans le labyrinthe »",
+      "ref": [
+        "AU2 20 l.49"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "Brandt tue Dietgar, prend sa forme et retourne au manoir.",
+      "condition": "« Si les Personnages mettent plus de trois Rounds à atteindre le cœur du labyrinthe »",
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Dietgar comprend ce qui s'est passé et dit aux Personnages qu'ils ont dû parler à Brandt.",
+      "condition": "« Si les Personnages ne l'attaquent pas immédiatement », « après un Round »",
+      "ref": [
+        "AU2 20 l.57"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Brandt maudit le groupe, saute sur la statue de Shallya et franchit la haie.",
+      "condition": "« S'ils identifient le vrai Dietgar »",
+      "ref": [
+        "AU2 20 l.65"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Brandt attaque par surprise, se désengage et se cache, sous des formes successives.",
+      "condition": "« Alors que le groupe est distrait par Lucius » ; il vise d'abord un Personnage perdu ou séparé",
+      "ref": [
+        "AU2 20 l.79"
+      ]
+    },
+    {
+      "id": "d33",
+      "evenement": "Brandt, en Dietgar, accuse les Personnages auprès des gardes, s'enferme avec Hellin et tente de la tuer.",
+      "condition": "« Si Brandt parvient à s'échapper du labyrinthe »",
+      "ref": [
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "d34",
+      "evenement": "Josef tente de faire des Personnages sa prochaine offrande à Khaine.",
+      "condition": "« Si les Personnages l'ont prise avec eux » (la Lame sans nom)",
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "d35",
+      "evenement": "La pièce « Meurtres au Manoir » devient populaire.",
+      "condition": "« Un an plus tard », les Personnages en entendront peut-être parler",
+      "ref": [
+        "AU2 21 l.17"
+      ]
+    },
+    {
+      "id": "d36",
+      "evenement": "Lucius, éméché, rejoint les Personnages et les interroge des heures durant, puis Jurgen l'emmène dans sa chambre.",
+      "condition": "« après le dîner »",
+      "ref": [
+        "AU2 18 l.45"
+      ]
+    },
+    {
+      "id": "d37",
+      "evenement": "La porte s'ouvre sur « Dietgar » (Brandt), qui demande aux Personnages pourquoi ils sont réveillés.",
+      "condition": "« Au moment où ils atteignent l'entrée de l'aile est »",
+      "ref": [
+        "AU2 18 l.59"
+      ]
+    },
+    {
+      "id": "d38",
+      "evenement": "Brandt tente de semer ses poursuivants en changeant de direction ou en revenant sur ses pas.",
+      "condition": "« Si Brandt obtient le DR le plus élevé lors d'un Round »",
+      "ref": [
+        "AU2 20 l.75"
+      ]
+    },
+    {
+      "id": "d39",
+      "evenement": "Lucius, qui a suivi le groupe dans le labyrinthe, se trouve à plat ventre sur son chemin et indique la direction de Brandt.",
+      "condition": "« Si les Personnages réduisent la Distance à 1 ou moins »",
+      "ref": [
+        "AU2 20 l.77"
+      ]
+    },
+    {
+      "id": "d40",
+      "evenement": "Brandt retrouve sa forme naturelle et supplie d'être épargné ; il disparaît si on lui fait grâce.",
+      "condition": "« Une fois réduit à 0 Blessure » ; « S'ils sont d'humeur clémente, il disparaît »",
+      "ref": [
+        "AU2 20 l.83"
+      ]
+    },
+    {
+      "id": "d41",
+      "evenement": "Brandt démasqué tôt s'échappe par une fenêtre avec une agilité surnaturelle.",
+      "condition": "« Si le joueur présente une accusation convaincante contre Brandt »",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Brandt (doppelgänger)",
+      "role": "Antagoniste. Il a tué puis remplacé plusieurs serviteurs, se fait passer pour Brunhilde depuis trois semaines, prend ensuite la forme de Dietgar et combat au labyrinthe.",
+      "motivation": "Parasite qui vole la vie de ses victimes. Il veut remplacer Hellin pour accéder à sa richesse et à son pouvoir, avec une identité à long terme. Il cherche une vie confortable, pas à modifier l'équilibre politique d'Ubersreik. Il a une peur instinctive du feu et, à 0 Blessure, supplie d'être épargné.",
+      "ref": [
+        "AU2 15 l.15",
+        "AU2 17 l.7",
+        "AU2 17 l.33",
+        "AU2 20 l.61",
+        "AU2 20 l.83",
+        "AU2 21 l.43"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Brunhilde, la gouvernante",
+      "role": "Dernière victime de Brandt, qui porte son apparence à l'arrivée des Personnages. Sa disparition lance l'enquête. La vraie était une femme d'une soixantaine d'années, joviale et appréciée.",
+      "motivation": "Morte avant le début de l'aventure : le livre ne lui donne pas de motivation. Sous ses traits, Brandt veut se faire obéir des domestiques et approcher Hellin, Josef et Dietgar ; il trouve le rôle difficile et est impatient d'en changer.",
+      "ref": [
+        "AU2 15 l.15",
+        "AU2 17 l.33",
+        "AU2 17 l.35"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Lucius Karstadt-Stampf, le poète en herbe (18 ans)",
+      "role": "Commanditaire. Il invite les Personnages, les paie, leur demande d'enquêter sur la disparition, peut les libérer et suit la poursuite au labyrinthe.",
+      "motivation": "Il dit vouloir écrire un poème épique sur leurs exploits, mais craint pour sa vie et cherche des gardes du corps. Il soupçonne sa mère d'être responsable des troubles (ou d'être devenue folle) sans preuves ni personne à qui se fier.",
+      "ref": [
+        "AU2 15 l.11",
+        "AU2 15 l.13",
+        "AU2 17 l.39",
+        "AU2 17 l.41",
+        "AU2 18 l.13"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Hellin Karstadt-Stampf, la matriarche",
+      "role": "Maîtresse du manoir, cible finale de Brandt. Elle préside le dîner, ordonne les recherches, juge l'accusation portée contre les Personnages et les récompense.",
+      "motivation": "Elle veut que l'on soit conscient de sa richesse, donc du pouvoir qu'elle peut exercer contre ceux qui la mettent en colère. Après la disparition elle craint le pire sans soupçonner de crime ; un partenaire commercial et l'agitation à Ubersreik la préoccupent.",
+      "ref": [
+        "AU2 17 l.70",
+        "AU2 18 l.43",
+        "AU2 19 l.21",
+        "AU2 20 l.15",
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Dietgar Horstmann, le majordome loyal",
+      "role": "Serviteur proche de Hellin et garde du corps. Ancien voleur marqué au fer d'un « V » sur la main droite, qu'il cache par des gants. Cible de Brandt à l'acte 3.",
+      "motivation": "Loyauté envers Hellin, avec qui il s'est lié d'amitié ; la maison lui offrait une vie plus confortable que celle d'un scélérat. La présence des Personnages lui déplaît et il désapprouve qu'on cherche les faveurs de sa maîtresse. Sauvé, il se propose de rendre service.",
+      "ref": [
+        "AU2 17 l.87",
+        "AU2 17 l.89",
+        "AU2 18 l.19",
+        "AU2 18 l.39",
+        "AU2 21 l.21"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Josef Specht, le trésorier",
+      "role": "Assassin dévot de Khaine, propriétaire de l'autel du grenier. Il observe les Personnages, les fait accuser avec un bonnet taché de sang, les prend en filature.",
+      "motivation": "Fidèle à Hellin et à sa famille, il entend que personne ne découvre son culte et détourne l'attention sur les Personnages. Après l'affaire, son seul véritable intérêt est la Lame sans nom ; il peut faire de ses détenteurs sa prochaine offrande.",
+      "ref": [
+        "AU2 17 l.106",
+        "AU2 15 l.23",
+        "AU2 19 l.39",
+        "AU2 20 l.19",
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Jurgen, serviteur de Lucius",
+      "role": "Porte l'invitation, accueille et installe les Personnages, peut confirmer que Lucius les a fait venir et les incidents passés.",
+      "motivation": "Il obéit à son jeune maître, qui lui interdit d'informer les proches serviteurs ; il suppose que Lucius craint le mécontentement de sa mère et sait que la visite sera découverte. Il est nerveux.",
+      "ref": [
+        "AU2 15 l.27",
+        "AU2 15 l.37",
+        "AU2 18 l.7",
+        "AU2 18 l.23",
+        "AU2 20 l.21"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Valets de pied et femmes de chambre (une douzaine de serviteurs)",
+      "role": "Sources de rumeurs sur les départs de Lorentz, Adelheid et Etti et sur les explications de Brunhilde.",
+      "motivation": "Nerveux, ils ne disent rien et se demandent si leur maîtresse n'a pas irrité les dieux ; ils se regroupent par sécurité.",
+      "ref": [
+        "AU2 17 l.121",
+        "AU2 17 l.158",
+        "AU2 16 l.7"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Gardes du manoir (dix restants)",
+      "role": "Ouvrent les portes, témoignent du mendiant chassé, participent aux recherches, menacent et attaquent les Personnages s'ils fuient, gardent la porte de Hellin.",
+      "motivation": "Pragmatiques, sans superstition, renfrognés et moins attentifs à cause des quarts doublés ; ils ne se mêlent pas des bizarreries du personnel.",
+      "ref": [
+        "AU2 17 l.123",
+        "AU2 17 l.160",
+        "AU2 18 l.7",
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Palefreniers et jardiniers (six palefreniers restants)",
+      "role": "Sources sur Rainer et Talbot, membres des équipes de recherche.",
+      "motivation": "Paranoïaques, ils croient le manoir maudit, refusent d'y entrer et envisagent de partir ; si on leur désigne une menace, ils prennent les armes pour défendre les lieux.",
+      "ref": [
+        "AU2 17 l.125",
+        "AU2 17 l.162",
+        "AU2 19 l.47"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Etti, femme de chambre",
+      "role": "Victime de Brandt ; ses restes cachés dans la haie du labyrinthe sont une preuve.",
+      "motivation": "Morte avant l'aventure ; le livre ne lui donne pas de motivation. Brunhilde prétend qu'elle avait des ennuis de paris sur des combats de chiens.",
+      "ref": [
+        "AU2 16 l.19",
+        "AU2 17 l.158"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Lorentz (valet de pied) et Adelheid (cuisinière en chef)",
+      "role": "Victimes et identités successives de Brandt, disparues sans préavis.",
+      "motivation": "Le livre ne leur donne pas de motivation.",
+      "ref": [
+        "AU2 17 l.32",
+        "AU2 17 l.33",
+        "AU2 17 l.158"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Rainer (palefrenier) et Talbot, son ami",
+      "role": "Rainer est tué et imité par Brandt ; Talbot est mortellement blessé lors de la confrontation. Les palefreniers imputent le meurtre à Rainer.",
+      "motivation": "Le livre ne leur donne pas de motivation ; Rainer est décrit comme un bon gars craignant Sigmar.",
+      "ref": [
+        "AU2 17 l.31",
+        "AU2 17 l.32",
+        "AU2 17 l.162"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Franz, cousin de Dietgar",
+      "role": "Contact offert en épilogue ; tient l'auberge Les Lances Croisées à Bögenhafen.",
+      "motivation": "Le livre ne lui donne pas de motivation.",
+      "ref": [
+        "AU2 21 l.21"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Leuthold et les aînés des enfants Karstadt",
+      "role": "Absents (à Altdorf), avec une partie des serviteurs et des gardes.",
+      "motivation": "Voyage des enfants pour rendre visite à leur père ; rien d'autre n'est donné.",
+      "ref": [
+        "AU2 16 l.7",
+        "AU2 17 l.39"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Famille de Josef Specht (épouse, enfants)",
+      "role": "Vivent dans une petite maison à l'est du domaine ; évoquées par Lucius.",
+      "motivation": "Le livre ne leur donne pas de motivation.",
+      "ref": [
+        "AU2 16 l.11",
+        "AU2 17 l.51"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Osanna Winandus, Johanna Stiegler, Joceline (sœur de Lucius)",
+      "role": "Liens d'accroche facultatifs expliquant comment Lucius a entendu parler des Personnages ; hors scène.",
+      "motivation": "Le livre ne leur en donne pas dans ce chapitre ; Stiegler pourrait se porter garante des Personnages.",
+      "ref": [
+        "AU2 15 l.39"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Domaine Karstadt-Stampf (Morgenseite), sur la Colline à Ubersreik : murs hauts, étangs ornementaux, bosquets, labyrinthe ; manoir d'un étage.",
+      "ref": [
+        "AU2 16 l.5",
+        "AU2 15 l.29"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Portes du domaine et pied de la façade : accueil par les gardes puis Jurgen, entrée latérale de l'aile ouest.",
+      "ref": [
+        "AU2 18 l.7"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Petites maisons du personnel cachées par arbres et haies, dont celle de Josef Specht à l'est.",
+      "ref": [
+        "AU2 16 l.11"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Petit sanctuaire de Sigmar envahi par la végétation, où des serviteurs vont prier.",
+      "ref": [
+        "AU2 16 l.11"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Ancien campement de Brandt dans le domaine : appentis délabré, sac de couchage, sac à dos, bourse cachée.",
+      "ref": [
+        "AU2 16 l.13",
+        "AU2 19 l.49"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Labyrinthe végétal derrière le manoir : haies épineuses de 3,5 m, section endommagée avec les restes d'Etti.",
+      "ref": [
+        "AU2 16 l.17",
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Centre du labyrinthe : statue de Shallya et petit banc ; confrontation avec les deux Dietgar, puis poursuite.",
+      "ref": [
+        "AU2 16 l.17",
+        "AU2 20 l.49",
+        "AU2 20 l.57",
+        "AU2 20 l.65"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Grande salle du manoir : quatre tables dont une sur estrade, trophées de chasse ; dîner, convocation et accusation.",
+      "ref": [
+        "AU2 16 l.23",
+        "AU2 18 l.37",
+        "AU2 20 l.7"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Chambres de la famille au-dessus de la pièce principale, et chambre de Dietgar voisine de celle de Hellin.",
+      "ref": [
+        "AU2 16 l.25"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Cuisines et salle des domestiques au rez-de-chaussée de l'aile est ; confusion du matin.",
+      "ref": [
+        "AU2 16 l.31",
+        "AU2 19 l.7"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Chambre de Brunhilde au premier étage de l'aile est : lit, petite fenêtre, armoire, malle, boîte sous le lit, robe ensanglantée sous la paillasse.",
+      "ref": [
+        "AU2 16 l.31",
+        "AU2 19 l.9",
+        "AU2 19 l.13",
+        "AU2 19 l.14",
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Bureau de Hellin dans l'aile est : travail nocturne, retraite sous garde, lieu possible de la tentative de meurtre finale.",
+      "ref": [
+        "AU2 16 l.31",
+        "AU2 18 l.51",
+        "AU2 20 l.43",
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Bureau de Josef Specht, près de celui de Hellin.",
+      "ref": [
+        "AU2 16 l.31",
+        "AU2 18 l.51",
+        "AU2 18 l.61"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Petite bibliothèque entre les deux bureaux, avec la trappe du grenier au fond.",
+      "ref": [
+        "AU2 16 l.31",
+        "AU2 18 l.27",
+        "AU2 18 l.61"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Entrée de l'aile est, où « Dietgar » (Brandt) arrête les Personnages la nuit.",
+      "ref": [
+        "AU2 18 l.59",
+        "AU2 18 l.63"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Aile ouest, chambres d'invités à l'étage : sombre, poussiéreuse, à peine meublée ; logement des Personnages, confinement possible, pièce vide où Josef prépare le bonnet.",
+      "ref": [
+        "AU2 16 l.35",
+        "AU2 18 l.9",
+        "AU2 19 l.39",
+        "AU2 20 l.31"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Salon de l'aile ouest : banc capitonné, chaises et table usée ; premier entretien avec Lucius.",
+      "ref": [
+        "AU2 18 l.11"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Couloirs du manoir la nuit, sombres et presque vides.",
+      "ref": [
+        "AU2 18 l.51"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Grenier sur toute la longueur du manoir : caisses, lumière par les tuiles fissurées, deux caisses vides masquant un passage.",
+      "ref": [
+        "AU2 16 l.39",
+        "AU2 19 l.33"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Autel de Khaine au-dessus de l'aile ouest : pierre elfe sur deux caisses, treize pouces, dague serpentine, bougies rouges.",
+      "ref": [
+        "AU2 16 l.39",
+        "AU2 16 l.41",
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Ubersreik hors du domaine, où des avis de recherche sont affichés si les Personnages s'évadent.",
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Entrée du labyrinthe végétal, aux branches épineuses : Brandt s'y cache, y attire Dietgar sous les traits de Brunhilde.",
+      "ref": [
+        "AU2 16 l.17",
+        "AU2 20 l.45"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Lettre d'invitation de Lucius, de « Chers amis » à sa signature, scellée au pic minier du blason.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 15 l.27",
+        "AU2 15 l.29",
+        "AU2 15 l.31",
+        "AU2 15 l.33"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Remise de la missive par un serviteur en livrée noir et or.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 15 l.27"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Ce que les Personnages savent des Karstadt-Stampf après un Test réussi (famille de marchands la plus riche ; Lucius en est le plus jeune).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 15 l.35"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Jurgen refuse de dire d'où Lucius connaît les Personnages, indique le chemin et précise qu'ils sont attendus avant midi.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 15 l.37"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Arrivée : gardes méfiants, Jurgen nerveux, aile ouest sombre aux allures de prison.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 18 l.7",
+        "AU2 18 l.9"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Offre de Lucius au salon : récits contre gîte, couvert et 8 pistoles par jour et par personne.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.11"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Dietgar demande poliment si le personnel peut faire autre chose ; Lucius le congédie nerveusement.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.19"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Jurgen, pris à part, admet que Hellin n'est pas informée de la visite.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.23"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Lucius suggère d'explorer le manoir et le domaine.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.27"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Exploration : personnel anormalement stressé, Josef qui observe puis salue de la main.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 18 l.29",
+        "AU2 18 l.31"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "« Brunhilde » salue trop familièrement et annonce le dîner dans une heure.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.33"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Dîner avec Hellin : accueil agréable et distant, vin servi par Dietgar, familiarité déplacée de Brunhilde (régimes, ivresse, haricots).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 18 l.37",
+        "AU2 18 l.41"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Fin du repas : Josef murmure à Hellin, qui prend congé ; Lucius, soulagé et ivre, poursuit la soirée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 18 l.43",
+        "AU2 18 l.45"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "« Brunhilde » passe à minuit demander aux éveillés s'ils veulent quelque chose.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.51"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Nuit : craquements au grenier, Brunhilde surprend Josef à l'autel, fracas et pas précipités.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 18 l.55",
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "« Dietgar » (Brandt) interroge les Personnages, nie tout bruit, interdit le grenier et menace s'ils réveillent Hellin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 18 l.59",
+        "AU2 18 l.63"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Matin : serviteurs désemparés en cuisine, Lucius trouve la chambre vide.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 19 l.7",
+        "AU2 19 l.9"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Indices de la chambre de Brunhilde selon le DR : lit non défait, boîte au pendentif en colombe, robe ensanglantée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 19 l.13",
+        "AU2 19 l.14",
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "La marque « V » sur la main de Dietgar, qu'il dissimule aussitôt.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Hellin ordonne la fouille de la maison et du domaine.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 19 l.21"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Lucius demande aux Personnages de chercher Brunhilde eux-mêmes, avec promesse de récompense, sans déranger sa mère.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 19 l.23",
+        "AU2 19 l.25"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Réplique de Lucius : « ... Eh bien, juste au cas où. [...] garder un œil sur la maîtresse de maison, vous ne croyez pas ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 19 l.27"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Hellin ordonne avec colère à Lucius d'aider aux recherches.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 19 l.43"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Comportements étranges : Josef dérobe le bonnet, « Dietgar » jure contre un valet, un palefrenier indique le labyrinthe.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 19 l.39",
+        "AU2 19 l.41"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Murmure des palefreniers : « C'est comme si Rainer était de retour ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 19 l.49"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Accusation de Josef brandissant le bonnet : « Peut-être pouvez-vous m'expliquer comment ceci est arrivé dans votre chambre ? [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 20 l.9"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Débat devant Hellin : répliques et réactions de Josef, Dietgar, Jurgen et Hellin selon les arguments avancés.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.17",
+        "AU2 20 l.19",
+        "AU2 20 l.20",
+        "AU2 20 l.21",
+        "AU2 20 l.22"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Quatre verdicts de Hellin selon les points (désarmés et confinés, consignés, libres sans quitter le domaine, chargés de la chasse).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.29",
+        "AU2 20 l.31",
+        "AU2 20 l.33",
+        "AU2 20 l.35"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Lucius vient délivrer les Personnages : il a vu Brunhilde et Dietgar aller vers le labyrinthe.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.41"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "« Brunhilde » attire Dietgar en feignant la peur ; variante vue du mauvais angle.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.45",
+        "AU2 20 l.47"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Grognements et jurons étouffés à travers les ronces pendant la recherche dans le labyrinthe.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.49"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Les deux Dietgar appellent à l'aide et s'accusent mutuellement ; réponses sur les conversations passées.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.57"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Démasquage : cicatrice absente, recul devant la flamme, visage qui se tord, gant retiré dans la douleur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.59",
+        "AU2 20 l.61",
+        "AU2 20 l.69"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Lucius à plat ventre : « Il est parti par-là ! »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 20 l.77"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Brandt, sous la forme de Dietgar, dit aux gardes que les Personnages veulent tuer Hellin.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Brandt à 0 Blessure : forme naturelle hideuse, supplications d'une voix aiguë.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.83"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Lucius sur sa mère : « Mère ? Eh bien, c'est ma mère, de toute évidence ! [...] Ce n'est pas une sorcière ! Enfin, je crois... »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 17 l.45"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Lucius sur Brunhilde : « Oh, Brunnie ! Oui, je la connais depuis que je suis tout petit ! [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 17 l.47"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Lucius sur Dietgar : « Un homme sévère. Il suit Mère partout comme un chien de garde. [...] »",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 17 l.49"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Lucius sur Josef : « Qui donc ? Oh oui, le trésorier de Mère. [...] Il se fond dans le décor ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 17 l.51"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Rumeurs des valets et femmes de chambre : trois départs sans préavis, explication de Brunhilde sur les paris d'Etti.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 17 l.158"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Rumeurs des gardes : le mendiant qui campait près de la maison, rossé et chassé.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 17 l.160"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Rumeurs des palefreniers et jardiniers : Rainer, le meurtre de Talbot, la disparition dans la nuit.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 17 l.162"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Découverte dans le labyrinthe : haie abîmée, vêtements tachés de sang, bras en décomposition en livrée de femme de chambre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Découverte du campement abandonné.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.13"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Description de l'autel de Khaine et de ses trophées, avec l'ancienneté des pouces.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.39",
+        "AU2 16 l.41"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Malaise à la saisie de la Lame sans nom : manche glissant comme couvert de sang.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.17"
+      ]
+    },
+    {
+      "id": "txt48",
+      "texte": "Description de Hellin : robe noire à fils d'or, opale noire, lunettes à chaîne.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.70"
+      ]
+    },
+    {
+      "id": "txt49",
+      "texte": "Remerciements de Hellin, récompense (20 CO ou 5 CO) et offre de missions futures.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "txt50",
+      "texte": "Excuses de Josef, qui impute l'autel au doppelgänger et demande si quelque chose en a été retiré.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "txt51",
+      "texte": "Lucius aux anges paie la somme convenue plus une CO par membre.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 21 l.17"
+      ]
+    },
+    {
+      "id": "txt52",
+      "texte": "Dietgar remercie, offre une faveur et recommande l'auberge de son cousin Franz.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 21 l.21"
+      ]
+    },
+    {
+      "id": "txt53",
+      "texte": "Épilogues différés : la pièce « Meurtres au Manoir » un an plus tard, l'assassin qui prélève le pouce de ses victimes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 21 l.17",
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "txt54",
+      "texte": "Description du domaine et du manoir : murs hauts, étangs, bosquets, labyrinthe, aile est issue d'un petit donjon.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.5"
+      ]
+    },
+    {
+      "id": "txt55",
+      "texte": "Description du labyrinthe végétal mal entretenu, sombre et menaçant, avec sa statue de Shallya et son banc.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.17"
+      ]
+    },
+    {
+      "id": "txt56",
+      "texte": "Description de la grande salle froide : nappes poussiéreuses, estrade, trophées de chasse.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.23"
+      ]
+    },
+    {
+      "id": "txt57",
+      "texte": "Description de l'aile est : portes petites et larges, couloirs étroits, fenêtres minuscules, bibliothèque et trappe oubliée.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 16 l.29",
+        "AU2 16 l.31"
+      ]
+    },
+    {
+      "id": "txt58",
+      "texte": "Portrait de Lucius : 18 ans, cheveux noirs sur des yeux gris, grand nez bulbeux.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.39"
+      ]
+    },
+    {
+      "id": "txt59",
+      "texte": "Portrait de Dietgar : taille moyenne, visage rond et ridé, grand nez, cheveux grisonnants et rares, toujours courtois.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.85"
+      ]
+    },
+    {
+      "id": "txt60",
+      "texte": "Portrait de Josef : affable et inoffensif en apparence, toujours vêtu du noir et or de la Maison Karstadt.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.104"
+      ]
+    },
+    {
+      "id": "txt61",
+      "texte": "Portrait de Brunhilde : la soixantaine, bien en chair, joues roses ; sous Brandt, sourires inquiétants et blagues sans effet.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.35"
+      ]
+    },
+    {
+      "id": "txt62",
+      "texte": "Ce qu'apprend l'identification de l'autel : le culte de Khaine, interdit dans l'Empire et traqué par les répurgateurs, et le regard différent des hauts elfes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 17 l.11",
+        "AU2 17 l.13"
+      ]
+    },
+    {
+      "id": "txt63",
+      "texte": "Si les Personnages insistent, Lucius admet soupçonner sa mère d'un lien avec la disparition et raconte son comportement étrange.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 19 l.29"
+      ]
+    },
+    {
+      "id": "txt64",
+      "texte": "Convocation : Hellin demande de détailler tout ce qui a été trouvé, ne réagit pas et se tourne vers Josef ; les deux gardes s'avancent, menaçants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.7",
+        "AU2 20 l.11"
+      ]
+    },
+    {
+      "id": "txt65",
+      "texte": "Variante de l'accusation : Josef, empêché d'entrer dans les chambres, ment et dit avoir trouvé le bonnet lui-même.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.13"
+      ]
+    },
+    {
+      "id": "txt66",
+      "texte": "Découverte du corps de Dietgar inanimé au pied de la statue de Shallya.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    },
+    {
+      "id": "txt67",
+      "texte": "Lucius pris pour le doppelgänger supplie qu'on l'épargne et récite les histoires racontées la veille pour prouver qui il est.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 20 l.77"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Reconnaître que les Karstadt-Stampf sont la famille marchande la plus riche d'Ubersreik (avec 3 DR ou plus : Lucius est le plus jeune).",
+      "competence": "Savoir (Région) ou Savoir (Politique)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 15 l.35"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Même information sur la famille, par l'héraldique.",
+      "competence": "Savoir (Héraldique)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 15 l.35"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Tomber par hasard, en explorant le domaine, sur les traces de l'ancien campement de Brandt.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "AU2 16 l.13"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Fouiller le campement et trouver la bourse (17 pistoles et 13 sous).",
+      "competence": "Perception",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 16 l.13"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Tous les Tests de Discrétion dans le labyrinthe végétal sont facilités.",
+      "competence": "Discrétion",
+      "difficulte": "Difficulté réduite de deux rangs",
+      "ref": [
+        "AU2 16 l.17",
+        "AU2 20 l.73"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Découvrir la section endommagée de la haie et les vêtements ensanglantés d'Etti (avec 2 DR : le bras).",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Même découverte dans la haie, par le pistage.",
+      "competence": "Pistage",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 16 l.19"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Dater les treize pouces de l'autel (4 DR ou plus : chaque pouce a environ un mois de plus que le précédent).",
+      "competence": "Guérison, Pistage ou Savoir approprié",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 16 l.41"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Identifier un autel dédié à Khaine.",
+      "competence": "Savoir (Théologie)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "AU2 17 l.11"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Identifier un autel dédié à Khaine.",
+      "competence": "Savoir (Région)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 17 l.11"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Trait Doppelgänger : observer la cible avant de pouvoir prendre sa forme (+5 DR, puis 2 Rounds).",
+      "competence": "Perception (Test étendu)",
+      "difficulte": "+5 DR ; difficulté non écrite",
+      "ref": [
+        "AU2 17 l.26"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Trait Doppelgänger : un proche de la victime qui croise la créature transformée sent que quelque chose se trame.",
+      "competence": "Intuition",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "AU2 17 l.26"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Percevoir la tension parmi les serviteurs.",
+      "competence": "Intuition",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "AU2 17 l.156"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Recueillir les récents problèmes du manoir auprès des valets de pied, femmes de chambre et palefreniers.",
+      "competence": "Ragot",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "AU2 17 l.156"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Recueillir les récents problèmes du manoir auprès des gardes.",
+      "competence": "Ragot",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 17 l.156"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Battre Lucius pour faire passer la paie de 8 à 9 pistoles par jour.",
+      "competence": "Marchandage",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.11"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Percevoir la nervosité de Lucius.",
+      "competence": "Intuition contre Calme",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.13"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Sentir que le stress et la paranoïa du personnel dépassent la méfiance envers des étrangers.",
+      "competence": "Intuition",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 18 l.29"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Remarquer que Josef Specht observe le groupe au loin.",
+      "competence": "Perception contre la Discrétion de Josef",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.31"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Au dîner, tout Personnage dont le joueur n'annonce pas qu'il fait attention à la boisson.",
+      "competence": "Résistance à l'alcool",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 18 l.37"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Faire bonne impression à Hellin : réduit d'un cran les futurs Tests de sociabilité avec elle, augmente la difficulté de ceux visant Dietgar.",
+      "competence": "Charme (ou toute autre Compétence appropriée)",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.39"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Remarquer que Hellin est surprise par le comportement de Brunhilde.",
+      "competence": "Intuition contre Calme",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.41"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Monter la garde la nuit ; en cas d'échec, le Personnage s'endort ou gagne l'État Exténué.",
+      "competence": "Résistance",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 18 l.49"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Éveillé, entendre les craquements de Josef au grenier.",
+      "competence": "Perception contre la Discrétion de Josef",
+      "difficulte": "Opposé, Complexe (-10)",
+      "ref": [
+        "AU2 18 l.55"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Endormi, se réveiller au bruit du grenier (en gagnant l'État Exténué).",
+      "competence": "Perception",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "AU2 18 l.57"
+      ]
+    },
+    {
+      "id": "test26",
+      "texte": "Examiner la chambre de Brunhilde, résultats par paliers (0 DR, 1 DR : boîte, 2 DR : robe ensanglantée).",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 19 l.11",
+        "AU2 19 l.13",
+        "AU2 19 l.14",
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "test27",
+      "texte": "Dater le sang de la robe (environ un mois).",
+      "competence": "Guérison",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "test28",
+      "texte": "Dater le sang de la robe (autre voie).",
+      "competence": "Savoir (Remèdes) ou Pistage",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 19 l.15"
+      ]
+    },
+    {
+      "id": "test29",
+      "texte": "Repérer le V sur la main droite de Dietgar.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "test30",
+      "texte": "Reconnaître la marque d'un voleur.",
+      "competence": "Savoir (Empire)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "test31",
+      "texte": "Reconnaître la marque d'un voleur (autre voie).",
+      "competence": "Savoir (Loi)",
+      "difficulte": "Très Facile (+60)",
+      "ref": [
+        "AU2 19 l.17"
+      ]
+    },
+    {
+      "id": "test32",
+      "texte": "Au grenier, relever le passage récent de deux personnes pressées.",
+      "competence": "Pistage",
+      "difficulte": "Complexe (-10)",
+      "ref": [
+        "AU2 19 l.33"
+      ]
+    },
+    {
+      "id": "test33",
+      "texte": "Les Personnages qui surveillent Hellin testent avec un malus pendant la fouille de la maison.",
+      "competence": "Tests d'observation pendant la fouille",
+      "difficulte": "Malus de -10",
+      "ref": [
+        "AU2 19 l.37"
+      ]
+    },
+    {
+      "id": "test34",
+      "texte": "Repérer Josef qui place le bonnet taché sous le lit d'un Personnage.",
+      "competence": "Perception contre la Discrétion de Josef",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 19 l.39"
+      ]
+    },
+    {
+      "id": "test35",
+      "texte": "Remarquer que Dietgar (en réalité Brandt) grogne un juron à un valet avant de sortir.",
+      "competence": "Intuition ou Perception",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 19 l.41"
+      ]
+    },
+    {
+      "id": "test36",
+      "texte": "Jugement : rafraîchir la mémoire de Dietgar sur l'emplacement du bonnet (+1 point).",
+      "competence": "Charme",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.17"
+      ]
+    },
+    {
+      "id": "test37",
+      "texte": "Jugement : remarquer que Josef est surpris mais satisfait du démenti de Dietgar.",
+      "competence": "Intuition contre le Calme de Josef",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.19"
+      ]
+    },
+    {
+      "id": "test38",
+      "texte": "Jugement : convaincre Hellin que c'est Lucius qui est venu au groupe (+1 point, confirmation de Lucius exigée).",
+      "competence": "Charme",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.21"
+      ]
+    },
+    {
+      "id": "test39",
+      "texte": "Jugement : convaincre Hellin avec les incidents antérieurs (+1 point, +2 avec 3 DR ou plus).",
+      "competence": "Charme",
+      "difficulte": "Difficulté réduite d'un niveau par victime supplémentaire de Brandt identifiée ; base non écrite",
+      "ref": [
+        "AU2 20 l.22"
+      ]
+    },
+    {
+      "id": "test40",
+      "texte": "Josef prend en filature les Personnages non enfermés.",
+      "competence": "Discrétion opposée à la Perception de Josef (« Test de Discrétion opposé à sa Perception »)",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.43"
+      ]
+    },
+    {
+      "id": "test41",
+      "texte": "Suivant Dietgar, voir « Brunhilde » l'attirer dans le labyrinthe.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 20 l.47"
+      ]
+    },
+    {
+      "id": "test42",
+      "texte": "Trouver Dietgar et Brandt dans le labyrinthe (3 DR) ; Accessible (+20) si un Personnage s'y est déjà aventuré ; un cran plus facile avec source de lumière ou Talent Vision nocturne ; les groupes séparés testent chacun.",
+      "competence": "Orientation ou Pistage (Test étendu)",
+      "difficulte": "3 DR ; Accessible (+20) si labyrinthe déjà parcouru, sinon non écrite",
+      "ref": [
+        "AU2 20 l.51",
+        "AU2 20 l.53"
+      ]
+    },
+    {
+      "id": "test43",
+      "texte": "Après plus de trois Rounds, Brandt (sous la forme de Dietgar) tente de sortir en évitant les Personnages.",
+      "competence": "Discrétion contre Perception",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.55"
+      ]
+    },
+    {
+      "id": "test44",
+      "texte": "Remarquer, lanterne en main, qu'un des deux Dietgar craint la lumière.",
+      "competence": "Intuition",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "AU2 20 l.61"
+      ]
+    },
+    {
+      "id": "test45",
+      "texte": "Même observation avec une torche.",
+      "competence": "Intuition",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 20 l.61"
+      ]
+    },
+    {
+      "id": "test46",
+      "texte": "Atteindre le sommet de la statue de Shallya à la suite de Brandt.",
+      "competence": "Escalade",
+      "difficulte": "Très Facile (+60)",
+      "ref": [
+        "AU2 20 l.65"
+      ]
+    },
+    {
+      "id": "test47",
+      "texte": "Remarquer que la créature grimace de douleur en retirant un vêtement.",
+      "competence": "Perception contre Calme",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.69"
+      ]
+    },
+    {
+      "id": "test48",
+      "texte": "Perdu pendant la poursuite dans le labyrinthe, rejoindre celle-ci.",
+      "competence": "Perception ou Orientation",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.73",
+        "AU2 20 l.75"
+      ]
+    },
+    {
+      "id": "test49",
+      "texte": "Poursuite : Brandt, avec le meilleur DR d'un Round, tente de semer les Personnages.",
+      "competence": "Discrétion contre Perception",
+      "difficulte": "Test opposé ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.75"
+      ]
+    },
+    {
+      "id": "test50",
+      "texte": "Embuscades de Brandt depuis sa cachette (attaque par Surprise).",
+      "competence": "Discrétion contre Perception",
+      "difficulte": "Tests opposés ; aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.79"
+      ]
+    },
+    {
+      "id": "test51",
+      "texte": "Poursuite de Brandt : les Personnages qui ratent leur Test de poursuite prennent un mauvais virage et se perdent dans le labyrinthe.",
+      "competence": "Test de poursuite (compétence non écrite ici ; renvoi à WFJDR p. 166)",
+      "difficulte": "Aucune difficulté écrite",
+      "ref": [
+        "AU2 20 l.73"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Brandt/Brunhilde, doppelgänger unique (Argent 5/0) : M4 CC40 CT30 F40 E40 I30 Ag33 Dex33 Int39 FM35 Soc10 B15 ; Arme +4, Doppelgänger, Effrayé (Feu), Immunité Psychologique, Taille (Moyenne).",
+      "ref": [
+        "AU2 17 l.19",
+        "AU2 17 l.22",
+        "AU2 17 l.24"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Josef Specht, assassin (Or 1), 1 adversaire : M4 CC83 CT68 F53 E53 I57 Ag57 Dex55 Int39 FM62 Soc48 B21 ; épée +9, couteaux de lancer +7 (10), veste de cuir 1, Champion, Insensible à la douleur, Vision nocturne.",
+      "ref": [
+        "AU2 17 l.108",
+        "AU2 17 l.111",
+        "AU2 17 l.115",
+        "AU2 17 l.117"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Dietgar Horstmann, valet (Argent 5) : M4 CC40 CT40 F35 E35 I35 Ag35 Dex40 Int30 FM30 Soc35 B15 ; Arme +5, Endurant.",
+      "ref": [
+        "AU2 17 l.91",
+        "AU2 17 l.94",
+        "AU2 17 l.100"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Gardes : dix restants au manoir ; M4 CC40 CT30 F35 E35 I35 Ag30 B12, Corps à corps (Base) 50, Arme +7, Armure 3.",
+      "ref": [
+        "AU2 17 l.123",
+        "AU2 17 l.136",
+        "AU2 17 l.139",
+        "AU2 17 l.143"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Palefreniers et jardiniers : profil B15, Arme +7 (fourches) ; six palefreniers restent, prêts à prendre les armes pour défendre les lieux si on leur désigne une menace.",
+      "ref": [
+        "AU2 17 l.125",
+        "AU2 17 l.148",
+        "AU2 17 l.152"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Valets de pied et femmes de chambre : une douzaine de serviteurs ; B12, Arme +5, Talent Insignifiant.",
+      "ref": [
+        "AU2 17 l.121",
+        "AU2 17 l.130",
+        "AU2 17 l.134"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Profil de Lucius (Or 1), PNJ non hostile : B11, Effrayé (Mère), Nerveux.",
+      "ref": [
+        "AU2 17 l.53",
+        "AU2 17 l.56",
+        "AU2 17 l.62"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Profil de Hellin Karstadt-Stampf (Or 3), PNJ : B12, Charme 65, Intuition 76, Perception 80.",
+      "ref": [
+        "AU2 17 l.72",
+        "AU2 17 l.75",
+        "AU2 17 l.77"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Nuit au grenier : Brandt approche Josef devant l'autel puis fuit ; bruits de course, puis Brandt sous la forme de Dietgar barre l'accès à l'aile est (opposition sans combat).",
+      "ref": [
+        "AU2 18 l.57",
+        "AU2 18 l.59",
+        "AU2 18 l.63"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Jugement dans la grande salle : Josef accuse avec le bonnet taché, Hellin juge ; présents Dietgar, Jurgen et deux gardes (opposition sociale à points).",
+      "ref": [
+        "AU2 20 l.7",
+        "AU2 20 l.9",
+        "AU2 20 l.15"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Évasion par la force : les gardes attaquent, deux autres entrent après le premier Round ; Josef et Dietgar protègent Hellin et n'attaquent que si elle est menacée ; d'autres gardes à éviter ou combattre dans le domaine (nombre non écrit).",
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Centre du labyrinthe : Brandt attaque Dietgar ; au-delà de trois Rounds d'approche Brandt le tue ; sinon face à face de deux Dietgar.",
+      "ref": [
+        "AU2 20 l.49",
+        "AU2 20 l.55",
+        "AU2 20 l.57"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Poursuite de Brandt : Distance de départ 6, -4 en un Round en franchissant la haie, évasion à Distance 10, rattrapage à 1 ou moins (on tombe alors sur Lucius).",
+      "ref": [
+        "AU2 20 l.73",
+        "AU2 20 l.75",
+        "AU2 20 l.77"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "Embuscades de Brandt : attaque par Surprise un Round, désengagement au suivant, sous des formes changeantes ; vise d'abord un Personnage isolé.",
+      "ref": [
+        "AU2 20 l.79"
+      ]
+    },
+    {
+      "id": "renc15",
+      "texte": "Si Brandt sort du labyrinthe : sous la forme de Dietgar, il monte les gardes contre les Personnages et s'enferme avec Hellin pour la tuer.",
+      "ref": [
+        "AU2 20 l.81"
+      ]
+    },
+    {
+      "id": "renc16",
+      "texte": "Fin de Brandt : à 0 Blessure il reprend sa forme, supplie, et disparaît si on l'épargne. Retirer un élément de son corps lui coûte 1 Blessure (gant), 2 (chemise) ou 3 (pièce d'armure).",
+      "ref": [
+        "AU2 20 l.69",
+        "AU2 20 l.83"
+      ]
+    },
+    {
+      "id": "renc17",
+      "texte": "Suite possible : Josef Specht, seul, tente de faire des Personnages sa prochaine offrande à Khaine s'ils ont emporté la Lame sans nom.",
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Gîte et couvert dans l'aile ouest et 8 pistoles par jour et par personne (9 après un Marchandage opposé gagné).",
+      "ref": [
+        "AU2 18 l.11"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Lucius paie la somme convenue, plus une CO par membre.",
+      "ref": [
+        "AU2 21 l.17"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Hellin donne 20 CO si Dietgar et Lucius survivent au labyrinthe, 5 CO si l'un des deux est tué ; possibles missions futures.",
+      "ref": [
+        "AU2 21 l.9"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Faveur de Dietgar à la demande ; conseil de visiter son cousin Franz, auberge Les Lances Croisées à Bögenhafen.",
+      "ref": [
+        "AU2 21 l.21"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Bourse de 17 pistoles et 13 sous à l'ancien campement de Brandt.",
+      "ref": [
+        "AU2 16 l.13"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Boîte de Brunhilde : « 34/27 » (tel qu'écrit) et pendentif en argent en colombe de Shallya (valeur 20/-).",
+      "ref": [
+        "AU2 19 l.14"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "La Lame sans nom : dague avec l'Atout Empaleuse, Magique, Dangereuse pour qui n'a pas tué au nom de Khaine dans le mois.",
+      "ref": [
+        "AU2 17 l.17",
+        "AU2 16 l.41"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "50 à 75 PX chacun pour une bonne session de jeu de rôle, en plus des récompenses habituelles d'interprétation et d'idées.",
+      "ref": [
+        "AU2 21 l.25",
+        "AU2 21 l.27"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "50 PX chacun pour avoir battu Brandt, ou 50 PX chacun pour l'avoir aidé à prendre la place de Hellin.",
+      "ref": [
+        "AU2 21 l.28",
+        "AU2 21 l.29"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "25 PX chacun pour avoir sauvé Dietgar.",
+      "ref": [
+        "AU2 21 l.30"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "20 PX chacun pour avoir fait bonne impression sur Hellin.",
+      "ref": [
+        "AU2 21 l.31"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "15 PX chacun pour avoir détruit l'autel.",
+      "ref": [
+        "AU2 21 l.32"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "10 PX chacun pour avoir découvert les restes d'Etti.",
+      "ref": [
+        "AU2 21 l.33"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "Services que le doppelgänger installé à la place de Hellin pourrait rendre aux Personnages qui l'ont aidé.",
+      "ref": [
+        "AU2 21 l.43"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "Relation avec les Karstadt-Stampf, utile à des Personnages appelés à exercer une influence à Ubersreik.",
+      "ref": [
+        "AU2 21 l.41"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Pendant la ronde joué (surtout Joceline sauvée lors des émeutes) : Osanna Winandus a pu mentionner les Personnages à Lucius.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 15 l.39"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Si un regard pouvait tuer terminé : Johanna Stiegler se porte garante, ou, si elle a été dénoncée, Lucius sait qu'ils ont résolu le meurtre de Rutger Reuter.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 15 l.39"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Une nuit à l'opéra passé : appui de la gravine von Liebwitz si l'aventure est transposée à Nuln.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 15 l.19"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Offre de Lucius acceptée.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 18 l.15"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Bonne impression faite à Hellin : Tests de sociabilité facilités avec elle, durcis avec Dietgar ; récompensée en PX.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 18 l.39",
+        "AU2 21 l.31"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Chambre de Brunhilde fouillée : le bonnet est reconnu au jugement.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.17"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Josef tenu hors des chambres des Personnages : il ment et dit avoir trouvé le bonnet lui-même.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.13"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Marque en V sur la main de Dietgar aperçue : permet de le distinguer de Brandt ; l'évoquer au jugement retire un point.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 19 l.17",
+        "AU2 20 l.20",
+        "AU2 20 l.59"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Incidents antérieurs et victimes de Brandt connus : preuves au jugement.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.22"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Restes d'Etti découverts : +2 points au jugement et PX.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 16 l.19",
+        "AU2 20 l.23",
+        "AU2 21 l.33"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Issue du jugement : moins de 0 (désarmés et confinés), 0 (consignés à l'aile ouest), 1–2 (libres dans le domaine), 3 ou plus (chargés de chasser le mal).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.29",
+        "AU2 20 l.31",
+        "AU2 20 l.33",
+        "AU2 20 l.35"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Personnages évadés par la force : avis de recherche dans toute la ville dès le lendemain.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 20 l.37"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Dietgar sauvé ou tué : PX, montant de la récompense de Hellin, faveur ultérieure de Dietgar.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 20 l.55",
+        "AU2 21 l.9",
+        "AU2 21 l.21",
+        "AU2 21 l.30"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Brandt vaincu, échappé ou épargné (il disparaît).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.75",
+        "AU2 20 l.83",
+        "AU2 21 l.5"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Brandt remplace Hellin (éventuellement avec l'aide des Personnages) : il mène une vie confortable et pourrait leur rendre des services.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 21 l.29",
+        "AU2 21 l.43"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Survie de Hellin et de Lucius : s'ils périssent tous deux, la famille Karstadt-Stampf est affaiblie dans le destin d'Ubersreik.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 21 l.41"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Relation nouée avec Hellin : missions possibles d'agents à son service.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 21 l.9",
+        "AU2 21 l.41"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Lame sans nom emportée : Josef peut retrouver les Personnages pour en faire son offrande à Khaine ; sinon il les laisse partir et reste un assassin en activité.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 21 l.13"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Autel de Khaine détruit (PX) ; Josef annonce qu'il en fera disparaître toute trace.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 21 l.13",
+        "AU2 21 l.32"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Statut social des Personnages au jugement : un point de plus si l'un d'eux est de Statut Or, un point de moins si tous sont de Statut Bronze.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 20 l.25"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Labyrinthe déjà parcouru par un Personnage : les Tests pour trouver Dietgar et Brandt deviennent Accessibles (+20).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.51"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Conversation nocturne avec le faux Dietgar : le vrai la nie au jugement (un point de moins), et elle brouille puis éclaire l'identification au labyrinthe.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 18 l.59",
+        "AU2 20 l.19",
+        "AU2 20 l.57"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Personnage perdu ou séparé pendant la poursuite : Brandt l'attaque en premier.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 20 l.73",
+        "AU2 20 l.79"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Aventures racontées à Lucius la veille : il peut les réciter pour prouver son identité.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 18 l.45",
+        "AU2 20 l.77"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Convient aux Personnages en deuxième ou troisième Carrière ; les moins expérimentés doivent se créer un passé expliquant la convocation.",
+      "ref": [
+        "AU2 15 l.7"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Trois actes : arrivée et première nuit ; enquête après la disparition de Brunhilde ; sauvetage de Dietgar et affrontement de Brandt.",
+      "ref": [
+        "AU2 15 l.23"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "L'invitation porte sur quelques jours au domaine ; les Personnages sont attendus avant midi.",
+      "ref": [
+        "AU2 15 l.29",
+        "AU2 15 l.37"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Exploration libre de quelques heures le premier jour ; Hellin travaille jusqu'à minuit, Josef jusqu'à une heure du matin, heure à laquelle se noue l'incident.",
+      "ref": [
+        "AU2 18 l.27",
+        "AU2 18 l.51",
+        "AU2 18 l.53"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Le barème de PX compte « une bonne session de jeu de rôle » ; aucun nombre de séances n'est écrit dans les huit fichiers lus.",
+      "ref": [
+        "AU2 21 l.27"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Enquête que des joueurs perspicaces peuvent résoudre très tôt ; le livre propose alors d'accélérer les événements ou d'entretenir la paranoïa.",
+      "ref": [
+        "AU2 21 l.37"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Sauvetage minuté : trois Rounds au plus pour réunir 3 DR et atteindre le cœur du labyrinthe, sinon Dietgar meurt.",
+      "ref": [
+        "AU2 20 l.51",
+        "AU2 20 l.55"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}
