@@ -595,6 +595,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | **NADJ** | Nuits agitées | Créatures de scénario |
 | **NDS** | Nuit de Sang | La horde du Chaos (`NDS 04 l.15-32`), Hans et ses mutants (`NDS 06 l.31-51`), l'Horreur rose et les Horreurs bleues (`NDS 07 l.19-36`), les patrouilleurs routiers (`NDS 08 l.9-17`) |
 | **CQF** | Ce qui frappe | Yevgeni Dostal (`CQF 07 l.59-70`), les morts du fleuve (`CQF 08 l.118-165`), Meinard Links et ses pirates (`CQF 09 l.78-125`) |
+| **CSTF** | Ce sont tes funérailles | Les gens du Jardin de Morr (`CSTF 11 l.7-358`), le Doktor (`CSTF 11 l.362-371`), le moment où il se relève (`CSTF 09 l.109-115`), ce qu’il en reste (`CSTF 10 l.5-19`) |
 | **ADE I/II** | Archives de l'Empire | Créatures supplémentaires, Ogres (ADE II) |
 
 > **Ces chapitres NE sont PAS transcrits dans ce fichier.** Le présent document couvre le **système** ; le catalogue des statblocs individuels est dans `src/data/creatures.json` (source app-owned, éditée dans le Compendium).
