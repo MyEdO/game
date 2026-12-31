@@ -1,7 +1,7 @@
 // Sort de la donnée d'une page (`src/data/*.json`, livre de sa `composition.json`) ses longs textes et ses dessins, et du paquet de sa campagne
 // (`<id>-projet.json`) ses scènes, sa carte et son narratif, du document d'une ville ses secteurs, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.url));
@@ -11,7 +11,7 @@ const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenanceDesMilieux']);
 /** Ce que la page ne lit qu'en dessinant un décor, en habillant ou en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
-const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
+const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames', 'effects', 'flow', 'ops', 'skills', 'traits', 'trappings']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
@@ -84,6 +84,17 @@ export function complements() {
   }];
 }
 
+/** Un module de schéma. */
+const SCHEMA = /\/src\/data\/schemas\/.*\.ts$/;
+/** Une aide d'atelier d'un champ ou d'une valeur (`MetaChamp.hint`), écrite en toutes lettres. */
+const AIDE = /\bhint: (?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"),?/g;
+/** Le greffon qui retire des schémas leurs aides d'atelier, qu'aucune page ne lit. @returns {import('vite').Plugin} */
+export const sansAidesDAtelier = () => ({
+  name: 'sans-aides-d-atelier',
+  enforce: 'pre',
+  transform: (code, id) => (SCHEMA.test(id) ? { code: code.replace(AIDE, ''), map: null } : undefined),
+});
+
 /** Les fonctions que `basis_transcoder.js` (embind) assemble en texte, qu'une page sous politique de sécurité refuse d'évaluer : du début
  *  à la fin de leur assemblage, puis les mêmes écrites. L'une appelle le transcodeur, l'autre en reçoit les appels. */
 const ASSEMBLEES = [{
@@ -112,6 +123,9 @@ export function sansEvaluation(source) {
   return source;
 }
 
+/** Les fichiers du transcodeur, dans three. */
+const BASIS = fileURLToPath(new URL('../../node_modules/three/examples/jsm/libs/basis', import.meta.url));
+
 /** Le greffon qui dépose à côté du code le transcodeur des textures compressées (`hotes/immersion/texturesCompressees.ts`), que seule une
  *  page qui en sert demande ; vite l'embarquerait dans le paquet. #7374 @returns {import('vite').Plugin} */
 export const transcodeur = () => ({
@@ -119,9 +133,9 @@ export const transcodeur = () => ({
   enforce: 'pre',
   transform(code, id) {
     if (!id.endsWith('/three/examples/jsm/loaders/KTX2Loader.js')) return undefined;
-    return { code: code.replaceAll(/new URL\( '(\.\.\/libs\/basis\/[^']+)', import\.meta\.url \)\.toString\(\)/g, (_, adresse) => {
-      const fichier = join(dirname(id), adresse), source = fichier.endsWith('.js') ? sansEvaluation(readFileSync(fichier, 'utf8')) : readFileSync(fichier);
-      return `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: 'asset', name: basename(fichier), source })}`;
+    return { code: code.replaceAll(/new URL\( '\.\.\/libs\/basis\/([^']+)', import\.meta\.url \)\.toString\(\)/g, (_, name) => {
+      const lu = readFileSync(join(BASIS, name)), source = name.endsWith('.js') ? sansEvaluation(lu.toString()) : lu;
+      return `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: 'asset', name, source })}`;
     }), map: null };
   },
 });

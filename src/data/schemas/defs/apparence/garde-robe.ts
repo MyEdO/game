@@ -50,6 +50,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { nommerChamps } from '../../grammaire/meta';
 import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
 import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { refMorte } from '../../grammaire/lectures-d-ids';
@@ -198,8 +199,19 @@ export function cleDHabille(h: HabilleDEnsemble): string {
 
 /** Les couches d'une monture sous son cavalier, dans leur ordre. */
 const COUCHES_DE_LA_MONTURE = ['fond', 'tronc', 'devant'] as const;
-const couchesSchema = z.strictObject({ fond: z.string(), tronc: z.string(), devant: z.string(), mors: z.tuple([pointDuPlanSchema, pointDuPlanSchema]), garrot: pointDuPlanSchema });
-const monteeSchema = z.strictObject({ selle: z.number().positive(), ecart: z.number().positive(), face: couchesSchema, tournee: couchesSchema });
+const couchesSchema = nommerChamps(z.strictObject({ fond: z.string(), tronc: z.string(), devant: z.string(), mors: z.tuple([pointDuPlanSchema, pointDuPlanSchema]), garrot: pointDuPlanSchema }), {
+  fond: { label: 'Couche derrière le cavalier', texte: { regime: 'technique' } },
+  tronc: { label: 'Couche du tronc', texte: { regime: 'technique' } },
+  devant: { label: 'Couche devant le cavalier', texte: { regime: 'technique' } },
+  mors: { label: 'Bouts du mors' },
+  garrot: { label: 'Garrot' },
+});
+const monteeSchema = nommerChamps(z.strictObject({ selle: z.number().positive(), ecart: z.number().positive(), face: couchesSchema, tournee: couchesSchema }), {
+  selle: { label: 'Hauteur de la selle' },
+  ecart: { label: 'Écart des jambes' },
+  face: { label: 'Vue de face' },
+  tournee: { label: 'Vue tournée' },
+});
 
 const doc = document(
   'garde-robe',

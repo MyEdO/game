@@ -18,7 +18,7 @@ import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 
 /** Les fichiers hors de la chaîne qu'ouvre une reconstruction (`construire.py`, `element/construire.py`), et la famille
- *  seule à l'ouvrir, ou `null` : `seuils.py`, `habillage.py`, `arete/apparences.py`, `decor/gabarit.py`,
+ *  seule à l'ouvrir, ou `null` : `seuils.py`, `habillage.py`, `arete/apparences.py`, `decor/gabarit.py`, `decor/nain.py`,
  *  `vehicule/plan_de_jeu.py`. Une autre famille qui en ouvrirait un rougit à son relevé (`construire_en_relevant`,
  *  `entrees.py`). */
 const LUS_PAR_LA_CHAINE = {
@@ -27,6 +27,7 @@ const LUS_PAR_LA_CHAINE = {
   'src/data/structureAppearance.json': 'arete',
   'src/data/props.json': 'decor',
   'src/data/vehicles.json': 'vehicule',
+  'src/noyau/monde/bati/visageDAncetre.json': 'decor',
 }
 
 /** Les modules dont un lanceur node d'une reconstruction rend les valeurs (`chargerEvaluateur`,

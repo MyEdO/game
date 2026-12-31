@@ -197,7 +197,8 @@ jobs:
   # un test qui lit une cible PURE la rend (`renduDe`, `rendreCible` de scripts/docs/build-all.mjs).
   # `test:corpus-isole`, `test:ops` et `test:runner` n'écrivent pas dans l'arbre : ils se jouent
   # ici pour répartir la durée de la course de file entre les jobs (#3412), et le rejeu local les porte dans la lane
-  # `docs` (`LANE_LOCALE_DE_JOB`).
+  # `docs` (`LANE_LOCALE_DE_JOB`). `villes:interieurs` (#5041) y juge les intérieurs des villes : seuls les secteurs changés
+  # depuis le dernier `main` se rejugent (`memos-interieurs`).
   docs-tests:
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'push' }}
@@ -226,6 +227,10 @@ jobs:
         run: npm run test:ops
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:runner ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:runner
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' villes:interieurs ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        uses: ./.github/actions/memos-interieurs
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' villes:interieurs ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run villes:interieurs
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"

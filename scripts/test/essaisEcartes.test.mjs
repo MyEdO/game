@@ -7,19 +7,19 @@ import { TETE_DE_LA_SUITE } from './partition.mjs'
 import { essaisEcartes, SUJETS, TEMOINS } from './essaisEcartes.mjs'
 
 const TETE = {
-  'src/data/structures-contrat.test.ts': 1, 'src/scenes/villes/interieurs-1.test.ts': 1, 'src/scenes/villes/interieurs-2.test.ts': 1, 'projets/malepierre/suites/page.test.ts': 1,
+  'src/data/structures-contrat.test.ts': 1, 'src/compendium-field-editability-guard.test.ts': 1, 'projets/malepierre/suites/page.test.ts': 1,
   'projets/malepierre/suites/campagne.test.ts': 1, 'projets/ubersreik/suites/visite.test.ts': 1, 'projets/ubersreik/suites/duche.test.ts': 1,
 }
 
-test('un push du noyau écarte les essais longs des projets, sauf leurs témoins, et les intérieurs des villes ; ceux du commun se jouent', () => {
+test('un push du noyau écarte les essais longs des projets, sauf leurs témoins, et ceux d’un autre sujet ; ceux du commun se jouent', () => {
   assert.deepEqual(essaisEcartes(['src/noyau/combat/etapes.ts'], TETE), [
-    'projets/malepierre/suites/campagne.test.ts', 'projets/ubersreik/suites/duche.test.ts', 'projets/ubersreik/suites/visite.test.ts', 'src/scenes/villes/interieurs-1.test.ts', 'src/scenes/villes/interieurs-2.test.ts'])
+    'projets/malepierre/suites/campagne.test.ts', 'projets/ubersreik/suites/duche.test.ts', 'projets/ubersreik/suites/visite.test.ts', 'src/compendium-field-editability-guard.test.ts'])
 })
 
 test('le sujet touché rejoue ses essais : le dossier du projet, ou les sujets déclarés', () => {
   assert.deepEqual(essaisEcartes(['projets/malepierre/page.ts'], TETE).filter((t) => t.includes('malepierre')), [])
-  const villes = (diff) => essaisEcartes([diff], TETE).filter((t) => t.includes('interieurs'))
-  assert.deepEqual([villes('src/geometry/contour.ts'), villes('src/scenes/villes/ubersreik.json')], [['src/scenes/villes/interieurs-2.test.ts'], []])
+  const compendium = (diff) => essaisEcartes([diff], TETE).filter((t) => t.includes('compendium'))
+  assert.deepEqual([compendium('src/geometry/contour.ts'), compendium('src/hote/compendium.ts')], [['src/compendium-field-editability-guard.test.ts'], []])
   assert.deepEqual(essaisEcartes(['hotes/immersion/relief.ts'], TETE).filter((t) => t.includes('visite')), [])
 })
 

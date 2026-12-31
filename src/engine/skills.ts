@@ -73,12 +73,13 @@ import { effectiveTalents } from './talentsPossedes';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
-import { surFichesFigees } from './fichesFigees';
+import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { nomDe } from './nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { issueDeReactionSchema } from '../data/schemas/defs/personnages/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee, traitALaCapacite } from './traits/dispatch';
+import { champParesseux } from '../lib/paresseux';
 import { profilDuPorteur } from './statblock';
 import {
   acquisSuspendus,
@@ -232,14 +233,18 @@ export function testValue(
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
  *  `vsStatus`, `autrePartie`), absent d'un Test qui n'en a aucun, le monde du Test, et la compagnie qu'il évalue. LDB 08 l.57-83 */
 export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
-  const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
+  const lire = () => garanti(buildActorView(c, cat), c.id, 'vue du testeur');
+  const vue = statut ? lire() : collecteDeLaFiche(c, 'vue du testeur', cat, () => [lire()])[0];
   if (statut && vue.statut) vue.statut = statut;
   const { autrePartie, vsGroups, vsStatus } = sujet;
-  return {
-    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], compagnie: sujet.monde?.evaluee, monde: sujet.monde, activiteDuTest: sujet.activite,
+  const contexte: ConditionCtx = {
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], activiteDuTest: sujet.activite,
     ...(autrePartie !== undefined || vsGroups || vsStatus
       ? { interlocuteur: { ...(autrePartie !== undefined ? { id: autrePartie } : {}), groups: vsGroups ?? [], statut: vsStatus, ...(statut ? { prete: statut } : {}) } } : {}),
   };
+  champParesseux(contexte, 'monde', () => sujet.monde);
+  champParesseux(contexte, 'compagnie', () => contexte.monde?.evaluee);
+  return contexte;
 }
 
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
