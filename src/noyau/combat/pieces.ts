@@ -7,6 +7,7 @@ import type { CombatEvent } from '../combatLog';
 import { refusSetDejaChange } from '../refusDuTour';
 import { auContact, distanceDeContact } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
+import { voileDuLieu } from '../meteoDuLieu';
 import { bestAttackEV } from '../monde/aiSpellValue';
 import { maxBy } from '../../engine/pick';
 import { jouerLePort } from '../triggeredEffects';
@@ -107,7 +108,7 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
   const retientSesTirs = (tireur: Combatant): boolean => {
     const ctx = contexteDesCoups(get), [arme] = tireur.weapons;
     const enVue = foes.filter((f) => !ctx.environ(tireur, f, arme).blocked);
-    return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat), cat));
+    return enVue.length > 0 && enVue.every((f) => tirRetenu(ctx, tireur, f, arme, distanceDeCombat(scene, tireur, f, cat, voileDuLieu(get(), tireur)), cat));
   };
   const auCorpsACorps = foes.some((f) => auContact(scene, enemy, f, cat)) || isFrenzied(enemy) || (!!refus && refus.motif !== 'armeARecharger') || (!!tir && !!melee && retientSesTirs(tir.porteur));
   const voulue = auCorpsACorps ? melee ?? tir : tir ?? melee;

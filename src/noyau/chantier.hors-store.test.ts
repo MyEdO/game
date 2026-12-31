@@ -24,7 +24,9 @@ import { voyageShip } from './voyageEnMer/coque';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
 import { plafondDePlanque } from './seaActivities';
-import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
+import { installCost, piecesDeLaReparation, prixDesCritiquesAuChantier } from '../engine/shipBuild';
+import { aRemplacer, heuresDeReparation } from '../engine/critiquesAuRegistre';
+import { rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { type CargoLot } from '../engine/cargo';
@@ -555,9 +557,24 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
   });
 
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
-    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], [], catalogueDuBanc());
+    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], [withBourseMoney(reparateur({}, 0), toMoney({ gold: 1000 }), idsDeTest)], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
     expect(d.refusReparationParLeGroupe).toEqual({ motif: 'aucuneBlessureARestaurer' });
+  });
+
+  it('le constructeur répare un Critique en ses heures et à ses matériaux, et laisse ce qui se remplace (MDG 70 l.41, l.110 ; MDG 80 l.43)', () => {
+    const cat = catalogueDuBanc();
+    const emporte = garanti(rangeesDeCritiqueDeCoque(cat).find(({ rangee }) => aRemplacer(rangee.id, cat)), 'remplacer', 'Critique qui se remplace').rangee.id;
+    const long = garanti(rangeesDeCritiqueDeCoque(cat).find(({ rangee }) => !aRemplacer(rangee.id, cat) && heuresDeReparation(rangee.id, cat) > 1), 'long', 'Critique de plusieurs heures').rangee.id;
+    const { getState: get } = bancDe([withBourseMoney(reparateur({}, 0), toMoney({ gold: 1000 }), idsDeTest)], navire({ wounds: { current: B, max: B }, criticals: [long, emporte] }));
+    const devis = devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue);
+    expect([devis.critiques, devis.reparationGold]).toEqual([[long], prixDesCritiquesAuChantier(1, COGUE.ship!.longueurM, cat)]);
+    const [avant, bourse] = [get().gameTime, toBrass(partyMoneyTotal(get))];
+    get().reparerLeNavire();
+    expect(get().vessel!.criticals).toEqual([emporte]);
+    expect(get().gameTime - avant).toBe(60 * heuresDeReparation(long, cat));
+    expect(bourse - toBrass(partyMoneyTotal(get))).toBe(toBrass(toMoney({ gold: devis.reparationGold })));
+    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
   });
 
   it('sans pièces détachées, ni en cale ni sur les héros : refus nommé, aucun jet', () => {

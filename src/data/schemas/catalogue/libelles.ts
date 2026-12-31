@@ -24,6 +24,7 @@ import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
+import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
 import { tablesDIncidentDeTir } from './oups';
@@ -355,17 +356,9 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
 const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;
-/** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
-function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
-  switch (ref.type) {
-    case 'vehicle':
-      return libelleDe('vehicles', ref.id, cat);
-    case 'creature':
-      return libelleDe('creatures', ref.id, cat);
-    case 'engin':
-      return refLabel('siegeEngines', ref, undefined, cat);
-  }
-}
+/** Le libellé d'une dotation de possession : celui qu'elle imprime, sinon celui de sa fiche (`cibleCodex`). */
+const libelleDeLaPossession = (ref: DotationDePossession, cat: Catalogue): PlayerText =>
+  (ref.label ? dataLabel(ref.label) : refLabel(cibleCodex(ref).category, { id: ref.id }, undefined, cat));
 /** LDB 08 l.1154 */
 export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));

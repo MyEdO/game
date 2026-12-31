@@ -412,6 +412,7 @@ export const CATEGORIES_MONDE = {
       sub: s.kind === 'porte' ? tr('codex.fiche.porte') : tr('codex.fiche.mur'),
       meta: facts(
         fact('BE', s.char.BE), fact(tr('codex.fiche.blessures'), s.char.B), fact(tr('codex.fiche.fortifiee'), s.fortified ? tr('codex.fiche.oui') : null),
+        fact(tr('codex.fiche.reparation'), refLabelAuCatalogue('skills', s.metier, undefined, cat)),
       ),
       sections: () => sections(chips(tr('codex.fiche.atouts'), traitRefRows(s.traits as unknown as TraitList, undefined, cat))),
     }, cat)),

@@ -268,7 +268,7 @@ describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, ent
 describe('couvert de pont : la Pénalité de Couvert de la Structure que l’Amélioration installe (MDG 56 l.170, MSRC 39 l.83, MSRC 39 l.107, AA 76 l.15)', () => {
   const LIVRE = { book: 'livre-du-navire-de-test', page: 1 };
   const structure = (id: string, couvertPenalty: 'difficile' | 'tresDifficile') =>
-    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
+    ({ id, type: 'structures' as const, label: id, kind: 'mur' as const, char: { BE: 1, B: 1 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, couvertPenalty, size: 'moyenne' as const, source: LIVRE, maison: 'Taille de test.' });
   const amelioration = (id: string, structureId?: string) =>
     ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, ...(structureId ? { structure: { id: idDeFixture('structure', structureId) } } : {}), source: LIVRE, desc: 'Amélioration de test.' });
   const CAT = catalogueAvec({

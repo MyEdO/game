@@ -45,6 +45,8 @@ const doc = document(
     /** EW 19 l.19 */
     surSonVehicule: z.literal(true).optional(),
     enc: z.number().optional(),
+    /** AA 76 l.22-25 ; #1595 */
+    carcasse: ref('vehicle'),
     /** TOS 19 l.46 */
     degatsSansAtout: z.number().int().optional(),
     availability: availabilitySchema,
@@ -69,13 +71,14 @@ const doc = document(
     rebond: { label: 'Rebond', hint: 'La munition explose une seconde fois, au point d’une nouvelle Dispersion, l’arme ainsi modifiée' },
     surSonVehicule: { label: 'Ne sert que sur son véhicule', hint: 'La pièce ne se vend pas seule, et ne se monte sur aucun navire' },
     enc: { label: 'Encombrement' },
+    carcasse: { label: 'Carcasse', hint: 'Règle maison : posée au sol, la pièce a l’Endurance et les Blessures de ce véhicule ; à 0, elle est détruite et ne sert plus' },
     degatsSansAtout: { label: 'Dégâts sans Atout au choix', hint: 'Dégâts que gagne le coup qui ne prend aucun des Atouts au choix' },
     availability: { label: 'Disponibilité' },
     price: { label: 'Prix' },
     ...metaDesVues,
   },
   {
-    codex: { keys: ['siegeEngines', 'massBattleWarMachines'] },
+    codex: { keys: ['siegeEngines'] },
     edit: { dataset: 'siegeEngines' },
   },
   {

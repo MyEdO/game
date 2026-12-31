@@ -24,6 +24,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { accord, issuePreferee, personnesAGagner, poidsDuSiege, STATUT_D_UN_CONSEILLER, STATUT_D_UN_SEIGNEUR } from '../engine/gouvernement';
 import { jaugesDuPorteur } from '../engine/jauges';
 import { nomDe } from '../engine/nom';
+import { incomingTestLines } from '../engine/ops/passifs';
 import { auditoireGagne, foisLeRevenu, INTEGRITE, integriteDe } from '../engine/persuasion';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { entreeDeSansObjet } from '../engine/journal';
@@ -226,8 +227,9 @@ export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouverneme
   const { salle, test: { opposed, siReticente, skill, contexte } } = rencontre(s, lieu, g, p);
   if (!opposed || (siReticente && !salle.some((x) => x.penche !== undefined))) return null;
   if (testSansOpposition(heros, { skill, contexte }, conditionsTenues(s), catalogueDu(s))) return null;
-  return opposed.attackerSkill ? { valeur: VALEURS_D_UN_NOTABLE.competence, test: { skill: opposed.attackerSkill } }
-    : { valeur: VALEURS_D_UN_NOTABLE.caracteristique, test: { characteristic: opposed.attacker } };
+  const teste: CeQueTeste = opposed.attackerSkill ? { skill: opposed.attackerSkill } : { characteristic: opposed.attacker };
+  const { surLaCible } = incomingTestLines(heros, { ...teste, contexte }, s.scene?.environment, catalogueDu(s));
+  return { valeur: Math.max(0, VALEURS_D_UN_NOTABLE[opposed.attackerSkill ? 'competence' : 'caracteristique'] + surLaCible.reduce((n, l) => n + l.value, 0)), test: teste };
 }
 
 /** Le Test du héros `heros` pour la persuasion `p`, contre le jet `aT` de `oppose` : d'un cran plus dur à chaque tentative qu'a essuyée la voix,

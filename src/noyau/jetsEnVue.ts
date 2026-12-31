@@ -9,6 +9,7 @@
  */
 import type { PlayerText } from '../i18n/playerText';
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
+import { voileDuLieu } from './meteoDuLieu';
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
 import { activityById, type GenreDeDepot } from '../engine/activities';
@@ -42,7 +43,7 @@ import type {
   Weapon,
 } from '../engine/types';
 import { locationLabel, sommeDesModificateursDR } from '../engine/types';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { garanti } from '../lib/garanti';
 import type { Status } from '../engine/money';
 import type { UniteDElan } from '../engine/elan';
@@ -1066,7 +1067,7 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const attaquant = actorIn(s, pa.attackerId);
   const cible = actorIn(s, pa.targetId);
   const arme = s.battle && attaquant && cible
-    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat)
+    ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, s.battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant))
     : pa.weapon;
   const referenceAttaque = referenceDeLAttaque(attaquant, arme, cat);
   if (pa.result) {
@@ -1099,10 +1100,10 @@ function lireLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeSt
   const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
   if (!fenetre.ligne) {
     if (!pc.missile) return vue('cascade', []);
-    const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
+    const cible = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile');
     const effectif = r && reverseRoll(r.roll);
     return vue('cascade', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
-      jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
+      jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(localisationTouchee(effectif, cible, cat), cible.bodyShape) } : null }]);
   }
   const annonce = !r || revele ? fenetre.ligne : undefined;
   return vue('cascade', [{ slot: step.id, ...ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {

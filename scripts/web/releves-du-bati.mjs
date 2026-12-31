@@ -1,4 +1,4 @@
-// Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé en `releve/bati.json` à côté de
+// Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé, compressé, en `releve/bati.json.gz` à côté de
 // chacune, et ses dessins de loin et de près (`dessinsServis.ts`), compressés sous `releve/dessins/` au nom de leur contenu : la
 // page les lit au lieu de calculer la ville. Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
 // ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { availableParallelism, totalmem } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gzipSync } from 'node:zlib'
 import { Worker } from 'node:worker_threads'
 import { build } from 'vite'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
@@ -93,7 +94,7 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       return nom
     }
     const noms = morceaux.map(({ ebauche, detail }) => ({ ebauche: deposer(ebauche), detail: deposer(detail) }))
-    writeFileSync(join(releve, 'bati.json'), `{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`)
+    writeFileSync(join(releve, 'bati.json.gz'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
   }
 }
 

@@ -534,13 +534,14 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), combatOuvert()]).toEqual([0, false]);
   });
 
-  it('un combat dont l’écran a quitté le document ne tient plus la main : la page qui le remplace la reprend', () => {
+  it('un combat dont l’écran a quitté le document ne tient plus ni la main ni le clavier : la page qui le remplace les reprend', () => {
     vi.useFakeTimers();
     const ecran = document.body.appendChild(document.createElement('div'));
     ouvrirLeCombat(ecran, projet);
-    const tenu = combatOuvert();
+    const tenu = combatOuvert(), echap = () => { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return !ecran.querySelector<HTMLElement>('.pause')!.hidden; };
+    expect([echap(), echap()], 'Échap ouvre la pause, puis la referme').toEqual([true, false]);
     ecran.remove();
-    expect([tenu, combatOuvert()]).toEqual([true, false]);
+    expect([tenu, combatOuvert(), echap()]).toEqual([true, false, false]);
   });
 });
 

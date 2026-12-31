@@ -48,6 +48,8 @@ export const MOTS_DES_OBJETS = {
       ...(o.matiere ? [t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, o.matiere) })] : []),
       ...(o.damageBonus != null ? [t('codex.op.armeAugmentee.degats', { n: humanizeFormula(o.damageBonus, cat) })] : []),
       ...(o.severiteDesCritiques != null ? [t('codex.op.armeAugmentee.severite', { n: humanizeFormula(o.severiteDesCritiques, cat) })] : []),
+      ...(o.allongeEnPlus ? [t('codex.op.armeAugmentee.allonge', { n: o.allongeEnPlus })] : []),
+      ...(o.allongeAEgalite ? [t('codex.op.armeAugmentee.allongeAEgalite')] : []),
       ...(o.onHitEffects?.length ? [t('codex.op.armeAugmentee.aLaTouche')] : []),
       ...retraitsDits(o, cat),
       ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
