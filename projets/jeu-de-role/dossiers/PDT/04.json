@@ -1,0 +1,1055 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les trois pistes de départ, Main Pourpre, skavens et Wittgenstein, mènent à l'intrigue des taxes.",
+      "ref": [
+        "PDT 23 l.7"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Les cultistes subalternes ignorent que Wasmeier est des leurs.",
+      "ref": [
+        "PDT 24 l.24",
+        "PDT 24 l.48"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Aucun lien n'apparaît entre Wasmeier et la secte.",
+      "ref": [
+        "PDT 24 l.48"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les Middenheimers ne croient pas aux skavens.",
+      "ref": [
+        "PDT 26 l.7",
+        "PDT 26 l.9"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Les skavens ne sont pas au centre de ce tome.",
+      "ref": [
+        "PDT 26 l.39"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Les guildes ne traitent qu'avec leurs membres.",
+      "ref": [
+        "PDT 28 l.104"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Il faut agir avant la clôture du Carnaval.",
+      "ref": [
+        "PDT 28 l.182"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Un cultiste reconnaît Lieberung",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il est possible qu'à un moment donné de l'aventure ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 24 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Interroger un cultiste subalterne",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages réussissent ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 24 l.7",
+        "PDT 24 l.9",
+        "PDT 24 l.30",
+        "PDT 24 l.32"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Se tromper de personne en chassant le violet",
+      "statut": "optionnel",
+      "preuveDuStatut": "« les Personnages négligents pourraient vite s'apercevoir ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 24 l.36",
+        "PDT 24 l.38"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Le double de Lieberung joue de sa place",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Une approche possible pour « Kastor » ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 24 l.42",
+        "PDT 24 l.46",
+        "PDT 24 l.48"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Ce que les cultistes demandent en échange",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« n'oubliez pas d'insister sur les sombres réalités ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 24 l.50"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Reconnaître la chevalière des von Wittgenstein",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« tout Personnage s'approchant à moins de 2 mètres ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 25 l.7",
+        "PDT 25 l.9"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Surveiller une fête privée du Sceptre de Jade",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Une dernière option ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDT 25 l.11"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Affronter Gotthard, le chantage ou la justice",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent décider de l'approcher ».",
+      "mediasCandidats": [
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "PDT 25 l.13",
+        "PDT 25 l.19"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "La taverne des ratiers",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si l'on souhaite en savoir plus sur les rats ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 26 l.17",
+        "PDT 26 l.19"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Jacko Chantrille et les égoutiers",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages cherchent à se renseigner ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 26 l.23",
+        "PDT 26 l.25"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Modi Zargul à La Hache et le Tonneau",
+      "statut": "optionnel",
+      "preuveDuStatut": "« on lui dira d'aller trouver Modi Zargul ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 26 l.29",
+        "PDT 26 l.31"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "L'hérésie sigmarite et les Fils d'Ulric",
+      "statut": "optionnel",
+      "preuveDuStatut": "« peuvent essayer d'en apprendre plus ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 27 l.5",
+        "PDT 27 l.9",
+        "PDT 27 l.15"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Entendre un sigmarite de la ville",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« chaque Sigmarite de Middenheim a au moins une histoire à raconter ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 27 l.55",
+        "PDT 27 l.58"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Le philosophe de comptoir",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il se pourrait qu'ils entendent par hasard ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.11"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "L'Honorable Guilde des Législateurs",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.56",
+        "PDT 28 l.58",
+        "PDT 28 l.65",
+        "PDT 28 l.77",
+        "PDT 28 l.81"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Un emploi de scribe chez les Législateurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Hubergreiber peut donc proposer un poste ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.61"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La Kommission des Elfes, Nains et Halflings",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.85",
+        "PDT 28 l.89",
+        "PDT 28 l.93",
+        "PDT 28 l.95"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "La Kommission du Commerce éconduit tout le monde",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.100"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "La Grande Guilde des Sorciers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.108",
+        "PDT 28 l.110"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "La taverne de la Guilde des Marchands",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.114"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "La Guilde des Ingénieurs nains et sa pétition",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.118"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Trouver la pègre et Josef",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il existe différents moyens d'entrer en contact ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.124",
+        "PDT 28 l.126",
+        "PDT 28 l.129",
+        "PDT 28 l.131",
+        "PDT 28 l.133"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "Prouver sa bonne foi aux voleurs",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si vous avez assez de temps pour une aventure en solo ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.129"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "Le temple d'Ulric se tait",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.159",
+        "PDT 28 l.161",
+        "PDT 28 l.163",
+        "PDT 28 l.165"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "Rencontrer Emil Valgeir et Claus Liebnitz",
+      "statut": "optionnel",
+      "preuveDuStatut": "« OPTION POUR LE MJ ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.174",
+        "PDT 28 l.186",
+        "PDT 28 l.218"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Le temple de Sigmar s'emporte",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.169",
+        "PDT 28 l.176",
+        "PDT 28 l.182"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Le temple de Shallya soigne et proteste",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Le livre décrit l'enquête sans la qualifier.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 28 l.239",
+        "PDT 28 l.241",
+        "PDT 28 l.243",
+        "PDT 28 l.245"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Ce qu'un cultiste pris sait de Lieberung et des signes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 24 l.9"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Le vêtement violet d'un PNJ, tiré sur une table.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 24 l.55",
+        "PDT 24 l.59"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Un gilet vert de temps à autre.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 25 l.26"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Encart pour les anciens joueurs : suivre l'enquête malgré ses souvenirs.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 24 l.13",
+        "PDT 24 l.15",
+        "PDT 24 l.17",
+        "PDT 24 l.19",
+        "PDT 24 l.21"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Jusqu'où satisfaire la curiosité sur les skavens.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 26 l.39"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Répéter les informations essentielles.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "PDT 28 l.5"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Les autres informations de Josef et leur prix.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 28 l.147"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Présenter ou non Emil Valgeir et Claus Liebnitz.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 28 l.174"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "La Main Pourpre cesse toute activité pendant le Carnaval, sur ordre du Magister Magistri.",
+      "ref": [
+        "PDT 24 l.30"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Les cultistes doivent soutenir les taxes.",
+      "ref": [
+        "PDT 24 l.32",
+        "PDT 28 l.22"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Quelque chose d'important se prépare pendant le Carnaval.",
+      "ref": [
+        "PDT 24 l.34"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un culte rival, le Sceptre de Jade, recrute la jeunesse nantie.",
+      "ref": [
+        "PDT 24 l.26"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Un vêtement ou un bijou violet signale les cultistes.",
+      "ref": [
+        "PDT 24 l.55"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "La chevalière de Wallenstein porte les armes des von Wittgenstein.",
+      "ref": [
+        "PDT 25 l.7"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Les skavens font s'effondrer les tunnels derrière eux.",
+      "ref": [
+        "PDT 26 l.25"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Les taxes ont moins d'un mois, première collecte après le Carnaval.",
+      "ref": [
+        "PDT 28 l.30"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Le chemin d'une loi : guilde, Kommission, Seigneurs des Lois, Chancelier, Graf.",
+      "ref": [
+        "PDT 28 l.67",
+        "PDT 28 l.69",
+        "PDT 28 l.71",
+        "PDT 28 l.73",
+        "PDT 28 l.75"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Les Seigneurs des Lois votent à huis clos.",
+      "ref": [
+        "PDT 28 l.81"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Rallane n'est sans doute pas à l'origine de l'impôt nain.",
+      "ref": [
+        "PDT 28 l.93",
+        "PDT 28 l.137"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Les Middenmarshalls pèsent peu, le Chevalier Éternel pas du tout.",
+      "ref": [
+        "PDT 28 l.139"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Ehrlich a quitté le Palais bouleversé le jour du vote.",
+      "ref": [
+        "PDT 28 l.141"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Ar-Ulric a été vu sortant des appartements des Dames.",
+      "ref": [
+        "PDT 28 l.145"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Les prêtres d'Ulric hésitent, leur chef est préoccupé.",
+      "ref": [
+        "PDT 28 l.161",
+        "PDT 28 l.165"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Stolz partira pour Altdorf dès la fin du Carnaval.",
+      "ref": [
+        "PDT 28 l.182"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le Croc Jaune a infiltré guildes et Kommissionen.",
+      "ref": [
+        "PDT 26 l.35"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Le Sceptre de Jade est le culte de Gotthard.",
+      "ref": [
+        "PDT 25 l.11"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Gotthard engage des assassins et se cache.",
+      "condition": "« S'il vient à apprendre que sa famille est morte ».",
+      "ref": [
+        "PDT 25 l.13"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "La Garde ou les Fils d'Ulric cherchent le groupe.",
+      "condition": "« Les Middenheimers innocents n'hésiteront pas à aller porter plainte ».",
+      "ref": [
+        "PDT 24 l.38"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le rendez-vous de Josef.",
+      "condition": "« environ 12 heures plus tard ».",
+      "ref": [
+        "PDT 28 l.131"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Jacko Chantrille",
+      "role": "Chef halfling des égoutiers.",
+      "motivation": "Garder ses gens en vie.",
+      "ref": [
+        "PDT 26 l.23"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Modi Zargul",
+      "role": "Brise-fer nain.",
+      "motivation": "Tuer ce qui monte d'en bas.",
+      "ref": [
+        "PDT 26 l.31"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Hubergreiber",
+      "role": "Employé des Législateurs.",
+      "motivation": "Trouver des scribes.",
+      "ref": [
+        "PDT 28 l.58"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Wahnsinnige",
+      "role": "Clerc principal des Législateurs.",
+      "motivation": "La procédure.",
+      "ref": [
+        "PDT 28 l.65"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Valberik",
+      "role": "Employé des Législateurs.",
+      "motivation": "La procédure.",
+      "ref": [
+        "PDT 28 l.81"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Thognar",
+      "role": "Employé nain de la Kommission.",
+      "motivation": "Remplir sa pétition.",
+      "ref": [
+        "PDT 28 l.89",
+        "PDT 28 l.95"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Malondel",
+      "role": "Employé elfe de la Kommission.",
+      "motivation": "Défendre Rallane.",
+      "ref": [
+        "PDT 28 l.89",
+        "PDT 28 l.93"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Huggins",
+      "role": "Employé halfling de la Kommission.",
+      "motivation": "Sa tranquillité.",
+      "ref": [
+        "PDT 28 l.89"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Udiller",
+      "role": "Employé du Commerce.",
+      "motivation": "Obéir et se taire.",
+      "ref": [
+        "PDT 28 l.100"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Franz Christoph Becker",
+      "role": "Clerc principal du Commerce.",
+      "motivation": "Ne recevoir personne.",
+      "ref": [
+        "PDT 28 l.100"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Josef",
+      "role": "Informateur de la pègre.",
+      "motivation": "Son prix.",
+      "ref": [
+        "PDT 28 l.133"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Franz Fassbinder et Gilda Heinzer",
+      "role": "Suppléants d'Ar-Ulric.",
+      "motivation": "Que nul ne parle.",
+      "ref": [
+        "PDT 28 l.159"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Emil Valgeir",
+      "role": "Grand Maître des Chevaliers du Loup Blanc.",
+      "motivation": "Servir Ulric.",
+      "ref": [
+        "PDT 28 l.186",
+        "PDT 28 l.188"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Claus Liebnitz",
+      "role": "Prêtre sergent d'Ulric.",
+      "motivation": "Entrer dans la Confrérie de la Hache.",
+      "ref": [
+        "PDT 28 l.218",
+        "PDT 28 l.221"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Werner Stolz",
+      "role": "Grand Capitulaire de Sigmar.",
+      "motivation": "Avertir l'Empereur.",
+      "ref": [
+        "PDT 28 l.180",
+        "PDT 28 l.182"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Isolde Begegnen",
+      "role": "Grande Prêtresse de Shallya.",
+      "motivation": "Les pauvres et les malades.",
+      "ref": [
+        "PDT 28 l.249",
+        "PDT 28 l.251"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "La Maison du Régent, taverne des ratiers.",
+      "ref": [
+        "PDT 26 l.17"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La Hache et le Tonneau, taverne naine.",
+      "ref": [
+        "PDT 26 l.29"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Les bureaux des Kommissionen.",
+      "ref": [
+        "PDT 28 l.52"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Les guildes.",
+      "ref": [
+        "PDT 28 l.104"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Les temples.",
+      "ref": [
+        "PDT 28 l.151"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La réponse de Wahnsinnige.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 28 l.67",
+        "PDT 28 l.69",
+        "PDT 28 l.71",
+        "PDT 28 l.73",
+        "PDT 28 l.75"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Josef et son renseignement à cinq couronnes.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 28 l.145"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "La colère des nains.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 28 l.13",
+        "PDT 28 l.95"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Voir la chevalière à moins de deux mètres.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 25 l.7"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Mesurer le danger d'accuser Wallenstein.",
+      "competence": "Savoir (Loi)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 25 l.19"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Faire parler les ratiers, les égoutiers.",
+      "competence": "Sociabilité",
+      "difficulte": "non précisée",
+      "ref": [
+        "PDT 26 l.19",
+        "PDT 26 l.25"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Dans La Hache et le Tonneau.",
+      "competence": "Sociabilité",
+      "difficulte": "−10 aux non-nains",
+      "ref": [
+        "PDT 26 l.29"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Trouver les signes des voleurs.",
+      "competence": "Perception",
+      "difficulte": "Complexe (−10), toutes les heures",
+      "ref": [
+        "PDT 28 l.124"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Sentir l'hésitation des prêtres d'Ulric.",
+      "competence": "Intuition",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 28 l.161"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Faire parler Fassbinder ou Heinzer.",
+      "competence": "Charme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 28 l.165"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Faire parler un novice de Sigmar.",
+      "competence": "Ragot",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "PDT 28 l.169",
+        "PDT 28 l.176"
+      ]
+    }
+  ],
+  "rencontres": [],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Le Savoir-vivre (La Main Pourpre) ouvert au double de Lieberung.",
+      "ref": [
+        "PDT 24 l.46"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "L'adhésion provisoire à une guilde ou à la pègre, une couronne.",
+      "ref": [
+        "PDT 28 l.104",
+        "PDT 28 l.129"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Un groupe qui dénonce des innocents a la Garde sur le dos.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 24 l.38"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Emil Valgeir et Claus Liebnitz ont été rencontrés.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 28 l.174"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Schutzmann a entendu parler des skavens.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 26 l.43"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Le portrait de Gotthard et la lettre à sa sœur, vus au château.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "PDT 25 l.7",
+        "PDT 25 l.11"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Ces enquêtes occupent les deux jours d'avant le Carnaval.",
+      "ref": [
+        "PDT 23 l.9"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les Kommissionen ouvrent de 10 h à 16 h, un quart d'heure d'attente.",
+      "ref": [
+        "PDT 28 l.52"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Un rendez-vous au temple d'Ulric demande un à trois jours.",
+      "ref": [
+        "PDT 28 l.165"
+      ]
+    }
+  ],
+  "matiereCompagnons": [
+    {
+      "id": "comp1",
+      "texte": "Le Sceptre de Jade.",
+      "categorie": "intrigue",
+      "pourCeChapitre": "La fête privée où l'on suit Gotthard.",
+      "ref": [
+        "PDTC 21 l.3"
+      ]
+    },
+    {
+      "id": "comp2",
+      "texte": "Thognar et Isolde Begegnen.",
+      "categorie": "pnj",
+      "pourCeChapitre": "Leurs fiches étendues.",
+      "ref": [
+        "PDTC 42 l.3",
+        "PDTC 44 l.3"
+      ]
+    }
+  ]
+}
