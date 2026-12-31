@@ -93,7 +93,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
     });
   });
 
-  it('un lieu attaqué rappelle ses équipes, qui le défendent ; la sauvegarde garde ses travaux', () => {
+  it('un lieu attaqué arrête ses travaux : ses équipes le défendent, et qui en revient y retourne ; la sauvegarde les garde', () => {
     const o = enSaison(partie({ [D]: milice(20, garnison(30)) }, { enceintes: [D] }), 'ete');
     fermer(o, () => {
       const l = poserSous(o, 'Ligue', noms(1, 'l'), D, LIGUE, undefined);
@@ -110,8 +110,8 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       r.partie.fermer();
       expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
       donnerLAssaut(o, l);
-      expect(equipe(o, D, DOUVES)).toBe(0);
-      expect(auLieu(o, D, 'milice') + auLieu(o, D, 'garnison')).toBeGreaterThan(20);
+      const survivants = auLieu(o, D, 'milice') + equipe(o, D, DOUVES);
+      expect([survivants > 0 && survivants <= 20, equipe(o, D, DOUVES)]).toEqual([true, survivants]);
     });
   });
 

@@ -1057,6 +1057,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;
+    if (!z.array(idDeLieuSchema).optional().safeParse(compagnie.lieuxPerdus).success || compagnie.lieuxPerdus?.some((lieu) => !resolu({ lieu }))) return true;
+    if (!parserSousCatalogue(z.record(z.string().min(1), effectifDuLieuSchema).optional(), compagnie.travaux, cat).success) return true;
     if (!z.string().min(1).optional().safeParse(compagnie.sert).success || !francheSchema(data.gameTime).safeParse(compagnie.franche).success) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     if (!z.int().nonnegative().optional().safeParse(compagnie.epargne).success) return true;

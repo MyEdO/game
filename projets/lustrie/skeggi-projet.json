@@ -125459,7 +125459,7 @@
       },
       {
        "id": "reprendre",
-       "desc": "« Alors allez-y avec du monde. Et ne brûlez pas les maisons, s’il vous plaît. On vient de les finir. »",
+       "desc": "« Alors allez-y avec du monde, et restez-y une semaine. S’ils y sont encore, ils se battront. Et ne brûlez pas les maisons, s’il vous plaît. On vient de les finir. »",
        "choix": [
         {
          "id": "r1",
@@ -127083,6 +127083,25 @@
      "reprises": [
       {
        "when": {
+        "kind": "not",
+        "of": {
+         "kind": "tenant",
+         "lieu": {
+          "lieu": {
+           "id": "la-concession"
+          }
+         },
+         "tenant": {
+          "compagnie": "groupe"
+         }
+        }
+       },
+       "noeud": {
+        "id": "prise"
+       }
+      },
+      {
+       "when": {
         "kind": "ruineAnnoncee",
         "lieu": {
          "lieu": {
@@ -127316,7 +127335,7 @@
         {
          "id": "r1",
          "label": "« Qu’ils restent. »",
-         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui passeront par ici",
+         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui pourront s’y replier",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -127391,7 +127410,7 @@
         {
          "id": "r1",
          "label": "« Qu’ils restent. »",
-         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui passeront par ici",
+         "note": "Douze habitants de plus, et deux compagnies de défricheurs qui pourront s’y replier",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -127465,6 +127484,34 @@
         },
         {
          "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "prise",
+       "desc": "*Il parle bas, sans lâcher sa hache.*\n\n« Ils sont venus par la mer, avec des sabres. On a des haches et des enfants, alors on les a laissés entrer. Maintenant, le bois et les maisons sont à eux. »",
+       "relu": "« Rien n’a changé. C’est toujours à eux. »",
+       "choix": [
+        {
+         "id": "r1",
+         "label": "« Je suis là pour les chasser. »",
+         "next": {
+          "id": "chasser"
+         }
+        },
+        {
+         "id": "r2",
+         "label": "S’éloigner."
+        }
+       ]
+      },
+      {
+       "id": "chasser",
+       "desc": "« Alors passez la semaine ici, et gardez vos armes près de vous. S’ils viennent, il faudra se battre, et on ne pourra pas vous aider. S’il ne vient personne, on se remet au travail pour vous. »",
+       "choix": [
+        {
+         "id": "r1",
          "label": "S’éloigner."
         }
        ]

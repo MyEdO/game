@@ -119,7 +119,7 @@ export type PolitiqueDeFaction = readonly ChoixDePolitique[];
  *  MyEdO/game#7010. `victoire` : les PX que vaut une rencontre gagnée aux membres vivants du camp vainqueur, par paliers de
  *  `rapport` croissant, le premier à 0 (`palierDeVictoire`) ; absent, aucun. MyEdO/game#7430. `combat` : les PX de chaque
  *  chef adverse mis hors de combat (`payerLeCombat`) ; absent, aucun. MyEdO/game#5204. `survie` : les PX que chaque tour vaut à une bande de joueur, battue ou non, ses morts
- *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerALaFaction`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
+ *  exceptés (`payerLaSurvie`), celles de l'IA recevant ceux de leur profil (`toursDesCompagnies`) ; `prise` : ceux d'un lieu pris (`passerAuPreneur`) ; absents, aucun. MyEdO/game#5215. `oubli` : le délai, en
  *  jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne tient rien sort de l'état
  *  (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` : le site d'un lieu ne
  *  se fouille qu'après une bataille à ce lieu, chacun de ses camps y ayant une fouille neuve (`ouvrirLaFouille`), au

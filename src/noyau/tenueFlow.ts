@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
-import { mettreAuTravail } from './travauxDuLieu';
+import { mettreAuTravail } from './garde';
 import { refusDuTravailAuLieu } from './recoltes';
 import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
@@ -53,6 +53,12 @@ const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): R
 
 /** Les tenants `tenants` où le nœud `ref` est tenu par `tenant` (`null` : personne) : l'unique écriture de `Jeu.tenants`. */
 export const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
+
+/** L'état où le nœud `ref` change de tenant pour `tenant` : un lieu perdu ne l'est plus pour personne (`Compagnie.lieuxPerdus`). PUR. */
+export const apresLeChangement = ({ tenants, compagnies }: Pick<EtatDeLaTenue, 'tenants' | 'compagnies'>, ref: RefDeLieu, tenant: Tenant | null): Pick<EcritDeLaTenue, 'tenants' | 'compagnies'> => ({
+  tenants: avecLeTenant(tenants, ref, tenant),
+  compagnies: ref.etablissement ? compagnies : compagnies.map((c) => (c.lieuxPerdus?.includes(ref.lieu) ? { ...c, lieuxPerdus: c.lieuxPerdus.filter((l) => l !== ref.lieu) } : c)),
+});
 
 /** Le tenant que pose `o` sur l'état `s` ; `null` : il retire le tenant ; `undefined` : la désignation ne résout pas. */
 const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnies' | 'compagnieDuGroupe'>): Tenant | null | undefined =>
@@ -89,7 +95,7 @@ export function apresLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): EcritDeLaTe
   if (refusDeLOpDeLaTenue(o, s) !== null) return tel;
   switch (o.op) {
     case 'changerDeTenant':
-      return { ...tel, tenants: avecLeTenant(tenants, refDeLieuDe(o.lieu), tenantPose(o, s) ?? null) };
+      return { ...tel, ...apresLeChangement(s, refDeLieuDe(o.lieu), tenantPose(o, s) ?? null) };
     case 'presenceDeFaction': {
       const id = o.faction.id;
       return { ...tel, worldMap: carteRepeuplee(worldMap!, refDeLieuDe(o.lieu), (presences) => {

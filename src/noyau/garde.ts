@@ -128,14 +128,14 @@ export const postesSousLEnseigne = (s: EtatDesGardes, { id: lieu, guet }: MapPla
   (faction === undefined && sert !== undefined ? ['garnison', ...(guet?.faction ? [] : ['guet' as const])] : postesDeLaFaction(s, faction, lieu));
 
 /** La garde du lieu `lieu`, telle qu'elle se mettrait sur pied sous son enseigne (`enseigneDeLaGarde`) : ses hommes en armes à cette saison (`effectifEnArmes`), ceux de ses
- *  travaux compris, à la solde où on les tient (`EtatDesPostes.solde`), hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`) ; `undefined` : il n'a personne en armes, ou
+ *  travaux compris, à la solde où on les tient (`EtatDesPostes.solde`), hors de la milice d'un lieu pris à la compagnie qui le tenait en personne (`Compagnie.lieuxPerdus`), valeur maison, hors d'un Guet d'une autre faction et d'un poste qui refuse de servir (`postesRefuses`) ; `undefined` : il n'a personne en armes, ou
  *  personne ne les commande. PUR. */
 export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undefined {
   const place = s.worldMap ? placeById(s.worldMap, lieu) : undefined;
   const hommes = hommesDuLieuEntier(s, lieu);
   const enseigne = enseigneDeLaGarde(s, lieu);
   if (!place || !enseigne || !hommes || nombreDHommes(hommes) === 0) return undefined;
-  const refusent = postesRefuses(s, lieu);
+  const refusent = [...postesRefuses(s, lieu), ...(s.compagnies.some((c) => c.lieuxPerdus?.includes(lieu)) ? ['milice' as const] : [])];
   const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...postesSousLEnseigne(s, place, enseigne), 'milice' as const].filter((p) => !refusent.includes(p)));
   const { solde } = s.postesDesLieux[lieu] ?? {};
   return nombreDHommes(effectif) === 0 ? undefined : { ...enseigne, effectif, ...(solde ? { solde } : {}) };
@@ -183,6 +183,12 @@ export const ecrireLEquipe = (get: Get, set: Set, lieu: IdDeLieu, travail: strin
     return { ...e, travaux: { ...e?.travaux, [travail]: { journees, ...(nombreDHommes(apres) > 0 ? { equipe: apres } : {}) } } };
   });
 
+/** Fait passer `nombre` hommes du rôle `homme` de leur poste du lieu `lieu` au travail `travail`. */
+export function mettreAuTravail(get: Get, set: Set, lieu: IdDeLieu, travail: string, homme: HommeDuLieu, nombre: number): void {
+  ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, -nombre));
+  ecrireLEquipe(get, set, lieu, travail, (e) => avecLesHommes(e, homme, nombre));
+}
+
 /** Les hommes des postes `postes` quittent les travaux du lieu `lieu`, ou le seul `travail`, et y reprennent leur poste. */
 export function rappelerLesEquipes(get: Get, set: Set, lieu: IdDeLieu, postes: readonly PosteDuLieu[] = POSTES_DU_LIEU, travail?: string): void {
   for (const [id, chantier] of Object.entries(get().postesDesLieux[lieu]?.travaux ?? {})) {
@@ -205,15 +211,16 @@ export function viderLePoste(get: Get, set: Set, lieu: IdDeLieu, poste: PosteDuL
   if (s.tourDeCampagne) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'poste-vacant', numero: s.tourDeCampagne.numero, lieu: designeLeLieu(s.worldMap, lieu), poste, ...(tenu === undefined ? {} : { chef: tenu }) } });
 }
 
-/** Met sur pied la garde du lieu `lieu` (`gardeDuLieu`), si les compagnies `camps` d'une rencontre la désignent : ses travaux s'arrêtent, ses hommes
+/** Met sur pied la garde du lieu `lieu` (`gardeDuLieu`), si les compagnies `camps` d'une rencontre la désignent : ses travaux s'arrêtent, elle retient qui y était (`Compagnie.travaux`), ses hommes
  *  passent du lieu à elle, ses postes y restent comptés, et le chef de chaque poste en armes les mène en fiche, hors d'un
  *  héros, qui se bat avec sa compagnie. */
 export function mettreSurPied(get: Get, set: Set, lieu: IdDeLieu, camps: readonly IdDeCompagnie[]): void {
   const garde = gardeDuLieu(get(), lieu);
   if (!garde || !camps.includes(garde.id)) return;
+  const travaux = Object.fromEntries(Object.entries(get().postesDesLieux[lieu]?.travaux ?? {}).flatMap(([id, { equipe }]) => (equipe ? [[id, equipe] as const] : [])));
   rappelerLesEquipes(get, set, lieu);
   ecrireLEffectif(get, set, lieu, (e) => troupesDe(garde.effectif).reduce((reste, { nombre, ...homme }) => avecLesHommes(reste, homme, -nombre), e));
-  set((s: Jeu) => ({ compagnies: [...s.compagnies, garde] }));
+  set((s: Jeu) => ({ compagnies: [...s.compagnies, { ...garde, ...(Object.keys(travaux).length ? { travaux } : {}) }] }));
   for (const poste of POSTES_DU_LIEU) {
     const chef = chefDuPoste(get(), lieu, poste);
     if (!chef || chef.heros || chef.vacantDepuis !== undefined || !nombreDHommes(garde.effectif, poste)) continue;
@@ -314,7 +321,7 @@ export function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined
 /** Ce que devient une garnison dont le lieu est tombé : ses hommes repliés, leur refuge, absent : dispersés, et ceux qui sont pris. */
 export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdDeLieu | undefined; readonly pris: readonly LotDePrisonniers[] }
 
-/** La garde `id` d'un lieu quitte la partie, sa rencontre finie : le lieu gardé, tous ses hommes y rentrent ; le lieu passé à
+/** La garde `id` d'un lieu quitte la partie, sa rencontre finie : le lieu gardé, tous ses hommes y rentrent, ceux des travaux y retournent, moins les morts (`Compagnie.travaux`) ; le lieu passé à
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
  *  (`rejoindreUnLieu`), sans faction se disperse et ne se rend pas, son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`enceinteDuLieu`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
@@ -334,6 +341,10 @@ export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: bo
   const capitaine = conserve ? undefined : chefs.find((c) => c.poste === 'garnison' && !c.heros.dead)?.heros;
   if (conserve || (!capitaine && nombreDHommes(rentres, 'garnison') === 0)) {
     ecrireLEffectif(get, set, lieu, (e) => reunis(e, rentres));
+    if (conserve) for (const [travail, equipe] of Object.entries(garde.travaux ?? {})) for (const { nombre, ...homme } of troupesDe(equipe)) {
+      const restent = troupesDe(placeById(get().worldMap!, lieu)?.effectif).find((x) => x.poste === homme.poste && x.id === homme.id)?.nombre ?? 0;
+      mettreAuTravail(get, set, lieu, travail, homme, Math.min(nombre, restent));
+    }
     return undefined;
   }
   ecrireLEffectif(get, set, lieu, (e) => reunis(e, auxPostes(rentres, ['guet', 'milice'])));

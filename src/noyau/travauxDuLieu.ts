@@ -13,7 +13,7 @@ import { constater } from './viesDesChefs';
 import type { MapPlace } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
-import { avecLesHommes, effectifEnArmes, nombreDHommes, troupesDe, type HommeDuLieu } from '../engine/effectifs';
+import { effectifEnArmes, nombreDHommes, troupesDe } from '../engine/effectifs';
 import { tenantDe } from '../engine/factions';
 import { jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { currentSeason } from '../engine/travelStages';
@@ -21,7 +21,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { apporterDuFret, ecrireAuLieu } from './etatsDesLieux';
 import type { TravailDuLieu } from './recoltes';
-import { chefDuPoste, ecrireLEffectif, ecrireLEquipe, gardeDuLieu, postesRefuses, rappelerLesEquipes, tenantEnPersonne } from './garde';
+import { chefDuPoste, gardeDuLieu, mettreAuTravail, postesRefuses, rappelerLesEquipes, tenantEnPersonne } from './garde';
 import { compagnieParId } from './compagnies';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
 import { gouvernementEnPlace } from './villes';
@@ -87,12 +87,6 @@ export const agite = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): bo
   const etat = s.postesDesLieux[lieu]?.jauges?.[jauge.id];
   return etat !== undefined && palierDeLaJauge(jauge, etat.score)?.id !== palierDeLaJauge(jauge, jauge.base)?.id;
 });
-
-/** Fait passer `nombre` hommes du rôle `homme` de leur poste du lieu `lieu` au travail `travail`. */
-export function mettreAuTravail(get: Get, set: Set, lieu: IdDeLieu, travail: string, homme: HommeDuLieu, nombre: number): void {
-  ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, -nombre));
-  ecrireLEquipe(get, set, lieu, travail, (e) => avecLesHommes(e, homme, nombre));
-}
 
 /** Met la milice en armes du lieu `lieu` au travail `travail`, à concurrence des bras qu'il occupe encore par jour et de ses journées restantes. */
 function yMettreLaMilice(get: Get, set: Set, lieu: IdDeLieu, travail: TravailDuLieu): void {

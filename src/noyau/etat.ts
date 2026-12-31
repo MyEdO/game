@@ -747,6 +747,12 @@ export interface Compagnie {
    *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
+  /** Absent : aucun lieu perdu. Les lieux qu'elle tenait en personne et qu'on lui a pris de force (`passerAuPreneur`), qu'elle peut reprendre en son nom
+   *  (`preneurDuLieu`) ; chacun en sort quand il change encore de tenant (`apresLeChangement`). MyEdO/game#7026 */
+  readonly lieuxPerdus?: readonly IdDeLieu[];
+  /** Absent : les travaux de son lieu n'ont rappelé personne. Les hommes qu'une garde a tirés de chaque travail (`mettreSurPied`), et qui y retournent
+   *  avec elle (`rendreLaGarde`). MyEdO/game#7026 */
+  readonly travaux?: Readonly<Record<string, EffectifDuLieu>>;
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
    *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.261 ; MyEdO/game#7708 */
   readonly assiege?: number;

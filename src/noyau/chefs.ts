@@ -60,7 +60,7 @@ import {
 } from './garde';
 import { changerDEmployeur, estLibre } from './franches';
 import { spawnEnemy } from './monde/spawn';
-import { passerALaFaction } from './priseDuLieu';
+import { passerAuPreneur } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
@@ -173,7 +173,7 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
     && !s.compagnies.some((c) => c.position?.lieu === lieu && (tenantEnPersonne(s, lieu, c) || (servie !== undefined && c.faction === servie)))) {
     ecrireLEffectif(get, set, lieu, (e) => manquantsEntre(e, fideles));
     partir();
-    passerALaFaction(get, set, { lieu }, camp.faction, camp.compagnie === undefined ? [] : [camp.compagnie]);
+    passerAuPreneur(get, set, { lieu }, { faction: { id: camp.faction } }, camp.compagnie === undefined ? [] : [camp.compagnie]);
     ecrireLEffectif(get, set, lieu, (e) => reunis(e, partis));
     nommerLeChef(get, set, lieu, poste, { id: chef.id, nom, ...(neuf ? { vie: neuf } : {}) });
     if (nombreDHommes(fideles) === 0) return void dire(undefined, true);

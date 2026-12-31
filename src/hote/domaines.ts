@@ -83,7 +83,7 @@ const menaceDe = ({ jour, recit }: { jour?: number; recit?: string }, cat: Catal
 ].join(' ');
 
 /** Le siège que le groupe ne tient plus : qui vient, et ce qui les arrête. */
-const SIEGE_PERDU = 'Votre colonie a perdu sa réputation : vous n’en tenez plus le siège. Des rivaux viendront la prendre tant que vous n’aurez pas rebâti ce qui lui manque.';
+const SIEGE_PERDU = 'Votre Capitole ne gouverne plus la colonie : sa réputation est tombée. Des rivaux viendront la prendre tant que vous n’aurez pas rebâti ce qui lui manque.';
 
 export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue }): DomaineEnVue[] {
   const cat = catalogueDu(etat);

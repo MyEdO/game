@@ -254,7 +254,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reparerUnObjet: 'Objet remis en état ou amélioré',
   faveurAcquise: 'Faveur due au héros, ou par lui',
   faveurAcquittee: 'Faveur due par le héros rappelée et acquittée',
-  inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
+  inversionDuJet: 'Inversion du jet d’intermède (une fois par période entre deux aventures)',
   devoirsDuPouvoirLeves: 'Devoirs du rang levés (intermède)',
   financerUneExpedition: 'Expédition financée (intermède)',
   retarderLOuvrage: 'Ouvrage achevé en retard (intermède)',

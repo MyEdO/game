@@ -78,7 +78,7 @@ export function saisieDeScene(s: Saisie): string {
 const formulaire = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisieDeScene).join('')}${
   f.refus === null ? `<button type="button" class="gs-outil" data-a="formulaire">${esc(f.libelle)}</button>` : ligneDeScene({ nom: f.libelle, fermee: f.refus })}</form>`;
 
-/** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, une liste repliée sous son nom. */
+/** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, ou en lignes quand une valeur se refuse, une liste repliée sous son nom. */
 export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): string {
   const rendus: string[] = [];
   let file: Puce[] = [];
@@ -89,6 +89,7 @@ export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): strin
     if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table }));
     else if (e.type === 'jauge') rendus.push(e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte));
     else if (e.type === 'bouton') rendus.push(ligneDuBouton(e));
+    else if (e.type === 'choix' && e.valeurs.some((v) => v.refus !== null)) rendus.push(h3(e.libelle) + e.valeurs.map((v) => ligneDuBouton(v)).join(''));
     else if (e.type === 'choix') rendus.push(h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
     else if (e.type === 'liste') rendus.push(familleDeScene({ groupe: 'choix', nom: e.libelle, combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false }));
     else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, table));

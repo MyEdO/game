@@ -1337,7 +1337,7 @@ export const codex = {
   'codex.op.inversion.attaque': 'peut inverser son Test d’attaque{envers}',
   'codex.op.inversion.parade': 'peut inverser sa parade d’une attaque de corps à corps',
   'codex.op.inversion.critique': 'peut inverser le jet de Blessure critique infligé{envers}',
-  'codex.op.inversionDuJet': 'peut inverser son jet sur la table « {table} », un seul héros par interlude',
+  'codex.op.inversionDuJet': 'peut inverser son jet sur la table « {table} », un seul héros par période entre deux aventures',
   'codex.op.devoirsDuPouvoirLeves': 'ne subit pas les devoirs de son rang cet interlude',
   'codex.op.financerUneExpedition': 'finance une expédition de {mise} CO, résolue à la prochaine période entre deux aventures',
   'codex.op.retarderLOuvrage': 'l’ouvrage demande {pct} % de temps en plus et se livre à un interlude suivant',

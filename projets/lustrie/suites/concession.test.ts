@@ -235,23 +235,22 @@ describe('le Capitole qu’on ne tient plus (Lustria 86 l.100)', () => {
     r.allerA('swamp-town');
   };
 
-  it('des rivaux lèvent un équipage à leur port, au premier mois qui passe, et donnent l’assaut à la colonie', () => aSwampTown((r) => {
+  it('des rivaux lèvent un équipage à leur port au premier mois qui passe et la prennent, elle seule ; Joost le dit, et le groupe qui y passe la semaine la reprend en son nom', () => aSwampTown((r) => {
+    const pris = () => { const t = tenue(r); return t != null && 'faction' in t; };
+    const vivre = () => {
+      r.ops(...Array.from({ length: 10 }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } }) as unknown as GameOp));
+      for (const h of r.s().party) h.wounds = { ...h.wounds, cur: h.wounds.max } as typeof h.wounds;
+    };
     dechoir(r);
-    jusqua(r, 6, () => rapaces(r).length > 0);
+    jusqua(r, 6, () => { vivre(); return rapaces(r).length > 0; });
     expect([rapaces(r).map((c) => [c.faction, c.pilotage?.pretention?.site]), levees(r)]).toEqual([[[RIVAUX, 'port-reaver']], 1]);
-    const assauts = () => r.s().faitsDuTour.filter(({ fait }) => fait.genre === 'rencontre' && 'lieu' in fait && fait.lieu.id === ICI);
-    jusqua(r, 6, () => assauts().length > 0);
-    expect(assauts(), 'ils donnent l’assaut').toHaveLength(1);
-  }), 180_000);
-
-  it('la réputation rebâtie, ils rentrent chez eux', () => aSwampTown((r) => {
-    dechoir(r);
-    jusqua(r, 6, () => rapaces(r).length > 0);
-    expect(rapaces(r)).toHaveLength(1);
+    r.ops({ op: 'deplacerCompagnie', compagnie: { id: rapaces(r)[0].id }, vers: { lieu: { id: ICI } } } as unknown as GameOp);
+    jusqua(r, 3, () => { vivre(); return pris(); });
+    expect([tenue(r), r.s().tenants['swamp-town' as typeof ICI], lieu(r).services?.length]).toEqual([{ faction: { id: RIVAUX } }, undefined, 6]);
     r.allerA(ICI);
-    batir(r, 'port-de-colonie', 'monument');
-    r.allerA('swamp-town');
-    jusqua(r, 8, () => rapaces(r).length === 0);
-    expect([rapaces(r), tenue(r)]).toEqual([[], nous(r)]);
-  }), 180_000);
+    r.parler(PLACE, 'joost', 'r1');
+    r.clore();
+    jusqua(r, 4, () => { vivre(); r.allerA(ICI); return !pris(); });
+    expect([tenue(r), r.s().compagnies.find((c) => c.id === r.s().compagnieDuGroupe)?.lieuxPerdus, lieu(r).services?.length]).toEqual([nous(r), [], 6]);
+  }), 240_000);
 });

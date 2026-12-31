@@ -28,7 +28,8 @@ import { attendreLEvenementDePort, tirerLEvenementDePort } from './evenementDePo
 import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { nomDeLaCargaison } from '../engine/cargo';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
@@ -365,6 +366,12 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
       [SIEGE, prerequis],
       [REMISE, { motif: 'sansNiveau', sorte: { id: sorte(REMISE) } }],
     ]);
+  });
+
+  it('chaque structure dit le Bois qu’elle prend au fret (Lustria 88 l.41)', () => {
+    const nom = nomDeLaCargaison(BOIS_DE_FIXTURE, chantier([], 0).getState().catalogue);
+    expect([...COUTS_DE_L_INTERLUDE.batiment!(chantier([], 0).getState(), HEROS as never)].filter(([id]) => id === FERME || id === CONSOMMATRICE))
+      .toEqual([[FERME, { fret: { nom, enc: 100 } }], [CONSOMMATRICE, { fret: { nom, enc: 150 } }]]);
   });
 
   it('le refus de bâtir dit sa raison : prérequis faux, sorte sans niveau, groupe hors des lieux', () => {

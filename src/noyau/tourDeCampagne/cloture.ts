@@ -159,7 +159,7 @@ export function cloreLeTour(get: Get, set: Set): void {
   avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
   avancerLesChantiers(get, set, get().tourDeCampagne!.debut);
   menerLesApproches(get, set, get().tourDeCampagne!.debut);
-  retenirLesGarnisons(get, set, get().tourDeCampagne!.debut);
+  retenirLesGarnisons(get, set);
   cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 

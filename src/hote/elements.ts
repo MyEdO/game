@@ -633,9 +633,9 @@ export const puceDuPret = (pret: NonNullable<FicheDuPorteur['pret']>): Puce => (
   ] },
 });
 
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */
+/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix, en Faveur due ou en marchandise. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : formatMoney(cout.prix) }));
+  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : 'fret' in cout ? t('ecran.enMarchandise', { n: cout.fret.enc, nom: cout.fret.nom }) : formatMoney(cout.prix) }));
 
 /** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
 export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>

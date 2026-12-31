@@ -2225,6 +2225,7 @@ export const ecran = {
   'ecran.aCout': '{nom} · {prix}',
   'ecran.px': '{px} PX',
   'ecran.faveurDue': '{faveur} due',
+  'ecran.enMarchandise': '{n} {nom}',
   'ecran.depart.titre': 'Partir pour {lieu}',
   'ecran.depart.sous': '{aller} jours de route',
   'ecran.depart.sousPourUn': 'Un jour de route',
