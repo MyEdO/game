@@ -21,6 +21,7 @@ import type { IdDeCompagnie } from '../designations';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
 import { compagnieAuMonde, compagnieParId } from '../compagnies';
 import { nourrisAuSite } from '../milieuxDeLaCarte';
+import { heuresDeRoute } from '../routeDuJour';
 import { baseHoursPerDay } from '../travelFlow';
 import { type PlaceDeLaBete, lieuALaBorne } from '../lieuDeLaReserve';
 import { peutTenter, testValue } from '../../engine/skills';
@@ -57,7 +58,7 @@ interface ServiceDuJour {
   peutDeclarer?: CycleDeFiche['peutDeclarer'];
 }
 
-/** La cale où mange le groupe : celle du navire à bord en mer, `undefined` hors d'elle. MDG 14 l.238 */
+/** La cale où mange le groupe : celle du navire à bord en mer, `undefined` hors d'elle. MDG 76 l.5 */
 export function caleDuGroupe(s: Pick<Jeu, 'travelPlan' | 'vessel'>): { lots: LotDeVivres[] } | undefined {
   const provisions = s.travelPlan?.sea != null ? s.vessel?.provisions : undefined;
   return provisions && { lots: provisions };
@@ -80,15 +81,15 @@ export const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | und
 
 /** Ceux de `bouches`, des `membres` de la compagnie `compagnie`, que nourrit le jour `jour` le Talent d'un des membres
  *  (`nourrisAuSite`) où elle se tient (`ouSeTient`) ou sur une route qu'elle a finie ce jour-là ou après
- *  (`Compagnie.routesFinies`) ; marche forcée : ses heures à pied du jour passent la base (`baseHoursPerDay`).
- *  LDB 10 l.864, l.915 ; CRB 021 l.270, l.324 ; LDB 51 l.195 */
+ *  (`Compagnie.routesFinies`) ; marche forcée : ses heures de route du jour passent la base (`baseHoursPerDay`).
+ *  LDB 10 l.860, l.911 ; CRB 021 l.270, l.324 ; LDB 51 l.195 */
 export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, membres: readonly Combatant[], jour: number, bouches: readonly Combatant[] = membres): Map<string, Combatant> {
   const trajet = s.tourDeCampagne?.trajets[compagnie];
   const finies = (compagnieParId(s, compagnie)?.routesFinies ?? []).filter((finie) => jour <= finie.jour);
   const heures = Math.max(
-    trajet ? heuresDuJour(trajet, jour) : 0,
+    trajet ? heuresDuJour(trajet, jour, s.catalogue) : 0,
     ...finies.map((finie) => finie.heures ?? 0),
-    compagnie === s.compagnieDuGroupe && s.travelDayHours.day === jour ? s.travelDayHours.foot : 0,
+    compagnie === s.compagnieDuGroupe && s.travelDayHours.day === jour ? heuresDeRoute(s.travelDayHours) : 0,
   );
   const sites = [ouSeTient(s, compagnie), ...finies.map(({ route }) => ({ route }))].filter((ou) => ou !== undefined);
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
@@ -112,7 +113,7 @@ export const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre
 
 /** Les bêtes `betes`, réparties entre ceux qui sont auprès d'elles (`aupres`) et les soignent (`peutTenter` Soin aux animaux), au plus
  *  la `capacite` qu'il a pour chacune : ses propres bêtes d'abord, puis les autres dans leur ordre. Rend ce que couvre chaque
- *  soigneur et les bêtes négligées. LDB 09 l.523 ; AA 09 l.15 */
+ *  soigneur et les bêtes négligées. LDB 09 l.521 ; AA 66 l.9 */
 export function soinsDesBetes(betes: readonly PlaceDeLaBete[], aupres: (bete: PlaceDeLaBete) => readonly Combatant[], capacite: (bete: PlaceDeLaBete) => number, cat: Catalogue): { soins: Map<Combatant, PlaceDeLaBete[]>; negligees: PlaceDeLaBete[] } {
   const presents = new Map(betes.map((b) => [b, new Set(aupres(b))]));
   const soins = new Map([...new Set([...presents.values()].flatMap((p) => [...p]))].filter((h) => peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as PlaceDeLaBete[]]));
@@ -134,19 +135,19 @@ export function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, d: number, maintenant: number, defer: UpkeepDeferTest, cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): LigneDEntretien[] {
-  // LDB 18 l.337-343
+  // LDB 18 l.335-341
   const r = dailyFoodUpkeep(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim, d,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   const lassitude = regle('maladie-mode', cat) !== 'off' ? lassitudeDuJour(h, cat) : undefined;
   if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.disease, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.disease.id } });
-  // LDB 18 l.340
+  // LDB 18 l.338
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,
   );
   lignes.push(...w.log);
-  // LDB 09 l.485
+  // LDB 09 l.483
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
     const mods = modificateursDuDessoulage(h, cat);
@@ -174,7 +175,7 @@ export function journeeDuCorps(
 }
 
 /** Le minuit `d` des maladies de `c`, puis leur vie jusqu'au minuit suivant ou à la minute `maintenant` (`dailyDiseaseUpkeep`) ;
- *  une maladie sans `vecueJusqua` est née `maintenant`. LDB 20 l.10-14, l.212 */
+ *  une maladie sans `vecueJusqua` est née `maintenant`. LDB 20 l.10-14, l.206 */
 export function maladiesDuJour(
   c: Combatant, d: number, maintenant: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
@@ -199,24 +200,24 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
 /** Le gîte de la nuit qui finit le jour `jour` est-il payé à `h` par sa compagnie (`Combatant.gitePaye`) ? LDB 57 l.36 */
 export const auGite = (h: Readonly<Combatant>, jour: number): boolean => h.gitePaye === jour;
 
-/** Le membre `membre` de la réserve d'une compagnie au monde, vivant, sans logement ni gîte payé (`auGite`) à l'aube `aube`, campe. LDB 09 l.554 */
+/** Le membre `membre` de la réserve d'une compagnie au monde, vivant, sans logement ni gîte payé (`auGite`) à l'aube `aube`, campe. LDB 09 l.552 */
 export const campe = (s: Jeu, membre: MembreDeLaReserve, aube: number): boolean => !membre.heros.dead && !attendSonDestin(s, membre.heros) && !lieuALaBorne(membre, aube)
   && !auGite(membre.heros, dayIndex(aube));
 
 const compagnieDuGroupe = (s: Jeu): Compagnie => garanti(compagnieParId(s, s.compagnieDuGroupe), s.compagnieDuGroupe, 'compagnie du groupe');
 
 /** Le groupe engagé dort-il où sa compagnie se tient, sous un tour de campagne ? Plan
- *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.296 ; MyEdO/game#7163 */
+ *  `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.294 ; MyEdO/game#7163 */
 export const groupeDortAuMonde = (s: Jeu): boolean => !!s.tourDeCampagne && compagnieAuMonde(s, compagnieDuGroupe(s)) && s.party.some((h) => !h.dead);
 
 /** Les réservistes de la compagnie du groupe qui campent à l'aube `aube` (`campe`) ; aucun hors du monde
- *  (`compagnieAuMonde`) ni en mer. LDB 09 l.554 ; MyEdO/game#5859 */
+ *  (`compagnieAuMonde`) ni en mer. LDB 09 l.552 ; MyEdO/game#5859 */
 export function reservistesAuCamp(s: Jeu, aube: number): Combatant[] {
   const compagnie = compagnieDuGroupe(s);
   return compagnieAuMonde(s, compagnie) && !s.travelPlan?.sea ? compagnie.reserve.flatMap((m) => (campe(s, m, aube) ? [m.heros] : [])) : [];
 }
 
-/** La prochaine aube si un membre de la compagnie du groupe y campe au pas d'horloge (`onCamp`). LDB 09 l.554 ; MyEdO/game#5859 */
+/** La prochaine aube si un membre de la compagnie du groupe y campe au pas d'horloge (`onCamp`). LDB 09 l.552 ; MyEdO/game#5859 */
 export function prochaineAubeDuCamp(s: Jeu & CatalogueDeLaPartie): number | undefined {
   const groupe = groupeDortAuMonde(s);
   if (!groupe && !compagnieDuGroupe(s).reserve.length) return undefined;

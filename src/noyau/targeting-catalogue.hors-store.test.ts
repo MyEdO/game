@@ -30,7 +30,7 @@ function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
     'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
     'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
       id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert du témoin',
-      ref: 'LDB 14 l.86', group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'],
+      citation: 'LDB 14 l.86', group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'],
     }],
     'etats.json': [
       ...ETATS_DU_COMBAT,

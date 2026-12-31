@@ -1,0 +1,22 @@
+*Pages PDF 23*
+
+## <span id="page-22-0" data-folio="22"></span>CLANS HALFLING DU REIKLAND • •
+
+ *« Et là, Clémence Havrebas regarde le grand gaillard, tout sourire, et lui dit : "Si t'as peur de la Vengeance des Rumster, attend un peu de voir la mienne !" Il souriait beaucoup moins, c'est moi qui te le dis ! »*
+
+— Edacious « Ed » Basseronce, conteur halfling
+
+Les halflings sont des créatures sociables que l'on peut voir dans tout le Reikland. Ils ont su se faire une place dans les villages, villes et cités de l'Empire, et se sont bien intégrés avec leurs voisins humains, qu'ils appellent souvent « les grands ». Les halflings apprécient énormément la compagnie, et ont peu de notions d'espace personnel ou de propriété. C'est pourquoi ils vivent les uns sur les autres, partageant souvent un lit avec plusieurs de leurs amis et des membres de leur famille, blottis tous ensemble d'une façon aussi rassurante pour eux qu'effroyable pour la plupart des habitants sigmarites du Reikland.
+
+Les halflings vivent partout dans le Reikland. La concentration la plus importante d'halflings se trouve dans le secteur Haffenstadt d'Altdorf, où des milliers d'entre eux vivent ensemble dans les quartiers est de la capitale. La grande majorité de ces halflings appartient à l'une des quelques familles, que l'on appelle des « clans », ayant migré dans la région depuis le Mootland. Partout où ils vivent, les halflings ont une appréciation et un talent naturels pour la préparation, la présentation et la consommation de toutes sortes d'aliments. De fait, ils jouissent d'une réputation d'excellents cuisiniers, et sont recherchés pour des positions de chefs dans les demeures nobles, les auberges et même les armées de l'Empire. Même Lupin Croupe, le plus célèbre tacticien et soldat halfling, recevait de nombreuses demandes pour préparer des repas, ce qui agaçait particulièrement le petit commandant, même s'il était capable de cuisiner un ragout de sanglier si délicieux qu'on raconte qu'un bol aurait suffi à éviter une petite guerre.
+
+Au vu de leur nature affectueuse innée, et de la proximité de tant de partenaires potentiels, il n'est pas surprenant que le taux de natalité des halflings soit aussi élevé. Les halflings préfèrent la filiation matrilinéaire et suivent leurs origines de leur côté maternel (« *Y'a pas trente-six moyens d'être sûrs !* »).
+
+Cela signifie que lorsque les parents d'un enfant halfling proviennent chacun d'un clan différent, le bébé est considéré comme appartenant à la famille de la mère. Les halflings tiennent fièrement leur arbre généalogique, et la plupart des halflings du Reikland peuvent remonter leur lignée à l'une des grandes familles du Mootland. Le *Haffenlyver*, le grand registre généalogique des clans halflings, est tenu par le Doyen du Mootland, qui fait également office de juge final lors de litiges concernant les origines.
+
+Pour cette raison, les clans sont la structure sociale prédominante de la société halfling. Les halflings ne sont pas d'accord avec le proverbe du Reikland « *Il faut tout un village pour élever un enfant* ». Pour eux, un clan entier est nécessaire. Même si les halflings savent presque systématiquement qui est leur mère, ils n'ont pas tous le désir, ou la compétence, d'être des parents. Dans ces situations, la responsabilité d'élever l'enfant revient au clan dans son ensemble, plutôt qu'à un seul individu. Leur garde et leur éducation sont réalisées en communauté : les anciens prennent le rôle des parents et dispensent à mesure égale sagesse et discipline. Cette éducation sociale inculque les valeurs et les traditions du clan chez les plus jeunes, ce qui signifie que chaque clan halfling a sa propre personnalité, et que bon nombre d'entre eux sont prédisposés à certains rôles et professions.
+
+La nature polygame désinvolte des halflings et leur utilisation approximative de termes tels que « mère », « père » et « cousin » sont relativement incomprises par les humains du Reikland. Même si de telles relations vont à l'encontre de la morale sigmarite, la majorité des enfants halflings ont une enfance heureuse, stable et pleine d'affection.
+
+Cependant, la nature peu conventionnelle des groupes familiaux des halflings, ainsi que leur attitude souple vis-à-vis de la notion de propriété personnelle, leur vaut un manque de confiance des humains dans tout l'Empire. Heureusement, ce genre de préjugés est moins présent dans le Reikland « éclairé » que dans les grandes provinces à proximité du Mootland.
+

@@ -75,6 +75,8 @@ export const dangerAt = (ia: Marche, to: Pt, nue?: true): number => {
   ia.memo.dangers.set(k, v);
   return v;
 };
+/** La chance qu'a l'acteur de mener au bout une préparation de plusieurs Rounds : le danger de sa case contre ses Blessures. */
+export const survieSurPlace = (ia: Marche): number => Math.max(0.1, Math.min(1, 1 - dangerAt(ia, ia.pos, true) / Math.max(1, ia.enemy.wounds.current)));
 const dangerBrut = (ia: Marche, to: Pt, nue?: true): number => {
   let total = 0;
   for (const menace of ia.heroThreatWeapons) {
@@ -191,7 +193,7 @@ const zonesDe = (ia: Choix, sp: CastableSpell, forme: FormeDeZdE, sort: { spell:
     action: { kind: 'incantationDeZone', ...sort, center: centre }, targetId: '', coord: centre, abouti: valeur, chance,
     ...(offensive && adverses.length ? { utilite: (v: number) => utiliteSurTous(ia, adverses, v, seul, v / valeur) } : surLesSiens(ia)),
   });
-  // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
+  // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 10 l.78-79 ; VDM 45 l.230
   if (forme.kind === 'disque' && auLanceur && toucheApresSaPose(sp.data.effects)) {
     const chance: Placement['chance'] = (fiabilite) => fiabilite(null);
     if (!aboutit(ia, sp, chance)) return [];

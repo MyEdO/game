@@ -1,4 +1,4 @@
-/** La coque du groupe coulée dans un combat qu'ouvre le voyage en mer. MDG 13 l.654, l.672 ; #4119 */
+/** La coque du groupe coulée dans un combat qu'ouvre le voyage en mer. MDG 70 l.5, l.23 ; #4119 */
 import { describe, it, expect } from 'vitest';
 import { runSeaDay } from './voyageEnMer/journee';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -120,8 +120,10 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
     const map: WorldMap = { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], ambush: { scene: { id: scene.id }, encounter: 'enc-abordage', at: 0.5 } }] };
     const { vessel, party } = get();
     get().chargerLeProjet({ scenes: [port, scene], entryId: port.id, worldMap: map, projet: null });
-    set({ vessel, party });
+    set({ vessel: { ...vessel!, fouling: { niveau: 5 }, modificateurs: [{ label: 'Crabes', m: -1, manDR: -1, jusqua: 'carenage' }] }, party });
     ouvrirLeCombat('jourParJour', { map, kmDone: 280 });
+    expect(get().battle!.combatants.flatMap((c) => (c.creatureId === 'cogue' ? [[estLeNavireDeCampagne(c, get().vessel), c.carene]] : [])), 'la carène du groupe, et elle seule, pèse au combat : MDG 62 l.40-49, MDG 79 l.72')
+      .toEqual([[false, undefined], [true, { m: -3, manDR: -4, navDR: -1 }]]);
     const chef = garanti(get().battle!.combatants.find((c) => c.id === canonnier), canonnier, 'canonnier');
     coulerLaCoque(chef, garanti(chef.weapons.find((w) => w.uid === chef.mannedPoste?.item.uid), canonnier, 'baliste servie'));
     leNaufrageClotLaTraversee();

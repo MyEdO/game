@@ -16,7 +16,7 @@ import type { Applique } from '../../engine/faits';
 import type { AttackResult } from '../../engine/combat';
 import { attackHandGate } from '../../engine/combat';
 import { detourneDe, reachTiles } from '../../engine/engagement';
-import { cibleImposee, hasFreeWeaponAttack } from '../refusDuTour';
+import { cibleImposee, gratuitesDArmeRestantes, hasFreeWeaponAttack } from '../refusDuTour';
 import { auContact } from '../monde/footprint';
 import { qualiteACapacite } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -31,21 +31,18 @@ import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
-import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
 import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
-import { voileDuLieu } from '../meteoDuLieu';
+import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
 import { displaceSmaller, ancreSurLaCaseLiberee } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
@@ -81,7 +78,7 @@ import { aiCreatureFreeAttacks } from './vueIA';
  * hostile (`etapeDeProtection`), que `cliquerLeCombattant` joue pour tout autre geste ; puis le Test de main (`testerLaMain`) quand
  * l'arme du coup est tenue dans une main gatée (`attackHandGate`), dont l'applier ouvre l'attaque ; sinon le Test qui
  * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
- * balayage et la 2ᵉ frappe continuent la MÊME Action. AA 07 l.117 ; DPG 27 l.133
+ * balayage et la 2ᵉ frappe continuent la MÊME Action. AA 46 l.49 ; DPG 27 l.133
  */
 export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: PlayerText, icon: IconId, franchis: readonly 'protection'[] = []): void {
   const pa = withArmedStance(get, pa0);
@@ -107,7 +104,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   const { battle, campaignNarratif, scene, catalogue: cat } = get();
   const cible = battle && inBattleId(battle, coup.pa.targetId);
   if (!battle || !cible) return false;
-  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat);
+  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat, voileDuLieu(get(), tireur));
   const test = qualiteACapacite(arme, 'pointage', cat)?.qualite.caps?.pointage;
   const uid = arme.uid;
   if (!test || !uid) return false;
@@ -122,7 +119,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
 }
 
 /** Joue le Test de Dextérité Accessible de `porteur` avant le coup `coup`, tenu dans la main gatée `main` : l'étape
- *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 07 l.117 */
+ *  `mainEnsanglantee`, dont l'applier rend le coup à son cours (`rendreLeCoup`). AA 46 l.49 */
 export function testerLaMain(get: Get, set: SetFn, porteur: Combatant, main: Main, coup: CoupRetenu): void {
   const cat = get().catalogue;
   jouerAvantLeCoup(get, set, coup, () => monoStep({
@@ -151,7 +148,7 @@ export function confierLaSuiteDeLEtape(set: SetFn, step: CascadeStep, signal: Si
   return { suite: [] };
 }
 
-/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.767-773 */
+/** La 2ᵉ frappe du Maniement de deux armes sur `targetId`. LDB 10 l.763-769 */
 export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void {
   const { battle, pendingDualStrike: ds } = get();
   if (!battle || !ds) return;
@@ -164,7 +161,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
-  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
+  // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.763-769).
   const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
   // Elle se déclare avec les lignes de défense que son jet a lues.
   declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
@@ -184,7 +181,7 @@ const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCa
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
- *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.735 */
+ *  AA 46 l.49 ; AA 55 l.15 ; ADE II 12 l.93 */
 export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: Main): { lignes: EntreeDuJournal[]; tient: boolean } {
   const tenues = attacker.weapons.flatMap((w) => (w.uid ? [w.uid] : []));
   const lignes = applyOps(attacker, [{ op: 'disarm' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, location: brasDeLaMain(hand), causeDeRetenue: { mainGatee: hand }, ...crochetDuSol(get, set) });
@@ -205,13 +202,13 @@ export interface CoupAPorter {
   feinte?: RefDesignee;
   /** Le tir dont le Mouvement est déjà payé. LDB 14 l.70 */
   tirImmobile?: boolean;
-  /** Le jet d'attaquant déjà tombé. LDB 10 l.773 */
+  /** Le jet d'attaquant déjà tombé. LDB 10 l.769 */
   resolu?: ReturnType<typeof resolveDualSecond>;
 }
 
 /** L'arme d'un coup instantané de `attaquant` sur `cible`, hors bataille comprise. */
 export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Combatant): Weapon =>
-  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
+  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), attaquant));
 
 /** La cible de la série d'attaques subies : un héros du groupe, ou le membre de l'équipage tiré à son `poste`. */
 export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
@@ -219,7 +216,7 @@ export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
 /** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
  *  `meta` de l'étape ; le héros est son `actorId`, le poste du membre de l'équipage est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
- *  MDG 15 l.144, l.148 */
+ *  MDG 79 l.65, l.69 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
   pushDie(set, {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
@@ -238,7 +235,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
  *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
  *  puis la première attaque part par `attaqueDeLaSerie`.
- *  MDG 15 l.144, l.148 */
+ *  MDG 79 l.65, l.69 */
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): void {
   const assaillant = { id: get().forgerUnId('assaillant'), porteur: { statblock: op.assaillant.statblock } };
   const membre = 'poste' in cible ? { poste: cible.poste, id: get().forgerUnId('membre-du-bord') } : undefined;
@@ -255,7 +252,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
  *  bataille (`combatEndBoundary`). Hôte groupe : la décision porte sur le héros et l'assaillant ; hôte série, sur
  *  l'assaillant seul. Un Test ou un choix poussé par le dernier coup est déjà résolu : il portait l'après-coup qui ferme la
  *  série (`applyAttackResult`, #4011). Rend `MAIN_RENDUE` quand la sortie attend.
- *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.144 ; #4984 */
+ *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.86 ; MDG 79 l.65 ; #4984 */
 export function fermerLaSerieSubie(get: Get, set: SetFn): SignalDeSuite {
   constaterLesMisesHorsDeCombat(get, set);
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
@@ -283,7 +280,7 @@ export function sortirDeLaSerieSubie(get: Get, set: SetFn): void {
   jouerLesClotures(get, set, serie.apresSuite ?? []);
 }
 
-/** Ce que dépense la pièce de `tir`, que son tireur sert (`changerDePiece`). MDG 14 l.128 ; MDG 12 l.412-426 */
+/** Ce que dépense la pièce de `tir`, que son tireur sert (`changerDePiece`). MDG 73 l.73 ; MDG 57 l.45-59 */
 export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser, battle: BattleState, targetId: string, tir: TirsDeBordee['tirs'][number]): DepenseDuTir {
   const tireur = inBattleId(battle, tir.tireurId);
   const cible = inBattleId(battle, targetId);
@@ -297,16 +294,17 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
 }
 
 // ---------------------------------------------------------------------------
-// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
+// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + LDB 85 l.362)
 // ---------------------------------------------------------------------------
 
-/** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.163-164 */
-export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const echelle = echelleDe(scene);
+/** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.161-162 */
+export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> & { battle: BattleState }, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDu(s)): Combatant[] {
+  const { scene, battle } = s;
+  const echelle = echelleDe(scene), resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   return battle.combatants.filter((c) => {
     if (!peutPrendrePourCible(attacker, c, cat) || hitIds.includes(c.id) || detourneDe(attacker, c, battle.combatants, cat)) return false;
     const weapon = firedWeapon(resolveTrapping, scene, attacker, c, undefined, battle.combatants, undefined, undefined, cat);
-    return weapon.type === 'melee' && distanceDeLAttaque({ scene, battle }, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
+    return weapon.type === 'melee' && distanceDeLAttaque(s, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
   });
 }
 
@@ -316,11 +314,11 @@ export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
   if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
-  return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
+  return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
 /** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
- *  LDB 14 l.9, l.175-187 ; LDB 85 l.373-374 */
+ *  LDB 14 l.9, l.173-185 ; LDB 85 l.373-374 */
 export function placerSurLaCaseLiberee(get: Get, set: SetFn, attacker: Combatant, pos: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const corps = (battle && mountOf(battle, attacker)) ?? attacker;
@@ -331,7 +329,7 @@ export function placerSurLaCaseLiberee(get: Get, set: SetFn, attacker: Combatant
 }
 
 /** Ouvre la chaîne de balayage du Tour de `attaquant` : `true` si la sienne s'y est déjà ouverte, alors aucune autre
- *  ne naît. LDB 14 l.9 ; LDB 85 l.362 ; ADE II 02 l.623 ; arbitrage #5031 du 2026-11-25 */
+ *  ne naît. LDB 14 l.9 ; LDB 85 l.362 ; ADE II 11 l.44 ; arbitrage #5031 du 2026-11-25 */
 export function ouvrirLeBalayageDuTour(get: Get, attaquant: Combatant): boolean {
   const battle = get().battle;
   if (!battle) return false;
@@ -365,7 +363,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
-  const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
+  const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
   if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {
@@ -431,15 +429,15 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
 }
 
 /**
- * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles » (Frénésie,
- * LDB 21 l.33) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
+ * LES GRATUITES D'UN COMBATTANT, EN UNE FILE (#1852) — les attaques d'Arme « disponibles »
+ * (`gratuitesDArmeRestantes`, LDB 21 l.33 ; EDOC 084 l.59) PUIS les gratuites de créature (Morsure/Caudale/Piétinement…, LDB 85), dans l'ordre du
  * code existant (inchangé : le RAW est muet sur l'ordre de N gratuites). UN SEUL appel pour les sites qui
  * chaînaient les deux résolveurs sans lire le verdict du premier (le tour d'IA, la reprise de manœuvre) : la file S'ARRÊTE à la PREMIÈRE fenêtre ouverte, et l'appelant qui
  * reçoit `true` ne reprend NI le tour NI la suite. Les unités NON consommées restent en tête de
  * `pendingFreeAttacks` ; la fermeture les rappelle : `resumeManeuverDefense`, et `resumeSuspendedAI` au
  * dénouement de la séquence de combat (défense et Blessure critique comprises).
  *
- * L'attaque de la monture que dirige librement son cavalier part la première (`faireAttaquerLaMonture`). AA 09 l.30
+ * L'attaque de la monture que dirige librement son cavalier part la première (`faireAttaquerLaMonture`). AA 67 l.15
  *
  * Les gratuites d'Arme partent quand l'Action de ce tour est faite par l'acteur actif (LDB 21 l.33) : un
  * état de la bataille, jamais une déclaration du site qui reprend la main (#4011).
@@ -452,6 +450,9 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
   const battle = get().battle;
   const aSonTour = !!battle && activeCombatant(battle)?.id === actor.id;
   if (aSonTour && faireAttaquerLaMonture(get, actor)) return true;
-  if (aSonTour && battle.acted && aiAvailableFreeAttack(get, actor)) return true;
+  const restantes = (): number => gratuitesDArmeRestantes(actor, get().catalogue).length;
+  for (let n = restantes(), avant = Infinity; aSonTour && battle.acted && n < avant; avant = n, n = restantes()) {
+    if (aiAvailableFreeAttack(get, actor)) return true;
+  }
   return aiCreatureFreeAttacks(get, actor);
 }

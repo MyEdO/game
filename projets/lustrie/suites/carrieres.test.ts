@@ -2,6 +2,7 @@
  *  compagnie de sa faction lui offre à son lieu, payé de ses gages par elle, et y fait son affaire ; ou il mène le groupe,
  *  payé de ses Revenus au travail. Les contrats du tableau d'annonces de la tour d'Eriksson.
  *  Lustria 81 l.11-27 ; LDB 75 ; CRB 048 l.143 ; MyEdO/game#7021 */
+import { degreDuCiel } from '../../../src/engine/ciel';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
@@ -16,9 +17,10 @@ import { activityById, travelActivitySpec } from '../../../src/engine/activities
 import { aggregateActivityOutcomes } from '../../../src/engine/postesDEtape';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
-import { weatherCondition, type Weather } from '../../../src/engine/travelStages';
+import { type Weather } from '../../../src/engine/travelStages';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { RATION } from '../colons';
@@ -52,7 +54,7 @@ afterAll(() => ouvertes.forEach((x) => x.partie.fermer()));
 const GRAINES = 10;
 /** Une partie de Skeggi ouverte à la graine `graine`, fermée après la suite. */
 function ouvrir(graine = GRAINE): Partie {
-  const x = partie.ouvrir(graine);
+  const x = ouvrirAuDepartRetenu(partie)(graine);
   ouvertes.push(x);
   return x;
 }
@@ -146,7 +148,7 @@ function unTourAuxGages(x: Partie, heros: readonly string[], cie: string): void 
 
 /** Le temps `temps` d'une Étape de `x` laisse tenir l'Activité `role`. Lustria 83 l.60 */
 const tenable = (x: Partie, temps: Weather, role: string): boolean => {
-  const seules: readonly string[] | undefined = weatherCondition(temps, x.partie.etat().catalogue).activitesSeules;
+  const seules: readonly string[] | undefined = degreDuCiel('temps', temps, x.partie.etat().catalogue).activitesSeules;
   return !seules || seules.includes(role);
 };
 

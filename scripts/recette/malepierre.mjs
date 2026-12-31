@@ -147,9 +147,21 @@ async function toutTient(page, quoi) {
  *  chaque passage. */
 const tirerSous = (contexte, graine) => contexte.addInitScript((g) => { let n = g; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647 }, graine)
 
-/** La page neuve, son écran titre posé, que `jouer` mène ; aucune erreur de page. */
+/** Retient dans `requetesSynchrones` ce que les pages de `contexte` demandent en se figeant (`complement/completer.ts`). */
+const compterLesSynchrones = (contexte) => contexte.addInitScript(() => {
+  window.requetesSynchrones = []
+  const ouvrir = XMLHttpRequest.prototype.open
+  XMLHttpRequest.prototype.open = function (...demande) {
+    if (demande[2] === false) window.requetesSynchrones.push(String(demande[1]))
+    return ouvrir.apply(this, demande)
+  }
+})
+
+/** La page neuve, son écran titre posé sans aucune requête synchrone (MyEdO/game#7977), que `jouer` mène ; aucune erreur de page. */
 async function partie(jouer) {
-  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant: (contexte) => tirerSous(contexte, GRAINE) }, [1280, 720], {}, '[data-piece="entrees"]')
+  const avant = async (contexte) => { await tirerSous(contexte, GRAINE); await compterLesSynchrones(contexte) }
+  const page = await pageServie(navigateur, { sortie: racine, origine, erreurs, avant }, [1280, 720], {}, '[data-piece="entrees"]')
+  assert.deepEqual(await page.evaluate(() => window.requetesSynchrones), [], 'l’écran titre attend des compléments')
   page.setDefaultTimeout(60_000)
   const clic = async (selecteur) => {
     await page.locator(selecteur).first().click()
@@ -218,7 +230,7 @@ const parPrix = (page) => page.evaluate((sel) => {
   return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.regarde]).sort(([a], [b]) => a - b).map(([, id]) => id)
 }, `${JOUEUR} .gs-compagnon[data-regarde^="recrue/"]`)
 
-/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 74 l.201 */
 async function engagerJusqua(page, n) {
   const engager = page.locator(`${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
   /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
@@ -400,6 +412,12 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
     choisir: async (faction) => {
       await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
       await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`)
+    },
+    /** Choisit `faction` : l'hôte la refuse au motif `motif`, et sa réponse traverse le relay. */
+    seVoirRefuser: async (faction, motif) => {
+      await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
+      await page.locator(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`).first().click()
+      await page.locator(`${JOUEUR} .refus`).filter({ hasText: motif }).waitFor({ timeout: 60_000 })
     },
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
@@ -595,7 +613,7 @@ async function enLigne() {
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')
-    else await assert.rejects(invite.choisir('repurgateurs'), ({ actual }) => /^Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée/.test(actual?.[0]))
+    else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
     await hote.presser(confier)
     await hote.presser('Jouer ma semaine')
     await hote.ordonner()

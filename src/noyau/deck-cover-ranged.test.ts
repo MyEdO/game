@@ -1,6 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { ligneDeRegle, refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { scenario } from '../scenes/test-scenarios/a-bord-de-la-caraque';
+import { poserLesNavires, provenanceDesNavires } from './planDeNavire';
+import { aDesVolets, basculerLesVolets } from './monde/scene';
+import type { Pt } from './monde/path';
 import { attackEnv } from './combat/environnement';
 import type { Get } from './flowTypes';
 import type { Combatant, Weapon, ShipPoste } from '../engine/types';
@@ -48,7 +54,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
   it('tir contre servant à poste `moyenne` → −20 (Plat-bord, « couverture moyenne » = Difficile)', () => {
     expect(cover(envFor(bow, hullServing('moyenne')))).toMatchObject({ value: -20 });
   });
-  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 12 l.366)', () => {
+  it('tir contre servant d’un poste à découvert sur une coque à Sabord → −30 (MDG 56 l.168)', () => {
     expect(cover(envFor(bow, hullServing(undefined, [{ id: 'sabord' }])))).toMatchObject({ value: -30 });
   });
   it('tir contre cible SANS couvert (aucun poste) → aucune ligne de couvert', () => {
@@ -62,7 +68,7 @@ describe('#248 — couvert de pont raccordé au calcul de touche', () => {
 
 /**
  * #1680 ligne 15 — le couvert d'une STRUCTURE D'ARÊTE arrive au JET par le même chemin (rangée de
- * `cible-sous-couverture`). `AA 10 l.23` : la Pénalité de Couvert d'une Structure EST la Difficulté par
+ * `cible-sous-couverture`). `AA 76 l.15` : la Pénalité de Couvert d'une Structure EST la Difficulté par
  * défaut d'un assaillant qui tire sur qui s'y abrite. Les deux structures ci-dessous sont celles que la
  * Diligence porte réellement : `mur-a-ossature-en-bois` (Complexe −10, 516 arêtes) et
  * `cloture-en-clayonnage` (Intermédiaire +0, 19 arêtes — le canon ne lui accorde aucune protection).
@@ -88,11 +94,40 @@ describe('#1680 — le couvert d’une Structure d’arête arrive au calcul de 
     expect(cover(envAvecArete('cloture-en-clayonnage'))).toBeUndefined();
   });
 
-  it('la même arête FENÊTRÉE perd son cran (AA 10 l.122) → plus aucune ligne de couvert', () => {
+  it('la même arête FENÊTRÉE perd son cran (AA 77 l.30) → plus aucune ligne de couvert', () => {
     expect(cover(envAvecArete('mur-a-ossature-en-bois', true))).toBeUndefined();
   });
 
   it('témoin sans arête → aucune ligne de couvert', () => {
     expect(cover(envAvecArete())).toBeUndefined();
+  });
+});
+
+describe('le Sabord d’un navire posé dans la scène (MDG 56 l.168)', () => {
+  const cat = catalogueDuProcessus();
+  const enScene = (): Scene => poserLesNavires(scenario.construire(idsDeTest, cat).scene, cat);
+  /** Le couvert du servant posé en `cible`, tiré de `depuis`, à bord de la caraque du scénario, ses volets ouverts ou clos. */
+  const vise = (depuis: Pt, cible: Pt, ouverts: boolean) => {
+    const scene = enScene();
+    const navire = scene.entities.find((e) => e.vehicule)!;
+    const vue = ouverts ? scene.walls!.filter(aDesVolets).reduce(basculerLesVolets, scene) : scene;
+    const coque = { ...hullServing(undefined, navire.upgrades as { id: string }[]), id: navire.id, creatureId: 'caraque', postes: [] };
+    const [att, tgt] = [{ ...mk('att', 'ennemis', 0), pos: depuis }, { ...mk('tgt', 'ennemis', 0), pos: cible }];
+    const get = (() => ({ scene: vue, battle: { combatants: [att, tgt, coque], movementUsed: 0 }, facing: {}, gameTime: 12 * 60 })) as unknown as Get;
+    const { env, blocked } = attackEnv(get, att, tgt, bow);
+    return blocked ?? cover(env);
+  };
+
+  it('ouvert, il couvre totalement qui se tient derrière ; clos, aucun tir ne passe', () => {
+    const scene = enScene();
+    const { x, y, z = 0 } = scene.walls!.find((w) => aDesVolets(w) && w.side === 'N')!;
+    const { cases } = provenanceDesNavires(scene, cat);
+    const [dedans, dx] = cases.has(`${x},${y},${z}`) ? [{ x, y, z }, -1] : [{ x, y: y - 1, z }, 1];
+    const dehors = { x, y: dedans.y + dx * 2, z };
+    expect([vise(dehors, dedans, true), vise(dehors, dedans, false)]).toEqual([expect.objectContaining({ value: -30 }), 'ligneDeVue']);
+  });
+
+  it('sur le pont, il ne couvre personne', () => {
+    expect(vise({ x: 13, y: 4, z: 2 }, { x: 14, y: 4, z: 2 }, true)).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@ import { shipManeuverParams } from '../shipManeuver';
 import { sourceDeLaGraine } from '../rollSeam';
 
 /**
- * Améliorations d'INSTANCE (MDG 12) appliquées au spawn : un navire-instance = type + `upgrades[]`
+ * Améliorations d'INSTANCE (MDG 54-58) appliquées au spawn : un navire-instance = type + `upgrades[]`
  * (libellés verbatim). **Blindage** (l.234/236) confère des PA à la coque (`armour.corps`), consommés tels
  * quels par les dégâts navals (`applyOps` op `wounds` déduit `armour.corps`). Comme un `ItemInstance` + qualités.
  */
@@ -29,7 +29,7 @@ describe('spawn — Blindage (Amélioration d’instance) → PA de coque', () =
     expect(hull.armour.corps).toBe(0); // Lissage agit sur le M, pas sur les PA
   });
 
-  it('« Coque de course » → 2×M de manœuvre, op moveScale APPLIQUÉE dans shipManeuverParams (MSRC 12 l.27)', () => {
+  it('« Coque de course » → 2×M de manœuvre, op moveScale APPLIQUÉE dans shipManeuverParams (MSRC 39 l.27)', () => {
     // cogue à voile : M de base 5 ; Coque de course multiplie APRÈS les moveMod additifs → 10.
     expect(shipManeuverParams(spawnEnemy({ vehicule: 'cogue' }, 'h-nue2', at, sourceDeLaGraine), 'maritime').baseM).toBe(5);
     const hull = spawnEnemy({ vehicule: 'cogue' }, 'h-course', at, sourceDeLaGraine, { upgrades: [{ id: 'coque-de-course' }] });
@@ -40,7 +40,7 @@ describe('spawn — Blindage (Amélioration d’instance) → PA de coque', () =
   });
 });
 
-describe('SURCHARGE de la cale (MDG 12 l.72-77) → shipManeuverParams (M ET Man)', () => {
+describe('SURCHARGE de la cale (MDG 54 l.71-76) → shipManeuverParams (M ET Man)', () => {
   const at = { x: 0, y: 0 };
   // cogue : Contenance 300, M voile 5, Man −1 DR.
   it('cale sous la Contenance → aucun effet de surcharge', () => {

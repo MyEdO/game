@@ -143,7 +143,7 @@ describe('Talents et prix', () => {
     expect(reste[1]).toMatchObject({ spec: 'feu', advances: 10 });
   });
 
-  it('Haute Magie : 200 puis 400 PX ; un Sort d’Arcane reste à 100 (HEPG 38 l.23-31 ; LDB 10 l.681)', () => {
+  it('Haute Magie : 200 puis 400 PX ; un Sort d’Arcane reste à 100 (HEPG 38 l.23-31 ; LDB 10 l.679)', () => {
     const mage = hallor({ characteristics: { intelligence: 10, 'force-mentale': 80 }, spells: [] });
     expect(spellCost(mage, sort('apotheose'), cat())).toBe(200);
     expect(spellCost({ ...mage, spells: [DEFORGEAGE] }, sort('apotheose'), cat())).toBe(200);
@@ -180,7 +180,7 @@ describe('incantation et Focalisation', () => {
     expect(domainesDuLancement(apres, choc, cat())).toEqual(domainesDuLancement(avant, choc, cat()));
   });
 
-  it('une dissipation se soutient par tout Domaine partagé, pas par le seul premier (LDB 46 l.162 ; HEPG 35 l.23)', () => {
+  it('une dissipation se soutient par tout Domaine partagé, pas par le seul premier (LDB 46 l.165 ; HEPG 35 l.23)', () => {
     const lanceur = (id: string, ...domaines: string[]) => hallor({ id, talents: arcanes(...domaines) });
     const [seul, autre] = [lanceur('b', 'cieux', 'vie'), lanceur('c', 'mort')];
     expect(soutenuPartners(lanceur('a', 'feu', 'vie'), [seul, autre], cat()).map((c) => c.id)).toEqual(['b']);

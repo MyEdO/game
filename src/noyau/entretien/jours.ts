@@ -115,7 +115,7 @@ export const attablerLeJour = (ent: Entretien, { d, minuit, engages, reserveDuJo
     if (ent.couvertDuTour && !nourriParSonTravail(ent, heros.id, minuit) && servi(vivant(ent, heros))) ent.lines.push(...lignesDEntretien(feedFromMeal(vivant(ent, heros)), heros.id));
     attabler(vivant(ent, heros), !assure(ent, heros));
   }
-  // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
+  // LDB 10 l.860, l.911 ; CRB 021 l.270, l.324
   const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(ent.etat, compagnie, membres, d - 1, bouches)]));
   const servis = new Set<Combatant>();
   const tableDe = (h: Combatant) => ([...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? []).filter((c) => c !== h)
@@ -195,7 +195,7 @@ export const journeeDesAbsents = (ent: Entretien, { d, engages, reserveDuJour }:
 /** Un détenu, et la fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa geôle ou sa scène : maladies,
  *  convalescence et nuit. Ses Tests différés sont ceux d'un héros, joués d'office ; un PNJ qui en doit est hébergé, ses
  *  jours vécus, parmi les acteurs en jeu (`hebergerLePnjGarde`). Sous bataille, ils attendent la fin de rencontre, hors
- *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333 ; #5350 */
+ *  la nuit de 4e, sans jet. CRB 038 l.13 ; LDB 20 ; LDB 18 l.294 ; LDB 16 l.92 ; #2333 ; #5350 */
 export const journeesDesGardes = (ent: Entretien) => {
   const gardees = ent.entretienDu ? fichesGardees(ent.get()) : [];
   const detenus = ent.entretienDu ? ent.get().detenus : [];

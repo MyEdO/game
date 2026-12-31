@@ -27,7 +27,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
         }
       },
       {
@@ -49,7 +49,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
         }
       },
       {
@@ -72,7 +72,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
         }
       },
       {
@@ -95,7 +95,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
         }
       },
       {
@@ -118,7 +118,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Force"
         }
       }
     ]
@@ -137,7 +137,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
         }
       },
       {
@@ -148,7 +148,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
         }
       },
       {
@@ -159,7 +159,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 28,
-          "note": "MSRC 07 l.23-33, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
+          "note": "MSRC 28 l.7-17, « Navigation fluviale » — TABLEAU DES VENTS, colonne Direction"
         }
       }
     ]
@@ -214,9 +214,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 33,
-      "note": "MSRC 07 l.182"
+      "note": "MSRC 32 l.31"
     },
-    "maison": "MSRC 07 l.182 n’imprime ni plafond ni perte de Mouvement : le plafond est celui des navires, MDG 12 l.77, et le Mouvement ne change pas. #7865"
+    "maison": "MSRC 32 l.31 n’imprime ni plafond ni perte de Mouvement : le plafond est celui des navires, MDG 54 l.76, et le Mouvement ne change pas. #7865"
   },
   "capsize": {
     "removeSailDifficulty": "accessible",
@@ -228,7 +228,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 07 l.40-41, « Navigation fluviale » — TABLEAU DES VENTS, notes 4-5"
+      "note": "MSRC 28 l.24-25, « Navigation fluviale » — TABLEAU DES VENTS, notes 4-5"
     }
   },
   "horsDeControle": {
@@ -236,7 +236,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 07 l.41, « Navigation fluviale » — TABLEAU DES VENTS, note 5"
+      "note": "MSRC 28 l.25, « Navigation fluviale » — TABLEAU DES VENTS, note 5"
     }
   },
   "echouage": {
@@ -244,9 +244,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 07 l.97-99, « Navigation fluviale » — S’échouer"
+      "note": "MSRC 29 l.53-55, « Navigation fluviale » — S’échouer"
     },
-    "maison": "MSRC 7 l.99 (« Il doit être tiré afin d'être remis à l'eau ») et MDG 13 l.471 (« Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril ») tiennent le bateau échoué tant que le Test de Force n'a pas réussi, sans dire quand un Test raté se retente : défaut maison = un nouvel essai par jour de voyage, comme le dégagement en mer (#6869)."
+    "maison": "MSRC 29 l.55 (« Il doit être tiré afin d'être remis à l'eau ») et MDG 67 l.9 (« Le vaisseau ne peut plus bouger jusqu'à ce qu'il soit dégagé du péril ») tiennent le bateau échoué tant que le Test de Force n'a pas réussi, sans dire quand un Test raté se retente : défaut maison = un nouvel essai par jour de voyage, comme le dégagement en mer (#6869)."
   },
   "permanentRepairCarpenterPenalty": -10,
   "permanentRepairGoldPerDamage": 1,
@@ -280,13 +280,13 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 07 l.113-117, « Navigation fluviale » — Réparations temporaires"
+      "note": "MSRC 30 l.9-13, « Navigation fluviale » — Réparations temporaires"
     },
-    "maison": "La durée d’une réparation temporaire (MSRC 7 l.117) s’écoule dans la journée de voyage : l’horloge du jour court jusqu’au crépuscule, ou de 24 h à l’arrivée."
+    "maison": "La durée d’une réparation temporaire (MSRC 30 l.13) s’écoule dans la journée de voyage : l’horloge du jour court jusqu’au crépuscule, ou de 24 h à l’arrivée."
   },
   "source": {
     "book": "mort-sur-le-reik-compagnon",
     "page": 28,
-    "note": "MSRC 07 l.9-17, « Navigation fluviale » — RÈGLES DE NAVIGATION + notes du TABLEAU DES VENTS (l.35-41)"
+    "note": "MSRC 27 l.3-11, « Navigation fluviale » — RÈGLES DE NAVIGATION + notes du TABLEAU DES VENTS (MSRC 28 l.19-25)"
   }
 }

@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** AA 10 l.270-277 */
+/** AA 79 l.44-51 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { tirPerduSchema } from '../../grammaire/incidentDeTir';
@@ -18,7 +18,7 @@ export const rangee = nommerChamps(z.strictObject({
 
   destroyed: z.boolean(),
 
-  /** AA 10 l.277 ; EW 19 l.102 */
+  /** AA 79 l.51 ; EW 19 l.102 */
   strayFire: tirPerduSchema.optional(),
   note: z.string(),
 }), {

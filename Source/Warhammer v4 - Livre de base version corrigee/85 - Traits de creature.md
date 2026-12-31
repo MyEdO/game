@@ -394,11 +394,11 @@ Les créatures plus grandes encaissent plus de Blessures.
 |-------------|----------------------------------------------------------------------------|
 | Minuscule   | 1                                                                          |
 | Très petite | Bonus d'Endurance                                                          |
-| Petite      | (2 x Bonus d'Endurance) + Bonus de Force<br>Mentale                        |
-| Moyenne     | Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale       |
-| Grande      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 2 |
-| Énorme      | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 4 |
-| Monstrueuse | (Bonus de Force + (2 x Bonus d'Endurance) +<br>Bonus de Force Mentale) x 8 |
+| Petite      | (2 x Bonus d'Endurance) + Bonus de Force Mentale                           |
+| Moyenne     | Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale          |
+| Grande      | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 2    |
+| Énorme      | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 4    |
+| Monstrueuse | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 8    |
 
 # **# Tentacules (Indice)**
 

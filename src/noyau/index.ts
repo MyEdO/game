@@ -179,7 +179,8 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
-export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
+export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
+export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
@@ -250,7 +251,7 @@ export {
   leDieuReprouveLePort,
 } from '../engine/magic';
 export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
-export { corruptionThreshold } from '../engine/corruption';
+export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -264,7 +265,8 @@ export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/crea
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
-export { arena, buildScene } from './mapSpec';
+export type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+export { arena, buildScene, type MapSpec } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
@@ -359,6 +361,7 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export { bandeDe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  lireSousLeCatalogue,
   memesRegles,
   refusDesSurcharges,
   type OptionalRule,
@@ -391,11 +394,13 @@ export {
   dessinDuCorps,
   dessinDeLaTete,
   dessinDeLaCoiffure,
+  humeurDeLaTenue,
   dessinDeLaPiece,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   type EmblemeResolu,
@@ -457,7 +462,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type T
 export type { Nouvelle } from '../engine/journal';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
-export { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
+export { choixDExploration, intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
 export { admisParLOrigine, originesDuGroupe } from './origines';
 export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteursEnScene';
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
@@ -555,7 +560,8 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
+export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
@@ -586,7 +592,7 @@ export type { PorteDuBati } from './monde/bati/portesDuBati';
 export { cotesDeMarchesDeLaCouche } from './monde/cotesDeMarches';
 export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
-export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
+export { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 export {
   couronnesDuMonde,
@@ -749,7 +755,6 @@ export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
-export { ciblesDAncreDeBataille } from './massBattleFlow';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
@@ -781,6 +786,7 @@ export {
   secretAuteur,
   verrousAuteur,
   type Verrou,
+  type WallSeg,
   setDoorOpen,
   setStructureDown,
   startOf,
@@ -971,7 +977,7 @@ export {
 } from './carteEnVue';
 export { etatsPosesDuLieu } from './etatsPosesDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
-export { visiteursEnVue, type VisiteurEnVue } from './accueil';
+export { ficheDeLInterlocuteur, visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
@@ -1200,6 +1206,7 @@ export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {
   elaguerLePersiste,
+  sansEntreeIllisible,
   lireLesRetraits,
   cumulerLesRetraits,
   DATASETS_A_ENTREE,
@@ -1214,7 +1221,7 @@ export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
-export { etablissementTenu, metierEnVue } from './metiers';
+export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
@@ -1271,6 +1278,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  carteEcrite,
   dansLaRegion,
   enVille,
   LARGEUR_DU_SYMBOLE,
@@ -1308,6 +1316,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,
+  libelleDe,
   regleDuPanneau,
   regleOffertePour,
   type Catalogue,

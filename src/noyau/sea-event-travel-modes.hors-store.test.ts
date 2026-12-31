@@ -17,6 +17,7 @@ const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
   vehicleId: 'cogue',
   jauges: moralDeTest(),
+  crew: [{ role: 'mousse', count: 15 }],
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 

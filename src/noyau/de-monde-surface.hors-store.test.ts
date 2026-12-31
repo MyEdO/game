@@ -1,3 +1,5 @@
+import { axesTires, degreTire, refDuDegre } from '../engine/ciel';
+import { tableDeLAxe } from './tirageDuCiel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,7 +25,7 @@ import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
 import { runSeaDay } from './voyageEnMer/journee';
 import type { CascadeStep } from './pendings/cascade';
-import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
+import { type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import type { MapRoute } from './worldMap';
@@ -296,11 +298,11 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
     vendreALaHalle(get, set, lot.uid);
     expect(get().pendingCascade, 'le siège du monde tient la fenêtre : elle s’ouvre même sans option de pose').toBeTruthy();
     lancer(); // 1ʳᵉ tentative : le dé se LANCE (aucune pose), c'est le geste sans option
-    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 13 l.146) : aucun dé
+    lancer(); // la 1ʳᵉ ayant raté sous cette graine, « Proposer la moitié » (MSRC 40 l.142) : aucun dé
     lancer(); // 2ᵉ tentative (moitié du lot)
-    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 13 l.158) : aucun dé, le marchand figé à l'ouverture
+    lancer(); // la conclusion à la Mise à prix, « Marchander » (MSRC 40 l.154) : aucun dé, le marchand figé à l'ouverture
     lancer(); // le Marchandage, son jet de marchandeur lancé contre celui du marchand
-    lancer(); // la conclusion, « Conclure » (MSRC 13 l.158) : aucun dé
+    lancer(); // la conclusion, « Conclure » (MSRC 40 l.154) : aucun dé
     expect(get().pendingCascade).toBeNull();
     const faits = faitsDe(get().journal);
     expect(faits.flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : [])), 'la vente a bien eu lieu, sur la moitié du lot').toEqual([-20]);
@@ -314,7 +316,7 @@ describe('#1426 — le flux RNG de la vente terrestre ne dépend pas de l’opti
   });
 });
 
-describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 13 l.146, parité portFlow)', () => {
+describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC 40 l.142, parité portFlow)', () => {
   beforeEach(() => { setDesFixes(true); });
 
   it('le dé d’acheteur OUVRE une étape de MONDE (plus aucune résolution muette au journal)', () => {
@@ -341,7 +343,7 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
     expect(faitsDe(get().journal).flatMap((f) => (f.genre === 'chargement' ? [f.valeur] : []))).toEqual([-40]); // le lot ENTIER part
   });
 
-  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (l.146 verbatim)', () => {
+  it('1ʳᵉ ratée → 2ᵉ tentative sur la MOITIÉ du lot, à la MÊME Demande (MSRC 40 l.142 verbatim)', () => {
     marcheAvecLot();
     vendreALaHalle(get, set, lot.uid);
     poser(99); // > 70 → pas d'acheteur pour tout le lot
@@ -413,7 +415,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(0);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     // UN seul dé tombé : la séquence est tronquée à l'étape courante (3 étapes construites, 1 gardée).
     expect(steps).toHaveLength(1);
     expect(steps[0].result?.roll).toBeGreaterThan(0);
@@ -427,7 +429,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     const route = routeAvecPerils(-1);
     planSur(route);
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(steps).toHaveLength(3);
     expect(get().travelPlan!.interrupted).toBe(false);
     expect(get().journal).toEqual([
@@ -441,7 +443,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
       planSur(route);
       set({ journal: [] });
       seedBattleRng(5);
-      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!
+      return runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!
         .map((s2) => ({ qui: String(s2.label), de: s2.result!.roll }));
     };
     const base = routeAvecPerils(-1).perils!;
@@ -459,7 +461,7 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
-    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(get, route, 'voyage-mer')])!;
     expect(get().journal).toEqual([J('P0', 'évité', steps[0]), J('P1', 'évité', steps[1]), J('P2', 'évité', steps[2])]);
   });
 });
@@ -468,8 +470,8 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
 
 /**
  * Un pourcentage RAW n'est pas un Test. Le RAW écrit « Lancez un d100 : si le résultat est inférieur
- * ou égal au chiffre final, un acheteur est trouvé » (MSRC 13 l.146) et « Lancez 1d100 et si le
- * résultat est inférieur ou égal au nombre visé » (MDG 15 l.361) — quand il veut un Test, il écrit
+ * ou égal au chiffre final, un acheteur est trouvé » (MSRC 40 l.142) et « Lancez 1d100 et si le
+ * résultat est inférieur ou égal au nombre visé » (MDG 81 l.55) — quand il veut un Test, il écrit
  * « Test de Ragot Complexe (–10) » trois lignes plus haut, sur la même page.
  *
  * Lu comme un Test, ce dé recevait deux règles que le RAW ne lui donne pas : les bandes automatiques
@@ -547,56 +549,51 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  * comme un MODIFICATEUR sur une table unique, le décalage aurait rendu des lignes faussement
  * inatteignables (un `mod` de +30 tue les 30 premiers naturels). Ici la saison choisit la TABLE : sans
  * événement, `mod` vaut 0 et les quatre saisons offrent toutes leurs lignes. Le seul `mod` est celui d'un
- * événement (EDOC 08 l.230), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
+ * événement (EDOC 054 l.51), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
-  it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 08 l.52-59, l.230)', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const def = tableStepDef(`stage-weather-${saison.id}`)!;
-      expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
-      expect(def.rows[0].min).toBe(1);
-      expect(def.rows[def.rows.length - 1].max, `saison ${saison.id} : la dernière rangée lit au-delà de 100`).toBe(Number.POSITIVE_INFINITY);
-      for (let i = 1; i < def.rows.length; i++) expect(def.rows[i].min).toBe(def.rows[i - 1].max + 1);
+  const tablesDuCiel = () => get().catalogue['weather.json'].saisons.flatMap(({ id, decalages }) => axesTires(id, get().catalogue).map((axe) => {
+    const tableId = tableDeLAxe(axe, id), def = tableStepDef(tableId)!;
+    expect(def, `table du ciel « ${tableId} » enregistrée`).toBeTruthy();
+    return { tableId, def, faces: def.die.sides, mods: decalages ? Object.values(decalages.saison) : [0], degre: (total: number) => degreTire(total, id, axe, get().catalogue) };
+  }));
+
+  it('Météo : chaque table du ciel couvre son dé d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14, EDOC 054 l.51 ; MDG 63 l.11)', () => {
+    for (const { tableId, def } of tablesDuCiel()) {
+      expect(def.rows[0].min, tableId).toBe(1);
+      expect(def.rows[def.rows.length - 1].max, `${tableId} : la dernière rangée lit au-delà de la dernière face`).toBe(Number.POSITIVE_INFINITY);
+      for (let i = 1; i < def.rows.length; i++) expect(def.rows[i].min, tableId).toBe(def.rows[i - 1].max + 1);
     }
   });
 
-  it('Météo à +40 (EDOC 08 l.230) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      const { rows } = tableStepDef(tableId)!;
+  it('Météo à +40 (EDOC 054 l.51) : chaque naturel lit une rangée, un total au-delà du dé la dernière de sa table', () => {
+    for (const { tableId, def: { rows }, faces, degre } of tablesDuCiel()) {
       const derniere = rows[rows.length - 1];
-      for (let face = 1; face <= 100; face++) {
+      for (let face = 1; face <= faces; face++) {
         const r = rollTableStep({ tableId, mod: 40, forcedRoll: face }, deFixe(face));
-        expect(r.id, `saison ${saison.id}, naturel ${face}`).toBe(face + 40 > 100 ? derniere.id : weatherFromRoll(face + 40, saison.id, get().catalogue));
+        expect(r.id, `${tableId}, naturel ${face}`).toBe(face + 40 > faces ? derniere.id : degre(face + 40));
       }
     }
   });
 
-  it('Météo : CHAQUE ligne de CHAQUE saison est atteignable à la pose (aucun mod saisonnier)', () => {
+  it('Météo : CHAQUE ligne de CHAQUE table du ciel est atteignable à la pose, au décalage d’une saison pour qui en porte (MDG 63 l.5-7)', () => {
     const inatteignables: string[] = [];
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      const def = tableStepDef(tableId)!;
+    for (const { tableId, def, mods, degre } of tablesDuCiel()) {
       for (const row of def.rows) {
-        const nat = naturalRollForTableRow({ tableId }, row);
-        if (nat == null) inatteignables.push(`${tableId}/${row.id}`);
-        else expect(weatherFromRoll(nat, saison.id, get().catalogue)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
+        const poses = mods.map((mod) => ({ mod, nat: naturalRollForTableRow({ tableId, mod }, row) })).filter(({ nat }) => nat !== null);
+        if (!poses.length) inatteignables.push(`${tableId}/${row.id}`);
+        for (const { mod, nat } of poses) expect(degre(nat! + mod)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
       }
     }
     expect(inatteignables, 'une ligne qu’aucun dé ne peut viser rend la pose menteuse').toEqual([]);
   });
 
   it('Météo : le dé POSÉ décide de la météo — la table et le résolveur d’origine s’accordent', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      for (const face of [1, 25, 50, 75, 100]) {
-        const r = rollTableStep({ tableId, forcedRoll: face }, deFixe(face));
-        expect(r.id).toBe(weatherFromRoll(face, saison.id, get().catalogue));
-      }
-    }
+    for (const { tableId, faces, degre } of tablesDuCiel())
+      for (let face = 1; face <= faces; face++) expect(rollTableStep({ tableId, forcedRoll: face }, deFixe(face)).id).toBe(degre(face));
   });
 
-  it('Événement de bord : l’Humeur de Manann DÉPLACE la fenêtre atteignable de la table (MDG 15 l.85)', () => {
+  it('Événement de bord : l’Humeur de Manann DÉPLACE la fenêtre atteignable de la table (MDG 79 l.7)', () => {
     const def = tableStepDef('evenements-de-bord')!;
     expect(def, 'table des événements de bord enregistrée').toBeTruthy();
     // La table court de −9999 à +9999 : le d100 seul n'en atteint qu'une TRANCHE, et l'Humeur la
@@ -996,7 +993,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     expect(canFixDie(get(), undefined), 'option OFF : le siège qui possède le monde n’a rien à poser').toBe(false);
     expect(meteo.table!.result, 'le socle l’a tirée sans arrêt').toBeTruthy();
     expect(etapeCourante()!.kind, 'la journée s’arrête au premier vrai choix, après elle').not.toBe('etape-meteo');
-    expect(get().journal, 'la Météo d’Étape est au journal').toContainEqual(entreeDeDonnee(weatherRef(meteo.table!.result!.id as Weather)));
+    expect(get().journal, 'la Météo d’Étape est au journal').toContainEqual(entreeDeDonnee(refDuDegre('temps', meteo.table!.result!.id as Weather)));
     expect(draineJour(false), 'aucune autre table ne retient la journée').toBeUndefined();
     expect(get().pendingRest, 'la journée va jusqu’à la halte de nuit').toBeTruthy();
   });

@@ -1,4 +1,4 @@
-/** La pénalité d'amputation suit la main que l'arme tient (`weaponUsesHand`). LDB 18 l.251, l.263 ; LDB 73 l.19, l.25 ; #101 */
+/** La pénalité d'amputation suit la main que l'arme tient (`weaponUsesHand`). LDB 18 l.249, l.261 ; LDB 73 l.19, l.25 ; #101 */
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -33,7 +33,7 @@ describe('weaponUsesHand (LDB 18)', () => {
   });
 });
 
-describe('amputationCombatPenalty (LDB 18 l.251/263) — contextuel à l\'arme', () => {
+describe('amputationCombatPenalty (LDB 18 l.249/261) — contextuel à l\'arme', () => {
   it('doigts GAUCHES perdus : pénalisent une arme à 2 mains (−5/doigt)', () => {
     expect(amputationCombatPenalty(withTraumas([fingers('brasG', 2)]), w2)).toBe(-10);
   });
@@ -83,7 +83,7 @@ describe('câblage : attackModifiers surface la ligne « Amputation » (effet de
   });
 });
 
-describe('la main principale perdue, au total du jet (LDB 18 l.263 ; LDB 73 l.19, l.25)', () => {
+describe('la main principale perdue, au total du jet (LDB 18 l.261 ; LDB 73 l.19, l.25)', () => {
   const total = (lignes: readonly { value: number }[]) => lignes.reduce((n, l) => n + l.value, 0);
   const manchot = (...items: ItemInstance[]) => combattantDeTest({ items, traumas: avecSequelles([], permanentAmputations(['main-bras-ampute'], 'brasD')) });
   const prothese = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true, ...over });
@@ -107,7 +107,7 @@ describe('la main principale perdue, au total du jet (LDB 18 l.263 ; LDB 73 l.19
   });
 });
 
-describe('la partie perdue se lit sur la fiche du catalogue passé (LDB 18 l.251, l.263 ; CRB 038 l.272, l.280)', () => {
+describe('la partie perdue se lit sur la fiche du catalogue passé (LDB 18 l.249, l.261 ; CRB 038 l.272, l.280)', () => {
   const source = { book: 'livre-de-base', page: 180 };
   const CAT = catalogueAvec({ 'traumas.json': [
     { id: 'main-de-fixture', type: 'traumas', label: 'Main', amputation: true, effetCrb: { atteinte: 'main' }, desc: '', source },

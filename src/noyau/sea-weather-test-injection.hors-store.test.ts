@@ -6,9 +6,7 @@ import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant, ModLine } from '../engine/types';
 import type { TravelPlan } from './travelFlow';
-import { RULE_REF } from '../engine/ruleRefs';
-import { lignesDe } from '../engine/modLine.testkit';
-import { precipitationDef } from '../engine/seaWeather';
+import { degreDuCiel, refDuDegre } from '../engine/ciel';
 import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { testOuvert } from './testDeScene.testkit';
@@ -17,11 +15,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * INTÉGRATION scène → jet : le malus de Précipitations (MDG 13 l.185-200, canal `precipitationTestMods`)
+ * INTÉGRATION scène → jet : le malus de Précipitations (MDG 63 l.26-41, canal `lignesDuCiel`)
  * atteint RÉELLEMENT un Test joué par `openSkillTest` (#183).
  */
-const meteo = (): ModLine[] => lignesDe(testOuvert(banc.getState())!.mods, RULE_REF['meteo-maritime']);
-describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 13 l.187-200)', () => {
+const meteo = (): ModLine[] => (testOuvert(banc.getState())!.mods ?? []).filter((m) => m.ref?.category === 'precipitations');
+describe('Météo maritime — Précipitations injectées au Test réel (#183, MDG 63 l.28-41)', () => {
   beforeEach(() => { banc.setState({ battle: null, pendingCascade: null, travelPlan: null }); });
 
   const sailor = (): Combatant => (blessuresSurLeProfil({
@@ -58,7 +56,7 @@ describe('Météo maritime — Précipitations injectées au Test réel (#183, M
     const pt = testOuvert(banc.getState())!;
     expect(pt.skillValue).toBe(40); // base INCHANGÉE (le mod reste une ligne à part, pas fondu)
     expect(pt.target).toBe(20); // 40 − 20
-    expect(meteo()).toEqual([{ label: t('tp.modWeather', { weather: precipitationDef('abondantes').label }), value: -20, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(meteo()).toEqual([{ label: t('tp.modWeather', { weather: degreDuCiel('precipitations', 'abondantes').label }), value: -20, famille: 'circonstance', ref: refDuDegre('precipitations', 'abondantes') }]);
   });
 
   it('Escalade sous Précipitations Légères (−10)', () => {

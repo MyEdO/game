@@ -1,7 +1,7 @@
 /**
  * Parade avec une arme Défensive à une main d'un autre Groupe : la Spé d'un Groupe `manieLesDefensives` est candidate,
  * l'arbitrage retient le meilleur Test (pénalité de main secondaire évitée comprise, en opposition seulement), et
- * l'exemption suit la Spé possédée retenue. LDB 62 l.151 ; LDB 14 l.78 ; #5512
+ * l'exemption suit la Spé possédée retenue. LDB 62 l.149 ; LDB 14 l.78 ; #5512
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -55,7 +55,7 @@ function parade(c: Combatant, w: Weapon) {
   };
 }
 
-describe('Parade d’une arme Défensive à une main d’un autre Groupe (LDB 62 l.151)', () => {
+describe('Parade d’une arme Défensive à une main d’un autre Groupe (LDB 62 l.149)', () => {
   it.each([
     ['Parant 15 > Groupe 5', [cac(GROUPE, 5), cac(PARANT, 15)], 0, { spe: PARANT, valeur: 45, ligne: undefined }],
     ['Groupe 30 > Parant 5 + 20', [cac(GROUPE, 30), cac(PARANT, 5)], 0, { spe: GROUPE, valeur: 60, ligne: -20 }],

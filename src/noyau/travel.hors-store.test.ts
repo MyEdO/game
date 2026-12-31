@@ -186,7 +186,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
-  it('la vitesse est celle du PLUS LENT (l.222) : M3 dans le groupe → 4 h pour 12 km', () => {
+  it('la vitesse est celle du PLUS LENT (LDB 51 l.193) : M3 dans le groupe → 4 h pour 12 km', () => {
     setup(map(), [hero(), hero({ id: 'h2', label: 'Nain', movement: 3 })]);
     const t0 = banc.getState().gameTime;
     banc.getState().partirEnVoyage('r1', 'pied');
@@ -365,7 +365,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
   });
 });
 
-describe('nourriture en voyage (LDB 18 l.337-343)', () => {
+describe('nourriture en voyage (LDB 18 l.335-341)', () => {
   it('sans rations, un long voyage affame le groupe (compteur de faim) et bloque la récup nocturne', () => {
     setup(map({ km: 72 }), [hero({ items: [], wounds: blessuresDeBase(12, 5) })]); // 3 jours pleins à M4
     banc.getState().partirEnVoyage('r1', 'pied');
@@ -377,7 +377,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const h = st.party[0];
     expect(h.hunger?.days).toBeGreaterThanOrEqual(2); // plusieurs jours sans manger
-    expect(st.journal, 'la nuit dit la récupération refusée (LDB 18 l.338)').toContainEqual({ sorte: 'sansObjet', nom: nomDe(h), raison: { motif: 'sansRecuperation', cause: 'prive' } });
+    expect(st.journal, 'la nuit dit la récupération refusée (LDB 18 l.336)').toContainEqual({ sorte: 'sansObjet', nom: nomDe(h), raison: { motif: 'sansRecuperation', cause: 'prive' } });
   });
 
   it('ouvrirLaCarte et sa sortie : overlay piloté par le store (pas en combat)', () => {
@@ -549,28 +549,28 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     const sac = (n: number) => dixRations().slice(0, n);
     expect(vus([hero({ items: sac(1) }), hero({ id: 'h2', items: sac(6) })]), 'sept rations pour deux, quatre jours').toEqual({ jours: 4, vivres: 3 });
     expect(vus([hero({ items: sac(4) })]), 'quatre rations suffisent').toEqual({ jours: 4, vivres: null });
-    expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 02 l.748').toEqual({ jours: 4, vivres: 3 });
-    expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.139').toEqual({ jours: 4, vivres: null });
+    expect(vus([hero({ items: sac(6), traits: [{ id: 'ogre' }] })]), 'ADE II 12 l.106').toEqual({ jours: 4, vivres: 3 });
+    expect(vus([hero({ items: sac(2), talents: [{ talentId: 'brouet', times: 1 }] })]), 'LDB 10 l.137').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: [] })], { inns: true }), 'une route à auberges').toEqual({ jours: 4, vivres: null });
     expect(vus([hero({ items: [] }), hero({ id: 'h2', activeEffects: [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }] })]), 'Lustria 88 l.68').toEqual({ jours: 4, vivres: null });
   });
 
-  it('Ogre (ADE II 2 l.748) : 3 nuits × 2 = 6 rations', () => {
+  it('Ogre (ADE II 12 l.106) : 3 nuits × 2 = 6 rations', () => {
     expect(nuitsConsommees(hero({ items: dixRations(), traits: [{ id: 'ogre' }] }))).toBe(6);
   });
 
-  it('Brouet (LDB 10 l.139) : 3 nuits à demi-ration = 2 rations', () => {
+  it('Brouet (LDB 10 l.137) : 3 nuits à demi-ration = 2 rations', () => {
     expect(nuitsConsommees(hero({ items: dixRations(), talents: [{ talentId: 'brouet', times: 1 }] }))).toBe(2);
   });
 });
 
 /**
- * Sous-système OPTIONNEL « Voyage par Étapes » (EDOC 8). Défaut OFF = voyage jour-par-jour
+ * Sous-système OPTIONNEL « Voyage par Étapes » (EDOC 050). Défaut OFF = voyage jour-par-jour
  * INCHANGÉ (aucune ligne de Météo/Étape) ; ON = jet de Météo par jour, Approvisionnement et
  * Exposition de fin d'Étape optionnels.
  */
-describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
-  /** `geste` pose-t-il à la séquence une bande d'Exposition au froid, tenue ou ratée ? LDB 18 l.334 */
+describe('Voyage par Étapes (EDOC 050, règle optionnelle)', () => {
+  /** `geste` pose-t-il à la séquence une bande d'Exposition au froid, tenue ou ratée ? LDB 18 l.332 */
   const exposeAuFroid = (geste: () => void): boolean =>
     etapesPosees(geste).some((st) => (EXPOSURE_BAND_KINDS as readonly string[]).includes(st.kind) && st.meta?.kind === 'froid');
   it('OFF (défaut) : voyage INCHANGÉ — aucune ligne de Météo/Étape, arrivée identique au chemin de base', () => {
@@ -610,11 +610,11 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     });
     const st = banc.getState();
     expect(expose).toBe(false);
-    // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 8 l.131 : un héros = une Activité).
+    // Le poste assigné (Récupérer) a bien été résolu pour l'Étape (EDOC 053 l.5 : un héros = une Activité).
     expect(st.journal, 'Récupérer résolu : l’Étape compte comme un repos').toContainEqual(entreeDeGeste({ id: h.id, nom: nomDe(h) }, { verbe: 'seMenager' }));
   });
 
-  it('ON : un héros au poste Approvisionnement fourrage (Test de Survie en extérieur, EDOC 8 l.145)', () => {
+  it('ON : un héros au poste Approvisionnement fourrage (Test de Survie en extérieur, EDOC 053 l.19)', () => {
     allumerLesEtapes();
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -649,7 +649,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(exposed).toBe(true);
   });
 
-  it('saison froide + Exposition RATÉE : le Rhume commun contracté en route se DÉCLARE à la Phase d’arrivée (EDOC 8 l.92, EDOC 9 l.21)', () => {
+  it('saison froide + Exposition RATÉE : le Rhume commun contracté en route se DÉCLARE à la Phase d’arrivée (EDOC 052 l.45, EDOC 055 l.13)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
     let sick: { id: string; phase: string; minutesLeft: number; durationMinutes: number } | undefined;
@@ -671,7 +671,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: banc.getState().party[0].id, camp: 'groupe', id: 'rhume-commun', issue: 'declaree', valeur: 1 });
   });
 
-  it('ré-exposition d’un héros déjà enrhumé : la durée du Rhume est PROLONGÉE de 1d10 jours (EDOC 8 l.122)', () => {
+  it('ré-exposition d’un héros déjà enrhumé : la durée du Rhume est PROLONGÉE de 1d10 jours (EDOC 052 l.75)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
     const JOUR = 24 * 60;
@@ -696,7 +696,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(banc.getState().journal.map(donneeDe)).toContainEqual(expect.objectContaining({ genre: 'dureeDeMaladie', id: 'rhume-commun', valeur: jours }));
   });
 
-  it('porte « Plein air » : un héros réussit Plein air → le groupe SAUTE le Test d’Exposition (EDOC 8 l.141)', () => {
+  it('porte « Plein air » : un héros réussit Plein air → le groupe SAUTE le Test d’Exposition (EDOC 053 l.15)', () => {
     reglerLaPartie('voyage-attraper-froid', true);
     allumerLesEtapes();
     // Héros expert en Survie au poste Plein air : sa réussite dispense tout le groupe de l'Exposition.
@@ -717,7 +717,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     expect(suppressed).toBe(true);
   });
 
-  it('poste Établir des cartes : Test ÉTENDU de cartographie cumulé via extendedTestStep (EDOC 8 l.161)', () => {
+  it('poste Établir des cartes : Test ÉTENDU de cartographie cumulé via extendedTestStep (EDOC 053 l.35)', () => {
     allumerLesEtapes();
     const h = hero({ travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 80 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -751,7 +751,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
 
   it('Rencontre : un échec d’Activité déclenche une Rencontre EDOC, au journal par l’entrée qui désigne sa rangée', () => {
     allumerLesEtapes();
-    // EDOC 08 l.201-233
+    // EDOC 054 l.22-54
     const rangeesDeRencontre = [TABLES_D_ETAPE[1], TABLES_D_ETAPE[2]].flatMap((table) => (entreeDe('effectTables', table, banc.getState().catalogue)?.entries ?? []).map((e) => e.id));
     let met = false;
     for (let seed = 1; seed <= 20 && !met; seed++) {
@@ -775,17 +775,17 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
 });
 
 /**
- * Montures et attelages en voyage (EDOC 7, règle optionnelle `voyage-allures`) : voyage en selle
- * (vitesse par allure l.140, endurance l.142-146, Incidents de monte l.148-174) et allure forcée
- * d'un attelage (l.229 + Problème de véhicule l.253).
+ * Montures et attelages en voyage (EDOC 040-047, règle optionnelle `voyage-allures`) : voyage en selle
+ * (vitesse par allure EDOC 043 l.5, endurance EDOC 043 l.7-11, Incidents de monte EDOC 043 l.13-39) et allure forcée
+ * d'un attelage (EDOC 044 l.48 + Problème de véhicule EDOC 044 l.72).
  */
-describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () => {
+describe('Montures & attelages (EDOC 040-047, règle optionnelle voyage-allures)', () => {
   /** Possession `nature: 'bete'` montable (SOCLE POSSESSIONS #617/#618) — `cheval-de-monte` = Palefroi. */
   const mountPossession = (
     uid: string, ownerId: string, creatureId = 'cheval-de-monte',
     injury?: 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee',
   ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjuries: injury && [injury] });
-  /** Chien de trait (EDOC 07, BE 2) dressé à la monte : Dressé (Monture) appris (AA 09 l.23 ; #4816). */
+  /** Chien de trait (EDOC 041, BE 2) dressé à la monte : Dressé (Monture) appris (AA 67 l.9 ; #4816). */
   const chienDeTraitDresse = (uid: string, ownerId: string): Possession =>
     ({ ...mountPossession(uid, ownerId, 'chien-de-trait'), learnedTraits: ['dresse-monture'] }) as Possession;
 
@@ -818,7 +818,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     ]);
   });
 
-  it('ON, groupe monté : 12 km au trot (Palefroi M7 → 17,5 km/h, EDOC 07 l.140) = 41 min', () => {
+  it('ON, groupe monté : 12 km au trot (Palefroi M7 → 17,5 km/h, EDOC 043 l.5) = 41 min', () => {
     reglerLaPartie('voyage-allures', true);
     const h = hero();
     setup(map(), [h], [mountPossession('m1', h.id)]);
@@ -868,6 +868,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     banc.setState({ pendingDeparture: null });
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot', hoursPerDay: 12 });
     expect(banc.getState().pendingDeparture).toBeNull();
+    expect(draineCascade(banc.getState), 'la chevauchée passe les heures de base').toEqual(['marche-forcee']);
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
@@ -884,7 +885,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       draineCascade(banc.getState);
       // La bascule à pied se joue en tête de la journée suivante (#4804).
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
-      draineCascade(banc.getState); // LDB 09 l.554
+      draineCascade(banc.getState); // LDB 09 l.552
       const st = banc.getState();
       if (st.journal.some((l) => l.sorte === 'geste' && l.geste.verbe === 'continuerAPied')) {
         degraded = true;
@@ -913,7 +914,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(injuryOf('m1')).toEqual(['patte-brisee']); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
   });
 
-  it('une bête laissée au lieu ne bride plus la marche (EDOC 07 l.157) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
+  it('une bête laissée au lieu ne bride plus la marche (EDOC 043 l.22) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
     const fond = banc.getState().catalogue;
     banc.recomposer(catalogueDeTest({
       ...livreDe(fond), regles: { ...fond.composition.regles, 'voyage-allures': true },
@@ -938,7 +939,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(injuryOf('m2')).toEqual(['boiteux']);
   });
 
-  it('attelage forcé (diligence, l.229) : Tests de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule', () => {
+  it('attelage forcé (diligence, EDOC 044 l.48) : Tests de Conduite d’attelage par km ; Échec Stupéfiant → Problème de véhicule', () => {
     reglerLaPartie('voyage-allures', true);
     // Conducteur sans Compétence (Ag 30 → cible basse) : échecs fréquents, Stupéfiants fréquents.
     let problem = false;
@@ -958,7 +959,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(problem).toBe(true);
   });
 
-  it('attelage hors d’usage en route : le trajet continue à pied (EDOC 07 l.268, l.286)', () => {
+  it('attelage hors d’usage en route : le trajet continue à pied (EDOC 044 l.87, l.105)', () => {
     reglerLaPartie('voyage-allures', true);
     const horsDUsage = () => !!banc.getState().travelPlan?.vehicle?.conditions.some((e) => e.id === 'vehicule-hors-d-usage');
     for (let seed = 1; seed <= 60 && !horsDUsage(); seed++) {
@@ -973,7 +974,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect([plan.mode, plan.allure]).toEqual(['pied', undefined]);
   });
 
-  it('attelage « Endommagé » : la coque du trajet porte l’État au camp du groupe, et le jour suivant roule à la cadence de base (EDOC 07 l.280)', () => {
+  it('attelage « Endommagé » : la coque du trajet porte l’État au camp du groupe, et le jour suivant roule à la cadence de base (EDOC 044 l.99)', () => {
     reglerLaPartie('voyage-allures', true);
     // On cherche une graine où le Problème tiré est « Endommagé » (01-50 Incontrôlable maîtrisé exclu).
     const endommage = () => {

@@ -6,7 +6,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31,
-      "note": "EDOC 8 l.25, l.27, l.163"
+      "note": "EDOC 050 l.7, l.9, EDOC 053 l.37"
     },
     "parDefaut": true,
     "modificateurs": [
@@ -201,7 +201,8 @@
       "printemps",
       "ete",
       "automne",
-      "hiver"
+      "hiver",
+      "mer-des-griffes"
     ],
     "decalageDeLatitude": true,
     "tablesDEtape": [
@@ -529,7 +530,7 @@
         }
       }
     ],
-    "maison": "DSLF 118 l.35-39 ne dit ni quand un navigateur est habitué du pays, ni ce qui fait une carte de qualité ou trompeuse. L’habitué a acquis le Savoir d’une région que traverse le trajet. Une carte à Atout est de qualité, une carte à Défaut est trompeuse, à −1 DR des −1 à −3 du livre. La meilleure carte vaut seule. Les conseils des gens du pays, que le livre met au rang d’une carte, passent par le Savoir de la région. Valeurs maison révisables. EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
+    "maison": "DSLF 118 l.35-39 ne dit ni quand un navigateur est habitué du pays, ni ce qui fait une carte de qualité ou trompeuse. L’habitué a acquis le Savoir d’une région que traverse le trajet. Une carte à Atout est de qualité, une carte à Défaut est trompeuse, à −1 DR des −1 à −3 du livre. La meilleure carte vaut seule. Les conseils des gens du pays, que le livre met au rang d’une carte, passent par le Savoir de la région. Valeurs maison révisables. EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   },
   {
     "id": "lustrie",
@@ -1008,6 +1009,6 @@
         "tirages": 2
       }
     ],
-    "maison": "EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
+    "maison": "EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   }
 ]

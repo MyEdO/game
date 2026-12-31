@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MSRC 16 l.11-57 */
+/** MSRC 54 l.3-55 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { ecartsDuDeDeLaTable, plageSchema } from '../../grammaire/valeurs/plages';
@@ -11,10 +11,10 @@ import { waterExposureAutoSchema } from '../../grammaire/expositionALEau';
 export const file = 'water-exposure.json';
 export const famille = 'config';
 
-/** MSRC 16 l.23-47 */
+/** MSRC 54 l.15-39 */
 export const waterTableSchema = enumNomme({ 'source-d-eau': 'Source d’eau', 'blessures-et-etats': 'Blessures et États' });
 
-/** MSRC 16 l.25/37 */
+/** MSRC 54 l.17/29 */
 export const waterAppliesToSchema = enumNomme({ ingestion: 'Ingestion', immersion: 'Immersion' });
 
 const doc = document(
@@ -40,7 +40,7 @@ const doc = document(
       auto: { label: 'Automatique' },
     }),
   ),
-  /** MSRC 16 l.53 */
+  /** MSRC 54 l.45 */
   diseases: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,

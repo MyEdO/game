@@ -92,7 +92,7 @@ type TravailPaye = ConfierUneActivite | SeFaireAider;
 /** Ouvre le travail `travail` que `heroId` paie, `label` le libellé du Flow qui le porte : la Conscience professionnelle de
  *  l'employé se tire d'abord, en silence ou par le dé du MJ (`conscienceEnSilence`), sous sa règle optionnelle, puis il le
  *  fait (`travaillerSelonSaConscience`).
- *  HOW 02 l.17 ; AA 09 l.454 ; MyEdO/game#7489 */
+ *  HOW 02 l.17 ; AA 74 l.190 ; MyEdO/game#7489 */
 export function ouvrirLeTravailPaye(get: Get, set: Set, travail: TravailPaye, heroId: string, label: string): void {
   const cat = get().catalogue;
   if (!regle(CONSCIENCE_PROFESSIONNELLE, cat)) return faireLeTravailPaye(get, set, { travail, flowLabel: label, flowPorteur: { heroId } });
@@ -112,7 +112,7 @@ const nomDeLEmploye = (travail: TravailPaye, cat: Catalogue): PlayerText => refL
 
 /** La Conscience professionnelle tirée au dé `jet` pour l'employé du travail payé que porte `meta` : absent, il a disparu ;
  *  bâclé sans l'ordre de l'employeur, celui-ci teste son Commandement ; bâclé sans sa présence, il l'est quand l'employeur le confie ;
- *  sinon l'employé le fait. AA 09 l.450-471 */
+ *  sinon l'employé le fait. AA 74 l.186-206 */
 export function travaillerSelonSaConscience(get: Get, set: Set, meta: CascadeStepMeta, jet: number): void {
   const cat = get().catalogue;
   const travail = garanti(meta.travail, 'travail', 'travail payé');
@@ -130,7 +130,7 @@ export function travaillerSelonSaConscience(get: Get, set: Set, meta: CascadeSte
 }
 
 /** L'employé fait le travail payé que porte `meta`, au modificateur `malus` quand il le bâcle : il mène l'Activité
- *  (`jouerLActiviteConfiee`), ou son aide se joue, perdue s'il la bâcle. HOW 02 l.17 ; AA 09 l.467-470 */
+ *  (`jouerLActiviteConfiee`), ou son aide se joue, perdue s'il la bâcle. HOW 02 l.17 ; AA 74 l.203-206 */
 export function faireLeTravailPaye(get: Get, set: Set, { travail, flowLabel, flowPorteur }: CascadeStepMeta, malus?: number): void {
   const e = garanti(travail, 'travail', 'travail payé');
   const heroId = garanti(flowPorteur?.heroId, e.type, 'employeur');
@@ -139,7 +139,7 @@ export function faireLeTravailPaye(get: Get, set: Set, { travail, flowLabel, flo
 }
 
 /** Fait naître l'exécutant de l'Effet `effet`, puis en ouvre le Test (`jeterLActiviteConfiee`), au modificateur `malus` du
- *  travail qu'il bâcle. HOW 02 l.17 ; AA 09 l.467-470 ; MyEdO/game#7489 */
+ *  travail qu'il bâcle. HOW 02 l.17 ; AA 74 l.203-206 ; MyEdO/game#7489 */
 function jouerLActiviteConfiee(get: Get, set: Set, effet: ConfierUneActivite, heroId: string, label: string, malus?: number): void {
   const id = idDansLaSequence(get, 'activiteConfiee', INTERLUDE_PURPOSE);
   ouvrirLesNaissancesPuis(get, set, { individus: [{ id: `${id}-executant`, porteur: porteurDeLExecutant(effet.executant, get().catalogue), sansBourse: true }] },

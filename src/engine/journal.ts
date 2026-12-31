@@ -1,3 +1,5 @@
+import type { CielDeMer } from './ciel';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
@@ -53,7 +55,7 @@ import type { MotifDuVote } from './gouvernement';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
-import type { SeaWeather, WindDirection } from './seaWeather';
+import type { WindDirection } from './navigationAuVent';
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
@@ -104,9 +106,9 @@ export type FaitRevele =
   | { quoi: 'mort'; nom: PlayerText; mort?: MortRevelee }
   | { quoi: 'morts'; morts: readonly MortRevelee[]; metres: number }
   /** Le temps prévu : l'Étape de rang `etape` (1 la première à venir) et son temps (`weather.json`). */
-  | { quoi: 'meteo'; etape: number; temps: string }
-  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer (`sea-weather.json`), la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
-  | { quoi: 'tempete'; temps?: string; vent?: string; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
+  | { quoi: 'meteo'; etape: number; temps: Id<'weatherCondition'> }
+  /** La tempête du lieu : son temps à terre (`weather.json`) ou son vent en mer, la minute où elle change et comment, si un Sort la tient. HEPG 46 l.111 */
+  | { quoi: 'tempete'; temps?: Id<'weatherCondition'>; vent?: Id<'forceDeVent'>; jusquA: number; evolution?: 'forcit' | 'faiblit'; magique?: true }
   | { quoi: 'ambitions'; nom: PlayerText; ambitions: readonly { sorte: string; titre: PlayerText }[] }
   | { quoi: 'sante'; nom: PlayerText; blessures: number; max: number; etats: readonly string[]; critiques: number; maladies: readonly string[] }
   | { quoi: 'attributPhysique'; nom: PlayerText; attribut: CharKey }
@@ -115,11 +117,11 @@ export type FaitRevele =
   | { quoi: 'talents'; nom: PlayerText; talents: readonly { id: string; spec?: string; rang: number }[] }
   | { quoi: 'traits' | 'mutations'; nom: PlayerText; ids: readonly string[] }
   | { quoi: 'sorts'; nom: PlayerText; ids: readonly string[] }
-  /** Les effets durables (`effetDurableSchema`) des symboles d'Augure qui l'attendent. VDM 03 l.485 */
+  /** Les effets durables (`effetDurableSchema`) des symboles d'Augure qui l'attendent. VDM 19 l.22 */
   | { quoi: 'presages'; nom: PlayerText; effets: readonly string[] }
   | { quoi: 'malefices'; nom: PlayerText; malefices: readonly MaleficeRevele[] }
   | { quoi: 'magie'; nom: PlayerText; vents: readonly string[]; /** Un Sort tient sur elle. */ sort?: true }
-  /** Son apparence cache quelque chose. EDOC 13 l.288 */
+  /** Son apparence cache quelque chose. EDOC 103 l.27 */
   | { quoi: 'apparenceFardee'; nom: PlayerText }
   | { quoi: 'sorcier' | 'mensonge'; nom: PlayerText; oui: boolean }
   /** Il a résisté à la question posée, sans dire de combien. LDB 43 l.299 */
@@ -140,14 +142,14 @@ export type FaitRevele =
 /** Un maléfice : son Sort, ce qu'il lui reste à courir, et les événements qui le lèvent. RM 48 l.51 */
 export interface MaleficeRevele { sort: string; reste?: { rounds: number } | { jusquA: number }; levee: readonly EffectTrigger[] }
 
-/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 04 l.290 */
+/** Un objet trouvé dans un rayon : son nom, et qui le porte ou ce qui le contient ; sans lui, il est au sol. VDM 27 l.39 */
 export interface ObjetRevele { nom: PlayerText; chez?: PlayerText }
 
-/** Un lieu trouvé dans un rayon : un milieu de la carte, un phénomène de la magie ou un établissement, et le lieu nommé d'où il est proche. LDB 48 l.702 ; VDM 06 l.506 ; DSLF 018 l.33 */
+/** Un lieu trouvé dans un rayon : un milieu de la carte, un phénomène de la magie ou un établissement, et le lieu nommé d'où il est proche. LDB 48 l.698 ; VDM 39 l.263 ; DSLF 018 l.33 */
 export interface LieuRevele { milieu?: string; phenomene?: string; etablissement?: PlayerText; pres?: PlayerText }
 
-/** Ce qui se dit d'une mort : sa cause et qui l'a donnée, sa minute de jeu, l'espèce du mort. ADE II 02 l.826 ; VDM 09 l.464 */
-export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: CodexTarget }
+/** Ce qui se dit d'une mort : sa cause et qui l'a donnée, sa minute de jeu, l'espèce du mort. ADE II 13 l.73 ; VDM 57 l.228 */
+export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: NomDeDonnee }
 
 /** Un défaut de rune se révèle, au dé `jet`, use l'objet, qu'il `brise` parfois, finit avec sa rune, ou la rend à son porteur
  *  contre sa Chance (`reveil`). DPG 33 l.51-60 */
@@ -161,15 +163,15 @@ export type DetailDeDonnee =
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   /** La mutation tirée de la variante d'espèce. LDB 85 l.245 */
   | { nature: 'mutationTiree'; jet: number }
-  /** Le signe astral tiré. ADE II 03 l.36-63 */
+  /** Le signe astral tiré. ADE II 18 l.9-36 */
   | { nature: 'signeTire'; jet: number }
-  /** Le signe (`cible`) tiré à l'ascendant, ou à la demeure céleste `demeure` (id). ADE II 03 l.496, l.514 */
+  /** Le signe (`cible`) tiré à l'ascendant, ou à la demeure céleste `demeure` (id). ADE II 20 l.90, l.108 */
   | { nature: 'astreTire'; jet: number; demeure?: string }
-  /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 09 l.450-471 */
+  /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 74 l.186-206 */
   | { nature: 'conscienceTiree'; jet: number; nom: PlayerText }
-  /** L'employé payé pour l'interlude, nommé par sa carrière (`cible`), ne vient pas travailler. AA 09 l.461 */
+  /** L'employé payé pour l'interlude, nommé par sa carrière (`cible`), ne vient pas travailler. AA 74 l.197 */
   | { nature: 'employeDisparu' }
-  /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 05 l.484 ; CRB 006 l.31-54 */
+  /** Un Talent d'espèce tiré, à la spécialisation que fixe sa rangée. LDB 06 l.168 ; CRB 006 l.31-54 */
   | { nature: 'talentTire'; jet: number; spec?: string }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
@@ -180,9 +182,9 @@ export type DetailDeDonnee =
   | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
   /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */
   | { nature: 'beteLiee'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
-  /** Un familier (`cible` : creatures) que crée `maitre`, aux Caractéristiques tirées. VDM 13 l.420-424 */
+  /** Un familier (`cible` : creatures) que crée `maitre`, aux Caractéristiques tirées. VDM 83 l.61-65 */
   | { nature: 'familierCree'; animal: PlayerText; maitre: PlayerText; caracteristiques: Characteristics }
-  /** Les `activites` de son espèce (`cible` : species) offertes au familier `nom` jusqu'à la clôture. VDM 02 l.783-790 */
+  /** Les `activites` de son espèce (`cible` : species) offertes au familier `nom` jusqu'à la clôture. VDM 13 l.19-26 */
   | { nature: 'activiteOfferteAuFamilier'; nom: PlayerText; activites: readonly string[] }
   | { nature: 'beteEnFuite'; animal: PlayerText; proprietaire: PlayerText }
   /** La bête que la rangée (`cible`) garde au lieu, ou son retour (`guerie`). LSS 41 l.45 */
@@ -193,9 +195,9 @@ export type DetailDeDonnee =
   | { nature: 'accueilRefuse'; nom: PlayerText; exceptions?: true }
   /** L'Activité prise en commun (`cible`) que prend `nom`, et qui attend encore `autres`. LSS 42 l.116 */
   | { nature: 'activiteEnAttente'; nom: PlayerText; autres: readonly PlayerText[] }
-  /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 07 l.148-174 */
+  /** L'Incident de monte que subit `animal`, ou sa remise en état (`levee`). EDOC 043 l.13-39 */
   | { nature: 'sequelleDeMonte'; animal: PlayerText; levee?: true }
-  /** Le Problème que subit le véhicule `vehicule`. EDOC 07 l.259-264 */
+  /** Le Problème que subit le véhicule `vehicule`. EDOC 044 l.78-83 */
   | { nature: 'problemeDeVehicule'; vehicule: PlayerText }
   /** Le d100 `jet` d'un acte `risque` dans un lieu d'Intégrité `score`, son issue et le palier qui en reste. LSS 38 l.96-118 */
   | { nature: 'integrite'; risque: PlayerText; jet: number; score: number; issue: IssueDuRisque; palier: PlayerText }
@@ -203,7 +205,7 @@ export type DetailDeDonnee =
   | { nature: 'degagement'; dr: number; cible: number; reussi: boolean }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] }
   | { nature: 'fretApporte'; enc: number }
-  /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 04 l.179 */
+  /** L'occupant d'un objet en prend la main, au `bruit` de sa lutte. ADE II 21 l.177 */
   | { nature: 'occupantEnMain'; bruit: string }
   | { nature: 'etablissementBati'; lieu: PlayerText }
   | { nature: 'etablissementDetruit'; lieu: PlayerText }
@@ -214,7 +216,7 @@ export type DetailDeDonnee =
   /** La dette d'une Entreprise remboursée de `montant` sous de cuivre par le héros `nom`, `reste` dû. ADE3 07 l.15 */
   | { nature: 'detteRemboursee'; nom: PlayerText; montant: number; reste: number }
   /** L'ouvrage que le héros `nom` attend `semaines` semaines : commandé, recommencé par son artisan, ou en retard.
-   *  ADE II 04 l.83, l.111-115 */
+   *  ADE II 21 l.83, l.111-115 */
   | { nature: 'ouvrageAuTravail'; etat: 'commande' | 'recommence' | 'enRetard'; nom: PlayerText; semaines: number }
   /** L'intérêt de `montant` sous de cuivre d'une Entreprise payé à son créancier, ou manqué (`impayes` : les intérêts
    *  manqués depuis que sa dette court). ADE3 07 l.19, l.23 */
@@ -260,13 +262,13 @@ export type DetailDeDonnee =
   /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
    *  ou perdu de vue. DSLF 052 ; DSLF 053 */
   | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu' | 'mort'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
-  /** Ce que le héros `nom` apprend de la cible `cible` qu'il observe : `fait`, la donnée désignée. LDB 23 l.218 ; CRB 048 l.212 */
+  /** Ce que le héros `nom` apprend de la cible `cible` qu'il observe : `fait`, la donnée désignée. LDB 23 l.216 ; CRB 048 l.212 */
   | { nature: 'renseignement'; nom: PlayerText; cible: PlayerText; fait: FaitDeCible }
   /** L'expert `expert` que le héros `nom` vient de connaître, son métier (`cible`, au sexe de l'expert : `metier`).
-   *  LDB 23 l.126 ; CRB 048 l.88 */
+   *  LDB 23 l.124 ; CRB 048 l.88 */
   | { nature: 'expert'; nom: PlayerText; expert: string; metier: PlayerText }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
-   *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
+   *  son travail. DSLF 061 l.11 ; MCLB 45 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
   | { nature: 'quota'; nom: PlayerText; montant: number; paye: boolean }
   /** La dette d'une Entreprise réduite de `montant` sous de cuivre, `reste` dû. ADE3 09 l.79, l.95 */
@@ -287,28 +289,28 @@ export type DetailDeDonnee =
   | { nature: 'evenementDuHeros'; nom: PlayerText }
   /** Le facteur environnemental d'une bataille de masse : il tombe (sans `suite`), relève `puissance` morts à l'ennemi, finit au
    *  bout de `rounds` Rounds de bataille, pèse sur le seul ennemi, ou finit, l'ennemi perdant la `puissance` qu'il
-   *  lui avait donnée. ADE II 08 l.309-322 */
+   *  lui avait donnée. ADE II 29 l.200-213 */
   | { nature: 'aleaDeBataille'; suite?: undefined }
   | { nature: 'aleaDeBataille'; suite: 'releve' | 'fini'; puissance: number }
   | { nature: 'aleaDeBataille'; suite: 'finira'; rounds: number }
   | { nature: 'aleaDeBataille'; suite: 'surLEnnemi' }
   /** Un modificateur de la période de `pct` pour cent, ou un gain tiré deux fois (`meilleurDeDeux`), `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
-   *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
+   *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.162-168, l.189 */
   | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; meilleurDeDeux?: undefined; rangee?: CodexTarget }
   | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; meilleurDeDeux: true; pct?: undefined; rangee?: CodexTarget }
   /** Le dé de rencontre du jour, `survenue` quand il tombe sur la face de la route. LDB 51 l.208 */
   | { nature: 'rencontreDuJour'; survenue: boolean }
-  /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
-  | { nature: 'meteoEnMer'; meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }
-  /** Le vent du jour sur le fleuve (`cible` : riverNavigation), sa `force` (id de `windForces`) et sa `direction`. MSRC 07 l.21-33 */
+  /** La météo du jour en mer (`cible` : sa table), le vent `ventDe`, le `cap`. MDG 63 l.5 */
+  | { nature: 'meteoEnMer'; meteo: CielDeMer; ventDe: WindDirection; cap: WindDirection }
+  /** Le vent du jour sur le fleuve (`cible` : riverNavigation), sa `force` (id de `windForces`) et sa `direction`. MSRC 28 l.5-17 */
   | { nature: 'ventDuFleuve'; force: string; direction: RiverWindDirId }
-  /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.306-330 */
+  /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 64 l.3-27 */
   | { nature: 'reperes'; dr: number; phare?: { signal: SignalDuPort; dr: number }; repere: PlayerText }
   /** Le Repère de la `zone` de mer au DR `dr` de son Test (`cible` : seaNavigation). SWC 02 l.63-67 */
   | { nature: 'zoneDeMer'; dr: number; zone: PlayerText; repere: PlayerText }
-  /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.306-330 */
+  /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 64 l.3-27 */
   | { nature: 'changementDeCap'; cote?: 'tribord' | 'babord'; dejaCompte?: true; rangee: PlayerText }
-  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 12 l.72-77 */
+  /** Le `palier` de surcharge de la cale, à `pct` % de sa Contenance. MDG 54 l.71-76 */
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
@@ -338,7 +340,7 @@ export interface CampDuJet {
   cible: number;
   /** Absent : le dé n'en porte pas (pourcentage pur, Disponibilité). */
   dr?: number;
-  /** LDB 62 l.280 */
+  /** LDB 62 l.278 */
   drAccorde?: number;
   /** Le verdict du Test au palier Stupéfiant du Tableau des Résultats (`palierDuJet`), absent sous ce palier ou sans DR.
    *  LDB 12 l.104-114, l.127 */
@@ -380,7 +382,7 @@ export interface ChiffresDuCoup extends Pick<AttackResult, 'emplacement'> { lieu
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 
 /** L'issue d'une incantation : échouée, réussie sous le NI, lancée à son DR, lancée par la Puissance totale, ou impossible
- *  sans la Compétence d'incantation ; `rituelEchoue` : le Rituel n'aboutit pas, VDM 02 l.391. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
+ *  sans la Compétence d'incantation ; `rituelEchoue` : le Rituel n'aboutit pas, VDM 12 l.33. LDB 46 l.22-24, l.31 ; VDM 10 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
  *  `garanti` : #98 */
 export type IssueDeLIncantation =
   | { genre: 'echec' } | { genre: 'sousLeNi'; dr: number; ni: number }
@@ -389,8 +391,8 @@ export type IssueDeLIncantation =
   | { genre: 'rituelEchoue' }
   | { genre: 'nonMaitrisee'; competence: TestDesigne };
 
-/** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.128-132 ;
- *  `critique` : LDB 46 l.136 (`lancable`), VDM 02 l.145 (`bonus`) ; `perdue` : LDB 46 l.130, l.144 ; `evacuee` : VDM 02 l.141 */
+/** L'issue d'un Round de Focalisation : réussi à son DR ou raté ; ou la perte des DR de la réserve. LDB 46 l.131-135 ;
+ *  `critique` : LDB 46 l.139 (`lancable`), VDM 10 l.145 (`bonus`) ; `perdue` : LDB 46 l.133, l.147 ; `evacuee` : VDM 10 l.141 */
 export type IssueDeLaFocalisation =
   | { genre: 'reussie'; dr: number; critique?: 'lancable' | 'bonus' } | { genre: 'echec' }
   | { genre: 'perdue'; dr: number } | { genre: 'evacuee'; dr: number };
@@ -412,11 +414,11 @@ export interface IssueDUnCamp extends CampDesigne { issue: IssueDuCamp }
 
 /** Une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit. */
 export type EtapeDuSort =
-  /** LDB 46 l.111 ; CRB 070 l.43 */
+  /** LDB 46 l.114 ; CRB 070 l.43 */
   | { etape: 'imparfaiteDegradee'; lanceur: Designe }
-  /** LDB 85 l.302 ; LDB 10 l.1026 */
+  /** LDB 85 l.302 ; LDB 10 l.1022 */
   | { etape: 'resistanceALaMagie'; cible: Designe; reduction: number }
-  /** LDB 47 l.340 */
+  /** LDB 47 l.338 */
   | { etape: 'rebond'; sort: { id: string }; cible: Designe }
   /** LDB 40 l.36, l.46 */
   | { etape: 'colere'; lanceur: Designe; unites: number; peche: number }
@@ -433,7 +435,7 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
- *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.319-321 ; MyEdO/game#7708 */
+ *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 21 l.261-263 ; MyEdO/game#7708 */
 export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
   | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
@@ -556,7 +558,7 @@ export type FaitDuTour = { numero: number } & (
   /** Le lieu `lieu` ouvre ou finit le chantier de la construction `construction` (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
   | { genre: 'construction'; lieu: Designe; construction: Designe; suite: 'ouverte' | 'finie' }
   /** La garnison du lieu `lieu` n'est payée qu'à demi, est impayée depuis `jours` jours, tient `jours` jours de plus, ou part, `hommes` absents : à l'insu du groupe
-   *  (`noyau/regieDesLieux.ts`). ADE II 08 l.55-56 */
+   *  (`noyau/regieDesLieux.ts`). ADE II 27 l.42 */
   | ({ genre: 'solde-du-lieu'; lieu: Designe } & ({ etat: 'demie' } | { etat: 'impayee' | 'retenue'; jours: number } | { etat: 'partie'; hommes?: number }))
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */
   | { genre: 'humeur-du-lieu'; lieu: Designe; palier: Designe }
@@ -564,7 +566,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'pays-du-lieu'; lieu: Designe; palier: Designe }
   /** `hommes` réfugiés du lieu `lieu` passent de `depuis` à `vers`, leur lieu quand ils rentrent. MyEdO/game#7713 */
   | { genre: 'refugies'; lieu: Designe; depuis: Designe; vers: Designe; hommes: number }
-  /** `hommes` soldats dispersés au lieu `lieu` rejoignent la bande `compagnie`, qu'ils forment quand elle est `neuve`. AA 02 l.103 ; MyEdO/game#7713 */
+  /** `hommes` soldats dispersés au lieu `lieu` rejoignent la bande `compagnie`, qu'ils forment quand elle est `neuve`. AA 09 l.11 ; MyEdO/game#7713 */
   | { genre: 'deserteurs'; lieu: Designe; hommes: number; compagnie: Designe; neuve?: true }
   /** La faction `faction` passe au palier `palier` de son entente envers la faction `envers` (`noyau/ententes.ts`). MyEdO/game#7194 */
   | { genre: 'entente'; faction: Designe; envers: Designe; palier: Designe }
@@ -576,7 +578,7 @@ export type FaitDuTour = { numero: number } & (
    *  qui le paie (`noyau/chefs.ts`). MyEdO/game#7711 */
   | ({ genre: 'defection'; chef: string; hommes: number; livre: boolean; faction?: Designe; refuge?: Designe; pour?: Designe } & OuCommande)
   /** La compagnie franche `compagnie` est `engagee` par `employeur`, `libre`, se donne un `capitaine`, le groupe en prend la `tete`, ou son `capitaine` défié le `chasse`
-   *  (`noyau/compagniesFranches.ts`). AA 04 l.57 ; MyEdO/game#7860 */
+   *  (`noyau/compagniesFranches.ts`). AA 21 l.5 ; MyEdO/game#7860 */
   | ({ genre: 'franche'; compagnie: Designe } & SuiteDUneFranche)
   /** Le gouvernement du lieu `lieu` a tranché l'affaire `affaire` : son issue, et ce qui l'a tranchée, `sinon` sans décision
    *  (`tenirLesConseils`). MyEdO/game#7769 */
@@ -584,10 +586,10 @@ export type FaitDuTour = { numero: number } & (
   /** L'élection du héros `heros` au siège `siege` du conseil du lieu `lieu`, `elu` ou écarté. MyEdO/game#7769 */
   | { genre: 'siege-de-ville'; lieu: Designe; heros: Designe; siege: Designe; elu: boolean }
   /** Les hommes en nombre de la compagnie `compagnie` ne sont plus payés depuis `jours` jours, ou, retenus par leur
-   *  commandant, tiennent `jours` jours de plus. ADE II 08 l.55-56 */
+   *  commandant, tiennent `jours` jours de plus. ADE II 27 l.41-42 */
   | { genre: 'solde'; compagnie: Designe; etat: 'impayee' | 'retenue'; jours: number }
   /** Les `hommes` impayés de la compagnie `compagnie` la quittent pour le lieu `refuge`, absent : ils se dispersent.
-   *  ADE II 08 l.55-56 */
+   *  ADE II 27 l.41-42 */
   | { genre: 'troupe-partie'; compagnie: Designe; hommes: number; refuge?: Designe }
   /** Ce qui arrive au lieu `lieu` à des prisonniers de guerre : `nom`, absent : des hommes en nombre ; `par` : la compagnie qui les garde, absente : le
    *  lieu ; `montant` : leur rançon, en sous de cuivre (`noyau/prisonniers.ts`). MyEdO/game#7707 */
@@ -744,7 +746,7 @@ export type RaisonDuRefus =
   | { motif: 'totalDesPoints'; pose: number; total: number }
   | { motif: 'stateLockFlee'; qui: NomDeDonnee; etat: { id: string } }
   | { motif: 'outOfTrade' | 'repliqueReconnue'; objet: NomDeDonnee }
-  | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' }
+  | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' | 'talentCarriereInconnu' }
   | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
   | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'breakInCombat' }
@@ -888,7 +890,7 @@ export type RaisonDuRefus =
   | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
-      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'influencePerdue' | 'noFrenzy'
@@ -911,7 +913,8 @@ export type RaisonDuRefus =
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
-  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible' | 'armureInterdite'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'armureInterditeLa'; qui: NomDeDonnee; lieux: HitLocation[]; source: NomDeDonnee }
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
@@ -930,16 +933,16 @@ export type RaisonDuRefus =
   | { motif: 'offreAbsente'; action: { id: string } | NomDeDonnee | null }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
-  /** ZI 13 l.547-549 */
+  /** ZI 47 l.113-115 */
   | { motif: 'versementSansSolvant' | 'versementSansDose'; objet: NomDeDonnee }
   /** LDB 10 ; CRB 021 l.740 */
   | { motif: 'objetPrevuSansTalent' | 'objetPrevuEpuise'; qui: NomDeDonnee }
   | { motif: 'objetPrevuHorsDesPoches'; qui: NomDeDonnee; objet: NomDeDonnee }
-  /** MSRC 04 l.81, l.85, l.89 */
+  /** MSRC 09 l.11, l.15, l.19 */
   | { motif: 'preparationSansCompetence'; objet: NomDeDonnee; competence: RefDesignee }
   | { motif: 'domaineNonPratique'; qui: NomDeDonnee; domaine: { id: string } }
   | { motif: 'preparationPerimee'; objet: NomDeDonnee; preparation: PreparationId }
-  /** ZI 13 l.586 */
+  /** ZI 47 l.151 */
   | { motif: 'dosesInsuffisantes'; objet: NomDeDonnee; restent: number; demande: number }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
@@ -959,7 +962,7 @@ export type RaisonDuRefus =
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
-  /** EDO 11 l.95 */
+  /** EDO 80 l.17 */
   | { motif: 'belierSansEffet'; degats: number; bonusDEndurance: number }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'conditionsManquantes'; texte: NomDeDonnee; manque: Condition[] }
@@ -1144,7 +1147,7 @@ export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
 /** Un fait des lignes de grappin d'un abordage (`noyau/grappins.ts`), noms tels que le groupe les connaît à sa naissance
  *  (`nomDe`) : l'ennemi qui `tient` sa ligne, la `coque` halée de `rangees` ou `retenue` par `refus`, les coques `reunies`,
- *  la corde `rompue`, l'`echappee` du groupe. MSRC 14 l.159-161 ; EDO 11 l.95 */
+ *  la corde `rompue`, l'`echappee` du groupe. MSRC 43 l.68-70 ; EDO 80 l.17 */
 export type FaitDuGrappin =
   | { genre: 'tient' | 'rompue'; nom: PlayerText }
   | { genre: 'halage'; coque: PlayerText; rangees: number }
@@ -1152,18 +1155,18 @@ export type FaitDuGrappin =
   | { genre: 'reunies'; coque: PlayerText }
   | { genre: 'echappee' };
 
-/** Un Test étendu mené par un porteur nommé. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.184 ; LDB 46 l.128-132 ;
- *  LDB 23 l.78, l.102 */
+/** Un Test étendu mené par un porteur nommé. LDB 62 l.333 ; CRB 086 l.296 ; LDB 21 l.25 ; LDB 10 l.182 ; LDB 46 l.131-135 ;
+ *  LDB 23 l.76, l.100 */
 type EtenduMene = 'recharge' | 'rechargeEnActions' | 'peur' | 'chirurgie' | 'reeducation' | 'focalisation' | 'ouvrage';
-/** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.160 ; LDB 12 l.174 ; MDG 13 l.489, l.526, l.716 ;
- *  MDG 14 l.100 ; EDOC 08 l.161 */
+/** Un Test étendu tenté par une équipe, un équipage ou le groupe. LDB 46 l.163 ; LDB 12 l.174 ; MDG 67 l.27, l.69, MDG 70 l.66 ;
+ *  MDG 73 l.45 ; EDOC 053 l.35 */
 type EtenduCollectif = 'dissipation' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
 /** Les Tests étendus dont le cumul se rompt : ceux que le cœur 5e mène, et le Test de scène à ses tentatives épuisées.
- *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 15 l.273-285 ; MDG 13 l.489, l.526, l.716 ;
- *  MDG 14 l.100 ; EDOC 08 l.161 ; MDG 12 l.345 */
+ *  CRB 076 l.113 ; CRB 038 l.88, l.142 ; CRB 086 l.296 ; CRB 048 l.98-127 ; MDG 80 l.11-23 ; MDG 67 l.27, l.69, MDG 70 l.66 ;
+ *  MDG 73 l.45 ; EDOC 053 l.35 ; MDG 56 l.149 */
 type EtenduRompu = 'peur' | 'reeducation' | 'dissipation' | 'ouvrage' | 'scene' | 'degagement' | 'evasion' | 'extermination' | 'activite' | 'reparation' | 'foyer';
-/** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.102 ;
- *  MDG 13 l.489 */
+/** Les Tests étendus dont l'achèvement se dit par le fait de sa conséquence, jamais par l'entrée. LDB 21 l.25 ; LDB 23 l.100 ;
+ *  MDG 67 l.27 */
 export type EtenduAcheveParUnFait = 'peur' | 'ouvrage' | 'degagement';
 
 type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
@@ -1174,18 +1177,18 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  lot (`SourceDuFait`). `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `dePose` : le dé `des` que
  *  le joueur a posé à `roll`, son total naturel. `testDEquipage` : le total `dr` d'un Test d'équipage qu'aucune fenêtre n'a
- *  montré, et son verdict (MDG 14 l.13). `coup` : ce qu'un coup a
+ *  montré, et son verdict (MDG 72 l.9). `coup` : ce qu'un coup a
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
- *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
+ *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : un occupant perd l'appui de la passerelle effondrée,
  *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous, `enVol` quand il la quitte en volant, sans
- *  chute (LDB 85 l.433-435). `tour` : un fait du tour de campagne.
+ *  chute (LDB 85 l.433-435). `pieceTombee` : une pièce tombe de sa Structure, hors service (AA 77 l.33, l.35). `tour` : un fait du tour de campagne.
  *  `etendu` : le Round d'un Test étendu `test`, son `cumul` après le Round vers sa `cible`, atteint à `cumul >= cible`,
  *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
  *  le groupe le connaît. LDB 59 l.43 ; `qualiteJugee` : la qualité qu'un évaluateur
- *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 13 l.95 ;
+ *  juge à un lot, `evaluateur`, `lot` et `qualite` tels que le groupe les connaît à sa naissance. MSRC 40 l.93 ;
  *  `sansObjet` : une op, un Effet, un événement ou une étape resté sans objet sur son sujet `nom`, et sa `raison`.
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
@@ -1218,15 +1221,16 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean; enVol: boolean }
+  | { sorte: 'pieceTombee'; nom: PlayerText }
   | ({ sorte: 'etendu'; test: EtenduMene; porteur: PlayerText; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: EtenduCollectif; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduMene>; porteur: PlayerText; echoue: true } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduCollectif>; echoue: true } & CumulDeLEtendu)
-  /** Le Test secret que `nom` a jeté : ce qu'il teste, sans dé ni issue. LDB 23 l.118 ; CRB 048 l.90 */
+  /** Le Test secret que `nom` a jeté : ce qu'il teste, sans dé ni issue. LDB 23 l.116 ; CRB 048 l.90 */
   | { sorte: 'jetCache'; nom: PlayerText; test: TestDesigne }
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
-  /** Le repas que le Talent de `porteur` donne aux `siens`, et à lui s'il en est `nourri`. LDB 10 l.864, l.915 */
+  /** Le repas que le Talent de `porteur` donne aux `siens`, et à lui s'il en est `nourri`. LDB 10 l.860, l.911 */
   | { sorte: 'repasDuTalent'; porteur: PlayerText; nourri: boolean; siens: readonly PlayerText[] }
   /** L'allié `allie` de `nom` disparu. Lustria 83 l.116 */
   | { sorte: 'alliePerdu'; nom: PlayerText; allie: PlayerText }
@@ -1239,7 +1243,7 @@ export type EntreeDuJournal = HabitCommun & (
   /** Une Faveur du héros `nom` envers `owedTo`, de niveau `niveau` : contractée par lui, ou acquise et due à lui
    *  (`grantFavor`), acquittée (`acquitterLaFaveur`), rabaissée au niveau `niveau` (`rabaisserLaFaveur`), avancée à
    *  `progress` Activités consécutives sur `required`, ou rompue (`breakFavor`), `statut` le Statut où l'Échelon perdu le
-   *  ramène. LDB 23 l.139-151 ; Lustria 87 l.83 ; ADE3 16 l.31 ; CRB 048 l.206 */
+   *  ramène. LDB 23 l.137-149 ; Lustria 87 l.83 ; ADE3 16 l.31 ; CRB 048 l.206 */
   | { sorte: 'faveur'; issue: 'contractee' | 'acquise' | 'acquittee' | 'rabaissee'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText }
   | { sorte: 'faveur'; issue: 'avancee'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText; progress: number; required: number }
   | { sorte: 'faveur'; issue: 'rompue'; nom: PlayerText; niveau: FavorLevel; owedTo: PlayerText; statut?: Status }
@@ -1249,8 +1253,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
-  /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.168-172, l.182, l.191, l.228-234 ; CRB 048 l.188 ;
-   *  Middenheim 04 p.115 ; SWC 06 l.85 */
+  /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.166-170, l.180, l.189, l.226-232 ; CRB 048 l.188 ;
+   *  Middenheim 38 p.115 ; SWC 06 l.85 */
   | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   /** Les runes de `objet` s'endorment, ou se réveillent (`null`). DPG 33 l.37, l.43 */
@@ -1258,7 +1262,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' | 'repos' }
   /** `acteur` : celui dont l'Activité d'interlude l'a écrite. MyEdO/game#7875 */
   | { sorte: 'narration'; texte: PlayerText; nombre?: number; acteur?: Designe }
-  /** Ce que `acteur` a appris du monde, rien sans `faits`. LDB 23 l.110-126 ; CRB 048 l.180-182 ; MyEdO/game#7875 */
+  /** Ce que `acteur` a appris du monde, rien sans `faits`. LDB 23 l.108-124 ; CRB 048 l.180-182 ; MyEdO/game#7875 */
   | { sorte: 'nouvelles'; acteur: Designe; faits: Nouvelle[] }
   /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;
    *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
@@ -1266,7 +1270,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
   /** La chute d'une zone qui attendait. LDB 48 l.137 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'tombee' }
-  /** Le déplacement d'une zone, `null` : sur place. VDM 02 l.79-97 ; LDB 48 l.137 */
+  /** Le déplacement d'une zone, `null` : sur place. VDM 10 l.79-97 ; LDB 48 l.137 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'deplacee'; deplacement: { cap: Dir8; metres: number } | null }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
@@ -1294,22 +1298,22 @@ export type SujetDeRumeur = { site: Designe } | { garnison: Designe; hommes: num
 export type Piste =
   /** revealClue, discreditClue */
   | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
-  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 13 l.180 ; Salzenmund 71 l.98-113 */
+  /** `milieu` : ce que la contrebande y fait de ces biens. MSRC 40 l.176 ; Salzenmund 71 l.98-113 */
   | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe; milieu?: 'demande' | 'offre' }
-  /** La rumeur qui voyage que le groupe apprend, née au lieu `neeA`, absent : en chemin. EDOC 08 l.149-153 ; MyEdO/game#7128 */
+  /** La rumeur qui voyage que le groupe apprend, née au lieu `neeA`, absent : en chemin. EDOC 053 l.23-27 ; MyEdO/game#7128 */
   | { genre: 'oui-dire'; sujet: SujetDeRumeur; neeA?: Designe }
   /** Il ne reste rien au site `site`, contre ce qu'on en disait. Lustria 84 l.11 */
   | { genre: 'rumeur-dementie'; site: Designe }
   /** setObjective, poserAmbition ; CRB 101 l.5 */
   | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue' | 'revele'; objectif: Designe; porteur?: Designe }
-  /** Ce que le héros sorti laisse au prochain de son joueur. LDB 05 l.800 ; DPG 22 l.73 */
+  /** Ce que le héros sorti laisse au prochain de son joueur. LDB 06 l.482 ; DPG 22 l.73 */
   | { genre: 'succession'; sortie: 'retraite' | 'mort'; heros: Designe; px: number };
 
 /** L'entrée de la piste `piste`. */
 export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
 
 /** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, en vol, ou en mer, `jours`
- *  la durée d'une traversée rapide. MDG 15 l.21-37 */
+ *  la durée d'une traversée rapide. MDG 78 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
   | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
@@ -1349,7 +1353,7 @@ export type JalonDeFlux =
   | { flux: 'poursuite'; moment: 'cloture'; role: RoleDansLaPoursuite; issue: IssueDePoursuite }
   | { flux: 'poursuite'; moment: 'cloture'; enMer: true; issue: Exclude<IssueDePoursuite, 'abandon'> }
   | { flux: 'sequence'; moment: 'borne'; tours: number }
-  /** VDM 03 l.775-787 */
+  /** VDM 21 l.154-166 */
   | { flux: 'prisme'; moment: 'pose'; de: { id: string }; vers: { id: string } }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
@@ -1365,19 +1369,19 @@ export type JalonDeFlux =
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel }
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'seuil'; sujet: SujetDuCamp };
 
-/** L'entrée du Test secret `test` que `nom` a jeté. LDB 23 l.118 ; CRB 048 l.90 */
+/** L'entrée du Test secret `test` que `nom` a jeté. LDB 23 l.116 ; CRB 048 l.90 */
 export const entreeDuJetCache = (nom: PlayerText, test: TestDesigne): EntreeDuJournal => ({ sorte: 'jetCache', nom, test });
 
 /** L'entrée du jalon de flux `jalon`. */
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
-/** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 08 l.65-225 */
+/** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 28 l.9-54, ADE II 29 l.3-116 */
 export type EffetDeBataille = Omit<BattleOutcome, 'echelle' | 'side'> & (
   | { target: Extract<BattleOutcomeTarget, 'might' | 'startMight'>; side: Equipe }
   | { target: BattleTestModPool }
 );
 
-/** Ce que dit le lancer au pot quand la clôture ne dit aucun mouvement. NADJ 16 l.17 */
+/** Ce que dit le lancer au pot quand la clôture ne dit aucun mouvement. NADJ 55 l.7 */
 export type IssueAnnoncee = Omit<SequencePotOutcome, 'wins' | 'takes'>;
 
 type ResolueEnBataille = { scene: CodexTarget } | { activite: CodexTarget };
@@ -1390,45 +1394,45 @@ type EffetsDeLaResolution =
  *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
  *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
 export type CompteDeFlux =
-  /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 13 l.95-107 */
+  /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 61 l.58-68 */
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
-  /** Les `minutes` de travaux qui passent. MDG 13 l.641 ; MDG 15 l.253 ; MSRC 7 l.128 */
+  /** Les `minutes` de travaux qui passent. MDG 69 l.7 ; MDG 79 l.173 ; MSRC 31 l.11 */
   | { flux: 'voyage'; quoi: 'travaux'; minutes: number }
-  /** Le bonus au prochain Test que valent à `par` ses échecs à apprendre `talent`. LDB 23 l.72 */
+  /** Le bonus au prochain Test que valent à `par` ses échecs à apprendre `talent`. LDB 23 l.70 */
   | { flux: 'interlude'; quoi: 'apprentissageRate'; par: Designe; talent: RefDesignee; bonus: number }
   /** Les points de pourcentage que la recherche de `par` ajoute aux Tests de Disponibilité. LDB 59 l.50 */
   | { flux: 'marche'; quoi: 'disponibilite'; par: Designe; pct: number }
-  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.251, l.254, l.257, l.261 */
+  /** L'altération du marché d'un port (`alterLeMarche`). MDG 79 l.171, l.174, l.177, l.181 */
   | { flux: 'marche'; quoi: 'penurie' | 'saturation'; port: Designe }
   | { flux: 'marche'; quoi: 'offre'; cargaison: CodexTarget; enc: number; remisePct: number }
   | { flux: 'marche'; quoi: 'demande'; cargaison: CodexTarget; port: Designe; delta: number; jours: number }
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à la réserve du camp `faible` ou gagné ; `reserve` et `reste`,
-   *  les leurs après lui. AA 11 l.44 */
+   *  les leurs après lui. AA 84 l.43 */
   | { flux: 'combat'; quoi: 'domination'; camp: CampDesigne; faible: CampDesigne; pris: boolean; reserve: number; reste: number }
-  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.141, l.147 */
+  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 79 l.62, l.68 */
   | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
-  /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 11 l.89-95 */
+  /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 80 l.11-17 */
   | { flux: 'enfoncement'; porte: PlayerText; degats: number; reste: number }
   /** LDB 15 l.93, l.100-102 */
   | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
   | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
-  /** L'écart de chaque poursuivi à son poursuivant le plus proche au bout du Round `round`. AA 10 l.310, l.346 */
+  /** L'écart de chaque poursuivi à son poursuivant le plus proche au bout du Round `round`. AA 83 l.7, l.42 */
   | { flux: 'poursuite'; quoi: 'distances'; round: number; evasion: number; distances: readonly { qui: Designe; distance: number }[] }
-  /** AA 10 l.393 */
+  /** AA 83 l.85 */
   | { flux: 'poursuite'; quoi: 'casse'; unites: number }
   /** CRB 032 l.89-106 */
   | { flux: 'poursuite'; quoi: 'facteurs'; facteurs: readonly FacteurDePoursuite[]; requis: number; coureurs: number }
   | { flux: 'poursuite'; quoi: 'obstacles'; franchis: number; requis: number; coureurs: number }
-  /** MDG 13 l.353-369 */
+  /** MDG 65 l.3-19 */
   | { flux: 'poursuite'; quoi: 'manche'; enMer: true; ecart: number }
-  /** ADE II 08 */
+  /** ADE II 26-29 */
   | ({ flux: 'batailleDeMasse'; quoi: 'resolution'; enchaine: readonly CodexTarget[] } & ResolueEnBataille & EffetsDeLaResolution)
   | { flux: 'batailleDeMasse'; quoi: 'choc'; round: number; pertes: Readonly<Record<Equipe, number>> }
-  /** ADE II 08 l.161-163 */
+  /** ADE II 29 l.52-54 */
   | { flux: 'batailleDeMasse'; quoi: 'tenue'; scene: CodexTarget; effets: readonly EffetDeBataille[] }
   | { flux: 'batailleDeMasse'; quoi: 'tenue'; scene: CodexTarget; effets: readonly EffetDeBataille[]; bonus: number }
   | { flux: 'batailleDeMasse'; quoi: 'rupture'; scene: CodexTarget; pointDeRupture: number; seuil: number }
-  /** NADJ 16 */
+  /** NADJ 54-69 */
   | { flux: 'jeuDeTaverne'; quoi: 'touche'; lanceur: Designe; rangee: PlayerText; points: number; dr: number }
   | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']> }
   | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'joueur'> }
@@ -1438,10 +1442,10 @@ export type CompteDeFlux =
   | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number; critique?: true }>> }
   | { flux: 'jeuDeTaverne'; quoi: 'gorgee' | 'sansMise'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'chouette'; joueur: Designe; dr: number }
-  /** NADJ 16 l.111 */
+  /** NADJ 64 l.7 */
   | { flux: 'jeuDeTaverne'; quoi: 'sanction'; jeu: CodexTarget; lanceur: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'balayage'; jeu: CodexTarget; sobres: Readonly<Record<CampDeTaverne, number>> }
-  /** NADJ 16 l.17 */
+  /** NADJ 55 l.7 */
   | { flux: 'jeuDeTaverne'; quoi: 'mise'; manche: number; mise: number; pot: number }
   | { flux: 'jeuDeTaverne'; quoi: 'totalDuPot'; joueur: Designe; total: number; issue: IssueAnnoncee; plage: PlayerText }
   | { flux: 'jeuDeTaverne'; quoi: 'totalDuPot'; joueur: Designe; total: number }
@@ -1470,7 +1474,7 @@ export type GesteJoue =
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
   | { verbe: 'agirEnPremier'; rapide?: true }
   | { verbe: 'agirEnDernier' }
-  /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 08 l.345 */
+  /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 51 l.107 */
   | { verbe: 'subirLeMouvement'; source: NomDeDonnee }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'grimper'; metres: number; reste: number }
@@ -1482,7 +1486,7 @@ export type GesteJoue =
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
   | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
   | { verbe: 'armerLePoste'; piece: NomDeDonnee; navire: Designe }
-  /** EDOC 07 l.274, l.343 ; EW 19 l.139 */
+  /** EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
   | { verbe: 'laisserLeVehicule' | 'reprendreLeVehicule'; vehicule: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
@@ -1502,14 +1506,14 @@ export type GesteJoue =
   | { verbe: 'entonner'; chanson: CodexTarget }
   /** `obstacle` : `{ categorie: 'riverPerils', id }`. */
   | { verbe: 'deblayer'; obstacle: CodexTarget }
-  /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.305 */
+  /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 80 l.43 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
-  /** `n` : les Augmentations que l'équipage gagne dans la `competence`. MDG 15 l.295 */
+  /** `n` : les Augmentations que l'équipage gagne dans la `competence`. MDG 80 l.33 */
   | { verbe: 'formerLEquipage'; competence: PlayerText; n: number }
   /** `materiel` : la pièce du matériel de bord usée et ce qu'il en reste ; absent, la réparation est de fortune. EER 014 l.115 ; DPG 28 l.25 */
   | { verbe: 'remettreEnEtat'; critique: PlayerText; materiel?: { objet: { id: string }; restants: number } }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
-  /** LDB 15 l.117 */
+  /** LDB 15 l.115 */
   | { verbe: 'gener'; cible: Designe; dr: number }
   /** CRB 032 l.124 */
   | { verbe: 'laisserLesSiens' }
@@ -1517,10 +1521,10 @@ export type GesteJoue =
   | { verbe: 'annoncerLeNombre'; nombre: number }
   | { verbe: 'viserLaRangee'; rangee: PlayerText }
   | { verbe: 'menerLeCamp'; camp: Designe }
-  /** `annule` : la poussée défaite avant toute Action. ADE II 08 l.258 */
+  /** `annule` : la poussée défaite avant toute Action. ADE II 29 l.149 */
   | { verbe: 'pousser'; engin: Designe; cases: number; echelle?: Echelle }
   | { verbe: 'pousser'; engin: Designe; annule: true }
-  /** La bordée de `pieces` pièces du côté `bord` ; `chef`, l'Artilleur du groupe qui la dirige. MDG 14 l.9, l.39, l.128 */
+  /** La bordée de `pieces` pièces du côté `bord` ; `chef`, l'Artilleur du groupe qui la dirige. MDG 72 l.5, l.34, MDG 73 l.73 */
   | { verbe: 'lacherLaBordee'; bord: FireArc; cible: Designe; pieces: number; chef?: Designe };
 
 /** L'entrée du geste `geste` que joue `acteur` (`null` : le groupe). */

@@ -5,8 +5,8 @@
  * l'acteur change ensuite. Frénésie, Approche, Course et Fuite : leur étape (`etapeDeFrenesie`, `retenuParLaPeur`, `etapeDeCourse`, `rompreLeContact.ts`). Fixture
  * commune : l'acteur devient *Exténué* entre l'ouverture et le jet ; les Tests nommés sont ceux de la fiche de test
  * (`poserFicheDeTest`), à Difficulté non intermédiaire. Course LDB 15 l.41 ; Chute LDB 15 l.82 ; Fuite LDB 15 l.66 ;
- * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 07 l.117 ; Chirurgie
- * LDB 10 l.184 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
+ * Frénésie LDB 21 l.31 ; Approche LDB 21 l.27 ; Corruption LDB 19 l.29 ; Main ensanglantée AA 46 l.49 ; Chirurgie
+ * LDB 10 l.182 ; Évaluation LDB 59 l.41 ; bornes de la cible LDB 12 l.25-28.
  */
 import { etapeDuSoinDe, lancerLeSoin } from './soin.testkit';
 import { etapeCourante } from './cargaison.testkit';

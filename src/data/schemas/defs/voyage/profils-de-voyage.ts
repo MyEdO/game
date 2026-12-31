@@ -1,5 +1,5 @@
 /**
- * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83 ; LSS 34-37 ; SYL 09), que désigne une
+ * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 050 ; Lustria 83 ; LSS 34-37 ; SYL 09), que désigne une
  * région de la carte (`Region.profilDeVoyage`). Un profil porte la longueur et la durée d'une Étape (`kmParEtape`, `etapesMax`,
  * `joursParEtape`), les modificateurs de leur nombre, appliqués dans l'ordre sur le total courant (`stageCount`), le Test au
  * départ qui le change encore (`orientation`), ce que le groupe joue à l'arrivée (`arrivee`), les saisons dont l'Étape tire sa météo (`saisons`), les Activités qu'on y
@@ -45,24 +45,24 @@ const doc = document(
   famille,
   {
     parDefaut: z.literal(true).optional(),
-    /** EDOC 08 l.40 ; LSS 34 l.7 */
+    /** EDOC 050 l.22 ; LSS 34 l.7 */
     kmParEtape: formuleSansActeurSchema,
-    /** EDOC 08 l.23 */
+    /** EDOC 050 l.5 */
     etapesMax: z.number().int().min(1).optional(),
     /** Les jours de marche d'une Étape (`vitesseSurLaRoute`) : une Étape de plus les ajoute au trajet. LSS 34 l.5-7 */
     joursParEtape: z.number().int().min(1).optional(),
     modificateurs: z.array(modificateurDEtapesSchema),
     /** Le Test au départ du trajet qui change son nombre d'Étapes, un Flow de la famille de scène joué par `runFlow`
-     *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 08 l.27 ; Lustria 83 l.17 */
+     *  (`etapeOrientation`, `src/noyau/travelPostes.ts`). EDOC 050 l.9 ; Lustria 83 l.17 */
     orientation: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-    /** La Phase d'arrivée du groupe à son lieu, un Flow de la famille de scène (`arriverAuTerme`, `src/noyau/arriveeDuVoyage.ts`). EDOC 09 l.23 */
+    /** La Phase d'arrivée du groupe à son lieu, un Flow de la famille de scène (`arriverAuTerme`, `src/noyau/arriveeDuVoyage.ts`). EDOC 055 l.15 */
     arrivee: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
-    /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 08 l.50 ;
+    /** Les saisons dont l'Étape tire sa météo, celle du début le plus récent à la date (`saisonDuProfil`). EDOC 052 l.5 ;
      *  Lustria 83 l.21, l.25 */
     saisons: refs('saisonDeMeteo', { min: 1 }),
     /** Celles de `saisons` où l'on part en expédition ; absent : toutes (`enSaison`, `src/noyau/tourDeCampagne/conduite.ts`). Lustria 83 l.21 */
     saisonsPropices: refs('saisonDeMeteo', { min: 1 }).optional(),
-    /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 08 l.62-66 */
+    /** Le jet de météo d'Étape admet le décalage de la région (`decalageMeteoDeLaRoute`). EDOC 052 l.17-21 */
     decalageDeLatitude: z.literal(true).optional(),
     /** Les journées d'une Étape s'y résument (`etapeResumee`, `src/noyau/worldMap.ts`) : aucun Test de camp la nuit, un Test
      *  de Faim à la fin de l'Étape, un fourrage qui nourrit pour l'Étape. Lustria 83 l.17, l.76, l.119 */
@@ -71,14 +71,14 @@ const doc = document(
     relief: idDeCoucheSchema.optional(),
     /** La couche d'une nuit au campement dans ce pays (`paysageDeLaHalte`, `src/hote/ecran/voyage.ts`) ; absente, `halte-feu`. */
     halte: idDeCoucheSchema.optional(),
-    /** EDOC 08 l.131 ; LSS 36 l.7 */
+    /** EDOC 053 l.5 ; LSS 36 l.7 */
     activites: refs('activity', { min: 1 }).optional(),
     /** Les passifs de chaque voyageur du départ à l'arrivée, et de qui se tient à un lieu à explorer (`passifsDuVoyage`).
      *  LSS 36 l.9 ; Lustria 83 l.66 */
     passive: passifsDe().optional(),
     /** Le dé de l'Étape qui décide de sa rencontre, à la place du dé du jour (`rencontresDuJour`). LSS 37 l.5-7 */
     cadence: cadenceDeRencontreSchema.optional(),
-    // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131 ; LSS 37
+    // EDOC 054 l.3-7 ; Lustria 83 l.108, l.131 ; LSS 37
     tablesDEtape: refs('table', { min: 1 }).optional(),
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
      *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
@@ -86,10 +86,10 @@ const doc = document(
     /** Le voyage hors des routes, sous la règle optionnelle `voyage-en-pleine-nature` (`profilDuTrajet`, `src/noyau/voyageursDuTrajet.ts`).
      *  DSLF 108 ; DSLF 113 ; DSLF 118 */
     enPleineNature: enPleineNatureSchema.optional(),
-    /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 08 l.227 ;
+    /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 054 l.48 ;
      *  MyEdO/game#7502 */
     agresseurs: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
-    /** Les milieux de toute route, en plus de ceux du site qu'elle traverse. EDOC 08 l.44 */
+    /** Les milieux de toute route, en plus de ceux du site qu'elle traverse. EDOC 051 l.3 */
     milieuxDesRoutes: refs('milieu', { min: 1 }),
   },
   {

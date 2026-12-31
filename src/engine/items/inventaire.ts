@@ -32,7 +32,7 @@ export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' 
 
 /** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`valeurDInstance`), sinon le prix de
  *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) et celui de ses matières ; 0 sans prix. LDB 60 l.11,
- *  l.42 ; ADE II 02 l.748 ; CRB 087 l.56 */
+ *  l.42 ; ADE II 12 l.106 ; CRB 087 l.56 */
 export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec' | 'dosesPrises' | 'qty'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const propre = valeurDInstance(i, cat);
   if (propre) return toBrass(propre);
@@ -48,10 +48,11 @@ export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<Item
   return porteurs.reduce((n, c) => n + objetsAuMonde(c).filter((i) => (trappingId === undefined || i.trappingId === trappingId) && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), ou `cru`,
- *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`) ? DSLF 079 l.25 ; DSLF 119 l.9 */
-export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'etat'>, visee: NonNullable<NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>['nature']>, cat: Catalogue): boolean {
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`), `cru`,
+ *  celui-là que nul état n'assainit ni n'altère (`etatsDObjet`), ou `alimentOuVetement` ? DSLF 079 l.25 ; DSLF 119 l.9 ; LRCC 23 l.399 */
+export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'etat' | 'subType'>, visee: NonNullable<NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>['nature']>, cat: Catalogue): boolean {
   const fiche = entreeDe('trappings', it.trappingId, cat);
+  if (visee === 'alimentOuVetement') return !!fiche?.aliment || it.subType === 'vetements-et-accessoires';
   if (visee !== 'sauvage' && visee !== 'cru') return !!fiche?.[visee];
   const etat = visee === 'cru' && it.etat ? entreeDe('etatsDObjet', it.etat.id, cat) : undefined;
   return !!fiche?.aliment && !!it.sauvage && !etat?.sansMaladie && !etat?.repas;
@@ -80,24 +81,24 @@ export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items
 /** Les objets de `c` où se prennent les unités `prises`, par uid d'objet. */
 export const objetsPris = (c: Pick<Combatant, 'items'>, prises: Readonly<Record<string, number>>): ItemInstance[] => (c.items ?? []).filter((i) => i.uid in prises);
 
-/** Les lots de sa fiche `t` que compte l'objet `i`, à la vente comme à l'estimation : ses unités par paquet vendu. LDB 62 l.115 */
+/** Les lots de sa fiche `t` que compte l'objet `i`, à la vente comme à l'estimation : ses unités par paquet vendu. LDB 62 l.113 */
 export const lotsDeLObjet = (i: Pick<ItemInstance, 'qty'>, t: Pick<TrappingData, 'categorie' | 'packSize'>): number => unitesDeLObjet(i) / unitesDuLot(t);
 
 /** La valeur d'un objet en sous de cuivre : son prix listé (`prixListeDeLObjet`), pour ses lots (`lotsDeLObjet`) ;
- *  0 sans prix. LDB 62 l.115 */
+ *  0 sans prix. LDB 62 l.113 */
 export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   const fiche = entreeDe('trappings', i.trappingId, cat);
   if (i.valeurDeMarche || !fiche) return prixListeDeLObjet(i, fiche, cat);
   return prixListeDeLObjet(i, fiche, cat) * lotsDeLObjet(i, fiche);
 };
 
-/** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
+/** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.201 ; VDM 51 l.296 */
 export const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
 
 /** L'objet `i` a-t-il un prix ? Faux pour celui qui porte la monnaie de son porteur (`money`). CRB 047 l.69 */
 const aUnPrix = (i: ItemInstance, cat: Catalogue): boolean => !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0;
 
-/** Les objets de `c` qui ont un prix (`aUnPrix`), hors celui que nul ne perçoit (`objetsInapercus`). LDB 42 l.203 */
+/** Les objets de `c` qui ont un prix (`aUnPrix`), hors celui que nul ne perçoit (`objetsInapercus`). LDB 42 l.201 */
 export function objetsAPrix(c: Combatant, cat: Catalogue, encMax = Infinity): ItemInstance[] {
   const caches = objetsInapercus(c);
   return (c.items ?? []).filter((i) => i.enc <= encMax && !caches.has(i.uid) && aUnPrix(i, cat));
@@ -139,7 +140,7 @@ export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuPr
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
- *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.464 */
+ *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 63 l.214 */
 export const isRation = (it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde' | 'etat'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   itemCapability(it, 'isRations') && !(it.etat && entreeDe('etatsDObjet', it.etat.id, cat)?.repas);
 
@@ -173,7 +174,7 @@ export const partagerLeLot = (items: readonly ItemInstance[], uid: string, n: nu
 
 /** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
  *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
- *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.406 */
+ *  (`synchroniserLesPiecesRecoltees`). ZI 46 l.142 */
 export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDId, cat: Catalogue): number {
   const parUnite = (i: ItemInstance): number => (i.valeurDeMarche ? toBrass(i.valeurDeMarche) / unitesDeLObjet(i) : 0);
   const libre = enc - (c.items ?? []).filter((i) => i.recolte?.maintenue).reduce((n, i) => n + unitesDeLObjet(i), 0);

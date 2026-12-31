@@ -5,7 +5,7 @@
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique/`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`, `noyau/opsDuTrajet.ts`) se jouent sans référent.
- * MDG 15 l.244-246, l.251, l.254, l.257, l.261 ; LDB 22 ; LDB 75 l.11
+ * MDG 79 l.164-166, l.171, l.174, l.177, l.181 ; LDB 22 ; LDB 75 l.11
  */
 import { renseignerSurLaCible } from './cibleDesignee';
 import { preterUnTalent } from './pretDeTalent';
@@ -171,7 +171,7 @@ export interface ContexteDuMonde {
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
-  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 05 l.488 */
+  /** Les ops de la liste ont leur objet en jeu (`OpsCtx.objet`) : `applyOps` y répare. VDM 33 l.256 */
   surObjet?: boolean;
   ouvrage?: PorteurDuFlow['ouvrage'];
   des?: ReadonlyMap<string, number>;
@@ -517,7 +517,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   const standing = Number(step.meta?.standing);
   const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
-  return entree({ nature: 'statutDeSource', source: dataLabel(sources.find((x) => x.id === chosen)?.label, chosen), standing });
+  return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });
 }
 
 /** L'Entreprise de l'établissement `ref` rachetée : le double de son coût de référence (`coutDeReference`) crédité à ses
@@ -602,7 +602,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   }
 }
 
-/** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.118 */
+/** La valeur en jeu de chaque trait du lieu qu'une table ajoute à son dé (`modDuLieu`). DSLF 084 l.13-22 ; LDB 23 l.116 */
 const TRAITS_DU_LIEU: Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, (place: MapPlace, s: Jeu & CatalogueDeLaPartie) => number | undefined> = {
   presenceDuGuet,
   taille: (place, s) => tailleDuLieu(place, conditionCtxDe(s)),
@@ -650,12 +650,12 @@ function tirageAuLieu(get: Get, tableId: string, heroId: string, des: ContexteDu
   return tire(second);
 }
 
-/** La table des experts d'un lieu. LDB 23 l.118-122 ; CRB 048 l.88-94 */
+/** La table des experts d'un lieu. LDB 23 l.116-120 ; CRB 048 l.88-94 */
 const TABLE_DES_EXPERTS = 'experts' satisfies IdsParEspace['tables.json'];
 
 /** Le héros `heroId` connaît l'expert de l'op `o`, à la place du précédent : sa `personne`, nommée aux dés tombés
  *  (`expertNomme`), ou, sans elle, celui de la rangée tirée sur `TABLE_DES_EXPERTS` ; beau parleur sous `trompeur`.
- *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.118-126 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
+ *  Rend les entrées du journal, ou le dé qui manque. LDB 23 l.116-124 ; CRB 048 l.88-90 ; LSS 41 l.85 ; #7589 */
 function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertTrouve' }>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] | DemandeDe {
   const hero = membreParId(get(), heroId);
   if (!hero || hero.dead) return [];
@@ -677,9 +677,15 @@ function connaitreUnExpert(get: Get, set: Set, o: Extract<GameOp, { op: 'expertT
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
  *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`) et sa conséquence pour elle (`PorteurDeLaRangee.referent`), ou la rangée entière jouée pour ce héros
  *  (`jouerLaRangee`) sous la cible `heros`, sans table sur celle de ses Événements (`tableDuHeros`), pour un autre participant vivant de l'interlude sous `autreHeros`, tiré au dé
- *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul. Lustria 87 l.51 ; ADE3 18 l.31 ;
+ *  (clé `cleDeDe(0, 'autreHeros')`) quand ils sont plusieurs, rien quand il est seul ; sous `chance`, un d100 (clé `cleDeDe(0, 'chance')`) en décide d'abord. Lustria 87 l.51 ; ADE3 18 l.31 ;
  *  DSLF 060 l.27 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  if (o.chance !== undefined) {
+    const cle = cleDeDe(0, 'chance');
+    const de = ctx.des?.get(cle);
+    if (de === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: { n: 1, sides: 100 }, libelle: t('op.parChance.de', { chance: o.chance }) });
+    if (de > o.chance) return [];
+  }
   const vise = garanti(ctx.heros()[0], o.op, 'héros visé');
   const autres = get().party.filter((h) => h.id !== vise && !h.dead && get().interlude?.perHero[h.id]);
   const cleDuHeros = cleDeDe(0, 'autreHeros');

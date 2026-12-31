@@ -11,6 +11,7 @@ import { flowEffects } from '../../engine/flowCore';
 import { entreeDeConsequencePerdue } from '../../engine/journal';
 import { sansVoix } from '../../engine/voix';
 import { t } from '../../i18n';
+import type { PriereTenue } from '../monde/ai/contrat';
 import { acteurOuPnjDeScene } from '../monde/sceneNpc';
 
 type EtatEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -42,9 +43,13 @@ const soinsTenus = (s: EtatEnJeu, id: string): ScheduledEffect[] =>
 export const sourcesDesSoinsTenus = (s: EtatEnJeu, id: string): EffectSource[] =>
   soinsTenus(s, id).flatMap(({ flow }) => (flow ? flowEffects(flow) : []).flatMap((e) => (e.type === 'ops' && e.source ? [e.source] : [])));
 
+/** Les prières que tient `id`. LDB 43 l.97 */
+export const prieresTenues = (s: EtatEnJeu, id: string): PriereTenue[] =>
+  soinsTenus(s, id).flatMap(({ flow, executeAt, interruptible }) => (interruptible?.priere
+    ? [{ cibleId: interruptible.entre[0], ops: (flow ? flowEffects(flow) : []).flatMap((e) => (e.type === 'ops' ? e.ops : [])), rounds: executeAt - s.gameTime }] : []));
+
 /** Les minutes de prière qui restent à `id`, 0 quand il ne prie pas. LDB 43 l.97 */
-export const minutesDePriere = (s: EtatEnJeu, id: string): number =>
-  Math.max(0, ...soinsTenus(s, id).flatMap((e) => (e.interruptible?.priere ? [e.executeAt - s.gameTime] : [])));
+export const minutesDePriere = (s: EtatEnJeu, id: string): number => Math.max(0, ...prieresTenues(s, id).map(({ rounds }) => rounds));
 
 /** Dit au journal le soin interrompu de l'entrée `e`. LDB 43 l.20, l.97 */
 export function direLeSoinPerdu(get: Get, { flow }: ScheduledEffect): void {

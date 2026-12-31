@@ -21,8 +21,8 @@ export function retirerCeQuiCache(el: HTMLElement): void {
 }
 
 /** Repasse sur le pion `el` du calque `calque`, posé sur `sol` à la case `pos`, ce qui s'y dresse devant lui
- *  (`SolDuCombat.devant`), à demi (`.devant`, `pions.css`), sans couvrir sa jauge ni sa marque d'actif. */
-export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLElement, c: CombattantProjete, echelle: number, cle: string): void {
+ *  (`SolDuCombat.devant`), à demi, à peine s'il est `actif` (`.devant`, `pions.css`), sans couvrir sa jauge ni sa marque d'actif. */
+export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLElement, c: CombattantProjete, echelle: number, cle: string, actif: boolean): void {
   const [x, y, z] = c.pos!;
   const { largeur, hauteur } = empriseDeLaFigurine(c);
   const [px, py] = [Number(el.dataset.px), Number(el.dataset.py)];
@@ -41,6 +41,7 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
     calque.append(cadre);
   }
   if (avant?.dessin !== dessin) poserLeDessin(cadre, auxIdsPropres(dessin, cle));
+  cadre.classList.toggle('de-l-actif', actif);
   devantures.set(el, { cadre, dessin });
   cadre.setAttribute('viewBox', `${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}`);
   const tete = (hauteur - CADRE_SOUS_LE_PIED - hauteurDeLaFigurine(c)) * echelle;

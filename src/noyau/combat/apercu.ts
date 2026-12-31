@@ -1,4 +1,5 @@
 import type { Jeu } from '../etat';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Get } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
@@ -66,7 +67,7 @@ export interface AttackPreview extends Pick<CibleMesuree, 'sources'> {
   modsDR?: LigneDeDR[];
   /** Difficulté du jet d'attaque, POSÉE À LA SOURCE — LDB 13 l.118 : « Lors d'un Combat, les Difficultés
    *  sont supposées être au niveau Intermédiaire (+0). » L'affichage la rend, il ne la devine pas.
-   *  Quand des circonstances en composent un autre palier (`LDB 14 l.91-96`), c'est le monteur —
+   *  Quand des circonstances en composent un autre palier (`LDB 14 l.89-94`), c'est le monteur —
    *  jamais l'affichage — qui la DÉRIVE, et `difficultyParts` en porte la composition. */
   difficulty: Difficulty;
   /** Modificateur RÉEL des circonstances quand il ne tombe sur AUCUN cran de l'échelle
@@ -98,7 +99,7 @@ export function previewAttack(
   const mpt = sceneMetresPerTile(s.scene);
   // `weapon` : l'arme que le JET lira (`attackWeaponOf`, `armeDeLaGratuite`) ; absente = arme tirée.
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
-  const weapon = opts?.weapon ?? firedWeapon(resolveTrapping, get().scene, attacker, target, opts?.weaponUid, battle?.combatants, opts?.harpoonRopeCut, undefined, catalogueDu(get()));
+  const weapon = opts?.weapon ?? firedWeapon(resolveTrapping, get().scene, attacker, target, opts?.weaponUid, battle?.combatants, opts?.harpoonRopeCut, undefined, catalogueDu(get()), false, voileDuLieu(get(), attacker));
   const kind: 'melee' | 'distance' = weapon.type === 'distance' ? 'distance' : 'melee';
   const dist = distanceDeLAttaque(s, attacker, target, weapon, catalogueDu(get()));
   // Estimation de dégâts (R4) : dégâts d'arme (Force incluse).
@@ -113,7 +114,7 @@ export function previewAttack(
   const inRange = kind === 'distance' ? (rangeM != null && rangeBandId(dist, rangeM, mpt, attacker, target, catalogueDu(get()), reglesIgnorees(attacker, weapon, catalogueDu(get()))) != null) : aLAllonge;
   // Ligne montée par le MONTEUR CANONIQUE (#1153) : base de combat NUE, composantes fondues dans la
   // valeur (lignes volatiles de Caractéristique — issue #202 — et mods de Test char-qualifiés) en
-  // chips, PALIER composé par les circonstances (LDB 14 l.91-96) et MÊME écrêtage que le jet
+  // chips, PALIER composé par les circonstances (LDB 14 l.89-94) et MÊME écrêtage que le jet
   // (`clampTarget`). La Difficulté RENDUE est celle du monteur, jamais celle déclarée à l'entrée.
   const oppose = kind === 'melee' && !!quiDefend(s, attacker, target);
   const monter = (vise?: { location?: HitLocation; emplacement?: DerivationDeTouche['emplacement'] }, solde?: number) => {
@@ -198,14 +199,14 @@ export function ligneDeDefense(
 }
 
 /** Ce qui se lance : la Prière, la lecture d'un parchemin, le Sort sans Test d'un anneau, ou l'Incantation et son NI `ni`.
- *  LDB 40 l.13 ; LDB 46 l.24 ; ADE II 04 l.420, l.459 */
+ *  LDB 40 l.13 ; LDB 46 l.24 ; ADE II 21 l.418, l.457 */
 export const libelleDuLancement = (spell: SpellLike, ni: number | null): string =>
   castInfoIsPrayer(spell) || ni === null ? tr('cf.libelleDeLaPriere') : estUneRune(spell) ? tr('cf.libelleDeLaFrappe') : !spell.lecture ? tr('cf.libelleDuSort', { ni })
     : tr('sansTest' in spell.lecture ? 'cf.libelleSansTest' : 'cf.libelleDeLaLecture');
 
 /** Pré-jet d'INCANTATION (même rôle que previewAttack/previewDefense) : la ligne du jet `p` de `lanceur` sur `cible`, montée
  *  par le monteur canonique sur le contexte que le jet lit (`jetNaturelDIncantation`). Avant le dé (`jete` faux), les Vents
- *  Tourbillonnants n'y entrent que révélés. LDB 46 l.123-125, l.179-189 */
+ *  Tourbillonnants n'y entrent que révélés. LDB 46 l.126-128, l.182-192 */
 export function previewCast(
   s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean } | null, cat: Catalogue,
 ): Pick<RollLineParts, 'base' | 'mods' | 'difficulty' | 'target' | 'clamped' | 'sources'> & { modsDR?: LigneDeDR[] } {

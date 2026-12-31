@@ -1,5 +1,5 @@
 /**
- * Risques d'incantation & Focalisation (LDB 46 l.26-32, l.125, l.130, l.140, l.150-152) :
+ * Risques d'incantation & Focalisation (LDB 46 l.26-32, l.128, l.133, l.143, l.153-155) :
  * spécialisation par Vent, maladresse de Focalisation élargie, « Repousser les
  * Vents » (−1 DR/PA d'armure portée), Avantage sur l'Incantation (pas la
  * Focalisation).
@@ -92,7 +92,7 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
   });
 });
 
-describe('Focalisation — maladresse élargie (l.140)', () => {
+describe('Focalisation — maladresse élargie (l.143)', () => {
   it('un échec se terminant par 0 (non-double) est une Maladresse ; un échec quelconque non', () => {
     // FM 45 + 10 → valeur 55. roll 90 (échec, finit par 0) → fumble ; roll 87 (échec) → non.
     const c = wiz();
@@ -110,12 +110,12 @@ describe('Focalisation — maladresse élargie (l.140)', () => {
   });
 });
 
-describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () => {
-  const mailles: ItemInstance = { uid: 'a1', name: 'Chemise de mailles', subType: 'mailles', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [{ id: 'flexible' }] } as never; // LDB 63 l.50
+describe('« Repousser les Vents » — armure portée (LDB 46 l.153-155)', () => {
+  const mailles: ItemInstance = { uid: 'a1', name: 'Chemise de mailles', subType: 'mailles', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [{ id: 'flexible' }] } as never; // LDB 63 l.48
   const cuir: ItemInstance = { uid: 'a2', name: 'Veste de cuir', subType: 'cuir-souple', kind: 'armor', enc: 1, equipped: true, pa: 1, locs: ['corps'], qualities: [] } as never;
   const chaosArmour: ItemInstance = { uid: 'a3', name: 'Armure du Chaos', subType: 'armure-du-chaos', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
   const plastron: ItemInstance = { uid: 'a4', name: 'Plastron de cuir', subType: 'cuir-bouilli', kind: 'armor', enc: 2, equipped: true, pa: 2, locs: ['corps'], qualities: [] } as never;
-  it('−1 DR par PA sur la Localisation la mieux protégée : PA cumulés à la Localisation, cuir souple compris (LDB 63 l.50, l.60)', () => {
+  it('−1 DR par PA sur la Localisation la mieux protégée : PA cumulés à la Localisation, cuir souple compris (LDB 63 l.48, l.58)', () => {
     expect(armourCastDRPenalty(wiz(), undefined, undefined, CATALOGUE)).toBe(0);
     expect(armourCastDRPenalty(wiz({ items: [mailles, cuir] }), undefined, undefined, CATALOGUE)).toBe(3);
     expect(armourCastDRPenalty(wiz({ items: [plastron, cuir] }), undefined, undefined, CATALOGUE)).toBe(3);
@@ -137,7 +137,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
     expect(armourCastDRPenalty(sorcier, 'metal', undefined, CATALOGUE)).toBe(1);
     expect(armourCastDRPenalty(sorcier, 'metal', [armureDuTest], CATALOGUE)).toBe(0);
   });
-  describe('Sorcier du Chaos et armure du Chaos (VDM 02 l.169 ; WBM 14 l.5)', () => {
+  describe('Sorcier du Chaos et armure du Chaos (VDM 10 l.169 ; WBM 14 l.5)', () => {
     const CHAOTIQUE = { talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }] };
     it('exempte le porteur du Talent Magie du Chaos', () => {
       expect(armourCastDRPenalty(wiz({ items: [chaosArmour], ...CHAOTIQUE }), undefined, undefined, CATALOGUE)).toBe(0);

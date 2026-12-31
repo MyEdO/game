@@ -36,7 +36,7 @@ export const drsMedians = memoParIdentite((cat: Catalogue) => {
 export const chanceDeLOppose = (attaque: number, defense: number): number =>
   !Number.isFinite(attaque) || !Number.isFinite(defense) ? 0.5 : Math.max(0.1, Math.min(0.95, 0.5 + (attaque - defense) / 200));
 
-/** La chance approchée qu'un contact de `auteur`, sans arme, passe la meilleure défense de `cible`. LDB 46 l.103-105 */
+/** La chance approchée qu'un contact de `auteur`, sans arme, passe la meilleure défense de `cible`. LDB 46 l.106-108 */
 export const chanceAuContact = (auteur: Combatant, cible: Combatant, cat: Catalogue): number =>
   chanceDeLOppose(effectiveChar(auteur, 'capacite-de-combat', cat), Math.max(effectiveChar(cible, 'capacite-de-combat', cat), effectiveChar(cible, 'agilite', cat)));
 

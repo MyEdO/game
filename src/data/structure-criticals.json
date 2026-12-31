@@ -9,7 +9,7 @@
   "source": {
     "book": "aux-armes",
     "page": 121,
-    "note": "AA 10 l.116"
+    "note": "AA 77 l.24"
   },
   "entries": [
     {
@@ -17,8 +17,26 @@
       "max": 35,
       "id": "ebrechee",
       "label": "Ébréchée",
-      "blessures": 0,
-      "trivial": true,
+      "blessures": "triviale",
+      "victimes": [
+        {
+          "places": [
+            "dessus",
+            "couvert"
+          ],
+          "auHasard": true,
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "bonusOf": "endurance"
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      ],
       "note": "Choisissez au hasard un seul Personnage qui se trouve sur la Structure ou l'utilise comme couvert. Il est frappé par des débris volant dans les airs et subit une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même."
     },
     {
@@ -27,6 +45,41 @@
       "id": "secouee",
       "label": "Secouée",
       "blessures": 1,
+      "victimes": [
+        {
+          "places": [
+            "dessus"
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "facile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "surpris"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
       "note": "Tous ceux qui se trouvent sur la Structure sont remués par l'impact. Tous les Personnages qui se trouvent sur ou dans la Structure doivent réussir un Test d'Athlétisme Facile (+40) sous peine de recevoir un État Surpris."
     },
     {
@@ -35,6 +88,7 @@
       "id": "percee",
       "label": "Percée",
       "blessures": 1,
+      "couvertPerdu": "unCran",
       "note": "Une petite brèche s'est ouverte dans la Structure. Cela amoindrit sa capacité à fournir un couvert, donc une Structure qui fournissait une pénalité de Couvert Complexe (–10) ne fournirait à présent plus qu'une pénalité de Couvert Intermédiaire (+0)."
     },
     {
@@ -43,6 +97,41 @@
       "id": "ebranlee",
       "label": "Ébranlée",
       "blessures": 2,
+      "victimes": [
+        {
+          "places": [
+            "dessus"
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
       "note": "Tous ceux qui se trouvent sur la Structure sont remués par l'impact. Tous les Personnages qui se trouvent sur ou dans la Structure doivent réussir un Test d'Athlétisme Accessible (+20) sous peine de recevoir un État À Terre."
     },
     {
@@ -51,6 +140,24 @@
       "id": "pluie-d-echardes",
       "label": "Pluie d'échardes",
       "blessures": 2,
+      "victimes": [
+        {
+          "places": [
+            "dessus",
+            "couvert"
+          ],
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "bonusOf": "endurance"
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      ],
       "note": "Tous les Personnages qui se trouvent sur la Structure ou l'utilisent comme couvert sont frappés par des débris volant dans les airs et subissent une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même."
     },
     {
@@ -59,6 +166,42 @@
       "id": "effondrement-partiel",
       "label": "Effondrement partiel",
       "blessures": 3,
+      "victimes": [
+        {
+          "places": [
+            "dessus"
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "appui": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "limiteReduite": true,
       "note": "Une partie importante de la Structure s'écroule. Les Personnages qui se trouvent sur ou dans la Structure doivent réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de chuter comme décrit dans le Livre de Règles WFJDR. La Limite d'Encombrement de la Structure est réduite de moitié et si toute pièce d'artillerie (ou autre équipement lourd) a à présent un ENC qui dépasse la Limite d'Encombrement de la Structure, elle en tombe et n'est plus utilisable avant d'être réparée."
     },
     {
@@ -67,6 +210,24 @@
       "id": "enfoncee",
       "label": "Enfoncée",
       "blessures": 3,
+      "victimes": [
+        {
+          "places": [
+            "dessus"
+          ],
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "bonusOf": "endurance"
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      ],
+      "couvertPerdu": "tout",
       "note": "Un énorme trou s'ouvre dans la Structure. Les Personnages qui se trouvent sur ou dans la Structure sont frappés par des débris volant dans les airs et subissent une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même. La Structure ne fournit plus de couvert à ceux qui sont dessus ou dedans."
     },
     {
@@ -74,8 +235,72 @@
       "max": null,
       "id": "effondrement",
       "label": "Effondrement",
-      "blessures": null,
-      "destroyed": true,
+      "blessures": "detruite",
+      "victimes": [
+        {
+          "places": [
+            "couvert"
+          ],
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "bonusOf": "endurance"
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        {
+          "places": [
+            "dessus"
+          ],
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "appui": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "places": [
+            "dessus"
+          ],
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "blessuresRestantes": true
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      ],
       "note": "La Structure entière s'écroule. Les Personnages qui l'utilisaient comme couvert sont frappés par des débris volant dans les airs et subissent une quantité de Dégâts égale au Bonus d'Endurance de la Structure elle-même. Les Personnages qui se trouvent sur ou dans la Structure doivent effectuer un Test d'Athlétisme Intermédiaire (+0) pour savoir s'ils chutent puis subir des Dégâts comme s'ils avaient été touchés par une arme avec une Force égale aux Blessures restantes de la Structure. Toute pièce d'artillerie (ou autre équipement lourd) tombe de la Structure et n'est plus utilisable avant d'être réparée."
     }
   ]

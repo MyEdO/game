@@ -41,7 +41,7 @@ export function sizeFootprint(size: SizeCategory | undefined = undefined, cat: C
 }
 
 /** Côté N de l'empreinte d'une ENTITÉ — accesseur UNIQUE qui DÉCOUPLE l'empreinte de grille de la Taille
- *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 12, qui occupe N cases sans
+ *  créature : `footprint` explicite (objet à empreinte propre — un NAVIRE, MDG 54-58, qui occupe N cases sans
  *  être une créature) prime ; sinon dérivée de la Taille créature (`size`). Un navire n'a donc PAS de `size`
  *  (→ aucune Peur de Taille / Piétinement / ×Dégâts) tout en occupant ses cases. */
 export function footprintN(c: { size?: SizeCategory; footprint?: number }, cat: Catalogue = catalogueDuProcessus()): number {
@@ -55,7 +55,7 @@ export function rayonDuCorps(c: { size?: SizeCategory; footprint?: number }, mpt
 }
 
 /** Le rayon (m) du corps d'un personnage de scène, celui de son combattant (`rayonDuCorps`). */
-export const rayonDeLEntite = (ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
+export const rayonDeLEntite = (ent: Partial<SceneEntity>, mpt: number, cat: Catalogue = catalogueDuProcessus()): number =>
   rayonDuCorps({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, mpt, cat);
 
 /** Tuiles occupées par une empreinte carrée de côté `n` ancrée en `pos` (coin NO). Renvoie n×n tuiles. */
@@ -124,18 +124,18 @@ function empreinteDeLaFiche(ent: Pick<SceneEntity, 'vehicule' | 'engin'>, cat: C
 }
 
 /** Le côté de l'empreinte d'un corps de scène (`footprintN`), celui de son combattant. */
-export const coteDeLEmpreinte = (ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+export const coteDeLEmpreinte = (ent: Partial<SceneEntity>, cat: Catalogue = catalogueDuProcessus()): number =>
   footprintN({ size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
 
 /** Les cases d'une entité de scène : l'empreinte dérivée au cap pour un DÉCOR (`propFootTiles`, la
  *  couture unique de la marchabilité et de la ligne de vue), sinon le carré de `coteDeLEmpreinte`. */
-export function entiteFootTiles(ent: SceneEntity, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+export function entiteFootTiles(ent: EntitePosee, mpt: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   if (ent.kind === 'prop') return propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat);
   return footprintTiles(ent.pos, coteDeLEmpreinte(ent, cat));
 }
 
 /** Le plus fort Degré d'Exposition à la Corruption des décors de `scene` ; avec un `corps`, de ceux dont il occupe une
- *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 04 l.511 ; MyEdO/game#5215 */
+ *  case ou une case voisine, à son étage, les `contenus` tus. LDB 19 l.40 ; VDM 27 l.258 ; MyEdO/game#5215 */
 export function expositionDesDecors(scene: Scene, corps: Corps | null, cat: Catalogue = catalogueDuProcessus(), contenus: readonly string[] = []): ExposureLevel | null {
   const mpt = sceneMetresPerTile(scene);
   const voisin = (e: SceneEntity): boolean => !corps || ((e.z ?? 0) === (corps.pos.z ?? 0)
@@ -213,6 +213,29 @@ export function ecartDesCorps(scene: Scene, a: Corps, b: Corps, cat: Catalogue):
 export const distanceAuSol = (scene: Scene | null, a: Corps, b: Corps, cat: Catalogue = catalogueDuProcessus()): number =>
   scene?.deplacement === 'libre' ? ecartDesCorps(scene, { ...a, pos: { ...a.pos, h: 0 } }, { ...b, pos: { ...b.pos, h: 0 } }, cat)
     : footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+
+/** Le rectangle (centre, demi-côtés, dans l'unité du plan) du corps du décor `ent` au déplacement libre. */
+export function rectDuDecor(ent: Pick<SceneEntity, 'pos' | 'decor' | 'facing' | 'biaisDeg' | 'calage'>, mpt: number, cat: Catalogue): { x: number; y: number; demiW: number; demiH: number } {
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, cat), ent, mpt);
+  return { ...ancreDuDecor(ent, mpt, cat), demiW: w / 2, demiH: h / 2 };
+}
+
+/** Une entité posée, de sa seule place à l'entité entière. */
+export type EntitePosee = Pick<SceneEntity, 'pos'> & Partial<SceneEntity>;
+
+/** La distance au sol de `pos` au corps de l'entité `ent`, dans l'unité du plan : à la plus proche de ses cases
+ *  (`entiteFootTiles`) ; au déplacement libre, au corps d'un personnage (`distanceAuSol`), à ce dont le rectangle d'un décor
+ *  (`rectDuDecor`) dépasse un homme. LDB 15 l.12 */
+export function distanceALEntite(scene: Scene | null, pos: Pt, ent: EntitePosee, cat: Catalogue = catalogueDuProcessus()): number {
+  const mpt = sceneMetresPerTile(scene);
+  if (scene?.deplacement === 'libre' && ent.kind === 'prop') {
+    const { x, y, demiW, demiH } = rectDuDecor(ent, mpt, cat), homme = porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene));
+    const audela = (ecart: number, demi: number) => Math.max(0, Math.abs(ecart) - Math.max(0, demi - homme));
+    return Math.hypot(audela(pos.x - x, demiW), audela(pos.y - y, demiH));
+  }
+  if (ent.kind === 'prop') return Math.min(...propFootTiles(ent.decor?.id, ent.pos, ent, mpt, cat).map((t) => chebyshev(pos, t)));
+  return distanceAuSol(scene, { pos }, { pos: ent.pos, size: entitySize(ent, cat), footprint: empreinteDeLaFiche(ent, cat) }, cat);
+}
 
 /** La `pos` de `c` n'est-elle qu'une ancre, sa géométrie étant celle de la scène : une structure de siège (ses arêtes), un
  *  navire sur ses ponts (leurs cloisons) ? */
@@ -316,7 +339,7 @@ export function distanceDeContact(scene: Scene | null, a: Combatant, b: Combatan
 export const aPorteeDeMelee = (scene: Scene | null, c: Combatant, cible: Combatant, cat: Catalogue): boolean =>
   c.weapons.some((w) => w.type === 'melee' && distanceDeContact(scene, c, cible, cat) <= reachTiles(w, echelleDe(scene)));
 
-/** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.163-164 */
+/** La portée du contact dans l'unité du plan de `scene` : une case sur une grille. LDB 15 l.12 ; LDB 62 l.161-162 */
 export function porteeDuContact(scene: Scene | null): number {
   const echelle = echelleDe(scene);
   return estContinue(echelle) ? reachTiles(null, echelle) : 1;
@@ -336,6 +359,6 @@ export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number
   return sol === null ? null : { ...p, z: espace.pointA(p, sol).z };
 }
 
-/** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.163-164 */
+/** Deux combattants sont-ils au contact (`distanceDeContact`) ? LDB 13 l.114 ; LDB 62 l.161-162 */
 export const auContact = (scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
   distanceDeContact(scene, a, b, cat) <= porteeDuContact(scene);

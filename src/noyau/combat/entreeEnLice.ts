@@ -6,7 +6,7 @@ import { isOutOfAction } from '../../engine/conditions';
 import { jaugesTenues } from '../../engine/jauges';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
-import { gaterLaPoudreAuDebutDuCombat, stampEnvWeatherAtCombatStart } from './meteo';
+import { gaterLaPoudreAuDebutDuCombat, estamperLeCiel } from './meteo';
 import { ouvrirLaPhaseDInitiative, rangerLesRenforts } from './initiativeDeCombat';
 
 /** Le puits de journal des évènements de l'entrée en combat et du Round 1. */
@@ -15,15 +15,15 @@ export const auJournalDuCombat = (get: Get) => (entree: EntreeDuJournal, c?: Com
   vivante.log = prolonger(get(), vivante.log, [ev('detail', entree, c?.id)]);
 };
 
-/** Le combat commence pour les combattants `ids` : leurs jauges remises, leurs effets « début de combat », le temps du lieu sur eux
- *  et sur leur poudre. EW 18 l.9 ; EDOC 08 l.82 ; MDG 13 l.185 */
+/** Le combat commence pour les combattants `ids` : leurs jauges remises, leurs effets « début de combat », le ciel du lieu sur eux
+ *  et sur leur poudre. EW 18 l.9 ; EDOC 052 l.35 ; MDG 63 l.26 */
 export function commencerLeCombatDe(get: Get, set: SetFn, ids: readonly string[]): void {
   const { battle, catalogue } = get();
   if (!battle) return;
   const entrants = battle.combatants.filter((c) => ids.includes(c.id));
   for (const c of entrants) for (const { id, remiseAuCombat } of c.jauges ? jaugesTenues(c, catalogue) : []) if (remiseAuCombat) delete c.jauges![id];
   emitCombatEvent('onCombatStart', { get, set, battle, sink: auJournalDuCombat(get), audience: entrants.filter((c) => !isOutOfAction(c, catalogue)) });
-  stampEnvWeatherAtCombatStart(get, set, ids);
+  estamperLeCiel(get, set, ids);
   gaterLaPoudreAuDebutDuCombat(get, set, ids);
 }
 

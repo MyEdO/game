@@ -18,7 +18,9 @@ import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } f
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
 import { etatsDesCritiques, remettreLaPiece, synchroniserLesEtatsNavals } from '../../engine/shipCritical';
-import type { Combatant, NavalTraitRef } from '../../engine/types';
+import type { Combatant, LigneDeDR, NavalTraitRef } from '../../engine/types';
+import { RULE_REF } from '../../engine/ruleRefs';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, EtatObserve, Jeu } from '../etat';
 import { fixerLUsureDuMateriel } from '../incendieDeCoque';
@@ -27,7 +29,8 @@ import { touchActors } from '../combatOrParty';
 import { faitsDesVivres, navireVise } from '../navireOps';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
-import { navireIntact } from '../../engine/seaVoyage';
+import { foulingEffects } from '../../engine/seaNavigation';
+import { navireIntact, sommeDesModificateurs } from '../../engine/seaVoyage';
 
 /** Notifie les abonnés d'une mutation IN-PLACE d'un membre de `party` (héros/`diseases`) — les
  *  appliers de maladie de mer (Scorbut, Mal de mer, Tonneau d'eau) mutent `hero` par référence
@@ -42,7 +45,7 @@ export function touchParty(get: Get, set: Set): void {
  * faits dits sur la coque. Le facteur de Moral du dernier jour (constats `disette`, `famine` et `vivreSeul` de
  * `crew-morale.json`) se note au prochain recalcul, à la place de celui d'un jour précédent ; le repas
  * de chaque jour écrit le régime de bord de l'équipage collectif (`noterLeRepas`). `provisions` absent : aucune
- * consommation. MDG 14 l.143, l.156, l.166, l.171, l.179, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
+ * consommation. MDG 74 l.13, l.26, l.36, l.41, l.49, MDG 75 l.29-31, MDG 76 l.5, l.29 ; #245 ; #1652 ; #4058 ; #4243
  */
 export function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJournal[] {
   const { vessel, gameTime: now, catalogue } = get();
@@ -76,7 +79,7 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.649, l.690, l.708-716 ; MSRC 7 l.117 ; DPG 30 l.117 ; SYL 09 l.137 */
+/** MDG 69 l.15, MDG 70 l.41, l.58-66 ; MSRC 30 l.13 ; DPG 30 l.117 ; SYL 09 l.137 */
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions' | 'jauges' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
@@ -91,7 +94,7 @@ export const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 export const VOIE_D_EAU = 'voie-d-eau';
 
 /** Les Blessures critiques `criticals` du navire `vessel`, et sur sa coque les États que posaient les Critiques réparés :
- *  rend leur retrait. MDG 13 l.668-674, l.738-742 ; MDG 15 l.305 */
+ *  rend leur retrait. MDG 70 l.19-25, l.87-91 ; MDG 80 l.43 */
 export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVessel, criticals: string[]): Applique {
   const pieces = structuredClone(vessel.pieces);
   for (const cle of critiquesReparees(vessel.criticals, criticals)) remettreLaPiece({ postes: pieces }, cle, get().catalogue);
@@ -112,7 +115,7 @@ export function fixerLesCritiquesDuNavire(get: Get, set: Set, vessel: CampaignVe
   return leves;
 }
 
-/** Les Critiques d'`avant` que le registre `apres` n'a plus, chacun compté. MDG 13 l.690 */
+/** Les Critiques d'`avant` que le registre `apres` n'a plus, chacun compté. MDG 70 l.41 */
 function critiquesReparees(avant: readonly string[] | undefined, apres: readonly string[]): string[] {
   const restent = [...apres];
   return (avant ?? []).filter((cle) => {
@@ -129,7 +132,7 @@ const ouvragesDesCritiques = (ouvrages: Combatant['reparationsEnCours'], critica
 };
 
 /** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus ; un État qui ne se cumule
- *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 13 l.668-674, l.738-742 ; EDOC 07 l.274, l.343 */
+ *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 70 l.19-25, l.87-91 ; EDOC 044 l.93, EDOC 047 l.34 */
 function leverLesEtatsRepares(coque: Combatant, avant: readonly string[] | undefined, apres: readonly string[], cat: Catalogue): Applique {
   const restants = etatsDesCritiques(apres, cat);
   return [...etatsDesCritiques(avant, cat)].flatMap(([id, pions]) => {
@@ -148,7 +151,7 @@ export function rechargerLesAvariesDuNavire(hull: Combatant, vessel: CampaignVes
   if (vessel.effets) hull.activeEffects = structuredClone(vessel.effets);
 }
 
-/** Les Blessures critiques `criticals` de `coque`, au combat comme au trajet. MDG 13 l.690 */
+/** Les Blessures critiques `criticals` de `coque`, au combat comme au trajet. MDG 70 l.41 */
 export function fixerLesCritiquesDeLaCoque(get: Get, set: Set, coque: Combatant, criticals: string[]): Applique {
   const { battle, vessel, catalogue } = get();
   if (!battle && vessel && estLeNavireDeCampagne(coque, vessel)) return fixerLesCritiquesDuNavire(get, set, vessel, criticals);
@@ -181,13 +184,28 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   return { vessel, hull };
 }
 
+/** Ce que la carène du navire `vessel` retire à la minute `now` à son M, à sa Manœuvre et à ses Tests de Navigation : ses Salissures,
+ *  et les modificateurs que ses événements de bord y ont posés. MDG 62 l.40-49 ; MDG 79 l.72, l.74, l.91. PUR. */
+export function careneDuNavire(vessel: Pick<CampaignVessel, 'fouling' | 'modificateurs'> | null | undefined, now: number, cat: Catalogue): NonNullable<Combatant['carene']> {
+  const { mMod, manDR, navDR } = foulingEffects(vessel?.fouling?.niveau ?? 0, cat);
+  const pose = (axe: 'm' | 'manDR') => sommeDesModificateurs(vessel?.modificateurs, now, axe);
+  return { m: mMod + pose('m'), manDR: manDR + pose('manDR'), navDR };
+}
+
+/** Ce que la carène du navire de campagne retire à un Test de Navigation. MDG 62 l.49 */
+export const drDeLaCarene = (get: Get): LigneDeDR[] => {
+  const { vessel, gameTime, catalogue } = get();
+  const { navDR } = careneDuNavire(vessel, gameTime, catalogue);
+  return navDR ? [{ label: refLabel('regles', { id: 'salissures-navire' }, undefined, catalogue), famille: 'jet', dr: navDR, ref: RULE_REF['salissures-navire'] }] : [];
+};
+
 /** La coque de trajet quand le voyage porte cette instance du navire de campagne. */
 export function coqueDuNavireDeCampagne(plan: TravelPlan | null | undefined, vessel: CampaignVessel | null | undefined): Combatant | undefined {
   const coque = plan?.vehicle;
   if (estLeNavireDeCampagne(coque, vessel)) return coque;
 }
 
-/** Repèse la charge du navire de campagne sur ses coques de trajet et de bataille. MDG 12 l.70-79 */
+/** Repèse la charge du navire de campagne sur ses coques de trajet et de bataille. MDG 54 l.69-78 */
 export function peserLaCoque(get: Get): void {
   const s = get();
   for (const coque of [s.travelPlan?.vehicle, ...(s.battle?.combatants ?? [])])
@@ -226,7 +244,7 @@ export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencont
 
 const NAUFRAGE = 'naufrage';
 
-/** La coque du trajet a coulé. MDG 13 l.672 ; MSRC 07 l.40, l.103 */
+/** La coque du trajet a coulé. MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59 */
 export const aCoule = (s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>): boolean => !!s.travelPlan?.vehicle && hasCondition(s.travelPlan.vehicle, NAUFRAGE, catalogueDu(s));
 
 /** Écrit au navire de campagne, et à sa coque de trajet, les effets à l'horloge que porte la coque `coque`. HEPG 46 l.137 */

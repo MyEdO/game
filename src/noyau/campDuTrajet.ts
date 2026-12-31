@@ -2,7 +2,7 @@
  * L'ACTIVITÉ DE PLUS qu'un événement ou le camp du soir offre aux voyageurs, et le CAMP d'un trajet hors des routes : ce qui y est convenu, le
  * choix de chacun, sa bande et son bilan, puis ce que le soir y laisse : la nuit que l'Activité du camp a déjà jouée, les rations qui s'y
  * gâtent et le cru qui s'y mange, les pièges relevés au matin, et le jour de repos. Le
- * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 08 l.195 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
+ * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 054 l.16 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
  */
 import { activityById, type ActivityDef, type TravelActivityResult } from '../engine/activities';
 import { aggregateActivityOutcomes, fourrageDe, pireConsequence, guidesInferes, issueDuBilan } from '../engine/postesDEtape';
@@ -205,10 +205,10 @@ const RENONCER = 'renoncer';
 const CONVENU = 'convenu';
 
 /** Quand se tient une Activité de plus que celle de la route : au temps libre d'un événement, ou au camp du soir.
- *  EDOC 08 l.195 ; DSLF 116 l.5 */
+ *  EDOC 054 l.16 ; DSLF 116 l.5 */
 type MomentDuSupplement = 'supplement' | 'camp';
 
-/** Les Activités offertes au `moment` de l'Étape `stage` du trajet `plan`. EDOC 08 l.195 ; DSLF 116 l.5 */
+/** Les Activités offertes au `moment` de l'Étape `stage` du trajet `plan`. EDOC 054 l.16 ; DSLF 116 l.5 */
 const activitesEnPlus = (s: Jeu & { catalogue: Catalogue }, moment: MomentDuSupplement, plan: TrajetDEtape, stage: StageContext, prises: readonly string[] = []): ActivityDef[] =>
   (moment === 'camp' ? sansOuvrageEcrit(activitesDuCamp(s, plan, stage.weather), plan, prises) : activitesSurLaRoute(s, plan, stage.weather, s.catalogue).filter((def) => !issueDuBilan(def)));
 
@@ -232,7 +232,7 @@ function choixParDefautAuCamp(stage: StageContext, restants: readonly Combatant[
 
 /** Le choix de l'Activité de plus du héros des `voyageurs` qui suit ceux de `choix` (les clés déjà choisies par ceux
  *  d'avant) : chaque Activité offerte au `moment` qu'il peut tenir, une option par Compétence offerte à Pratiquer une Compétence et par
- *  gibier de la route, ou renoncer. EDOC 08 l.172, l.176, l.195 ; DSLF 116 l.5-7 */
+ *  gibier de la route, ou renoncer. EDOC 053 l.46, l.50, EDOC 054 l.16 ; DSLF 116 l.5-7 */
 function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
   const plan = trajetDEtape(s, voyageurs);
   const stage = plan?.stage;
@@ -298,7 +298,7 @@ function campConvenu(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTr
   });
 }
 
-/** Ouvre le choix de l'Activité supplémentaire de chaque héros vivant, dans la séquence en cours. EDOC 08 l.195 */
+/** Ouvre le choix de l'Activité supplémentaire de chaque héros vivant, dans la séquence en cours. EDOC 054 l.16 */
 export function ouvrirLActiviteSupplementaire(get: Get, set: Set): [] {
   const heros = voyageursEnRoute(get(), 'groupe').map((h) => h.id);
   const choix = choixDActiviteSupplementaire(get(), 'supplement', 'groupe', heros, []);
@@ -359,7 +359,7 @@ function suiteDesChoix(get: Get, moment: MomentDuSupplement, voyageurs: Voyageur
 
 /** La bande des Activités de plus que tiennent les `heros` des `voyageurs` au `moment`, à leurs `choix`, chacun
  *  à son `posteDuMoment`, et son bilan (`etapeBilanSupplementaire`), qui ne solde que les résultats neufs ; celui du camp vient même sans
- *  bande. EDOC 08 l.195 ; DSLF 116 l.5 */
+ *  bande. EDOC 054 l.16 ; DSLF 116 l.5 */
 function bandeSupplementaire(get: Get, moment: MomentDuSupplement, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep[] {
   const s = get();
   const plan = trajetDEtape(s, voyageurs);
@@ -388,7 +388,7 @@ export const GENRES_D_ETAPE = ['choixDActiviteSupplementaire', 'etapeCampConvenu
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** EDOC 08 l.195 ; EDOC 09 l.5 ; DSLF 118 l.23, l.57 ; DSLF 119 l.33, l.39 */
+    /** EDOC 054 l.16 ; EDOC 054 l.58 ; DSLF 118 l.23, l.57 ; DSLF 119 l.33, l.39 */
     etapeBilanSupplementaire: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
       const solde = solderLeBilan(get, set, voyageurs, Number(step.meta?.depuis ?? 0));
@@ -421,7 +421,7 @@ export const TABLES = {
       ecrireLEtatDEtape(set, voyageurs, (e) => (e.stage ? { ...e, stage: { ...e.stage, results: [...e.stage.results, ...rates] } } : e));
       return { insert: bandeSupplementaire(get, moment, voyageurs, heros, choix.map((c, k) => (manques.includes(heros[k]) ? RENONCER : c))) };
     },
-    /** EDOC 08 l.172, l.195 ; DSLF 116 l.5 */
+    /** EDOC 053 l.46, EDOC 054 l.16 ; DSLF 116 l.5 */
     choixDActiviteSupplementaire: (get, _set, step) => {
       if (!step.chosen) return;
       const { heros, choix: faits, moment, voyageurs } = suiteDuMeta(step);

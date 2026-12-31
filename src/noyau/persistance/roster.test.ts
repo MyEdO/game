@@ -78,7 +78,7 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
   const avecPsy = (traits: object[]): RosterEntry => ({
     ...entry('h1'),
     hero: {
-      ...hero('h1'), conditions: [{ id: ETAT_CONNU, value: 1 }], psychTraits: [...traits, { type: 'trauma' }],
+      ...hero('h1'), conditions: [{ id: ETAT_CONNU, value: 1 }], psychTraits: [...traits, { type: 'frenesie' }],
       psychState: [...traits.map((x) => ({ ...x, active: true })), peur], activeEffects: [{ id: 'baume', suppressedPsych: traits }],
     } as unknown as HerosDuRoster,
   });

@@ -22,7 +22,7 @@ import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '..
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
+import { speakerEntity, type Scene, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -52,7 +52,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeReponseDeDialogue } from './designations';
 import { sourceDeLaGraine } from './rollSeam';
 
-/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 07 l.382 */
+/** Les effets qu'une parole produit de loin ; toute autre réponse exige d'être sur place. VDM 45 l.147 */
 const EFFETS_DE_LA_PAROLE: ReadonlySet<unknown> = new Set(['setFlag', 'poserEtat', 'setObjective', 'clearObjective', 'revelerLesObjectifs', 'poserAmbition', 'journal', 'document', 'revealClue', 'discreditClue', 'endDialogue']);
 
 /** Le dialogue `d` tel qu'il se tient de loin : les réponses sans prix ni effet sur le lieu ; un nœud qui n'en garde aucune offre de se taire. */
@@ -112,7 +112,7 @@ export interface TestAnnonce {
   drCible?: number;
   /** Les chances du plus apte d'obtenir ce qu'il demande, en pour cent, quand réussir n'y suffit pas ou n'y est pas nécessaire. */
   chances?: number;
-  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 04 l.498 */
+  /** L'interlocuteur le jette (`FlowTest.interlocuteur`). ADE II 21 l.496 */
   interlocuteur?: true;
   /** Nul du groupe ne peut le tenter (`refusHorsDePortee`). */
   refus?: RaisonDuRefus;
@@ -315,13 +315,16 @@ export interface ConversationEnVue {
   reponses: ReponseEnVue[];
 }
 
+/** La scène où se tient l'interlocuteur : celle en jeu, ou celle d'où il répond à distance (`absent`). */
+export const sceneDeLInterlocuteur = (s: Pick<Jeu, 'dialogue' | 'scene'>): Scene | null | undefined =>
+  (s.dialogue?.absent === undefined ? s.scene : sceneAuteurDuRegistre(s.dialogue.absent));
+
 /** L'entité qui parle au nœud courant : celle du nœud, à défaut celle de la conversation (`speakerEntity`) ;
  *  `undefined` hors dialogue ou sans interlocuteur. */
 export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  const scene = etat?.absent === undefined ? s.scene : sceneAuteurDuRegistre(etat.absent);
-  return etat && node ? speakerEntity(scene?.entities ?? [], node, etat) : undefined;
+  return etat && node ? speakerEntity(sceneDeLInterlocuteur(s)?.entities ?? [], node, etat) : undefined;
 }
 
 /** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`), ou le héros du groupe que la

@@ -8,7 +8,7 @@
  * liste ; `LDB 16 l.117`).
  *
  * Un seul mécanisme : le délai entre deux emplois d'une manœuvre (`ManeuverDef.delaiHeures`, `CRB 115 l.374`), les ops `suppressSymptom` (`LDB 72 l.28`), `suppressTalents` (`LDB 40 l.77`, `l.79`) et
- * `suspendreLObjet` (`MSRC 04 l.211`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.487`), qui suspendent la
+ * `suspendreLObjet` (`MSRC 10 l.113`), et la dépense de Détermination contre l'ivresse (`LDB 09 l.485`), qui suspendent la
  * source ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et celle sur un État
  * porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT nommé (`suppressedCondition`).
  *
@@ -30,7 +30,7 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
  * La source `src` est-elle SUSPENDUE chez `c` par un effet actif ? `conditionId` = l'État que le mod interrogé porte,
  * quand c'en est un. Une suspension GRANULAIRE (`suppressedCondition`) n'écarte que l'État qu'elle nomme, tout autre mod
  * de la source reste émis ; une suspension PLEINE (`suppressedCondition` absent, op `suppressSymptom`) écarte tout ce
- * que la source émet ; une suspension sans `id` vaut pour toute sa catégorie (LDB 51 l.49). LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
+ * que la source émet ; une suspension sans `id` vaut pour toute sa catégorie (LDB 51 l.49). LDB 17 l.61 ; LDB 20 l.164 ; LDB 72 l.28 ; CRB 042 l.137
  */
 export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSuspendable[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
   return !!suspensionDe(c, src, conditionId);
@@ -66,18 +66,18 @@ export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | '
 export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
   !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
 
-/** Les Caractéristiques des pensées. LDB 48 l.329 (maison) */
+/** Les Caractéristiques des pensées. LDB 48 l.327 (maison) */
 const DES_PENSEES: readonly CharKey[] = ['intelligence', 'force-mentale', 'sociabilite'];
 
 /** Un effet de `c` tait-il le modificateur `valeur` au Test de la Caractéristique `key` : un malus, sur ses pensées (op
- *  `ignoreStatePenalties.pensees`) ? LDB 48 l.329 */
+ *  `ignoreStatePenalties.pensees`) ? LDB 48 l.327 */
 export const malusTu = (c: Pick<Combatant, 'activeEffects' | 'pos'>, key: CharKey | undefined, valeur: number): boolean =>
   valeur < 0 && key !== undefined && DES_PENSEES.includes(key)
   && effetsAgissants(c).some((e) => e.passive?.some((o) => o.op === 'ignoreStatePenalties' && o.pensees));
 
 /** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
  *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
- *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.77 */
+ *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 10 l.113 ; LDB 40 l.77 */
 export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }): readonly E[] {
   const poses = c.activeEffects ?? [];
   const effets = poses.some((e) => e.surPlace) ? poses.filter((e) => effetEnPlace(c, e)) : poses;
@@ -86,7 +86,7 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
 }
 
 /** Les `poses` groupées par lancer (`ActiveEffect.lancement`), une pose hors d'un lancer seule dans le sien : celles d'un
- *  même lancer se somment, les lancers entre eux se comparent. LDB 47 l.17 ; LDB 46 l.119 */
+ *  même lancer se somment, les lancers entre eux se comparent. LDB 47 l.17 ; LDB 46 l.122 */
 export function parLancement<T extends { lancement?: string }>(poses: readonly T[]): T[][] {
   const groupes = new Map<string | T, T[]>();
   for (const p of poses) groupes.set(p.lancement ?? p, [...(groupes.get(p.lancement ?? p) ?? []), p]);
@@ -134,15 +134,15 @@ export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: Ac
 export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
   effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);
 
-/** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 12 l.30 */
+/** `c` est-il privé de ses Talents et de ses Augmentations de Compétence ? AA 85 l.30 */
 export const acquisSuspendus = (c: { readonly activeEffects?: readonly Partial<Pick<ActiveEffect, 'acquisSuspendus'>>[] }): boolean => !!c.activeEffects?.some((e) => e.acquisSuspendus);
 
-/** `c` privé de ses acquis par la manœuvre `manoeuvre`, jusqu'à `avecSesAcquis`, au plus tard à la fin du Round. AA 12 l.30 */
+/** `c` privé de ses acquis par la manœuvre `manoeuvre`, jusqu'à `avecSesAcquis`, au plus tard à la fin du Round. AA 85 l.30 */
 export function sansSesAcquis<C extends Pick<Combatant, 'activeEffects'>>(c: C, manoeuvre: { id: string; label: string }): C {
   return { ...c, activeEffects: [...avecSesAcquis(c).activeEffects ?? [], { label: manoeuvre.label, bonus: 0, duration: { scale: 'rounds', left: 1 }, acquisSuspendus: true, source: { kind: 'manoeuvre', id: manoeuvre.id } }] };
 }
 
-/** `c` rendu à ses acquis. AA 12 l.30 */
+/** `c` rendu à ses acquis. AA 85 l.30 */
 export const avecSesAcquis = <C extends Pick<Combatant, 'activeEffects'>>(c: C): C => (acquisSuspendus(c) ? { ...c, activeEffects: c.activeEffects?.filter((e) => !e.acquisSuspendus) } : c);
 
 /** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
@@ -159,7 +159,7 @@ export const passifsPosesSur = (c: PorteurDePassifsPoses): GameOp[] =>
 
 const suspendLesObjets = (o: GameOp, quoi: 'magiques' | 'armure'): boolean => o.op === 'suspendreLObjet' && !!o[quoi] && !o.qualities;
 
-/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 10 l.452 */
+/** `c` a-t-il ôté l'armure qu'il porte (op `suspendreLObjet`, `armure`) ? VDM 63 l.202 */
 export const armureOtee = (c: PorteurDePassifsPoses): boolean =>
   passifsPosesSur(c).some((o) => suspendLesObjets(o, 'armure'));
 

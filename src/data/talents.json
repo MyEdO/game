@@ -10,7 +10,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 36,
-      "note": "LDB 05 l.484"
+      "note": "LDB 06 l.168"
     }
   },
   {
@@ -387,7 +387,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -482,48 +482,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "calligraphie",
-        "label": "Calligraphie"
-      },
-      {
-        "id": "cartographie",
-        "label": "Cartographie"
-      },
-      {
-        "id": "ecriture",
-        "label": "Écriture"
-      },
-      {
-        "id": "gravure",
-        "label": "Gravure"
-      },
-      {
-        "id": "icones",
-        "label": "Icones"
-      },
-      {
-        "id": "mosaique",
-        "label": "Mosaïque"
-      },
-      {
-        "id": "peinture",
-        "label": "Peinture"
-      },
-      {
-        "id": "sculpture",
-        "label": "Sculpture"
-      },
-      {
-        "id": "tatouage",
-        "label": "Tatouage"
-      },
-      {
-        "id": "tissage",
-        "label": "Tissage"
-      }
-    ],
+    "specsSource": "arts",
     "source": {
       "book": "livre-de-base",
       "page": 132
@@ -735,7 +694,7 @@
     "test": null,
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -781,7 +740,7 @@
         }
       ]
     },
-    "maison": "VDM 13 l.493 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 13 l.440 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
+    "maison": "VDM 83 l.134 ne dit pas d'où le familier aide : 4 mètres, comme l'Assistant animal (ADE3 71 l.11). Il aide sans Augmentation dans la Compétence (LDB 12 l.195), que VDM 83 l.81 lui interdit d'acquérir en Focalisation et en Langue (Magick). Les Tests de Recherche, admis « pourvu qu'il s'agisse de découvertes ou d'innovations magiques », n'en profitent pas : aucun Test ne dit l'objet de sa recherche. MyEdO/game#7465"
   },
   {
     "id": "attirant",
@@ -822,7 +781,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 66,
-          "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
+          "note": "EDOC 084 l.31 ; table p. 66 : EDOC 093 l.9"
         },
         "pool": false
       }
@@ -989,7 +948,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -1065,7 +1024,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -1360,7 +1319,7 @@
           "sec": "bricoleur",
           "secOcc": 1,
           "b0": 1,
-          "b1": 2,
+          "b1": 1,
           "sum": "d6eb316f2df0a040"
         }
       ]
@@ -1621,7 +1580,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -2511,7 +2470,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "12",
+          "ch": "75",
           "parts": [
             {
               "kind": "blocs",
@@ -2890,7 +2849,7 @@
     },
     "descRef": {
       "book": "aux-armes",
-      "ch": "13",
+      "ch": "86",
       "parts": [
         {
           "kind": "blocs",
@@ -3046,7 +3005,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -3933,7 +3892,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -4052,7 +4011,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -4138,7 +4097,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "091",
       "parts": [
         {
           "kind": "blocs",
@@ -4532,7 +4491,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4610,7 +4569,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4689,7 +4648,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "15",
+      "ch": "51",
       "parts": [
         {
           "kind": "blocs",
@@ -4767,7 +4726,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4852,7 +4811,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -4955,7 +4914,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5052,7 +5011,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5122,7 +5081,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "101",
       "parts": [
         {
           "kind": "blocs",
@@ -5174,7 +5133,7 @@
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "13",
+      "ch": "83",
       "parts": [
         {
           "kind": "blocs",
@@ -5244,7 +5203,7 @@
     "test": null,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "13",
+      "ch": "101",
       "parts": [
         {
           "kind": "blocs",
@@ -5262,7 +5221,7 @@
       "page": 79
     },
     "codexOnly": true,
-    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 13, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
+    "maison": "DETTE de vocabulaire (#3001) : l'aura de ce Talent s'écrit (portée `rangeChar: 'force-mentale'`, `porteurCompris`, `sourceUnique`), mais pas son bonus : `skillDRBonus` sans Domaine vaudrait aussi pour la dissipation et pour tout Test de Langue (Magick), quand le livre ne nomme que « Tous les Sorts lancés » (EDOC 101, folio 79). Rien ne l'octroie en jeu. Le libellé imprimé par la source est « Empreint de Magie »."
   },
   {
     "id": "ergoteur",
@@ -6066,7 +6025,7 @@
         "max": 1,
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -6458,14 +6417,14 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
               "sec": "fuite",
               "secOcc": 1,
-              "b0": 3,
-              "b1": 3,
+              "b0": 2,
+              "b1": 2,
               "sum": "327a6dcff3988d0c"
             }
           ]
@@ -7314,7 +7273,7 @@
         "max": 1,
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -8360,7 +8319,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 140,
-      "note": "LDB 10 l.681"
+      "note": "LDB 10 l.679"
     },
     "combat": {
       "castingKind": "arcane",
@@ -8434,7 +8393,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 140,
-      "note": "LDB 10 l.703"
+      "note": "LDB 10 l.699"
     },
     "combat": {
       "castingKind": "chaos",
@@ -8536,7 +8495,7 @@
       }
     ],
     "rendu": null,
-    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 13 l.493). Sans combat, elle se prend à la dérobée, par le Test opposé d’Escamotage contre Perception de la poche vidée (DSLF 027 l.19), une fois l’heure par personne. Valeur maison révisable (#6255).",
+    "maison": "Qui connaît La Main Pourpre arrache une mèche à qui il touche au corps à corps, une par victime ; elle ne s’use pas (EDOC 104 l.102). Sans combat, elle se prend à la dérobée, par le Test opposé d’Escamotage contre Perception de la poche vidée (DSLF 027 l.19), une fois l’heure par personne. Valeur maison révisable (#6255).",
     "passive": [
       {
         "op": "gesteOffert",
@@ -8869,197 +8828,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimiste",
-        "label": "Alchimiste"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "armurier",
-        "label": "Armurier"
-      },
-      {
-        "id": "barbier",
-        "label": "Barbier"
-      },
-      {
-        "id": "batteur-d-armure",
-        "label": "Batteur d'armure"
-      },
-      {
-        "id": "brasseur",
-        "label": "Brasseur"
-      },
-      {
-        "id": "bricoleur",
-        "label": "Bricoleur"
-      },
-      {
-        "id": "calligraphe",
-        "label": "Calligraphe"
-      },
-      {
-        "id": "cartographe",
-        "label": "Cartographe"
-      },
-      {
-        "id": "chandelier",
-        "label": "Chandelier"
-      },
-      {
-        "id": "charpentier",
-        "label": "Charpentier"
-      },
-      {
-        "id": "charpentier-naval",
-        "label": "Charpentier naval"
-      },
-      {
-        "id": "cirier",
-        "label": "Cirier"
-      },
-      {
-        "id": "colifichets",
-        "label": "Colifichets"
-      },
-      {
-        "id": "construction-de-bateaux",
-        "label": "Construction de bateaux"
-      },
-      {
-        "id": "cordonnier",
-        "label": "Cordonnier"
-      },
-      {
-        "id": "cuisinier",
-        "label": "Cuisinier"
-      },
-      {
-        "id": "embaumeur",
-        "label": "Embaumeur"
-      },
-      {
-        "id": "empoisonneur",
-        "label": "Empoisonneur"
-      },
-      {
-        "id": "explosifs",
-        "label": "Explosifs"
-      },
-      {
-        "id": "fabricant-d-arcs",
-        "label": "Fabricant d'arcs"
-      },
-      {
-        "id": "ferronnier",
-        "label": "Ferronnier"
-      },
-      {
-        "id": "forgeron",
-        "label": "Forgeron"
-      },
-      {
-        "id": "graveur",
-        "label": "Graveur"
-      },
-      {
-        "id": "herboriste",
-        "label": "Herboriste"
-      },
-      {
-        "id": "imprimerie",
-        "label": "Imprimerie"
-      },
-      {
-        "id": "ingenieur",
-        "label": "Ingénieur"
-      },
-      {
-        "id": "joallier",
-        "label": "Joallier"
-      },
-      {
-        "id": "lapidaire",
-        "label": "Lapidaire"
-      },
-      {
-        "id": "macon",
-        "label": "Maçon"
-      },
-      {
-        "id": "maroquinier",
-        "label": "Maroquinier"
-      },
-      {
-        "id": "marechal-ferrant",
-        "label": "Maréchal-ferrant"
-      },
-      {
-        "id": "materiel-artistique",
-        "label": "Matériel artistique"
-      },
-      {
-        "id": "orfevre",
-        "label": "Orfèvre"
-      },
-      {
-        "id": "peintre",
-        "label": "Peintre"
-      },
-      {
-        "id": "potier",
-        "label": "Potier"
-      },
-      {
-        "id": "poisons",
-        "label": "Poisons"
-      },
-      {
-        "id": "sulpteur-sur-bois",
-        "label": "Sulpteur sur bois"
-      },
-      {
-        "id": "tailleur-de-pierre",
-        "label": "Tailleur de pierre"
-      },
-      {
-        "id": "tailleur",
-        "label": "Tailleur"
-      },
-      {
-        "id": "tanneur",
-        "label": "Tanneur"
-      },
-      {
-        "id": "tisseur",
-        "label": "Tisseur"
-      },
-      {
-        "id": "tonnelier",
-        "label": "Tonnelier"
-      },
-      {
-        "id": "verrier",
-        "label": "Verrier"
-      },
-      {
-        "id": "vigneron",
-        "label": "Vigneron"
-      },
-      {
-        "id": "fermiers",
-        "label": "Fermiers",
-        "source": {
-          "book": "archives-de-l-empire-1",
-          "page": 32,
-          "note": "ADE I 02 l.267"
-        }
-      }
-    ],
+    "specsSource": "metiers",
     "source": {
       "book": "livre-de-base",
       "page": 141
@@ -10918,7 +10687,7 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.911) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.911 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
@@ -11277,7 +11046,7 @@
           "page": 360,
           "note": "CRB 115 l.212"
         },
-        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 13 l.201), le suivent."
+        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 82 l.21), le suivent."
       }
     ]
   },
@@ -11558,7 +11327,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 144,
-      "note": "LDB 10 l.968"
+      "note": "LDB 10 l.964"
     },
     "combat": {
       "shieldAdvantage": true
@@ -11570,14 +11339,14 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
               "sec": "porte-bouclier",
               "secOcc": 1,
-              "b0": 3,
-              "b1": 3,
+              "b0": 2,
+              "b1": 2,
               "sum": "87613c9fcdb1eab8"
             }
           ]
@@ -11951,7 +11720,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -12108,7 +11877,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "13",
+          "ch": "86",
           "parts": [
             {
               "kind": "blocs",
@@ -12211,31 +11980,66 @@
     "specs": [
       {
         "id": "chaos",
-        "label": "Chaos"
+        "label": "Chaos",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 56,
+          "note": "VDM 24 l.56"
+        }
       },
       {
         "id": "corruption",
-        "label": "Corruption"
+        "label": "Corruption",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 56,
+          "note": "MDG 34 l.44"
+        }
       },
       {
         "id": "magie",
-        "label": "Magie"
+        "label": "Magie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "maladie",
-        "label": "Maladie"
+        "label": "Maladie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "mutation",
-        "label": "Mutation"
+        "label": "Mutation",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "poison",
-        "label": "Poison"
+        "label": "Poison",
+        "source": {
+          "book": "livre-de-base",
+          "page": 144,
+          "note": "LDB 10 l.1016"
+        }
       },
       {
         "id": "poisons-ingeres",
-        "label": "Poisons ingérés"
+        "label": "Poisons ingérés",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 14,
+          "note": "ADE II 05 l.187"
+        }
       }
     ],
     "source": {
@@ -12908,247 +12712,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimie",
-        "label": "Alchimie"
-      },
-      {
-        "id": "anatomie",
-        "label": "Anatomie"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "art",
-        "label": "Art"
-      },
-      {
-        "id": "art-de-la-guerre",
-        "label": "Art de la guerre"
-      },
-      {
-        "id": "astrologie",
-        "label": "Astrologie"
-      },
-      {
-        "id": "betes-sauvages",
-        "label": "Bêtes"
-      },
-      {
-        "id": "chaos",
-        "label": "Chaos"
-      },
-      {
-        "id": "chimie",
-        "label": "Chimie"
-      },
-      {
-        "id": "cotes-et-marees",
-        "label": "Côtes et marées"
-      },
-      {
-        "id": "demonologie",
-        "label": "Démonologie"
-      },
-      {
-        "id": "dragons",
-        "label": "Dragons"
-      },
-      {
-        "id": "empire",
-        "label": "Empire"
-      },
-      {
-        "id": "epaves",
-        "label": "Épaves"
-      },
-      {
-        "id": "esprits",
-        "label": "Esprits"
-      },
-      {
-        "id": "folklore",
-        "label": "Folklore"
-      },
-      {
-        "id": "forteresses-et-routes-naines",
-        "label": "Forteresses et routes naines"
-      },
-      {
-        "id": "geants",
-        "label": "Géants"
-      },
-      {
-        "id": "genealogie",
-        "label": "Généalogie"
-      },
-      {
-        "id": "geographie",
-        "label": "Géographie"
-      },
-      {
-        "id": "geologie",
-        "label": "Géologie"
-      },
-      {
-        "id": "guerre",
-        "label": "Guerre"
-      },
-      {
-        "id": "heraldique",
-        "label": "Héraldique"
-      },
-      {
-        "id": "herbes",
-        "label": "Herbes"
-      },
-      {
-        "id": "histoire",
-        "label": "Histoire"
-      },
-      {
-        "id": "ingenierie",
-        "label": "Ingénierie"
-      },
-      {
-        "id": "itineraires",
-        "label": "Itinéraires"
-      },
-      {
-        "id": "le-moot",
-        "label": "Le Moot"
-      },
-      {
-        "id": "loi",
-        "label": "Loi"
-      },
-      {
-        "id": "magick",
-        "label": "Magick"
-      },
-      {
-        "id": "magie",
-        "label": "Magie"
-      },
-      {
-        "id": "magie-noire",
-        "label": "Magie noire"
-      },
-      {
-        "id": "metallurgie",
-        "label": "Métallurgie"
-      },
-      {
-        "id": "nains",
-        "label": "Nains"
-      },
-      {
-        "id": "necromancie",
-        "label": "Nécromancie"
-      },
-      {
-        "id": "noble",
-        "label": "Noble"
-      },
-      {
-        "id": "plantes",
-        "label": "Plantes"
-      },
-      {
-        "id": "poison",
-        "label": "Poison"
-      },
-      {
-        "id": "politique",
-        "label": "Politique"
-      },
-      {
-        "id": "prophetie",
-        "label": "Prophétie"
-      },
-      {
-        "id": "region",
-        "label": "Région"
-      },
-      {
-        "id": "reikland",
-        "label": "Reikland"
-      },
-      {
-        "id": "remedes",
-        "label": "Remèdes"
-      },
-      {
-        "id": "savoir-vivre",
-        "label": "Savoir-vivre"
-      },
-      {
-        "id": "science",
-        "label": "Science"
-      },
-      {
-        "id": "sigmar",
-        "label": "Sigmar"
-      },
-      {
-        "id": "sorcieres",
-        "label": "Sorcières"
-      },
-      {
-        "id": "taxes",
-        "label": "Taxes"
-      },
-      {
-        "id": "terrain-du-moot",
-        "label": "Terrain du Moot"
-      },
-      {
-        "id": "theologie",
-        "label": "Théologie"
-      },
-      {
-        "id": "torture",
-        "label": "Torture"
-      },
-      {
-        "id": "trolls",
-        "label": "Trolls"
-      },
-      {
-        "id": "voies-fluviales",
-        "label": "Voies fluviales"
-      },
-      {
-        "id": "local",
-        "label": "Local",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 125
-        },
-        "pool": false
-      },
-      {
-        "id": "tzeentch",
-        "label": "Tzeentch",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 77,
-          "note": "EDOC 13 l.206"
-        }
-      },
-      {
-        "id": "oceans",
-        "label": "Océans",
-        "source": {
-          "book": "guide-des-hauts-elfes",
-          "page": 64,
-          "note": "HEPG 27 l.29"
-        }
-      }
-    ],
+    "specsSource": "savoirs",
     "source": {
       "book": "livre-de-base",
       "page": 145
@@ -13236,11 +12800,21 @@
     "specs": [
       {
         "id": "criminels",
-        "label": "Criminels"
+        "label": "Criminels",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "cultistes",
-        "label": "Cultistes"
+        "label": "Cultistes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "equipage",
@@ -13248,12 +12822,17 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 64,
-          "note": "MDG 09 l.95"
+          "note": "MDG 40 l.41"
         }
       },
       {
         "id": "erudits",
-        "label": "Érudits"
+        "label": "Érudits",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "fideles",
@@ -13261,24 +12840,44 @@
         "source": {
           "book": "livre-de-base",
           "page": 73,
-          "note": "LDB 08 l.1295"
+          "note": "LDB 08 l.1325"
         }
       },
       {
         "id": "guildes",
-        "label": "Guildes"
+        "label": "Guildes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "nobles",
-        "label": "Nobles"
+        "label": "Nobles",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "serviteurs",
-        "label": "Serviteurs"
+        "label": "Serviteurs",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "soldats",
-        "label": "Soldats"
+        "label": "Soldats",
+        "source": {
+          "book": "livre-de-base",
+          "page": 145,
+          "note": "LDB 10 l.1067"
+        }
       },
       {
         "id": "mercenaires",
@@ -13286,7 +12885,7 @@
         "source": {
           "book": "aux-armes",
           "page": 44,
-          "note": "AA 04 l.120"
+          "note": "AA 21 l.69"
         }
       },
       {
@@ -13295,7 +12894,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.926"
+          "note": "ADE II 14 l.35"
         }
       },
       {
@@ -13304,7 +12903,7 @@
         "source": {
           "book": "archives-de-l-empire-1",
           "page": 32,
-          "note": "ADE I 02 l.276"
+          "note": "ADE I 15 l.247"
         }
       },
       {
@@ -13313,7 +12912,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.362"
+          "note": "MDG 92 l.32"
         },
         "pool": false
       },
@@ -13323,7 +12922,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.362"
+          "note": "MDG 92 l.32"
         },
         "pool": false
       },
@@ -13333,7 +12932,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.44"
+          "note": "ZI 16 l.43"
         },
         "pool": false
       },
@@ -13343,7 +12942,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 83,
-          "note": "EDOC 13 l.524"
+          "note": "EDOC 104 l.133"
         },
         "pool": false
       },
@@ -13353,7 +12952,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 56,
-          "note": "MDG 07 l.250"
+          "note": "MDG 34 l.56"
         },
         "pool": false
       },
@@ -13400,7 +12999,7 @@
         "source": {
           "book": "nuits-agitees-et-dures-journees",
           "page": 83,
-          "note": "NADJ 13 l.572"
+          "note": "NADJ 47 l.203"
         }
       },
       {
@@ -13409,7 +13008,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 101,
-          "note": "MSRC 17 l.333"
+          "note": "MSRC 61 l.209"
         }
       },
       {
@@ -13604,7 +13203,7 @@
       "book": "livre-de-base",
       "page": 145
     },
-    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1081) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1085 ; lecture de #6165).",
+    "maison": "« pendant la guerre » : toute rencontre de combat (LDB 10 l.1077) ; les subalternes : les alliés du camp qui voient le porteur ; « un Test de Force Mentale par Round » : le premier Test de la seule Force Mentale réussi du Round, l’allié « pouvant » ajouter le bonus (LDB 10 l.1081 ; lecture de #6165).",
     "chefDeGuerre": {
       "kind": "niveauAuDR",
       "niveauAuDR": "force-mentale"
@@ -13714,23 +13313,48 @@
     "specs": [
       {
         "id": "ouie",
-        "label": "Ouïe"
+        "label": "Ouïe",
+        "source": {
+          "book": "middenheim",
+          "page": 67,
+          "note": "MCLB 19 l.101"
+        }
       },
       {
         "id": "odorat",
-        "label": "Odorat"
+        "label": "Odorat",
+        "source": {
+          "book": "livre-de-base",
+          "page": 246,
+          "note": "LDB 48 l.78"
+        }
       },
       {
         "id": "gout",
-        "label": "Goût"
+        "label": "Goût",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.184"
+        }
       },
       {
         "id": "toucher",
-        "label": "Toucher"
+        "label": "Toucher",
+        "source": {
+          "book": "livre-de-base",
+          "page": 54,
+          "note": "LDB 08 l.254"
+        }
       },
       {
         "id": "vue",
-        "label": "Vue"
+        "label": "Vue",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.190"
+        }
       }
     ],
     "source": {
@@ -15056,188 +14680,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alchimiste",
-        "label": "Alchimiste"
-      },
-      {
-        "id": "apothicaire",
-        "label": "Apothicaire"
-      },
-      {
-        "id": "armurier",
-        "label": "Armurier"
-      },
-      {
-        "id": "barbier",
-        "label": "Barbier"
-      },
-      {
-        "id": "batteur-d-armure",
-        "label": "Batteur d'armure"
-      },
-      {
-        "id": "brasseur",
-        "label": "Brasseur"
-      },
-      {
-        "id": "bricoleur",
-        "label": "Bricoleur"
-      },
-      {
-        "id": "calligraphe",
-        "label": "Calligraphe"
-      },
-      {
-        "id": "cartographe",
-        "label": "Cartographe"
-      },
-      {
-        "id": "chandelier",
-        "label": "Chandelier"
-      },
-      {
-        "id": "charpentier",
-        "label": "Charpentier"
-      },
-      {
-        "id": "charpentier-naval",
-        "label": "Charpentier naval"
-      },
-      {
-        "id": "cirier",
-        "label": "Cirier"
-      },
-      {
-        "id": "colifichets",
-        "label": "Colifichets"
-      },
-      {
-        "id": "construction-de-bateaux",
-        "label": "Construction de bateaux"
-      },
-      {
-        "id": "cordonnier",
-        "label": "Cordonnier"
-      },
-      {
-        "id": "cuisinier",
-        "label": "Cuisinier"
-      },
-      {
-        "id": "embaumeur",
-        "label": "Embaumeur"
-      },
-      {
-        "id": "empoisonneur",
-        "label": "Empoisonneur"
-      },
-      {
-        "id": "explosifs",
-        "label": "Explosifs"
-      },
-      {
-        "id": "fabricant-d-arcs",
-        "label": "Fabricant d'arcs"
-      },
-      {
-        "id": "ferronnier",
-        "label": "Ferronnier"
-      },
-      {
-        "id": "forgeron",
-        "label": "Forgeron"
-      },
-      {
-        "id": "graveur",
-        "label": "Graveur"
-      },
-      {
-        "id": "herboriste",
-        "label": "Herboriste"
-      },
-      {
-        "id": "imprimerie",
-        "label": "Imprimerie"
-      },
-      {
-        "id": "ingenieur",
-        "label": "Ingénieur"
-      },
-      {
-        "id": "joallier",
-        "label": "Joallier"
-      },
-      {
-        "id": "lapidaire",
-        "label": "Lapidaire"
-      },
-      {
-        "id": "macon",
-        "label": "Maçon"
-      },
-      {
-        "id": "maroquinier",
-        "label": "Maroquinier"
-      },
-      {
-        "id": "marechal-ferrant",
-        "label": "Maréchal-ferrant"
-      },
-      {
-        "id": "materiel-artistique",
-        "label": "Matériel artistique"
-      },
-      {
-        "id": "orfevre",
-        "label": "Orfèvre"
-      },
-      {
-        "id": "peintre",
-        "label": "Peintre"
-      },
-      {
-        "id": "potier",
-        "label": "Potier"
-      },
-      {
-        "id": "poisons",
-        "label": "Poisons"
-      },
-      {
-        "id": "sulpteur-sur-bois",
-        "label": "Sulpteur sur bois"
-      },
-      {
-        "id": "tailleur-de-pierre",
-        "label": "Tailleur de pierre"
-      },
-      {
-        "id": "tailleur",
-        "label": "Tailleur"
-      },
-      {
-        "id": "tanneur",
-        "label": "Tanneur"
-      },
-      {
-        "id": "tisseur",
-        "label": "Tisseur"
-      },
-      {
-        "id": "tonnelier",
-        "label": "Tonnelier"
-      },
-      {
-        "id": "verrier",
-        "label": "Verrier"
-      },
-      {
-        "id": "vigneron",
-        "label": "Vigneron"
-      }
-    ],
+    "specsSource": "metiers",
     "source": {
       "book": "livre-de-base",
       "page": 147
@@ -16070,7 +15513,7 @@
     "test": null,
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -16107,7 +15550,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -16119,29 +15562,14 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alcool",
-        "label": "Alcool"
-      },
-      {
-        "id": "nourriture",
-        "label": "Nourriture"
-      },
-      {
-        "id": "stupefiants",
-        "label": "Stupéfiants"
-      },
-      {
-        "id": "plaisir",
-        "label": "Plaisir"
-      }
-    ],
+    "specsSource": "vices",
+    "confereTrait": {
+      "id": "vice"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20
-    },
-    "specsOpen": true
+    }
   },
   {
     "id": "sang-neuf",
@@ -16159,7 +15587,7 @@
     },
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "06",
+      "ch": "34",
       "parts": [
         {
           "kind": "blocs",
@@ -16203,7 +15631,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -16245,7 +15673,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "09",
+      "ch": "39",
       "parts": [
         {
           "kind": "blocs",
@@ -17682,7 +17110,7 @@
     "test": null,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "17",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -17698,7 +17126,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 100,
-      "note": "MSRC 17 l.307"
+      "note": "MSRC 61 l.181"
     },
     "combat": {
       "deuxJets": [
@@ -18709,19 +18137,39 @@
     "specs": [
       {
         "id": "hekarti",
-        "label": "Hekarti"
+        "label": "Hekarti",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.11"
+        }
       },
       {
         "id": "demon-de-slaanesh",
-        "label": "Démon de Slaanesh"
+        "label": "Démon de Slaanesh",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.13"
+        }
       },
       {
         "id": "demon-de-tzeentch",
-        "label": "Démon de Tzeentch"
+        "label": "Démon de Tzeentch",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.14"
+        }
       },
       {
         "id": "demon-sans-allegeance",
-        "label": "Démon sans allégeance"
+        "label": "Démon sans allégeance",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 64,
+          "note": "TOS 28 l.15"
+        }
       }
     ],
     "source": {
@@ -19071,11 +18519,21 @@
     "specs": [
       {
         "id": "prodige-magique",
-        "label": "Prodige magique"
+        "label": "Prodige magique",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 51,
+          "note": "HEPG 19 l.23"
+        }
       },
       {
         "id": "prodige-martial",
-        "label": "Prodige martial"
+        "label": "Prodige martial",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 51,
+          "note": "HEPG 19 l.25"
+        }
       }
     ],
     "passiveParSpec": [
@@ -19203,23 +18661,48 @@
     "specs": [
       {
         "id": "temps-de-l-acier",
-        "label": "Temps de l’Acier"
+        "label": "Temps de l’Acier",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.22"
+        }
       },
       {
         "id": "temps-de-l-incursion",
-        "label": "Temps de l’Incursion"
+        "label": "Temps de l’Incursion",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.23"
+        }
       },
       {
         "id": "temps-des-voyages",
-        "label": "Temps des Voyages"
+        "label": "Temps des Voyages",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.24"
+        }
       },
       {
         "id": "temps-du-sage",
-        "label": "Temps du Sage"
+        "label": "Temps du Sage",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.25"
+        }
       },
       {
         "id": "temps-des-ombres",
-        "label": "Temps des Ombres"
+        "label": "Temps des Ombres",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 53,
+          "note": "HEPG 20 l.26"
+        }
       }
     ],
     "passiveParSpec": [
@@ -21198,31 +20681,66 @@
     "specs": [
       {
         "id": "devastatrice",
-        "label": "Dévastatrice"
+        "label": "Dévastatrice",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "defensive",
-        "label": "Défensive"
+        "label": "Défensive",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "perturbante",
-        "label": "Perturbante"
+        "label": "Perturbante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "rapide",
-        "label": "Rapide"
+        "label": "Rapide",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "perforante",
-        "label": "Perforante"
+        "label": "Perforante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "precise",
-        "label": "Précise"
+        "label": "Précise",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       },
       {
         "id": "assommante",
-        "label": "Assommante"
+        "label": "Assommante",
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 68,
+          "note": "HEPG 29 l.11"
+        }
       }
     ],
     "sansSpecialisation": true,
@@ -21234,9 +20752,9 @@
     "passive": [
       {
         "op": "augmentWeapon",
-        "arme": {
-          "id": "mains-nues"
-        },
+        "armes": [
+          "mains-nues"
+        ],
         "removeQualities": [
           "inoffensive"
         ]
@@ -21415,9 +20933,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -21447,9 +20965,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -21556,9 +21074,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -21588,9 +21106,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -21688,9 +21206,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -21720,9 +21238,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -21811,9 +21329,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -21843,9 +21361,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -21925,9 +21443,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -21957,9 +21475,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -22025,9 +21543,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -22057,9 +21575,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -22107,9 +21625,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]
@@ -22246,9 +21764,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "devastatrice"
                                   ]
@@ -22278,9 +21796,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "devastatrice"
                             ]
@@ -22387,9 +21905,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "defensive"
                                   ]
@@ -22419,9 +21937,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "defensive"
                             ]
@@ -22519,9 +22037,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perturbante"
                                   ]
@@ -22551,9 +22069,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perturbante"
                             ]
@@ -22642,9 +22160,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "rapide"
                                   ]
@@ -22674,9 +22192,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "rapide"
                             ]
@@ -22756,9 +22274,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "perforante"
                                   ]
@@ -22788,9 +22306,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "perforante"
                             ]
@@ -22856,9 +22374,9 @@
                               "passive": [
                                 {
                                   "op": "augmentWeapon",
-                                  "arme": {
-                                    "id": "mains-nues"
-                                  },
+                                  "armes": [
+                                    "mains-nues"
+                                  ],
                                   "addQualities": [
                                     "precise"
                                   ]
@@ -22888,9 +22406,9 @@
                         "passive": [
                           {
                             "op": "augmentWeapon",
-                            "arme": {
-                              "id": "mains-nues"
-                            },
+                            "armes": [
+                              "mains-nues"
+                            ],
                             "addQualities": [
                               "precise"
                             ]
@@ -22938,9 +22456,9 @@
                       "passive": [
                         {
                           "op": "augmentWeapon",
-                          "arme": {
-                            "id": "mains-nues"
-                          },
+                          "armes": [
+                            "mains-nues"
+                          ],
                           "addQualities": [
                             "assommante"
                           ]

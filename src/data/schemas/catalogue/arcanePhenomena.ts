@@ -1,6 +1,6 @@
 import type { Catalogue } from './catalogue';
 
-/** Le document `arcane-phenomena.json` (VDM 14), au type de son schéma. */
+/** Le document `arcane-phenomena.json` (VDM 84-93), au type de son schéma. */
 export type ArcaneData = Catalogue['arcane-phenomena.json'];
 export type SaturationLevel = ArcaneData['saturationLevels'][number];
 export type WindSaturationEffects = ArcaneData['windSaturationEffects'][number];

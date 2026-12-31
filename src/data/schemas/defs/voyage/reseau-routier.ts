@@ -1,6 +1,6 @@
 /**
- * Schéma de `reseau-routier.json` — le réseau routier impérial d'EDOC 3 (`EDOC 06`) et 6
- * (`EDOC 10`) : classes de route du décret de 2453, auberges relais, compagnies de diligences,
+ * Schéma de `reseau-routier.json` — le réseau routier impérial de l'Empire
+ * (`EDOC 032-039`, `EDOC 056-059`) : classes de route du décret de 2453, auberges relais, compagnies de diligences,
  * postes de péage et effectifs de patrouille. Une route désigne la sorte de ses postes (`MapRoute.peage`), un
  * lieu son octroi (`MapPlace.octroi`), que lit le devis d'un trajet (`peagesDuTrajet`, `src/noyau/peages.ts`) ; les
  * autres valeurs se posent à l'authoring de carte (`inns`, `billets`, `speed`).
@@ -35,8 +35,10 @@ const doc = document(
     /** Droit de passage en sous de cuivre par jambe qui traverse (`peage`). */
     tarifBrassMin: z.number().optional(),
     tarifBrassMax: z.number().optional(),
-    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 06 l.48 */
+    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 23 l.13 */
     tarifBrassParMetre: z.number().optional(),
+    /** Droit de passage en sous de cuivre de chaque bateau (`peage`). MSR 40 l.5 */
+    tarifBrassParBateau: z.number().optional(),
     /** Surcote de la compagnie sur le prix du trajet, en pourcent (`compagnie`). */
     prixSurcotePct: z.number().optional(),
     /** Effectif d'une patrouille sur une route commerciale usuelle (`patrouille`). */
@@ -64,6 +66,7 @@ const doc = document(
     tarifBrassMin: { label: 'Tarif minimal (sous de cuivre)', hint: 'Droit de passage par jambe qui traverse, borne basse' },
     tarifBrassMax: { label: 'Tarif maximal (sous de cuivre)', hint: 'Droit de passage par jambe qui traverse, borne haute' },
     tarifBrassParMetre: { label: 'Tarif au mètre (sous de cuivre)', hint: 'Droit de passage d’un bateau, par mètre de sa coque' },
+    tarifBrassParBateau: { label: 'Tarif au bateau (sous de cuivre)', hint: 'Droit de passage d’un bateau, quelle que soit sa taille' },
     prixSurcotePct: { label: 'Surcote de prix (%)', hint: 'Écart de prix pratiqué par la compagnie sur le trajet' },
     effectifMin: { label: 'Effectif minimal', hint: 'Patrouilleurs d’une patrouille de route commerciale, borne basse' },
     effectifMax: { label: 'Effectif maximal', hint: 'Patrouilleurs d’une patrouille de route commerciale, borne haute' },

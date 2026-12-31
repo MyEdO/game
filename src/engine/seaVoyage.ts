@@ -1,5 +1,5 @@
 /**
- * LONGS VOYAGES — couche PURE de MDG 15 (l.3-436), données verbatim `sea-events.json` /
+ * LONGS VOYAGES — couche PURE de MDG 78 (l.3-436), données verbatim `sea-events.json` /
  * `sea-cargo.json`. Le rythme du voyage (milles/jour, Progression) vit dans `seaNavigation.ts` ; ici
  * l'HUMEUR DE MANANN, les ÉVÉNEMENTS de bord/de port et le COMMERCE MARITIME.
  *
@@ -25,7 +25,7 @@ import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } f
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { AggravationMeteo } from './ops/contexte';
 import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
@@ -35,18 +35,18 @@ import { navigationAerienne } from './airNavigation';
 import { navigationFluviale } from './riverNavigation';
 import type { ProcedureDeVoie } from './coque';
 
-/** La voie du catalogue que porte la table de ce livre (MDG 15 l.405-417). */
+/** La voie du catalogue que porte la table de ce livre (MDG 81 l.98-110). */
 export const VOIE_MARITIME: Voie = 'mer';
 
 // ── Types de la donnée ───────────────────────────────────────────────────────────────────────────
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas ; `intact` : ni sa coque ni ses voiles ne cassent en route. MDG 15 l.151, l.153, l.170, l.171 ; ISS 14 l.19 */
+ *  ne heurte pas ; `intact` : ni sa coque ni ses voiles ne cassent en route. MDG 79 l.72, l.74, l.91, l.92 ; ISS 14 l.19 */
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; intact?: true; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
- *  MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
-export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
+ *  MDG 79 l.73, l.76, l.78, l.86, l.90, l.167, l.175 */
+export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: CielEcrit; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
 export const modificateursActifs = (mods: readonly ModificateurDuNavire[] | undefined, now: number): ModificateurDuNavire[] =>
@@ -59,7 +59,7 @@ export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefin
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
 /** Un modificateur actif à la minute `now` garde-t-il le navire de la casse ? ISS 14 l.19. PUR. */
 export const navireIntact = (mods: readonly ModificateurDuNavire[] | undefined, now: number): boolean => modificateursActifs(mods, now).some((m) => m.intact);
-/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.151). PUR. */
+/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 79 l.72). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');
 /** Somme d'un axe (`m`, `manDR`) des modificateurs actifs à la minute `now`. PUR. */
@@ -69,10 +69,10 @@ export const sommeDesModificateurs = (mods: readonly ModificateurDuNavire[] | un
 export const meteosActives = <M extends { jusqua: number }>(meteos: readonly M[] | undefined, now: number): M[] =>
   (meteos ?? []).filter((m) => m.jusqua > now);
 
-/** Un Événement de bord ou d'escale (MDG 15 l.133, l.242), joué par `runFlow` (`consequence`). */
+/** Un Événement de bord ou d'escale (MDG 79 l.54, l.162), joué par `runFlow` (`consequence`). */
 export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
 
-/** Palier de SURCHARGE de la cale (MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
+/** Palier de SURCHARGE de la cale (MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
 type BaremeDeSurcharge = SeaCargoData['surcharge'];
 type OverloadPalier = BaremeDeSurcharge['paliers'][number];
@@ -85,34 +85,34 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
   return garanti(document, 'sea-events.json', 'document des événements maritimes');
 };
 
-/** MDG 15 l.89-128/131-261 */
+/** MDG 79 l.11-50/52-181 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
-/** MDG 15 l.89/131-173 */
+/** MDG 79 l.11/52-94 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-/** MDG 15 l.126-128/238-261 */
+/** MDG 79 l.48-50/158-181 */
 export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
-/** MDG 15 l.126-128/238-261 */
+/** MDG 79 l.48-50/158-181 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
-/** MDG 15 l.30-37 */
+/** MDG 78 l.30-37 */
 export const paliersDeVoyageRapide = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).fastVoyage.entries));
 
-/** MDG 15 l.21-37 */
+/** MDG 78 l.21-37 */
 export const deDuVoyageRapide = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).fastVoyage);
 export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'] => cargaisonsMaritimes(cat).opportunite;
 /** La table du Prix d'offre telle que `findTableEntry` la lit (`tableOuverte`, tronc commun — sa
- *  dernière bande est OUVERTE, MDG 15 l.382 « 4 ou plus »). */
+ *  dernière bande est OUVERTE, MDG 81 l.76 « 4 ou plus »). */
 const bandesDuPrixDOffre = memoParIdentite((cat: Catalogue) => tableOuverte(cargaisonsMaritimes(cat).vente.prixDOffre));
 
-// ── Surcharge de la cale (MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37) ───────────────────────────────────────────
+// ── Surcharge de la cale (MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37) ───────────────────────────────────────────
 
 const surchargeDesBateaux = (cat: Catalogue): BaremeDeSurcharge => cargaisonsMaritimes(cat).surcharge;
 
-/** Le barème de surcharge de chaque procédure de voie. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
+/** Le barème de surcharge de chaque procédure de voie. MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37 */
 const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDeSurcharge> = {
   route: surchargeDesBateaux,
   fleuve: (cat) => navigationFluviale(cat).surcharge,
@@ -121,7 +121,7 @@ const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDe
   air: (cat) => navigationAerienne(cat).surcharge,
 };
 
-/** Plafond DUR de charge (% de la Contenance) du barème de la `procedure`. MDG 12 l.77 */
+/** Plafond DUR de charge (% de la Contenance) du barème de la `procedure`. MDG 54 l.76 */
 export const overloadHardCapPct = (procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number => BAREMES_DE_SURCHARGE[procedure](cat).pctPlafond;
 
 /** État de SURCHARGE d'une cale : palier RAW atteint + effets, et `canSail` = false au-delà du plafond dur. */
@@ -131,17 +131,17 @@ export interface CargoOverload {
   /** id du palier atteint (`null` = charge ≤ Contenance, aucun effet). */
   palierId: string | null;
   label: string;
-  /** −M appliqué au navire (MDG 12 l.74-76). */
+  /** −M appliqué au navire (MDG 54 l.73-75). */
   mMod: number;
-  /** −DR Manœuvre appliqué au navire (MDG 12 l.74-76). */
+  /** −DR Manœuvre appliqué au navire (MDG 54 l.73-75). */
   drDeManoeuvre: number;
-  /** `false` au-delà du plafond dur (> 150 % — MDG 12 l.77 : impossible de prendre la mer). */
+  /** `false` au-delà du plafond dur (> 150 % — MDG 54 l.76 : impossible de prendre la mer). */
   canSail: boolean;
 }
 
 /** Palier de surcharge d'une cale chargée à `enc` Enc pour une Contenance `capacity`, au barème de la `procedure` de sa
  *  voie. Seuils STRICTS, ou inclus où le barème le dit (fraction non arrondie pour éviter le faux palier aux bornes).
- *  MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37. PUR. */
+ *  MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37. PUR. */
 export function cargoOverload(enc: number, capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): CargoOverload {
   const ratio = capacity > 0 ? enc / capacity : 0;
   const { paliers, seuilInclus, pctPlafond } = BAREMES_DE_SURCHARGE[procedure](cat);
@@ -158,7 +158,7 @@ export function cargoOverload(enc: number, capacity: number, procedure: Procedur
 }
 
 /** Enc entier maximum SANS surcharge : sous le premier palier du barème de la `procedure` (`cargoOverload`), au plus le
- *  plafond dur. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37. PUR. */
+ *  plafond dur. MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37. PUR. */
 export function overloadNominalMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number {
   const { pctPlafond, paliers, seuilInclus } = BAREMES_DE_SURCHARGE[procedure](cat);
   const seuil = Math.min(pctPlafond, ...paliers.map((p) => p.pctDepuis));
@@ -166,41 +166,41 @@ export function overloadNominalMaxEnc(capacity: number, procedure: ProcedureDeVo
   return seuilInclus && seuil < pctPlafond ? Math.max(0, Math.ceil(enc) - 1) : Math.floor(enc);
 }
 
-/** Enc maximum EMBARQUABLE sous le plafond dur du barème de la `procedure`. MDG 12 l.77. PUR. */
+/** Enc maximum EMBARQUABLE sous le plafond dur du barème de la `procedure`. MDG 54 l.76. PUR. */
 export function overloadMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.floor(capacity * overloadHardCapPct(procedure, cat) / 100);
 }
 
-// ── Humeur de Manann (l.83-125) ──────────────────────────────────────────────────────────────────
+// ── Humeur de Manann (MDG 79 l.5-47) ──────────────────────────────────────────────────────────────────
 
 /** Le score d'Humeur de Manann parmi les jauges `portees` d'un navire : celui de la jauge que désigne `humeur.jauge`. */
 export const scoreDHumeur = (portees: JaugesPortees | undefined, cat: Catalogue): number =>
   scoreLu(etatDeLaJauge(portees, jaugeDuCatalogue(evenementsMaritimes(cat).humeur.jauge.id, cat)));
 
-// ── Événements (l.89 + l.127-129) ────────────────────────────────────────────────────────────────
+// ── Événements (MDG 79 l.11 + MDG 79 l.49-51) ────────────────────────────────────────────────────────────────
 
-/** Les jours d'un événement de bord au suivant. MDG 15 l.89 */
+/** Les jours d'un événement de bord au suivant. MDG 79 l.11 */
 export const JOURS_ENTRE_EVENEMENTS_DE_BORD: DiceSpec = { n: 1, sides: 10 };
-/** Les heures de l'accostage à l'événement de port. MDG 15 l.128 */
+/** Les heures de l'accostage à l'événement de port. MDG 79 l.50 */
 export const HEURES_AVANT_L_EVENEMENT_DE_PORT: DiceSpec = { n: 2, sides: 10 };
 
 /** Événement de bord NOMMÉ par son `id`. Pour forcer un tirage en recette (#332). */
 export const seaBoardEventById = (id: string, cat: Catalogue = catalogueDuProcessus()): SeaEventDef | undefined => entreeDe('seaBoardEvents', id, cat);
 
-/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 15 l.128 */
+/** Ce que l'Humeur `humeur` ajoute au dé des événements de port. MDG 79 l.50 */
 export const modDeLEvenementDePort = (humeur: number, cat: Catalogue): number =>
   (humeur === 0 ? 0 : Math.sign(humeur) * evenementsMaritimes(cat).humeur.modDePort);
 
-// ── Longs voyages TRÈS RAPIDES (l.21-37) ─────────────────────────────────────────────────────────
+// ── Longs voyages TRÈS RAPIDES (MDG 78 l.21-37) ─────────────────────────────────────────────────────────
 
 /** Ce que les DR de la Rude épreuve, l'Humeur `manannScore` et les semaines en mer ajoutent au dé du voyage rapide.
- *  MDG 15 l.28 */
+ *  MDG 78 l.28 */
 export const modDuVoyageRapide = (crewDR: number, manannScore: number, semaines: number): number =>
   crewDR + Math.trunc(manannScore / 10) - semaines;
 
-// ── Commerce maritime (l.309-436) ────────────────────────────────────────────────────────────────
+// ── Commerce maritime (MDG 81 l.4-129) ────────────────────────────────────────────────────────────────
 
-/** Profil COMMERCIAL d'un port (Index des ports, l.439-506) — porté par le LIEU de la carte du monde
+/** Profil COMMERCIAL d'un port (Index des ports, MDG 81 l.132-195) — porté par le LIEU de la carte du monde
  *  (`MapPlace.port`, donnée d'auteur). `production` : ids de cargaison, ou `'commerce-mer'`/`'minimum-vital'`. */
 export interface PortProfile {
   /** Taille du Lieu (1-4). */
@@ -213,16 +213,16 @@ export interface PortProfile {
   surplus?: Record<string, number>;
   /** Colonne Demande : id → indice. */
   demande?: Record<string, number>;
-  /** Grand port cosmopolite (Marienburg/Lothern, l.343-349) : 3 cargaisons « commerce », marchands à 3d10+55. */
+  /** Grand port cosmopolite (Marienburg/Lothern, MDG 81 l.38-44) : 3 cargaisons « commerce », marchands à 3d10+55. */
   cosmopolite?: boolean;
-  /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 13 l.332-350 */
+  /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 64 l.29-47 */
   signal?: SignalDuPort;
 }
 
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
- *  MDG 15 l.251, l.254, l.257, l.261 */
+ *  MDG 79 l.171, l.174, l.177, l.181 */
 export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }
@@ -233,10 +233,10 @@ export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number 
 export const alterationsDuPort = (alterations: readonly AlterationDuMarche[], placeId: IdDeLieu, now: number): AlterationDuMarche[] =>
   alterations.filter((a) => a.placeId === placeId && (a.jusqua === 'escale' || a.jusqua > now));
 
-/** Le profil de marché du port sous ses altérations, dans leur ordre de pose. Pénurie (l.253) : les marchandises
- *  de la Production ne sont plus disponibles, celles du Surplus passent en Production. Saturation (l.263) : les
+/** Le profil de marché du port sous ses altérations, dans leur ordre de pose. Pénurie (MDG 79 l.171) : les marchandises
+ *  de la Production ne sont plus disponibles, celles du Surplus passent en Production. Saturation (MDG 79 l.181) : les
  *  marchandises de la Production passent en Surplus à +1, le Surplus double. Les marqueurs de la colonne
- *  Production (`commerce-mer`, `minimum-vital`) restent. Demande (l.259) : l'indice de la cargaison croît. PUR. */
+ *  Production (`commerce-mer`, `minimum-vital`) restent. Demande (MDG 79 l.177) : l'indice de la cargaison croît. PUR. */
 export function profilDuMarche(port: PortProfile, alterations: readonly AlterationDuMarche[], cat: Catalogue = catalogueDuProcessus()): PortProfile {
   return alterations.reduce<PortProfile>((p, a) => {
     if (a.demande) return { ...p, demande: { ...p.demande, [a.demande.cargoId]: (p.demande?.[a.demande.cargoId] ?? 0) + a.demande.delta } };
@@ -253,12 +253,12 @@ export function profilDuMarche(port: PortProfile, alterations: readonly Alterati
   }, port);
 }
 
-/** Cargaison ALÉATOIRE de la saison (l.402-418) : d100 dans la colonne saisonnière (tableau MARITIME). PUR. */
+/** Cargaison ALÉATOIRE de la saison (MDG 81 l.95-111) : d100 dans la colonne saisonnière (tableau MARITIME). PUR. */
 export function rollRandomCargo(season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   return rollSeasonalCargo(VOIE_MARITIME, season, lancer, cat);
 }
 
-/** Enc DISPONIBLE d'une cargaison à l'achat (l.323-331) : « additionnez la Taille et la Richesse du
+/** Enc DISPONIBLE d'une cargaison à l'achat (MDG 81 l.18-26) : « additionnez la Taille et la Richesse du
  *  Lieu à tout Surplus de cette cargaison et multipliez le résultat par 1d10 × 10. Si le d10 donne
  *  un 1 … aucune cargaison de ce type ». PUR. */
 export function rollCargoAvailability(port: PortProfile, cargoId: string, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): { d: number; enc: number } {
@@ -268,8 +268,8 @@ export function rollCargoAvailability(port: PortProfile, cargoId: string, lancer
   return { d, enc: (port.taille + port.richesse + surplus) * d * cargaisonsMaritimes(cat).achat.multiplicateurDeDisponibilite };
 }
 
-/** Compétence Marchandage d'un commerçant pris au hasard (l.337 : 3d10+40 ; deux 10+ → Négociateur.
- *  Marienburg/Lothern l.349 : 3d10+55 ; un 10 suffit). PUR. */
+/** Compétence Marchandage d'un commerçant pris au hasard (MDG 81 l.31 : 3d10+40 ; deux 10+ → Négociateur.
+ *  Marienburg/Lothern MDG 81 l.43 : 3d10+55 ; un 10 suffit). PUR. */
 export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): { value: number; negotiator: boolean } {
   const { achat } = cargaisonsMaritimes(cat);
   const spec = cosmopolite ? achat.competenceGrandPort : achat.competenceDuMarchand;
@@ -278,13 +278,13 @@ export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, r
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
 
-/** DR de camp du Marchandage d'ACHAT (MDG 15 l.334-340). PUR — écart de camp ouvert en #3002. */
+/** DR de camp du Marchandage d'ACHAT (MDG 81 l.29-35). PUR — écart de camp ouvert en #3002. */
 export function buySellerDR(partial: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { achat } = cargaisonsMaritimes(cat);
   return (partial ? achat.drVendeurAchatPartiel : 0) + (surplus ? achat.drVendeurSurplus : 0);
 }
 
-/** Relation d'un port à une cargaison à la VENTE (l.360-372). PUR. */
+/** Relation d'un port à une cargaison à la VENTE (MDG 81 l.54-66). PUR. */
 export type SellRelation = 'sansProduction' | 'production' | 'surplus';
 export function sellRelation(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): SellRelation {
   if ((port.surplus?.[cargoId] ?? 0) > 0) return 'surplus';
@@ -297,17 +297,17 @@ export interface SellChance {
   ragot: { difficulty: Difficulty } | null;
   /** Nombre visé du d100 « trouver un acheteur » (après le Ragot éventuel). */
   cible: number;
-  /** ±DR du vendeur aux Tests de Marchandage de la vente (l.387-397). */
+  /** ±DR du vendeur aux Tests de Marchandage de la vente (MDG 81 l.81-91). */
   drDuVendeur: number;
 }
 
-/** Chances de TROUVER UN ACHETEUR + DR de Marchandage à la vente (l.355-397). `milles` = distance
- *  parcourue par le bateau (l.366 : « plus de 100 milles » requis pour vendre à un port producteur —
- *  sinon traité comme un port en Surplus, l.368). PUR. */
+/** Chances de TROUVER UN ACHETEUR + DR de Marchandage à la vente (MDG 81 l.50-91). `milles` = distance
+ *  parcourue par le bateau (MDG 81 l.59 : « plus de 100 milles » requis pour vendre à un port producteur —
+ *  sinon traité comme un port en Surplus, MDG 81 l.61). PUR. */
 export function sellChance(port: PortProfile, cargoId: string, milles: number, cat: Catalogue = catalogueDuProcessus()): SellChance {
   const { vente } = cargaisonsMaritimes(cat);
   let rel = sellRelation(port, cargoId, cat);
-  if (rel === 'production' && milles < vente.ragotSiProduction.millesMin) rel = 'surplus'; // l.368
+  if (rel === 'production' && milles < vente.ragotSiProduction.millesMin) rel = 'surplus'; // MDG 81 l.61
   const demand = port.demande?.[cargoId] ?? 0;
   if (rel === 'sansProduction') {
     return {
@@ -322,29 +322,29 @@ export function sellChance(port: PortProfile, cargoId: string, milles: number, c
   return { ragot: { difficulty: vente.ragotSiSurplus.difficulty }, cible: port.taille * vente.ragotSiSurplus.cibleParTaille, drDuVendeur: vente.drDuVendeur.surplus };
 }
 
-/** PRIX D'OFFRE d'un acheteur trouvé (l.374-383) : % du prix de base selon Richesse + Taille + Demande. PUR.
+/** PRIX D'OFFRE d'un acheteur trouvé (MDG 81 l.68-77) : % du prix de base selon Richesse + Taille + Demande. PUR.
  *  La table commence à 1 et sa dernière bande est ouverte : une somme SOUS la table ne peut venir que
  *  d'un profil hors des indices imprimés (`defs-scenes/worldmap.ts` borne la saisie à 1..4 / 1..5).
- *  Le refus nomme la somme, ses termes et la cargaison. MDG 15 l.377-382 */
+ *  Le refus nomme la somme, ses termes et la cargaison. MDG 81 l.71-76 */
 export function offerPricePct(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): number {
   const sum = port.richesse + port.taille + (port.demande?.[cargoId] ?? 0);
   const bandes = bandesDuPrixDOffre(cat);
   const i = findTableEntryIndex(bandes, sum);
   if (i < 0) {
     throw new Error(
-      `Prix d'offre : Richesse (${port.richesse}) + Taille (${port.taille}) + Demande (${port.demande?.[cargoId] ?? 0}) = ${sum}, hors du tableau (MDG 15 l.377-382, bandes 1 à « 4 ou plus ») — cargaison ${cargoId}.`,
+      `Prix d'offre : Richesse (${port.richesse}) + Taille (${port.taille}) + Demande (${port.demande?.[cargoId] ?? 0}) = ${sum}, hors du tableau (MDG 81 l.71-76, bandes 1 à « 4 ou plus ») — cargaison ${cargoId}.`,
     );
   }
   return 100 + bandes[i].pct;
 }
 
-/** BRADER une cargaison invendable (l.399) : « pour un quart de son prix de base dans n'importe quel
+/** BRADER une cargaison invendable (MDG 81 l.92) : « pour un quart de son prix de base dans n'importe quel
  *  Lieu … "commerce" … ou … Demande pour ce bien ». `null` si le port ne s'y prête pas. PUR. */
 export function dumpingPricePct(port: PortProfile, cargoId: string, cat: Catalogue = catalogueDuProcessus()): number | null {
   return isTradeHubColumn(port.production, cat) || (port.demande?.[cargoId] ?? 0) > 0 ? cargaisonsMaritimes(cat).vente.pctDeBradage : null;
 }
 
-/** Issue du COMMERCE D'OPPORTUNITÉ (Activité en mer, l.276-286) : Test étendu de Marchandage Complexe
+/** Issue du COMMERCE D'OPPORTUNITÉ (Activité en mer, MDG 80 l.13-23) : Test étendu de Marchandage Complexe
  *  (−10), 10 DR en ≤ 3 tentatives — échec de 6 DR → tout perdu ; échec → moitié ; succès → +10 % ;
  *  succès de 6 DR (16+) → +20 %. Renvoie le % de l'investissement récupéré. PUR. */
 export function opportunityTradePct(totalDR: number, cat: Catalogue = catalogueDuProcessus()): number {

@@ -21,7 +21,7 @@
     "dirigeant": "Duc Taubert de L'Anguille",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -41,7 +41,7 @@
       {
         "book": "mer-des-griffes",
         "page": 10,
-        "note": "MDG 02 l.53",
+        "note": "MDG 08 l.41",
         "quote": "Le Grand Phare domine tout et sa lumière est visible depuis la Mer des Griffes."
       }
     ]
@@ -71,7 +71,7 @@
     "dirigeant": "Le Directorat",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -106,7 +106,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.447"
+      "note": "MDG 81 l.139"
     }
   },
   {
@@ -125,7 +125,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.448"
+      "note": "MDG 81 l.140"
     }
   },
   {
@@ -143,7 +143,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.449"
+      "note": "MDG 81 l.141"
     }
   },
   {
@@ -167,7 +167,7 @@
     "dirigeant": "Comte Électeur Theodoric Gausser",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -201,11 +201,11 @@
     "chantierNavalSpecialise": {
       "book": "mer-des-griffes",
       "page": 24,
-      "note": "MDG 03 l.195"
+      "note": "MDG 16 l.53"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -242,7 +242,7 @@
     "dirigeant": "Baron Gunther von Hargenfels",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -275,7 +275,7 @@
     "dirigeant": "Comte Électeur Gausser",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -315,7 +315,7 @@
     "dirigeant": "Baron Ottmar von Neurath",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -353,7 +353,7 @@
     "dirigeant": "Baron Gustav von Wolder",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -386,7 +386,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.458"
+      "note": "MDG 81 l.150"
     }
   },
   {
@@ -410,7 +410,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.460"
+      "note": "MDG 81 l.152"
     }
   },
   {
@@ -426,7 +426,7 @@
     "dirigeant": "Runa Hrossháfurm",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -464,12 +464,12 @@
     "chantierNavalSpecialise": {
       "book": "mer-des-griffes",
       "page": 43,
-      "note": "MDG 06 l.104"
+      "note": "MDG 28 l.27"
     },
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.464"
+      "note": "MDG 81 l.156"
     }
   },
   {
@@ -486,7 +486,7 @@
     "dirigeant": "Öskra et Signe",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -521,7 +521,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.468"
+      "note": "MDG 81 l.160"
     }
   },
   {
@@ -540,7 +540,7 @@
     "dirigeant": "Eyri Doigt-d'or",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -574,7 +574,7 @@
     "dirigeant": "Culte de Myrmidia",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -608,7 +608,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 138,
-      "note": "MDG 15 l.471"
+      "note": "MDG 81 l.163"
     }
   },
   {
@@ -632,11 +632,11 @@
     "chantierNavalSpecialise": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 85,
-      "note": "ACE 05 l.882"
+      "note": "ACE 35 l.108"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -673,7 +673,7 @@
     "dirigeant": "Duc Alberic de Bordeleaux",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -710,7 +710,7 @@
     "dirigeant": "Duc Theodoric de Brionne",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -744,7 +744,7 @@
     "dirigeant": "Duc Adélard de Lyonesse",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -774,7 +774,7 @@
     "dirigeant": "Incertain",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -815,7 +815,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139,
-      "note": "MDG 15 l.488"
+      "note": "MDG 81 l.178"
     }
   },
   {
@@ -840,7 +840,7 @@
     "dirigeant": "Prince Tibaldus Marsarius de Vela",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -875,7 +875,7 @@
     "dirigeant": "La Princesse des Pirates",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -913,7 +913,7 @@
     "dirigeant": "Prince Lorenzo Lupo",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -950,7 +950,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139,
-      "note": "MDG 15 l.492"
+      "note": "MDG 81 l.182"
     }
   },
   {
@@ -973,7 +973,7 @@
     "dirigeant": "Roi Carlos IX",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1010,7 +1010,7 @@
     "dirigeant": "Reine Juana la Roja",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1030,7 +1030,7 @@
       {
         "book": "mer-des-griffes",
         "page": 108,
-        "note": "MDG 13 l.350",
+        "note": "MDG 64 l.47",
         "quote": "Certains ports, dont le plus célèbre est en Bilbali en Estalie, utilisent des clochers pour guider les navires plutôt que des phares."
       }
     ]
@@ -1055,7 +1055,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139,
-      "note": "MDG 15 l.497"
+      "note": "MDG 81 l.187"
     },
     "alsoIn": [
       {
@@ -1169,7 +1169,7 @@
     "dirigeant": "Roi phénix Finubar",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1209,7 +1209,7 @@
     "dirigeant": "Conseil des princes",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1250,7 +1250,7 @@
     "dirigeant": "Prince Eltharion le Sinistre",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1280,7 +1280,7 @@
     "dirigeant": "Sultan de Lashiek",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "15",
+      "ch": "81",
       "parts": [
         {
           "kind": "cellule",
@@ -1318,7 +1318,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139,
-      "note": "MDG 15 l.504"
+      "note": "MDG 81 l.194"
     }
   },
   {
@@ -1339,7 +1339,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 139,
-      "note": "MDG 15 l.505"
+      "note": "MDG 81 l.195"
     }
   }
 ]

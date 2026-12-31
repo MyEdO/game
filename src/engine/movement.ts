@@ -47,8 +47,9 @@ export function chargeReach(movement: number, runMult: number, echelle: Echelle,
   return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
 }
 
-/** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
- *  (`maison`, #6021). LDB 15 l.76 */
+/** Centimètres que la réussite du Test ajoute au saut libre à DR 0, puis chaque DR. LDB 15 l.76 */
+const ALLONGE_DU_SAUT_CM = { aDRZero: 15, parDR: 30 };
+/** Mètres au-delà du saut libre qu'un corps tente au plus, sans borne au livre (`maison`). LDB 15 l.76 */
 const ALLONGE_DU_SAUT_TENTE_M = 2;
 
 const sautAuMouvement = (cat: Catalogue) => entreeDe('regles', 'saut', cat)?.sautAuMouvement;
@@ -64,15 +65,19 @@ export function porteesDuSaut(movement: number, echelle: Echelle, cat: Catalogue
   const cases = (metres: number) => casesDansLaPorteeSansPlancher(metres, echelle);
   const mesure = sautAuMouvement(cat);
   if (mesure) return { libre: 0, reussi: cases(movement), max: cases(mesure.plafond * movement) };
-  const tente = cases(movement / 3 + ALLONGE_DU_SAUT_TENTE_M);
-  return { libre: cases(movement / 3), reussi: tente, max: tente };
+  const libre = movement / 3;
+  return { libre: cases(libre), reussi: cases(libre + ALLONGE_DU_SAUT_CM.aDRZero / 100), max: cases(libre + ALLONGE_DU_SAUT_TENTE_M) };
 }
 
-/** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier dont `parDR` couvre ce qui
- *  dépasse le Mouvement, 0 quand la réussite suffit. CRB 032 l.39 */
+/** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier qui couvre ce qui dépasse la
+ *  distance de la réussite, 0 quand elle suffit. LDB 15 l.76 ; CRB 032 l.39 */
 export function drDuSaut(movement: number, metres: number, cat: Catalogue): number {
   const mesure = sautAuMouvement(cat);
-  if (!mesure || metres <= movement) return 0;
+  if (!mesure) {
+    const allonge = Math.round((metres - movement / 3) * 100);
+    return allonge <= ALLONGE_DU_SAUT_CM.aDRZero ? 0 : Math.ceil(allonge / ALLONGE_DU_SAUT_CM.parDR);
+  }
+  if (metres <= movement) return 0;
   const { every, amount, apresLePremier } = mesure.parDR;
   return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
 }
@@ -113,7 +118,7 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
 
-/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 69 l.9 */
 export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
   const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
   return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
@@ -126,7 +131,7 @@ export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 const EPSILON_M = 1e-9;
 
 /** CHUTE de `metres`, comptés entiers, appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout
- *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 06 l.315. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
+ *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 39 l.74. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
  *  `perdre` retire les Blessures, réduites par les atténuations du tombant et par le seul Bonus d'Endurance, augmenté de `ajoutAuBE` (LDB 43 l.107). Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
 export function applyFall(
   c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(), ajoutAuBE = 0,

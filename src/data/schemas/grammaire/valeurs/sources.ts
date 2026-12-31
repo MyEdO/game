@@ -23,6 +23,7 @@ export const specsSourceSchema = enumNomme({
   seaShanties: 'Chansons de marin',
   careers: 'Carrières',
   ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
+  vices: 'Vices',
   diseases: 'Maladies',
   sizes: 'Tailles',
   mutations: 'Mutations',
@@ -37,11 +38,13 @@ export const specsSourceSchema = enumNomme({
   runesMajeures: 'Runes naines maîtresses',
   groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)',
   metauxEtGemmes: 'Métaux et gemmes',
+  arts: 'Arts (spécialisations de la Compétence)',
+  savoirs: 'Savoirs (spécialisations de la Compétence)',
   ...LIBELLES_DES_SOURCES_D_OBJET,
 });
 /** Les sources de spécialisations d'un objet (`trappings.specsSource`) : un objet de `trappings.json`, que lisent l'axe
- *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, un lieu de la carte du monde, ou le Domaine d'un objet magique, posé à la naissance de l'objet, le Groupe que vise son pouvoir, la créature dont vient une pièce, ou la Difficulté de son Test. VDM 12 l.23, l.48, l.362 ; CRB 097 l.37 ;
- *  ZI 13 l.275, l.547 ; EDOC 08 l.161 ; MDG 15 l.289 ; ADE II 04 l.118-133, l.468 ; LSS 42 l.50 */
+ *  `ouvrage` et le Flow de l'Activité, un symptôme que soigne un remède, le poison que combat un antidote, un lieu de la carte du monde, ou le Domaine d'un objet magique, posé à la naissance de l'objet, le Groupe que vise son pouvoir, la créature dont vient une pièce, ou la Difficulté de son Test. VDM 72 l.19, VDM 73 l.11, VDM 75 l.255 ; CRB 097 l.37 ;
+ *  ZI 46 l.25, ZI 47 l.113 ; EDOC 053 l.35 ; MDG 80 l.27 ; ADE II 21 l.118-133, l.466 ; LSS 42 l.50 */
 export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
 /** Registre partagé qui DÉRIVE le pool d'ids d'une `specs[]` (résolu en libellé par `specLabel`, énuméré
  *  par `wildcardSpecs`) — chaque valeur pointe UNE entrée du catalogue `SPEC_SOURCES` (SSOT, fin des
@@ -62,5 +65,6 @@ export const specsSourceDObjetSchema = enumNomme(LIBELLES_DES_SOURCES_D_OBJET);
  *  filtrée par `type`, `specsOpen` car ces traits acceptent aussi une attaque naturelle/générique hors
  *  catalogue), `exposureLevels` (Degré de Corruption — vocabulaire `ExposureLevel`), `difficulties`
  *  (Difficulté du Venin — vocabulaire `Difficulty`), `terrainsDElection` (terrain d'un marcheur —
- *  `terrains-d-election.json`). Absent = specs inline (`SpecEntry[]`). */
+ *  `terrains-d-election.json`), `arts`/`metiers`/`savoirs` (Artiste, Maître artisan et Travailleur qualifié, Savant — la liste
+ *  `specs[]` de la Compétence). Absent = specs inline (`SpecEntry[]`). */
 export type SpecsSource = z.output<typeof specsSourceSchema>;

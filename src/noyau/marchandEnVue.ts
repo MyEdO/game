@@ -13,6 +13,7 @@ import { coursDuProchain } from './coursDesBiens';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items/arme';
+import { modeleSu } from '../engine/items/connaissance';
 import { itemLabel } from '../engine/items/don';
 import { possessionLabel } from '../engine/possession';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -49,7 +50,7 @@ import type { UniteAchetable } from '../data/schemas/merchants.types';
 
 /** Un article de l'étal : son nom, sa quantité en stock, son prix unitaire (`null` : sans prix), ce que le panier en
  *  tient, et son ajout au panier ; pour une bête, ses Traits Dressé reconnus (`null` : pas encore) et le geste qui les juge ;
- *  `surCommande`, s'il se fabrique. AA 09 l.67 */
+ *  `surCommande`, s'il se fabrique. AA 68 l.5 */
 export interface ArticleEnVue { id: string; nom: string; stock: number; prix: Money | null; auPanier: number; recoursDeGuilde: boolean; surCommande?: LigneDAchat['surCommande']; ajouter: GesteFermable; dressage?: { reconnus: string[] | null; juger: GesteFermable } }
 
 /** Une famille de l'étal, son nom de l'onglet (`nomCourt`) s'il est autre, et ses articles, du plus courant au plus rare puis par nom. */
@@ -59,7 +60,7 @@ export interface FamilleEnVue { id: string; nom: string; nomCourt?: string; arti
  *  qui en ôte une unité. */
 export interface LigneDuPanierEnVue { id: string; nom: string; qty: number; unitaire: Money | null; sousTotal: Money | null; oter: GesteDuNoyau }
 
-/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id du trapping dont elle dérive (`null` : objet custom),
+/** Une possession d'un héros, vendable à l'échoppe : son uid (le premier de `uids`), l'id de l'objet du catalogue que le groupe y reconnaît (`modeleSu`, sinon `null`),
  *  celles qui sont pareilles (`uids`, `possessionsAvecCle`), au même gain, au même refus et toutes au lot ou toutes hors de lui, le
  *  gain d'une, ce qui l'empêche de se vendre, si elle est au lot, et le geste qui y met ou en retire une ; `unite` : une bête, un véhicule, un navire ou un engin. */
 export interface PossessionAVendre { uid: string; objet: string | null; nom: string; uids: string[]; gain: Money; refus: RaisonDuRefus | null; auLot: boolean; basculer: GesteDuNoyau; unite?: true }
@@ -163,7 +164,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
         return [];
       }
       const possession: PossessionAVendre = {
-        uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), uids: [it.uid], ...vendue,
+        uid: it.uid, objet: modeleSu(it) ?? null, nom: itemLabel(it, cat), uids: [it.uid], ...vendue,
         basculer: choix(vendue.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
       };
       if (cleDeVente) pareilles.set(cleDeVente, possession);
@@ -180,7 +181,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
     bourse: totalDesBourses(contexte.porteurs),
     etal: etalDe(s, m, cat),
     panier: {
-      lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id, cat)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
+      lignes: devis.lignes.map((l) => ({ id: l.id, nom: garanti(catalogEntryOf(l.id, cat), l.id, 'article du panier').label, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
       total: devis.total,
       payer: { geste: choix('payer', true), refus: devis.refus },
     },

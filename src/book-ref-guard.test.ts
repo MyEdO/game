@@ -1,7 +1,7 @@
 /**
  * Garde-fou « réf de livre hors surface Codex » (#601, même classe que #596).
  *
- * Une référence de livre (`LDB 23 l.141`, `MDG 12`…) est une information d'AUTEUR : elle a sa place
+ * Une référence de livre (`LDB 23 l.139`, `MDG 54-58`…) est une information d'AUTEUR : elle a sa place
  * dans un commentaire (AGENTS.md règle 6 : la réf NUE y fait foi), dans la donnée (`source: {book,
  * page}`), et sur les surfaces qui CITENT leur source — le Codex/Compendium, où `CodexRef` la rend
  * lui-même en pied de popover. Elle n'a AUCUNE place sur une surface de JEU : le joueur n'ouvre pas

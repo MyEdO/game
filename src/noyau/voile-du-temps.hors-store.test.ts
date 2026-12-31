@@ -1,6 +1,6 @@
 /**
  * Le temps du lieu au combat (MyEdO/game#6498) : la portée où il borne la vue, et la poudre qu'il gâte.
- * EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.56
+ * EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.56
  */
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
@@ -14,7 +14,7 @@ import { weaponLoaded } from '../engine/weaponLoad';
 import { ouvrirLeBanc } from './banc.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { castTargetSightBlocked } from './combat/deplacement';
-import { gaterLaPoudreAuDebutDuCombat, stampEnvWeatherAtCombatStart } from './combat/meteo';
+import { gaterLaPoudreAuDebutDuCombat, estamperLeCiel } from './combat/meteo';
 import { previewAttack } from './combat/apercu';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { seedBattleRng } from './battleRng';
@@ -72,10 +72,10 @@ function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'groupe', g
     combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
-  const scene = { ...emptyScene('voile-du-temps'), ambiance: 'exterieur', metresPerTile: 2, ...(enVoyage ? {} : { weather: { id: temps } }) } as Scene;
+  const scene = { ...emptyScene('voile-du-temps'), ambiance: 'exterieur', metresPerTile: 2, ...(enVoyage ? {} : { meteo: { temps: { id: temps } } }) } as Scene;
   const banc = ouvrirLeBanc({ etat: { battle, mode: 'battle', party: combatants.filter((x) => x.camp === 'groupe'), scene, gameTime: heure * 60, lightLevel: 1, ...(enVoyage ? { travelPlan: voyageSous(temps as never) as unknown as Jeu['travelPlan'] } : {}) } });
   banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
-  stampEnvWeatherAtCombatStart(banc.getState, banc.setState, battle.order);
+  estamperLeCiel(banc.getState, banc.setState, battle.order);
   gaterLaPoudreAuDebutDuCombat(banc.getState, banc.setState, battle.order);
   const c = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;
   return { banc, c, qte: () => c('tireur').items!.find((i) => i.uid === munition.uid)?.qty, chargee: () => weaponLoaded(c('tireur'), c('tireur').weapons.find((w) => w.uid === main.uid)!) };
@@ -134,7 +134,7 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
     const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe' })] } });
     banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
     banc.setState({ gameTime: 6 * 60, lightLevel: 1 });
-    banc.getState().lancerLaScene({ ...testScene(), ambiance: 'exterieur', metresPerTile: 2, weather: { id: 'brume-du-matin' as string } } as Scene);
+    banc.getState().lancerLaScene({ ...testScene(), ambiance: 'exterieur', metresPerTile: 2, meteo: { temps: { id: 'brume-du-matin' as string } } } as Scene);
     const scene = banc.getState().scene!.id;
     const avant = new Set(banc.getState().explored[scene]);
     banc.getState().lancerLeCombat('enc-mutants');
@@ -166,7 +166,7 @@ describe('la bordée subit le temps du lieu', () => {
     applyShipPostes(combatants);
     const battle = { combatants, order: ['tireuse', 'cible'], turn: 0, round: 1, action: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, selectedSpellId: null,
       ...(fumee ? { zones: [{ id: 'fumee', kind: 'fumee', label: 'Fumée', tiles: Array.from({ length: 20 }, (_, y) => ({ x: cible.pos!.x - 1, y })), blocksLoS: true, rounds: 9 }] } : {}) } as unknown as BattleState;
-    const scene = { ...emptyScene('mer-de-banc', 30, 20), ambiance: 'exterieur', metresPerTile: 10, weather: { id: temps } } as Scene;
+    const scene = { ...emptyScene('mer-de-banc', 30, 20), ambiance: 'exterieur', metresPerTile: 10, meteo: { temps: { id: temps } } } as Scene;
     const banc = ouvrirLeBanc({ etat: { battle, mode: 'battle', party: [], scene, facing: { tireuse: cap }, gameTime: 6 * 60, lightLevel: 1 } });
     banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
     const c = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;
@@ -214,7 +214,7 @@ describe('la poudre exposée est perdue à l’ouverture du combat', () => {
     const { banc, qte, chargee } = combatSous('pluie-diluvienne', { arme: POUDRE });
     expect([chargee(), qte(), banc.getState().battle!.log.length]).toEqual([false, 2, 1]);
   });
-  it('l’arme à répétition perd une munition par coup en chambre (LDB 62 l.229)', () => {
+  it('l’arme à répétition perd une munition par coup en chambre (LDB 62 l.227)', () => {
     const { qte, chargee } = combatSous('pluie-diluvienne', { arme: REPETITION });
     expect([chargee(), qte()]).toEqual([false, 1]);
   });

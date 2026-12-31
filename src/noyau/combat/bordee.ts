@@ -1,8 +1,9 @@
 /**
  * LA BORDÉE D'UN NAVIRE en étape de la cascade : le Test d'équipage de ses Artilleurs, dont le DR partagé vaut le jet de chaque
- * pièce du bord qui porte. MDG 14 l.39, l.128
+ * pièce du bord qui porte. MDG 72 l.34, MDG 73 l.73
  */
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { voileDuLieu } from '../meteoDuLieu';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../../engine/actesReconnus';
@@ -44,15 +45,15 @@ import { checkBattleOver } from './finDeCombat';
 const BORDEE_KIND = 'tirDeBatterie';
 
 /** Les lignes de DR que les circonstances du tir posent au Test d'équipage d'une bordée : la visibilité, sous le regard du
- *  chef de batterie, et le tir en vol. MDG 14 l.128 ; LDB 85 l.439 ; CRB 115 l.110 */
+ *  chef de batterie, et le tir en vol. MDG 73 l.73 ; LDB 85 l.439 ; CRB 115 l.110 */
 function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): LigneDeDR[] {
   const { scene, battle, catalogue } = get();
   const chef = battle && chefDeBatterie(get, ship, battle);
   const enVol = (ship.altitude ?? 0) > 0 ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
-  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
+  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue, voileDuLieu(get(), ship)) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
-/** Le membre du groupe qui tient le rôle essentiel de la batterie de `ship` et la dirige. MDG 14 l.9, l.39 */
+/** Le membre du groupe qui tient le rôle essentiel de la batterie de `ship` et la dirige. MDG 72 l.5, l.34 */
 function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combatant | undefined {
   const { party, catalogue } = get();
   const duGroupe = new Set(party.map((h) => h.id));
@@ -62,7 +63,7 @@ function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combata
 }
 
 /** Le laissez-passer de la bordée de `ship` sur `target` : `franchir` juge chaque servant qui tire une pièce du bord `side`
- *  sur ceux que son coup atteint et sur les pièces qu'il prend en main (`changerDePiece`) ; `null` dès qu'un seul est retenu, ou sans pièce servie. LDB 40 l.25-31 ; MDG 14 l.39, l.128 */
+ *  sur ceux que son coup atteint et sur les pièces qu'il prend en main (`changerDePiece`) ; `null` dès qu'un seul est retenu, ou sans pièce servie. LDB 40 l.25-31 ; MDG 72 l.34, MDG 73 l.73 */
 function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: FireArc, franchir: (tireur: Combatant, faits: FaitAccompli[]) => LaissezPasser | null): LaissezPasser | null {
   const visee = batteryBlock(get, ship, target, side);
   const pieces = 'refus' in visee ? [] : piecesDuBord(get().scene, get().battle, ship, visee.postes, get().catalogue);
@@ -79,7 +80,7 @@ function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: Fi
 
 /** Lâche la volée d'une bordée au DR partagé `dr` : chaque pièce du bord qui voit la cible à sa portée (`batteryBlock`) fait feu ;
  *  chaque tir, touché ou raté, passe par la couture du coup (`jouerLesTirsDeBordee`). Rend `true` quand un tir a
- *  suspendu la volée. MDG 14 l.128 ; LDB 62 l.335 */
+ *  suspendu la volée. MDG 73 l.73 ; LDB 62 l.333 */
 function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant, side: FireArc, dr: number, success: boolean, passe: LaissezPasser): boolean {
   const battle = get().battle;
   if (!battle) return false;
@@ -96,7 +97,7 @@ function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant
 
 /** Ouvre la bordée de `shipId` sur `targetId`, dont le bord se lit de la cible (`targetArc`) ; sans humain à ses pièces, elle part
  *  sur place. Rend `false` quand elle est refusée ou retenue. Sous le pilote de l'IA, un servant que son dieu ou sa Conscience
- *  retient la tait. MDG 14 l.39, l.128 ; LDB 40 l.25-31 ; LDB 41 l.76 */
+ *  retient la tait. MDG 72 l.34, MDG 73 l.73 ; LDB 40 l.25-31 ; LDB 41 l.76 */
 export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: string): boolean {
   const { battle, scene, catalogue } = get();
   const ship = inBattleId(battle, shipId);
@@ -114,7 +115,7 @@ export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: s
   const titulaires = titulairesDuTestDEquipage(get, ship, battle.combatants, 'batterie');
   if (!titulaires.length) return refuser({ motif: 'bordeeSansServant', navire: nomDe(ship) });
   const { rows, meta } = rangeesDEquipage(get, ship, {
-    type: 'batterie', titulaires, aBord: battle.combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,
+    type: 'batterie', titulaires, aBord: battle.combatants, avaries: ship, ciel: (marin) => marin.ciel,
     difficulte: (marin) => difficulteDuRole(!!battle.crewActed?.[ship.id]?.includes(marin.id)),
   });
   const circonstances = circonstancesDeLaBordee(get, ship, target);
@@ -129,7 +130,7 @@ export function ouvrirLaBordee(get: Get, set: SetFn, shipId: string, targetId: s
 }
 
 /** Joue la bordée jetée `step` : son DR part au journal, la volée part (`lacherLaBordee`), ses servants sont engagés pour le Round.
- *  Annulée, elle ne coûte rien. MDG 14 l.53, l.128 */
+ *  Annulée, elle ne coûte rien. MDG 72 l.48, MDG 73 l.73 */
 function jouerLaBordee(get: Get, set: SetFn, step: CascadeStep): void {
   const ship = inBattleId(get().battle, step.meta?.hullId);
   const { result, participants = [], meta } = step;

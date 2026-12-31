@@ -63,7 +63,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { oublierLeSort, sortsDeToutDomaine } from '../grimoire';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 
-type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'sbBonus' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod'>;
+type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'sbBonus' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {
   const bornee = o.op === 'tourImpose' && o.geste !== 'errer' ? o : undefined;
   const duree: Duration = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
@@ -85,7 +85,7 @@ const porterLeSortDuTest = (o: OpDuSortDuTest, { target, ctx, sujets, appliquer 
   appliquer(passif, duree);
 };
 
-type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien'>;
+type OpDePassifDuContexte = OpDe<'vent' | 'inapercu' | 'percer' | 'visionLointaine' | 'sensDeLaMagie' | 'regardDepuis' | 'revele' | 'immunitePsy' | 'peurInspiree' | 'traverserLesObstacles' | 'tempsSuspendu' | 'porteeDeVoix' | 'porteeDuLien' | 'forbidFlee'>;
 const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets, source, appliquer, uidsRetenus }: ApplicationDOps) => {
   const duree = o.op === 'regardDepuis' && o.durationRounds !== undefined ? dureePortee(o, ctx, sujets) : o.op === 'inapercu' ? dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)) : durationFromCtx(ctx);
   const posee = o.op === 'regardDepuis' ? { ...o, durationRounds: undefined } : o.op === 'inapercu' ? sansDuree(o) : o.op === 'porteeDuLien' ? { ...o, metres: formuleDuCtx(o.metres, sujets, ctx) } : o;
@@ -118,7 +118,7 @@ export const OPS_DE_LA_DUREE = {
     if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, sortie, cat);
     // CRB 071 l.541
     const relaye = reecrireFlow(o.flow, (n) => (n.kind === 'test' ? { ...n, test: contreLIncantation(n.test, ctx) } : n));
-    // VDM 05 l.397
+    // VDM 33 l.165
     const flow = ctx.location ? reecrireLesOps(relaye, (op) => {
       if (op.op !== 'damageArmour' || !op.atHitLocation) return op;
       return { op: op.op, localisation: ctx.location };
@@ -133,11 +133,11 @@ export const OPS_DE_LA_DUREE = {
   manoeuvreOfferte: (o, { target, ctx, source }) => {
     poserUnPorteur(target, { manoeuvreOfferte: { manoeuvre: o.manoeuvre.id, flow: o.flow }, ...(source ? { source } : {}) }, ctx);
   },
-  fermerLeGesteOffert: (_o, { target, ctx, cat }) => {
+  fermerLeGesteOffert: (_o, { target, ctx, cat, sortie }) => {
     const duree = durationFromCtx(ctx);
     const ref = effectRef(ctx);
     if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until, cat);
-    if (ref && ctx.issue) cumulerLeGesteOffert(target, ref, ctx.issue, cat);
+    if (ref && ctx.issue) sortie.push(...cumulerLeGesteOffert(target, ref, ctx.issue, cat));
   },
   effetsDeclenches: (o, { target, ctx, cat, sujets, source, sortie, objetSeulEnJeu }) => {
     const modele = o.commeLEffet && target.activeEffects?.find((e) => e.effectId === o.commeLEffet);
@@ -205,6 +205,13 @@ export const OPS_DE_LA_DUREE = {
   },
   sansDefense: porterLePassif,
   conditionWard: porterLePassif,
+  sequelleRefusee: porterLePassif,
+  coupsDetournes: porterLePassif,
+  caracteristiqueNulle: porterLePassif,
+  forbidFlee: (o, app) => {
+    const duree = durationFromCtx(app.ctx);
+    if (duree.scale !== 'rounds' || duree.left > 0) porterLePassifDuContexte(o, app);
+  },
   assiseFerme: porterLePassif,
   localisationAbsente: porterLePassif,
   severiteSubie: porterLePassif,
@@ -280,7 +287,7 @@ export const OPS_DE_LA_DUREE = {
     const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
     // Le déclencheur du même nom (`effetsDeclenches`) demeure : il fait finir celui-ci. DSLF 118 l.55, l.61
-    const pose = (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && !e.effects?.length && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && memeFin(e.duration));
+    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && !e.effects?.length && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && memeFin(e.duration));
     if (duration.scale === 'permanent' && pose.length && !o.surPlace) return;
     const remplaces: Applique = [];
     removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
@@ -289,22 +296,22 @@ export const OPS_DE_LA_DUREE = {
       duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
     applyActiveEffect(target, {
       ...(mutation ? { grantedMutation: mutation } : {}),
-      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
+      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.groupe ? { groupe: o.groupe.id } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
       ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
     }, remplaces, cat);
     absorber(remplaces);
     const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, penitences: _penitences, sansEcheance: _sans, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;
     appliquer(posee, duration.scale === 'permanent' ? undefined : duration);
   },
-  // CRB 047 l.89 ; ZI 13 l.518
+  // CRB 047 l.89 ; ZI 47 l.85
   leverLEffetDurable: (o, { target, ctx, cat, sortie, sur, absorber }) => {
-    if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.160
+    if (o.spell && !o.unSeul) { dissipateSpell([target], o.spell.id, lanceurLeve(o.spell.id, ctx), sortie, cat); return; } // LDB 46 l.163
     const portes: Applique = [];
     const vise = effetVise(o, ctx, cat);
     const premier = o.spell && target.activeEffects?.find((e) => !e.enchantRef && vise(e)); // LRCC 23 l.361
     const leves = removeActiveEffects(target, o.spell ? (e) => e === premier : vise, portes, cat);
     for (const e of leves) sortie.push(o.effet
-      ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
+      ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort } : {}), ...(o.groupe ? { groupe: o.groupe } : {}) }, valeur: -1 }, { libelle: dataLabel(e.label) })
       : finDEffet(target, e));
     const contrecoups = (target.castPenalties ?? []).filter(contrecoupVise(o, cat));
     if (contrecoups.length) {
@@ -314,7 +321,7 @@ export const OPS_DE_LA_DUREE = {
     retirerLesPions(target, pionVise(o, target, ctx, cat), portes, cat);
     absorber(portes);
   },
-  // ZI 13 l.640
+  // ZI 47 l.203
   prolongerLEffet: (o, { target, ctx, cat, sujets, appliquer }) => {
     const deLui = vientDeLObjet(o.origine.id, cat);
     const durees = (target.activeEffects ?? []).flatMap((e) => (!e.enchantRef && deLui(e) && e.duration.scale === 'clock' ? [e.duration] : []));
@@ -324,7 +331,7 @@ export const OPS_DE_LA_DUREE = {
     for (const d of durees) d.until = fin;
     appliquer({ ...o, heures });
   },
-  // MSRC 04 l.211
+  // MSRC 10 l.113
   suspendreLObjet: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     const duree = durationFromCtx(ctx);
     if (o.armure) {
@@ -349,7 +356,7 @@ export const OPS_DE_LA_DUREE = {
       appliquer({ op: 'suspendreLObjet', origine: { id: id as Id<'trapping'> } }, duree);
     }
   },
-  // CRB 070 l.208 ; EDOC 13 l.507
+  // CRB 070 l.208 ; EDOC 104 l.116
   oublierLeSort: (o, { target, ctx, cat, sujets, source, sortie, appliquer, lecteurDe }, rang) => {
     const oublie = sortOublie(target, o, ctx, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('sort'));
     const ecrits = ecritsOublies(target, o, ctx);
@@ -366,7 +373,7 @@ export const OPS_DE_LA_DUREE = {
     oublierLeSort(target, oublie);
     appliquer(nomme);
   },
-  // Lustria 86 l.82 ; EDOC 13 l.416
+  // Lustria 86 l.82 ; EDOC 104 l.25
   sortOuvert: (o, { target, ctx, cat, sortie, appliquer, applyOps }) => {
     if (estOpAChoix(o)) {
       const options = sortsDeToutDomaine(ctx.sourceSpellId, cat).map((s) => ({ key: s.id, label: libelleDeRef('spells', { id: s.id }, undefined, cat) }));
@@ -376,11 +383,11 @@ export const OPS_DE_LA_DUREE = {
     const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.canal ? { canal: o.canal.id } : {}) } });
+    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.canal ? { canal: o.canal.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}) } });
     appliquer(o, duree);
   },
   narrative: (o, { ctx, sujets, sortie }) => {
-    if (ctx.nonIdentifie) return; // ADE II 04 l.41
+    if (ctx.nonIdentifie) return; // ADE II 21 l.41
     sortie.push({ sorte: 'narration', texte: dataLabel(o.texte), ...(o.count === undefined && !o.parDR ? {} : { nombre: Math.round(nombreParDR(o, sujets, ctx)) }) });
   },
 } satisfies Partial<JoueursDOps>;

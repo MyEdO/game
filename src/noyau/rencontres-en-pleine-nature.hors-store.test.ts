@@ -1,6 +1,6 @@
 /**
  * LES TABLES DE LA PLEINE NATURE DU LIVRE, jouées par un groupe en chemin hors des routes (MyEdO/game#5701) : le dé du jour, la
- * table du terrain dessiné, la rangée tirée et ses effets, jusqu'aux sites où elle mène. DSLF 113 l.5-57 ; DSLF 114 l.6-75
+ * table du terrain dessiné, la rangée tirée et ses effets, jusqu'aux sites où elle mène. DSLF 113 l.5-57 ; DSLF 114 l.7-75
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -259,7 +259,7 @@ describe('les effets du livre', () => {
   });
 });
 
-describe('les sites croisés en chemin — DSLF 114 l.6-75', () => {
+describe('les sites croisés en chemin — DSLF 114 l.7-75', () => {
   const PAYS = 'rencontres-en-pays-decouvert';
   const [TUMULUS, MONOLITHE, RUINE] = [2, 3, 4];
   const ENTREE = 'entrees-de-tombeau', DEDANS = 'particularites-de-tombeau', OCCUPANTS = 'occupants-de-tombeau', BUTIN = 'butin-d-un-tombeau';

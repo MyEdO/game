@@ -23,6 +23,14 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
   if (uid) it.inside = uid;
 }
 
+/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.449 */
+function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void {
+  const restent = it.enchants?.filter((x) => !x.passager || c.activeEffects?.some((e) => e.enchantRef?.enchantId === x.id));
+  if (restent?.length === it.enchants?.length) return;
+  if (restent?.length) it.enchants = restent;
+  else delete it.enchants;
+}
+
 /**
  * SOURCE UNIQUE du « donner un objet à un combattant » : `it` rejoint son inventaire PERSONNEL, rangé
  * (`autoStowNewItem`), ses armures sous les règles en vigueur (`armuresSousLesRegles`), son équipement actif
@@ -31,6 +39,7 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
  * fondu. CRB 018 l.25 ; #4208
  */
 export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ItemInstance {
+  quitterSesEnchantementsPassagers(c, it);
   c.items = [...(c.items ?? []), it];
   autoStowNewItem(c, it, cat);
   c.items = armuresSousLesRegles(c.items, cat);
@@ -54,7 +63,7 @@ export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInsta
 }
 
 /** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.
- *  CRB 021 l.195 ; LDB 10 l.306 ; LDB 14 l.138 */
+ *  CRB 021 l.195 ; LDB 10 l.304 ; LDB 14 l.136 */
 export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Main | undefined {
   const lo = activeLoadout(c);
   if (!lo) return undefined;
@@ -67,7 +76,7 @@ export function mainLibrePour(c: Combatant, it: ItemInstance, cat: Catalogue = c
 }
 
 /** `c` reçoit `it` (`recevoirLObjet`) et le prend dans sa main libre qui peut le tenir (`mainLibrePour`), sinon le garde
- *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.138 */
+ *  dans son inventaire. CRB 021 l.195 ; LDB 14 l.136 */
 export function recevoirEnMainLibre(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   recevoirLObjet(c, it, cat);
   tenirEnMainLibre(c, it.uid, cat);

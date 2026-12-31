@@ -53,7 +53,7 @@ const DATE = '2026-09-05';
 export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = {
   talents: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   criticals: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`[].entries[]`) — refus au parse à la migration de la famille, Lot C' },
-  traits: { entrees: 9, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  traits: { entrees: 8, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   mutations: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   careers: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   activities: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
@@ -72,6 +72,5 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   drunkenness: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`) — refus au parse à la migration de la famille, Lot C' },
   'sea-perils': { entrees: 2, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`hazards[]`, `echouer`) — refus au parse à la migration de la famille, Lot C' },
   jauges: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`paliers[]`) — refus au parse à la migration de la famille, Lot C' },
-  'sea-weather': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`precipitations[]`) — refus au parse à la migration de la famille, Lot C' },
   'water-exposure': { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
 };

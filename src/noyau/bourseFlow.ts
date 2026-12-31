@@ -204,7 +204,7 @@ export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cot
 
 /** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, chaque bourse débitée au journal sous `source`, ou rend
  *  son refus sans rien débiter : la solde d'un équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un
- *  héros passent par `payerLesGagesDuHeros`. MDG 14 l.143 ; MyEdO/game#7875 */
+ *  héros passent par `payerLesGagesDuHeros`. MDG 74 l.13 ; MyEdO/game#7875 */
 export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant, cotisation);
   const debits = refus ? null : payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
@@ -340,8 +340,8 @@ const gardeSonLieu = (profils: Jeu['profilsDeCompagnie'] | undefined, c: Compagn
  *  (`valeurDeLaBande`), les natures des lots illicites du groupe (`lotsIllicites`), les héros que leur devoir retient (`elfDuty`), l'Étape
  *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`), ses intrigues ouvertes (`Objective.intrigue`), ses jauges de campagne (`jaugesDeLaCompagnie`), et l'environnement et l'Échelon de sa scène,
  *  tant qu'elle n'est pas celle d'un lieu qu'il a quitté (`lieuDeLaScene`). Forme PURE,
- *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
- *  LDB 23 l.54-56 */
+ *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 050 l.9, EDOC 052 l.5, EDOC 053 l.37 ;
+ *  LDB 23 l.52-54 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const party = membresDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie));
@@ -361,44 +361,47 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const environnement = scene?.environment;
   const echelonDuLieu = etablissementDeLaScene(s.worldMap, scene?.id)?.echelon;
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
-  const tranche = { ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [] };
-  const evaluee = { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) };
+  const complet = {
+    ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [], entreprises: s.entreprises ?? {}, jauges: s.jauges ?? {},
+    rumeurs: s.rumeurs ?? [], battle: s.battle ?? null, tourDeCampagne: s.tourDeCampagne ?? null,
+  };
+  const evaluee = { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits(complet, compagnie) };
   const monde: MondeEnLecture = {
     evaluee,
-    worldMap: s.worldMap ?? null, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
+    worldMap: complet.worldMap, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
     rangeesTirees: Object.values(s.interlude?.perHero ?? {}).flatMap(({ evenement: e }) => (e ? [evenementDuJet(e.tableId, e.roll, cat).id] : [])),
-    contenanceAFlot: position ? contenanceAFlot(tranche, position.lieu, cat) : 0,
+    contenanceAFlot: position ? contenanceAFlot(complet, position.lieu, cat) : 0,
     faveurs: s.favors ?? [],
-    entreprises: s.entreprises ?? {},
-    niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
+    entreprises: complet.entreprises,
+    niveauxEffectifs: niveauxEffectifs(complet),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
     terreTenue: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).some((r) => r.terreTenue === true),
     ...(s.interlude?.contactEnJeu ? { contactEnJeu: s.interlude.contactEnJeu } : {}),
     villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu),
-    jauges: jaugesDeLaCompagnie({ ...s, jauges: s.jauges ?? {} }, compagnie),
+    jauges: jaugesDeLaCompagnie(complet, compagnie),
     intrigues: (s.objectives ?? []).flatMap((o) => (o.intrigue && compagnieDeLObjectif(s, o) === compagnie ? [{ objectif: o.id, etat: o.intrigue }] : [])),
-    detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
-    naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(tranche, cat).map(({ nature }) => nature) : []),
-    cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(tranche, cat),
+    detenteursDuGrief: (faction) => detenteursDuGrief(complet, faction),
+    naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(complet, cat).map(({ nature }) => nature) : []),
+    cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(complet, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
-    savoirs: () => savoirsDuLieu({ ...s, worldMap: s.worldMap ?? null, tourDeCampagne: s.tourDeCampagne ?? null }, compagnie),
+    savoirs: () => savoirsDuLieu(complet, compagnie),
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over?.groupe === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
   const { battle } = s;
   const camps = battle && { force: (camp: CampDeLaRencontre) => forceDuCamp(battle, camp, cat), tenue: (camp: CampDeLaRencontre, zone: string) => battle.tenues?.[zone]?.[camp] ?? 0 };
-  return { ...ctx, abattus, ...(camps ? { camps } : {}), compagnie: evaluee, monde, ...(etape ? { enRoute: {
+  return { ...ctx, roundDeCombat: !!battle, abattus, ...(camps ? { camps } : {}), compagnie: evaluee, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
-      [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
+      [h.id, betesDuHeros(h, complet.possessions).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
   } } : {}) };
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.156 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 79 l.77 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }

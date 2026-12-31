@@ -97,7 +97,7 @@ export function tomberDansLEmbuscade(get: Get, set: Set, { bande, proie, minute 
 /** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
  *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), tenue ou non (`tenuParUnHumain`), à qui
  *  il confie sa fin (`finirLeTrajet`) ; une séquence attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin
- *  (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  (`finirLeTrajet`). EDOC 052 l.43 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
@@ -113,13 +113,13 @@ export function arriverALaMinute(get: Get, set: Set): void {
 
 /** La fin du trajet de la compagnie `id`, sa dernière Étape finie : les soins
  *  d'arrivée de ses voyageurs (`soignerALArrivee`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
- *  trajet retiré et sa route gardée (`avecLaRouteFinie`, `entrerAuLieu`), où elle joue son arrivée (`jouerLArrivee`) et d'où elle poursuit sa piste (`poursuivreLaPiste`). EDOC 09 l.19, l.21 ; LDB 10 l.864 ; MyEdO/game#6083, MyEdO/game#7127 */
+ *  trajet retiré et sa route gardée (`avecLaRouteFinie`, `entrerAuLieu`), où elle joue son arrivée (`jouerLArrivee`) et d'où elle poursuit sa piste (`poursuivreLaPiste`). EDOC 055 l.11, l.13 ; LDB 10 l.860 ; MyEdO/game#6083, MyEdO/game#7127 */
 export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const trajet = garanti(get().tourDeCampagne!.trajets[id], id, 'trajet qui arrive');
   const care = soignerALArrivee(get, set, { compagnie: id }, trajet.diseasesAtStart);
   if (care.length) get().ecrireAuJournal(care);
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
-  set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
+  set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1), get().catalogue)));
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
   jouerLArrivee(get, set, { compagnie: id }, trajet.route);
   if (trajet.piste) poursuivreLaPiste(get, set, id, trajet.piste, trajet.faitDuDepart);

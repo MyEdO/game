@@ -1,6 +1,6 @@
 /**
  * Les RÔLES DE MARCHE en vue : les postes d'Activité de voyage offerts à un héros, celui que chaque membre du groupe tient ou tiendrait d'office
- * sur la route, et le geste qui l'y affecte. EDOC 08 l.131, l.172 ; DSLF 116 l.13 ; MyEdO/game#7024
+ * sur la route, et le geste qui l'y affecte. EDOC 053 l.5, l.46 ; DSLF 116 l.13 ; MyEdO/game#7024
  */
 import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/activities';
 import {
@@ -59,7 +59,7 @@ const libelleDuPoste = (poste: StagePosting, cat: Catalogue): string => {
 
 /** Chaque poste d'Activité de voyage offert au héros `hero` là où vit le `gibier` : les `activites` de l'Étape, une fois par
  *  Compétence offerte à Pratiquer une Compétence, la chasse au petit gibier puis à chaque gibier, chacun fermé par
- *  son accès réservé ou par la raison qui empêche `hero` de le tenter, ses `compagnons` compris à l'accès (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 08 l.131, l.172, l.176 ; DSLF 121 l.13-15 */
+ *  son accès réservé ou par la raison qui empêche `hero` de le tenter, ses `compagnons` compris à l'accès (`refusCandidatActivite`, `competencesAPratiquer`). PUR. EDOC 053 l.5, l.46, l.50 ; DSLF 121 l.13-15 */
 export function postesOfferts(hero: Combatant, gibier: readonly string[], activites: readonly ActivityDef[], compagnons: readonly Combatant[], cat: Catalogue): { poste: StagePosting; label: PlayerText; refus: RaisonDuRefus | null }[] {
   return activites.flatMap((def): ReturnType<typeof postesOfferts> => {
     if (!def.freeSkill) {
@@ -111,7 +111,7 @@ function activitesEnVue(s: Jeu, ou: readonly OuSurLaCarte[], cat: Catalogue): Ac
 }
 
 /** Le rôle de marche de chaque membre vivant du groupe (`MarcheurEnVue`), sous la règle des Étapes de voyage ; aucun sans
- *  elle. PUR. EDOC 08 l.131 ; MyEdO/game#7024 */
+ *  elle. PUR. EDOC 053 l.5 ; MyEdO/game#7024 */
 export function marcheursEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): MarcheurEnVue[] {
   const cat = catalogueDu(s);
   if (!regle('voyage-etapes', cat)) return [];

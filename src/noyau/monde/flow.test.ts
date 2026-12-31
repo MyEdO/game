@@ -89,7 +89,7 @@ describe('evalCondition — géométrie d’arène + capacités (récupération 
     expect([2, 5, Infinity].map((nearestFoeDist) => evalCondition({ kind: 'nearestFoe', op: '<=', value: 3 }, sur({ nearestFoeDist })))).toEqual([true, false, false]);
   });
   it('un contexte sans les faits du lieu LÈVE, la Condition nommée, sous une négation aussi', () => {
-    const lues = [{ kind: 'hiddenFromFoes' }, { kind: 'engaged' }, { kind: 'foeInLoS' }, { kind: 'enEspaceClos' }, { kind: 'nearestFoe', op: '<=', value: 3 }, { kind: 'pleinAir' },
+    const lues = [{ kind: 'hiddenFromFoes' }, { kind: 'engaged' }, { kind: 'foeInLoS' }, { kind: 'enEspaceClos' }, { kind: 'nearestFoe', op: '<=', value: 3 }, { kind: 'pleinAir' }, { kind: 'seul' },
       { kind: 'eclairage', who: 'target', est: ['noir'] }, { kind: 'terrain', who: 'target', est: ['eau'] }, { kind: 'milieu', est: ['marais'] }, { kind: 'astreVisible', astre: { id: 'soleil' } }] as Condition[];
     for (const cond of lues) expect(() => evalCondition({ kind: 'not', of: cond }, base), cond.kind).toThrow(`Condition « ${cond.kind} » : aucun fait du lieu`);
   });
@@ -157,7 +157,7 @@ describe('evalCondition — Conditions PARTY-level (#711 : skill/career/species/
   });
 });
 
-// EDO 02 l.91 (le sosie : une RÉFÉRENCE à un héros) ; EDO 01 l.241 (l'issue de Phillipe : un ÉNUMÉRÉ).
+// EDO 16 l.17 (le sosie : une RÉFÉRENCE à un héros) ; EDO 09 l.163 (l'issue de Phillipe : un ÉNUMÉRÉ).
 describe('evalCondition — états de campagne (#2539 : Condition `etat`, sélecteur `who: {etat}`)', () => {
   const [sosie, autre] = groupe({ id: 'h-sosie', species: REIK, career: 'soldat', skills: [{ id: 'calme', advances: 5 }] }, { id: 'h-autre', species: 'nains', career: 'artisan' });
   const ctx = (etats: Record<string, string>, party: Combatant[] = [sosie, autre]) =>

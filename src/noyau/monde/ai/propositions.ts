@@ -3,7 +3,7 @@ import { Combatant, Weapon } from '../../../engine/types';
 import { Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
-import { harmOfOps, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
+import { harmOfOps, opValue, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
 import { finite, hitProbability } from '../chanceDeToucher';
 import { opIsDamage, spellIsOffensive } from '../../../engine/polariteDesOps';
 import { type Flow, spellOps, spellOpsVisees } from '../../../engine/flowCore';
@@ -37,6 +37,7 @@ import {
   approcheDe,
   targetUtility,
   positionValue,
+  survieSurPlace,
 } from './valeurs';
 import { CASES_AU_DELA_DU_SURVOL, type Candidate, QUITTENT_LA_CASE } from './candidats';
 import { focalisable } from './contrat';
@@ -71,7 +72,7 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
 /** Les gestes offerts par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
- *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397 */
+ *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 10 l.113 ; VDM 33 l.165 */
 export function proposerLesGestesOfferts(ia: Choix): void {
   for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
@@ -108,13 +109,27 @@ export function proposerLesAttaquesDeZone(ia: Choix): void {
     if (meilleure) ia.candidates.push({ action: { kind: 'survol', to: meilleure.to }, kind: 'survol', utility: utiliteSur(meilleure.valeur, cibles(meilleure.to)), targetId: '', coord: meilleure.to });
   }
 }
-/** Les meilleurs lancers de chaque sort, et sa Focalisation (LDB 46 l.128-132) : l'utilité de son meilleur lancer au NI 0,
- *  répartie sur ses Rounds et celui de l'incantation, escomptée par la survie du lanceur (danger entrant contre Blessures). */
+/** `c`, dont l'issue ne vient qu'à la `part` des siens. */
+const aLaPart = (c: Candidate, part: number): Candidate => ({ ...c, utility: c.utility * part, appui: (c.appui ?? 0) * part });
+/** Tenir la prière commencée, hors du contact : ce qu'elle rendra, partagé entre les Actions qui lui restent. LDB 43 l.97 */
+export function proposerSaPriere(ia: Choix): void {
+  if (ia.frenzied || ia.adjacentFoes.length) return;
+  const valeur = (ia.input.prieresTenues ?? []).reduce((n, { cibleId, ops, rounds }) => {
+    const cible = ia.combattants.find((c) => c.id === cibleId);
+    return cible ? n + ops.reduce((m, op) => m + opValue(op, ia.enemy, cible, ia.evaluationDuGeste), 0) / Math.max(1, rounds) : n;
+  }, 0);
+  if (valeur > 0) ia.candidates.push(aLaPart({ action: { kind: 'prier' }, kind: 'prier', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: '', coord: null }, survieSurPlace(ia)));
+}
+/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.131-135) :
+ *  l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de l'incantation. L'une et l'autre s'escomptent par la
+ *  survie du lanceur (`survieSurPlace`). */
 export function proposerLesSorts(ia: Choix): void {
   if (ia.frenzied) return;
   for (const sp of ia.spells) {
+    const enPriere = spellOps(sp.data.effects, 'target').some((o) => o.op === 'delayed' && o.interruptible === 'priere');
+    if (enPriere && ia.adjacentFoes.length) continue;
     const placements = placementsDe(ia, sp);
-    const lancers = meilleursLancers(placements, sp.landProb);
+    const lancers = meilleursLancers(placements, sp.landProb).map((c) => (enPriere ? aLaPart(c, survieSurPlace(ia)) : c));
     const offensif = spellIsOffensive(sp.data, ia.cat);
     ia.candidates.push(...lancers);
     if (lancers.length && offensif && !sp.pose) {
@@ -124,14 +139,13 @@ export function proposerLesSorts(ia: Choix): void {
     if (!focalisable(sp) || !ia.focaliseEnPaix) continue;
     const focalises = meilleursLancers(placements, sp.focusState.landProbNI0).filter((c) => c.utility > 0);
     if (!focalises.length) continue;
-    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(ia, ia.pos, true) / Math.max(1, ia.enemy.wounds.current)));
-    const part = survie / (sp.focusState.rounds + 1);
-    ia.candidates.push(...focalises.map(({ utility, appui = 0 }): Candidate => ({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: utility * part, appui: appui * part, targetId: '', coord: null })));
+    const part = survieSurPlace(ia) / (sp.focusState.rounds + 1);
+    ia.candidates.push(...focalises.map((c) => aLaPart({ ...c, action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', targetId: '', coord: null }, part)));
     ia.committingPrep ||= offensif;
   }
 }
 /** Une arme de tir à recharger (`reloadNeeded`), une cible en vue ou à portée (héros ou structure), sans mêlée justifiée ; utilité
- *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.335 ; CRB 086 l.296 ; LDB 21 l.33 */
+ *  neutre, préférée faute de tir ou de mêlée meilleurs. LDB 62 l.333 ; CRB 086 l.296 ; LDB 21 l.33 */
 export function proposerLaRecharge(ia: Choix): void {
   if (ia.frenzied || !ia.reloadNeeded || (ia.shootPool.length === 0 && ia.shootableStructures.length === 0 && (!ia.tirsRetenus.length || ia.hasMeleeWeapon)) || (ia.adjacentFoes.length > 0 && ia.hasMeleeWeapon)) return;
   ia.candidates.push({ action: { kind: 'rechargement' }, kind: 'rechargement', utility: 0, targetId: '', coord: null });
@@ -164,7 +178,7 @@ export function proposerLaMelee(ia: Choix): void {
     }
   }
 }
-/** AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300. */
+/** AA 77 l.3-7, AA 78 l.5 ; ADE II 29 l.140, l.149, l.183, l.187-191. */
 export function proposerLesAssauts(ia: Choix): void {
   for (const { cible, attaque, approche, poussee } of ia.attaquesDeStructure) {
     const targetId = cible.id;
@@ -184,7 +198,7 @@ export function proposerLesAssauts(ia: Choix): void {
     }
   }
 }
-/** LDB 10 l.767-773 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
+/** LDB 10 l.763-769 : la 2ᵉ frappe espérée (touche de la 1ʳᵉ × meilleure cible de la secondaire) moins le coût du
  *  −10 aux défenses, poids d'ingénierie. */
 export function proposerLesDeuxArmes(ia: Choix): void {
   const paire = ia.input.paireDesDeuxArmes;
@@ -230,14 +244,14 @@ export function proposerLaReposition(ia: Choix): void {
     if (gain > 0) ia.candidates.push({ action: { kind: 'deplacement', to, thenTargetId: refEnemy.id }, kind: 'deplacement', utility: gain, targetId: refEnemy.id, coord: to });
   }
 }
-/** SERVIR UNE PIÈCE DE SIÈGE (MDG 12) : un combattant adjacent à un emplacement/coque portant un poste NON
+/** SERVIR UNE PIÈCE DE SIÈGE (MDG 54-58) : un combattant adjacent à un emplacement/coque portant un poste NON
  *  servi peut en devenir le chef (l'arme de siège lui est octroyée ; Action gratuite, LDB 13 l.106, puis l'IA re-décide).
  *  Utilité NEUTRE (0) : c'est une PRÉPARATION (comme Recharger), choisie SEULEMENT faute d'attaque/approche jouable ce
  *  tour. Un frénétique ne sert pas (LDB 21 l.33). */
 export function proposerLesPostes(ia: Choix): void {
   if (ia.frenzied) return;
-  for (const sp of ia.input.servablePostes ?? [])
-    ia.candidates.push({ action: { kind: 'servirLePoste', hullId: sp.hullId, posteUid: sp.posteUid }, kind: 'servirLePoste', utility: 0, targetId: sp.hullId, coord: null });
+  for (const posteUid of ia.input.servablePostes ?? [])
+    ia.candidates.push({ action: { kind: 'servirLePoste', posteUid }, kind: 'servirLePoste', utility: 0, targetId: posteUid, coord: null });
 }
 /** Le but de l'objectif : y ramasser, le tenir en agissant sur place, ou y marcher. */
 export function proposerLeBut(ia: Choix): void {

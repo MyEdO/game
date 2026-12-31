@@ -96,7 +96,7 @@ function lancerSurLesEnnemis(combat: ReturnType<typeof ouvrirLeCombat>): void {
 }
 
 function effetDeFuite(banc: Banc, acteur: Combatant) {
-  return banc.getState().battle!.combatants.find((c) => c.id === acteur.id)?.activeEffects?.find((effet) => effet.fleeForbidden);
+  return banc.getState().battle!.combatants.find((c) => c.id === acteur.id)?.activeEffects?.find((effet) => effet.passive?.some((o) => o.op === 'forbidFlee'));
 }
 
 function passerAuTourSuivant(banc: Banc): void {
@@ -116,7 +116,7 @@ function passerUnRound(banc: Banc): void {
   if (jeu().pendingRoundStart) jeu().fenetreValider('debutDuRound');
 }
 
-describe('Embrasser son destin (VDM 09 l.341-353)', () => {
+describe('Embrasser son destin (VDM 57 l.105-117)', () => {
   it('teste uniquement les ennemis de la ZdE et distingue les deux verdicts à 0 DR', () => {
     const combat = ouvrirLeCombat();
     lancerSurLesEnnemis(combat);

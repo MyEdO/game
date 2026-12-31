@@ -108,9 +108,7 @@ Si certains des Personnages participant à la poursuite possèdent un Mouvement 
 **Exemple :** *Perdita pousse son cheval dans l'espoir de rattraper deux Bandits. Son cheval possède Mouvement 8, alors que les montures des Bandits ont Mouvement 7 et Mouvement 9. Ainsi, le premier Bandit effectue un Test sans modificateurs, Perdita obtient DR +1, et le deuxième Bandit gagne DR +2 une fois leurs Tests de Chevaucher (Cheval) effectués.*
 
 
-<span id="page-168-0" data-folio="167"></span>
-
-### OPTION : COMPLICATIONS DE POURSUITE
+### <span id="page-168-0" data-folio="167"></span>OPTION : COMPLICATIONS DE POURSUITE
 
 Les règles de poursuite proposées sont suffisantes pour décrire une scène de poursuite amusante et rapide. Cependant, pour ceux qui ont envie de plus de détails, envisagez d'ajouter les deux options suivantes sans hésiter à les modifier en fonction de vos envies.
 

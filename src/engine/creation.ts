@@ -1,6 +1,6 @@
 /**
- * Tables et bonus de la création de personnage. LDB 04 l.91-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 ;
- * LDB 05 l.208-212, l.337-341, l.578-583, l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315
+ * Tables et bonus de la création de personnage. LDB 04 l.91-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 ;
+ * LDB 05 l.208-212, LDB 06 l.21-25, l.262-267, l.385-452 ; NADJ 51 l.80-112 ; ADE II 08 l.177-214
  */
 import { totalDuDe, type DiceSpec, type SourceDeDes } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, type DeDeTable } from './tables';
@@ -43,16 +43,16 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
 export const XP_CAREER_FIRST = 50; // LDB 05 l.210
 export const XP_CAREER_TOP3 = 25; // LDB 05 l.211
-export const XP_CHARS_KEPT = 50; // LDB 05 l.337
-export const XP_CHARS_REASSIGNED = 25; // LDB 05 l.339
-export const XP_STAR_ROLLED = 25; // ADE II 3 l.36 (signe astral tiré et accepté)
+export const XP_CHARS_KEPT = 50; // LDB 06 l.21
+export const XP_CHARS_REASSIGNED = 25; // LDB 06 l.23
+export const XP_STAR_ROLLED = 25; // ADE II 18 l.9 (signe astral tiré et accepté)
 
 /** Une rangée du Tableau des Races aléatoires : sa fourchette, l'espèce nominale de sa race puis les autres
- *  espèces ouvertes de la même race, au choix du joueur. LDB 04 l.91 ; ADE I 02 l.257 */
+ *  espèces ouvertes de la même race, au choix du joueur. LDB 04 l.91 ; ADE I 15 l.228 */
 export interface RangeeDeRaces { min: number; max: number; ids: string[] }
 
 /** Le Tableau des Races aléatoires qui s'applique : la table dont les races égalent celles des espèces
- *  ouvertes (`tableDesRacesAleatoires`), et son dé. LDB 04 l.93-101 ; NADJ 14 l.66-75 ; ADE II 02 l.112-121 */
+ *  ouvertes (`tableDesRacesAleatoires`), et son dé. LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 export function randomSpeciesTable(
   ouvertes: readonly EntreeDuDataset<'species'>[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -86,30 +86,30 @@ export function rangeesAdmissibles(
 
 /**
  * La Carrière que le jet `jet` atteint sur le Tableau des Classes et Carrières aléatoires (LDB 05 l.214+), colonne de
- * l'espèce (`refCareer`), avec ou sans sa portion (MDG 09 l.9) : `id` la carrière de la rangée atteinte. Le dé tombe à
+ * l'espèce (`refCareer`), avec ou sans sa portion (MDG 39 l.9) : `id` la carrière de la rangée atteinte. Le dé tombe à
  * la porte des jets ; ce que ce jet offre au joueur se lit par `offreDuJet`.
  */
 export function carriereAuJet(sp: EntreeDuDataset<'species'>, avecPortion: boolean, jet: number, cat: Catalogue = catalogueDuProcessus()): { roll: number; id: string } {
   return { roll: jet, id: findTableEntry(tableDeCarrieres(sp.refCareer?.id, avecPortion, cat).entries, jet).id };
 }
 
-/** La carrière que le second lancer `jet` atteint sur la table de sa variante (`varianteDe`). AA 02 l.109-113 ;
- *  VDM 03 l.17-19 */
+/** La carrière que le second lancer `jet` atteint sur la table de sa variante (`varianteDe`). AA 10 l.5-9 ;
+ *  VDM 14 l.17-19 */
 export function varianteAuJet(variante: NonNullable<ReturnType<typeof varianteDe>>, jet: number): { roll: number; id: string } {
   return { roll: jet, id: findTableEntry(variante.entries, jet).id };
 }
 
-/** Répartition manuelle : 100 Points. LDB 05 l.341 ; CRB 014 l.17 */
+/** Répartition manuelle : 100 Points. LDB 06 l.25 ; CRB 014 l.17 */
 export const POINT_BUY_TOTAL = 100;
 /** Bornes des Points d'une Caractéristique. */
 export interface BornesDesPoints { min: number; max: number }
-/** LDB 05 l.341 */
+/** LDB 06 l.25 */
 export const BORNES_DES_POINTS_LDB: BornesDesPoints = { min: 4, max: 18 };
 
 /** Les Caractéristiques que portent les Points, et leur total à atteindre. */
 export interface PointsARepartir { cles: readonly CharKey[]; total: number }
 
-/** La répartition `alloc` tient-elle les bornes sur chacune des `cles` et atteint-elle le `total` ? LDB 05 l.341 ;
+/** La répartition `alloc` tient-elle les bornes sur chacune des `cles` et atteint-elle le `total` ? LDB 06 l.25 ;
  *  CRB 014 l.17 */
 export function validatePointBuy(
   alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB, { cles, total }: PointsARepartir = { cles: CHAR_KEYS, total: POINT_BUY_TOTAL },
@@ -129,14 +129,14 @@ export function validatePointBuy(
 export interface TirageDeRichesse { faces: number[]; montant: Money }
 
 /** Richesse initiale aux faces tombées `faces` : la grille de `gainDeStatut`, plus `termeFixe` pièces, en pièces de son
- *  Échelon. LDB 05 l.576-578 ; CRB 016 l.15-21 */
+ *  Échelon. LDB 06 l.260-262 ; CRB 016 l.15-21 */
 export function richesseAuxFaces(status: Status, faces: number[], termeFixe = 0): TirageDeRichesse {
   const { de, unite } = gainDeStatut(status.tier, status.standing);
   return { faces, montant: enPieces(unite, faces.reduce((a, f) => a + f, (de.plus ?? 0) + termeFixe)) };
 }
 
 /** Le jet d'un trait chiffré du physique : le total naturel de ses dés, ou la face de chacun, lancés un à un
- *  (`seLanceUnAUn`). LDB 05 l.701-728 */
+ *  (`seLanceUnAUn`). LDB 06 l.385-412 */
 type JetChiffre = number | readonly number[];
 
 /** Le jet de chaque trait du physique tiré : le total naturel de ses dés, un par tirage des yeux. */
@@ -161,7 +161,7 @@ const traitDeCouleur = (tableau: TableauDeCouleur): TraitDuPhysique<ReferenceDeC
   },
 });
 
-/** Chaque trait du physique, lu au total naturel de ses dés. LDB 05 l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315 */
+/** Chaque trait du physique, lu au total naturel de ses dés. LDB 06 l.385-452 ; NADJ 51 l.80-112 ; ADE II 08 l.177-214 */
 export const traitsDuPhysique = {
   age: traitChiffre(deDAge),
   height: traitChiffre(deDeTaille),
@@ -170,7 +170,7 @@ export const traitsDuPhysique = {
 } satisfies Record<keyof JetsDuPhysique, TraitDuPhysique<number> | TraitDuPhysique<ReferenceDeCouleur>>;
 
 /** Les dés du trait chiffré `trait` de la race `race` se lancent-ils un à un : son jet porte un dé en plus (`deEnPlus`),
- *  dont la règle est offerte sous l'édition `coeur` et active. LDB 05 l.724 */
+ *  dont la règle est offerte sous l'édition `coeur` et active. LDB 06 l.408 */
 export function seLanceUnAUn(trait: TraitChiffre, race: string, coeur: Coeur, cat: Catalogue): boolean {
   const { deEnPlus } = documentDeRace(race, cat)[JET_DE_LA_RACE[trait]];
   const regle = deEnPlus && entreeDe('reglesOptionnelles', deEnPlus.gatedByRule.id, cat);
@@ -179,7 +179,7 @@ export function seLanceUnAUn(trait: TraitChiffre, race: string, coeur: Coeur, ca
 
 /** Les dés de chaque jet du trait `trait` de la race `race`, au jet `tombe` : autant que son tableau en tire pour les yeux ;
  *  un trait chiffré lancé un à un (une liste de faces), chacun de ses dés, puis un seul de plus quand l'un d'eux est tombé
- *  sur la face de son dé en plus (`deEnPlus`) ; sinon un seul jet. LDB 05 l.701-768 */
+ *  sur la face de son dé en plus (`deEnPlus`) ; sinon un seul jet. LDB 06 l.385-452 */
 export function desDuTrait(trait: keyof JetsDuPhysique, race: string, tombe: number | readonly number[] | undefined, cat: Catalogue): DiceSpec[] {
   const de = traitsDuPhysique[trait].de(race, cat);
   if (trait === 'yeux') return Array.from({ length: documentDeRace(race, cat).yeux.tirages }, () => de);
@@ -190,15 +190,15 @@ export function desDuTrait(trait: keyof JetsDuPhysique, race: string, tombe: num
 }
 
 /** Ce que donne le jet `jet` du trait chiffré `trait` de la race `race` ; `undefined` tant qu'il reste un de ses dés à
- *  lancer (`desDuTrait`). LDB 05 l.701-728 */
+ *  lancer (`desDuTrait`). LDB 06 l.385-412 */
 export function valeurDuJet(trait: TraitChiffre, race: string, jet: JetChiffre, cat: Catalogue): number | undefined {
   if (typeof jet === 'number') return traitsDuPhysique[trait].lire(race, jet, cat);
   return jet.length < desDuTrait(trait, race, jet, cat).length ? undefined : traitsDuPhysique[trait].lire(race, jet.reduce((a, f) => a + f, 0), cat);
 }
 
 /** Âge, taille, yeux et cheveux de l'individu `id` de la race `race`, tirés dans cet ordre sur le flux `details:<id>` de
- *  `des` (`details`), et le total naturel des dés de chacun (`jets`). LDB 05 l.701-768 ; NADJ 15 l.80-112 ;
- *  ADE II 02 l.278-315 */
+ *  `des` (`details`), et le total naturel des dés de chacun (`jets`). LDB 06 l.385-452 ; NADJ 51 l.80-112 ;
+ *  ADE II 08 l.177-214 */
 export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): { details: Required<Pick<HeroDetails, 'age' | 'height' | 'yeux' | 'cheveux'>>; jets: JetsDuPhysique } {
   const flux = des(`details:${id}`);
   const chiffre = (trait: TraitChiffre, quoi: PlayerText): JetChiffre => {
@@ -224,25 +224,25 @@ export function tirerLesDetails(race: string, id: string, des: SourceDeDes, cat:
   };
 }
 
-/** La rangée imprimée du Tableau des Signes astrologiques que le jet `jet` atteint (`id`). ADE II 03 l.42-63 */
+/** La rangée imprimée du Tableau des Signes astrologiques que le jet `jet` atteint (`id`). ADE II 18 l.15-36 */
 export function rangeeDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): string {
   const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
   return garanti(rangees[findTableEntryIndex(rangees, jet)], jet, 'tableau des signes astrologiques').id;
 }
 
 /** La rangée imprimée du signe astral `signe` : elle-même, ou la rangée de sa variante, qui porte son nom, ses dates, ses
- *  dieux et sa description. ADE II 03 l.42-63 */
+ *  dieux et sa description. ADE II 18 l.15-36 */
 export const rangeeDuSigne = (signe: { min: number }, cat: Catalogue = catalogueDuProcessus()) =>
   garanti(entreeDe('stars', rangeeDuSigneAuJet(signe.min, cat), cat), signe.min, 'tableau des signes astrologiques');
 
 /** Les variantes de la rangée que le jet `jet` atteint, chacune à sa plage du sous-tirage ; aucune quand la rangée est
- *  un signe. ADE II 03 l.63 */
+ *  un signe. ADE II 18 l.36 */
 export function variantesDuSigneAuJet(jet: number, cat: Catalogue = catalogueDuProcessus()): { id: string; min: number; max: number }[] {
   return collectionDuCatalogue('stars', cat).flatMap(({ id, min, max, sub }) => (sub && jet >= min && jet <= max ? [{ ...sub, id }] : []));
 }
 
 /** Le signe astral (`id`) au jet `jet` du Tableau des Signes astrologiques, et au sous-jet `sousJet` quand sa rangée a
- *  des variantes. ADE II 03 l.36-63 */
+ *  des variantes. ADE II 18 l.9-36 */
 export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalogue = catalogueDuProcessus()): string {
   const variantes = variantesDuSigneAuJet(jet, cat);
   if (!variantes.length) return rangeeDuSigneAuJet(jet, cat);
@@ -251,20 +251,20 @@ export function signeAuJet(jet: number, sousJet: number | undefined, cat: Catalo
 }
 
 /** Les signes astraux que la création offre au choix : chaque rangée simple et chaque variante, jamais la rangée de
- *  variantes seule. ADE II 03 l.36, l.63 */
+ *  variantes seule. ADE II 18 l.9, l.36 */
 export const signesAuChoix = (cat: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('stars', cat).filter((s) => s.sub || !variantesDuSigneAuJet(s.min, cat).length);
 
-/** Le montant d'un `charMod` de naissance, un nombre écrit : aucun porteur n'existe encore pour résoudre une Formule. ADE II 03 l.38 */
+/** Le montant d'un `charMod` de naissance, un nombre écrit : aucun porteur n'existe encore pour résoudre une Formule. ADE II 18 l.11 */
 export function montantDeNaissance(op: Extract<GameOp, { op: 'charMod' }>): number {
   if (typeof op.mod !== 'number') throw new Error(`[création] « ${op.characteristic} » : un \`charMod\` de naissance s'écrit en nombre.`);
   return op.mod;
 }
 
 /** Applique AUX ATTRIBUTS DE DÉPART les `ops` de naissance d'un signe astral ou d'une option de création : `charMod` ajuste
- *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.109), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
+ *  une Caractéristique de départ parmi `caracs`, celles de l'espèce (LDB 77 l.107), `grantTalent` octroie son emplacement de Talent (`talent`, un `choix`
  *  pour une spécialisation « Au choix ») via `addTalent`, avec le rang `k` de l'op dans son porteur
- *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 03 l.38 ; HEPG 19 l.23 */
+ *  (l'adresse de son emplacement). Effet baked une fois à la création — PAS un passif. ADE II 18 l.11 ; HEPG 19 l.23 */
 export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Characteristics, caracs: readonly CharKey[], addTalent: (ref: RefASpecialisation, k: number) => void): void {
   ops.forEach((op, k) => {
     if (op.op === 'charMod' && caracs.includes(op.characteristic)) chars[op.characteristic] += montantDeNaissance(op);

@@ -39,7 +39,7 @@ import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
-import { alliesDuHeros } from '../compagnies';
+import { alliesDuHeros, membreParId } from '../compagnies';
 import { donnerAuxAutresBandes } from '../bandesDeJoueurs';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, tableDesMaladiesDeLEau, appliquerLExpositionHydrique, appliquerLaMaladieDeLEau } from './exposition';
@@ -65,9 +65,10 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { ouvrirLeTestDuFlow, brancheDeLEtape, ouvrirLeTestOppose } from './branches';
+import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
+import { ouvrirLeTestDeChacun } from './testEtendu';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
@@ -96,7 +97,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
 }
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
-export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'suiteDuMeneur'] as const;
+export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'suiteDuMeneur', 'testDeChacun'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -109,6 +110,13 @@ export const TABLES = {
     suiteDuMeneur: (get, set, p, done) => {
       const { onSuccess, flowPorteur } = p.outcome?.meta ?? {};
       if (done && onSuccess) jouerFlowEntier(runFlow(get, set, onSuccess, p.label, { ...flowPorteur, heroId: p.meneur }));
+    },
+    /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
+    testDeChacun: (get, set, p, done) => {
+      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, 'testDeChacun', 'Test étendu de chacun');
+      if (ouvrirLeTestDeChacun(get, op, reste, echoue) && echoue && op.echec) {
+        jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: echoue, ops: [...op.echec] }], undefined, p.label));
+      }
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
   famillesTirables: [tablesDeLOperation, tableDesMaladiesDeLEau],
@@ -171,7 +179,7 @@ export const TABLES = {
       return { applique: jouerLesOpsDuMonde(get, set, [o], ctx).lignes };
     },
     /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la
-     *  suite jouée liée. MDG 15 l.244 */
+     *  suite jouée liée. MDG 79 l.164 */
     valeurLieeDe: (get, set, step, _hero, sctx) => {
       const reprise = step.meta?.valeursALier?.[0];
       if (!reprise || !step.de?.result) return;
@@ -193,7 +201,7 @@ export const TABLES = {
       return { applique: [] };
     },
     /** APPLIER du dé d'un effet de scène (`ouvrirLeDeDeLEffet`) : la Petite Prière à son dé, ou la feuille rejouée avec ceux de sa
-     *  grappe. MDG 15 l.144, l.163 ; LDB 25 l.24 */
+     *  grappe. MDG 79 l.65, l.84 ; LDB 25 l.22 */
     effetDe: (get, set, step, _hero, sctx) => {
       const { effetATirer, flowLabel, flowPorteur, issue } = step.meta ?? {};
       if (!effetATirer || !step.de?.result) return;
@@ -203,7 +211,7 @@ export const TABLES = {
       else jouerLaFeuille(env, effet, desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
+    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
     [DE_DU_TEST_SOCIAL]: (get, set, step) => {
       const { testSocial, onSuccess, onFail, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
@@ -237,7 +245,7 @@ export const TABLES = {
     },
     /** Verdict du Test que chaque héros fait (`ouvrirLeTestDeChacun`) : sa branche ; chacun pour soi, celle de
      *  chaque héros, portée par lui sous l'issue de son jet, l'une après l'autre ; ou l'échec du premier qui échoue (`echecAuPremier`), porté par lui. La continuation est la
-     *  suite confiée à l'étape. EDOC 08 l.227 ; Lustria 83 l.114-127 */
+     *  suite confiée à l'étape. EDOC 054 l.48 ; Lustria 83 l.114-127 */
     testDeChacun: (get, set, step) => {
       const { meta } = step;
       if (step.aggregate === 'none') {
@@ -264,7 +272,7 @@ export const TABLES = {
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
      *  de la première option sur chaque héros qui l'a prise, ou, au vote unanime (`flowUnanime`), l'option que tous ont
      *  prise, sinon la dernière ; à chacun (`flowDeChacun`), celle qu'il a prise, qu'il porte ; la continuation est la suite
-     *  confiée à l'étape. MDG 15 l.154 ; ADE3 09 l.139 ; HEPG 49 l.45 */
+     *  confiée à l'étape. MDG 79 l.75 ; ADE3 09 l.139 ; HEPG 49 l.45 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen === undefined) return;
       const meta = step.meta;
@@ -289,13 +297,13 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };
     },
-    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.144 */
+    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),
     [BETE_CEDEE]: appliquerLaBeteCedee,
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
-     *  le DR qui reste. MSRC 04 l.63 */
+     *  le DR qui reste. MSRC 08 l.13 */
     [RECOLTE]: (get, set, step) => {
       const r = step.meta?.recolte;
       if (!r || !step.chosen || step.chosen === TERMINER || !step.actorId) return;
@@ -341,7 +349,7 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    /** APPLIER du dé d'une échéance de séquelle (`ouvrirLesEcheances`). LDB 18 l.180, l.202 */
+    /** APPLIER du dé d'une échéance de séquelle (`ouvrirLesEcheances`). LDB 18 l.180, l.200 */
     echeanceDe: (_get, set, step, hero) => {
       const jours = step.de?.result?.total;
       if (!hero || jours === undefined) return;
@@ -357,6 +365,6 @@ export const TABLES = {
     donnerAuxAutresBandes: (_get, set, c) => donnerAuxAutresBandes(set, c.avant),
     effetsProgrammes: (get, set, c) => jouerEffetsProgrammes(get, set, c.restants),
     reprendreFlow: (get, set, c) => jouerFlowEntier(runFlow(get, set, c.flow, c.label, c.porteur, c.issue)),
-    opposerLeRival: (get, set, { noeud, label, porteur, rival, faces }) => { ouvrirLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), porteur, { rival, faces }); },
+    opposerLeRival: (get, set, { noeud, label, porteur, heros, rival, faces }) => { jouerLeTestOppose(get, set, noeud, label, ccDuPorteurDuFlow(get, porteur), heros.flatMap((id) => membreParId(get(), id) ?? []), porteur, { id: rival, faces }); },
   },
 } satisfies FragmentDeTables;

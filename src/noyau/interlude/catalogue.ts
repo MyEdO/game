@@ -42,7 +42,7 @@ import { INTERLUDE_PURPOSE } from './budget';
  *  l'édition du héros `offertASonEdition`, geôle `refusDeLaGeole`, celles d'une bête `activitesDeLaBete`). Quand une bataille de masse est en attente de préparation
  *  (`massBattle.phase === 'prep'`), les Activités de PRÉPARATION (contexte 'bataille' + Discours) sont AJOUTÉES au
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
- *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
+ *  écran à part (ADE II 28 l.9 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
 export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'massBattle'> & EtatDesParticipants & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'id' | 'progression' | 'career' | 'traits'>): ActivityDef[] {
@@ -88,7 +88,7 @@ export function openCatalogActivity(get: Get, set: Set, heroId: string, def: Act
 }
 
 /** Ce que le résolveur de l'Activité `def` ajoute au Test de `h` sous les cibles `opts` : le libellé de sa fenêtre, le cumul du
- *  Test étendu de son ouvrage, et ce que lit son application. LDB 23 l.66-102, l.228-234 ; LSS 42 l.17, l.50 */
+ *  Test étendu de son ouvrage, et ce que lit son application. LDB 23 l.64-100, l.226-232 ; LSS 42 l.17, l.50 */
 function porteeDeLActivite(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, tuteur: PrixResolu | undefined,
 ): Partial<ActiviteEnCours> & { label: PlayerText; cumul?: Pick<OuvrageEnCours, 'fait' | 'cible'> } {
@@ -113,7 +113,7 @@ function porteeDeLActivite(
       return animalUid === undefined || disciplineId === undefined ? ouverteSansCible(def) : { ...designee, label, dressage: { animalUid, disciplineId } };
     }
     case 'learnTalent': {
-      // LDB 23 l.66-72
+      // LDB 23 l.64-70
       const opt = opts.talentId === undefined ? undefined : learnOptionOf(h, opts.talentId, cat);
       return opt && tuteur ? { ...designee, label: precise(opt.label), talent: opts.talentId, xpCost: opt.xpCost, ...metaDuPrix(tuteur) } : ouverteSansCible(def);
     }

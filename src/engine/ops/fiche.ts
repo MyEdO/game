@@ -1,6 +1,6 @@
 
 import { type Duration, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe } from '../duration';
-import { chargeDuTrait, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
+import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
@@ -45,7 +45,7 @@ export const OPS_DE_LA_FICHE = {
     absorber(pertes);
   },
   gainResource: (o, { target, ctx, cat, emettre, dureeDuFait }) => {
-    // `amount` négatif = RETRAIT (VDM 12 l.831). Seul le COMPTEUR porte un plancher (0) ; l'argument
+    // `amount` négatif = RETRAIT (VDM 78 l.56). Seul le COMPTEUR porte un plancher (0) ; l'argument
     // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
     const n = o.amount + slBonus(ctx, o.parDR);
     if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) return;
@@ -82,7 +82,7 @@ export const OPS_DE_LA_FICHE = {
   grantTrait: (o, { target, ctx, cat, ref, sujets, source, appliquer, lecteurDe }, rang) => {
     if (!viseLeGroupe(o, target, cat)) return; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
     if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) return;
-    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : durationFromOp(o, ctx, sujets);
+    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, src: source }, cat)) {
       const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
       target.activeEffects = target.activeEffects ?? [];
@@ -106,7 +106,7 @@ export const OPS_DE_LA_FICHE = {
   },
   removeTrait: (o, { target, cat, source, sortie, emettre, sur }) => {
     // Les instances que CETTE source a accordées (`traitsAccordesPar`), le natif et l'octroi d'un tiers
-    // restant intacts (EDOC 12 l.217 ; LDB 226). Une instance à effet porteur part avec lui
+    // restant intacts (EDOC 084 l.166 ; LDB 226). Une instance à effet porteur part avec lui
     // (`removeActiveEffects`) ; un octroi permanent se retire seul.
     const accordes = surLesIndicesPropres(target, cat, () => {
       const siens = traitsAccordesPar(target, o.trait.id, source);
@@ -124,7 +124,7 @@ export const OPS_DE_LA_FICHE = {
   },
   grantTalent: (o, { target, ctx, cat, sujets, sortie, appliquer }) => {
     const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id) : durationFromOp(o, ctx, sujets);
-    // Octroi SANS échéance (VDM 02 l.238) : acquisition structurelle, `acquerirTalent` (engine/careerSlots.ts).
+    // Octroi SANS échéance (VDM 10 l.239) : acquisition structurelle, `acquerirTalent` (engine/careerSlots.ts).
     const { enPlus: _enPlus, parDR, ...octroi } = o;
     const enPlus = o.enPlus === undefined && !parDR ? undefined : formuleDuCtx(o.enPlus ?? 0, sujets, ctx) + quantiteDuCtx(parDR, sujets, ctx);
     if (enPlus !== undefined && enPlus <= 0) return;
@@ -183,7 +183,7 @@ export const OPS_DE_LA_FICHE = {
     absorber(pertes);
   },
   charDamage: (o, { target, ctx, cat, sujets, absorber }) => {
-    // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.88-97), jamais sous 0 au profil (`caracDeProfil`).
+    // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 55 l.31-40), jamais sous 0 au profil (`caracDeProfil`).
     absorber(perdreDeLaCaracteristique(target, { ...o, amount: Math.max(0, formuleDuCtx(o.amount, sujets, ctx)) }, sourceDuLot(ctx), cat));
   },
   perdreUnAcquis: (o, { target, ctx, cat, sortie, appliquer, lecteurDe, applyOps }, rang) => {
@@ -216,7 +216,7 @@ export const OPS_DE_LA_FICHE = {
     appliquer(o);
   },
   competenceALaPlace: (o, { target, ctx, cat, appliquer }) => {
-    const tantQueEtat = o.characteristic && o.tests[0].etat?.id; // LDB 48 l.353
+    const tantQueEtat = o.characteristic && o.tests[0].etat?.id; // LDB 48 l.351
     if (tantQueEtat && !hasCondition(target, tantQueEtat, cat)) return;
     const duree = tantQueEtat ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     poserUnPorteur(target, { passive: [o], ...(tantQueEtat ? { tantQueEtat } : {}) }, ctx, duree);
@@ -233,13 +233,13 @@ export const OPS_DE_LA_FICHE = {
     });
     appliquer(pose, duree);
   },
-  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 09 l.228/236) :
+  // +DR temporisé à une Compétence / une Caractéristique (chansons de marin, MDG 41 l.77/85) :
   // porté par `ActiveEffect.drBonus`, lu par `skillDRBonusLines`/`charDRBonusOf`.
   skillDRBonus: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const bonus = formuleDuCtx(o.bonus, sujets, ctx);
     target.activeEffects = target.activeEffects ?? [];
-    // MDG 10 l.264
+    // MDG 50 l.35
     if ('crewTestType' in o && o.crewTestType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
     else target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0, duration: duree,
@@ -290,7 +290,7 @@ export const OPS_DE_LA_FICHE = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
     appliquer(o, duree);
   },
-  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 09 l.224).
+  // Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (« Naviguons tous ensemble », MDG 41 l.73).
   crewTestMod: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];
@@ -326,7 +326,7 @@ export const OPS_DE_LA_FICHE = {
   },
   teamCommander: (o, { target }) => {
     // Le chef passe en dernier de `commandePar` ; chaque capacité de chef revalide le sien à chaque lecture
-    // (`effectiveCommander`). AA 13 l.29-35 ; CRB 021 l.720
+    // (`effectiveCommander`). AA 86 l.29-35 ; CRB 021 l.720
     target.commandePar = [...(target.commandePar ?? []).filter((id) => id !== o.commanderId), o.commanderId];
   },
 } satisfies Partial<JoueursDOps>;

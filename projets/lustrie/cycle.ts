@@ -136,7 +136,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
 }
 
 /** Les quêtes du comptoir (#6509) suivent les décisions encore ouvertes, y compris à la reprise.
- * Le montant gaspillé et les possibilités de dépôt viennent du devis de clôture (LDB 23 l.170, l.191). */
+ * Le montant gaspillé et les possibilités de dépôt viennent du devis de clôture (LDB 23 l.168, l.189). */
 function queteDeSemaine(s: Etat): [string, string] {
   const retour = Object.keys(s.sitesVisites).length > 0;
   if (s.interlude?.phase === 'tirage') return [

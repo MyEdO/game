@@ -255,7 +255,7 @@ function clotureDeCascade(done: PendingCascade | null): void {
 }
 
 /** L'issue de domaine d'un Test étendu clos (`TestEtendu.outcome`, table `issuesDeTestEtendu`) : il a `atteint` sa cible, ou
- *  ses Rounds sont épuisés. MDG 15 l.273-285 */
+ *  ses Rounds sont épuisés. MDG 80 l.11-23 */
 export type ExtendedTestOutcomeApplier = (get: Get, set: Set, clos: import('./pendings/testEtendu').TestEtenduClos, atteint: boolean) => { applique?: Applique } | void;
 
 /**
@@ -303,7 +303,7 @@ export interface TableStepDef {
    *  PUR, moteur hors store) : la table rend son libellé de fourchette — toute implémentation doit rester
    *  correcte sans `ctx`. */
   lines: (effectiveRoll: number, ctx?: TableStepCtx) => string[];
-  /** L'issue qu'un tour de pot donne au dé EFFECTIF, lue sur l'état au moment du dé. `NADJ 16 l.17` */
+  /** L'issue qu'un tour de pot donne au dé EFFECTIF, lue sur l'état au moment du dé. `NADJ 55 l.7` */
   issueDuPot?: (effectiveRoll: number, ctx: TableStepCtx) => SequencePotOutcome | undefined;
   /** Catégorie Codex où vivent les LIGNES de cette table (`criticalsTete`, `mutations`,
    *  `artilleryMisfire`…). Déclarée ICI parce que la table est le seul endroit qui la connaisse : un
@@ -609,7 +609,7 @@ export function issueEntiere<P extends Pick<PendingBase, 'decidee'> & { second?:
  * ISSUE d'un jet de cascade OPPOSÉ à un jet d'adversaire FIGÉ — SOURCE UNIQUE (étape MONO du flux
  * `cascade`, rangée d'une étape BATCH) : `resolveOpposed` est le SEUL juge (LDB 12 l.160) et
  * `opposedBranchSuccess` la SEULE lecture de branche (statu quo à l'égalité parfaite). `bonusSL`
- * s'ajoute au DR du défenseur AVANT l'opposition (Piège-lame, LDB 62 l.280) sans entrer dans le `sl`
+ * s'ajoute au DR du défenseur AVANT l'opposition (Piège-lame, LDB 62 l.278) sans entrer dans le `sl`
  * reporté ; `selonLaTaille` impose l'issue d'un Test opposé de Force (LDB 85 l.378) ; `statuQuo` marque l'égalité parfaite — rien ne s'est passé, ce n'est pas un Test raté.
  *
  * `defBase` = le Niveau de Compétence NU du défenseur, quand l'émetteur l'a posé : il n'entre QUE
@@ -709,7 +709,7 @@ export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult
 }
 
 /** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
- *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+ *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
 export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
   const t = deciderLeTest(jet, cibleDe(p), decidee);
   if (p.second) deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee);
@@ -781,8 +781,8 @@ export function forceBatchParticipant(p: BatchParticipant, plancher: number): Ca
 /** Agrège les jets d'une étape À PARTICIPANTS PRÊTE en un `CascadeRoll` scalaire — GÉNÉRIQUE (aucun
  *  concept de domaine) : `best` = le meilleur DR l'emporte ; `tous` = réussi si chaque participant réussit, au
  *  pire DR ; `compter` = réussi si chaque participant réussit, au nombre de réussites ; `unSuffit` = réussi si l'un d'eux réussit, au meilleur DR ; `summed-dr` (défaut) = Σ des DR (les
- *  participants `essential` comptent DOUBLE, MDG 14 l.19) + `flatDR` (modificateur plat versé par le
- *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras l.55) ;
+ *  participants `essential` comptent DOUBLE, MDG 72 l.15) + `flatDR` (modificateur plat versé par le
+ *  flux), plafonné à `capTo` s'il est fourni (plafond CHIFFRÉ par le flux — Manque de bras MDG 72 l.50) ;
  *  `opposed` = ce total net d'`opposeSl`. Le SEUIL de succès du total sommé est `successOf`, injecté par
  *  le flux propriétaire (naval : `crewTestSuccess`) ; absent = ≥ 1. PUR, aucun concept de domaine.
  */
@@ -1137,7 +1137,7 @@ export function rangeesAPoser(s: Jeu & Partial<CatalogueDeLaPartie>, cur: Cascad
   });
 }
 
-/** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
+/** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 21 l.291 */
 const naturelsDuTotal = ({ diviseur = 1 }: CascadeDeTirage, min: number, max: number) => ({ min: (min - 1) * diviseur + 1, max: max * diviseur });
 
 /** Ramène une SAISIE libre aux naturels que CETTE table peut résoudre (faces du dé ∩ plage couverte,
@@ -1579,8 +1579,8 @@ export function startCascade(
 }
 
 /** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence, et l'épreuve du moteur de
- *  la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.313), puis l'issue du Test figé qui s'y oppose
- *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 16 l.146-152 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
+ *  la coque sur laquelle il porte (`meta.hullId`, MDG 56 l.117), puis l'issue du Test figé qui s'y oppose
+ *  (`OpposedFreeze.issueDuFige`) ; un pourcentage pur (`'seuil'`) n'est pas un Test. MSRC 56 l.9-15 ; LDB 12 l.160 ; LDB 17 l.81 ; LDB 40 l.36 */
 function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const coqueId = step.meta?.hullId;
   const { catalogue } = get();
@@ -1588,7 +1588,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
       verbe: 'issueDuTest', actorId, issue: issueDeTest(result, step.requireSL && !step.meta?.opposed ? { requis: step.requireSL } : { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
-      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
@@ -1599,7 +1599,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
       verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
-      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
     }] : []),
   ];
 }
@@ -1653,7 +1653,7 @@ interface PiloteDuCommit {
 }
 
 /** Marque le Round où `jeteurId`, au combat, a réussi le Test `test` au DR d'un Chef de guerre en vue
- *  (`drDuChefDeGuerreEnVue`). LDB 10 l.1085 */
+ *  (`drDuChefDeGuerreEnVue`). LDB 10 l.1081 */
 export function marquerLeChefDeGuerre(get: Get, set: Set, jeteurId: string, test: SujetDuJet): void {
   const { battle, scene, catalogue } = get();
   const jeteur = battle ? inBattleId(battle, jeteurId) : undefined;
@@ -1784,7 +1784,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // derrière elle (#1508 : le dé qu'elle vient d'ouvrir EST sa conséquence, pas le « reste » qu'elle
   // annule ; le tronquer le ferait tomber en silence). Une étape dont le groupe a quitté la scène tronque de même. #4115
   if (out?.stopSequence || horsDeSaScene(get(), step)) next = [...next.slice(0, i + 1 + inseres.length), ...next.slice(i + 1 + inseres.length).filter((x) => x.attendLaFin && !x.committed)];
-  next = enFinDeSequence(next, i + 1);
+  next = enFinDeSequence(sansLesEtapesDUneAutreScene(get(), next), i + 1);
   if (rowSurface === 'tirages' && i === next.length - 1) ecrireLesTirages(get, next);
   // NOTRE cascade a été PARQUÉE pendant l'exécution de l'applier — `suspendActiveCascade` (couture
   // universelle `lancerLeCombat`/`quitterLaScene`, qui vide le slot ; ou `startCascade` d'un AUTRE `purpose`,
@@ -1864,7 +1864,8 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (!stack.length) return false;
   const parquee = stack[stack.length - 1];
   // Parquée derrière une étape dont le groupe a quitté la scène : ses étapes restantes tombent, elle se dénoue au curseur. #4115
-  const top = parqueeHorsDeSaScene(get(), parquee) ? { ...parquee, participants: parquee.participants.slice(0, parquee.cursor) } : parquee;
+  const restantes = parqueeHorsDeSaScene(get(), parquee) ? parquee.participants.slice(0, parquee.cursor) : sansLesEtapesDUneAutreScene(get(), parquee.participants);
+  const top = restantes === parquee.participants ? parquee : { ...parquee, participants: restantes };
   // Parquée par le pilote IMMÉDIAT (combat ou séquence ouverts par un applier) : CE pilote la reprend
   // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combat/clotureDeLaCascade`).
   if (top.piloteImmediat) {
@@ -1881,6 +1882,11 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 /** Le groupe a-t-il quitté la scène de l'étape (`CascadeStep.sceneDeLEtape`) ? #4115 */
 function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
   return st?.sceneDeLEtape !== undefined && st.sceneDeLEtape !== s.scene?.id;
+}
+
+/** `etapes` sans celles, à jouer, dont le groupe a quitté la scène (`horsDeSaScene`). MyEdO/game#6190 */
+function sansLesEtapesDUneAutreScene(s: Pick<Jeu, 'scene'>, etapes: CascadeStep[]): CascadeStep[] {
+  return etapes.some((x) => !x.committed && horsDeSaScene(s, x)) ? etapes.filter((x) => x.committed || !horsDeSaScene(s, x)) : etapes;
 }
 
 /** La séquence est-elle parquée derrière une étape hors de sa scène (`horsDeSaScene`) ? Lu à sa reprise et à son
@@ -2277,7 +2283,7 @@ export function poserLesParticipants(get: Get, set: Set, participants: readonly 
 }
 
 /** Le Test de groupe de l'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, se jette sur la voie
- *  `voie` : l'équipe que la porte y a proposée (`CascadeStep.voies`) le jette. LDB 12 l.195 ; EDOC 08 l.27 */
+ *  `voie` : l'équipe que la porte y a proposée (`CascadeStep.voies`) le jette. LDB 12 l.195 ; EDOC 050 l.9 */
 export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string): void {
   const lue = etapeDuReglage(get, stepId);
   const equipe = lue?.etape.voies?.[voie]?.equipe;

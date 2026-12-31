@@ -21,8 +21,7 @@ import type { Verdict } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant, sourceInterlocuteur } from '../../engine/psychology';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById } from '../../engine/activities';
@@ -60,7 +59,7 @@ export type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
 
 /** Les voies du Test `test` : sa Compétence ou sa Caractéristique, puis chacune de ses voies au choix (`ou`), le Savoir
  *  du lieu (`duTrajet`) déplié en un Savoir par spécialisation `savoirs` de ses régions (`MondeEnLecture.savoirs`), chacune
- *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  le sujet complet de son jet, à sa Difficulté quand elle en déclare une. EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export function voiesDuTestDeFlux(test: Pick<FlowTest, 'skill' | 'characteristic' | 'ou'>, savoirs: readonly string[]): VoieDeFlux[] {
   return [{ skill: test.skill, characteristic: test.characteristic }, ...(test.ou ?? []).flatMap(({ duTrajet, skill, characteristic, difficulty }) => (duTrajet
     ? savoirs.map((savoir) => ({ skill: { id: garanti(skill, 'duTrajet', 'Compétence de la voie du trajet').id, spec: savoir }, characteristic: undefined }))
@@ -76,7 +75,7 @@ function lignesDuRegard(s: EtatDeJeu, regarde: readonly Pt[], acteur: Combatant,
 }
 
 /** La ligne de DR de l'humeur capricieuse tirée au dé `de`, sous le libellé et la règle de son enjeu ; aucune quand elle ne
- *  change rien. MSRC 15 l.160-170 */
+ *  change rien. MSRC 52 l.19-29 */
 function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] {
   const dr = de === undefined ? 0 : drDuCapricieux(de, cat);
   if (!dr) return [];
@@ -111,7 +110,7 @@ export function preparerLeTestDeScene(
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
   if (imposed && !admis(imposed)) return undefined;
   // Sous `parmi` (le `when` jugé par héros) comme sous un sujet imposé, la décision se lit sur chaque testeur, seul.
-  // MDG 15 l.156 ; LDB 23 l.197
+  // MDG 79 l.77 ; LDB 23 l.195
   const parTesteur = !!parmi || !!imposed;
   const decisionDe = (acteur: Combatant, voie: FlowTest = spec) => resoudreFlowTest(voie, parTesteur
     ? { cc: ccDuTesteur(cc, acteur, cat), ...(imposed ? { sujet: imposed } : {}), groupe, catalogue: cat }
@@ -119,7 +118,7 @@ export function preparerLeTestDeScene(
   if (!parTesteur && !resoudreFlowTest(spec, { cc, groupe, catalogue: cat }).joue) return undefined;
   const membres = groupe.filter(admis);
   const acteurDe = (id: string): Combatant => garanti(imposed?.id === id ? imposed : membres.find((c) => c.id === id), id, 'candidat du Test de scène');
-  // EDOC 08 l.27, l.163
+  // EDOC 050 l.9, EDOC 053 l.37
   const voies = voiesDuTestDeFlux(spec, cc.monde?.savoirs() ?? []).map((sujet) => {
     const test = { ...spec, ...sujet, monde: cc.monde, adversaire };
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
@@ -141,8 +140,8 @@ export function preparerLeTestDeScene(
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
-    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat, s.battle).surLeDR, ...humeur, ...lignesDuTestALObjet(outilDe(acteur), () => groupesDesPresents(s, acteur), cat)], // ADE II 04 l.168
-    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie, adversaire, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 13 l.185 ; EDOC 08 l.82
+    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat, s.battle).surLeDR, ...humeur, ...lignesDuTestALObjet(outilDe(acteur), () => groupesDesPresents(s, acteur), cat)], // ADE II 21 l.168
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie, adversaire, monde: cc.monde, ciel: (acteur: Combatant) => cielSubiPar(s, acteur.id), // MDG 63 l.26 ; EDOC 052 l.35
     whenHolds: conditionsTenues(s),
   }, cat);
   if (!jeu) return undefined;
@@ -162,13 +161,13 @@ export function preparerLeTestDeScene(
 export const DE_DU_TEST_SOCIAL = 'deDuTestSocial';
 
 /** Les dés de table qu'un Test social fait tomber avant lui, par leur total : la Réaction au Statut et le Capricieux de
- *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
+ *  l'interlocuteur. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
 export type DesDuTestSocial = { reaction?: number; capricieux?: number };
 
 /** Le Test social qu'attend son dé `cle` (`CascadeStepMeta.testSocial`). */
 export type TestSocialEnAttente = { test: FlowTest; actorId?: string; parmi?: string[]; des: DesDuTestSocial; cle: keyof DesDuTestSocial };
 
-/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 15 l.160-170 */
+/** Les dés sociaux que le Test `spec` demande. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
 export const desDuTestSocial = (spec: FlowTest, cat: Catalogue): { [Cle in keyof DesDuTestSocial]?: DiceSpec } => ({
   ...(reactionAuStatutActive(spec, cat) ? { reaction: deDeReactionAuStatut(cat) } : {}),
   ...(isSocialTest(spec, cat) && spec.vsCapricieux ? { capricieux: deDuCapricieux(cat) } : {}),
@@ -187,7 +186,7 @@ export function preparerLeTestDuPorteur(
 }
 
 /** Joue le Test SECRET `spec` (`FlowTest.secret`) du candidat que proposerait sa fenêtre (`preparerLeTestDeScene`) : sa
- *  ligne « jet caché » au journal, et s'il est réussi ; `undefined` si personne ne le tente. LDB 23 l.118 ; CRB 048 l.90 */
+ *  ligne « jet caché » au journal, et s'il est réussi ; `undefined` si personne ne le tente. LDB 23 l.116 ; CRB 048 l.90 */
 export function jouerLeTestSecret(get: Get, spec: FlowTest, cc: ConditionCtx, qui: { actorId?: string; parmi?: readonly string[]; porteur?: PorteurDuFlow }): Verdict | undefined {
   const s = get();
   const impose = qui.actorId === undefined ? undefined : porteurParId(s, qui.actorId);
@@ -231,11 +230,11 @@ export function openSkillTest(
   if (opts?.actorId && !impose) return false;
   const jeu = preparerLeTestDuPorteur(get(), spec, cc, opts, cat, { impose, reaction, capricieux });
   if (!jeu) return false;
-  // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 12 l.60-62.
+  // L'interlocuteur d'un dialogue déclare sur sa fiche ce qu'il est (amateur d'art, de théâtre) : ACE 93 l.60-62.
   const parle = get().dialogue?.speakerId;
   const contrepartie = parle ? get().scene?.entities.find((e) => e.id === parle)?.amateur : undefined;
   const { porteur, subi, combatAdvantage, escalade } = opts ?? {};
-  // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 08 l.27
+  // Le titre nomme le Test entier, toutes ses voies ; la ligne de jet, la voie jetée. EDOC 050 l.9
   const label = dataLabel(garanti(spec.label || testSkillLabel(spec, cat), jeu.propose.id, 'libellé du Test de scène'));
   const etape = etapeDuJeuDeGroupe({
     id: idDansLaSequence(get, 'test-jet', 'test'), kind: TEST_DE_SCENE, label, stake: enjeuDuTestDeScene(spec, porteur, cat),

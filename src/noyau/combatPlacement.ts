@@ -7,7 +7,7 @@ import type { BattleState, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
-import { Scene, hauteurDe, heightAt, sansLesEntites } from './monde/scene';
+import { Scene, hauteurDe, heightAt, sansLesEntites, surfaceDAtterrissage } from './monde/scene';
 import { terrainEntree } from './monde/terrain';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { entreesDeLEmission } from './effets/journal';
@@ -69,7 +69,7 @@ import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
-import { placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
+import { placeCombatant, placerLeCouple, positionPosee, terrainSousLeCorps } from './monde/spawn';
 import { casesParcourues, combatGeomOf, corpsQuiPorte, corpsQuiRecule, mountMovement, mountOf } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
@@ -80,7 +80,7 @@ import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Perturbante : la poussée (`pushAway`) de `cible` et de son couple à l'opposé de l'attaquant, sur `metres` ramenés aux cases
- *  de la scène, sans la poser ; `bloque` quand elle s'arrête en deçà sans tomber. PUR. LDB 62 l.272-274 ; LDB 15 l.12 */
+ *  de la scène, sans la poser ; `bloque` quand elle s'arrête en deçà sans tomber. PUR. LDB 62 l.270-272 ; LDB 15 l.12 */
 export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, metres: number, cat: Catalogue): ReturnType<typeof pushAway> & { bloque: boolean } | null {
   const { scene, battle } = etat;
   const target = battle && corpsQuiRecule(battle.combatants, cible);
@@ -108,7 +108,7 @@ export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean
   const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.177
     if (vehiculeDeBord(battle.combatants, c, cat)) continue;
     if (degageDeSonChemin(mover, c, cat) && degagerDeDessous(get, set, mover, c)) moved = true;
   }
@@ -155,7 +155,7 @@ export function placeDArrivee(scene: Scene, battle: BattleState, c: Combatant, p
 }
 
 /** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.
- *  VDM 04 l.316 */
+ *  VDM 27 l.65 */
 export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, cat: Catalogue): void {
   for (const c of battle.combatants) {
     c.activeEffects = c.activeEffects?.map((e) => {
@@ -170,7 +170,7 @@ export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, ca
   }
 }
 
-/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche de lui, ou de celle où il resurgira. VDM 04 l.316 */
+/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche de lui, ou de celle où il resurgira. VDM 27 l.65 */
 export function reposerLeSuspendu(battle: BattleState, scene: Scene, c: Combatant, porteur: Combatant, cat: Catalogue): void {
   const centre = porteur.pos ?? battle.zones?.find(({ arrivee }) => arrivee && corpsDuCouple(battle, porteur).some((k) => k.id === arrivee.id))?.tiles[0];
   if (!centre) return;
@@ -300,7 +300,7 @@ export function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
 
 /** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et ceux qu'il mène (`enMarche`) viennent de se déplacer d'eux-mêmes, ou d'arriver
  *  hors combat en une scène, en un lieu ou sur une route. Rend si l'un de leurs effets a joué : le déplacement ne s'annule plus.
- *  LDB 48 l.647 ; VDM 06 l.518 ; ISS 11 l.61 */
+ *  LDB 48 l.645 ; VDM 39 l.275 ; ISS 11 l.61 */
 export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): boolean {
   let joues = 0;
   const lignes = entreesDeLEmission(get, set, (sink) => {
@@ -315,7 +315,7 @@ const enMarche = (s: Jeu, mover: Combatant): Combatant[] =>
   s.battle ? corpsDuCouple(s.battle, mover) : s.party.filter((h) => !h.dead);
 
 /** `mover`, au bout de `trajet`, a-t-il dépensé à son tour plus de la moitié de son Mouvement ? Hors combat, le groupe marche sans
- *  presser le pas. VDM 06 l.329-340 */
+ *  presser le pas. VDM 39 l.88-99 */
 function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Catalogue }, mover: Combatant, trajet: readonly Pt[]): boolean {
   if (!battle || !corpsDuCouple(battle, mover).some((c) => c.id === battle.order[battle.turn])) return false;
   const echelle = echelleDe(scene), parcouru = trajet.slice(1).reduce((n, p, i) => n + distanceEntre(echelle, trajet[i], p), 0);
@@ -329,7 +329,7 @@ function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Ca
  *  Test de son trajet, une par une dans l'ordre où il les atteint, hors des `eprouvees` : le reste attend l'issue
  *  (`poursuivreLeFranchissement`). Les auras où il fait entrer, et les matières qu'une rune cherche (`signalerLesMatieres`), se jouent ensuite (`franchirLesAuras`),
  *  et, en combat, les déclencheurs de la scène que son camp y déclenche (`jouerLesDeclencheursDuCombat`).
- *  Rend si une barrière l'attend ou l'a jugé, ou si un déclencheur a joué. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; DPG 34 l.277 ; #211 */
+ *  Rend si une barrière l'attend ou l'a jugé, ou si un déclencheur a joué. LDB 47 ; LDB 48 l.745 ; VDM 27 l.122-129 ; DPG 34 l.277 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depart: Pt, path: Pt[], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
   const couple = enMarche(get(), mover), trajet = [depart, ...path];
@@ -369,13 +369,35 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, depar
 export const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
   mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
 
+/** La surface où se pose qui perd l'appui de la case `de` de la scène `avant`, lue dans `apres`, et la hauteur perdue en mètres ;
+ *  `sansSurface` : rien de praticable n'est dessous, il gît à la couche de base. AA 77 l.33 ; LDB 15 l.80 */
+export function sousLAppui(avant: Scene, apres: Scene, de: Pt, cat: Catalogue): { to: Pt; metres: number; sansSurface: boolean } {
+  const depart = heightAt(avant, de.x, de.y, de.z ?? 0);
+  const sol = surfaceDAtterrissage(apres, de.x, de.y, depart, 'chute', undefined, cat);
+  return sol.kind === 'surface'
+    ? { to: sol.to, metres: depart - sol.hauteur, sansSurface: false }
+    : { to: { x: de.x, y: de.y, z: 0 }, metres: Math.max(0, depart - heightAt(apres, de.x, de.y, 0)), sansSurface: true };
+}
+
+/** `c` quitte ce qui le porte pour la surface d'en dessous ; rend la hauteur de sa chute, 0 s'il se pose (`peutSePoser`).
+ *  AA 77 l.33 ; LDB 85 l.433-435 */
+export function quitterSonAppui(get: Get, c: Combatant): number {
+  const { scene, catalogue: cat } = get();
+  if (!scene || !c.pos) return 0;
+  const { to, metres } = sousLAppui(scene, scene, c.pos, cat);
+  if (metres <= 0) return 0;
+  placeCombatant(c, scene, to, cat);
+  bus.emit(EVT.SCENE_DIRTY);
+  return peutSePoser(get(), c) ? 0 : metres;
+}
+
 /** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
 export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {
   if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
 }
 
 /** Chacun de `corps`, à sa place `pos`, perd le sol que lui donnait la scène `avant` : il tombe de la hauteur perdue, ou s'immerge
- *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 16 l.7-9 ; VDM 04 l.329 */
+ *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 53 l.7-9 ; VDM 27 l.78 */
 export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: readonly { c: Combatant; pos: Pt }[]): void {
   const { scene, catalogue: cat } = get();
   if (!scene) return;
@@ -412,7 +434,7 @@ export function purgerLesZonesPosees(get: Get, set: SetFn): void {
 }
 
 /** Le Test d'une barrière de zone est jugé : `franchi`, le déplacement se poursuit ; sinon le couple revient au dernier point avant
- *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 04 l.373-380 ; LDB 42 l.116 */
+ *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 27 l.122-129 ; LDB 42 l.116 */
 export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
   const { battle, scene, catalogue: cat } = get();
   if ('zone' in franchissement) {

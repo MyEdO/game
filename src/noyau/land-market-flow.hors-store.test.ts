@@ -36,7 +36,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * COMMERCE TERRESTRE/FLUVIAL — rumeur CROSS-LIEU (MSRC 13 l.180) : la rumeur entendue au marché désigne
+ * COMMERCE TERRESTRE/FLUVIAL — rumeur CROSS-LIEU (MSRC 40 l.176) : la rumeur entendue au marché désigne
  * un AUTRE Lieu où le bien se vend au double. Board persistant `rumeurs` (état du jeu), appliqué à la vente
  * au Lieu désigné (#99).
  */
@@ -141,7 +141,7 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
 });
 
 /** Vend le lot 0 à Altdorf (place B) avec le board donné et renvoie le gain en brass : l'argent du groupe après la vente,
- *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.419). */
+ *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.421). */
 function sellAtB(board: RumeurDePrix[]): number {
   launchAtA();
   set({
@@ -154,20 +154,20 @@ function sellAtB(board: RumeurDePrix[]): number {
   seedBattleRng(3);
   vendreALaHalle(get, set, lot.uid);
   // Le dé d'acheteur est un dé de MONDE : le siège qui possède le monde le LANCE dans sa fenêtre
-  // (#1426). La vente se conclut donc au geste, « Conclure » compris (MSRC 13 l.158), jamais à l'appel.
+  // (#1426). La vente se conclut donc au geste, « Conclure » compris (MSRC 40 l.154), jamais à l'appel.
   draineCascadeDifferee(get, () => banc.reprendreLesEnAttente(), 6);
   return toBrass(partyMoneyTotal(get)) - avant;
 }
 
-describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.180)', () => {
+describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (MSRC 40 l.176)', () => {
   it('vendre le bien visé AU Lieu désigné rapporte le DOUBLE (même graine, seule la rumeur change)', () => {
     const withRumour = sellAtB([rumourB]);
     const without = sellAtB([]);
     expect(without).toBeGreaterThan(0);
-    expect(withRumour).toBe(without * 2); // ×2 exact (l.180), tout le reste identique sous la même graine
+    expect(withRumour).toBe(without * 2); // ×2 exact (MSRC 40 l.176), tout le reste identique sous la même graine
   });
 
-  it('la rumeur N\'EST PAS consommée par la vente (« autant qu\'ils le souhaitent », l.180)', () => {
+  it('la rumeur N\'EST PAS consommée par la vente (« autant qu\'ils le souhaitent », MSRC 40 l.176)', () => {
     sellAtB([rumourB]);
     expect(get().rumeurs).toHaveLength(1);
     expect(get().rumeurs[0]).toMatchObject({ placeId: 'B', biens: ['vin-eau-de-vie'] });
@@ -204,7 +204,7 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
   });
 });
 
-describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne (MSRC 13 l.180 ; #7082)', () => {
+describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne (MSRC 40 l.176 ; #7082)', () => {
   it('la piste de la rumeur, et le board qui la garde', () => {
     launchAtA();
     const { party: [auteur], compagnieDuGroupe: porteur } = get();
@@ -216,7 +216,7 @@ describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne 
   });
 });
 
-describe('la rumeur vise un des Lieux à marché connus, que son dé départage (MSRC 13 l.180)', () => {
+describe('la rumeur vise un des Lieux à marché connus, que son dé départage (MSRC 40 l.176)', () => {
   it('deux autres Lieux : un d2 posé les désigne dans l’ordre de la carte, puis le d100 posé donne la rangée', () => {
     launchAtA();
     const { worldMap, party: [auteur], compagnieDuGroupe: porteur } = get();
@@ -229,7 +229,7 @@ describe('la rumeur vise un des Lieux à marché connus, que son dé départage 
   });
 });
 
-describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 13 l.180, LDB 12 l.149)', () => {
+describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 40 l.176, LDB 12 l.149)', () => {
   it('le Test de Ragot ouvert au marché porte la Difficulté complexe (−10), cible = Ragot − 10', () => {
     launchAtA();
     seedBattleRng(7);
@@ -241,7 +241,7 @@ describe('#3387 — la rumeur commerciale se joue en Ragot Complexe (MSRC 13 l.1
   });
 });
 
-describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
+describe('l’étal d’un jour donné (MSRC 40 l.25)', () => {
   it('la halle rouverte le même jour rend l’étal laissé, sans dé ni Ragot ; le lendemain, ses dés retombent', () => {
     launchAtA();
     seedBattleRng(7);
@@ -265,7 +265,7 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
   const des = () => lotOuvert(get())!.participants;
   const poser = (id: string, face: number) => get().jetImposerLeResultat('lotDeDes', face, id);
 
-  it('un Emplacement « Commerce » cherche un second marchand au même seuil, un autre lieu un seul (l.28)', () => {
+  it('un Emplacement « Commerce » cherche un second marchand au même seuil, un autre lieu un seul (MSRC 40 l.27)', () => {
     launchAtA();
     ouvrirLeMarche(get, set);
     const seuls = des().filter((d) => d.id.startsWith('marchand')).map((d) => [d.id, d.spec]);
@@ -334,7 +334,7 @@ describe('#99 — persistance : le board survit à un round-trip de sauvegarde',
     expect(typeof lireSave(JSON.stringify(horsTable), null, get().catalogue), 'une rumeur hors du Tableau des rumeurs est refusée').toBe('string');
   });
 
-  it('le carnet relit la prose de la rangée au catalogue, le jour de la lecture (MSRC 13 l.283 ; #7082)', () => {
+  it('le carnet relit la prose de la rangée au catalogue, le jour de la lecture (MSRC 40 l.275 ; #7082)', () => {
     launchAtA();
     set({ rumeurs: [rumourB] });
     const livre = livreDe(get().catalogue);

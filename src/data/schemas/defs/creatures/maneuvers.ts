@@ -59,7 +59,8 @@ const doc = document(
   {
     kind: attackKindSchema,
     ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
-    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
+    /** LDB 85 l.83 ; CRB 115 l.130 */
+    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge', chargeAvecAvantage: 'À la Charge qui a donné l’Avantage' }),
     coutEnAvantage: z.number(),
     /** EW 16 l.17-31 */
     cout: coutEnReserveSchema.optional(),
@@ -81,7 +82,7 @@ const doc = document(
     blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
-    /** LDB 85 l.170 ; Middenheim 04 l.22 ; CRB 115 l.198 */
+    /** LDB 85 l.170 ; Middenheim 38 l.22 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
     /** CRB 115 l.118 */
     localisationDuCritique: hitLocationSchema.optional(),
@@ -94,7 +95,7 @@ const doc = document(
     ecartDeTailleMin: z.number().int().min(1).optional(),
     subType: ref('weaponGroup').optional(),
     damage: weaponDamageSpecSchema.optional(),
-    /** AA 12 l.7-30 */
+    /** AA 85 l.7-30 */
     surLAttaque: surLAttaqueSchema.optional(),
     effects: z.array(effetDeclencheDeManoeuvreSchema),
     /** ENJEU de l'ENTRÉE (#1117) — ce que la manœuvre met en jeu, COLLÉ à ses `effects` (éditable au

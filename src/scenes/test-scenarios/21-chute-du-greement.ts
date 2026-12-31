@@ -1,5 +1,5 @@
 /**
- * « Chute du gréement » — la CHUTE PASSE PAR LA PORTE DES DÉS (#1508 T2, MDG 13 l.682-686 + LDB 15 l.80).
+ * « Chute du gréement » — la CHUTE PASSE PAR LA PORTE DES DÉS (#1508 T2, MDG 70 l.33-37 + LDB 15 l.80).
  *
  * Un Critique de navire à la Localisation « Gréement » impose aux personnages qui s'y trouvent un Test
  * d'Athlétisme ; qui le rate TOMBE. La hauteur se lit dans une table par la TAILLE de la coque et la
@@ -79,7 +79,7 @@ function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   return [gabier, vigie];
 }
 
-// Coque de test : une COGUE (25 m → Taille « moyenne », MDG 12 l.124-131) qui porte le NID-DE-PIE.
+// Coque de test : une COGUE (25 m → Taille « moyenne », MDG 55 l.17-24) qui porte le NID-DE-PIE.
 // Navire de TEST, jamais un navire de campagne modifié : l'Amélioration vit sur CETTE instance.
 function construireScene(cat: Catalogue): Scene {
   /** La coque des héros — déclarée à part pour que la rencontre la NOMME sans la recopier. */
@@ -89,7 +89,7 @@ function construireScene(cat: Catalogue): Scene {
     upgrades: [{ id: 'nid-de-pie' }],
   };
 
-  /** La coque ADVERSE et son équipage. MDG 15 l.147 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
+  /** La coque ADVERSE et son équipage. MDG 79 l.68 ; MDG 73 l.73. Valeur d'adaptation : deux pirates à bord. */
   const coguePirate: SceneEntity = {
     id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 16, y: 6 }, facing: 'O',
     label: 'La cogue pirate', crewIds: ['pirate-1', 'pirate-2'],
@@ -137,7 +137,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/naval',
   title: 'Chute du gréement (dés à la porte)',
   tests:
-    // MDG 13 l.682-686 ; LDB 15 l.80
+    // MDG 70 l.33-37 ; LDB 15 l.80
     'La CHUTE passe par la porte des jets (#1508) : un Critique « Gréement » '
     + 'impose l’Athlétisme aux matelots de la mâture ; qui rate voit s’ouvrir « Hauteur de chute (2d10) » puis '
     + '« Dégâts de chute (1d10) » — deux étapes affichées, lançables et POSABLES sous « Dés fixés ». Depuis le '

@@ -1,6 +1,6 @@
 /**
- * L'objet qu'un Sort change : son état, sa nature, son nombre. LDB 47 l.97, l.230 ; CRB 070 l.245, l.335 ; CRB 071 l.444 ; ISS 11 l.45-47 ;
- * ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 05 l.314 ; VDM 10 l.464-467 ; ADE3 64 l.11
+ * L'objet qu'un Sort change : son état, sa nature, son nombre. LDB 47 l.97, l.228 ; CRB 070 l.245, l.335 ; CRB 071 l.444 ; ISS 11 l.45-47 ;
+ * ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 33 l.84 ; VDM 63 l.214-217 ; ADE3 64 l.11
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
@@ -125,7 +125,7 @@ describe('l’état d’un vivre', () => {
     expect(biens(banc, 'mage').find((i) => i.uid === 'ration')?.etat?.id).toBe('conserve');
   });
   const repas = (etat?: ItemInstance['etat'], id = 'ration') => JSON.stringify(flowDUsage(objet(id, etat ? { etat } : {}), trappingDuCatalogue(catalogueDuJeu5e()), catalogueDuJeu5e()) ?? null);
-  it('gâtée ou épicée, une ration ne se mange que d’elle-même, et ce qu’elle coûte : TAV 16 l.115-123 ; VDM 10 l.466', () => {
+  it('gâtée ou épicée, une ration ne se mange que d’elle-même, et ce qu’elle coûte : TAV 16 l.115-123 ; VDM 63 l.216', () => {
     expect(['gate', 'epice', 'sain', 'conserve'].map((id) => isRation(objet('ration', { etat: { id: id as 'gate' } })))).toEqual([false, false, true, true]);
     expect(repas()).toBe('null');
     expect(repas({ id: 'gate' })).toContain('exposeDisease');
@@ -151,7 +151,7 @@ describe('l’état d’un vivre', () => {
     expect(c.items!.map((i) => isRation(i, cat))).toEqual([true, false]);
     expect(JSON.stringify(flowDUsage(c.items![1], trappingDuCatalogue(cat), cat))).toContain('sonne');
   });
-  it('« Goût du feu » épice un plat du lanceur, qui le mange par son geste : VDM 10 l.466', () => {
+  it('« Goût du feu » épice un plat du lanceur, qui le mange par son geste : VDM 63 l.216', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [objet('ration')])]);
     lancer(banc, 'mage', 'gout-du-feu', { option: 'plat' });
     expect(biens(banc, 'mage')[0].etat).toEqual({ id: 'epice' });
@@ -170,7 +170,7 @@ describe('l’état d’un vivre', () => {
 });
 
 describe('l’objet qui en devient un autre', () => {
-  it('« Purification de l’eau » change un flacon du lot en eau : LDB 47 l.230', () => {
+  it('« Purification de l’eau » change un flacon du lot en eau : LDB 47 l.228', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [objet('vin-bouteille', { qty: 3 })])]);
     lancer(banc, 'mage', 'purification-de-l-eau', { vise: 'vin-bouteille' });
     expect(biens(banc, 'mage').map((i) => [i.trappingId, i.qty ?? 1])).toEqual([['vin-bouteille', 2], ['eau', 1]]);
@@ -201,7 +201,7 @@ describe('l’objet qui en devient un autre', () => {
   });
 });
 
-describe('l’eau et la table d’un lieu : LDB 48 l.712 ; LDB 49 l.20 ; CRB 072 l.91', () => {
+describe('l’eau et la table d’un lieu : LDB 48 l.708 ; LDB 49 l.20 ; CRB 072 l.91', () => {
   const carte = carteEcrite({ id: 'carte', label: 'Carte', places: ['bourg', 'moulin'].map((id, x) => ({ id, label: id, pos: { x, y: 0 }, scene: { id }, services: [{ id: 'auberge', kind: { id: 'auberge' } }] })), routes: [] } as never);
   const auBourg = (penurie = false): Banc => {
     const banc = ouvrir([pion('mage', 'groupe', 0)]);
@@ -300,7 +300,7 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     lancer(banc, 'mage', 'coffre-en-bois', { option: 'reprendre' });
     expect(biens(banc, 'mage').map((i) => [i.uid, i.horsDuMonde])).toEqual([['epee', undefined], ['bouclier', undefined]]);
   });
-  it('« Riche, pauvre, mendiant, voleur » cache un objet aux preneurs, et change ce que semble la bourse : LDB 42 l.199-203', () => {
+  it('« Riche, pauvre, mendiant, voleur » cache un objet aux preneurs, et change ce que semble la bourse : LDB 42 l.197-201', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0), pion('h', 'groupe', 1, JOYAUX())]);
     applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'h')], sort(banc, 'riche-pauvre-mendiant-voleur', 'objet-cache'), jet(), false, undefined, {});
     draineCascade(banc.getState, 40, undefined, (e) => (['objet-cache', 'epee'].find((k) => e.options?.some((o) => o.key === k))));
@@ -313,7 +313,7 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     draineCascade(banc.getState, 40, undefined, (e) => (['bourse-vide'].find((k) => e.options?.some((o) => o.key === k))));
     expect([dr('marchandage'), dr('subornation')]).toEqual([1, 0]);
   });
-  it('« Substance de l’Ombre » cache aussi un objet, non celui qui le porte, et finit hors de l’ombre : VDM 08 l.530-534', () => {
+  it('« Substance de l’Ombre » cache aussi un objet, non celui qui le porte, et finit hors de l’ombre : VDM 51 l.292-296', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [objet('epee'), objet('dague')]), pion('e', 'ennemis', 3)], true);
     applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [lu(banc, 'mage')], sort(banc, 'substance-de-l-ombre', 'objet'), jet(), false);
     choisir(banc, 'dague');
@@ -324,7 +324,7 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     marcher(banc, 'mage', 0, 1);
     expect(aPrix()).toEqual(['epee', 'dague']);
   });
-  it('« Substance de l’Ombre » fond un objet posé à portée de main : nul ne le voit ni ne le ramasse, jusqu’à la lumière : VDM 08 l.530-534', () => {
+  it('« Substance de l’Ombre » fond un objet posé à portée de main : nul ne le voit ni ne le ramasse, jusqu’à la lumière : VDM 51 l.292-296', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, [objet('dague'), objet('epee')])]);
     banc.setState({ lightLevel: 0.2 });
     poserLObjet(banc.getState, banc.setState, 'dague');
@@ -385,7 +385,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
     draineCascade(banc.getState);
     expect([biens(banc, 'mage').map((i) => i.trappingId), biens(banc, 'pres').map((i) => i.trappingId)]).toEqual([['miroir-a-main'], ['hallebarde']]);
   });
-  it('qui connaît « La Main Pourpre » arrache une mèche à qui il touche, et ne la lance que sur lui : EDOC 13 l.493', () => {
+  it('qui connaît « La Main Pourpre » arrache une mèche à qui il touche, et ne la lance que sur lui : EDOC 104 l.102', () => {
     const cultiste = { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells: ['la-main-pourpre'] } as Partial<Combatant>;
     const banc = ouvrir([pion('mage', 'groupe', 0, [], cultiste), pion('a', 'ennemis', 1), pion('b', 'ennemis', 2)], true);
     const refus = (id: string) => castTargetBlock(banc.getState, lu(banc, 'mage'), sort(banc, 'la-main-pourpre'), lu(banc, id))?.refus.motif ?? null;
@@ -402,7 +402,7 @@ describe('la main qui s’allonge, le morceau pris à sa cible', () => {
     emitCombatEvent('onHit', { get: autre.getState, set: autre.setState, battle: autre.getState().battle!, self: lu(autre, 'mage'), sink: () => {}, triggerCtx: { victim: lu(autre, 'a'), weapon: lu(autre, 'mage').weapons[0], location: 'corps', woundsDealt: 1, attackType: 'melee' } });
     expect(biens(autre, 'mage')).toEqual([]);
   });
-  it.each([['adroite', 99, 1, ['a']], ['maladroite', 1, 99, []]] as const)('hors combat, sa main %s prend la mèche d’un passant en vue, une par victime : EDOC 13 l.493 ; DSLF 027 l.19', (_, dexterite, initiative, prises) => {
+  it.each([['adroite', 99, 1, ['a']], ['maladroite', 1, 99, []]] as const)('hors combat, sa main %s prend la mèche d’un passant en vue, une par victime : EDOC 104 l.102 ; DSLF 027 l.19', (_, dexterite, initiative, prises) => {
     const car = (plus: object) => ({ characteristics: { ...combattantDeTest({}).characteristics, ...plus } });
     const cultiste = (spells: string[]) => ouvrir([pion('mage', 'groupe', 0, [], { talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }], spells, ...car({ dexterite }) } as Partial<Combatant>), pion('a', 'groupe', 1, [], car({ initiative }))]);
     const banc = cultiste(['la-main-pourpre']);
@@ -437,7 +437,7 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     banc.setState((e) => ({ battle: { ...e.battle!, zones: [] } }));
     expect(dort('h')).toEqual([[undefined, undefined], true, false]);
   });
-  it('« Bouclier en acier doré » aide le Contre-sort contre un Sort qui vise le lanceur, jamais contre un autre : VDM 05 l.269', () => {
+  it('« Bouclier en acier doré » aide le Contre-sort contre un Sort qui vise le lanceur, jamais contre un autre : VDM 33 l.39', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0)], true);
     lancer(banc, 'mage', 'bouclier-en-acier-dore', { pose: { x: 0, y: 5 } });
     const cat = banc.getState().catalogue;

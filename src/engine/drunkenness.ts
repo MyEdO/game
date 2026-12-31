@@ -1,4 +1,4 @@
-/** Ivresse : Test d'alcool raté, Tableau d'Ivresse, Ivre à durée, dessoûlage. LDB 09 l.471-487 ; CRB 028 l.212-224 */
+/** Ivresse : Test d'alcool raté, Tableau d'Ivresse, Ivre à durée, dessoûlage. LDB 09 l.469-485 ; CRB 028 l.212-224 */
 import type { ActiveEffect, CharKey, Combatant, ModLine } from './types';
 import type { Duration } from './duration';
 import type { Flow } from './flowCore';
@@ -58,7 +58,7 @@ export function isDrunk(c: Combatant): boolean {
   return porteurDIvresse(c)?.ivre?.rangee !== undefined;
 }
 
-/** L'Ivresse de `c` attend-elle le Test de dessoûlage : son effet tient sans échéance. LDB 09 l.485 */
+/** L'Ivresse de `c` attend-elle le Test de dessoûlage : son effet tient sans échéance. LDB 09 l.483 */
 export function aDessouler(c: Combatant): boolean {
   return porteurDIvresse(c)?.duration.scale === 'permanent';
 }
@@ -89,10 +89,10 @@ const compteDe = (c: Combatant): CompteDIvresse => {
 };
 
 /** Le verre `o` compte-t-il sur `k` : un verre réussi ne compte qu'au cœur 5e, bu dans l'effet d'un verre raté.
- *  LDB 09 l.475 ; CRB 028 l.212 */
+ *  LDB 09 l.473 ; CRB 028 l.212 */
 const verreQuiCompte = (k: CompteDIvresse, o: VerreBu, coeur5e: boolean): boolean => !o.reussi || (coeur5e && k.porte);
 
-/** Le verre `o` tire-t-il le Tableau sur `k`, au Test de DR `sl`, au Bonus d'Endurance `be`. LDB 09 l.475 ; CRB 028 l.212 */
+/** Le verre `o` tire-t-il le Tableau sur `k`, au Test de DR `sl`, au Bonus d'Endurance `be`. LDB 09 l.473 ; CRB 028 l.212 */
 function tire(k: CompteDIvresse, o: VerreBu, sl: number | undefined, be: number, coeur5e: boolean, cat: Catalogue): boolean {
   if (k.rangee || !verreQuiCompte(k, o, coeur5e)) return false;
   if (o.ivre) return true;
@@ -101,14 +101,14 @@ function tire(k: CompteDIvresse, o: VerreBu, sl: number | undefined, be: number,
   return k.echecs + 1 >= Math.max(1, compte);
 }
 
-/** `k` après le verre `o`, qui a tiré la rangée (`tiree`) ou non. LDB 09 l.475 ; CRB 028 l.212 */
+/** `k` après le verre `o`, qui a tiré la rangée (`tiree`) ou non. LDB 09 l.473 ; CRB 028 l.212 */
 function apresLeVerre(k: CompteDIvresse, o: VerreBu, tiree: boolean, coeur5e: boolean): CompteDIvresse {
   if (!verreQuiCompte(k, o, coeur5e)) return k;
   return { porte: true, echecs: k.echecs + (o.ivre || coeur5e ? 0 : 1), rangee: k.rangee || tiree };
 }
 
 /** L'op `o` tire-t-elle le Tableau d'Ivresse sur `c`, au Test de DR `sl`, sous le cœur de `cat`, après les verres
- *  `avant` de la même liste d'ops. LDB 09 l.475 ; CRB 028 l.212 */
+ *  `avant` de la même liste d'ops. LDB 09 l.473 ; CRB 028 l.212 */
 export function tireLeTableau(c: Combatant, o: VerreBu, sl: number | undefined, cat: Catalogue, avant: readonly VerreBu[] = []): boolean {
   const coeur5e = coeurDeLaPartie(cat) === '5e';
   const be = bonus(effectiveChar(c, 'endurance', cat));
@@ -156,7 +156,7 @@ export const modificateursDuDessoulage = (c: Combatant, cat: Catalogue): ModLine
  *  que tire le dé `de` quand `tireLeTableau`, son échéance (`duree` d'un Ivre d'emblée ou d'une ivresse à durée propre, sans gueule de bois) et sa gueule de bois. Verse ses
  *  faits à `a` ; rend les ops de la rangée et la durée sous laquelle l'appelant les joue, rien si le verre réussi ne
  *  compte pas. Mute `c`.
- *  LDB 09 l.475 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 ; LSS 42 l.52-73 ; DSLF 113 l.55 */
+ *  LDB 09 l.473 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 ; LSS 42 l.52-73 ; DSLF 113 l.55 */
 export function boire(
   c: Combatant, o: VerreBu, q: { sl?: number; now: number; de: () => number; duree?: Duration }, a: Applique, cat: Catalogue,
 ): { ops: readonly GameOp[]; duree: Duration } | undefined {
@@ -193,7 +193,7 @@ export function boire(
 }
 
 /** 1ᵉʳ Test du dessoûlage de `c`, de DR `dr`, à la minute `now` : l'échéance de son ivresse et sa gueule de bois ; rend
- *  le fait d'ivresse −1 et son délai, rien si `c` n'a pas bu. Mute `c`. LDB 09 l.485 ; #6849 */
+ *  le fait d'ivresse −1 et son délai, rien si `c` n'a pas bu. Mute `c`. LDB 09 l.483 ; #6849 */
 export function dessouler(c: Combatant, now: number, dr: number, cat: Catalogue = catalogueDuProcessus()): Applique {
   const porteur = porteurDIvresse(c);
   if (!porteur) return [];

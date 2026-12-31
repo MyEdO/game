@@ -86,10 +86,10 @@ describe('quitter le combat', () => {
     expect(offre(banc, 'h1')).toMatchObject({ ok: false, reason: { motif: 'horsDIssue' } });
   });
 
-  it('un effet qui interdit la fuite retient au combat : VDM 09 l.353', () => {
+  it('un effet qui interdit la fuite retient au combat : VDM 57 l.117', () => {
     const banc = rencontre(['h1', 'h2']);
     aSonTour(banc, 'h1', BORD);
-    combattant(banc, 'h1').activeEffects = [{ label: 'Sort de test', bonus: 0, duration: { rounds: 3 }, fleeForbidden: true }] as never;
+    combattant(banc, 'h1').activeEffects = [{ label: 'Sort de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'forbidFlee' }] }];
     expect(offre(banc, 'h1')).toMatchObject({ ok: false, reason: { motif: 'retenuAuCombat' } });
   });
 

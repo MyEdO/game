@@ -149,6 +149,11 @@ const offresServies = (s: JeuDExploration, scene: Scene, ent: SceneEntity): Offr
   return offresDe(s, scene, ent).filter((o) => !(parlant && estLoffreDeCommerce(o)));
 };
 
+/** Les offres de `ent` que son clic sert, OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; de N, le joueur
+ *  choisit (`choixDExploration`). */
+const offresAuClic = (s: JeuDExploration, scene: Scene, ent: SceneEntity): OffreAPrix[] =>
+  offresServies(s, scene, ent).filter((o) => porteDOffre(scene, ent, o.origine, catalogueDu(s)).ok);
+
 /** Le nom de l'offre `id` visée parmi les offres `offres` de son porteur, sinon celui du catalogue des actions ; `null` :
  *  rien ne la nomme. */
 export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[], id: string): NomDeDonnee | null {
@@ -255,7 +260,7 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  `ccDuHeros`), le premier Test de `flow` dont le preneur ne peut tenter aucune voie (`refusDuPreneur`), le refus
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
- *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
+ *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.195 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
@@ -316,7 +321,7 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
- *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
+ *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.195 ; MyEdO/game#7017 ; MyEdO/game#7105 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
@@ -388,6 +393,16 @@ export function offresDExploration(s: JeuDExploration): OffresDExplorationParPor
   }));
 }
 
+/** Les offres de l'entité abordée `id`, à portée du groupe, quand son clic en sert plusieurs (`offresAuClic`) ; `null` sans choix. PUR. */
+export function choixDExploration(s: JeuDExploration, id: string): OffresDExplorationParPorteur | null {
+  const { scene } = s;
+  const ent = scene?.entities.find((e) => e.id === id);
+  if (!scene || !ent || s.battle || s.mode !== 'exploration') return null;
+  const auClic = new Set(offresAuClic(s, scene, ent).map((o) => o.id));
+  const porteur = auClic.size > 1 ? offresDExploration(s).find((p) => p.porteurId === id) : undefined;
+  return porteur ? { ...porteur, offres: porteur.offres.filter((o) => auClic.has(o.id)) } : null;
+}
+
 /** Les capacités de commerce des PNJ visibles, par la même découverte que leurs offres ordinaires ; aucune quand la scène
  *  chargée se tient à un autre lieu (`lieuDeLaScene`) que celui du groupe. MyEdO/game#5215 */
 export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libelle: string; actionId: string }[] {
@@ -407,7 +422,7 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
  * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène
  * à plusieurs couches) ; `annuler` (la case du groupe)
  * → rien que l'abandon du pending. Toute variante hors `rejoindre` pose d'abord `poserLInteraction(null)`.
- * `null` : rien ne se joue (hors exploration, dialogue ouvert, N offres à portée que la pastille sert, entité
+ * `null` : rien ne se joue (hors exploration, dialogue ouvert, N offres à portée au choix du joueur, entité
  * utilisable injoignable), le pending et le survol restent.
  */
 export type IntentionDExploration =
@@ -446,8 +461,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     if (plan && place) return { kind: 'rejoindre', plan, pending: { id: ent.id, at: plan.dest } };
   }
   if (ent && estUtilisable(sc, ent, s, cat)) {
-    // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
-    const offres = offresServies(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
+    const offres = offresAuClic(s, sc, ent);
     const seule = offres.length === 1 ? offres[0] : null;
     if (aPorteeDuGroupe(s, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
@@ -578,7 +592,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // est armé par l'UI (poserLInteraction).
       if (!horsPortee) {
         const offres = offresServies(get(), scene, ent).filter((o) => o.origine !== 'assise');
-        // UNE offre → on la joue ; N → rien ici : le PANNEAU borné de la pastille les sert (« Que faire ? »),
+        // UNE offre → on la joue ; N → rien ici : l'hôte les offre au choix (`choixDExploration`),
         // et deviner à la place du joueur serait le choisir pour lui ; zéro → la chaîne d'assise, puis rien.
         if (offres.length === 1) { get().jouerAction(entityId, offres[0].id); return; }
         if (offres.length > 1) return;

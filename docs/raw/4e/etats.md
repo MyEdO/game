@@ -281,7 +281,7 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 **Retrait** : Test opposé de **Force** contre la source de l'empêtrement (Action) ; chaque DR retire 1 État Empêtré supplémentaire.
 
-**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`LDB 16 l.66`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : le DR exigé d'un filet (`ZI 2 l.176`) avant toute Force, puis le plus grand DR exigé ou la plus grande Force, et à égalité la dernière posée. Les États Empêtré retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Force que sa pose a fixée. Les Dégâts d'un filet barbelé (`ZI 2 l.178`) tombent à toute tentative tant qu'un de ses États tient ; l'échec n'ajoute un État que face au filet.
+**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`LDB 16 l.66`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : le DR exigé d'un filet (`ZI 13 l.51`) avant toute Force, puis le plus grand DR exigé ou la plus grande Force, et à égalité la dernière posée. Les États Empêtré retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Force que sa pose a fixée. Les Dégâts d'un filet barbelé (`ZI 13 l.53`) tombent à toute tentative tant qu'un de ses États tient ; l'échec n'ajoute un État que face au filet.
 
 **Cumul** : oui.
 
@@ -417,6 +417,10 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 - Pénalité de **-10** à tous les Tests (par pion ; 3 États Exténué = -30).
 
 **Retrait** : **repos** (durée laissée au MJ selon le style de partie), sort ou effet divin ; dans certains cas (Encombrement), modifier la charge peut suffire.
+
+> « C'est le MJ qui va décider du temps nécessaire pour retirer un État _Exténué_, et ce, bien souvent en fonction du type de partie que vous jouez. » — `LDB 16 l.101`
+
+Valeur `maison`, règle optionnelle `extenue-recuperation` : une nuit de repos les retire tous (défaut) ; au choix de la table s'y ajoute, hors combat, un État retiré toutes les deux heures (« une heure ou deux »), ou par Round. MyEdO/game#6866
 
 > « C'est le MJ qui va décider du temps nécessaire pour retirer un État _Exténué_. » — `LDB 16 l.101`
 
@@ -694,38 +698,38 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - Sur 6-9 : gain d'**1 État Sonné** pendant l'heure qui suit.
 - Sur 10 : gain de **+1 État Sonné** pendant 1d10 heures.
 
-> « 3-5 endormi mais pas reposé. Vous gagnez 1 État _Inconscient_ pendant l'heure suivante et 1 État _Exténué_ pendant les 1d10 heures suivantes. » — `EDO App.2 l.129`
+> 3-5 : « Sommeil agité : vous vous tournez et vous retournez, endormi mais pas reposé. Vous gagnez 1 État Inconscient pendant l'heure suivante et 1 État Exténué pendant les 1d10 heures suivantes. » — `EDO 81 l.32`
 
-> « 6-9 déformées, vous gagnez un État _Sonné_ pendant l'heure qui suit. » — `EDO App.2 l.133`
+> 6-9 : « Confusion : en proie à des visions étranges et déformées, vous gagnez un État Sonné pendant l'heure qui suit. » — `EDO 81 l.33`
 
 **LDB 46 (Règles magiques) — Imparfaites (contrecoups mineurs d100)** :
-- **16-20 Cérumen** : **État Assourdi** qui ne peut être retiré que lorsque quelqu'un nettoie les oreilles via un Test de Guérison réussi. Retrait conditionnel (compétence tierce, non par Test propre). `LDB 46 l.36`
-- **26-30 Rupture** : gain de **1d10 États Hémorragique** instantanément (cumul massif inhabituel). `LDB 46 l.39`
-- **36-40 Secousse spirituelle** : gain de l'**État À Terre**. `LDB 46 l.40`
-- **46-50 Tenue indisciplinée** : État **Enchevêtré** (= Empêtré) avec une **Force de 1d10 × 5** pour résister. La valeur de Force est aléatoire et variable à chaque occurrence (non standard : LDB 16 ne fixe pas la Force de la source pour un sort). `LDB 46 l.43-44`
-- **56-60 Drain de l'âme** : **État Exténué** qui dure **1d10 heures** (durée en heures, pas en Rounds). `LDB 46 l.45`
-- **61-65 Distraction** : si Engagé en combat, gain de l'**État Surpris** ; sinon simple déconcentration sans État. (L'État Surpris peut donc être infligé en cours de combat, pas seulement à l'initiative.) `LDB 46 l.46`
-- **66-70 Visions impies** : **État Aveuglé** ; Test de **Calme Intermédiaire (+0)** ou gain d'un deuxième État Aveuglé. `LDB 46 l.47-48`
-- **76-80 L'horreur !** : Test de **Calme Difficile (-20)** ou gain de **1 État Brisé**. `LDB 46 l.49`
+- **16-20 Cérumen** : **État Assourdi** qui ne peut être retiré que lorsque quelqu'un nettoie les oreilles via un Test de Guérison réussi. Retrait conditionnel (compétence tierce, non par Test propre). `LDB 46 l.38`
+- **26-30 Rupture** : gain de **1d10 États Hémorragique** instantanément (cumul massif inhabituel). `LDB 46 l.41`
+- **36-40 Secousse spirituelle** : gain de l'**État À Terre**. `LDB 46 l.42`
+- **46-50 Tenue indisciplinée** : État **Enchevêtré** (= Empêtré) avec une **Force de 1d10 × 5** pour résister. La valeur de Force est aléatoire et variable à chaque occurrence (non standard : LDB 16 ne fixe pas la Force de la source pour un sort). `LDB 46 l.45-46`
+- **56-60 Drain de l'âme** : **État Exténué** qui dure **1d10 heures** (durée en heures, pas en Rounds). `LDB 46 l.47`
+- **61-65 Distraction** : si Engagé en combat, gain de l'**État Surpris** ; sinon simple déconcentration sans État. (L'État Surpris peut donc être infligé en cours de combat, pas seulement à l'initiative.) `LDB 46 l.48`
+- **66-70 Visions impies** : **État Aveuglé** ; Test de **Calme Intermédiaire (+0)** ou gain d'un deuxième État Aveuglé. `LDB 46 l.49-50`
+- **76-80 L'horreur !** : Test de **Calme Difficile (-20)** ou gain de **1 État Brisé**. `LDB 46 l.51`
 
-> 16-20 — « Cérumen : vos oreilles se bouchent instantanément à cause d'une cire épaisse. Gagnez 1 État Assourdi, qui ne peut être retiré jusqu'à ce que quelqu'un les nettoie pour vous (en utilisant avec succès la Compétence Guérison). » — `LDB 46 l.39`
+> 16-20 — « Cérumen : vos oreilles se bouchent instantanément à cause d'une cire épaisse. Gagnez 1 État Assourdi, qui ne peut être retiré jusqu'à ce que quelqu'un les nettoie pour vous (en utilisant avec succès la Compétence Guérison). » — `LDB 46 l.41`
 
-> 56-60 — « Drain de l'âme : gagnez 1 État Exténué, qui dure 1d10 heures. » — `LDB 46 l.47`
+> 56-60 — « Drain de l'âme : gagnez 1 État Exténué, qui dure 1d10 heures. » — `LDB 46 l.49`
 
 **LDB 46 (Règles magiques) — Contrecoups Majeurs (d100 séparé)** :
-- **06-10 Regard maudit** : **État Aveuglé** ne peut être retiré **d'aucune façon** pendant 1d10 heures. `LDB 46 l.59`
-- **11-15 Choc aethyrique** : 1d10 Blessures ignorant BE et PA ; Test de **Résistance Accessible (+20)** ou gain de **1 État Sonné**. `LDB 46 l.60`
-- **21-25 Rébellion intestinale** : **État Exténué** qui ne peut être retiré **tant que le personnage ne peut pas changer de vêtements et se nettoyer** (retrait conditionnel narratif — aucun Test possible). `LDB 46 l.63`
-- **26-30 Feu de l'âme** : gain de l'**État Enflammé** (= En flammes, terme du LDB 46 pour En flammes). `LDB 46 l.64`
-- **41-45 Poupée de chiffon** : projeté à 1d10 m, 1d10 Blessures ignorant PA, **État À Terre**. `LDB 46 l.68`
-- **66-70 Régurgitation** : **État Sonné** qui dure **1d10 Rounds** (durée fixe, pas de Test de Résistance pour retrait anticipé). `LDB 46 l.74`
-- **71-75 Secousse du Chaos** : toutes créatures dans un rayon de 1d100 m : Test d'**Athlétisme Accessible (+20)** ou **État À Terre** (effet de zone). `LDB 46 l.75`
-- **81-85 Terrible affaiblissement** : 1 Point de Corruption + **État À Terre** + **État Exténué** simultanément. `LDB 46 l.78`
-- **96-00 Contre-réaction aethyrique** : toutes créatures dans un rayon (Bonus FM) mètres : 1d10 Blessures ignorant BE et PA + **État À Terre** (zone entière). `LDB 46 l.80`
+- **06-10 Regard maudit** : **État Aveuglé** ne peut être retiré **d'aucune façon** pendant 1d10 heures. `LDB 46 l.65`
+- **11-15 Choc aethyrique** : 1d10 Blessures ignorant BE et PA ; Test de **Résistance Accessible (+20)** ou gain de **1 État Sonné**. `LDB 46 l.64`
+- **21-25 Rébellion intestinale** : **État Exténué** qui ne peut être retiré **tant que le personnage ne peut pas changer de vêtements et se nettoyer** (retrait conditionnel narratif — aucun Test possible). `LDB 46 l.66`
+- **26-30 Feu de l'âme** : gain de l'**État Enflammé** (= En flammes, terme du LDB 46 pour En flammes). `LDB 46 l.67`
+- **41-45 Poupée de chiffon** : projeté à 1d10 m, 1d10 Blessures ignorant PA, **État À Terre**. `LDB 46 l.71`
+- **66-70 Régurgitation** : **État Sonné** qui dure **1d10 Rounds** (durée fixe, pas de Test de Résistance pour retrait anticipé). `LDB 46 l.77`
+- **71-75 Secousse du Chaos** : toutes créatures dans un rayon de 1d100 m : Test d'**Athlétisme Accessible (+20)** ou **État À Terre** (effet de zone). `LDB 46 l.78`
+- **81-85 Terrible affaiblissement** : 1 Point de Corruption + **État À Terre** + **État Exténué** simultanément. `LDB 46 l.81`
+- **96-00 Contre-réaction aethyrique** : toutes créatures dans un rayon (Bonus FM) mètres : 1d10 Blessures ignorant BE et PA + **État À Terre** (zone entière). `LDB 46 l.83`
 
-> 06-10 — « Regard maudit : vos yeux prennent une couleur anormale associée à votre Domaine pendant 1d10 heures. Tant que vos yeux gardent cette couleur, vous possédez 1 État Aveuglé qui ne peut être retiré d'aucune façon. » — `LDB 46 l.62`
+> 06-10 — « Regard maudit : vos yeux prennent une couleur anormale associée à votre Domaine pendant 1d10 heures. Tant que vos yeux gardent cette couleur, vous possédez 1 État Aveuglé qui ne peut être retiré d'aucune façon. » — `LDB 46 l.65`
 
-> 66-70 — « Régurgitation : vous vomissez de façon incontrôlable bien plus de rejets nauséabonds que votre corps ne peut en contenir. Gagnez l'État Sonné, qui dure 1d10 Rounds. » — `LDB 46 l.74`
+> 66-70 — « Régurgitation : vous vomissez de façon incontrôlable bien plus de rejets nauséabonds que votre corps ne peut en contenir. Gagnez l'État Sonné, qui dure 1d10 Rounds. » — `LDB 46 l.77`
 
 **LDB 40 (Colère des dieux) — cas complémentaires** :
 - **01-05** : Test de **Résistance Accessible (+20)** sinon gain de **1 État Sonné**. `LDB 40 l.56`
@@ -743,23 +747,23 @@ Le LDB 16 exprime toutes les durées en Rounds. Plusieurs sources introduisent d
 - **131-135** : gain de **1 + (Points de Péché) États Hémorragique chaque matin** jusqu'à accomplissement d'une Pénitence (durée indéfinie/permanente jusqu'à condition remplie). `LDB 40 l.82`
 
 **Sources RAW** :
-- `EDO App.2 l.129-137` — délire : durées en heures pour Inconscient, Exténué, Sonné
-- `LDB 46 l.36` — Imparfaites Cérumen : Assourdi non retirable sans Guérison tierce
-- `LDB 46 l.39-40` — Imparfaites Rupture (1d10 Hémorragique) + Secousse spirituelle (À Terre)
-- `LDB 46 l.43-44` — Imparfaites Tenue indisciplinée : Enchevêtré/Empêtré Force 1d10×5
-- `LDB 46 l.45` — Imparfaites Drain de l'âme : Exténué 1d10 heures
-- `LDB 46 l.46` — Imparfaites Distraction : Surpris si Engagé
-- `LDB 46 l.47-48` — Imparfaites Visions impies : Aveuglé + Test Calme
-- `LDB 46 l.49` — Imparfaites L'horreur ! : Test Calme (-20) sinon Brisé
-- `LDB 46 l.59` — Contrecoup Majeur Regard maudit : Aveuglé inamovible 1d10h
-- `LDB 46 l.60` — Contrecoup Majeur Choc aethyrique : Sonné
-- `LDB 46 l.63` — Contrecoup Majeur Rébellion intestinale : Exténué non retirable sans changement de vêtements
-- `LDB 46 l.64` — Contrecoup Majeur Feu de l'âme : En flammes
-- `LDB 46 l.68` — Contrecoup Majeur Poupée de chiffon : À Terre
-- `LDB 46 l.74` — Contrecoup Majeur Régurgitation : Sonné 1d10 Rounds fixe
-- `LDB 46 l.75` — Contrecoup Majeur Secousse du Chaos : À Terre zone
-- `LDB 46 l.78` — Contrecoup Majeur Terrible affaiblissement : À Terre + Exténué
-- `LDB 46 l.80` — Contrecoup Majeur Contre-réaction : À Terre zone (rayon BFM)
+- `EDO 81 l.29-34` — délire : durées en heures pour Inconscient, Exténué, Sonné
+- `LDB 46 l.38` — Imparfaites Cérumen : Assourdi non retirable sans Guérison tierce
+- `LDB 46 l.41-42` — Imparfaites Rupture (1d10 Hémorragique) + Secousse spirituelle (À Terre)
+- `LDB 46 l.45-46` — Imparfaites Tenue indisciplinée : Enchevêtré/Empêtré Force 1d10×5
+- `LDB 46 l.47` — Imparfaites Drain de l'âme : Exténué 1d10 heures
+- `LDB 46 l.48` — Imparfaites Distraction : Surpris si Engagé
+- `LDB 46 l.49-50` — Imparfaites Visions impies : Aveuglé + Test Calme
+- `LDB 46 l.51` — Imparfaites L'horreur ! : Test Calme (-20) sinon Brisé
+- `LDB 46 l.65` — Contrecoup Majeur Regard maudit : Aveuglé inamovible 1d10h
+- `LDB 46 l.64` — Contrecoup Majeur Choc aethyrique : Sonné
+- `LDB 46 l.66` — Contrecoup Majeur Rébellion intestinale : Exténué non retirable sans changement de vêtements
+- `LDB 46 l.67` — Contrecoup Majeur Feu de l'âme : En flammes
+- `LDB 46 l.71` — Contrecoup Majeur Poupée de chiffon : À Terre
+- `LDB 46 l.77` — Contrecoup Majeur Régurgitation : Sonné 1d10 Rounds fixe
+- `LDB 46 l.78` — Contrecoup Majeur Secousse du Chaos : À Terre zone
+- `LDB 46 l.81` — Contrecoup Majeur Terrible affaiblissement : À Terre + Exténué
+- `LDB 46 l.83` — Contrecoup Majeur Contre-réaction : À Terre zone (rayon BFM)
 - `LDB 40 l.56, l.63, l.66, l.70` — Colère des dieux : États Sonné (tests Résistance variés)
 - `LDB 40 l.59` — Colère des dieux 16-20 : À Terre non retirable sans Test Prière
 - `LDB 40 l.64` — Colère des dieux 41-45 : cibles gains À Terre
@@ -814,17 +818,17 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 #### À 0 Blessure
 
-1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0) à la fin de chaque Tour. Raté, tu tombes Inconscient. (AA 07 l.5) <!-- remplace: tombe meurt double reveil --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
-2. **Inconscient, lance 1d100 à la fin du Round** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
-3. **Un double, si tu survis** : 1 État Hémorragique de moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0) à la fin de chaque Tour. Raté, tu tombes Inconscient. (AA 42 l.5) <!-- remplace: tombe meurt double reveil --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+2. **Inconscient, lance 1d100 à la fin du Round** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (AA 42 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+3. **Un double, si tu survis** : 1 État Hémorragique de moins. (AA 42 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Tu ne te réveilles pas** tant qu'il en reste. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+**Tu ne te réveilles pas** tant qu'il en reste. (AA 42 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### S'en défaire
 
-- **Test de Guérison Accessible (+20)** : réussi, 1 de moins, et 1 de plus par DR. (AA 07 l.9) <!-- remplace: soin priere dernier --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
-- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (AA 07 l.9) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
-- **Le dernier retiré**, prends 1 État Exténué. (AA 07 l.11) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Test de Guérison Accessible (+20)** : réussi, 1 de moins, et 1 de plus par DR. (AA 42 l.9) <!-- remplace: soin priere dernier --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (AA 42 l.9) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Le dernier retiré**, prends 1 État Exténué. (AA 42 l.11) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -833,7 +837,7 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 Le chapitre « Une Approche Alternative des Blessures » d'**Aux Armes** (AA) propose une **mise à jour de l'État Hémorragique** visant à réduire la complexité du système de base :
 
 **Différence clé par rapport au LDB 16** : au LDB, tomber à 0 PB avec Hémorragique entraîne une **chute Inconsciente immédiate**. Dans la variante AA, à la place, à la fin de chaque Round à 0 PB :
-> « Vous devez réussir un Test de **Résistance Intermédiaire (+0)** sous peine de subir immédiatement l'État _Inconscient_. » — `AA 7 l.5`
+> « Vous devez réussir un Test de **Résistance Intermédiaire (+0)** sous peine de subir immédiatement l'État _Inconscient_. » — `AA 42 l.5`
 
 Cette version ajoute donc un Test de Résistance comme étape intermédiaire avant l'inconscience, laissant une chance de survie Round par Round.
 
@@ -841,10 +845,10 @@ Les autres règles Hémorragique (dégâts périodiques 1 PB/pion, jet de mort 1
 
 **Différence dans le retrait** : la difficulté du Test de Guérison passe de Intermédiaire (+0) dans le LDB à **Accessible (+20)** dans la variante AA.
 
-> « On peut retirer un État _Hémorragique_ avec un Test de **Guérison Accessible (+20)** réussi, où chaque DR retire un État _Hémorragique_ supplémentaire. » — `AA 7 l.9`
+> « On peut retirer un État _Hémorragique_ avec un Test de **Guérison Accessible (+20)** réussi, où chaque DR retire un État _Hémorragique_ supplémentaire. » — `AA 42 l.9`
 
 **Sources RAW** :
-- `AA 7 l.5-11` — variante complète Hémorragique : test Résistance avant inconscience, Test Guérison (+20)
+- `AA 42 l.5-11` — variante complète Hémorragique : test Résistance avant inconscience, Test Guérison (+20)
 
 **Voir aussi** : Hémorragique (section principale ci-dessus), Traumatisme
 **Implémente :** [État calculé](../implemente.generated.md#4eetatshemorragique-variante-aux-armes)
@@ -863,8 +867,8 @@ La variante AA introduit un mécanisme de Coups Critiques déclenché **sur doub
 Ces tableaux utilisent tous les États standards (Hémorragique, Sonné, Aveuglé, Assourdi, À Terre, Inconscient, Exténué, Empêtré) selon des combinaisons différentes.
 
 **Sources RAW** :
-- `AA 7 l.27-29` — mécanisme de BC sur double
-- `AA 7 l.82-182` — tableaux BC par localisation (Tête, Bras, Torse, Jambe) avec États associés
+- `AA 45 l.7-9` — mécanisme de BC sur double
+- `AA 46 l.15-112` — tableaux BC par localisation (Tête, Bras, Torse, Jambe) avec États associés
 
 **Voir aussi** : Traumatisme (`traumatisme.md`)
 **Implémente :** [État calculé](../implemente.generated.md#4eetatscoups-critiques-alternatifs-et-etats-aa)
@@ -875,20 +879,20 @@ Ces tableaux utilisent tous les États standards (Hémorragique, Sonné, Aveugl�
 
 Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours de partie. Ce n'est pas une modification des règles d'États, mais une source de déclenchement. Points notables :
 
-- **Atout Assommante** (LDB 62 l.233-235) : sur touche à la Tête, Test opposé Force/Résistance — succès de l'attaquant → gain d'un État Sonné par la cible. Armes concernées : bâton de combat, marteau de guerre, marteau à bec-de-corbin, masse, matraque, bille de plomb (fronde).
+- **Atout Assommante** (LDB 62 l.231-233) : sur touche à la Tête, Test opposé Force/Résistance — succès de l'attaquant → gain d'un État Sonné par la cible. Armes concernées : bâton de combat, marteau de guerre, marteau à bec-de-corbin, masse, matraque, bille de plomb (fronde).
 - **Sort Enchevêtrement** (LDB 47) : inflige État Empêtré à la cible. La variante Force Mentale au lieu de Force pour s'en dépêtrer est introduite dans un sort de ZI (Forêt d'épines, voir ci-dessous).
-- **Forêt d'épines** (ZI 14 l.969, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
-- **Filets** (ZI 2 l.165/176, groupe d'armes à Entraves) : sur touche réussie, cible gagne 1 État Empêtré. Pour se libérer : Test de **Force Intermédiaire (+0)** avec un nombre de DR **égal à l'Indice du filet** (les DR ne sont pas cumulatifs) ; en cas d'échec, gagne 1 État Empêtré supplémentaire. Filets barbelés (ZI 2 l.178) : infligent automatiquement des Dégâts ignorant l'armure à chaque tentative d'évasion (réussie ou non).
-- **Chant de la Sirène** (ZI 13 l.25) : Test de **Force Mentale Complexe (-10)** ou la cible est séduite et compte comme ayant l'État Inconscient sans l'être mécaniquement (elle se rapproche de la source du chant). Si préparé (oreilles bouchées) : test devient Facile (+40). Si victime attaquée : nouveau Test immédiat.
+- **Forêt d'épines** (ZI 52 l.914, sort chamanique Gobelin) : traverser la zone nécessite un Test d'**Agilité Difficile (-20)** ; en cas d'échec, la victime gagne **1 État Empêtré** (Force Mentale à la place de Force pour résister) **et 1 État Hémorragique** simultanément.
+- **Filets** (ZI 13 l.41/51, groupe d'armes à Entraves) : sur touche réussie, cible gagne 1 État Empêtré. Pour se libérer : Test de **Force Intermédiaire (+0)** avec un nombre de DR **égal à l'Indice du filet** (les DR ne sont pas cumulatifs) ; en cas d'échec, gagne 1 État Empêtré supplémentaire. Filets barbelés (ZI 13 l.53) : infligent automatiquement des Dégâts ignorant l'armure à chaque tentative d'évasion (réussie ou non).
+- **Chant de la Sirène** (ZI 41 l.25) : Test de **Force Mentale Complexe (-10)** ou la cible est séduite et compte comme ayant l'État Inconscient sans l'être mécaniquement (elle se rapproche de la source du chant). Si préparé (oreilles bouchées) : test devient Facile (+40). Si victime attaquée : nouveau Test immédiat.
 - **Trait Instable** (LDB 85) : les créatures Instables perdent des PB si elles ne parviennent pas à atteindre des points Avantage minimum — indirectement source d'États (via 0 PB → À Terre/Inconscient).
-- **Objets magiques** (ADE II 4 l.222, l.230, l.367) : arme Embrasée inflige État En flammes sur touche à une cible inflammable ; arme « Déroutante » inflige État Surpris à toute cible blessée ; armure argentée scintillante force un Test d'Agilité Accessible (+20) en début de Round ou État Aveuglé pour les adversaires en corps à corps.
+- **Objets magiques** (ADE II 21 l.220, l.228, l.365) : arme Embrasée inflige État En flammes sur touche à une cible inflammable ; arme « Déroutante » inflige État Surpris à toute cible blessée ; armure argentée scintillante force un Test d'Agilité Accessible (+20) en début de Round ou État Aveuglé pour les adversaires en corps à corps.
 
 **Sources RAW** :
-- `LDB 62 l.233-235` — Atout Assommante → État Sonné
-- `ZI 14 l.969` — Forêt d'épines : Empêtré FM + Hémorragique simultané
-- `ZI 13 l.25` — Chant de la Sirène : pseudo-Inconscient narratif
-- `ZI 2 l.165/176/178` — Filets : Empêtré avec DR non cumulatifs (≠ LDB Test de Force opposé)
-- `ADE II 4 l.222, l.230, l.367` — objets magiques : sources d'État En flammes / Surpris / Aveuglé
+- `LDB 62 l.231-233` — Atout Assommante → État Sonné
+- `ZI 52 l.914` — Forêt d'épines : Empêtré FM + Hémorragique simultané
+- `ZI 41 l.25` — Chant de la Sirène : pseudo-Inconscient narratif
+- `ZI 13 l.41/51/53` — Filets : Empêtré avec DR non cumulatifs (≠ LDB Test de Force opposé)
+- `ADE II 21 l.220, l.228, l.365` — objets magiques : sources d'État En flammes / Surpris / Aveuglé
 
 **Implémente :** [État calculé](../implemente.generated.md#4eetatssorts-et-miracles-infligeant-des-etats-hors-ldb-16)
 
@@ -898,19 +902,19 @@ Les listes de sorts et miracles (LDB 47-51, 40-43) infligent des États en cours
 
 ### « État Assommé »
 
-Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 4 l.122`, `ZI 5 l.142`, `ZI 13 l.199`, `ZI 14 l.1116/1141`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
+Le Zoo Impérial (ZI) utilise à plusieurs reprises le terme « **État Assommé** » dans la description de traits/attaques de créatures (`ZI 18 l.37`, `ZI 23 l.53`, `ZI 44 l.61`, `ZI 53 l.142/166`). Ce terme **n'existe pas** dans la liste officielle des 12 États du LDB 16.
 
 Interprétation probable : traduction alternative de l'anglais *Stunned* = **Sonné** (État officiel). À traiter comme Sonné si ce trait est importé dans le jeu. Ne pas créer d'état « Assommé » distinct.
 
-Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 2 l.810`) dans le même sens.
+Le même terme apparaît dans ADE II (sort ogre du Domaine de la Gueule, `ADE II 13 l.57`) dans le même sens.
 
 ### « État Fatigué »
 
-Nuits agitées & dures journées utilise une fois le terme **État Fatigué**, pour les personnages endormis qui tentent de « se réveiller en sursaut avec un État *Fatigué* » (`NADJ 05 l.117`). Ce terme **n'existe pas** dans la liste officielle des 12 États.
+Nuits agitées & dures journées utilise une fois le terme **État Fatigué**, pour les personnages endormis qui tentent de « se réveiller en sursaut avec un État *Fatigué* » (`NADJ 14 l.228`). Ce terme **n'existe pas** dans la liste officielle des 12 États.
 
 Interprétation probable : traduction alternative de **Exténué** (État officiel). À traiter comme Exténué. Le contexte textuel (personnage pas reposé, réveil brutal) est cohérent avec Exténué.
 
-> « Les Personnages endormis peuvent tenter un Test de _Perception Très Difficile (-30)_ pour se réveiller en sursaut avec un État _Fatigué_. » — `NADJ 05 l.117`
+> « Les Personnages endormis peuvent tenter un Test de _Perception Très Difficile (-30)_ pour se réveiller en sursaut avec un État _Fatigué_. » — `NADJ 14 l.228`
 
 ---
 
@@ -919,23 +923,23 @@ Interprétation probable : traduction alternative de **Exténué** (État offici
 Points vérifiés contre le source `.md` :
 - Règle de cumul des pénalités (même État additif, États différents = max) : conforme `LDB 16 l.11-13`.
 - Les 3 non-cumulables (À Terre, Inconscient, Surpris) : conformes.
-- Formule En Flammes (+1/État supplémentaire, min 1) : conforme `l.77` et `endOfRound l.241-244`.
+- Formule En Flammes (+1/État supplémentaire, min 1) : conforme `l.77` et `endOfRound`.
 - Hémorragique : jet de mort 10%/pion + coagulation sur double : conforme `l.105` et `lireLeDeDAgonie`.
 - Sonné : Test Résistance Intermédiaire (+0), puis Exténué si plus aucun : conforme `l.125-127`.
 - Poison : dégâts **puis** Test de Résistance (maintenant via hook hors `endOfRound` pour les héros) : conforme architecture cadence-aware.
 
 Points identifiés :
-1. **Assourdi** : bonus +10 par le flanc/derrière — l'orientation des combattants n'est pas suivie (`conditions.ts l.163`).
-2. **Sonné** (en mêlée) et **Surpris** (`LDB 14 l.204`) : +1 Avantage pour l'attaquant — `incomingAdvantage` (`conditions.ts`), lu par `combat/`.
+1. **Assourdi** : bonus +10 par le flanc/derrière — l'orientation des combattants n'est pas suivie (`conditions.ts`).
+2. **Sonné** (en mêlée) et **Surpris** (`LDB 14 l.202`) : +1 Avantage pour l'attaquant — `incomingAdvantage` (`conditions.ts`), lu par `combat/`.
 3. **Brisé** : contrainte comportementale (fuir, se cacher) — gérée par l'IA ennemie/décision joueur, non bloquée mécaniquement par le moteur.
-4. **Durées en heures** (EDO App.2, LDB 46 Imparfaites, LDB 18 Commotion) : États à durée horaire/calendaire et retraits conditionnels atypiques (Aveuglé inamovible, Exténué 1d10h, Exténué 1d10 jours) — à auditer dans `magic.ts`/`miscast.ts`/`src/noyau/entretien/horloge.ts`.
+4. **Durées en heures** (EDO 81, LDB 46 Imparfaites, LDB 18 Commotion) : États à durée horaire/calendaire et retraits conditionnels atypiques (Aveuglé inamovible, Exténué 1d10h, Exténué 1d10 jours) — à auditer dans `magic.ts`/`miscast.ts`/`src/noyau/entretien/horloge.ts`.
 5. **États verrouillés sur Blessures Critiques** (LDB 18) : verrouillage conditionnel (Aveuglé sur Hémorragique, Aveuglé/Sonné/Inconscient sur Aide Médicale, Hémorragique sur Chirurgie) — non génériques dans `conditions.ts`.
 6. **Atout Assommante** → Sonné : à vérifier dans `combat.ts` (chercher `assommante` ou `stunningQuality`).
 7. **Empêtré Force variable** (LDB 46 Imparfaites Tenue indisciplinée, 1d10×5) : Force de source aléatoire — non modélisée.
 8. **Retraits conditionnels narratifs** (Colère des dieux 66-70 Aveuglé/Prière, 131-135 Hémorragique quotidien/Pénitence ; LDB 46 Rébellion intestinale) : conditions de retrait non mécanique — à gérer via effets scène/campagne ou `lockedUntil`.
 
 **Couverture complète des livres autorisés :**
-- ADE I VF : armes naines avec États En flammes / Empoisonné (Annexe II, `ADE I 8 l.60, l.78, l.80`) — sources d'infliction, pas de règle générale nouvelle.
+- ADE I VF : armes naines avec États En flammes / Empoisonné (Annexe II, `ADE I 41 l.60, l.78, l.80`) — sources d'infliction, pas de règle générale nouvelle.
 - ADE II VF : objets magiques infligeant États (arme Déroutante = Surpris, arme enflammée = En flammes, armure éblouissante = Aveuglé, Canon à flammes nain = 2+DR En flammes) — documentés ci-dessus ; terme non officiel « Assommé » dans sort ogre.
 - EDO : États avec durées en heures dans le Délire (App.2) — documentés ci-dessus.
 - EDOC : aucune règle d'État (véhicules, sans extension aux États).

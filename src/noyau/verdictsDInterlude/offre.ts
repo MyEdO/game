@@ -17,7 +17,7 @@ import { modificateursDuGenre } from './tirage';
 /** Les Activités d'interlude que coûte `def` au héros `heroId` : aucune quand la période la lui offre (`offreDe`) ou que
  *  son expert connu se consulte librement (`consultationLibre`), sinon son coût ajusté des modificateurs de la période qui
  *  la visent ; le coût d'une entrée d'offre est la formule de son temps (`temps.activites`) lue sur le héros, celui d'une
- *  entrée à résolveur ses `endeavours` (absent : une). LDB 23 l.5, l.126 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ;
+ *  entrée à résolveur ses `endeavours` (absent : une). LDB 23 l.5, l.124 ; CRB 048 l.131 ; CRB 046 l.53, l.65 ;
  *  CRB 047 l.45, l.49, l.57 */
 export function coutDeLActivite(s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre' | 'temps'>, voie: VoieDeLOffre = {}): number {
   if (offreDe(s, heroId, def.id, voie) >= 0) return 0;
@@ -56,5 +56,5 @@ export function refusDInvestir(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' |
   return ici && auNouveauMonde(s.worldMap, regionDe(s.worldMap, { lieu: ici.id })) ? { motif: 'sansMaisonDeBanque' } : null;
 }
 
-/** L'Activité de Mécénat, variante d'Opération bancaire. ACE 12 l.45-49 */
+/** L'Activité de Mécénat, variante d'Opération bancaire. ACE 93 l.45-49 */
 export const activiteDeMecenat = (cat: Catalogue): ActivityDef | undefined => collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'mecenat');

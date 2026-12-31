@@ -20,7 +20,7 @@ import {
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import type { CodexTarget } from '../engine/ruleRefs';
-import { weatherRef } from '../engine/travelStages';
+import { refDuDegre } from '../engine/ciel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { effectiveSize, SIZE_ORDER, tailleCourante } from '../engine/size';
 import { lieuFragile, risquerLeLieu } from './integrite';
@@ -31,7 +31,7 @@ import { betesHorsRencontre, possessionEnJeu } from './monde/combatants';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
 import { MAIN_RENDUE } from './effets/marche';
 import { ouvrirLeDeDuMonde, applyLeafOps, opsDeLEtape } from './effets/ops';
-import { jetDuPorteurSeul, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
+import { ouvrirLeTestDeChacun, ouvrirLeTestEtenduDuGroupe } from './effets/testEtendu';
 import { nomDe } from '../engine/nom';
 import { slBonus, resolveFormula } from '../engine/formule';
 import { startGroundPursuit } from './pursuitFlow';
@@ -54,16 +54,18 @@ import {
   retarderLeTrajetDuTour,
 } from './voyageursDuTrajet';
 import { seNoyer } from './noyade';
-import { subirLePeril } from './riverVoyageFlow';
+import { perdreDesHeures, subirLePeril } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
-import { prendreLeRetardDesEtapes, prendreUnJourDeRetard, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
+import { prendreDuRetard, prendreLeRetardDesEtapes, garderPourLaVictoire, tomberDansLEmbuscade } from './travelFlow';
+import { entreeDeLaBande } from './bandeDeRencontre';
+import { faireSurvenirLaBande } from './bandeEnScene';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
 import { garderPourLaVictoireDuTour, lancerLesAssaillants } from './tourDeCampagne/assaillants';
 import type { ContexteDuMonde, EtatDuRefus } from './opsDuMonde';
 
 /** Le trajet TERRESTRE en cours de `s`, celui dont chaque Étape tire sa Météo (`buildTravelDayCascade`, `noyau/travelFlow.ts`) ;
- *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 08 l.50 */
+ *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 052 l.5 */
 const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river && !s.travelPlan.air ? s.travelPlan : null);
 
 /** Le trajet terrestre en cours des voyageurs du héros `porteurId`, du groupe sans porteur. */
@@ -71,6 +73,9 @@ function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | 
   const voyageurs = porteurId === undefined ? 'groupe' : voyageursDuHeros(s, porteurId);
   return voyageurs === 'groupe' ? trajetTerrestre(s) : trajetDEtape(s, voyageurs);
 }
+
+/** La journée de route ou de fleuve du groupe se joue-t-elle ? */
+const journeeDuGroupe = (s: Jeu): boolean => !!(trajetTerrestre(s)?.land ?? s.travelPlan?.river?.day);
 
 /** La compagnie du héros `porteurId` en marche au tour de campagne ; `undefined` sans trajet du tour. */
 function compagnieEnMarche(s: Jeu, porteurId: string | undefined): IdDeCompagnie | undefined {
@@ -119,10 +124,10 @@ const beteEnFuite = (s: Jeu, porteurId: string | undefined): (Possession & { nat
 };
 
 /** Ce qui fait fuir la bête de l'op `o` : le temps de l'Étape du porteur (`auTrait`), sinon la rangée de Rencontre du
- *  jour (`rangeeDeRencontreDuJour`). EDOC 08 l.233 ; Lustria 83 l.56 */
+ *  jour (`rangeeDeRencontreDuJour`). EDOC 054 l.54 ; Lustria 83 l.56 */
 const causeDeLaFuite = (s: Jeu & CatalogueDeLaPartie, o: Extract<GameOp, { op: 'montureEnFuite' }>, porteurId: string | undefined): CodexTarget =>
   (o.auTrait
-    ? weatherRef(garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
+    ? refDuDegre('temps', garanti(trajetDuPorteur(s, porteurId)?.stage, o.op, 'Étape en cours').weather)
     : garanti(rangeeDeRencontreDuJour(s), o.op, 'rangée de Rencontre du jour'));
 
 /** Écrit la bête en fuite `montureEnFuite` du trajet des voyageurs du héros `heroId`, ou l'efface. */
@@ -135,8 +140,8 @@ const trajetDeLaBete = (s: Jeu, o: Extract<GameOp, { op: 'montureEnFuite' }>, po
 /** Le premier voyageur que vise la liste de `ctx`, dont les voyageurs sont ceux de l'op `o`. */
 const voyageurVise = (ctx: ContexteDuMonde, o: GameOp): string => garanti(ctx.heros()[0], o.op, 'voyageur du trajet');
 
-/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
- *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 ; DSLF 118 l.48 */
+/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51,
+ *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 ; DSLF 118 l.48 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
@@ -174,7 +179,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set) => ouvrirLActiviteSupplementaire(get, set),
   },
   embuscadeDeRoute: {
-    refus: (s, o, porteurId) => (trajetTerrestre(s)?.land || (o.bande && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.bande && (compagnieEnMarche(s, porteurId) || (s.scene && entreeDeLaBande(s.scene, s.partyPos)))) ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o, ctx) => {
       const referent = () => garanti(ctx.referent(o), o.op, 'référent de la bande');
       const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent())), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
@@ -183,8 +188,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
         lancerLesAssaillants(set, compagnie, garanti(bande, o.op, 'bande des assaillants'));
         return [];
       }
+      if (!journeeDuGroupe(get())) {
+        faireSurvenirLaBande(get, set, garanti(bande, o.op, 'bande de la scène'), o.surpris);
+        return [];
+      }
       const { worldMap, travelPlan } = get();
-      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
+      const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet du groupe');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris, bande && { bande });
     },
@@ -218,10 +227,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
   },
   jourDeRetard: {
-    refus: (s, _o, porteurId) => (trajetTerrestre(s)?.land || compagnieEnMarche(s, porteurId) ? null : { motif: 'horsDeLaJournee' }),
-    jouer: (get, set, _o, ctx) => {
+    refus: (s, o, porteurId) => (journeeDuGroupe(s) || (o.heures === undefined && compagnieEnMarche(s, porteurId)) ? null : { motif: 'horsDeLaJournee' }),
+    jouer: (get, set, o, ctx) => {
       const compagnie = compagnieEnMarche(get(), ctx.heros()[0]);
-      if (compagnie === undefined) return prendreUnJourDeRetard(get, set);
+      if (compagnie === undefined) return get().travelPlan!.river ? perdreDesHeures(get, set, o.heures) : prendreDuRetard(get, set, o.heures);
       retarderLeTrajetDuTour(set, compagnie);
       return [entreeDeJalon({ flux: 'voyage', moment: 'retard' })];
     },
@@ -276,24 +285,21 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   testEtenduEnRoute: {
     refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, _set, o, ctx) => {
-      const { op: _op, par, label, drCible, stake, difficulty, skill, characteristic, reussite, maladresse } = structuredClone(o);
-      const teste = { skill, characteristic, difficulty };
-      const issue = (heroId: string) => ({
-        ...(maladresse ? { maladresse } : {}),
-        ...(reussite ? { outcome: { kind: 'suiteDuMeneur' as const, meta: { onSuccess: reussite, flowPorteur: { heroId, ...(par === 'groupe' ? { pourSaCompagnie: true as const } : {}) } } } } : {}),
+      const heroId = porteurDuTrajet(ctx);
+      if (heroId === undefined) return [];
+      const { op: _op, reussite, maladresse, ...test } = structuredClone(o); // #2097
+      const groupe = effectifDesVoyageurs(get(), voyageursDuHeros(get(), heroId)).filter((h) => !h.dead);
+      const refus = ouvrirLeTestEtenduDuGroupe(get, { type: 'extendedTest', ...test }, {
+        groupe, ...(maladresse ? { maladresse } : {}),
+        outcome: { kind: 'suiteDuMeneur', meta: { onSuccess: reussite, flowPorteur: { heroId, pourSaCompagnie: true } } },
       });
-      if (par === 'groupe') {
-        const porteurId = porteurDuTrajet(ctx);
-        if (porteurId === undefined) return [];
-        const groupe = effectifDesVoyageurs(get(), voyageursDuHeros(get(), porteurId)).filter((h) => !h.dead);
-        const refus = ouvrirLeTestEtenduDuGroupe(get, { type: 'extendedTest', label, drCible, stake, ...teste }, { ...issue(porteurId), groupe });
-        return refus ? [entreeDeRefus(refus)] : [];
-      }
-      for (const id of ctx.heros()) {
-        const heros = membreParId(get(), id);
-        if (!heros || heros.dead) continue;
-        get().ouvrirLeTestEtendu({ jet: jetDuPorteurSeul(heros, teste, catalogueDu(get())), label, drCible, stake, sansRenoncement: true, ...issue(id) });
-      }
+      return refus ? [entreeDeRefus(refus)] : [];
+    },
+  },
+  testEtenduDeChacun: {
+    refus: (s) => (s.battle ? { motif: 'batailleEnCours' } : null),
+    jouer: (get, _set, o, ctx) => {
+      ouvrirLeTestDeChacun(get, o, ctx.heros());
       return [];
     },
   },
@@ -374,7 +380,7 @@ export const porteurDuTrajet = (ctx: ContexteDuMonde): string | undefined => ctx
 export const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la
- *  Météo de l'Étape suivante. EDOC 08 l.230 */
+ *  Météo de l'Étape suivante. EDOC 054 l.51 */
 function poserLaMeteoDuProchainJet(get: Get, set: Set, mod: number): [] {
   set({ travelPlan: { ...garanti(trajetTerrestre(get()), 'meteoDuProchainJet', 'trajet terrestre'), prochaineMeteo: { mod } } });
   return [];

@@ -207,7 +207,7 @@ describe('au cœur 4e, la Désorientation d’une Esquive (Lustria 79 l.140)', (
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent => ({ id, type: 'talents', label: id, source: { book: 'livre-de-base', page: 1 }, max: 3, test: { matches } });
-/** Des Talents dont le texte imprime le DR par Niveau, donc sous les deux cœurs. LDB 10 l.19 ; CRB 021 l.5 ; MDG 09 l.54 */
+/** Des Talents dont le texte imprime le DR par Niveau, donc sous les deux cœurs. LDB 10 l.19 ; CRB 021 l.5 ; MDG 39 l.54 */
 const TALENTS = [
   talent('engage', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' }, donne: 'drParNiveau' }]),
   talent('d-equipage', [{ skill: { id: 'commandement' }, contexte: 'equipage', donne: 'drParNiveau' }]),
@@ -362,7 +362,7 @@ describe('un PNJ soigneur jette sous les DR de sa fiche de scène (LDB 10 l.19 ;
   });
 });
 
-describe.each(['4e', '5e'] as const)('au cœur %s, l’armure d’un lanceur ne pèse sur sa magie que par le DR de ses PA (LDB 46 l.150 ; CRB 070 l.143)', (coeur) => {
+describe.each(['4e', '5e'] as const)('au cœur %s, l’armure d’un lanceur ne pèse sur sa magie que par le DR de ses PA (LDB 46 l.153 ; CRB 070 l.143)', (coeur) => {
   it('le port d’une armure de plates ne touche ni la valeur de Langue (Magick) ni celle de Focalisation', () => {
     const cat = JEU[coeur];
     const mage = (ids: string[]) => heros({

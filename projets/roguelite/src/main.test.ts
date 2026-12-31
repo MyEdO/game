@@ -94,4 +94,11 @@ describe('le premier lancement de Grisefosse', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(cadence.get()).toBe('auto');
   });
+
+  it('retirée, la page laisse son échelle à celle qui la remplace (MyEdO/game#5041)', () => {
+    document.body.replaceChildren();
+    document.documentElement.style.setProperty('--echelle', '2');
+    window.dispatchEvent(new Event('resize'));
+    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('2');
+  });
 });

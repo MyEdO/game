@@ -66,13 +66,13 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
  *  (`GameOpEditor.formule-totale.test.tsx`). */
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
-  | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
+  | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'blessuresRestantes' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
   | 'corruption' | 'mutations' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'niveauDeTalent' | 'tailleDuLieu' | 'presents' | 'mise' | 'standing' | 'etat' | 'surLaCible' | 'reserve';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
-  stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', degatsDuCoup: 'degatsDuCoup', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
+  stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', degatsDuCoup: 'degatsDuCoup', blessuresMax: 'blessuresMax', blessuresRestantes: 'blessuresRestantes', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', dr: 'dr', tire: 'tire',
   rule: 'regle', reserve: 'reserve', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', mutations: 'mutations', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', movement: 'mouvement', cransSousLaTaille: 'cransDeTaille', niveauDuTalent: 'niveauDeTalent', tailleDuLieu: 'tailleDuLieu', presents: 'presents', mise: 'mise', standing: 'standing', etat: 'etat', surLaCible: 'surLaCible',
 };
@@ -80,7 +80,7 @@ export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
 const TERME_CONSTANT: Partial<Record<FormulaShape, FormuleAuPeche>> = {
   rolled: { rolled: true }, indice: { indiceOf: true }, pions: { stacks: 'self' }, ecartAvantage: { engagedAdvantageGap: true },
-  blessuresInfligees: { woundsDealt: true }, degatsDuCoup: { degatsDuCoup: true }, blessuresMax: { blessuresMax: true }, misHorsDeCombat: { misHorsDeCombat: true }, tailleDuNavire: { tailleDuNavire: true },
+  blessuresInfligees: { woundsDealt: true }, degatsDuCoup: { degatsDuCoup: true }, blessuresMax: { blessuresMax: true }, blessuresRestantes: { blessuresRestantes: true }, misHorsDeCombat: { misHorsDeCombat: true }, tailleDuNavire: { tailleDuNavire: true },
   valeurCargaison: { valeurCargaison: true }, dr: { dr: true }, reserve: { reserve: 'score' }, peche: { sinPoints: true }, corruption: { corruption: true }, mutations: { mutations: true }, paPortes: { paPortes: true }, paDuBouclier: { paDuBouclier: true }, mouvement: { movement: true }, tailleDuLieu: { tailleDuLieu: true }, mise: { mise: true }, standing: { standing: true },
 };
 
@@ -119,14 +119,14 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'presents': return { presents: { radiusM: 10 } };
     case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
     case 'niveauDeTalent': return { niveauDuTalent: { id: collectionDuCatalogue('talents', cat)[0]?.id ?? '' } };
-    // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.244).
+    // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 79 l.164).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
-    // AA 07 l.113) : la quantité éditée n'est pas perdue au changement de forme.
+    // AA 46 l.45) : la quantité éditée n'est pas perdue au changement de forme.
     case 'minimum': return { minimum: 1, of: enveloppe };
     // Les tranches ENVELOPPENT la formule courante (« pour chaque tranche de 5 Blessures subies », LDB 85 l.324).
     case 'tranches': return { parTranche: 5, of: enveloppe };
-    // Le sujet ENVELOPPE la formule courante, lue sur la cible (« 6 + leur Bonus de Force », VDM 09 l.337).
+    // Le sujet ENVELOPPE la formule courante, lue sur la cible (« 6 + leur Bonus de Force », VDM 57 l.101).
     case 'surLaCible': return { surLaCible: enveloppe };
     // Une SOMME neuve part du terme courant + un second terme à éditer (« 1d10 + … », LDB 16 l.84).
     case 'somme': return { sum: [enveloppe, 0] };
@@ -270,7 +270,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'vent': return { op: 'vent', cran: 1 };
     case 'tantQue': return { op: 'tantQue', when: { kind: 'pleinAir' }, passive: [] };
     case 'arrowWard': return { op: 'arrowWard' };
-    // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.410`), pas un défaut de
+    // L'Indice naît à 1 : le 6 du Dôme est la valeur RAW de CE sort (`LDB 47 l.408`), pas un défaut de
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
@@ -370,6 +370,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'soulever': return { op: 'soulever', metres: 2 };
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
+    case 'sequelleRefusee': return { op: 'sequelleRefusee', traumas: [''] };
+    case 'caracteristiqueNulle': return { op: 'caracteristiqueNulle', characteristic: 'dexterite' };
+    case 'coupsDetournes': return { op: 'coupsDetournes', de: 'corps', vers: 'tete' };
     case 'localisationAbsente': return { op: 'localisationAbsente', localisations: ['tete'] };
     case 'damageArmour': return { op: 'damageArmour', matiere: 'cuir' };
     case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
@@ -478,7 +481,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
-    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', par: 'groupe', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } } };
+    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
+    case 'testEtenduEnRoute': return { op: 'testEtenduEnRoute', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, reussite: { kind: 'sequence', etapes: [] } };
     case 'enfoncerEnRoute': return { op: 'enfoncerEnRoute', label: 'Porte', doorBE: 3, doorB: 10, reussite: { kind: 'sequence', etapes: [] } };
     case 'cederUneBete': return { op: 'cederUneBete', taille: 'moyenne', sinon: { kind: 'sequence', etapes: [] } };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };

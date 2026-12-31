@@ -18,14 +18,15 @@ import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielSubiPar } from './meteoDuLieu';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { monoStep, testeurPrevu } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { finirLaChaine, hoursTravelledToday, travelDayBudget, vitesseDuTrajet } from './travelFlow';
+import { hoursTravelledToday, travelDayBudget } from './routeDuJour';
+import { finirLaChaine, vitesseDuTrajet } from './travelFlow';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeForceATerreMachine', 'rythmeForceATerreRattrapage'] as const;
@@ -54,13 +55,13 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   const resteDuJour = plan ? travelDayBudget(plan.hoursPerDay, hoursTravelledToday(s)) - hours : 0;
   if (!plan?.vehicle || !possede || !machine || resteDuJour < 1e-9 || kmLeft - km < 1e-9 || vehiculeHorsDUsage(plan.vehicle, cat)) return { marche };
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const temps = (h: Combatant) => tempsSubiPar(get(), h.id);
+  const ciel = (h: Combatant) => cielSubiPar(get(), h.id);
   const emporte = etatAReprendre(plan.vehicle, cat);
   if (emporte) {
     return { marche, etape: monoStep({
       id: `machine-reprise-${Math.round(hours * 60)}`, kind: 'rythmeForceATerreRattrapage', icon: 'voyage/charrette', label: t('step.reprendreControle'),
       difficulty: emporte.recover.difficulty ?? DIFFICULTE_PAR_DEFAUT, stake: stakeRef('voyage', 'route-machine-reprise', undefined, cat),
-      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { temps }, meta: { ...marche },
+      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { ciel }, meta: { ...marche },
     }, cat) };
   }
   const kmh = vitesseDuTrajet(s);
@@ -75,7 +76,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   return { marche: suivante, ...(eprouvee ? { etape: monoStep({
     id: `machine-${Math.round(suivante.hours * 60)}`, kind: 'rythmeForceATerreMachine', icon: 'feu/flamme', label: t('step.machineEnRoute'),
     difficulty: pousse?.difficulty ?? machine.machiniste.difficulty, stake: stakeRef('voyage', 'route-machine', undefined, cat),
-    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { temps }, meta: { ...suivante },
+    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { ciel }, meta: { ...suivante },
   }, cat) } : {}) };
 }
 
@@ -98,7 +99,7 @@ function poursuivreLaMarche(get: Get, set: Set, { marche }: Extract<Cloture, { v
 }
 
 /** Chacun du groupe prend sa station à bord du véhicule possédé `p` : le meilleur machiniste à la machine, le meilleur conducteur à la
- *  conduite, les autres aux places qui restent, bord fermé d'abord ; sans place, on va à pied. EW 16 l.11-31 ; SWC 05 l.99, l.165 ; EDOC 07 l.190-223 */
+ *  conduite, les autres aux places qui restent, bord fermé d'abord ; sans place, on va à pied. EW 16 l.11-31 ; SWC 05 l.99, l.165 ; EDOC 044 l.9-42 */
 export function prendreLesStations(s: Jeu & CatalogueDeLaPartie, p: VehiculePossede): Jeu['party'] {
   const { party, catalogue: cat } = s;
   const fiche = fichePossedee(p, cat), propulsion = propulsionDeRoute(p.vehicleId, cat), machine = machineDeRoute(p.vehicleId, cat);

@@ -147,8 +147,8 @@ describe('Résistance en fin de journée', () => {
     set({ party: [...get().party, autre] });
     get().avancerLeTemps(1);
     const jets = draineEtapes(get, 20, (e) => e.kind === 'plaie-ouverte' ? 100 : 1);
-    expect(jets.map((e) => e.kind)).toEqual(['plaie-ouverte', 'recuperation']);
-    expect(jets[1].participants?.map((row) => row.id)).toEqual(['h', 'p']);
+    expect(jets.map((e) => e.kind)).toEqual(['round', 'plaie-ouverte', 'recuperation']);
+    expect(jets[2].participants?.map((row) => row.id)).toEqual(['h', 'p']);
     expect(get().party[1].wounds.current).toBe(autre.wounds.max - 1);
   });
 
@@ -259,7 +259,7 @@ describe('Résistance en fin de journée', () => {
     expect(get().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
   });
 
-  it('une bête hors de la file de combat, soignée par son maître engagé (AA 09 l.15), ne perd pas le soin au report', () => {
+  it('une bête hors de la file de combat, soignée par son maître engagé (AA 66 l.9), ne perd pas le soin au report', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
     get().party[0].skills = [{ id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }];
     const combattant = structuredClone(get().party[0]);

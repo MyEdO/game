@@ -5,6 +5,7 @@
  * `cataloguesDeComposition` rend les choix de chacun de ses champs, tirés des marques du schéma (feuilles `idDe`,
  * `optionsDuNoeud`), et ses axes (`AXES`) ; `lireComposition` la valide, seule validation d'une composition.
  */
+import { garanti } from '../../lib/garanti';
 import { z } from 'zod';
 import type { HitLocation } from '../../engine/types';
 import { type FormesDeTete } from '../../data/schemas/grammaire/valeurs/objets';
@@ -27,7 +28,7 @@ import type { CouleurNommee } from '../../data/schemas/materials.types';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { noeudDuChamp, validateDocument } from '../../data/schemas/validate';
 import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { ensembleDe, piecesDeLObjet, tenueParDefaut } from '../../data/schemas/catalogue/garde-robe';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -117,6 +118,8 @@ export interface Portee {
 /** Ce que porte un corps, et ce corps : son sexe, sa corpulence (absente, le corps neutre), sa palette et les formes de
  *  sa tête. */
 export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> {
+  /** Sa taille rapportée à celle de son peuple ; absente, l'hôte la varie. */
+  stature?: number;
   /** La couleur `#rrggbb` de chaque emplacement que colorent ses couleurs (`paletteDesCouleurs`) ; absente sans couleur. */
   palette?: Palette;
   /** Par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids ; absente, 0. */
@@ -151,7 +154,7 @@ const portees = (pieces: readonly string[], variantes: VariantesDePieces, apport
     const id = variantes?.[piece]?.id ?? piece;
     const racine = pieceRacine(id, cat)?.id ?? id;
     const point = emplacementDePiece(piece, cat);
-    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: pieceOuVariante(id, cat)?.label ?? id, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
+    return { cle: { champ: 'piece', id, ...(racine === id ? {} : { racine }) }, label: garanti(pieceOuVariante(id, cat), id, 'pièce de garde-robe').label, ...(point ? { point } : {}), ...(apport ? { par: apport } : {}), ...(teinte ? { teinte } : {}) };
   });
 
 /** Les pièces de l'ensemble qui habille la tenue `tenue`, chacune sous sa variante de `variantes`, apportées par elle. */
@@ -178,9 +181,16 @@ export const sansLesPiecesMasquees = (liste: readonly Portee[], tenue: Pick<Lign
 export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catalogue): Portee | undefined {
   return coiffure && {
     cle: { champ: 'coiffure', id: coiffure.id },
-    label: ligneDeGardeRobe('coiffure', coiffure.id, cat)?.label ?? coiffure.id,
+    label: libelleDe('gardeRobe', coiffure.id, cat),
   };
 }
+
+/** Ce que la tenue `tenue` met à la tête d'un membre de `race` de sexe `sex` : sa coiffure, ou `choisie` à sa place, et sa
+ *  barbe ; rien au visage d'une femme ni d'une race `imberbe`. */
+export const coiffuresDeLaTenue = (tenue: Pick<LigneDeGardeRobe<'tenue'>, 'coiffure' | 'barbe'> | undefined, race: { imberbe?: boolean }, sex: Composition['sex'], cat: Catalogue, choisie?: Composition['coiffure']): Portee[] =>
+  [choisie ?? tenue?.coiffure, tenue?.barbe]
+    .filter((x) => x === choisie || !((race.imberbe || sex === 'F') && ligneDeGardeRobe('coiffure', x?.id, cat)?.auVisage))
+    .flatMap((x) => porteeDeLaCoiffure(x, cat) ?? []);
 
 export function porteesDeCoiffureEtPieces(choix: CoiffureEtPieces, cat: Catalogue): Portee[] {
   const coiffure = porteeDeLaCoiffure(choix.coiffure, cat);
@@ -227,7 +237,7 @@ function porteesDeLObjet({ nom, trappingId, candidats, prise, mains, rangement, 
   const [apparence] = candidats;
   if (apparence === undefined || point === undefined) return { rapport: t(apparence === undefined ? 'compo.objetSansApparence' : 'compo.objetSansPoint', { objet: nom }) };
   const racine = racineDesCandidats(candidats)!;
-  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: entreeDe('apparences', apparence, cat)?.label ?? apparence, point, ...(mains === undefined ? {} : { mains }), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
+  return { portees: [{ cle: { champ: 'apparence', id: apparence, ...(racine === apparence ? {} : { racine }) }, label: libelleDe('apparences', apparence, cat), point, ...(mains === undefined ? {} : { mains }), ...(habille ? { par: par(habille, cat) } : {}), ...(teinte ? { teinte } : {}) }] };
 }
 
 /** Ce que portent `objets`, chacun par `porteesDeLObjet` sous les `variantes` de pièces, dans leur ordre. */
@@ -241,15 +251,14 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
  *  composition, à défaut celle de sa tenue (#6434), hors les
  *  pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les facteurs de son gabarit et les formes de sa tête (#4413).
- *  Sa coiffure vient de la composition ou de sa tenue, sa palette superpose la race de rendu, la tenue et la composition
+ *  Sa coiffure vient de la composition ou de sa tenue, sa barbe de sa tenue (`coiffuresDeLaTenue`), sa palette superpose la race de rendu, la tenue et la composition
  *  (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
   const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
-  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: ligneDeGardeRobe('tete', composition.tete.id, cat)?.label ?? composition.tete.id }];
+  const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: libelleDe('gardeRobe', composition.tete.id, cat) }];
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
-  const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
-  if (coiffure) liste.push(coiffure);
+  liste.push(...coiffuresDeLaTenue(tenue, race, composition.sex, cat, composition.coiffure));
   const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };
   if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));

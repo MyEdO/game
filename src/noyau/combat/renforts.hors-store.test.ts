@@ -1,7 +1,7 @@
 /**
  * Les déclencheurs de scène et les évènements de Round jouent en combat, et une rencontre y entre en renfort
- * (MyEdO/game#5211) : enrôlée comme à l'ouverture, elle prend son rang d'Initiative. Pratique des livres : « one zombie joins
- * the battle each Round from Round 2 » (MSR 04 l.230). Rang et égalités : LDB 13 l.21-31 ; CRB 033 l.21-29.
+ * (MyEdO/game#5211) : enrôlée comme à l'ouverture, elle prend son rang d'Initiative. Pratique des livres : « Un zombie arrive
+ * en renfort dès le deuxième Round de combat, un autre arrive au troisième Round » (MSR 21 l.39). Rang et égalités : LDB 13 l.21-31 ; CRB 033 l.21-29.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -146,7 +146,7 @@ describe('une rencontre entre en renfort', () => {
     expect(bataille().bandes!.groupe!.effectif).toContain('enemy-garde-0');
   });
 
-  it('un renfort par Round, chacun une fois (MSR 04 l.230)', () => {
+  it('un renfort par Round, chacun une fois (MSR 21 l.39)', () => {
     const rounds = [2, 3, 4];
     combattre(scene({
       principale: { auRound: rounds.map((round) => ({ round, flow: engager(`z${round}`) })) },
@@ -173,6 +173,12 @@ describe('une rencontre entre en renfort', () => {
     const h = combattre(scene({ renforts: [{ id: 'renfort', enemies: [mutant(6, 10)] }] }));
     g().faireEntrerLaRencontre('renfort');
     expect(qui('enemy-renfort-0').pos).not.toMatchObject({ x: qui(h).pos!.x, y: qui(h).pos!.y });
+  });
+
+  it('il entre sous le ciel du lieu, comme les présents (EDOC 052 l.35)', () => {
+    const h = combattre({ ...scene({ renforts: [{ id: 'renfort', enemies: [mutant(12, 3)] }] }), ambiance: 'exterieur', meteo: { temps: { id: 'pluie' } } });
+    g().faireEntrerLaRencontre('renfort');
+    expect([qui(h).ciel, qui('enemy-renfort-0').ciel]).toEqual([{ temps: 'pluie' }, { temps: 'pluie' }]);
   });
 
   it('au cœur 5e, il jette son d10 avant que le Round ne s’ouvre, puis agit dans ce Round', () => {

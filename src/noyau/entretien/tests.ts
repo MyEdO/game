@@ -1,10 +1,10 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
+import type { Ciel } from '../../engine/ciel';
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
 import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
 import type { Jeu } from '../etat';
-import type { Weather } from '../../engine/travelStages';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { testDeFaimHorsDesJours } from '../../engine/provisions';
 import { testValue } from '../../engine/skills';
@@ -34,7 +34,7 @@ type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficul
 type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
- *  (`tirage`, MSRC 16 l.134 ; LDB 20 l.176). */
+ *  (`tirage`, MSRC 55 l.74 ; LDB 20 l.170). */
 export type DeferredUpkeepTest = {
   heroId: string;
   label: string;
@@ -59,19 +59,19 @@ export type DeferredUpkeepTest = {
   base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
 });
 
-/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
-const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
+/** Le ciel que subit en route le voyageur `heroId` (`cielSubiPar`), aucun hors d'un trajet. EDOC 052 l.35 ; Lustria 83 l.56 */
+const cielDuVoyageur = (s: Jeu, heroId: string): Ciel | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? cielSubiPar(s, heroId) : undefined);
 
-/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le temps `temps` qu'il subit (`tempsDuVoyageur`), prêt à devenir
+/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le `ciel` qu'il subit (`cielDuVoyageur`), prêt à devenir
  *  une étape (`deferredUpkeepSteps`), sa ligne montée par la porte (`rollStep`) au moment où il est dû. */
-export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], temps: Weather | undefined, cat: Catalogue): DeferredUpkeepTest {
+export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], ciel: Ciel | undefined, cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'destin-de-maladie') return { ...commun, kind: spec.kind };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
-  // MSRC 16 l.134 ; LDB 20 l.176
+  // MSRC 55 l.74 ; LDB 20 l.170
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
   // (renvoi Codex) — il transporte.
@@ -88,14 +88,14 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   return {
     heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
     ...(spec.test ? { test: spec.test } : {}),
-    ...rollStep({ ...decl, temps, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+    ...rollStep({ ...decl, ciel, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
     meta: spec.meta,
   };
 }
 
 /** Le Test de Faim du voyageur `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
 export const testDeFaim = (s: Jeu & { catalogue: Catalogue }, h: Combatant, d: number): DeferredUpkeepTest =>
-  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), tempsDuVoyageur(s, h.id), s.catalogue);
+  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), cielDuVoyageur(s, h.id), s.catalogue);
 
 /** Met les étapes `etapes` de l'entretien en file jusqu'à la fin de la bataille (`Jeu.deferredUpkeepQueue`). #253 */
 export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCascadeStep[]): void {
@@ -116,7 +116,7 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
       garderPourLeBilan(set, lignes);
       return;
     }
-    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);
+    const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, cielDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
@@ -132,7 +132,7 @@ export function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) =>
   };
 }
 
-/** Le Test de Résistance de l'entretien quotidien. LDB 18 l.338 ; AA 09 l.15 */
+/** Le Test de Résistance de l'entretien quotidien. LDB 18 l.336 ; AA 66 l.9 */
 export const RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** CRB 038 l.31, CRB 039 l.173-175. Un seul jet d'évolution, quel que soit le nombre
@@ -160,5 +160,5 @@ export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: nu
 }
 
 /** Le Test de la bête dont les soins sont négligés un jour, ou la pitance impayée (`sansPitance`), différé à la cascade de
- *  nuit. AA 09 l.15, l.167 */
+ *  nuit. AA 66 l.9, AA 70 l.29 */
 export const testDeLaBeteNegligee = (sansPitance = false) => ({ kind: 'animal-neglige', label: t(sansPitance ? 'step.animalSansPitance' : 'step.animalNeglige'), test: { ...RESISTANCE, contexte: 'etat' }, difficulty: 'intermediaire' }) as const;

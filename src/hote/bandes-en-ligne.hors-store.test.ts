@@ -794,7 +794,7 @@ describe('les minuteries d’une session', () => {
     const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
     expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
     expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
-      'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+      'round,', 'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
   });
@@ -1499,7 +1499,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
   /** Donne au héros `id` `n` rations et `brass` sous. */
   const pourvoir = (id: string, n: number, brass = 0) =>
     effet({ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass } }, ...Array.from({ length: n }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } }))] } as unknown as Effect, id);
-  /** Chacun assez endurant pour que la faim ne tue personne en deux semaines. LDB 18 l.342 */
+  /** Chacun assez endurant pour que la faim ne tue personne en deux semaines. LDB 18 l.340 */
   const endurcir = (o: PartieAuGroupe) => {
     o.partie.etat();
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');

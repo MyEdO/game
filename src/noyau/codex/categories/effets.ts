@@ -18,6 +18,7 @@ import {
   sectionDesReparations,
   sections,
   sectionsDuCoup,
+  sectionsDuCoupA,
   traitItem,
   valeurDeCharge,
   valeurFR,
@@ -74,6 +75,7 @@ import type { ZodRecord } from 'zod';
 import { file as fichierTablesDeCoque } from '../../../data/schemas/defs/mer/tables-de-coque';
 import { rigSchema } from '../../../data/schemas/defs/voyage/vehicles';
 import { file as fichierActions } from '../../../data/schemas/defs/combat/actions';
+import { placeSurLaStructureSchema } from '../../../data/schemas/grammaire/coupAuxOccupants';
 import * as critiquesDeStructure from '../../../data/schemas/defs/combat/structure-criticals';
 import { deDeTirageDe } from '../../../data/schemas/rangees';
 import { file as fichierIncidentsDeSalve } from '../../../data/schemas/defs/combat/artillery-misfire';
@@ -81,7 +83,7 @@ import { artilleryMisfireDie } from '../../../data/schemas/catalogue/artilleryMi
 
 
 /** Le feu d'une coque (`tables-de-coque.json › feu`) : ce qui ne brûle pas, ce qui l'éteint sans matériel, puis, foyer par
- *  foyer, quand il prend, où il se répand et ce qu'il gâte. MDG 13 l.584-599 ; EER 014 l.68-105 */
+ *  foyer, quand il prend, où il se répand et ce qu'il gâte. MDG 68 l.22-37 ; EER 014 l.68-105 */
 function sectionDuFeu(feu: EntreeDuDataset<'tablesDeCoque'>['feu'], lieu: (ref: { id: string }) => string, cat: Catalogue): CodexSection | undefined {
   if (!feu) return undefined;
   const test = (jet: NonNullable<typeof feu.aMainsNues>) => join(testSkillLabelAuCatalogue(jet, cat), jet.difficulty && libelleDeDifficulte(jet.difficulty, coeurDeLaPartie(cat))) ?? '';
@@ -128,7 +130,7 @@ const remedeDuSymptomeSection = (symptomId: string, cat: Catalogue): CodexSectio
   } : null;
 };
 
-/** Ce qu'une manœuvre déclarée fait à l'attaque : ce qui l'ouvre, ce qu'elle ôte à la défense et ses paliers de DR. AA 12 l.7-30 */
+/** Ce qu'une manœuvre déclarée fait à l'attaque : ce qui l'ouvre, ce qu'elle ôte à la défense et ses paliers de DR. AA 85 l.7-30 */
 function sectionDuCoupDeclare(coup: EntreeDuDataset<'maneuvers'>['surLAttaque'], title: string, cat: Catalogue) {
   if (!coup) return null;
   const nom = (cle: string, noeud: unknown = surLAttaqueSchema) => libelleDuChamp(cle, { noeud, niveau: 'profondeur' }, cat);
@@ -196,7 +198,7 @@ function libelleDeJet({ test }: FlowTestNode, cat: Catalogue): string {
   return test.label ? tr('codex.fiche.jetAvecRole', { role: test.label, jet }) : jet;
 }
 
-/** LDB 18 l.53 ; AA 07 l.32, l.40, l.79. */
+/** LDB 18 l.53 ; AA 45 l.11, l.19, AA 46 l.13. */
 function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: JeuDeCritique, cat: Catalogue): FicheDeSpec {
   const jet = e.test;
   const amputation = e.amputation?.flow;
@@ -247,7 +249,7 @@ const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, ma
   die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
 
 /** La ligne « Réparation » d'une rangée de Critique de coque, d'un État ou d'une jauge : son repérage, ses Tests au choix, leur DR ou leur pièce de rechange,
- *  son temps, son lieu. MDG 13 l.690-764 ; EDOC 07 l.255, l.353 */
+ *  son temps, son lieu. MDG 70 l.41-112 ; EDOC 044 l.74, EDOC 047 l.44 */
 function libelleDeLaReparation(reparation: NonNullable<ShipCritEntry['reparation']>, cat: Catalogue): string {
   if (typeof reparation === 'string') return tr('codex.fiche.reparation.remplacer');
   const { reperage, essais, lieu, minutes } = reparation;
@@ -294,7 +296,7 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
 }
 
 /** La fiche d'une jauge : sa base, chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas, puis chacun de ses
- *  paliers et ses effets passifs, par tranche d'âge s'il en a, et ses effets déclenchés. MDG 14 l.141-202 ; MDG 15 l.85 */
+ *  paliers et ses effets passifs, par tranche d'âge s'il en a, et ses effets déclenchés. MDG 74 l.11-71 ; MDG 79 l.7 */
 function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): FicheDeSpec {
   return depuisEnveloppe(j, {
     meta: facts(
@@ -307,7 +309,7 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
       rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effet)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
     }, j.circonstances ? {
       title: tr('codex.fiche.jaugeCirconstances'), layout: 'list',
-      rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: [libelleDeValeur(constatDeJaugeSchema, c.fait), ...(c.caractere ? [libelleDeValeur(caractereDeChefSchema, c.caractere)] : [])].join(' · '), v: j.facteurs.find((f) => f.id === c.facteur.id)?.label ?? c.facteur.id })),
+      rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: [libelleDeValeur(constatDeJaugeSchema, c.fait), ...(c.caractere ? [libelleDeValeur(caractereDeChefSchema, c.caractere)] : [])].join(' · '), v: garanti(j.facteurs.find((f) => f.id === c.facteur.id), c.facteur.id, 'facteur de la jauge').label })),
     } : null, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [
@@ -364,7 +366,7 @@ export const CATEGORIES_EFFETS = {
       ].map(({ titre, symptoms }) => ({
         title: titre, layout: 'list' as const,
         rows: symptoms.map((s) => ({
-          // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 11 l.119).
+          // `spec` = localisation/précision imprimée de l'instance (« Gonflement (Visage et tête) », EDO 81 l.19).
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
@@ -406,6 +408,7 @@ export const CATEGORIES_EFFETS = {
     build: (bibliotheque, cat) => collectionDuCatalogue('mutations', cat).map((m) => depuisEnveloppe(m, {
       sub: valeurFR(fichierMutations, 'kind', m.kind),
       group: valeurFR(fichierMutations, 'kind', m.kind),
+      meta: facts(fact(tr('codex.fiche.localisationsTirees'), m.localisations)),
       sections: () => sections(
         passiveSection(m.passive, undefined, cat),
         ...sectionsDesFlows(fichierMutations, m, ['effects'], cat),
@@ -638,10 +641,17 @@ export const CATEGORIES_EFFETS = {
       return tableOuverte(collectionDuCatalogue('structureCriticals', cat)).map((c) => ({
         id: c.id, label: c.label, sub: bandeAuDe(de, c.min, c.max), desc: c.note,
         meta: facts(
-          c.blessures != null ? fact(tr('codex.fiche.blessures'), c.blessures) : null,
-          c.trivial ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
-          c.destroyed ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui')) : null,
+          c.blessures === 'triviale' ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT'))
+          : c.blessures === 'detruite' ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui'))
+          : fact(tr('codex.fiche.blessures'), c.blessures),
+          c.couvertPerdu ? fact(tr('codex.fiche.couvertPerdu'), valeurFR(critiquesDeStructure.file, 'couvertPerdu', c.couvertPerdu)) : null,
+          c.limiteReduite ? fact(tr('codex.fiche.limiteReduite'), tr('codex.fiche.limiteReduite.moitie')) : null,
         ),
+        sections: () => sections(...(c.victimes ?? []).flatMap((v) => sectionsDuCoupA(
+          tr('codex.fiche.coupAuxOccupants'),
+          `${v.places.map((p) => libelleDeValeur(placeSurLaStructureSchema, p)).join(' · ')}${v.auHasard ? ` (${tr('codex.fiche.unSeulAuHasard')})` : ''}`,
+          v, cat,
+        ))),
       }));
     },
   },

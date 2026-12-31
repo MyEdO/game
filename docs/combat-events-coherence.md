@@ -92,7 +92,7 @@ l'autre bout du lien par `autresDuLien` (`src/noyau/monde/combatants.ts`), en re
 bête, le choix de sa survie. Au naufrage, la bête sombre quand le sort de son maître est joué
 (`src/noyau/shipwreck.ts`) : noyés tous deux, aucun n'est éprouvé. La bête dont un Trait porte
 `capabilities.lienAuMaitre` sans `lienDeVie` ne survit pas à son propriétaire : elle quitte la rencontre et le registre
-(`detruireLaPossession`), sans déclencheur ni Trauma (VDM 13 l.374).
+(`detruireLaPossession`), sans déclencheur ni Trauma (VDM 83 l.15).
 
 **Réduit à 0 Blessure, Mutation gagnée, `declenches` d'un Sort (#6249).** `onZeroWounds` part du même balayage, avant
 `onSlain`, une fois par chute des Blessures à 0 (`Combatant.reduitAZero`, que `basculerHorsDeCombat` écrit avec la source
@@ -116,7 +116,7 @@ la règle maison `combat-cadavre-recent` (`src/data/reglesOptionnelles.json`) : 
 
 **Attaques gratuites — un seul émetteur, kind-agnostique.** Un Flow qui porte `grantFreeAttack`
 (`flowHasFreeAttack`) est SAUTÉ par le bus (`applyTriggeredEffects`) et joué ENTIER par
-`resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.500). Celui-ci itère `freeAttackSourcesOf(actor,
+`resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.498). Celui-ci itère `freeAttackSourcesOf(actor,
 arme)` (les sources d'`effectSourcesOf`, arme de la touche comprise, chacune taguée `key`/`cap`) et lit la MÊME
 enveloppe d'effet que le bus (`ciblesDeLEffet` : `condition`/`attackType`/`coupCritique`/`optional`/hors
 de combat, cible `on`). Sites : `onCharged` → `subirLaCharge`, appelé par `declarerLaCharge`, déclaration UNIQUE
@@ -172,7 +172,7 @@ Hémorragique) s'appliquent aussi sur ces Critiques. `onCrit` part à chaque Ble
 `triggerCtx.origine` ; un effet `coupCritique: true` (Empaleuse, Poings d'ignominie) ne réagit qu'au Coup Critique
 (`estUnCoupCritique`), les autres (Taillade) à toute Blessure critique. Une Blessure déviée ou ignorée n'émet rien.
 Qui subit la Blessure la reçoit d'abord en `onCritSubi`, audience lui seul, l'attaquant en `victime` et sa Localisation au contexte.
-Le Critique refusé par une coque routière (issue `aucune`, EDOC 07 l.334 ; #4202) émet `onCrit` avec
+Le Critique refusé par une coque routière (issue `aucune`, EDOC 047 l.25 ; #4202) émet `onCrit` avec
 `triggerCtx.sansBlessureCritique` : seuls les effets `coupCritique` s'exercent, sans Frappe blessante. `applyCoupCritiqueSec` reste MACHINERIE (ne nomme
 aucune entité, §3) — elle ÉMET l'événement, elle n'est pas convertie en hook (un hook de phase ne porte pas
 le contexte d'attaque riche — roll/arme/attaquant — qu'exige la résolution du Critique opposé).
@@ -234,7 +234,7 @@ Le maximum des Blessures vaut `effectiveMaxWounds` (`engine/characteristics.ts`)
 COURANT (Taille courante `tailleCourante`, Taille accordée par un effet comprise ; Fabriqué ; Endurant)
 plus l'écart du livre posé à la naissance (`wounds.ecart`, requis : B d'une créature type moins la
 formule ; 0 pour un héros ou une formule), le tout × 5 sous le Trait Nuée (`isSwarm`, LDB 85 l.253), plus
-les `attrMod` de Blessures de tout porteur de `passiveMods` et des effets actifs. Il se recalcule quand ce qui le porte change (`LDB 05 l.1000`,
+les `attrMod` de Blessures de tout porteur de `passiveMods` et des effets actifs. Il se recalcule quand ce qui le porte change (`LDB 06 l.682`,
 `LDB 48 l.23`) ; les Points perdus demeurent, plancher 0 (`LDB 48 l.27`), la part sous 0 gardée dans
 `wounds.perduesSousZero` tant que le courant est 0 et éteinte par la réconciliation dès qu'il remonte. Une seule primitive, pure et idempotente,
 `blessuresReconciliees`, à trois étages :

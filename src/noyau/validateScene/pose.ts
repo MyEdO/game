@@ -26,7 +26,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 
 const cases = (tuiles: readonly { x: number; y: number }[]): string => tuiles.map((t) => `(${t.x},${t.y})`).join(' ');
 
-/** Une Cible psy désigne un personnage de sa scène. EDOC 11 l.646 ; #3045 */
+/** Une Cible psy désigne un personnage de sa scène. EDOC 078 l.31 ; #3045 */
 export function validerLesCibles({ p, s, refs, signaler }: SceneValidee): void {
   const absents = (de: Parameters<typeof individusNommes>[0]) => individusNommes(de, p.cat).filter((id) => !refs.entityIds.has(id));
   for (const e of s.entities) for (const id of absents(e))
@@ -74,15 +74,13 @@ export function validerLesEntites(v: SceneValidee): void {
   }
 }
 
-/** Les points d'entrée, à la convention de pose du noyau (`borneALaCarte`), les ancres de bataille et les assises écrites. */
+/** Les points d'entrée, à la convention de pose du noyau (`borneALaCarte`), et les assises écrites. */
 export function validerLesReperes({ p, s, signaler }: SceneValidee): void {
   for (const [id, pos] of Object.entries(s.entryPoints ?? {})) {
     const borne = borneALaCarte(s, pos, false);
     if (borne.x !== pos.x || borne.y !== pos.y) signaler('warn', 'scene', id, `Point d'entrée « ${id} » hors carte ou hors d'une case entière (${pos.x},${pos.y}) — le groupe y arriverait hors de la grille. Repose-le sur une case de la carte.`);
     else if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: id, fautif: { entree: id }, message: `Point d'entrée « ${id} » hors de la zone jouable (${pos.x},${pos.y}) — le groupe y arriverait là où rien ne se joue. Repose-le dans la zone.` });
   }
-  for (const [rang, { sceneId, pos }] of (s.stations ?? []).entries())
-    if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: sceneId, fautif: { station: rang }, message: `Ancre de bataille « ${sceneId} » hors de la zone jouable (${pos.x},${pos.y}) — repose-la dans la zone.` });
   for (const defaut of seatAssignmentDefects(s, p.cat)) signaler('error', 'entity', defaut.at, defaut.message);
 }
 

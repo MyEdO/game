@@ -77,6 +77,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('blessuresRestantes' in f) return t('codex.f.blessuresRestantes');
   if ('corruption' in f) return t('codex.f.corruption');
   if ('mutations' in f) return t('codex.f.mutations');
   if ('dosesDuJour' in f) return t('codex.f.dosesDuJour', { objet: refLabel('trappings', f.dosesDuJour, undefined, cat) });
@@ -195,7 +196,7 @@ export const montantEnMonnaie = (brass: Formula, cat: Catalogue): { valeur: stri
 /** La valeur seule d'un montant (`montantEnMonnaie`). */
 export const montantEnSous = (brass: Formula, cat: Catalogue): string => montantEnMonnaie(brass, cat).valeur;
 
-/** Un nombre, ou le nom des Points de Péché du lanceur. MDG 10 l.284 */
+/** Un nombre, ou le nom des Points de Péché du lanceur. MDG 50 l.55 */
 export const nombreOuPeche = (v: number | object): string => (typeof v === 'number' ? String(v) : t('codex.miscast.sinPoints'));
 
 /** Le libellé du palier de la jauge `jauge` au score `score`, sinon ce score. */

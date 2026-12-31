@@ -1,7 +1,7 @@
 /**
  * Le rechargement au cœur 5e (#6163) : autant d'Actions que le Reload Rating, sans Test, une de moins à coups restants et
  * sous Rapid Reload, l'Arme d'équipe doublée (maison), ni interruption ni aidant ; le cœur 4e garde son Test étendu.
- * CRB 086 l.264-266, l.294-296 ; CRB 021 l.498 ; AA 10 l.236-241 ; LDB 62 l.335
+ * CRB 086 l.264-266, l.294-296 ; CRB 021 l.498 ; AA 79 l.11-16 ; LDB 62 l.333
  */
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from '../engine/elan.testkit';
@@ -121,7 +121,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const munition = (uid: string): ItemInstance => ({ uid, kind: 'ammo', label: uid, subType: 'groupe-de-test', qty: 5, qualities: [], enc: 0, equipped: false });
     const chargee = () => arme(1, { subType: 'groupe-de-test', loaded: true, ammoUid: 'am1', loadedAmmoUid: 'am1' });
     const bascule = (talents: Combatant['talents']) => {
-      const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
+      const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, skills: [{ id: 'projectiles', spec: 'groupe-de-test', characteristic: 'capacite-de-tir', advances: 0 }], items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
       banc.getState().approvisionnerLArme('am2', 'w-arb');
       const h = enJeu(banc, 'h');
       return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, null, undefined, CAT_5E)?.arme.uid };
@@ -140,7 +140,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(rechargeDuTour(objetDuNarratif(null, CAT_4E), enJeu(banc4, 'h'), banc4.getState().battle!, null, undefined, CAT_4E)).toBeUndefined();
   });
 
-  it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.335)', () => {
+  it('une blessure entre deux gestes garde le cumul au 5e, le remet à zéro au 4e (LDB 62 l.333)', () => {
     const cumulApresLaBlessure = (cat: Catalogue): number => {
       const banc = auTour(cat, tireur('e', 'ennemis', [EPEE]), tireur('h', 'groupe', [arme(3, { loaded: false, reloadProgress: 1 })]));
       applyAttackResult(banc.getState, banc.setState, enJeu(banc, 'e'), enJeu(banc, 'h'), EPEE, TOUCHE, { suite: { passe: PASSE } });
@@ -150,7 +150,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(cumulApresLaBlessure(CAT_4E)).toBe(0);
   });
 
-  it('Arme d’équipe 2 doublée en sous-effectif, Rapid Reload avant le doublement (AA 10 l.236-241, maison)', () => {
+  it('Arme d’équipe 2 doublée en sous-effectif, Rapid Reload avant le doublement (AA 79 l.11-16, maison)', () => {
     const baliste: Weapon = arme(3, { qualities: [{ id: 'recharge', value: 3 }, { id: 'arme-d-equipe', value: 2 }] });
     const rr = tireur('h', 'groupe', [baliste], { talents: [{ talentId: TALENT_RR, times: 1 }] as never });
     const nu = tireur('n', 'groupe', [baliste]);
@@ -160,7 +160,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     expect(actionsDeRecharge(nu, baliste, undefined, CAT_5E)).toBe(6);
   });
 
-  it('pièce de navire : le chef sans tour paie par son engagement, les servants engagés, doublée en sous-effectif (MDG 14 l.37, l.53)', () => {
+  it('pièce de navire : le chef sans tour paie par son engagement, les servants engagés, doublée en sous-effectif (MDG 72 l.32, l.48)', () => {
     const marin = (id: string, pos: { x: number; y: number }): Combatant => combattantDeTest({ id, label: id, camp: 'groupe',
       characteristics: { ...CHARS, 'capacite-de-tir': 70 }, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 0, resilience: 0,
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 }], talents: [], weapons: [],

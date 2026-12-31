@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { lesDesA } from './battleRng.testkit';
+import { battleRng } from './battleRng';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
@@ -13,6 +14,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { commitPlacedZone } from './combat/lancement';
 import { castTargetBlock } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
+import { applyAttackResult } from './combat/toucheDuCoup';
 import { etatDeTourNeuf } from './combat/tour';
 import { magieDuLieu } from './magieDuLieu';
 import { decorVise } from './monde/decorVise';
@@ -25,8 +27,10 @@ import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { payeurDeLaRelance } from './relanceImposee';
 import { chanceDisponible } from './reserveCommune';
 import { sceneLightSources } from './visionState';
+import { resolveMelee } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, stacks } from '../engine/conditions';
+import { desDe } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { detourneDe } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -41,8 +45,9 @@ import { possesses } from '../engine/skills';
 import { drFixe } from '../engine/tests.testkit';
 import { incomingDamageNullified } from '../engine/mitigation';
 import { immuneToSpellDomain } from '../engine/traits/dispatch';
-import { sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
+import { CHAR_KEYS, sommeDesModificateursDR, type Combatant, type ItemInstance } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
+import { tableTotale } from '../lib/tableTotale';
 import { PASSE } from './laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
@@ -233,7 +238,7 @@ describe('la Magie des Arcanes', () => {
     expect(castTargetBlock(b.getState, lu(b, 'mage'), spell as never, lu(b, 'e'))?.refus.motif).toBe('sansObjetVise');
   });
 
-  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.400)', (force, x) => {
+  it.each([[5, 12], [90, 8]] as const)('Déplacement d’objet : l’adversaire au contact de l’objet le retient d’un Test opposé ; à %i en Force, il finit en %i (LDB 47 l.398)', (force, x) => {
     const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8, { pos: { x: 8, y: 4 }, characteristics: { force } } as never), pion('loin', 'ennemis', 25)], { entities: [prop('caisse', 'caisse', 8, 3)] });
     lesDesA(50, 50, () => lancer(b, 'deplacement-d-objet', { decor: 'caisse', cap: 'E', dr: 2 }));
     expect(b.getState().scene!.entities[0].pos).toMatchObject({ x, y: 3 });
@@ -331,6 +336,27 @@ describe('les Domaines', () => {
       draineCascade(b.getState, 20, (e) => (e.target != null ? 99 : undefined));
     }
     expect(['a', 'feu'].map((x) => [hasCondition(lu(b, x), etat, cat(b)), !!lu(b, x).traumas?.some((t) => t.traumaId === MARQUE)])).toEqual([[true, true], [false, false]]);
+  });
+
+  it.each(COEURS.flatMap((c) => ([
+    ['66, Maladresse', 66, 5, false, [1, 0]],
+    ['65, simple échec', 65, 5, false, [0, 0]],
+    ['66, Maladresse d’un Mage du Feu', 66, 5, true, [0, 0]],
+    ['11, qui touche', 11, 98, false, [0, 1]],
+  ] as const).map((cas) => [c, ...cas] as const)))('L’Épée ardente de Rhuin embrase qui elle touche, et son porteur qui la manie avec Maladresse (%s, %s)', (c, _, attaque, defense, duFeu, attendu) => {
+    const quarante = tableTotale(CHAR_KEYS, () => 40);
+    const b = ouvrir(c, [
+      mage({ characteristics: quarante, items: [{ ...objet('epee'), equipped: true }], ...(duFeu ? { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] } : {}) } as never),
+      pion('e', 'ennemis', 6, { characteristics: quarante, weapons: [{ uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] }] } as never), pion('loin', 'ennemis', 29),
+    ]);
+    lancer(b, 'l-epee-ardente-de-rhuin');
+    const ardente = lu(b, 'mage').weapons.find((w) => w.onHitEffects?.length)!;
+    imposerLesD100(attaque, defense);
+    const coup = resolveMelee(lu(b, 'mage'), lu(b, 'e'), ardente, desDe(battleRng()), {}, cat(b));
+    expect([coup.attackerDetail?.roll, coup.defenderDetail?.roll], 'prémisse : les dés imposés').toEqual([attaque, defense]);
+    applyAttackResult(b.getState, b.setState, lu(b, 'mage'), lu(b, 'e'), ardente, coup, { suite: { passe: PASSE } });
+    draineCascade(b.getState, 20);
+    expect(['mage', 'e'].map((id) => stacks(lu(b, id), 'en-flammes', cat(b)))).toEqual(attendu);
   });
 
   it('L’Égide d’Aqshy immunise au feu ordinaire et à l’État En flammes, pas aux Sorts du Feu', () => {

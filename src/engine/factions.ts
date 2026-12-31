@@ -113,7 +113,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
   /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route
-   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 08 l.27 ; EDOC 09 l.23 */
+   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 050 l.9 ; EDOC 055 l.15 */
   readonly savoirs: () => readonly string[];
 }
 
@@ -176,7 +176,7 @@ export type Adhesion = 'aRejoindre' | 'enDette' | 'membre';
 /** Les établissements bâtis de l'une des `sortes`, dans la ville du lieu `lieu`, que le héros `heroId` peut rejoindre, sans
  *  en tenir aucun de ces sortes ni en être membre, dont il est membre et doit le quota au mois `mois` (`rangDuMois`), ou
  *  dont il est : des siens (`etablissementsDesSiens`), ou tenus par la faction de sa compagnie (`tenuParLeGroupe`).
- *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 ; DSLF 104 l.39 */
+ *  PUR. DSLF 061 l.11 ; MCLB 45 l.88 ; DSLF 104 l.39 */
 export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
   const enVille = batisDeLaCarte(monde, sortes, lieu);
   const quota = ({ membres }: EtablissementCompte) => membres?.find((m) => m.id === heroId)?.quota;
@@ -190,7 +190,7 @@ export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, h
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
- *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.27, l.163 */
+ *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 050 l.9, EDOC 053 l.37 */
 export interface TrajetEnLecture {
   readonly route: string;
   readonly regions: readonly string[];

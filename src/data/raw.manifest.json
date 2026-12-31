@@ -15,7 +15,7 @@
     "id": "4e/bestiaire#l-argent-des-pnj-edo",
     "type": "raw.manifest",
     "label": "L'argent des PNJ (EDO)",
-    "bloque": "`creatures.json` écrit en texte l'argent de quatre profils nommés (« 1 CO » d'Eusapia Balacanon, « 2d10 pistoles d'argent » d'Isrogdal l'Empressé, EDO 11 l.44) : un spawn de créature ne lit pas ses `trappings`, cet argent n'est donc pas matérialisé"
+    "bloque": "`creatures.json` écrit en texte l'argent de quatre profils nommés (« 1 CO » d'Eusapia Balacanon, « 2d10 pistoles d'argent » d'Isrogdal l'Empressé, EDO 79 l.38) : un spawn de créature ne lit pas ses `trappings`, cet argent n'est donc pas matérialisé"
   },
   {
     "id": "4e/magie#seconde-vue",
@@ -33,7 +33,7 @@
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
-    "bloque": "passage de lore (LDB 45 l.101-109), aucune règle mécanique — vérifié au Source le 2026-07-16"
+    "bloque": "passage de lore (LDB 45 l.87-95), aucune règle mécanique — vérifié au Source le 2026-07-16"
   },
   {
     "id": "4e/magie#dissipation-contre-sort",
@@ -46,21 +46,14 @@
     "type": "raw.manifest",
     "label": "Sorts de Contact — bâton enchanté (ajout VDM)",
     "ticket": "#6925",
-    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 12 l.50) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
+    "bloque": "Le bâton qui attire Dhar donne son −1 au NI sans son coût, l’Exposition Mineure à la Corruption et son Test quotidien tant qu’il est porté (VDM 73 l.13) : un effet déclenché d’objet (`effects`, `onDayStart`) ne lit pas la spécialisation de l’objet porté, la Condition `hasItem` comparant l’objet par son seul id."
   },
   {
     "id": "4e/magie#rituels-liste-vdm",
     "type": "raw.manifest",
     "label": "Rituels — liste (VDM)",
     "ticket": "#6925",
-    "bloque": "Seuls « Créer un familier » (VDM 02 l.497-533), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 02 l.361-764)."
-  },
-  {
-    "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
-    "type": "raw.manifest",
-    "label": "Tableau des Incidents de Tir d'Artillerie par Salve",
-    "ticket": "#1595",
-    "bloque": "Réparation des Structures, aucun site ne la résout (train Corr-C) : Test de Métier (Charpentier) ou (Maçon) Accessible (+20) hors combat (AA 10 l.132) ; Test étendu Très Difficile (−30), 20 DR, en combat (AA 10 l.134)"
+    "bloque": "Seuls « Créer un familier » (VDM 12 l.137-173), « Imprégner un bâton » et « Lien spirituel » (ADE3 70 l.9-23) se jouent. En dette, leurs sacrifices, épreuves de chaque Round, conditions de lieu, conséquences ou effets n’étant pas joués : Art de la malédiction, Corrompre une pierre gardienne, Créer un Fabriqué, Créer une pierre de pouvoir, Créer une propriété de pierre gardienne, Les Faux croisées, Graver une pierre d’ogham, Invocation de démon, Invocation de l’élémentaire incarné de la Mort, Invocation de Jack des Cendres, Invocation du Prédateur sanglant, Lever une malédiction, Lier une bête monstrueuse, Lier un esprit à une pierre de pouvoir, Matérialiser le marais-vivant, et les trois Rituels de Lords of Stone and Steel (LSS 55 l.29-43), Éveiller l’idole de Gork (ou Mork), Éveiller l’idole de Gork (ou Mork) (Énorme), Éveiller l’idole de Gork (ou Mork) (Monstrueuse). Les invocations n’ont aucune créature durable hors combat ; un Rituel ne se joue pas en combat (VDM 12 l.3-394)."
   },
   {
     "id": "4e/deplacement#option-attraper-froid",
@@ -139,20 +132,14 @@
     "type": "raw.manifest",
     "label": "Navigation fluviale — Tests de Navigation (MSRC)",
     "ticket": "#2589",
-    "bloque": "Test d'Agilité du jour (MSRC 7 l.17) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
+    "bloque": "Test d'Agilité du jour (MSRC 27 l.11) sans mécanique : le barreur-poste et le barreur sans Voile se modélisent au système de voyage sur l'eau unique (#2588 Q2/Q3). #2589 réécrit l'étape du jour et son applier `riverAgility` (facteur posé sur `river.dayAgilityFactor`), les facteurs d'échec et d'Échec spectaculaire, leur donnée `river-navigation.json › rowingAgility` et son schéma, l'enjeu `stakes.json › river-agility`, la fiche `regles.json › navigation-agilite-de-rame` et la section Codex de la Navigation fluviale"
   },
   {
     "id": "4e/deplacement#degats-infliges-aux-vehicules-edoc",
     "type": "raw.manifest",
     "label": "Dégâts infligés aux véhicules (EDOC)",
     "ticket": "#673",
-    "bloque": "Sièges/chargement (EDOC 07 l.347) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
-  },
-  {
-    "id": "4e/psychologie#vice-cible-talent-et-trait",
-    "type": "raw.manifest",
-    "label": "Vice (Cible) (talent et trait)",
-    "ticket": "#3257"
+    "bloque": "Sièges/chargement (EDOC 047 l.38) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
     "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
@@ -232,7 +219,7 @@
     "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
     "type": "raw.manifest",
     "label": "Chasser comme Activité (Hunting as Endeavour)",
-    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145 : la VF prime sur DSLF 118 l.15."
+    "bloque": "Le rendement suit LDB 09 l.561 par EDOC 053 l.19 : la VF prime sur DSLF 118 l.15."
   },
   {
     "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
@@ -292,19 +279,19 @@
     "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
     "type": "raw.manifest",
     "label": "Tor Koruali : intrigue et facteurs de pression",
-    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.316-374) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
+    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.308-366) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
   },
   {
     "id": "4e/elfes#armes-nommees-des-princes-de-cothique",
     "type": "raw.manifest",
     "label": "Armes nommées des princes de Cothique",
-    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.280-284, l.639-643, l.775-777, l.799-801) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
+    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.272-276, l.631-635, l.767-769, l.791-793) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
   },
   {
     "id": "4e/elfes#vin-de-mirk-et-poisson-des-reves",
     "type": "raw.manifest",
     "label": "Vin de mirk et poisson des rêves",
-    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.932, l.1472) : ils entrent avec l’adaptation de la ville"
+    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.924, l.1464) : ils entrent avec l’adaptation de la ville"
   },
   {
     "id": "4e/elfes#peste-debilitante-crippling-plague",

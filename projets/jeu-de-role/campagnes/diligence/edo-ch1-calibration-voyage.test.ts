@@ -17,11 +17,11 @@ import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noy
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la
- * durée de la CHAÎNE La Diligence → La route principale → Auberge des Sept Rayons → Altdorf est calculée
+ * durée de la CHAÎNE La Diligence → La croisée des chemins → La route principale → Auberge des Sept Rayons → Altdorf est calculée
  * tronçon par tronçon par le chemin du moteur que consomme l'écran de carte (`travelSpeed` +
  * `travelPlanCalc` + `baseHoursPerDay`).
  *
- * EDO 01 l.13, EDO 01 l.17, LDB 51 l.193, LDB 51 l.208
+ * EDO 07 l.7, EDO 08 l.5, LDB 51 l.193, LDB 51 l.208
  *
  * La provenance du kilométrage, de la vitesse et du dé de péril de chaque tronçon vit dans la donnée
  * (`MapRoute.provenances`), éditable au studio.
@@ -47,7 +47,8 @@ function hero(id: string): Combatant {
 const party = ['a', 'b', 'c', 'd'].map(hero);
 const map = paquetDuJeu(diligenceCampaign).worldMap!;
 const CHAINE = [
-  'route-la-diligence-route-principale',
+  'route-la-diligence-croisee',
+  'route-croisee-route-principale',
   'route-route-principale-sept-rayons',
   'route-sept-rayons-altdorf',
 ];
@@ -70,16 +71,17 @@ function jours(mode: string): number {
 describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient la promesse de durée du RAW', () => {
   it('la chaîne est continue, praticable à pied ET en diligence, et totalise 190 km', () => {
     expect(troncons.map((r) => [r.a.id, r.b.id])).toEqual([
-      ['la-diligence', 'route-principale'],
+      ['la-diligence', 'croisee-des-chemins'],
+      ['croisee-des-chemins', 'route-principale'],
       ['route-principale', 'auberge-des-sept-rayons'],
       ['auberge-des-sept-rayons', 'altdorf'],
     ]);
     for (const r of troncons) expect(r.modes, r.id).toEqual(['pied', 'diligence']);
-    expect(troncons.map((r) => r.km)).toEqual([40, 35, 115]);
+    expect(troncons.map((r) => r.km)).toEqual([10, 30, 35, 115]);
     expect(troncons.reduce((n, r) => n + r.km, 0)).toBe(190);
   });
 
-  it('en diligence : 2,11 journées, dans la fourchette 1,5 à 2,5 (EDO 01 l.13)', () => {
+  it('en diligence : 2,11 journées, dans la fourchette 1,5 à 2,5 (EDO 07 l.7)', () => {
     for (const r of troncons) expect(r.speed?.diligence, r.id).toBe(15);
     expect(jours('diligence')).toBeCloseTo(2.11, 2);
     expect(jours('diligence')).toBeGreaterThanOrEqual(1.5);
@@ -87,13 +89,13 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
   });
 
   // `LDB 51 l.208` (#2533).
-  it('les trois tronçons ont le d10 de péripétie éteint (`perilDie: 0`), chacun cité au passage d’EDO qui le dit', () => {
-    expect(troncons.map((r) => r.perilDie)).toEqual([0, 0, 0]);
-    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 02 l.13', 'EDO 02 l.180', 'EDO 02 l.189']);
+  it('les quatre tronçons ont le d10 de péripétie éteint (`perilDie: 0`), chacun cité au passage d’EDO qui le dit', () => {
+    expect(troncons.map((r) => r.perilDie)).toEqual([0, 0, 0, 0]);
+    expect(troncons.map((r) => r.provenances?.perilDie?.source?.note)).toEqual(['EDO 14 l.5', 'EDO 14 l.5', 'EDO 16 l.104', 'EDO 17 l.9']);
     for (const r of troncons) expect(r.provenances?.speed?.maison, r.id).toBeTruthy();
   });
 
-  it('à pied (Mouvement 4) : 7,92 journées, dans la fourchette 6 à 8 (EDO 01 l.13) — vitesse NON surchargée', () => {
+  it('à pied (Mouvement 4) : 7,92 journées, dans la fourchette 6 à 8 (EDO 07 l.7) — vitesse NON surchargée', () => {
     for (const r of troncons) expect(r.speed?.pied, r.id).toBeUndefined();
     expect(jours('pied')).toBeCloseTo(7.92, 2);
     expect(jours('pied')).toBeGreaterThanOrEqual(6);

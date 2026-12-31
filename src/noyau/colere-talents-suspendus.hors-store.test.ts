@@ -3,7 +3,7 @@
  * Invocation pour les 1d10 + (Points de Péché) [2d10 + (Points de Péché)] prochains jours ».
  *
  * Contrat : la rangée tirée suspend les DEUX Talents pour UNE durée tirée en jours ; la porte de possession
- * (`effectiveTalents`) ne les voit plus, une Prière de leur famille est refusée (LDB 10 l.109, l.625) ;
+ * (`effectiveTalents`) ne les voit plus, une Prière de leur famille est refusée (LDB 10 l.109, l.623) ;
  * à l'échéance d'horloge, les Talents reviennent, acquis inchangés et sans PX.
  */
 import { desEnSuite } from '../engine/dice.testkit';

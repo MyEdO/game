@@ -23,7 +23,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
 import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
 import type { BattleState, Jeu } from './etat';
-import { cielAlentour } from './meteoDuLieu';
+import { cielAlentour, meteoDuLieu } from './meteoDuLieu';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
@@ -64,19 +64,18 @@ export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
 }
 
 /**
- * Contexte « Magie des mers » (MDG 02 l.177-185, `DomainData.seaModifier`) pour l’étape de
+ * Contexte « Magie des mers » (MDG 11 l.7-15, `DomainData.seaModifier`) pour l’étape de
  * Focalisation et `resolveCasting` : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat, hors d'un vol,
  * en cours — même détection que la persistance de coque en fin de combat, `combat/`
- * `finishBattle`). `wind` = la météo du jour du voyage maritime (`travelPlan.sea.weather.vent`,
- * seule source de vent connue de l'état), telle qu'elle souffle où se tient `lanceur` (`cielAlentour`) ; `undefined` hors voyage maritime actif (silence RAW —
- * `domainSeaIncantationDR` neutralise déjà un vent inconnu).
+ * `finishBattle`). `wind` = le vent du lieu (`meteoDuLieu`), tel
+ * qu'il souffle où se tient `lanceur` (`cielAlentour`) ; `undefined` sans vent dit (silence RAW — `domainSeaIncantationDR` neutralise déjà un vent inconnu).
  */
 export function seaMagicContext(state: Jeu, lanceur?: Combatant): { atSea: boolean; wind: string | undefined } {
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || (boarding && !state.travelPlan?.air);
-  const vent = atSea ? state.travelPlan?.sea?.weather?.vent : undefined;
+  const vent = atSea ? meteoDuLieu(state).vent : undefined;
   return { atSea, wind: lanceur ? cielAlentour(state, lanceur, 'vent', vent) : vent };
 }
 
@@ -84,13 +83,13 @@ export function seaMagicContext(state: Jeu, lanceur?: Combatant): { atSea: boole
 type Vents = BattleState['windsOfMagic'];
 
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
- *  LDB 46 l.179-189 ; ADE II 04 l.181 */
+ *  LDB 46 l.182-192 ; ADE II 21 l.179 */
 export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnCours, 'vents'> | null): Vents {
   return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'ennemis'] });
 }
 
 /** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors
- *  combat, sans plateau, chaque acteur en jeu l'est. ADE II 04 l.181 */
+ *  combat, sans plateau, chaque acteur en jeu l'est. ADE II 21 l.179 */
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
@@ -98,19 +97,19 @@ export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): bool
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
- *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.179-189 */
+ *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.182-192 */
 export function windsMagicModOf(vents: Vents, lanceur: Combatant, sort: SpellLike): number {
   return ventsSubis(vents, lanceur, sort)?.mod ?? 0;
 }
 
 /** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
- *  LDB 46 l.181 ; ADE II 04 l.451 */
+ *  LDB 46 l.184 ; ADE II 21 l.449 */
 function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
   return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
 /** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
- *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-189 */
+ *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.182-192 */
 export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
   return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;

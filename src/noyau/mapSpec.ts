@@ -36,7 +36,6 @@ import type {
   Dialogue,
   EncounterMember,
   EncounterDef,
-  SceneStationAnchor,
   VictoryCondition,
   WallClimb,
   WallSecret,
@@ -118,19 +117,21 @@ export interface WallSpec extends WallOverlay {
   crossable?: boolean;
   /** Hauteur d'ALLÈGE (m) de CETTE arête franchissable (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
   allege?: number;
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 01 l.231`) :
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 09 l.153`) :
    *  valeur de CETTE fenêtre, offerte au saut seulement sous sa hauteur réelle. Exige `crossable`. */
   suspendu?: number;
-  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 08 l.404`) : masquée en jeu tant qu'elle n'est pas révélée.
+  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 58 l.241`) : masquée en jeu tant qu'elle n'est pas révélée.
    *  Exige `door` ; la porte est posée FERMÉE (`closed`). Arête cardinale seulement. Porte sa
    *  `difficulty` (Test de Perception, `LDB 12 l.137`) et sa `face` découvrable — `porteuse` (la case
-   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 07 l.263`). */
+   *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 51 l.106`). */
   secret?: WallSecret;
   /** Ce qui tient la porte fermée (`WallSeg.verrous`). Exige `door` ; la porte est posée FERMÉE. */
   verrous?: WallSeg['verrous'];
   /** ESCALADABLE (LDB 15 l.53-57, cf. `WallSeg.climb`) : l'arête sépare deux surfaces de hauteurs
    *  différentes, franchissable en grimpant plutôt qu'à pied. */
   climb?: WallClimb;
+  /** Ce que la Structure a perdu de ses Blessures (`WallSeg.blessuresPerdues`, AA 77 l.38-41). Exige `structure`. */
+  blessuresPerdues?: number;
 }
 
 /** Spec de relief EN COORDONNÉES (repli bas niveau ; préférer `elevate` piloté par l'ASCII) : boîte
@@ -174,11 +175,11 @@ export interface EncounterSpec {
   /** Rencontre invisible en exploration jusqu'au combat (embuscade visuelle) — pose `combat.hiddenUntilCombat`
    *  sur les entités enrôlées via `enemies`. Défaut false (visibles, RAW). */
   hidden?: boolean;
-  /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
+  /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
   maneuverability?: EncounterDef['maneuverability'];
-  /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
+  /** Avantage initial — Menace (AA 84 l.51-63), cf. `EncounterDef.threat`. */
   threat?: EncounterDef['threat'];
-  /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
+  /** Avantage initial — Terrain (AA 84 l.51-63), cf. `EncounterDef.terrain`. */
   terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
@@ -224,8 +225,7 @@ export interface MapSpec {
   label: string;
   desc?: string;
   ambiance?: Scene['ambiance'];
-  weather?: Scene['weather'];
-  visibilite?: Scene['visibilite'];
+  meteo?: Scene['meteo'];
   integrite?: Scene['integrite'];
   /** Le relief et les sols tracés, tels que la Scène les porte. */
   courbesDeNiveau?: Scene['courbesDeNiveau'];
@@ -313,9 +313,6 @@ export interface MapSpec {
   triggers?: Trigger[];
   dialogues?: Dialogue[];
   encounters?: EncounterSpec[];
-  /** Ancres AUTHORÉES des Scènes de bataille sur le plan (S2, Puissance de Bataille) — passées telles
-   *  quelles sur la Scène construite (`Scene.stations`), consommées par `battleScenesToStations`. */
-  stations?: SceneStationAnchor[];
 }
 
 /** Découpe une chaîne ASCII en lignes, en ne retirant QUE les lignes vides de tête/queue (une chaîne
@@ -658,7 +655,7 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>, cat:
 
 /** Les champs qu'une scène reprend tels quels du plan ; une liste vide ne s'écrit pas. */
 const CHAMPS_REPRIS = [
-  'label', 'desc', 'ambiance', 'weather', 'visibilite', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
+  'label', 'desc', 'ambiance', 'meteo', 'integrite', 'music', 'origineDuReleve', 'batiments', 'fleuve', ...LISTES_DU_TERRAIN,
   'quais', 'pontons', 'rest', 'startMessage',
 ] as const satisfies readonly (keyof MapSpec & keyof Scene)[];
 
@@ -802,6 +799,7 @@ function champsDuMur(spec: MapSpec, s: Scene, wall: WallSpec, cat: Catalogue): P
     ...(wall.allege !== undefined ? { allege: wall.allege } : {}),
     ...(wall.suspendu !== undefined ? { suspendu: wall.suspendu } : {}),
     ...(wall.climb ? { climb: wall.climb } : {}),
+    ...(wall.blessuresPerdues ? { blessuresPerdues: wall.blessuresPerdues } : {}),
     ...(wall.secret ? { secret: wall.secret, closed: true } : {}),
     ...(wall.verrous ? { verrous: wall.verrous, closed: true } : {}),
   };
@@ -980,7 +978,6 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   const peuplee = peupler(s, spec, releve.marqueurs, cat);
   s = poserLesZones(asseoir(peuplee.scene, spec, cat), spec);
   s = poserLesRencontres(s, spec, peuplee.enroles);
-  if (spec.stations) s = { ...s, stations: spec.stations };
 
   // Les masses se dérivent (#829) puis se valident (#823) contre le plancher réel, une fois les zones connues.
   if (spec.architecture?.length) {

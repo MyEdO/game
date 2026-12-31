@@ -1,3 +1,4 @@
+import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
@@ -101,7 +102,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     { situation: 'voisin à une case', distance: 1, engageAvecLaCible: false, cibleDuJet: 50 },
     { situation: 'engagé à une case', distance: 1, engageAvecLaCible: true, cibleDuJet: 70 },
     { situation: 'engagé à deux cases avec une Lance', distance: 2, engageAvecLaCible: true, cibleDuJet: 70 },
-  ])('Surnombre à l’aperçu et au jet : $situation (LDB 14 l.110)', ({ distance, engageAvecLaCible, cibleDuJet }) => {
+  ])('Surnombre à l’aperçu et au jet : $situation (LDB 14 l.108)', ({ distance, engageAvecLaCible, cibleDuJet }) => {
     const a = combatant({ id: 'A', pos: { x: 0, y: 0 } });
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const lance = weaponFromItem(itemFromTrappingById('lance', idsDeTest)!);
@@ -117,7 +118,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(a.engagedWith).toBeUndefined();
   });
 
-  it('la Maîtrise du combat augmente seulement l’effectif du camp surpassé (LDB 10 l.765)', () => {
+  it('la Maîtrise du combat augmente seulement l’effectif du camp surpassé (LDB 10 l.761)', () => {
     const a = combatant({ id: 'A' });
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
@@ -131,7 +132,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(previewAttack(get, a, b).target).toBe(50);
   });
 
-  it('un défenseur Engagé avec l’attaquant décompte aussi dans le Surnombre (LDB 14 l.110)', () => {
+  it('un défenseur Engagé avec l’attaquant décompte aussi dans le Surnombre (LDB 14 l.108)', () => {
     const a = combatant({ id: 'A' });
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
@@ -161,7 +162,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(cibleDuJet()).toBe(50); // A1 et A2 contre B1 et B2
   });
 
-  it('le destrier et son cavalier forment un attaquant même si le destrier frappe (LDB 14 l.182, #4202)', () => {
+  it('le destrier et son cavalier forment un attaquant même si le destrier frappe (LDB 14 l.180, #4202)', () => {
     const cavalier = combatant({ id: 'C' });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede' });
     const cible = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
@@ -177,7 +178,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect({ apercu: apercu.target, jet: jet?.target }).toEqual({ apercu: 70, jet: 70 });
   });
 
-  it('viser le destrier reprend l’Engagement du couple sans compter deux défenseurs (LDB 14 l.181, #4202)', () => {
+  it('viser le destrier reprend l’Engagement du couple sans compter deux défenseurs (LDB 14 l.179, #4202)', () => {
     const a = combatant({ id: 'A' });
     const cavalier = combatant({ id: 'C', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const destrier = combatant({ id: 'D', camp: 'ennemis', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
@@ -308,7 +309,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
   it('CIRCONSTANCES mordantes : cible INCHANGÉE, amputation NOMMÉE dans la composition du palier', () => {
     // Deux entrées de la TABLE des Difficultés de Combat : Localisation visée −20 (`LDB 14 l.73`) et
-    // Main secondaire −20 (l.78). Σ = −40 → la combinaison plafonne à −30 (l.95). Le plafond ne borne
+    // Main secondaire −20 (l.78). Σ = −40 → la combinaison plafonne à −30 (l.93). Le plafond ne borne
     // QUE cette famille : c'est le seul régime où il mord.
     const gauchere = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'secondaire' };
     const a = combatant({ id: 'A', weapons: [gauchere] as never });
@@ -321,7 +322,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
     expect(combine).toBe(-30);
 
     expect(p.target, 'la cible ne bouge pas d’un point').toBe(cibleNonEcretee(a, 'melee', p.weapon, mods));
-    // L'amputation reste imputable : elle est une COMPOSANTE du palier dérivé (`LDB 14 l.95` : « le
+    // L'amputation reste imputable : elle est une COMPOSANTE du palier dérivé (`LDB 14 l.93` : « le
     // Test devient simplement Très Difficile (-30) »), jamais un résidu muet en chip « autres ».
     expect(p.difficulty).toBe('tresDifficile');
     expect(ligneDe(p.difficultyParts, PLAFOND)?.value).toBe(combine - somme);
@@ -331,7 +332,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
 
   it('les ÉTATS du jeteur ne se plafonnent PAS : 4 pions Exténué pèsent −40 sur la cible (LDB 16 l.11)', () => {
     // « si vous avez 3 États *Exténué*, vous subissez une pénalité de -30 à tous vos Tests » — la
-    // règle d'accumulation serait morte au 4ᵉ pion si le plafond des Difficultés (LDB 14 l.95) la bornait.
+    // règle d'accumulation serait morte au 4ᵉ pion si le plafond des Difficultés (LDB 14 l.93) la bornait.
     const trois = combatant({ id: 'A', conditions: [{ id: 'extenue', value: 3 }] as never } as never);
     const quatre = combatant({ id: 'A', conditions: [{ id: 'extenue', value: 4 }] as never } as never);
     const b = foe();
@@ -373,7 +374,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
    * SONDE PROMUE (#1153 L3a) — les DEUX lignes volatiles de Caractéristique du pool non-cumul
    * (meilleur bonus ET pire pénalité, `volatileCharLines`) sur un vrai `Combatant` : un buff magique
    * et une SÉQUELLE réelle (`traumaById`), sur une arme à Résolution ALTERNATIVE (`resolveChar`,
-   * ADE II 8 l.233) pour que la carac du jet soit celle que la séquelle frappe. Elles vivent DANS
+   * ADE II 29 l.124) pour que la carac du jet soit celle que la séquelle frappe. Elles vivent DANS
    * `combatBaseValue` (via `effectiveChar`) : les afficher sans les retirer de la base doublerait le
    * compte, et leur ligne doit porter le nom de SON octroyeur, jamais un libellé de famille partagé.
    */
@@ -422,7 +423,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
 
   it('MODS AU JET : la 2ᵉ frappe subit la somme ENTIÈRE des pénalités du jeteur (−40)', () => {
     // État Aveuglé ×2 (−20, `LDB 16`) + Maladresse du Round précédent (`LDB 14 l.26` ; −20 en fixture) : deux
-    // modificateurs du JETEUR, hors table des Difficultés de Combat — rien à plafonner (l.48/95).
+    // modificateurs du JETEUR, hors table des Difficultés de Combat — rien à plafonner (l.48/93).
     const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, nextActionPenalty: -20, weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
@@ -430,7 +431,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
     const lignes = attackModifiers(a, b, off, { kind: 'melee' }).mods;
-    expect(ligneDe(lignes, MAIN_SECONDAIRE)?.value, 'LDB 14 l.139').toBe(-20);
+    expect(ligneDe(lignes, MAIN_SECONDAIRE)?.value, 'LDB 14 l.137').toBe(-20);
     const mods = lignes.filter((m) => !renvoieA(MAIN_SECONDAIRE)(m));
     const somme = mods.reduce((s, m) => s + m.value, 0);
     expect(somme, 'les deux sources somment −40 brut').toBe(-40);
@@ -525,7 +526,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   it('la rangée DÉFENSE dit la même Difficulté avant et après le jet (défenseur monté)', () => {
     const a = combatant({ id: 'A' });
     // Défenseur SANS arme et bien plus Agile que combattant : sa meilleure défense est l'Esquive —
-    // la seule que la monte pénalise (`LDB 14 l.184`).
+    // la seule que la monte pénalise (`LDB 14 l.182`).
     const b = combatant({
       id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -592,7 +593,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     banc.setState({
       // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
-      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 12 * 60,
+      mode: 'battle', scene: { ...scene(), meteo: { temps: { id: 'blizzard' } } }, party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);
@@ -837,9 +838,9 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
 });
 
 
-describe('Visibilité maritime du tir joué (MDG 13 l.233-242)', () => {
+describe('Visibilité maritime du tir joué (MDG 63 l.74-83)', () => {
   const arc = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 6 }, range: 20, qualities: [], uid: 'arc-mer' } as const;
-  const plan = (visibilite: string) => ({ sea: { weather: { precipitations: 'aucune', visibilite } } }) as TravelPlan;
+  const plan = (visibilite: Id<'visibilite'>) => ({ sea: { weather: { precipitations: 'aucune', visibilite } } }) as TravelPlan;
   const ouvrir = (distance: number, travelPlan: TravelPlan | null, geste: 'tir' | 'melee' | 'pilonnage' = 'tir', metresParCase = 1) => {
     banc.abandonner();
     const a = combatant({

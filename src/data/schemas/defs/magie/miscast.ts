@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** LDB 46 ; VDM 02 ; CRB 070 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73 ; TOS 27 l.35-46. */
+/** LDB 46 ; VDM 10-13 ; CRB 070 ; LDB 40 ; CRB 070 l.161-209 ; CRB 065 l.41-73 ; TOS 27 l.35-46. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
@@ -53,7 +53,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   autour: autourDuLanceurSchema.optional(),
   sortAuHasard: sortAuHasardSchema.optional(),
   relance: relanceSchema.optional(),
-  /** La table du Domaine que la rangée tire ; sans elle, sa `relance` se joue. VDM 02 l.238. */
+  /** La table du Domaine que la rangée tire ; sans elle, sa `relance` se joue. VDM 10 l.239. */
   domainTable: cleDeTableDuDomaineSchema.optional(),
   /** La raison de ce que la rangée fixe là où le livre laisse la main au MJ (AGENTS.md règle 7). */
   maison: maisonSchema.optional(),
@@ -145,7 +145,7 @@ const doc = document(
         const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [i, 'remplace'], message: `${file} › ${table.id} : ${message}` });
         for (const id of table.remplace?.tables ?? []) {
           const visee = tables.find((t) => t.id === id);
-          // VDM 02 l.218-263 ; EERC 021 l.65
+          // VDM 10 l.218-267 ; EERC 021 l.65
           if (visee?.gravite === 'colere') refuser('la table de la Colère des dieux ne se remplace pas.');
           for (const autre of tables.slice(i + 1)) {
             if (remplace(autre.id, id) && !remplace(autre.id, table.id) && !remplace(table.id, autre.id)) {

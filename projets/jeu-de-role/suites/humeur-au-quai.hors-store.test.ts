@@ -1,4 +1,4 @@
-/** Les offrandes de Frère Aldo au quai de Salzenmund, jouées sur la campagne livrée. MDG 15 l.85 */
+/** Les offrandes de Frère Aldo au quai de Salzenmund, jouées sur la campagne livrée. MDG 79 l.7 */
 import { beforeEach, expect, it } from 'vitest';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';

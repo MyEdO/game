@@ -1,7 +1,7 @@
 /**
  * Les champs que se partagent les Sorts et les Miracles, chacun joué sur une fixture par le flux du banc : téléportation
  * différée, États à l'arrivée d'une invocation, cible sans défense, Test du lanceur, ivresse, corps consacré, mur.
- * LDB 42 l.78, l.94, l.110 ; LDB 48 l.286, l.546, l.679, l.725 ; LDB 50 l.94-106 ; EDOC 13 l.574 ;
+ * LDB 42 l.78, l.94, l.110 ; LDB 48 l.284, l.544, l.677, l.721 ; LDB 50 l.94-106 ; EDOC 104 l.183 ;
  * CRB 036 l.183 ; CRB 067 l.77, l.93, l.107 ; CRB 071 l.139, l.177, l.319, l.408, l.563 ; CRB 073 l.53 ; CRB 074 l.83
  */
 import { describe, expect, it } from 'vitest';
@@ -97,13 +97,13 @@ function finDeRound(banc: Banc): string[] {
 const engager = (a: Combatant, b: Combatant): void => { a.engagedWith = [b.id]; b.engagedWith = [a.id]; };
 
 describe.each(COEURS)('téléportation (`teleport`), cœur %s', (coeur) => {
-  it('sans délai, il arrive aussitôt : LDB 47 l.517', () => {
+  it('sans délai, il arrive aussitôt : LDB 47 l.513', () => {
     const banc = combat(coeur, [pion('mage', 'groupe', 5), pion('a', 'ennemis', 30)]);
     lancer(banc, 'mage', SAUT);
     banc.getState().cliquerLaCase({ x: 12, y: 5 });
     expect(relu(banc, 'mage').pos).toMatchObject({ x: 12, y: 5 });
   });
-  it('`auRoundSuivant` : il disparaît, nul ne le vise, puis il resurgit au Round suivant : LDB 48 l.725 ; CRB 071 l.319', () => {
+  it('`auRoundSuivant` : il disparaît, nul ne le vise, puis il resurgit au Round suivant : LDB 48 l.721 ; CRB 071 l.319', () => {
     const banc = combat(coeur, [pion('mage', 'groupe', 5), pion('a', 'ennemis', 30)]);
     lancer(banc, 'mage', EMBUSCADE);
     banc.getState().cliquerLaCase({ x: 12, y: 5 });
@@ -134,7 +134,7 @@ describe.each(COEURS)('téléportation (`teleport`), cœur %s', (coeur) => {
     expect([mage.pos, etats(banc, 'a'), etats(banc, 'b')]).toMatchObject([{ x: 12.3, y: 5.2 }, ['a-terre'], []]);
     expect(Math.hypot(a.pos!.x - 12.3, a.pos!.y - 5.2)).toBeGreaterThan(rayonDuCorps(mage, 1) + rayonDuCorps(a, 1) - EN_DECA_M);
   });
-  it.each([[DEPART, ['surpris'], []], [DEPART_ET_ARRIVEE, ['surpris'], ['surpris']]] as const)('`surLesEngages` : ceux qu’il quitte, ceux qu’il rejoint, jamais les siens : LDB 48 l.679 ; CRB 071 l.563', (spell, quitte, rejoint) => {
+  it.each([[DEPART, ['surpris'], []], [DEPART_ET_ARRIVEE, ['surpris'], ['surpris']]] as const)('`surLesEngages` : ceux qu’il quitte, ceux qu’il rejoint, jamais les siens : LDB 48 l.677 ; CRB 071 l.563', (spell, quitte, rejoint) => {
     const banc = combat(coeur, [pion('mage', 'groupe', 5), pion('a', 'ennemis', 6), pion('b', 'ennemis', 13), pion('ami', 'groupe', 11)]);
     engager(relu(banc, 'mage'), relu(banc, 'a'));
     lancer(banc, 'mage', spell);
@@ -163,7 +163,7 @@ describe.each(COEURS)('invocation (`summon`), cœur %s', (coeur) => {
   });
 });
 
-describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l.183 ; EDOC 13 l.574 ; CRB 074 l.83', (coeur) => {
+describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l.183 ; EDOC 104 l.183 ; CRB 074 l.83', (coeur) => {
   it('elle ne se défend plus et se frappe comme telle, sans tomber hors de combat', () => {
     const banc = combat(coeur, [pion('mage', 'groupe', 0), pion('a', 'ennemis', 4), pion('b', 'ennemis', 5)]);
     lancer(banc, 'a', COCON);
@@ -210,7 +210,7 @@ describe.each(COEURS)('ivresse (`retirerLIvresse`), cœur %s : CRB 071 l.408', (
 
 describe.each(COEURS)('corps consacré (`consacrerLeCorps`), cœur %s', (coeur) => {
   const trio = () => combat(coeur, [pion('mage', 'groupe', 0), pion('a', 'ennemis', 4, { wounds: blessuresDeBase(60, 0) }), pion('b', 'ennemis', 5)]);
-  it('la cible à 0 Blessure meurt consacrée ; à 1 Blessure, rien : LDB 48 l.546 ; CRB 071 l.139', () => {
+  it('la cible à 0 Blessure meurt consacrée ; à 1 Blessure, rien : LDB 48 l.544 ; CRB 071 l.139', () => {
     const banc = trio();
     lancer(banc, 'a', TREPAS);
     lancer(banc, 'b', TREPAS);
@@ -234,7 +234,7 @@ describe.each(COEURS)('corps consacré (`consacrerLeCorps`), cœur %s', (coeur) 
     };
     expect([clic(REQUIEM), clic(COCON)]).toEqual(['combattant', 'case']);
   });
-  it('un adversaire Inconscient reste désignable au Sort, celui qui a quitté la rencontre non : LDB 48 l.546 ; CRB 071 l.139', () => {
+  it('un adversaire Inconscient reste désignable au Sort, celui qui a quitté la rencontre non : LDB 48 l.544 ; CRB 071 l.139', () => {
     const banc = trio();
     poserLEtat(relu(banc, 'a'), 'inconscient', 1, banc.getState().catalogue, { auteur: null });
     const clic = () => {
@@ -263,7 +263,7 @@ describe.each(COEURS)('l’IA et les Conditions d’un sort qui tue ou suspend l
   });
 });
 
-describe('mur (`longueurM`) : LDB 48 l.286 ; CRB 071 l.177', () => {
+describe('mur (`longueurM`) : LDB 48 l.284 ; CRB 071 l.177', () => {
   it.each(COEURS)('sa longueur est la Zone que la Surincantation allonge, sauf quand le Sort en dit le prix, cœur %s', (coeur) => {
     const banc = combat(coeur, [pion('mage', 'groupe', 0)]);
     const cat = banc.getState().catalogue;

@@ -2,7 +2,7 @@
  * Les mécaniques que demandent les derniers Sorts de magie noire, jouées par des Sorts de fixture : les victimes prises autour de la
  * cible, le Test par pion, les portes jumelles, la frappe à la ronde, l'acquis perdu, le Trait psychologique au choix et projeté, le
  * ciel composé, le Test avant un acte hostile en zone et au Tir rapide, et le Sort ouvert chassé par sa seule Imparfaite.
- * TOS 28 ; EDOC 13 l.295, l.416 ; #7492
+ * TOS 28 ; EDOC 103 l.34, EDOC 104 l.25 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -199,7 +199,7 @@ describe('L’acquis perdu (TOS 28 l.115-117)', () => {
   });
 });
 
-describe('Les Sorts du Chaos (EDOC 13 l.293-295)', () => {
+describe('Les Sorts du Chaos (EDOC 103 l.32-34)', () => {
   poserLesSorts(...SORTS);
   it('sous leur option, un double prend au lanceur une Augmentation de son choix', () => {
     const jouer = (option: boolean) => {
@@ -247,7 +247,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
       vues.push(String(cle));
       return cle;
     } });
-    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: 'neige', visibilite: 'brouillard', visibiliteM: 45 }]);
+    expect([vues, meteoDuLieu(banc.getState())]).toEqual([['neige', 'brouillard'], { temps: 'neige', subi: { temps: 'neige' }, visibilite: 'brouillard', visibiliteM: 45 }]);
     const { compagnieDuGroupe, ...ailleurs } = banc.getState();
     expect([meteoDuLieu(banc.getState(), 'autre'), meteoDuLieu({ ...ailleurs, compagnieDuGroupe: 'autre' }, compagnieDuGroupe)]).toEqual([{}, expect.objectContaining({ temps: 'neige' })]);
     banc.getState().avancerLHorloge(121);
@@ -257,7 +257,7 @@ describe('Le ciel composé (TOS 28 l.164)', () => {
   it('une save qui le garde se relit ; un axe inconnu, ou absent du jour de mer gardé, la refuse', () => {
     const { banc } = ouvrir();
     const save = snapshotSave(banc.getState(), '2026-12-25T00:00:00Z');
-    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ compagnie: 'c', label: 'x', jusqua: 9, temps: 'neige', avant }] } }), null, banc.getState().catalogue) !== 'string';
+    const lue = (avant: object) => typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, meteosDuCiel: [{ compagnie: 'c', label: 'x', jusqua: 9, meteo: { temps: { id: 'neige' } }, avant }] } }), null, banc.getState().catalogue) !== 'string';
     const jour = { precipitations: 'legeres', temperature: 'froide', visibilite: 'brouillard', vent: 'brise-fraiche' };
     const { vent: _vent, ...sansVent } = jour;
     expect([lue(jour), lue({ ...jour, vent: 'inconnu' }), lue(sansVent), lue({ ...jour, lune: 'pleine' })]).toEqual([true, false, false, false]);
@@ -289,7 +289,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13)', () => {
   });
 });
 
-describe('Le Sort ouvert chassé (EDOC 13 l.416)', () => {
+describe('Le Sort ouvert chassé (EDOC 104 l.25)', () => {
   poserLesSorts(...SORTS);
   it('par la seule Imparfaite du Sort reçu, qui efface celui qui l’ouvrait', () => {
     const jouer = (sort: string) => {

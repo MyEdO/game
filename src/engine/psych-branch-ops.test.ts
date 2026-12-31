@@ -27,7 +27,7 @@ const cat = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...livre['reglesOptionnelles.json'],
     { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Minimum de DR du test',
-      ref: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
+      citation: 'LDB 12 l.185', group: 'Tests', kind: 'flag', default: false, coeur: '4e' },
   ],
 });
 
@@ -141,7 +141,7 @@ describe('#1189 — UPSERT : un second Test contre la MÊME source ne dédouble 
 const transitions = (c: Combatant, ops: Parameters<typeof applyOps>[1], sl = 0) =>
   faitsDe(applyOps(c, ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) })).flatMap((f) => (f.genre === 'psychologie' && 'id' in f ? [[f.id, f.valeur]] : []));
 
-describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1051)', () => {
+describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1047)', () => {
   const PEUR: PsychAffliction = { type: 'peur', sourceId: 's', indice: 3, calmeDR: 0 };
   const peur = (prevDR: number, r: { success: boolean; sl: number }, sansPeur = false) => {
     const pas = pasDePeur(prevDR, { ...r, isDouble: false }, 3, sansPeur, cat);

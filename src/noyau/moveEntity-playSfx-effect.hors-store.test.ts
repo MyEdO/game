@@ -30,6 +30,15 @@ describe('Effet moveEntity (#701)', () => {
     expect(ent.pos).toEqual({ x: 5, y: 6 });
   });
 
+  it('une entité cachée jusqu’au combat se montre dès qu’elle entre en scène (#686)', () => {
+    const sc = sceneWithNpc();
+    sc.entities[0].combat = { hiddenUntilCombat: true, randomChars: true };
+    banc.setState({ scene: sc });
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 5, y: 6 } }] as Effect[]);
+    expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')).toMatchObject({ pos: { x: 5, y: 6 }, combat: { randomChars: true } });
+    expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')!.combat).not.toHaveProperty('hiddenUntilCombat');
+  });
+
   it('entité introuvable : no-op (scène inchangée)', () => {
     const before = banc.getState().scene;
     applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'fantome' }, to: { x: 1, y: 1 } }] as Effect[]);

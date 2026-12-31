@@ -1,5 +1,6 @@
 import { nommerChamps } from '../meta';
 import { z } from 'zod';
+import { refuserSansProvenance } from '../document';
 import { refs } from '../ref';
 import { listeCle } from '../collection-cle';
 import { sourceRefSchema, secondarySourceRefSchema, maisonSchema } from './source';
@@ -7,7 +8,7 @@ import { sourceRefSchema, secondarySourceRefSchema, maisonSchema } from './sourc
 /**
  * ENTRÉE DE CATALOGUE DE SPÉCIALISATION (`SpecEntry`, `src/data/index.ts`) — ce qu'une def de
  * Compétence/Talent énumère sous `specs[]` : l'id STABLE manipulé par la logique, son `label` FR
- * d'affichage, l'attestation de l'entrée quand elle vient d'un autre folio (`source`/`alsoIn`) ou l'arbitrage `maison` d'une entrée qu'aucun livre ne nomme, et
+ * d'affichage, le livre qui la nomme (`source`/`alsoIn`) ou l'arbitrage `maison` d'une entrée qu'aucun livre ne nomme, et
  * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`), `isolee` pour celle qui n'ouvre pas ses
  * sœurs et n'en est pas ouverte (`possesses`, `src/engine/skills.ts` ; DPG 21 l.31-33), et `horsDesMurs` pour celle qui se joue
  * hors des agglomérations (`milieuxDuTest`, DSLF 125 l.16). SOURCE UNIQUE :
@@ -25,7 +26,7 @@ const specEntrySchema = nommerChamps(z.strictObject({
   isolee: z.literal(true).optional(),
   horsDesMurs: z.literal(true).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
+}).superRefine((entree, ctx) => refuserSansProvenance(entree, ctx, 'de la spécialisation')), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, races: { label: "races", hint: "Seules ces races l’apprennent ; vide : toutes" }, isolee: { label: "isolée de ses sœurs" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par

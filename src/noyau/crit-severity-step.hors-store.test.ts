@@ -2,7 +2,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { critSeverityDecl, CRIT_TABLE_IDS } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { rollTableStep, tableSpec, tableStepDef } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -254,14 +255,14 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(lastCrit(victime), 'la ligne résolue d’office n’est pas celle appliquée').toBe(ligne);
   });
 
-  it('variante AUX ARMES : la même étape, sur le tableau d’Aux Armes, son +10 par Blessure en modificateur (AA 07 l.36)', () => {
+  it('variante AUX ARMES : la même étape, sur le tableau d’Aux Armes, son +10 par Blessure en modificateur (AA 45 l.15)', () => {
     const { H, E } = startFight();
     setDesFixes(true);
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const cat = banc.getState().catalogue;
     const tableId = critiqueDoc('aa', 'corps', cat).id;
     expect(critSeverityDecl(H, 'corps', 3, false, cat)).toMatchObject({ tableId, mod: 30 });
-    expect(critSeverityDecl(H, 'corps', 3, true, cat).tableId, 'doublée : le tableau du cœur (AA 06 l.556)').toBe(CRIT_TABLE_IDS.corps);
+    expect(critSeverityDecl(H, 'corps', 3, true, cat).tableId, 'doublée : le tableau du cœur (AA 41 l.5)').toBe(CRIT_TABLE_IDS.corps);
     expect(tableStepDef(tableId, cat)!.rows).toBe(critTableRows('aa', 'corps', cat));
     expect(applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } })).toBe(MAIN_RENDUE);
     const step = banc.getState().pendingCascade!.participants[0];

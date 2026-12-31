@@ -123,9 +123,7 @@ In between the Crafting District and the dockside Open District are defensive po
 
 The council of Cothique convenes each season at the Royal Palace to debate important issues. Prince Dalloran, Prince Interik, and Princess Arianne live in Tor Koruali year-round. The other princes own mansions here but usually reside in their home cities. Characters are unlikely to receive audiences with these princes unless they are introduced by a High Elf colleague or encounter them by chance. However, all council members could prove willing to provide permission to non-Elves to access Ulthuan, but will want favours in return.
 
-### **Crown Prince Dalloran**
-
-#### **of Tor Koruali**
+### **Crown Prince Dalloran of Tor Koruali**
 
 Prince Dalloran is credited with embodying the open-minded character of his kingdom and his tolerant, politically minded, and genial attitude. Whilst he has lived many centuries and is starting to feel the weight of his years, he has yet to select an heir from his children, Princes Dannor and Dalroth and Princess Adranna. He has set them tests to check on their suitability by increasing their local responsibility. Sadly, their governance thus far has ranged from overly cautious to unsavoury.
 
@@ -137,25 +135,19 @@ Prince Dalloran is credited with embodying the open-minded character of his king
 
 Prince Dalloran has heard tales of drunken misbehaviour by young nobles within his hunting grounds and believes this may be the cause of starwood saplings failing to thrive, threatening a future shortage of this resource. He believes Ceyluii knows more about this than the Spite lets on, but has not been able to glean whether his suspicion is true. He would have some sympathy with the Spite, as the hunting grounds belong to him and he is frustrated to hear that they are being treated with disrespect. He needs the saplings to recover, so his patience regarding this matter has its limits.
 
-#### **Princess Trasinaya**
-
-#### **of Tor Andar**
+#### **Princess Trasinaya of Tor Andar**
 
 A storied hero who assumed her council seat out of a reluctant but sincere sense of obligation, Princess Trasinaya tours Cothique's coastal cities in lieu of adventuring overseas. She is notorious for her hands-off approach to governance, but her easy-going demeanour belies a subtle mercenary nature. Trasinaya's absence from Tor Andar deliberately incentivises piracy, which has the benefit of providing her fleet with necessary military training. A friend to many of the High Elf commanders of far-flung islands and settlements, acquaintances she made during the voyages of her younger days, she carefully manages her reputation in hopes of garnering support for colonial projects.
 
 **Activities:** Hires sailors and mercenaries at the harbour, patronises arts in the Entertainment District. **Sponsorship:** Work as her servants or envoys for the duration of a stay in Ulthuan.
 
-#### **Prince Salissael**
-
-#### **of Tor Dynal**
+#### **Prince Salissael of Tor Dynal**
 
 The aged Prince Sallisael is an intelligent and cautious ruler who has become neurotic following a series of increasingly deadly attempts on his life. The paranoid prince has called for constant investigations of his own closest advisors, which have subsequently led to numerous executions, and even innocents have been beheaded or banished from Tor Dynal. Well-informed Elves understand he is in genuine danger, but they cannot guess why. Salissael regards foreign visitation as a security risk after narrowly evading poisoning from an assassin from Tilea. His great-grandaughter, Kaele, is an accomplished envoy, currently seeking the favour of the Eonir of the Laurelorn Forest.
 
 **Activities:** Hides out in Royal Palace guest wing; business at the Chamber of Accords. **Sponsorship:** Buy 300 Encumbrance of Brionne grain in Tor Koruali and sell it in L'Anguille.
 
-#### <span id="page-23-0" data-folio="24"></span>**Prince Erione**
-
-#### **of Tor Vael**
+#### <span id="page-23-0" data-folio="24"></span>**Prince Erione of Tor Vael**
 
 Regarded as something of an eccentric by the highborn of Cothique, Prince Erione is an unambitious, landlocked leader who governs by careful research and consideration. A devotee of Hoeth, he rarely makes a decision before he has read widely about the subject at hand and personally explored any matters of precedent. He frustrates his peers by delaying council business, but his reverence of Hoeth inspires patience and deliberation. Erione is a friend of King Finubar, served as crown prince of Cothique before Dalloran, and was once mooted by many mages of Saphery to contend for the position of phoenix king himself. His daughter, Nielle, has been sent on a diplomatic mission to the Laurelorn Forest in an attempt to strenghten ties between Cothique and the Eonir.
 

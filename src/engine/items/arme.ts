@@ -6,6 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../../data/schemas/trappings.types';
 import { slugId } from '../../data/schemas/slug';
 import { trappingDuCatalogue } from './naissance';
+import { tuSi } from '../ruleRefs';
 
 /** Convention d'AFFICHAGE des Dégâts (spec → chaîne) : la SEULE fonction qui décide « +BF » vs « +N »
  *  vs « +BF+N ». DÉRIVE l'affichage de la donnée structurée (`WeaponDamageSpec`, dans `types.ts`). */
@@ -16,7 +17,7 @@ export function damageString(d: WeaponDamageSpec): string {
   return avecSigne(d.flat);
 }
 
-/** Axe d'ALLONGE de mêlée : ids STABLES, ordonnés du plus COURT au plus LONG (LDB 62 l.156-164).
+/** Axe d'ALLONGE de mêlée : ids STABLES, ordonnés du plus COURT au plus LONG (LDB 62 l.154-162).
  *  Toute logique d'Allonge se keye sur `ReachId` (jamais sur le libellé, qui est de l'affichage). */
 export const REACH_IDS = ['personnelle', 'tres-courte', 'courte', 'moyenne', 'longue', 'tres-longue', 'considerable'] as const;
 export type ReachId = (typeof REACH_IDS)[number];
@@ -54,6 +55,8 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   passifDArme: true,
   removedQualities: true,
   minRangeBand: true,
+  minRangeM: true,
+  munitionOrdinaire: true,
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
@@ -86,9 +89,9 @@ export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme = 
   const copie: ProprietesIntrinsequesDObjet = {};
   for (const cle of Object.keys(CLES_INTRINSEQUES_D_OBJET) as (keyof typeof CLES_INTRINSEQUES_D_OBJET)[]) {
     const valeur = source[cle];
-    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: structuredClone(valeur) });
+    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: valeur });
   }
-  return copie;
+  return structuredClone(copie);
 }
 
 /** La `Weapon` du moteur d'un profil d'arme de DONNÉE (`ArmeDerivee`) : ses Groupes par leur id. */
@@ -111,13 +114,14 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   /** Portée de tir — SPEC non résolue (`WeaponRangeSpec`) : mètres fixes OU `{bf}` des armes de JET,
    *  résolue au BF du porteur par `effectiveRange`. `null` = arme sans Portée, comme `ItemInstance.range`. */
   range?: WeaponRangeSpec | null;
-  /** Recharge (Indice) — LDB 62 l.333 : DR à cumuler (Test étendu de Projectiles). 0/absent = aucun. */
+  /** Recharge (Indice) — LDB 62 l.331 : DR à cumuler (Test étendu de Projectiles). 0/absent = aucun. */
   reload?: number;
   hands?: 1 | 2;
   /** PROFIL D'ARME propagé TEL QUEL vers `Weapon` (mêmes noms, mêmes sémantiques — cf. les docs de
    *  `Weapon`, types.ts) : le constructeur UNIQUE porte donc TOUT le profil d'une Possession de catalogue,
    *  aucun de ces champs n'étant plus posé après coup par un appelant. */
   trappingId?: string;
+  nomTu?: string;
   weaponGroup?: string;
   defaultAmmo?: string;
   perteSansEquipe?: ConsequenceDeManiement;
@@ -143,7 +147,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.746-750) — propagée vers `Weapon.sizeFor`. */
+  /** Taille PRÉVUE pour l'arme (ADE II 12 l.104-108) — propagée vers `Weapon.sizeFor`. */
   sizeFor?: import('../size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
@@ -183,6 +187,7 @@ export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: 
   if (spec.sizeless !== undefined) w.sizeless = spec.sizeless;
   if (spec.source !== undefined) w.source = spec.source;
   if (spec.trappingId !== undefined) w.trappingId = spec.trappingId;
+  if (spec.nomTu !== undefined) w.nomTu = spec.nomTu;
   if (spec.damageTaken !== undefined) w.damageTaken = spec.damageTaken;
   if (spec.hand !== undefined) w.hand = spec.hand;
   if (spec.mountSide !== undefined) w.mountSide = spec.mountSide;
@@ -191,14 +196,14 @@ export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: 
 }
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
- *  AA 08 l.156 ; ZI 13 l.910. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
+ *  AA 52 l.3 ; ZI 49 l.49. ≠ l'Atout Protectrice (AA 57 l.23 ; ADE II 12 l.16). */
 export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
 
-/** L'arme ou l'objet `x` porte-t-il une lame, par lui-même ou par sa forme ? LDB 62 l.278 ; EDOC 07 l.182 */
+/** L'arme ou l'objet `x` porte-t-il une lame, par lui-même ou par sa forme ? LDB 62 l.276 ; EDOC 043 l.47 */
 export const porteUneLame = (x: Pick<Weapon, 'bladed' | 'formesALame' | 'shape'>): boolean =>
   !!x.bladed || !!x.formesALame?.some((id) => id === x.shape?.id);
 
@@ -213,6 +218,12 @@ export const isUnarmed = (w: { unarmed?: boolean }): boolean => w.unarmed === tr
  *  les trois derniers cas l'`uid` est celui d'un `ItemInstance` persisté, donc stable d'un
  *  `recomputeLoadout` à l'autre. */
 export const weaponIdentity = (w: Weapon): string => w.trappingId ?? w.builtinId ?? w.uid ?? '';
+
+/** L'arme `w`, source d'un effet, quand le catalogue porte sa fiche ; une arme du récit ou née d'un sort n'en a pas. */
+export function sourceDeLArme(w: Weapon): EffectSource | undefined {
+  const id = w.trappingId ?? w.builtinId;
+  return id === undefined ? undefined : tuSi(w.nomTu !== undefined, { kind: 'objet' as const, id });
+}
 
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */
 export function damageScore(d?: WeaponDamageSpec): number {

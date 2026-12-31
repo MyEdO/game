@@ -51,6 +51,8 @@ export interface OuvertureDuJeu {
 
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
+  /** Ce dont partent ses parties neuves : la campagne et son ouverture. */
+  depart: { readonly campagne: BuiltinCampaign; readonly ouverture?: OuvertureDuJeu };
   /** Le jeu ouvert de ses parties, celui des parties dérivées de leurs rencontres (`ouvrirLaRencontre`). */
   contenu: JeuOuvert<Livre>;
   /** Ses héros prêts ; vide, le groupe se compose à sa table. */
@@ -94,6 +96,7 @@ export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, con
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`, qui commence à son `ouverture`, ses héros prêts `prets`, les Activités préférées de ses semaines `semaine`, son joueur guidé par `guide`. */
 export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, { ouverture, prets = [], semaine = [], guide }: { ouverture?: OuvertureDuJeu; prets?: readonly HerosPret[]; semaine?: readonly string[]; guide?: Guide } = {}): PartieDeCampagne {
   return {
+    depart: { campagne, ouverture },
     contenu,
     prets,
     semaine,

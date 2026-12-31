@@ -9,7 +9,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { CORPS, MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { maisonsServies } from './maisons-servies.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -125,8 +126,24 @@ test('le volume d’un décor et les listes de noms d’une race sortent, si cou
 
 test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
   const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
-  assert.deepEqual(sortirLeCorps(paquet), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
+  assert.deepEqual(sortirLeCorps(paquet, CORPS[0].cles), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])
   assert.deepEqual(paquet, { narratif: MARQUE, id: 'arene', scenes: MARQUE, label: 'L’Arène', worldMap: MARQUE })
+})
+
+test('les secteurs d’une ville sortent du paquet, et se lisent à leur place (#8044)', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    const source = cheminDuDepot('src/scenes/villes/batiments-du-reikland.json')
+    writeFileSync(join(racine, 'page.ts'), `export { default as ville } from ${JSON.stringify(source)};\n`)
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
+    const sortie = join(racine, 'dist')
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Ville', theme: 'gestion' })
+    assert.ok(!readFileSync(join(sortie, 'noyau.js'), 'utf8').concat(readFileSync(join(sortie, 'jeu.js'), 'utf8')).includes('emprises'))
+    const { ville } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    assert.deepEqual(ville, JSON.parse(readFileSync(source, 'utf8')))
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })
 
 test('une page dont l’entrée attend un paquet trop lourd ne se construit pas (#7810)', async () => {
@@ -249,4 +266,24 @@ test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque 
 test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
   assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+})
+
+test('les maisons d’un projet se dessinent à la construction, et un projet sans maison n’en porte aucune', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'maisons-servies-')), deposes = []
+  const servir = (scenes) => {
+    writeFileSync(join(racine, 'essai-projet.json'), JSON.stringify({ scenes }))
+    return maisonsServies(racine).transform.call({ emitFile: (f) => { deposes.push(f); return 'ref' } }, '', '/hotes/pions/maisonsServies.json')
+  }
+  try {
+    assert.equal(await servir([{ id: 'nue' }]), undefined)
+    assert.deepEqual(deposes, [])
+    const { scenes } = JSON.parse(readFileSync('projets/malepierre/malepierre-projet.json', 'utf8'))
+    const rue = scenes.find((s) => s.emprises?.length)
+    const { code } = await servir([rue])
+    assert.match(code, /ROLLUP_FILE_URL_ref/)
+    const [maisons] = JSON.parse(deposes[0].source)
+    assert.ok(Object.keys(maisons).length > 0 && Object.keys(maisons).length <= rue.emprises.length)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })

@@ -1,5 +1,4 @@
 import type { Scene, Emprise } from '../monde/scene';
-import { rectJouable } from '../monde/scene';
 import type { SceneRoofDefaults, ReliefDefaults } from '../../data/schemas/defs-scenes/scene';
 import { champ } from '../edition/formulaire';
 import { sitesDeLaPortee } from '../../data/schemas/grammaire/collection-cle';
@@ -20,7 +19,7 @@ import { rederiveRoofMasses } from './toitures';
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'integrite' | 'couvre' | 'groupes' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'meteo' | 'integrite' | 'couvre' | 'groupes' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {
@@ -85,21 +84,6 @@ export function renommeSceneDuProjet(projet: ProjetDEdition, de: string, vers: s
   const renommee = renameScene(scene, autres, vers);
   if (renommee === scene) return projet;
   return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, de, renommee), sitesVisantLaScene(projet, de, cat), renommee.id);
-}
-
-/** Ajoute une ancre de bataille vers la Scène de Round `sceneId`, à l'origine de la zone jouable (`rectJouable`). */
-export function addStation(scene: Scene, sceneId: string): Scene {
-  const { x, y } = rectJouable(scene);
-  return { ...scene, stations: [...(scene.stations ?? []), { sceneId, pos: { x, y } }] };
-}
-
-/** Retire l'ancre de bataille d'indice `i` ; la dernière retirée, le champ quitte le document. La scène telle quelle
- *  sans elle. */
-export function removeStation(scene: Scene, i: number): Scene {
-  const stations = scene.stations ?? [];
-  if (!(i in stations)) return scene;
-  const reste = stations.filter((_, j) => j !== i);
-  return champ(scene, 'stations', reste.length ? reste : undefined);
 }
 
 /** Pose la matière de la partie de relief `part`. */

@@ -7,6 +7,7 @@
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
+import { avecSesLocalisations, localisationsDeLaMutation } from '../engine/corruption';
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
@@ -18,11 +19,12 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { maladieDeclaree } from '../engine/passifsDeMaladie';
-import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
 import { shipOfCrew } from './monde/shipPostes';
@@ -39,6 +41,9 @@ import {
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
+import { cibleDeLaDotation } from '../data/schemas/catalogue/references';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import { gabaritDObjet } from '../engine/items/gabarit';
 import { identiteDeCiblage, libelleDePsy, libelleDeTalent, type NomDIndividu } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
@@ -72,7 +77,7 @@ import {
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { estNavire, isVehicle } from '../engine/coque';
 import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
-import { isEngin } from '../engine/structures';
+import { isEngin, isInanimate } from '../engine/structures';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, skillBaseValue, testValue, testValueParts, type TestDesigne } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -80,7 +85,7 @@ import { activeLoadout } from '../engine/items/lots';
 import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
 import { isWearable } from '../engine/items/port';
 import { itemLabel } from '../engine/items/don';
-import { qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
+import { modeleSu, qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { compteSesMunitions, libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
 import { trappingDuCatalogue } from '../engine/items/naissance';
@@ -92,6 +97,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
+import { profilDuPorteur } from '../engine/statblock';
 import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';
 import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
@@ -107,6 +113,7 @@ import {
   refLabel,
   skillInstanceLabel,
   sourceRefLabel,
+  trappingRefLabel,
 } from '../data/schemas/catalogue/libelles';
 import type { Accord } from '../data/schemas/grammaire/valeurs/motifs';
 import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
@@ -165,7 +172,7 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
    *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
-   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.643-651 */
+   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29 */
   etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
   /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
@@ -173,15 +180,15 @@ export interface PossessionDeLaFiche extends Renvoyable {
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
   /** Sa magie dort (`uneMagieDort`), et ce que le groupe sait de sa `cause` : une Particularité, une rune plus ancienne ; `null` :
-   *  éveillée, ou d'un objet non identifié sans cause connue. ADE II 04 l.159-172 ; DPG 33 l.37, l.43 */
+   *  éveillée, ou d'un objet non identifié sans cause connue. ADE II 21 l.159-172 ; DPG 33 l.37, l.43 */
   dort: { cause: string | null } | null;
   /** Ses runes naines, une entrée par exemplaire, et la minute où chacune fut gravée (`null` : plus ancienne que la partie) ;
    *  l'issue de son défaut révélé, `null` d'un défaut caché ou d'une rune qui n'en a pas ; aucune que le groupe ignore. DPG 33 l.9, l.37, l.51-60 */
   runes: (Renvoyable & { le: number | null; defaut: IssueDeDefaut | null })[];
-  /** Ses autres Qualités que le groupe connaît et que sa fiche du catalogue n'imprime pas. ADE II 04 l.41 */
+  /** Ses autres Qualités que le groupe connaît et que sa fiche du catalogue n'imprime pas. ADE II 21 l.41 */
   qualites: Renvoyable[];
   /** Ce qui reste à en apprendre (`resteAApprendre`) : l'objet est-il `identifie`, sa `magie` est-elle sentie, quelles Particularités le
-   *  groupe lui soupçonne ; `null` : plus rien. ADE II 04 l.43-52 ; LDB 10 l.336 */
+   *  groupe lui soupçonne ; `null` : plus rien. ADE II 21 l.43-52 ; LDB 10 l.334 */
   aApprendre: { identifie: boolean; magie: boolean; soupcons: Renvoyable[] } | null;
 }
 
@@ -193,6 +200,26 @@ export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.e
 export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
   entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
     ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
+
+/** L'icône de ce qu'une dotation donne, par la catégorie Codex de sa fiche ; un objet, celle de sa forme (`iconeDeLObjet`). */
+const ICONE_DE_LA_DOTATION: Readonly<Record<string, (id: string, cat: Catalogue) => string | undefined>> = {
+  creatures: () => 'scenario/bestiaire',
+  vehicles: (id, cat) => entreeDe('vehicles', id, cat)?.icon,
+  siegeEngines: (id, cat) => entreeDe('weaponGroups', groupeDeLArme(entreeDe('siegeEngines', id, cat) ?? {}, cat), cat)?.icon,
+  trappings: (id, cat) => iconeDeLObjet(gabaritDObjet(id, undefined, undefined, cat) ?? {}, cat),
+};
+
+/** Une dotation, objet ou possession, nommée à la fiche du Codex qu'elle désigne (`cibleDeLaDotation`). */
+export function renvoyableDeLaDotation(ref: TrappingRef, cat: Catalogue): Renvoyable {
+  const { category, id } = cibleDeLaDotation(ref) ?? { category: 'trappings', id: undefined };
+  return renvoyable(category, id, trappingRefLabel(ref, cat), cat);
+}
+
+/** Une dotation (`renvoyableDeLaDotation`) et son icône. */
+export function dotationEnVue(ref: TrappingRef, cat: Catalogue): Renvoyable & Pick<PossessionDeLaFiche, 'icone'> {
+  const cible = cibleDeLaDotation(ref);
+  return { ...renvoyableDeLaDotation(ref, cat), icone: (cible && ICONE_DE_LA_DOTATION[cible.category]?.(cible.id, cat)) ?? iconeDeLObjet({}, cat) };
+}
 
 /** Les mentions d'une nature (`mentionsParNature`) : sa nature, son libellé de rubrique, et chacune, son libellé et son
  *  nombre. */
@@ -213,7 +240,7 @@ export interface FicheDuPorteur {
   nom: PlayerText;
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
-  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
+  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 74 l.186-206 */
   conscience?: Renvoyable;
   /** Le navire qu'il tire (`tireLaCoque`). TOS 24 l.9 */
   tire?: string;
@@ -229,7 +256,7 @@ export interface FicheDuPorteur {
    *  et ce que son échec coûte. LDB 41 l.76 */
   gardes: (Renvoyable & { dieu: string; detail: string })[];
   /** Ce qu'il porte jusqu'à la fin de l'aventure (`effetsDeLAventure`) : ce qui le lui a donné, la cible contre qui vaut son jeton, et combien de
-   *  fois. LDB 23 l.209, l.218, l.244 ; AA 12 l.9, l.28, l.33 */
+   *  fois. LDB 23 l.207, l.216, l.242 ; AA 85 l.9, l.28, l.32 */
   aventure: (Renvoyable & { cible: PlayerText | null; fois: number })[];
   /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes ou qu'il est une coque, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
@@ -255,7 +282,7 @@ export interface FicheDuPorteur {
   prieres: EntreeDeLaFiche[];
   /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
    *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
-   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.97 */
+   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.95 */
   foi: {
     culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[];
     penitences: { id: string; libelle: string }[]; penitenceRouverteLe: number | null; dues: { leve: string; reste: number }[];
@@ -266,6 +293,8 @@ export interface FicheDuPorteur {
   /** La source du profil dont le porteur est l'instance (`sourceRefLabel`), renvoyée à son livre, `null` sans profil
    *  sourcé (un héros, un statbloc d'auteur). */
   source: Renvoyable | null;
+  /** Ce que le livre dit du profil dont il est l'instance (`profilDuPorteur`), en Markdown ; `null` sans texte. #2206 */
+  desc: string | null;
   /** La créature du bestiaire que désigne le porteur (`porteurDeFiche.ref`), `null` sans elle (un héros, un preset,
    *  un statbloc d'auteur). */
   profil: Renvoyable | null;
@@ -278,9 +307,15 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
-/** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
-const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
-  (c.spells ?? []).flatMap((id) => {
+/** Ce que dit de son espèce ou de lui le profil dont `c` est l'instance (`FicheDuPorteur.desc`). */
+function descriptionDuProfil(c: Combatant, cat: Catalogue): string | null {
+  const profil = profilDuPorteur(c.porteurDeFiche, cat);
+  return (profil && 'desc' in profil && profil.desc) || null;
+}
+
+/** Les Sorts que `c` connaît (`sortsConnus`), sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
+const entreesDeSorts = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
+  sortsConnus(c, cat).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.famille) === priere
       ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
@@ -318,9 +353,6 @@ const instance = (categorie: string, id: string | undefined, libelle: string, ca
 /** L'en-tête de la fiche : son porteur, sa carrière, ses Blessures et ses États, ce que la carte d'un héros montre. */
 export type EnTeteDeFiche = Pick<FicheDuPorteur, 'id' | 'nom' | 'carriere' | 'blessures' | 'etats'>;
 
-/** Le combattant `c` s'il a une fiche : un engin de siège, sans Blessures, n'en a pas. */
-const aUneFiche = (c: Combatant | undefined): c is Combatant => !!c && !isEngin(c);
-
 /** L'en-tête de la fiche du combattant `c`, lu sur lui, sous le nom `nom`. */
 const enTeteDuCombattant = (c: Combatant, nom: PlayerText, cat: Catalogue): EnTeteDeFiche => ({
   id: c.id,
@@ -350,7 +382,7 @@ export function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue):
   };
 }
 
-/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 09 l.450-471 */
+/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 74 l.186-206 */
 function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Renvoyable | undefined {
   const cat = catalogueDu(s);
   if (c.conscience === undefined || !estLeMJ(s) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
@@ -367,12 +399,12 @@ function navireTire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): string
   return s.vessel && possessionEnJeu(s, c.id) ? nomDuNavire(s.vessel, cat) : undefined;
 }
 
-/** La fiche du porteur `id`, `null` sans porteur ou pour un engin de siège (`ficheDuCombattant`). PUR. */
+/** La fiche du porteur `id`, `null` sans porteur. PUR. */
 export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
+  if (!c) return null;
   const cat = catalogueDu(s);
-  const fiche = c && ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
-  if (!c || !fiche) return null;
+  const fiche = ficheDuCombattant(c, nomDIndividu(s), cat, s.gameTime);
   const gestes = gestesDeLaDestinee(s, id);
   const prediction = c.destinee;
   const conscience = conscienceDuPorteur(s, c);
@@ -400,10 +432,10 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   };
 }
 
-/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour un engin de siège. PUR. */
+/** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui. PUR. */
 export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): EnTeteDeFiche | null {
   const c = porteurDeLaFiche(s, id);
-  return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
+  return c ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
 /** Les runes de l'objet `it` (`PossessionDeLaFiche.runes`). */
@@ -412,7 +444,7 @@ const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['r
 
 /** Les Qualités de l'objet `it` que dit sa ligne (`PossessionDeLaFiche.qualites`). */
 function qualitesDeLObjetSu(it: ItemInstance, cat: Catalogue): Renvoyable[] {
-  const fiche = it.nomTu === undefined ? entreeDe('trappings', it.trappingId, cat) : undefined;
+  const fiche = entreeDe('trappings', modeleSu(it), cat);
   const imprimees = fiche && qualitesImprimees(fiche);
   return qualitesSues(it).filter((q) => !imprimees?.has(q.id) && !entreeDe('qualities', q.id, cat)?.rune).map((q) => instance('qualities', q.id, qualityRefLabel(q, cat), cat));
 }
@@ -425,7 +457,7 @@ export const renvoyableDeLObjet = (x: Parameters<typeof renvoiDeLObjet>[0], libe
 
 /** L'accord du nom que montre `it` : celui de son objet du catalogue, ou de son genre d'artefact tant que son nom est tu ; le masculin hors du
  *  catalogue. */
-const accordDeLObjet = (it: ItemInstance, cat: Catalogue): Accord =>
+export const accordDeLObjet = (it: ItemInstance, cat: Catalogue): Accord =>
   (it.nomTu === undefined ? entreeDe('trappings', it.trappingId, cat) : entreeDe('artefacts', it.artefact?.id, cat))?.accord ?? 'masculin';
 
 /** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */
@@ -434,7 +466,7 @@ const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   return raison && ('id' in raison ? libelleDeLaCible(raison, cat) : humanizeSommeil(raison));
 };
 
-/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
+/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
 function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
   return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).filter((q) => !q.instance.tue).map((q) => {
@@ -452,8 +484,8 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
     return isWeaponActive(c, it.uid) ? { sorte: 'enMain' }
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
-          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
-            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, entreeDe('spells', id, cat)?.label ?? id, cat)) }
+          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : libelleDe('spells', it.sortLie, cat) }
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
               : null;
   };
 }
@@ -502,9 +534,8 @@ function effetsDeLAventure(c: Combatant, cat: Catalogue): FicheDuPorteur['aventu
   return [...parOrigine.values()];
 }
 
-/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour un engin de siège (`aUneFiche`). PUR. */
-export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur | null {
-  if (!aUneFiche(c)) return null;
+/** La fiche du combattant `c`, les individus que nomment ses Traits par `nom`. PUR. */
+export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus(), now = 0): FicheDuPorteur {
   const items = c.items ?? [], objets = trappingDuCatalogue(cat);
   const possessions: PossessionDeLaFiche[] = [];
   const empilables = new Map<string, PossessionDeLaFiche>();
@@ -556,7 +587,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     mouvementSansCharge: mouvementSansCharge(c, cat),
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     chargeSurLAgilite: malusDAgiliteDEncombrement(c, cat),
-    caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
+    caracteristiques: CHAR_KEYS.filter((cle) => !isInanimate(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: caracteristiqueAbsente(c, cle, cat) ? null : effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
@@ -567,7 +598,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       icone: iconeDeLObjet(w, cat),
       munitionManquante: w.type === 'distance' && compteSesMunitions(objets, c, w, cat) && !loadedAmmo(objets, c, w, cat) ? libelleMunitionRequise(objets, w, cat) ?? null : null,
     })),
-    ...(isVehicle(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
+    ...(isVehicle(c) || isEngin(c) ? { pieces: piecesDeLaCoque(c, cat) } : {}),
     armure: LOCALISATIONS_DE_COUP.flatMap((l) => {
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
@@ -576,7 +607,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
       ...psychologiesAcquises(c, cat).map((p) => ({ ...instance('psychologies', p.type, libelleDePsy(p.type, p.cible, nom, cat), cat), desc: entreeDe('psychologies', p.type, cat)?.desc ?? null })),
     ],
-    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
+    mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, avecSesLocalisations(m.label, localisationsDeLaMutation(m), c.bodyShape), cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),
       caracteristique: effectiveSkillCharKey(c, { skill: sk }, undefined, cat), avances: sk.advances,
@@ -585,12 +616,13 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
-    sorts: sortsConnus(c, false, cat),
-    prieres: sortsConnus(c, true, cat),
+    sorts: entreesDeSorts(c, false, cat),
+    prieres: entreesDeSorts(c, true, cat),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
     source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,
+    desc: descriptionDuProfil(c, cat),
     profil: creature ? renvoyable('creatures', creature.id, creature.label, cat) : null,
   };
 }

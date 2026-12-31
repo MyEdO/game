@@ -1,3 +1,5 @@
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { type CielDeMer, cielPose } from '../engine/ciel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { auStatut } from '../engine/auStatut.testkit';
 import { describe, it, expect, vi } from 'vitest';
@@ -159,7 +161,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
   });
 });
 
-describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.233-242)', () => {
+describe('les modificateurs de visibilité dans l’écran de jet (MDG 63 l.74-83)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
     uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
@@ -684,9 +686,9 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
 
   it('le jour de mer donne le cap, la cause de sa Progression, la panne, la variation de coque, le moral et l’eau même épuisée', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
-    const meteo = cat['sea-weather.json']!.table.entries[0];
+    const mer = cielPose(garanti(collectionDuCatalogue('weather', cat).find((s) => s.lieu?.id === 'mer'), 'mer', 'table de météo').entries[0]);
     const sea = {
-      meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
+      meteo: mer as CielDeMer,
       windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, humeur: 4, waterLitres: 0, daysLeft: 2,
       progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
@@ -755,7 +757,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     if (o.hemorragique) poserLEtat(anna, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
-      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });
+      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), meteo: { temps: { id: o.weather } } } } : {}) } as Partial<Jeu> });
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.jours ? { jours: o.jours } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();
@@ -882,7 +884,7 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
 
-  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.139-151, l.178-184 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
+  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.137-149, l.176-182 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
     const { banc, id } = bancDeLInterlude();
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
     banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
@@ -1157,7 +1159,7 @@ describe('un mort du groupe (`groupe.heros`)', () => {
   });
 });
 
-describe('la Distance d’une poursuite complexe (AA 10 l.310, l.346 ; MyEdO/game#451)', () => {
+describe('la Distance d’une poursuite complexe (AA 83 l.7, l.42 ; MyEdO/game#451)', () => {
   it('une jauge par poursuivi, face aux seuls poursuivants qui ne l’ont pas dépassé', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'poursuite-complexe': true }), cadence: 'manuel', desFixes: true });
     banc.setState({ party: ['Alix', 'Bruno'].map((n) => ({ ...heroDuDuel(), id: n, label: n })) });

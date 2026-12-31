@@ -32,7 +32,7 @@ export const voyage = {
   'tf.sansRencontre': 'Aucune rencontre',
   'tf.rencontreSurvenue': 'Rencontre !',
   'tf.problemeDeVehicule': 'Problème de véhicule ({vehicule}) : {label}.',
-  // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 7). Mêmes règles que
+  // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 26). Mêmes règles que
   // ci-dessus : titres d'étape en `step.*`, journal et verdicts de conséquence ici. ──
   'fleuve.titreDeLaJournee': 'Journée de descente',
   'fleuve.ventDuJour': 'Vent du jour : {force} ; vent relatif : {dir}.',
@@ -86,6 +86,7 @@ export const voyage = {
   'air.tenirLAir': 'Tenir l’air',
   'air.altitudePerdue': 'Altitude perdue',
   'fleuve.modificateurDeDerive': 'Dérive',
+  'fleuve.modificateurDesEaux': 'Eaux difficiles',
   'fleuve.modificateurHorsDeControle': 'Hors de contrôle',
   'fleuve.naufrageSansRedressement': "Le bateau n'est pas redressé et coule en {be} tours.",
   'fleuve.detailDuDeblayage': 'Dégager les débris (3d10 objets) : du temps perdu, mais la coque est épargnée.',
@@ -121,6 +122,7 @@ export const voyage = {
   'fleuve.malusDEncombrement': ' (malus −{total} Enc : {boat} bateau + {cargo} cargaison)',
   'recap.mer.cause.test': 'Progression au Test du jour.',
   'recap.mer.cause.manqueDeBras': "Progression au plancher de Manque de bras : aucun membre d'équipage apte.",
+  'recap.mer.deJour': 'Trop peu de bras pour voguer de nuit : la distance du jour est divisée par deux.',
   'recap.mer.cause.avaries': 'Les avaries du gréement empêchent le navire de se déplacer.',
   'recap.mer.cause.echoue': "Le navire reste échoué : aucune progression tant qu'il n'est pas dégagé.",
   'recap.mer.cause.remorque': 'Encalminé, une embarcation de bord remorque le navire à la rame.',
@@ -143,10 +145,6 @@ export const voyage = {
   'recap.air.altitude': 'Altitude : {altitude} pieds.',
   'recap.air.altitude.sol': 'L’appareil est posé.',
   'recap.mer.panne': 'Moteur immobilisé ~{minutes} min, {perdus} mille(s) perdu(s).',
-  'wm.cadenceCommandeMer': "Traversée COMMANDÉE : vous fixez le rythme et les ordres permanents ; les Tests d'équipage de routine (progression, orientation, entretien…) s'auto-résolvent et défilent au procès-verbal du jour. Seules les crises, les événements à choix, les embuscades et les urgences interrompent.",
-  'wm.cadenceJourParJourMer': "Cadence MANUELLE : chaque Test d'équipage de Navigation ouvre sa modale (jour par jour).",
-  'wm.cadenceCommandeFleuve': "Descente COMMANDÉE : les Tests de routine de l'embarcation (Navigation, Louvoyage, gréement, vent) s'auto-résolvent et défilent au procès-verbal du jour. Une journée qui porte un péril de rivière ou une décision s'ouvre en entier.",
-  'wm.cadenceJourParJourFleuve': "Cadence MANUELLE : chaque Test de la descente ouvre sa modale (jour par jour).",
   'wm.traverseeCommandee': 'Traversée commandée',
   'wm.descenteCommandee': 'Descente commandée',
   'wm.jourParJour': 'Jour par jour',
@@ -158,7 +156,6 @@ export const voyage = {
   'wm.restants': '{distance} restants.',
   'wm.auxPortes': 'le groupe est aux portes de {lieu}.',
   'wm.reprendre': 'Reprendre le voyage',
-  'wm.marcheForceeTitre': '{max} h de route par jour au lieu de {base} — Test de Résistance en fin de journée, ou État Exténué',
   'wm.heuresParJour': '({h} h/jour)',
   'wm.longueJourneeTitre': "Une monture voyage au pas jusqu'à 12 h sans repos ; au-delà de l'endurance de son allure (trot : Bonus d'Endurance en heures, galop : la moitié), la bête s'épuise — Incidents de monte.",
   'wm.longueJournee': 'Longue journée',
@@ -203,7 +200,7 @@ export const voyage = {
   'wm.departAvantAube': 'Route du jour faite : le groupe passe la nuit ici et part à l’aube.',
   'wm.dureeHeures': '≈ {duree}',
   'wm.dureeJours': '{jours} jours ({duree} de route/jour)',
-  // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.338/340/342). Le libellé
+  // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.336/338/340). Le libellé
   // du modificateur cumulatif et les libellés d'étape différée (Faim/Soif) sont du texte JOUEUR : ils
   // s'affichent sur la ligne de jet de la cascade de nuit, pas seulement au journal.
   'prov.faim': 'Faim',
@@ -220,7 +217,7 @@ export const voyage = {
   'prov.parched': '{name} a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.',
   'prov.dehydrating': '{name} se déshydrate : −10 à toutes les autres Caractéristiques.',
   'prov.quenched': '{name} se désaltère — les effets de la soif se dissipent.',
-  // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
+  // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.328/332, MDG 76 l.43). La
   // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂) et `rf.heat`.
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
@@ -234,7 +231,7 @@ export const voyage = {
   'exp.frozen': '{name} est transi — −10 {caracs}.',
   'exp.heatstruck': '{name} suffoque de chaleur — −10 {caracs}.',
   'exp.overwhelmed': '{name} est accablé — −10 {caracs}.',
-  // ── #1318 V8c₄ — MONTURES EN VOYAGE (`engine/mountTravel.ts`, `mt.*`, EDOC 07 l.142-174). Les
+  // ── #1318 V8c₄ — MONTURES EN VOYAGE (`engine/mountTravel.ts`, `mt.*`, EDOC 043 l.7-39). Les
   // libellés de Test viennent de la DONNÉE (`refLabel('skills', …)`) : « Chevaucher »/« Résistance »
   // écrits au call-site étaient des jumeaux de `skills.json`.
   'mt.allurePas': 'Pas',

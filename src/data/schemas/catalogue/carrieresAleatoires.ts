@@ -20,15 +20,15 @@ export const colonneDeCarrieres = (id: string | undefined, cat: Catalogue): Docu
     'colonne du Tableau des Classes et Carrières aléatoires',
   );
 
-/** MDG 09 l.9 */
+/** MDG 39 l.9 */
 export const portionDeLaColonne = (colonne: string | undefined, cat: Catalogue) =>
   collectionDuCatalogue('carrieresAleatoires', cat).find((d) => d.kind === 'portion' && colonne !== undefined && d.colonne?.id === colonne);
 
-/** MDG 09 l.9 */
+/** MDG 39 l.9 */
 export const porteurDuDeDeCarrieres = (d: TableDeCarrieres, cat: Catalogue) =>
   d.colonne !== undefined ? colonneDeCarrieres(d.colonne.id, cat) : d;
 
-/** LDB 05 l.210-214 ; MDG 09 l.9 */
+/** LDB 05 l.210-214 ; MDG 39 l.9 */
 export function tableDeCarrieres(
   colonne: string | undefined,
   avecPortion: boolean,
@@ -78,8 +78,8 @@ export function fermeeALaRace(e: EntreeARaces | undefined, speciesId: string | u
 const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalogue): boolean =>
   c !== undefined && ouvertParSaRegle(c, cat) && nommeLaRace(c, sp) && carriereSousLEdition(c.id, cat) !== undefined;
 
-/** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 07 l.9-23 ; Middenheim 09 l.57 ;
- *  AA 05 l.135-140 ; VDM 03 l.11 ; #1816 */
+/** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`. ADE I 40 l.9-23 ; Middenheim 54 l.11 ;
+ *  AA 24 l.23-28 ; VDM 14 l.11 ; #1816 */
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
   return collectionDuCatalogue('careers', cat)
     .filter((c) => c.aLaPlaceDe?.id === tiree
@@ -88,7 +88,7 @@ export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue):
     .map((c) => c.id);
 }
 
-/** AA 02 l.109-128 ; VDM 03 l.17-31 */
+/** AA 10 l.5-24 ; VDM 14 l.17-31 */
 export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): DocumentDeCarrieres<'variante'> | undefined {
   if (!colonneDeCarrieres(sp.refCareer?.id, cat).tableauDuLdb) return undefined;
   return collectionDuCatalogue('carrieresAleatoires', cat)
@@ -96,14 +96,14 @@ export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): Docu
 }
 
 /** La carrière tirée par `jet`, puis ses substitutions et celles de la carrière du premier lancer, chacune sous l'édition
- *  de la partie (`sousLEdition`). AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 ; CRB 013 l.9-13 ; DPG 20 l.739, l.834 */
+ *  de la partie (`sousLEdition`). AA 10 l.5-9 ; VDM 14 l.17-19 ; ADE I 40 l.9-23 ; CRB 013 l.9-13 ; DPG 20 l.739, l.834 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }, cat: Catalogue): string[] {
   const finale = jet.second && admiseAuTirage(entreeDe('careers', jet.second.id, cat), sp, cat) ? jet.second.id : jet.id;
   return [...new Set([finale, ...[finale, jet.id].flatMap((id) => substitutionsDe(id, sp, cat))].flatMap((id) => sousLEdition(id, cat)))];
 }
 
-/** Les carrières que tire `sp` ; aucune sans colonne (`horsDeLaCreation`). LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ;
- *  VDM 03 l.17-31 */
+/** Les carrières que tire `sp` ; aucune sans colonne (`horsDeLaCreation`). LDB 05 l.208-214 ; MDG 39 l.9 ; AA 10 l.5-24 ;
+ *  VDM 14 l.17-31 */
 export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Catalogue): CareerData[] {
   if (sp.refCareer === undefined) return [];
   const ids = new Set(tableDeCarrieres(sp.refCareer.id, avecPortion, cat).entries.flatMap(({ id }) => [

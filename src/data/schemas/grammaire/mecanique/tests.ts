@@ -7,7 +7,6 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { structureDuDomaine } from '../interne/domaine';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
@@ -40,11 +39,11 @@ import { conditionSurLaVue, conditionSchema, conditionDe } from './conditions';
 import type { Condition, ConditionDans } from './conditions';
 import { porteLaCondition } from './regimes';
 
-/** L'arme d'un Test, par son objet, par une Qualité qu'elle porte, ou par les deux. LDB 10 l.479 ; DPG 21 l.63 ; LRCC 21 l.39 */
-export const armeDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping').optional(), qualite: ref('quality').optional() })
+/** L'arme d'un Test, par son objet, par une Qualité qu'elle porte, ou par les deux. LDB 10 l.477 ; DPG 21 l.63 ; LRCC 21 l.39 */
+export const armeDuTestSchema = nommerChamps(z.strictObject({ objet: ref('trapping').optional(), qualite: ref('quality').optional() })
   .refine((a) => a.objet !== undefined || a.qualite !== undefined, 'Nommer l’objet ou la qualité de l’arme.'), {
   objet: { label: 'Objet' }, qualite: { label: 'Qualité' },
-}), { raison: 'seule la ligne « Tests » d’un Talent se borne à l’arme de son Test', ticket: 6817 });
+});
 
 /** Les champs d'une Source de revenu neuve : son id, son nom, ses Tests de gain, sans Difficulté (celle des Revenus vaut),
  *  et son Statut ; repris par les Sources des niveaux (`grammaire/etablissement.ts`). ADE3 06 l.40 */
@@ -57,7 +56,7 @@ export const champsDeSourceNeuve = {
 /** Une Source de revenu neuve (`champsDeSourceNeuve`). ADE3 14 l.37 */
 export const sourceNeuveSchema = nommerChamps(z.strictObject(champsDeSourceNeuve), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'nom', texte: { regime: 'designation' } }, tests: { label: 'Tests de gain' }, statut: { label: 'Statut' } });
 
-/** Le Test que demande un passif : amortir un coup d'arme. VDM 11 l.288 */
+/** Le Test que demande un passif : amortir un coup d'arme. VDM 69 l.50 */
 const testDUnPassifSchema = nommerChamps(jetSchema.required({ difficulty: true }).superRefine((v, ctx) => {
   nommerCeQueTesteLeJet(v, ctx);
 }), metaDesChamps(jetSchema, { exigees: true }));
@@ -77,11 +76,11 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...metaDeLAttenuation, amount: { label: 'Dégâts en moins', hint: 'Négatif : en plus' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, ...metaDuContre,
     test: { label: 'au prix d’un Test', hint: 'Absent : d’office' }, renvoi: { label: 'un coup à 0 Dégât est renvoyé' },
   })),
-  /** VDM 04 l.495 */
+  /** VDM 27 l.242 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
-  /** LDB 48 l.262 ; CRB 071 l.153 */
+  /** LDB 48 l.260 ; CRB 071 l.153 */
   variante('Sauvegarde', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('sauvegarde'), trait: traitInstanceSchema, contre: porteeDeLAttenuationSchema,
   }).superRefine((o, ctx) => {
@@ -100,7 +99,7 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
 /** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
- *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 */
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.623-635 ; VDM 27 l.183 */
 export const testDeReperageSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.shape,
   difficulty: difficultySchema,
@@ -136,9 +135,9 @@ export const champsDePorteeDuTest = {
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;
  *  ou un allié de son camp qui le voit ajoute son Niveau au DR de son premier Test de la Caractéristique `niveauAuDR`
- *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1085). */
+ *  réussi du Round, le plus haut porteur en vue seul (LDB 10 l.1081). */
 export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
-  structureDuDomaine(variante('Psychologie résistée', nommerChamps(z.strictObject({
+  variante('Psychologie résistée', nommerChamps(z.strictObject({
     kind: z.literal('resiste'),
     resiste: ref('psychology'),
     valideSi: conditionSurLaVue('Chef de guerre'),
@@ -146,20 +145,20 @@ export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
     kind: { label: 'type' },
     resiste: { label: 'Psychologie résistée' },
     valideSi: { label: 'Porteur apte si', hint: 'Condition lue sur le porteur (cible de la Condition)' },
-  })), { raison: 'la résistance que le Commandement d’un chef prête à ses alliés : seul le def des Talents la compose', ticket: 6165 }),
-  structureDuDomaine(variante('Niveau au DR', nommerChamps(z.strictObject({
+  })),
+  variante('Niveau au DR', nommerChamps(z.strictObject({
     kind: z.literal('niveauAuDR'),
     niveauAuDR: charKeySchema,
   }), {
     kind: { label: 'type' },
     niveauAuDR: { label: 'Niveau au DR du Test de', hint: 'La Caractéristique du Test des alliés qui voient le porteur, une fois par Round' },
-  })), { raison: 'le DR que le Niveau d’un chef prête aux alliés qui le voient : seul le def des Talents la compose', ticket: 6165 }),
+  })),
 ]);
 
 /** La Peur qu'une règle fait subir : son Indice, plus `parDRApresLePremier` par DR au-delà du premier, absent pour une Peur
  *  sans Test étendu ; son échéance ; `maison` trace une valeur que le livre ne chiffre pas. LDB 09 l.204, l.287 ;
  *  CRB 037 l.33 */
-export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const peurInfligeeSchema = nommerChamps(z.strictObject({
   indice: z.number().int().min(1).optional(),
   parDRApresLePremier: z.number().int().min(0).optional(),
   jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
@@ -169,12 +168,12 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   parDRApresLePremier: { label: 'Indice en plus par DR après le premier' },
   jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour,
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
-}), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
+});
 
 /** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
  *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
  *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
-export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const groupeDeSymptomesSchema = nommerChamps(z.strictObject({
   id: z.string(),
   price: moneySchema,
   difficulty: difficultySchema,
@@ -182,7 +181,7 @@ export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictO
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   price: { label: 'Prix d’un remède' },
   difficulty: { label: 'Difficulté du remède' },
-}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
+});
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
@@ -229,16 +228,16 @@ export const facilitationSchema = nommerChamps(z
     steps: z.number().optional(),
   }), { hasSkill: { label: "Compétence requise" }, hasTalent: { label: "Talent requis" , texte: { regime: "technique"} }, steps: { label: "Étape" } });
 
-/** Ce qu'une sortie d'État demande, hors son Test. EDOC 07 l.180-182 */
+/** Ce qu'une sortie d'État demande, hors son Test. EDOC 043 l.45-47 */
 export const exigenceDeSortieSchema = enumNomme({ sourceALArret: 'Celui qui le retient à l’arrêt', lameAPortee: 'Une lame à portée de main' });
 export const META_DE_L_EXIGENCE = { label: 'demande', hint: 'Ce qu’il faut pour tenter le Test ; absent : rien' };
 
-/** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 07 l.182 */
-export const autreSortieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** L'autre Test qui retire un État entier, au choix de qui le porte. EDOC 043 l.47 */
+export const autreSortieSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape, stake: z.string(), form: stakeFormSchema, exige: exigenceDeSortieSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }), stake: { label: 'enjeu', texte: { regime: 'designation' } }, form: { label: 'forme' }, exige: META_DE_L_EXIGENCE,
-}), { raison: 'le second Test qu’offre un État, que seule sa Guérison compose', ticket: 4884 });
+});
 
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
@@ -271,10 +270,10 @@ export function controlerLeTestVise({ skill, characteristic, menace, sauf }: Tes
 /** La décision authorée du Test de flux et du Test étendu, lue par `resoudreFlowTest`. */
 export const decisionDuTestSchema = nommerChamps(z.strictObject({
   easierIf: facilitationSchema.optional(),
-  /** MDG 15 l.156, l.172 */
+  /** MDG 79 l.77, l.93 */
   when: conditionSchema.optional(),
   /** La première ligne dont la Condition est vraie fixe la Difficulté (`difficulty`), ou la décale de `crans` depuis la
-   *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.197 */
+   *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.195 */
   difficultyBy: z.array(z.union([
     nommerChamps(z.strictObject({ when: conditionSchema, difficulty: difficultySchema }), { when: { label: "condition" }, difficulty: { label: "difficulté"  } }),
     nommerChamps(z.strictObject({ when: conditionSchema, crans: z.number().int().refine((n) => n !== 0, 'un décalage de zéro cran ne change rien.') }), { when: { label: "condition" }, crans: { label: "crans de Difficulté" } }),
@@ -305,12 +304,12 @@ const modificateurDuTestSchema = nommerChamps(z.strictObject({
   ...champsDuModificateur,
 }), metaDuModificateur);
 
-/** Test OPPOSÉ d'un Test de donnée, au combat : l'adversaire est celui qui déclenche le Test. LDB 62 l.235 */
+/** Test OPPOSÉ d'un Test de donnée, au combat : l'adversaire est celui qui déclenche le Test. LDB 62 l.233 */
 const champsDeLOpposition = {
   attacker: charKeySchema,
   attackerSkill: refOuSpec('skill').optional(),
   attackerLabel: z.string().optional(),
-  /** LDB 62 l.235, l.280 ; LDB 12 l.160 */
+  /** LDB 62 l.233, l.278 ; LDB 12 l.160 */
   defenderMustWin: z.boolean().optional(),
   /** La valeur contre laquelle le Test s'oppose, au lieu de celle de la fiche de l'attaquant (`ligneDeLOpposition`). TT 11 l.224 */
   value: z.number().int().positive().optional(),
@@ -347,7 +346,7 @@ const champsDuTestAvantLaDecision = {
   ...jetSchema.shape,
   /** LDB 18 */
   sense: senseSchema.optional(),
-  /** MDG 15 l.138 */
+  /** MDG 79 l.59 */
   crewTestType: idDe('crewTestType').optional(),
   drRequis: z.number().optional(),
   label: z.string().optional(),
@@ -358,7 +357,7 @@ const champsDuTestAvantLaDecision = {
   vsStatus: statutSchema.optional(),
   /** LDB 08 l.46/50. */
   avisSurLeStatut: enumNomme({ favorable: 'Favorable', hostile: 'Hostile' }).optional(),
-  /** MSRC 15 l.160-170 */
+  /** MSRC 52 l.19-29 */
   vsCapricieux: z.boolean().optional(),
 };
 
@@ -368,9 +367,9 @@ const champsDuTestApresLaDecision = {
    *  dialogue : soutenable ; effet déclenché / consommable : non soutenable) ; `true` = jamais
    *  soutenable ; `false` = soutenable malgré la voie (Test de soin d'un nécessaire). */
   noSupport: z.boolean().optional(),
-  /** Tag MENACE du talent « Résistance (Menace) » (LDB 10 l.1016-1020). */
+  /** Tag MENACE du talent « Résistance (Menace) » (LDB 10 l.1012-1016). */
   menace: menaceSchema.optional(),
-  /** Le contexte du Test, qui borne un `testMod`. CRB 021 l.612 ; ADE II 04 l.483 */
+  /** Le contexte du Test, qui borne un `testMod`. CRB 021 l.612 ; ADE II 21 l.481 */
   contexte: contexteDeTestSchema.optional(),
 };
 
@@ -435,7 +434,7 @@ export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown },
 
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`MondeEnLecture.savoirs`). EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  (`MondeEnLecture.savoirs`). EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
   duTrajet: z.literal(true).optional(),
@@ -447,8 +446,8 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
 }), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
 
 /** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
- *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 08 l.27 ;
- *  ZI 13 l.314 ; LDB 12 l.195 */
+ *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
+ *  ZI 46 l.64 ; LDB 12 l.195 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 
@@ -464,7 +463,7 @@ function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 }
 
 /** Le DR requis (`drRequis`) : celui d'un Test simple, jamais d'un Test opposé (`opposed`), que la comparaison des DR
- *  tranche. LDB 12 l.160 ; ZI 02 l.176 */
+ *  tranche. LDB 12 l.160 ; ZI 13 l.51 */
 function tranchePlutotQueSeuil(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.opposed !== undefined && v.drRequis !== undefined) ctx.addIssue({ code: 'custom', path: ['drRequis'], message: '`drRequis` : un Test opposé se tranche par la comparaison des DR (`opposed`), jamais par un DR requis.' });
   if (v.contre !== undefined && (v.opposed !== undefined || v.drRequis !== undefined)) ctx.addIssue({ code: 'custom', path: ['contre'], message: '`contre` : l’Incantation fixe le DR à battre ; retirer `opposed` et `drRequis`.' });
@@ -480,7 +479,7 @@ function jetteSansOpposition(v: Readonly<Record<string, unknown>>, ctx: z.Refine
 /** Les champs qu'exclut le Test que jette l'interlocuteur du dialogue : chacun désigne un autre jeteur, ou lui laisse un choix. */
 const CHAMPS_SANS_INTERLOCUTEUR = ['crewTestType', 'testeur', 'ou', 'opposed'] as const;
 
-/** Le Test de l'interlocuteur (`interlocuteur`) : sans aucun champ de `CHAMPS_SANS_INTERLOCUTEUR`. ADE II 04 l.498 */
+/** Le Test de l'interlocuteur (`interlocuteur`) : sans aucun champ de `CHAMPS_SANS_INTERLOCUTEUR`. ADE II 21 l.496 */
 function jetteParLInterlocuteur(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.interlocuteur === undefined) return;
   for (const champ of CHAMPS_SANS_INTERLOCUTEUR)
@@ -504,7 +503,7 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
   if (v.regarde !== undefined && v.sense !== 'vue') ctx.addIssue({ code: 'custom', path: ['regarde'], message: '`regarde` : les cases regardées sont celles d’un Test à la vue (`sense: \'vue\'`).' });
 }
 
-/** Les DR que le jeteur ajoute à son Test, opposé ou non, chacun sous sa Condition. LDB 62 l.280 ; CRB 086 l.272 ; DSLF 060 ; TOS 29 */
+/** Les DR que le jeteur ajoute à son Test, opposé ou non, chacun sous sa Condition. LDB 62 l.278 ; CRB 086 l.272 ; DSLF 060 ; TOS 29 */
 export const champsDuDRAjoute = {
   drAjoutes: z.array(nommerChamps(z.strictObject({ when: conditionDuTestSchema.optional(), dr: z.number().int(), label: z.string().min(1).optional() }), { when: { label: 'condition' }, dr: { label: 'DR' }, label: { label: 'nom', texte: { regime: 'designation' } } })).min(1).optional(),
 };
@@ -512,7 +511,7 @@ export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { drAjoute
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et les marqueurs `argDifficulty` (LDB 85 l.423-425) et `argGroup`, le Groupe qui
- *  le tente (ADE II 04 l.267, l.270), que `avecLArgument` (`engine/flowCore.ts`) remplace AVANT elle. */
+ *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/flowCore.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(), argGroup: z.literal(true).optional(),
   ...champsDuDRAjoute,
@@ -543,7 +542,7 @@ export const flowTestAVoiesSchema = testDeDonnee(
 
 /** Le Test de flux que son auteur, la monture de la cible ou les gens à son bord peuvent jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
  *  qu'il n'a pas à jeter sous sa Condition ; `parPion` : il se refait pour chacun des pions de cet État que la cible porte.
- *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; MDG 04 l.150 ; #7491 */
+ *  CRB 071 l.408 ; VDM 39 l.162 ; SWC 05 l.125 ; TOS 28 l.107 ; MDG 21 l.39 ; #7491 */
 export const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
   {
@@ -561,20 +560,20 @@ export const flowTestAJeteurSchema = testDeDonnee(
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
- *  branche portée par lui, tous encore, la branche jouée au DR du nombre de réussites, ou l'échec porté par le premier qui échoue. EDOC 08 l.227 ;
+ *  branche portée par lui, tous encore, la branche jouée au DR du nombre de réussites, ou l'échec porté par le premier qui échoue. EDOC 054 l.48 ;
  *  Lustria 83 l.114-127 ; LSS 35 l.77 ; DSLF 114 l.73 */
 const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites', premierEchec: 'réussi si tous réussissent, l’échec au premier qui échoue' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
-/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi, ce que lui seul regarde et ce qui s'oppose. */
+/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
 function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.chacun === undefined) return;
-  for (const champ of ['testeur', 'regarde', 'opposed'])
+  for (const champ of ['testeur', 'regarde'])
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test que chaque héros fait : \`chacun\` exclut \`${champ}\`.` });
 }
 
 /** Le Test SECRET : tiré par le noyau sans fenêtre, sans influence et sans événement, une ligne « jet caché » au journal
- *  (`jouerLeTestSecret`, `noyau/effets/testDuFlux.ts`). LDB 23 l.118 ; CRB 048 l.90 */
+ *  (`jouerLeTestSecret`, `noyau/effets/testDuFlux.ts`). LDB 23 l.116 ; CRB 048 l.90 */
 const champsDuTestSecret = { secret: z.literal(true).optional() };
 const metaDuTestSecret: MetaDesChamps<typeof champsDuTestSecret> = { secret: { label: 'jet caché', hint: 'Le jeu tire le Test sans rien montrer du dé ni de l’issue' } };
 /** Les champs qu'un Test secret exclut : ce qui demande un choix, un autre jeteur ou un dé de plus. */
@@ -586,7 +585,7 @@ function seTireEnSecret(v: Readonly<Record<string, unknown>>, ctx: z.RefinementC
 }
 
 /** Le Test de flux de la famille que `runFlow` joue (`REGIMES_DE_SCENE`) : `chacun`, chaque héros vivant admis par sa
- *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 08 l.227 ; Lustria 83 l.117 */
+ *  `when` fait le Test (étape à participants), sur sa meilleure voie. EDOC 054 l.48 ; Lustria 83 l.117 */
 export const flowTestDeSceneSchema = testDeDonnee(
   stakeRefSchema,
   { ...ajoutDuTestDeFlux, ...champsDuTestDeChacun, ...champsDesVoies },
@@ -602,7 +601,7 @@ export const testFixeAVoiesSchema = testDeDonnee(stakeRefSchema, champsDesVoies,
 
 const metaDuTestFixe = metaDesChamps(testFixeSchema, { exigees: true });
 
-/** Test fixe d'équipage dont la cadence pose l'enjeu : son type déclare ses heures par Test (MDG 14 l.100). */
+/** Test fixe d'équipage dont la cadence pose l'enjeu : son type déclare ses heures par Test (MDG 73 l.45). */
 export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
   crewTestType: idDe('crewTestType', 'heuresParTest'),
   difficulty: testFixeSchema.shape.difficulty.unwrap(),
@@ -624,7 +623,7 @@ export const testDeSceneSansVoiesSchema = testDeDonnee(authoredStakeSchema, ajou
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur ; ses voies au choix (`champsDesVoies`) ; les
  *  cases qu'il examine à la vue (`regarde`), dont l'éclairage pour chaque testeur pose ses sources ; ou l'interlocuteur du
  *  dialogue, qui le jette à la place des héros (`interlocuteur`) ; son opposition nomme la
- *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 04 l.498 */
+ *  créature qui jette pour l'autre camp (`opposeHorsCombatSchema`). CRB 024 l.31 ; ADE II 21 l.496 */
 export const testDeSceneSchema = testDeDonnee(
   authoredStakeSchema,
   { ...ajoutDuTestDeScene, ...champsDuTestDeChacun, ...champsDesVoies, ...champsDuTestSecret, regarde: z.array(ptSchema).min(1).optional(), interlocuteur: z.literal(true).optional() },
@@ -650,14 +649,14 @@ function exigerDuTest(...champs: readonly ChampExigibleDuTest[]) {
 
 /** Le `porteur` dont le Test FIXE (`testFixeSchema`) exige les `champs` (`exigerDuTest`), sa sortie resserrée d'autant
  *  (`JetFixe`, `engine/flowCore.ts`) : le prédicat ne se joue que sur un porteur sans faute. Le porteur est un nœud qui
- *  compose `testFixeSchema` sous `test`, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
+ *  compose `testFixeSchema` sous `test`, facultatif s'il le déclare tel, ou l'entrée d'un document (`affinerEntree`) dont le schéma le compose. */
 export function porteurDeTestFixe<S extends z.ZodType<object>, const K extends ChampExigibleDuTest>(porteur: S, ...champs: readonly K[]) {
   type Sortie = z.output<S>;
-  type Test = z.output<typeof testFixeSchema>;
+  type Exige = Required<Pick<z.output<typeof testFixeSchema>, K>>;
   const fixe = porteur.superRefine(exigerDuTest(...champs)).refine(
-    (v: Sortie): v is Sortie & { test: Required<Pick<Test, K>> } => {
+    (v: Sortie): v is Sortie & (Sortie extends { test: unknown } ? { test: Exige } : { test?: Exige }) => {
       const test: unknown = Reflect.get(v, 'test');
-      return estObjet(test) && champs.every((c) => test[c] !== undefined);
+      return test === undefined || estObjet(test) && champs.every((c) => test[c] !== undefined);
     },
     { when: (p) => p.issues.length === 0 },
   );
@@ -684,10 +683,11 @@ function declarerTestFixe<N extends z.ZodType>(porteur: N, champs: readonly Cham
 export const declarationDeTestFixe = (noeud: unknown): TestFixe | undefined =>
   typeof noeud === 'object' && noeud !== null ? TESTS_FIXES.get(noeud) : undefined;
 
-/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
-export const deplacementDuVortexSchema = structureDuDomaine(marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema }), 'difficulty'), {
+/** Ce qui déplace un vortex à son Tableau de mouvements (`deplacementDuVortex`) : sa distance et son Test de trajectoire ; sans Test,
+ *  il part toujours vers le cap choisi. VDM 10 l.78-82 ; LRCC 23 l.171 */
+export const deplacementDuVortexSchema = marquerProduit(nommerChamps(porteurDeTestFixe(z.strictObject({ distance: diceSpecSchema, test: testFixeSchema.optional() }), 'difficulty'), {
   distance: { label: 'distance de chaque déplacement (m)' }, test: { label: 'Test de trajectoire' },
-}), 'deplacementDuVortexSchema', 'deplacement'), { raison: 'le déplacement des vortex, que seul leur Tableau de mouvements porte', ticket: 5725 });
+}), 'deplacementDuVortexSchema', 'deplacement');
 
 /** Options de `noeudTest` — ce qu'un document RESSERRE sur le nœud partagé, jamais un spread. */
 export interface OptionsNoeudTest {

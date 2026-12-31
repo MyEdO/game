@@ -10,7 +10,7 @@ import { positionPosee } from '../spawn';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
 import { distanceDeContact } from '../footprint';
-import { distanceDeCombat } from '../lineOfSight';
+import { distanceDeCombat, type VoileDeVue } from '../lineOfSight';
 import { occupants } from '../combatGeometry';
 import {
   combatGeomOfList,
@@ -59,9 +59,9 @@ export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
 }
-/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent. LDB 14 l.175-187 */
-const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue): number =>
-  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat);
+/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent, sous `voile`. LDB 14 l.173-185 */
+const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue, voile?: VoileDeVue): number =>
+  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat, voile);
 /** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
 export const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
@@ -111,19 +111,19 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
 }
 /** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.433 */
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 57 l.197 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
     .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
 }
-/** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
+/** Les combattants que lit le Surnombre d'une décision (LDB 14 l.108) : ceux de la bataille, à défaut l'escouade et
  *  les adversaires. */
 export function combattantsDeLaDecision(input: EnemyTurnInput): readonly Combatant[] {
   return input.combatants ?? [...(input.squad ?? []), ...adversairesDe(input).filter((c) => campOf(c) !== campOf(input.enemy))];
 }
 /** Les Rounds de feu dont la pilote laisse la marge à sa coque avant de lâcher les armes. */
 const ROUNDS_DE_FEU_TENUS = 3;
-/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.586 ;
+/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 68 l.24 ;
  *  EER 014 l.68, l.79 */
 export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Catalogue): boolean {
   const coque = shipOfCrew(combattants, c.id);
@@ -140,7 +140,7 @@ export interface ContexteDeLaFrappe {
   environ?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
 /** Les modificateurs que lit l'estimation de la frappe d'`arme` de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
+ *  en mêlée, Surnombre compris (LDB 14 l.108) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
  *  de viser qui l'est (`mountedAttackMods`). */
 export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
   return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, arme, tir, cat);
@@ -183,17 +183,17 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
-  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat) } : undefined;
+  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat, input.voile) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */
 export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
   spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
- *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
+ *  d'une Prière (`castInfoIsPrayer`), celle qu'il tient, le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
  *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.71 */
 export function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[], sansTestDeGrimpe: boolean): boolean {
-  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
+  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource' || a.kind === 'prier') return true;
   if (a.kind === 'franchir') return a.geste === 'enjamber' || sansTestDeGrimpe;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
   const sp = sortDeLAction(spells, a);

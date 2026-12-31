@@ -1,6 +1,6 @@
 /**
  * La réparation, un fait (#4574, #6952) : réparer un objet chez l'artisan dit la dépense par le fait `argent` du
- * porteur, puis l'objet remis en état par le fait `objet` `reparee`. LDB 62 l.135 ; LDB 63 l.64
+ * porteur, puis l'objet remis en état par le fait `objet` `reparee`. LDB 62 l.133 ; LDB 63 l.62
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -21,7 +21,7 @@ const catalogue = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   ...LIVRE_DU_PERSONNAGE,
   'reglesOptionnelles.json': [...LIVRE_DE_SCENE['reglesOptionnelles.json'],
-    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', ref: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false }],
+    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: 'bourse', type: 'trappings', label: 'Bourse de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, price: null, qualities: [], source,
   }, {
@@ -29,12 +29,12 @@ const catalogue = catalogueDeTest({
     qualities: [], price: { gold: 0, silver: 0, brass: 1200 }, source, damage: { plusBF: true, flat: 4 },
   }],
   'calendarMonths.json': MOIS_DE_FIXTURE,
-  'weather.json': { id: 'weather', type: 'weather', label: 'Météo de fixture', physicalTestChars: [], conditions: [], temperatures: [],
-    saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }]) },
+  'weather.json': { id: 'weather', type: 'weather', label: 'Météo de fixture', physicalTestChars: [], conditions: [], temperatures: [], precipitations: [], visibilites: [], vents: [],
+    saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: 'beau' } }]) },
   'merchants.json': [{ id: 'artisan-de-fixture', type: 'merchants', label: 'Artisan de fixture', categorie: { categories: ['melee'] }, resaleRate: 0.5, bargainSkill: 45 }],
 });
 
-describe('marchand.reparer dit la dépense et l’objet remis en état par leurs faits (LDB 62 l.135)', () => {
+describe('marchand.reparer dit la dépense et l’objet remis en état par leurs faits (LDB 62 l.133)', () => {
   it('lame au prix de fixture de 1200 sous, 1 Dégât : argent −120 sous, puis objet réparé', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const lame = { uid: 'l1', trappingId: 'lame-de-fixture', label: fixtureText('Lame de fixture'), kind: 'melee', damage: { plusBF: true, flat: 4 },

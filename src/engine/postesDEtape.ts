@@ -1,6 +1,6 @@
 /**
  * Les POSTES d'une Étape de voyage, calculs PURS : le poste que tient un héros, l'issue agrégée de ceux d'une Étape, et qui tient d'office
- * quoi, en route comme au camp. EDOC 08 l.131 ; DSLF 116 l.5-13 ; DSLF 118 l.23
+ * quoi, en route comme au camp. EDOC 053 l.5 ; DSLF 116 l.5-13 ; DSLF 118 l.23
  */
 import { type Combatant, sommeDesModificateursDR } from './types';
 import type { Flow } from './flowCore';
@@ -13,7 +13,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDesEffets } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
-import { forageYield, type Fourrage, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { forageYield, type Fourrage, type ProfilDeVoyage, type Weather } from './travelStages';
+import { degreDuCiel } from './ciel';
 import { garanti } from '../lib/garanti';
 import {
   type StageOutcome,
@@ -29,17 +30,17 @@ import {
 
 // ── Postes d'une Étape : héros → 1 Activité, ou deux jumelles (`StagePosting.jumeau`) ; un poste a 0..N titulaires ──
 
-/** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
+/** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 053 l.5) :
  *  - `gate` : un SEUL succès suffit à tout le groupe (Plein air, Aux aguets, Trouver un abri, Récupérer au camp) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185) ;
+ *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 053 l.35 ; LDB 12 l.170-185) ;
  *  - `revers` : un SEUL échec qui la porte la vaut à tout le groupe (guet raté, Lustria 83 l.80) ;
  *  - `meilleur` : la meilleure issue de l'Étape vaut seule, réussie ou non (Naviguer, DSLF 118 l.23 ; Camper, DSLF 119 l.33 ; Cuisiner, DSLF 119 l.7) ;
  *  - `unanime` : elle ne vaut que si tous les voyageurs la tiennent, réussie ou non (Hâte, DSLF 118 l.11). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'extended' | 'revers' | 'meilleur' | 'unanime';
 
 /** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
- *  poste. EDOC 08 l.153, l.172, l.176 */
+ *  poste. EDOC 053 l.27, l.46, l.50 */
 export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
@@ -158,7 +159,7 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[], voyag
 export const pireConsequence = (def: Pick<ActivityDef, 'issues'>): Flow | undefined =>
   maxBy((def.issues ?? []).filter((b) => b.on === 'echec' && b.consequence), (b) => -(b.drMax ?? Infinity))?.item.consequence;
 
-/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
+/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 053 l.31 ; LSS 36 l.21 */
 export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
 
 /** L'une des Activités aux issues `results` a trouvé un abri aux voyageurs de l'Étape. PUR. Lustria 83 l.72 */
@@ -199,7 +200,7 @@ function epuisePourDeBon(def: ActivityDef, cat: Catalogue): boolean {
 
 /** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
  *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
- *  de `travelRole`. EDOC 8 l.131 ; Lustria 83 l.66-68. PUR. */
+ *  de `travelRole`. EDOC 053 l.5 ; Lustria 83 l.66-68. PUR. */
 export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
   const m = meilleureActivite(hero, activites, cat);
   const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < CIBLE_DU_ROLE_EPUISANT;
@@ -207,7 +208,7 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
 }
 
 /** Les bouches que nourrit la moindre réussite de l'Activité `def` qui en nourrit : de justesse, sinon à 1 DR ; 0 hors d'un
- *  fourrage. PUR. LDB 09 l.562-564 ; DSLF 118 l.7, l.15 */
+ *  fourrage. PUR. LDB 09 l.560-562 ; DSLF 118 l.7, l.15 */
 const bouchesNourries = (def: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'> | undefined, cat: Catalogue): number => {
   if (!def?.fourrage) return 0;
   const f = fourrageDe(def);
@@ -309,10 +310,10 @@ export function stageAssignmentFromRoles(party: Combatant[], activites: readonly
 
 /** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune, hors
  *  celles dont l'issue vaut au bilan (`issueDuBilan`) ;
- *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 ;
+ *  hors celles que le temps `temps` de l'Étape ferme, ou les seules qu'il admet. PUR. EDOC 053 l.5 ; LSS 36 l.7, l.39 ;
  *  Lustria 83 l.60, l.68 */
 export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
-  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : weatherCondition(temps, cat);
+  const { activitesFermees: fermees = [], activitesSeules: seules } = temps === undefined ? {} : degreDuCiel('temps', temps, cat);
   const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
   return activitiesFor('voyage', cat).filter((def) => profils.some(({ activites }) => (activites ? nommee(activites, def.id) : !issueDuBilan(def))) && !nommee(fermees, def.id) && (!seules || nommee(seules, def.id)));
 }

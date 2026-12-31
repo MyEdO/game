@@ -43,7 +43,7 @@ export function heros4e(carriere: string, graine: number, xp: number, createHero
   return { c: { ...c, xp }, espece: libelleDEspece(c, composerLeJeu(JEU_DU_ROGUELITE.composition)), expeditions: 0, victoires: 0 };
 }
 
-/** VDM 05 l.84. */
+/** VDM 30 l.36. */
 export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: CreerHeros4e): Heros {
   const h = heros4e('alchimiste', 3, 10_000, createHero);
   const c = h.c;

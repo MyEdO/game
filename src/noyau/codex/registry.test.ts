@@ -243,7 +243,7 @@ describe('Codex registry — statbloc bestiaire compact', () => {
     expect(withTraits.statblock!.traits.every((r) => r.t === 'ref' && r.category === 'traits')).toBe(true);
   });
 
-  // LDB 10 l.943 ; LDB 85 l.393-398
+  // LDB 10 l.939 ; LDB 85 l.393-398
   const talent = 'talent-petite-taille-de-fixture';
   const source = { book: 'livre-de-base', page: 1 } as const;
   const catalogueDeTaille = catalogueDeTest({
@@ -266,7 +266,7 @@ describe('Codex registry — statbloc bestiaire compact', () => {
   });
 });
 
-describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
+describe('Codex registry — Bataille de masse (ADE II 26-29, #148)', () => {
   it('les cinq tables de bataille et les fiches d’engin sont éditables au Codex', () => {
     const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'massBattleTravaux', 'siegeEngines'];
     for (const key of keys) {
@@ -321,8 +321,8 @@ describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
   });
 });
 
-describe('Codex registry — demeures célestes (ADE II 03)', () => {
-  it('chaque demeure porte sa bande imprimée, sans dé : aucune ne se tire (l.504-512, l.514)', () => {
+describe('Codex registry — demeures célestes (ADE II 20)', () => {
+  it('chaque demeure porte sa bande imprimée, sans dé : aucune ne se tire (ADE II 20 l.98-106, ADE II 20 l.108)', () => {
     expect(categoryByKey('celestialHouses')!.items.map((i) => i.sub)).toEqual(['1–2', '3–4', '5–6', '7–8', '9–10']);
   });
 });
@@ -355,7 +355,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
     expect(traumaSec.rows.every((r) => r.t === 'ref' && r.category === 'traumas')).toBe(true);
   });
 
-  it('une jauge à paliers les montre tous sur sa fiche, chacun sous son libellé et sa prose (MDG 14 l.187-202)', () => {
+  it('une jauge à paliers les montre tous sur sa fiche, chacun sous son libellé et sa prose (MDG 74 l.56-71)', () => {
     const jauges = collectionDuCatalogue('jauges', catalogueDuProcessus()).filter((j) => j.paliers);
     expect(jauges.length).toBeGreaterThan(0);
     for (const j of jauges) {
@@ -381,16 +381,16 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   it('un Critique de navire (Coque) porte son effet immédiat (ops) ET son Test d’équipage (échec) en sections', () => {
     const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const barreAbimee = items.find((i) => i.id === 'barre-abimee');
-    expect(barreAbimee, 'Barre abîmée (coque, MDG 13)').toBeTruthy();
+    expect(barreAbimee, 'Barre abîmée (coque, MDG 70)').toBeTruthy();
     expect(barreAbimee!.sub).toBe('1d10 2');
     const coqueDegradee = items.find((i) => i.id === 'coque-degradee')!;
     expect(coqueDegradee.meta?.find((f) => f.label === 'Éclats (Indice)')?.value).toBe('4');
   });
 
-  it('un Critique fluvial (Gréement) porte son effet immédiat + son coup à l’équipage, jet NOMMÉ jusqu’à la Caractéristique (MSRC 07 l.78)', () => {
+  it('un Critique fluvial (Gréement) porte son effet immédiat + son coup à l’équipage, jet NOMMÉ jusqu’à la Caractéristique (MSRC 29 l.35)', () => {
     const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const g = items.find((i) => i.id === 'greement-fluvial')!;
-    expect(g, 'Gréement (fluvial, MSRC 07)').toBeTruthy();
+    expect(g, 'Gréement (fluvial, MSRC 26)').toBeTruthy();
     expect(g.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
     const coupSec = g.sections?.find((s) => s.title === 'Coup à l’équipage');
     expect(coupSec, 'section Coup à l’équipage').toBeTruthy();
@@ -398,12 +398,12 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     // s'affiche plus « Automatique (aucun Test) », ce que la lecture par `crewTest.skill` faisait.
     expect(coupSec!.rows.some((r) => r.t === 'kv' && r.k === 'Jet' && r.v === 'Initiative Intermédiaire (+0)')).toBe(true);
     // La CIBLE est une réf de catalogue : le Codex rend le `label` de la station, jamais un ternaire
-    // codé en dur (MSRC 07 l.78 « Toute personne présente sur le pont » → station `pont`).
+    // codé en dur (MSRC 29 l.35 « Toute personne présente sur le pont » → station `pont`).
     expect(coupSec!.rows.some((r) => r.t === 'kv' && r.k === 'Cible' && r.v === 'Pont')).toBe(true);
     expect(g.sections?.some((s) => s.title === 'Conséquence (échec du Test)')).toBe(true);
   });
 
-  it('un coup à l’équipage SANS jet (Rames fluviales, MSRC 07 l.82) s’annonce automatique et porte une conséquence CERTAINE', () => {
+  it('un coup à l’équipage SANS jet (Rames fluviales, MSRC 29 l.39) s’annonce automatique et porte une conséquence CERTAINE', () => {
     const items = categoryByKey('rangeesDeCritiqueDeCoque')!.items;
     const rames = items.find((i) => i.id === 'rames-fluvial')!;
     const coupSec = rames.sections?.find((s) => s.title === 'Coup à l’équipage');
@@ -420,14 +420,14 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(coque.sections?.some((s) => s.title === 'Effet immédiat')).toBe(true);
   });
 
-  it('un Facteur d’Humeur de Manann (MDG 15) affiche son effet signé (Nd10 + constante)', () => {
+  it('un Facteur d’Humeur de Manann (MDG 79) affiche son effet signé (Nd10 + constante)', () => {
     const jauge = categoryByKey('jauges')!.items.find((i) => i.id === 'humeur-de-manann')!;
     const facteurs = jauge.sections?.find((s) => s.title === 'Facteurs')?.rows;
     expect(facteurs).toContainEqual({ t: 'kv', k: 'Vaincre ou contrer des suivants de Stromfels', v: '+3d10' });
     expect(facteurs).toContainEqual({ t: 'kv', k: expect.stringMatching(/^Petit sacrifice/), v: '+5 (non cumulatif avec son groupe)' });
   });
 
-  it('un Événement de bord (MDG 15) porte sa plage de jet + son texte verbatim', () => {
+  it('un Événement de bord (MDG 79) porte sa plage de jet + son texte verbatim', () => {
     const items = categoryByKey('seaBoardEvents')!.items;
     const triton = items.find((i) => i.id === 'triton')!;
     expect(triton, 'événement Triton').toBeTruthy();
@@ -435,13 +435,13 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(triton.desc).toMatch(/Manann ne supporte plus/);
   });
 
-  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 15 l.150) et dans la cascade', () => {
+  it('une bande d’Événement de bord s’écrit sur les faces du d100, comme au tableau (MDG 79 l.71) et dans la cascade', () => {
     const collision = categoryByKey('seaBoardEvents')!.items.find((i) => i.id === 'collision-soudaine')!;
     expect(collision, 'événement collision-soudaine').toBeTruthy();
     expect(collision.sub).toBe('00–05');
   });
 
-  it('la fiche « Exposition à l’eau » (dataset-OBJET, MSRC 16) est éditable et projette Test + Modificateurs + Maladies (cross-réf)', () => {
+  it('la fiche « Exposition à l’eau » (dataset-OBJET, MSRC 53-56) est éditable et projette Test + Modificateurs + Maladies (cross-réf)', () => {
     const cat = categoryByKey('waterExposure')!;
     expect(isEditableCategory('waterExposure')).toBe(true);
     expect(cat.items).toHaveLength(1); // dataset-objet UNIQUE (mode 'single', comme `details`)
@@ -459,7 +459,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 });
 
-describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () => {
+describe('Codex registry — règles de négoce (#3433, MDG 78-81 et MSRC 13)', () => {
   it('les fiches « Commerce maritime » et « Commerce terrestre et fluvial » sont exposées et ÉDITABLES au Codex', () => {
     for (const key of ['seaCargo', 'landCargo', 'contrebande']) {
       expect(categoryByKey(key)!.items, key).toHaveLength(1);
@@ -509,10 +509,10 @@ describe('Codex registry — règles de négoce (#3433, MDG 15 et MSRC 13)', () 
 });
 
 describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Navigation, Périls, Météo, Construction navale)', () => {
-  it('les 8 nouvelles catégories navales sont exposées, peuplées et ÉDITABLES au Codex', () => {
+  it('les catégories navales sont exposées, peuplées et ÉDITABLES au Codex', () => {
     const keys = [
       'navalPorts', 'navalProgression', 'shipHullSizes', 'shipSpeedTraits', 'shipConstructionTraits',
-      'seaNavigation', 'seaPerils', 'seaWeather',
+      'seaNavigation', 'seaPerils', 'precipitations', 'visibilites', 'vents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -522,7 +522,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     }
   });
 
-  it('un Port (Index de la Mer des Griffes, MDG 15) porte ses faits + sa Production en cross-réf vers la Cargaison maritime', () => {
+  it('un Port (Index de la Mer des Griffes, MDG 81) porte ses faits + sa Production en cross-réf vers la Cargaison maritime', () => {
     const items = categoryByKey('navalPorts')!.items;
     const marienburg = items.find((i) => i.id === 'marienburg')!;
     expect(marienburg, 'Marienburg').toBeTruthy();
@@ -533,13 +533,13 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(prodSec!.rows.some((r) => r.t === 'ref' && r.category === 'cargoes')).toBe(true);
   });
 
-  it('la table de Progression de navire (MDG 13) porte ses 5 modes avec leur fourchette de DR', () => {
+  it('la table de Progression de navire (MDG 59-70) porte ses 5 modes avec leur fourchette de DR', () => {
     const items = categoryByKey('navalProgression')!.items;
     expect(items).toHaveLength(5);
     for (const it of items) expect(it.sub).toMatch(/^DR /);
   });
 
-  it('les gabarits de coque (Construction navale, MDG 12) portent Coût/Équipage/Longueur', () => {
+  it('les gabarits de coque (Construction navale, MDG 54) portent Coût/Équipage/Longueur', () => {
     const items = categoryByKey('shipHullSizes')!.items;
     const moyenne = items.find((i) => i.id === 'moyenne')!;
     expect(moyenne, 'Moyenne').toBeTruthy();
@@ -547,7 +547,7 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(moyenne.meta?.find((f) => f.label === 'Longueur')?.value).toBe('21–35 m');
   });
 
-  it('la fiche « Navigation maritime » (dataset-OBJET, MDG 13/15) projette Salissures + Orientation + Course-poursuite', () => {
+  it('la fiche « Navigation maritime » (dataset-OBJET, MDG 59-70/78-81) projette Salissures + Orientation + Course-poursuite', () => {
     const cat = categoryByKey('seaNavigation')!;
     expect(cat.items).toHaveLength(1);
     const item = cat.items[0];
@@ -556,14 +556,14 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(item.sections?.some((s) => /Course-poursuite/.test(s.title))).toBe(true);
   });
 
-  it('« Changement de cap » (MDG 13 l.323-330) : le titre porte le dé ET le bonus de dérive majeure qui mène ses bandes au-delà de 10', () => {
+  it('« Changement de cap » (MDG 64 l.20-27) : le titre porte le dé ET le bonus de dérive majeure qui mène ses bandes au-delà de 10', () => {
     const n = datasetObject('seaNavigation') as { orientation: { bonusDeDeriveMajeure: number; changementDeCap: { die: DiceSpec; entries: { max: number }[] } } };
     const sec = categoryByKey('seaNavigation')!.items[0].sections!.find((s) => s.title.startsWith('Changement de cap'))!;
     expect(sec.title.startsWith(`Changement de cap (1d10, +${n.orientation.bonusDeDeriveMajeure} à DR `), sec.title).toBe(true);
     expect(Math.max(...n.orientation.changementDeCap.entries.map((r) => r.max))).toBe(facesDuDe(deDeLaTableTiree(n.orientation.changementDeCap)) + n.orientation.bonusDeDeriveMajeure);
   });
 
-  it('la fiche « Périls en mer » (dataset-OBJET, MDG 13) projette Dangers flottants + Détroits + Tourbillons', () => {
+  it('la fiche « Périls en mer » (dataset-OBJET, MDG 67) projette Dangers flottants + Détroits + Tourbillons', () => {
     const cat = categoryByKey('seaPerils')!;
     expect(cat.items).toHaveLength(1);
     const item = cat.items[0];
@@ -605,14 +605,12 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(souffle('navire')).toBeUndefined();
   });
 
-  it('la fiche « Météo de la Mer des Griffes » (dataset-OBJET, MDG 13) projette le tirage quotidien + Vents', () => {
-    const cat = categoryByKey('seaWeather')!;
-    expect(cat.items).toHaveLength(1);
-    const item = cat.items[0];
-    const tirageSec = item.sections?.find((s) => /Tirage quotidien/.test(s.title));
-    expect(tirageSec, 'section Tirage quotidien').toBeTruthy();
-    expect(tirageSec!.rows.length).toBeGreaterThan(0);
-    expect(item.sections?.some((s) => s.title === 'Vents')).toBe(true);
+  it('la table de météo de la mer (MDG 63 l.3-23) projette son tirage, axe par axe, et ses décalages, dans la catégorie des saisons', () => {
+    const fiche = garanti(categoryByKey('weather')!.items.find((i) => i.id === 'mer-des-griffes'), 'mer-des-griffes', 'table de météo');
+    const rangees = (titre: string) => garanti(fiche.sections?.find((s) => s.title === titre), titre, 'section').rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r));
+    expect(rangees(t('codex.fiche.tirageDuJour'))[0]).toEqual(['1', 'Aucune · Caniculaire · Dégagé · Calme plat']);
+    expect(rangees(t('codex.fiche.modificateurSaisonnier'))).toEqual([['Printemps', '+2'], ['Été', '+0'], ['Automne', '+2'], ['Hiver', '+4']]);
+    expect(rangees(t('codex.fiche.modificateurMerChaude'))).toEqual([['la température', '−2'], ['la visibilité', '−2']]);
   });
 });
 
@@ -748,7 +746,7 @@ describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine 
   });
 });
 
-describe('Codex registry — magie du lieu (VDM 14 ; EER 084 l.269)', () => {
+describe('Codex registry — magie du lieu (VDM 87 ; EER 084 l.269)', () => {
   it('« Empreint d’Aqshy » dit que son bonus ne compte que si le Test réussit ; une ligne de force ne le dit pas', () => {
     const lignes = (id: string) => codexLookupById('arcanePhenomena', id)!.sections!.flatMap((s) => s.rows).flatMap((r) => (r.t === 'kv' ? [r.v] : []));
     expect(lignes('empreint-d-aqshy')).toEqual([expect.stringMatching(/\+1 DR.*si le Test réussit$/)]);
@@ -775,6 +773,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const culte = 'culte-de-fixture';
   const bibliotheque = {
     'spells.json': [{ ...sort, id: premier }, { ...sort, id: second }],
+    'skills.json': [{ id: 'priere', type: 'skills', label: 'Prière', characteristic: 'sociabilite', acces: 'avancee', source: sort.source }],
     'gods.json': [{ id: culte, type: 'gods', label: 'Culte de test', source: sort.source, blessings: [], miracles: [second], associatedSkills: ['priere'] }],
   } satisfies LivreDeTest;
   const catalogueDesHomonymes = catalogueDeTest(bibliotheque);
@@ -828,7 +827,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
     'hairs.json': { ...livre['hairs.json']!, tirage: { die: { n: 2, sides: 3 } } },
   } satisfies LivreDeTest;
   const cat = catalogueDeTest(fixture);
-  it.each(['eyes', 'hairs'] as const)('%s : une entrée au dé du tableau, une section par document de race, chaque couleur à sa bande (LDB 05 l.744, l.758 ; NADJ 15 l.86-104)', (cle) => {
+  it.each(['eyes', 'hairs'] as const)('%s : une entrée au dé du tableau, une section par document de race, chaque couleur à sa bande (LDB 06 l.428, l.442 ; NADJ 51 l.86-104)', (cle) => {
     const items = categoryByKey(cle, fixture, cat)!.items;
     expect(items.map((i) => [i.id, i.sub])).toEqual([[fixture[`${cle}.json`].id, '2d3']]);
     expect(items[0].sections).toEqual(collectionDuCatalogue('races', cat).map((race) => ({
@@ -838,7 +837,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#5892)', () => 
         : [{ t: 'kv', k: '2d3 2–3', v: `Première ${race.id}` }, { t: 'kv', k: '2d3 4–6', v: `Seconde ${race.id}` }],
     })));
   });
-  it('les Détails de création nomment chaque race par son libellé, ses jets d’Âge et de Taille à son document (LDB 05 l.709-728)', () => {
+  it('les Détails de création nomment chaque race par son libellé, ses jets d’Âge et de Taille à son document (LDB 06 l.393-412)', () => {
     const [jets] = categoryByKey('details', fixture, cat)!.items[0].sections!;
     expect(jets.rows.map((r) => r.t === 'kv' && r.k)).toEqual(collectionDuCatalogue('races', cat).map((race) => race.label));
   });

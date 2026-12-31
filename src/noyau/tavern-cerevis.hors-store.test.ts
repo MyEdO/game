@@ -1,17 +1,17 @@
 /**
  * LE CEREVIS (#1279 S3) — la famille (9) du socle : UN SEUL DÉ, DEUX LECTURES, chacune sa conséquence.
  *
- * Verbatim `NADJ 16 l.90` : « à chaque tour de Cerevis, chaque joueur effectue un Test combiné
+ * Verbatim `NADJ 61 l.9` : « à chaque tour de Cerevis, chaque joueur effectue un Test combiné
  * d'**Initiative** et de **Pari Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test
  * de **Pari** perd le tour, et doit marquer une chouette. En cas d'échec du Test d'Initiative, le
  * joueur utilise accidentellement le nom correct d'une des cartes et doit prendre une grosse gorgée.
  * Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez,
  * faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. »
- * Verbatim `l.88` : « chaque chouette est effacé lorsque le joueur boit une demi-chope de bière ».
+ * Verbatim `NADJ 61 l.7` : « chaque chouette est effacé lorsque le joueur boit une demi-chope de bière ».
  * `LDB 12 l.202-208` (Tests Combinés) : « Faire un seul Test, en comparant donc un unique jet de
  * pourcentage avec la valeur de ces deux Compétences. »
  *
- * NADJ 16 l.88-90.
+ * NADJ 61 l.7-9.
  */
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
@@ -57,7 +57,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 const NOM_HABITUE = nomDe(pnjAuProfil('humain', HABITUE)!);
 
 const get = () => banc.getState();
-/** L'entrée d'une gorgée de cérévis (NADJ 16 l.90). */
+/** L'entrée d'une gorgée de cérévis (NADJ 61 l.9). */
 const estUneGorgee = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' && e.compte.quoi === 'gorgee';
 const CEREVIS = findTavernGameById('cerevis')!;
 const OPPONENT = 40;
@@ -83,7 +83,7 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
 }
 
 /** Tour CLOS : une rangée par camp (cible POSÉE, dé POSÉ). Le dé d'un camp est le SEUL de son camp, la seconde lecture,
- *  à l'Initiative Accessible du camp, se fait dessus. NADJ 16 l.90 */
+ *  à l'Initiative Accessible du camp, se fait dessus. NADJ 61 l.9 */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
   const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
   const camp = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number) => ({
@@ -168,7 +168,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     expect(CEREVIS.combined?.markLoser, '« Le joueur qui a obtenu le moins de DR […] doit marquer une chouette »').toBe(true);
     expect(CEREVIS.combined?.test).toEqual({ skill: RESISTANCE_A_L_ALCOOL, difficulty: 'intermediaire' });
     expect(CEREVIS.combined?.ops).toEqual([{ op: 'intoxicate' }]);
-    // `NADJ 16 l.90` s'achève sur le Tableau Ivre : aucune fin de partie n'y est écrite. Le nombre
+    // `NADJ 61 l.9` s'achève sur le Tableau Ivre : aucune fin de partie n'y est écrite. Le nombre
     // de tours vit donc en DONNÉE éditable, et ce test mesure qu'il y vit.
     expect(CEREVIS.combined?.tours, 'nombre de tours = donnée maison, jamais du RAW').toBe(6);
   });
@@ -400,7 +400,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
   });
 });
 
-describe('Le Cerevis — les chouettes s’effacent au geste du joueur (l.88)', () => {
+describe('Le Cerevis — les chouettes s’effacent au geste du joueur (NADJ 61 l.7)', () => {
   it('avec des chouettes au tableau, la fenêtre OFFRE l’effacement — et l’effacer en retire une', () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
@@ -501,7 +501,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
 
 });
 
-describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’arrêt est un jalon (l.88 ; #7051)', () => {
+describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’arrêt est un jalon (NADJ 61 l.7 ; #7051)', () => {
   const ARRET = 'inconscient';
   const JEU = 'jeu-combine-de-fixture';
   const JEU_SANCTION = 'jeu-combine-a-sanction-de-fixture';
@@ -514,8 +514,8 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     'etats.json': [{ type: 'etats', id: ARRET, label: 'Inconscient (fixture)', marqueCouleur: '#779966', source }],
     'skills.json': [{ type: 'skills', id: 'pari', label: 'Pari (fixture)', acces: 'base', characteristic: 'intelligence', source }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 16 l.9', group: 'Activités', kind: 'flag', default: true },
-      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 16 l.9-11', group: 'Activités', kind: 'flag', default: false },
+      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, citation: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
+      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, citation: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
     ],
   });
 

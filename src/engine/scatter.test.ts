@@ -15,14 +15,14 @@ const CAT = catalogueDeTest({
   },
 });
 
-describe('scatter — Dispersion sur les dés tombés (LDB 14 l.142-151)', () => {
-  it('la face tirée décale l’arme selon sa rangée, depuis la cible (l.146-149)', () => {
+describe('scatter — Dispersion sur les dés tombés (LDB 14 l.140-149)', () => {
+  it('la face tirée décale l’arme selon sa rangée, depuis la cible (l.144-147)', () => {
     // 2 m = 1 case.
     expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, 1, 2, 2, undefined, CAT)).toEqual({ x: 19, y: 19 });
     expect(scatter({ x: 0, y: 0 }, { x: 20, y: 20 }, 2, 2, 2, undefined, CAT)).toEqual({ x: 21, y: 20 });
   });
 
-  it('une rangée sans décalage pose l’arme aux pieds de son origine, et ne demande aucun dé de distance (l.151)', () => {
+  it('une rangée sans décalage pose l’arme aux pieds de son origine, et ne demande aucun dé de distance (l.149)', () => {
     const from = { x: 3, y: 4 };
     const to = { x: 12, y: 9 };
     expect(scatter(from, to, 3, 18, 2, undefined, CAT)).toEqual(from);
@@ -35,12 +35,12 @@ describe('scatter — Dispersion sur les dés tombés (LDB 14 l.142-151)', () =>
     expect(deDeDispersion(CAT)).toMatchObject({ n: 1, sides: 4 });
   });
 
-  it('distance en mètres, convertie en cases à l’arrondi (l.151)', () => {
+  it('distance en mètres, convertie en cases à l’arrondi (l.149)', () => {
     // 7 m / 2 = round(3.5) = 4 cases → (10+4, 0).
     expect(scatter({ x: 0, y: 0 }, { x: 10, y: 0 }, 2, 7, 2, undefined, CAT)).toEqual({ x: 14, y: 0 });
   });
 
-  it('plafond demi-distance (l.151) : une cible proche borne la distance à la moitié', () => {
+  it('plafond demi-distance (l.149) : une cible proche borne la distance à la moitié', () => {
     // Cible à 2 cases de 2 m : demi-distance 2 m.
     expect(demiDistance({ x: 0, y: 0 }, { x: 2, y: 0 }, 2)).toBe(2);
   });

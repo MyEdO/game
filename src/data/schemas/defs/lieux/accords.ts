@@ -1,7 +1,7 @@
 /**
  * Schéma de `accords.json` — les ACCORDS que deux factions, ou une faction et la compagnie d'un joueur, passent entre elles
  * (MyEdO/game#7712) : le cran qu'un accord tient, celui où sa trahison fait tomber, l'entente qu'il demande, ce qu'il coûte et ce
- * qu'il ouvre (`engine/accords.ts`, `noyau/accords.ts`). LDB 54 l.84-86 ; MCLB 06 l.34 ; ACE 03 l.11 ; MSR 10 l.243
+ * qu'il ouvre (`engine/accords.ts`, `noyau/accords.ts`). LDB 54 l.84-86 ; MCLB 45 l.34 ; ACE 13 l.7 ; MSR 80 l.73
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

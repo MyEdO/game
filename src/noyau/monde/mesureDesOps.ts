@@ -290,7 +290,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.325-326 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 63 l.77-78 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
@@ -311,8 +311,8 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
 
 /** L'abri que la zone donne au sujet qui s'y tient, ce qu'elle joue sur ceux qu'elle couvre se mesurant sur eux (`sortDansSaZone`) :
  *  les assauts que retient sa barrière ou que ralentit son sol, les tirs et les Sorts qu'arrête sa vue bouchée, les siens en
- *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.150-162,
- *  l.463 ; VDM 08 l.365-374 ; LDB 14 l.79 */
+ *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.148-160,
+ *  l.463 ; VDM 51 l.127-136 ; LDB 14 l.79 */
 function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const route = (op.sol?.terrain ? m.routePar(op.sol.terrain.id) : 0) + (op.jumelle ? m.routeParLaPorte() : 0);
   if (m.horsDeSaZone) return route;
@@ -363,7 +363,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retraitParDetermination: 'horsCombat',
   vivresAssures: 'horsCombat',
   muerLaMaladie: 'horsCombat', scheduleRespawn: 'horsCombat', intoxicate: 'horsCombat', diseaseTestMod: 'horsCombat',
-  incomingTestMod: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',
+  incomingTestMod: 'horsCombat', sequelleRefusee: 'horsCombat', coupsDetournes: 'horsCombat', caracteristiqueNulle: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',
   ouvrirDesTalents: 'horsCombat', giveTrapping: 'horsCombat', assistance: 'horsCombat', competenceALaPlace: 'horsCombat',
   // Un objet posé hors d'un Sort n'est pas nommé à la mesure.
   poserDesQualites: (op, m) => (m.objet === undefined ? 0 : op),
@@ -427,7 +427,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   martyr: (_op, m) => (m.auteur.wounds.current > m.sujet.wounds.current ? m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet) : 0),
   reportDesBlessures: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet),
   inapercu: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
-  // Une main sur deux, faute de bras nommé. AA 07 l.144
+  // Une main sur deux, faute de bras nommé. AA 46 l.75
   disarm: (op, m) => (op.localisation ? m.surLaFiche(op) : (m.surLaFiche({ ...op, localisation: 'brasD' }) + m.surLaFiche({ ...op, localisation: 'brasG' })) / 2),
   augmentWeapon: (op, m) => m.surLaFiche(op) + (op.severiteDesCritiques === undefined ? 0 : PART_DUNE_GARDE * POIDS_DUN_CRITIQUE),
   // Un seul Round : son tir la montre.
@@ -479,7 +479,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   chanceInterdite: () => -PART_DUNE_GARDE * POIDS_DUNE_RESSOURCE,
   maladresseIgnoree: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
   maladresseEvitable: () => PART_DUNE_GARDE * POIDS_DUN_CONTRETEMPS,
-  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m) : manqueDe(m.sujet)),
+  gainMultiplie: (op, m) => PART_DUNE_GARDE * (op.etat ? -menaceDeLEtat(op.etat.id, m) : op.soin ? manqueDe(m.sujet) : 0),
   // Tour, camp et Actions.
   loseTurn: { tour: (op, m) => ({ action: op.what === 'movement' ? m.action() : 0, immobile: op.what !== 'action' }) },
   prayerForAction: { tour: tourSansAction },
@@ -528,8 +528,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   tantQue: (op, m) => (m.tient(op.when) ? m.desPassifs(op.passive) : 0),
   effetDurable: (op, m) => (op.passive ? m.desPassifs(op.passive) : 0),
   perRound: (op, m) => m.rounds * m.desOps(op.ops, m.sujet, Math.max(1, m.rounds)),
-  // Une échéance d'horloge tombe après le combat, ou au terme d'une prière qui y coûte chaque Action.
-  delayed: () => 0,
+  // Une échéance d'horloge tombe après le combat ; ce que rend une prière se partage entre les Actions qu'elle prend. LDB 43 l.97
+  delayed: (op, m) => (op.afterRounds === undefined ? 0 : m.desOps(op.ops) / (op.interruptible === 'priere' ? Math.max(1, m.attendu(op.afterRounds)) : 1)),
   atExpiry: (op, m) => (op.surDissipation || (op.durationRounds === undefined ? !m.acheveAuCombat : m.attendu(op.durationRounds) > m.rounds) ? 0 : m.duFlow(op.flow, 'soi', m.sujet)),
   gesteOffert: (op, m) => Math.max(0, m.duFlow(op.flow, op.viseUnAdversaire ? 'victime' : 'soi', op.viseUnAdversaire ? m.adverse : m.sujet) - (op.cout === 'gratuit' ? 0 : actionDuSujet(m))),
   rollTable: rangeesTirees,

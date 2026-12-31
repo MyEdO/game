@@ -158,7 +158,7 @@ const cat = catalogueDeTest({
     { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],
   'siege-engines.json': [{
-    id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
+    id: ENGIN, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
     qualities: [], siegeFootprint: 2, availability: 'rare', price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
   }],
   'naval-traits.json': [
@@ -210,12 +210,22 @@ describe('porteeDuCombattant', () => {
     const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', subType: GROUPE_CAVALERIE, hands: 2, hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
     const rangee = objet(ARME_RANGEE, { kind: 'melee', equipped: false, shape: { id: FORME } });
     const c = heros({ weapons: [tenue], items: [rangee], loadouts: [{ id: 'tenue', main: ARME }, { id: 'rangee', main: ARME_RANGEE }] });
-    const { portees } = porteeDuCombattant(c, cat)!;
-    expect(portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point, p.mains])).toEqual([
-      [FORME, 'Forme de test', 'main', 2],
-      [FORME, 'Forme de test', RANGEMENT, 1],
-    ]);
-    expect(porteeDuCombattant({ ...c, mountId: 'monture-de-test' }, cat)!.portees.find((p) => p.point === 'main')?.mains).toBe(1);
+    const armes = (de: Combatant) => porteeDuCombattant(de, cat)!.portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.label, p.point, p.mains]);
+    expect(armes({ ...c, mountId: 'monture-de-test' })).toEqual([[FORME, 'Forme de test', 'main', 1], [FORME, 'Forme de test', RANGEMENT, 1]]);
+    expect(armes(c), 'tenue des deux mains, une arme ne se range pas en double').toEqual([[FORME, 'Forme de test', 'main', 2]]);
+  });
+
+  it('l’objet que l’habit de son auteur lui met en main gauche passe devant la seconde arme de son jeu d’armes', () => {
+    const HABIT = 'combattant-habit' as Id<'gardeRobe', 'tenue'>, CROCHET = 'combattant-crochet' as Id<'gardeRobe', 'piece'>, MAIN_LIBRE = 'main_libre' as Id<'gardeRobe', 'emplacement'>;
+    const avec = catalogueDeTest({ ...livreDe(cat), 'garde-robe.json': [...cat['garde-robe.json'],
+      { ...gardeRobe, id: MAIN_LIBRE, kind: 'emplacement', label: 'Main libre de test' },
+      { ...gardeRobe, id: CROCHET, kind: 'piece', label: 'Crochet de test', categorie: 'accessoire', rang: 10, emplacement: { id: MAIN_LIBRE } },
+      { ...gardeRobe, id: HABIT, kind: 'tenue', label: 'Habit de test' },
+      { ...gardeRobe, id: 'combattant-ensemble-habit', kind: 'ensemble', label: 'Ensemble de l’habit', habille: { type: 'tenue', id: HABIT }, pieces: [CROCHET] }] });
+    const arme = (uid: string, hand: 'main' | 'secondaire') => buildWeapon({ label: uid, uid, trappingId: ARME, type: 'melee', hand, damage: { aucun: true }, shape: { id: FORME } });
+    const c = heros({ weapons: [arme('droite', 'main'), arme('gauche', 'secondaire')] });
+    const mains = (de: Combatant) => porteeDuCombattant(de, avec)!.portees.flatMap((p) => (p.point === 'main' || p.point === 'secondaire' || p.point === MAIN_LIBRE ? [p.point] : []));
+    expect([mains(c), mains({ ...c, appearanceOverride: { habit: { id: HABIT } } })]).toEqual([['main', 'secondaire'], ['main', MAIN_LIBRE]]);
   });
 
   it('dessine les variantes du catalogue privé des armes tenues et rangées', () => {
@@ -281,6 +291,22 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE }, avecCreature)!.palette).toEqual({ vet1: '#c8a07a' });
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE, appearanceOverride: { couleurs: { vet1: { id: CHEVEUX } } } }, avecCreature)!.palette)
       .toEqual({ vet1: '#5a3a24' });
+  });
+
+  it('ne met la barbe de sa tenue ni à une femme ni au membre d’une race imberbe, et leur garde sa coiffure', () => {
+    const BARBE = 'combattant-barbe' as Id<'gardeRobe', 'coiffure'>, COUPE = 'combattant-coupe' as Id<'gardeRobe', 'coiffure'>;
+    const barbu = (imberbe: boolean) => catalogueDeTest({ ...livreDe(cat),
+      'raceAppearance.json': cat['raceAppearance.json'].map((r) => ({ ...r, imberbe })),
+      'garde-robe.json': [
+        ...cat['garde-robe.json'].filter((x) => x.id !== TENUE),
+        { ...gardeRobe, id: TENUE, kind: 'tenue', label: 'Tenue de barbu', carrieres: [CARRIERE], coiffure: { id: COUPE }, barbe: { id: BARBE } },
+        { ...gardeRobe, id: COUPE, kind: 'coiffure', label: 'Coupe de test' }, { ...gardeRobe, id: BARBE, kind: 'coiffure', label: 'Barbe de test', auVisage: true },
+      ],
+    });
+    const coiffures = (sex: 'M' | 'F', imberbe: boolean) => porteeDuCombattant(heros({ career: CARRIERE, appearance: { species: especeDApparence(ESPECE_DE_RENDU), sex } }), barbu(imberbe))!.portees.filter((p) => p.cle.champ === 'coiffure').map((p) => p.cle.id);
+    expect(coiffures('M', false)).toEqual([COUPE, BARBE]);
+    expect(coiffures('F', false)).toEqual([COUPE]);
+    expect(coiffures('M', true)).toEqual([COUPE]);
   });
 
   it('fait céder le couvre-chef de tenue et son ornement devant un objet de tête ou une armure de tête', () => {
@@ -452,10 +478,12 @@ describe('porteeDuCombattant', () => {
 
   describe('les créatures du Bestiaire cuirassées par leur Trait Armure (#6487)', () => {
     const piecesDe = (ref: string) => porteeDuCombattant(spawnEnemy({ ref }, ref, { x: 0, y: 0 }, sourceDeLaGraine))!.portees.filter((p) => p.cle.champ === 'piece');
+    /** Ce que porte sa tenue (`gardeRobe`) n'est pas ce que décrit son Trait. */
+    const horsDeSaTenue = (ref: string) => piecesDe(ref).filter((p) => !p.par || entreeDe('trappings', p.par.id, catalogueDuProcessus()));
 
     it('le chef de guerre du Chaos porte les pièces de chacun des trappings que décrit son Trait, au Groupe de chacun', () => {
       const decrits = entreeDe('creatures', 'guerrier-du-chaos-chef-de-guerre', catalogueDuProcessus())!.trappings.flatMap((r) => ('decritLeTraitArmure' in r ? [r.id] : []));
-      const portees = piecesDe('guerrier-du-chaos-chef-de-guerre');
+      const portees = horsDeSaTenue('guerrier-du-chaos-chef-de-guerre');
       expect(decrits).toHaveLength(3);
       expect(portees.map((p) => p.par?.id)).toEqual(decrits);
       const variantesDuGroupe = (id: string): Readonly<Record<string, { id: string } | undefined>> => entreeDe('weaponGroups', entreeDe('trappings', id, catalogueDuProcessus())!.subType?.id, catalogueDuProcessus())?.variantesPieces ?? {};
@@ -464,7 +492,7 @@ describe('porteeDuCombattant', () => {
     });
 
     it('les seigneurs de guerre portent l’armure de statbloc de leur Trait Armure de métal', () => {
-      const portees = piecesDe('seigneurs-de-guerre');
+      const portees = horsDeSaTenue('seigneurs-de-guerre');
       expect(portees.length).toBeGreaterThan(0);
       expect(portees.every((p) => p.par === undefined)).toBe(true);
       expect(portees.some((p) => 'racine' in p.cle && p.cle.racine !== undefined), 'au moins une pièce sous la variante du Groupe de son palier').toBe(true);

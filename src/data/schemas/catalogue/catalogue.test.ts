@@ -10,7 +10,7 @@ const REGLE = idDeFixtureSousCatalogue('regleOptionnelle', 'regle-du-livre-de-te
 const GROUPE = 'groupe-du-livre-de-test';
 
 const REGISTRE: LivreDeTest['reglesOptionnelles.json'] = [
-  { id: REGLE, type: 'reglesOptionnelles', label: 'Règle du livre de test', ref: 'LDB 12 l.127', source: { book: LIVRE, page: 1 }, group: 'Test', kind: 'flag', default: false },
+  { id: REGLE, type: 'reglesOptionnelles', label: 'Règle du livre de test', citation: 'LDB 12 l.127', source: { book: LIVRE, page: 1 }, group: 'Test', kind: 'flag', default: false },
 ];
 
 const GROUPES: LivreDeTest['weaponGroups.json'] = [

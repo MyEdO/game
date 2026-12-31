@@ -1,4 +1,4 @@
-/** Sans arme désignée, le tir part de la première arme prête, où qu'elle soit rangée (#5143). LDB 62 l.335 */
+/** Sans arme désignée, le tir part de la première arme prête, où qu'elle soit rangée (#5143). LDB 62 l.333 */
 import { beforeEach, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, poser } from './combatDeTest.testkit';

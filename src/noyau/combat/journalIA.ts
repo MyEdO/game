@@ -25,11 +25,12 @@ export function describeAiAction(a: EnemyAction): string {
     case 'saut': return `saut→${a.thenTargetId}@${a.arrivee.x},${a.arrivee.y}`;
     case 'ouvrirLaPorte': return `ouvrirLaPorte ${a.porte}→${a.thenTargetId}`;
     case 'rechargement': return 'rechargement';
+    case 'prier': return 'prier';
     case 'ramassage': return `ramassage ${a.entityId}`;
     case 'eteindreLaCoque': return 'eteindreLaCoque';
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
-    case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
+    case 'servirLePoste': return `servirLePoste ${a.posteUid}`;
     case 'manoeuvreSurSoi': return `manoeuvreSurSoi ${a.maneuverId}`;
     case 'gesteOffert': return `gesteOffert ${a.gesteId}${a.cibleId ? `→${a.cibleId}` : ''}`;
     case 'defensive': return 'defensive';

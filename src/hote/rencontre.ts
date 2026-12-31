@@ -80,7 +80,7 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
- *  la mort écartée de la prédiction (LDB 10 l.315), la mutation subie (LDB 17 l.67). */
+ *  la mort écartée de la prédiction (LDB 10 l.313), la mutation subie (LDB 17 l.67). */
 const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee', renierLaMutation: 'muter' };
 
 /** Ce que l'étape `etape` d'un Test laisse à décider : un point de Chance à dépenser, avant le dé pour l'Avantage ou après un échec pour le
@@ -96,7 +96,7 @@ export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
  *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
- *  la sortie. ADE II 08 l.120-124 */
+ *  la sortie. ADE II 29 l.11-15 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);

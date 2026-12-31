@@ -1,9 +1,7 @@
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Id } from '../../data/schemas/grammaire/ref';
+import type { AxeDuCiel } from '../../data/schemas/grammaire/valeurs/meteo';
 import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN } from '../../data/schemas/grammaire/terrain';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { choixDeLaFeuilleDId } from '../../data/schemas/catalogue/choix';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import {
   entiteDeLaSelection,
@@ -24,12 +22,13 @@ import {
   porteurDuProjet,
   refusDeRetrait,
   allMusicDefs,
-  ciblesDAncreDeBataille,
   groupesDuLieu,
   couchagesAuChoix,
   couchagesDeLaScene,
   idsDuBatiment,
   integritesDeLieu,
+  AXES_DU_CIEL,
+  degresDeLAxe,
 } from '../../noyau/index';
 import type { GesteDEdition, PatchDeScene, Scene, SessionDEdition, SorteDePorteur } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -85,6 +84,13 @@ const PAS_DE_GRILLE: Pas = { pas: 1, unite: '', min: 5, max: Infinity };
 const PAS_D_ECHELLE: Pas = { pas: 1, unite: ' m', min: 1, max: Infinity };
 const PAS_DU_NORD: Pas = { pas: 15, unite: '°', min: 0, max: 345 };
 
+/** Le ciel `meteo` avec l'axe `axe` posé à `id`, non dit à `null` ; `null` quand il ne dit plus rien. */
+function meteoAvec(meteo: Scene['meteo'], axe: AxeDuCiel, id: string | null) {
+  const { [axe]: _, ...reste } = meteo ?? {};
+  const pose = id === null ? reste : { ...reste, [axe]: { id } };
+  return Object.keys(pose).length ? pose : null;
+}
+
 /** Le plafond de la scène `scene`, si elle dit son Intégrité : déjà tombé ou non. LSS 38 l.102-104 */
 const effondrementDeLaScene = ({ integrite }: Scene): Bouton[] => {
   if (!integrite) return [];
@@ -105,30 +111,6 @@ const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as co
   ], 'liste');
 });
 
-/** Les ancres de bataille de la scène éditée de la session `s` : la ligne qui dit qu'elle n'en a aucune, ou de chacune
- *  sa Scène de Round en liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée (refusé sans case
- *  pointée), la retirer ; puis en liste, chaque Scène de Round à ancrer. */
-function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
-  const stations = sceneEditee(s).stations ?? [];
-  const cibles = ciblesDAncreDeBataille(s.catalogue);
-  const sur = (p: NonNullable<PatchDeScene['stations']>): GesteDEdition => ({ geste: 'scene', patch: { stations: p } });
-  const p = s.pointee;
-  return [
-    ligne('scene/stations', t(stations.length ? 'ecran.editeur.scene.stations' : 'ecran.editeur.scene.stations.aucune')),
-    ...stations.flatMap((st, rang) => {
-      const id = `scene/stations/${rang}`;
-      const n = rang + 1;
-      return [
-        choix(id, t('ecran.editeur.scene.station', { rang: n }), cibles.map((c) => boutonDEdition(`${id}/${c.id}`, c.label, sur({ rang, sceneId: c.id }), st.sceneId === c.id)), 'liste'),
-        ligne(`${id}/position`, t('ecran.editeur.scene.station.position', { rang: n, x: st.pos.x, y: st.pos.y, z: st.pos.z ?? 0 })),
-        boutonDEdition(`${id}/pointee`, t('ecran.editeur.scene.station.pointee', { rang: n }), sur({ rang, pos: p ? { x: p.x, y: p.y, ...(p.z ? { z: p.z } : {}) } : st.pos }), false, p ? null : t('ecran.editeur.scene.station.sansCase')),
-        boutonDEdition(`${id}/retirer`, t('ecran.editeur.scene.station.retirer', { rang: n }), sur({ retirer: rang })),
-      ];
-    }),
-    choix('scene/stations/ajouter', t('ecran.editeur.scene.stations.ajouter'), cibles.map((c) => boutonDEdition(`scene/stations/ajouter/${c.id}`, c.label, sur({ ajouter: c.id }))), 'liste'),
-  ];
-}
-
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
  *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
@@ -137,7 +119,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
  *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses tracés du terrain, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
  *  défaut ; son repos sur place, et, s'il offre l'auberge, ses couchages (`boutonsDesCouchages`), ses couchages déclarés à retirer ;
  *  ses drapeaux de départ, et le
- *  formulaire qui en ajoute un ; ses ancres de bataille. */
+ *  formulaire qui en ajoute un. */
 function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] {
   const scene = sceneEditee(s);
   const sur = (patch: PatchDeScene): GesteDEdition => ({ geste: 'scene', patch });
@@ -172,14 +154,10 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       (v) => sur({ nord: v }), { libelle: t('ecran.editeur.scene.nord.defaut'), jeu: sur({ nord: null }), presse: scene.northDeg === undefined }),
     choix('scene/environnement', t('ecran.editeur.scene.environnement'), [null, ...ENVIRONNEMENTS].map((e) =>
       boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? libelleDeValeur(environnementDeSceneSchema, e) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
-    choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
-      boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
-      ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id as Id<'weatherCondition'> } }), scene.weather?.id === m.id)),
-    ], 'liste'),
-    choix('scene/visibilite', t('ecran.editeur.scene.visibilite'), [
-      boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
-      ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
-    ], 'liste'),
+    ...AXES_DU_CIEL.map((axe) => choix(`scene/meteo/${axe}`, t(`ecran.editeur.scene.meteo.${axe}`), [
+      boutonDEdition(`scene/meteo/${axe}/aucun`, nonDit, scalaire({ meteo: meteoAvec(scene.meteo, axe, null) }), scene.meteo?.[axe] === undefined),
+      ...degresDeLAxe(axe, s.catalogue).map((d) => boutonDEdition(`scene/meteo/${axe}/${d.id}`, d.label, scalaire({ meteo: meteoAvec(scene.meteo, axe, d.id) }), scene.meteo?.[axe]?.id === d.id)),
+    ], 'liste')),
     choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
       boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
       ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.rule.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
@@ -213,6 +191,5 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       choix('scene/drapeau/retirer', t('ecran.editeur.scene.drapeau.retirer'), Object.keys(scene.flags).map((cle) => boutonDEdition(`scene/drapeau/retirer/${cle}`, cle, sur({ drapeaux: { [cle]: null } }))), 'liste'),
     ] : []),
     formulaireAUnChamp('drapeau', t('ecran.editeur.scene.drapeau.ajouter'), 'cle', t('ecran.editeur.scene.drapeau.cle'), '', false),
-    ...ancresDeBataille(s),
   ];
 }

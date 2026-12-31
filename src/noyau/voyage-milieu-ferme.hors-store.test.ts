@@ -75,8 +75,8 @@ function livre({ epreuve, passive, rencontresTirees, ferme, score, rangees }: Va
     'weather.json': {
       ...fond['weather.json'],
       saisons: [
-        ...saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: TEMPS } }], { n: 1, sides: 10 }),
-        ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, weather: { id: TEMPS } }] })),
+        ...saisonsDuCalendrierDeFixture([{ min: 1, max: null, temps: { id: TEMPS } }], { n: 1, sides: 10 }),
+        ...MILIEUX.map((m) => ({ id: m.saison, label: m.nom, lieu: { id: m.milieu }, die: { n: 1, sides: 10 }, entries: [{ min: 1, max: null, temps: { id: TEMPS } }] })),
       ],
       conditions: [{
         id: TEMPS, label: 'Temps fermé', icon: 'meteo/sec' as const, ...(epreuve ? { epreuve } : {}), ...(rencontresTirees ? { rencontresTirees } : {}), ...(score === undefined ? {} : { integrite: { rule: { id: 'souterrain' as const }, score } }),
@@ -153,7 +153,7 @@ describe.each(MILIEUX)('$nom se parcourt par les fonctions du voyage de surface 
   it('chaque Étape tire son temps à la table du lieu ; LSS 35 l.9-13', () => {
     poser(m);
     const { tables } = voyager(deDeLEtape(1));
-    expect(tables.filter((id) => id.startsWith('stage-weather-'))).toEqual(Array(etapes).fill(`stage-weather-${m.saison}`));
+    expect(tables.filter((id) => id.startsWith('ciel-temps-'))).toEqual(Array(etapes).fill(`ciel-temps-${m.saison}`));
   });
 
   for (const [de, rencontres] of [[m.seuil - 1, 0], [m.seuil, etapes]] as const) {

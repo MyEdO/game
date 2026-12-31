@@ -17,9 +17,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * RECHARGE D'UNE PIÈCE DE NAVIRE — le Test étendu de Projectiles du chef de pièce (LDB 62 l.335), Soutien d'un servant
- * (MDG 12 l.464). Il coûte l'Action du chef comme la recharge d'une arme portée (LDB 13 l.106, arbitrage #3595 du
- * 2026-11-07) : sans Tour propre, son engagement du Round (`crewActed`, MDG 14 l.37), pas l'Action du navire. Le
+ * RECHARGE D'UNE PIÈCE DE NAVIRE — le Test étendu de Projectiles du chef de pièce (LDB 62 l.333), Soutien d'un servant
+ * (MDG 58 l.27). Il coûte l'Action du chef comme la recharge d'une arme portée (LDB 13 l.106, arbitrage #3595 du
+ * 2026-11-07) : sans Tour propre, son engagement du Round (`crewActed`, MDG 72 l.32), pas l'Action du navire. Le
  * registre de charge est la pièce qu'il sert (`mannedPoste`).
  */
 const marin = (id: string, pos = { x: 5, y: 5 }): Combatant =>
@@ -51,7 +51,7 @@ const pieceDe = () => banc.getState().battle!.combatants.find((c) => c.id === 's
 /** L'étape de la recharge ouverte, `undefined` sans elle. */
 const recharge = () => etapeDuGenre(banc.getState, 'recharge');
 
-describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (LDB 62 l.335 ; MDG 12 l.464)', () => {
+describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (LDB 62 l.333 ; MDG 58 l.27)', () => {
   it('ouvre l’étape de recharge sur le CHEF de pièce, cible = Recharge N', () => {
     setup();
     banc.getState().rechargerLArme('canon');
@@ -61,7 +61,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(e.extendedDrTarget).toBe(6);
   });
 
-  it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 12 l.450-462)', () => {
+  it('Arme d’équipe servie au complet : cible = Recharge N, non doublée ; un servant de moins la double (MDG 58 l.13-25)', () => {
     const equipe = (servants: string[]) => {
       banc = ouvrirLeBanc();
       setup(firedPoste({ crewIds: servants, item: { ...firedPoste().item, qualities: [{ id: 'recharge', value: 6 }, { id: 'arme-d-equipe', value: 3 }] } }), servants.map((id) => marin(id)));
@@ -82,7 +82,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(pieceDe().loaded).toBe(true);
     expect(pieceDe().reloadProgress).toBe(0);
     expect(st.battle!.crewActed?.['ship']).toContain('gunner'); // le chef a pris son Action du Round
-    expect(st.battle!.acted).toBe(false); // le navire garde la sienne (MDG 14 l.37)
+    expect(st.battle!.acted).toBe(false); // le navire garde la sienne (MDG 72 l.32)
   });
 
   it('le brouillard sur le pont est sans effet au rechargement de la pièce', () => {
@@ -120,7 +120,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(recharge()).toBeUndefined();
   });
 
-  it('un servant adjacent qualifié, retenu, SOUTIENT le Test de recharge (+10) (MDG 12 l.464 ; LDB 12 l.187-196)', () => {
+  it('un servant adjacent qualifié, retenu, SOUTIENT le Test de recharge (+10) (MDG 58 l.27 ; LDB 12 l.187-196)', () => {
     seedBattleRng(1);
     setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
     banc.getState().rechargerLArme('canon');
@@ -131,7 +131,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
     expect(e.support?.bonus).toBe(10);
   });
 
-  it('toute l’équipe qui sert la pièce est engagée ce Round, qu’elle aide au Test ou non (MDG 12 l.444-460 ; MDG 14 l.53)', () => {
+  it('toute l’équipe qui sert la pièce est engagée ce Round, qu’elle aide au Test ou non (MDG 58 l.7-23 ; MDG 72 l.48)', () => {
     seedBattleRng(1);
     setup(firedPoste({ crewIds: ['gunner', 'aide'] }), [marin('gunner'), marin('aide', { x: 5, y: 6 })]);
     banc.getState().rechargerLArme('canon');
@@ -145,7 +145,7 @@ describe('rechargerLArme sur la pièce d’un navire — Test étendu du chef (L
 /** CYCLE END-TO-END (le scénario réel) : bordée → la pièce est déchargée → on NE peut PAS re-tirer → au Round
  *  SUIVANT, recharge (Test étendu) → la pièce redevient prête → re-bordée. RAW : recharger occupe un Round
  *  (l'Artilleur qui a tiré le fait ensuite), pas d'auto-rechargement. */
-describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
+describe('cycle bordée → recharge → re-bordée (MDG 54-77)', () => {
   const gunnerPJ = (): Combatant =>
     combattantDeTest({ id: 'gunner', label: 'Artilleur', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 80, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
@@ -154,7 +154,7 @@ describe('cycle bordée → recharge → re-bordée (MDG 12-14)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const onePoste = (): ShipPoste =>
     ({ side: 'tribord', loaded: true, crewIds: ['gunner'], ammo: [BOULETS],
-      item: { uid: 'canon', label: 'Pierrier', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 1 }] } }) as unknown as ShipPoste;
+      item: { uid: 'canon', label: 'Pierrier', kind: 'distance', subType: 'armes-de-siege', weaponGroup: 'poudre-noire', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 1 }] } }) as unknown as ShipPoste;
   const cycleShip = (): Combatant =>
     combattantDeTest({ id: 'ship', label: 'Frégate', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille',
       crewIds: ['gunner'], postes: [onePoste()], pos: { x: 5, y: 5 }, conditions: [], weapons: [],

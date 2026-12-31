@@ -1,7 +1,7 @@
 /**
  * LA CIBLE DÉSIGNÉE d'un bénéfice gagné entre deux aventures : une personne d'une scène du projet, un lieu de sa carte ou
  * une faction. La même forme s'écrit dans la donnée (Effet `confierUneActivite`) et vit dans l'état (`JetonDInversion`,
- * `ActiveEffect.cible`). LDB 23 l.218, l.238 ; CRB 048 l.129, l.212
+ * `ActiveEffect.cible`). LDB 23 l.216, l.236 ; CRB 048 l.129, l.212
  */
 import { z } from 'zod';
 import '../../../lib/zodEnFrancais';

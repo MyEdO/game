@@ -9,6 +9,9 @@ import { scenario as documentsEdo } from './scenarios/documents-edo';
 import { scenario as ecuriesClayonnage } from './scenarios/ecuries-clayonnage';
 import { scenario as diligence } from './scenarios/diligence';
 import { scenario as diligenceSallePleine } from './scenarios/diligence-salle-pleine';
+import { scenario as rencontresDuReik } from './scenarios/rencontres-du-reik';
+import { scenario as egoutsDeMiddenheim } from './scenarios/egouts-de-middenheim';
+import { scenario as karakSkygg } from './scenarios/karak-skygg';
 
 export const contenu: ContenuDUnJeu = {
   id: 'jeu-de-role',
@@ -20,5 +23,5 @@ export const contenu: ContenuDUnJeu = {
   composition: { regles: { 'mener-une-bande': false } },
   tailleDuGroupe: 4,
   campagnes,
-  scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],
+  scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine, rencontresDuReik, egoutsDeMiddenheim, karakSkygg],
 };

@@ -126,8 +126,8 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
 
   it('Entretien différé (Faim) : base = Niveau NU, l’État ET la pénalité RAW ont chacun leur ligne', () => {
     // RÉÉCRIT depuis la règle (#1153 volet B). Le RAW nomme le Test : « vous devez effectuer un Test
-    // de Résistance tous les deux jours » (LDB 18 l.342), de plus en plus dur « −10 % de plus pour
-    // chaque Test » (l.338). Le producteur DIT donc ses ids — la base redevient le Niveau de
+    // de Résistance tous les deux jours » (LDB 18 l.340), de plus en plus dur « −10 % de plus pour
+    // chaque Test » (l.336). Le producteur DIT donc ses ids — la base redevient le Niveau de
     // Compétence nu (LDB 09 l.17) et l'État du héros (LDB 16) prend SA chip, à côté de la pénalité
     // cumulative. L'attendu précédent (une seule ligne, −20) mesurait la base FONDUE : il verrouillait
     // l'angle mort au lieu de la règle.
@@ -145,12 +145,12 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const nue = skillBaseValue(affame, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     const jetee = testValue(affame, { skill: { id: 'resistance' }, characteristic: 'endurance' });
     expect(jetee, 'l’État sépare la nue de la valeur jetée — sinon le test ne prouve rien').toBeLessThan(nue);
-    expect(faim!.test, 'le producteur NOMME son Test (LDB 18 l.342)').toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'faim' });
+    expect(faim!.test, 'le producteur NOMME son Test (LDB 18 l.340)').toEqual({ skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'faim' });
     expect(faim!.base, 'Niveau de Compétence NU (LDB 09 l.17), plus la valeur fondue').toBe(nue);
 
     const mods = faim!.mods ?? [];
     const cumul = lignesDe(mods, refDeRegle('faim-et-soif')).reduce((s, m) => s + m.value, 0);
-    expect(cumul, 'la pénalité cumulative (LDB 18 l.338) reste une ligne NOMMÉE').toBe(-20);
+    expect(cumul, 'la pénalité cumulative (LDB 18 l.336) reste une ligne NOMMÉE').toBe(-20);
     const etat = mods.filter((m) => !renvoieA(refDeRegle('faim-et-soif'))(m)).reduce((s, m) => s + m.value, 0);
     expect(etat, 'l’État Empoisonné a SA chip, distincte de la base').toBe(jetee - nue);
     expect(etat).toBeLessThan(0);
@@ -178,7 +178,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
       traumas: [{ kind: 'fracture', label: 'Fracture du bras', location: 'brasD', severity: 'mineur', recoveryDays: 1 }],
     } as never);
     fresh([eprouve]);
-    // LDB 18 l.340
+    // LDB 18 l.338
     set({ lastUpkeepDay: dayIndex(get().gameTime) - 1 });
     const deferred: DeferredUpkeepTest[] = [];
     banc.recomposer(catalogueDuBanc({ 'penurie-d-eau': true }));
@@ -195,14 +195,14 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     const faim = deferred.find((t) => t.kind === 'faim')!;
     expect(faim.base).toBe(skillBaseValue(eprouve, { skill: { id: 'resistance' }, characteristic: 'endurance' }));
     const conv = deferred.find((t) => t.kind === 'convalescence-fracture')!;
-    // Convalescence = « Test de Résistance Accessible (+20) » (LDB 18 l.202) : base NUE, État en chip.
+    // Convalescence = « Test de Résistance Accessible (+20) » (LDB 18 l.200) : base NUE, État en chip.
     expect(conv.test).toEqual({ skill: { id: 'resistance' } });
     expect(conv.base).toBe(skillBaseValue(eprouve, { skill: { id: 'resistance' } }));
     const etatConv = (conv.mods ?? []).reduce((s, m) => s + m.value, 0);
     expect(etatConv, 'l’État Empoisonné pesait en silence : il a désormais SA chip').toBe(testValue(eprouve, { skill: { id: 'resistance' } }) - skillBaseValue(eprouve, { skill: { id: 'resistance' } }));
   });
 
-  it('Dessoûlage : le libellé de compétence est celui du RAW (« Résistance à l’alcool », LDB 09 l.485)', () => {
+  it('Dessoûlage : le libellé de compétence est celui du RAW (« Résistance à l’alcool », LDB 09 l.483)', () => {
     const ivre = hero({
       id: 'ivr', label: 'Ivre', activeEffects: [effetDIvresseDeTest(2)],
       skills: [{ id: 'resistance-a-l-alcool', advances: 10, characteristic: 'endurance' }] as never,
@@ -214,7 +214,7 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
     runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {}, onCamp: () => {} });
     const desso = deferred.find((t) => t.kind === 'dessoulage')!;
     const st = deferredUpkeepSteps(get(), [desso])[0];
-    // RAW verbatim (LDB 09 l.485) : « effectuez un Test de Résistance à l'alcool Intermédiaire (+0) ».
+    // RAW verbatim (LDB 09 l.483) : « effectuez un Test de Résistance à l'alcool Intermédiaire (+0) ».
     expect(st.rollLabel, 'plus de « Résistance » générique en position de compétence').toBe("Résistance à l'alcool");
     expect(st.base).toBe(skillBaseValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }));
     expect(st.target).toBe(clampTarget(cibleDuTest(testValue(ivre, { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
@@ -253,7 +253,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(inexplique(st)).toBe(0);
   });
 
-  it('Récupération : base NUE + Accessible (+20), valeur de la PORTE (LDB 18 l.296)', () => {
+  it('Récupération : base NUE + Accessible (+20), valeur de la PORTE (LDB 18 l.294)', () => {
     // Sans Empoisonné : cet État rend le repos INSTABLE (LDB 16 l.105) — aucun Test de récupération.
     // Un Exténué (LDB 16 l.90), lui, laisse dormir ET pèse −10 sur le Test : c'est ce que #1685 rendait
     // la porte compte (`LDB 16 l.125`), et c'est ce que ce test mesure (#1685).
@@ -270,7 +270,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     expect(inexplique(st)).toBe(0);
   });
 
-  it('Camp : la cible porte la seule valeur du meilleur campeur, sans Soutien, à la Difficulté de la pluie ou de la neige (LDB 09 l.554 ; LDB 12 l.189)', () => {
+  it('Camp : la cible porte la seule valeur du meilleur campeur, sans Soutien, à la Difficulté de la pluie ou de la neige (LDB 09 l.552 ; LDB 12 l.189)', () => {
     const meneur = campeur({
       id: 'men', label: 'Meneur',
       skills: [{ id: 'survie-en-exterieur', advances: 30, characteristic: 'agilite' },
@@ -281,7 +281,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
       skills: [{ id: 'survie-en-exterieur', advances: 5, characteristic: 'agilite' }] as never,
     });
     fresh([meneur, aide]);
-    set({ scene: { ...scene, weather: { id: 'neige' } } } as never);
+    set({ scene: { ...scene, meteo: { temps: { id: 'neige' } } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([meneur, aide], 'dehors'), { fedDaily: 'offert' });
     const st = jetDe(steps.find((s) => s.kind === 'campement')!);
 
@@ -299,7 +299,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
       items: [{ ...itemFromTrappingById('tente', idsDeTest)!, uid: 't', enc: 2, equipped: false }] as never,
     });
     fresh([transi]);
-    set({ scene: { ...scene, weather: { id: 'blizzard' } } } as never);
+    set({ scene: { ...scene, meteo: { temps: { id: 'blizzard' } } } } as never);
     const { steps } = buildNightCascade(get, set, restPending([transi], 'dehors'), { fedDaily: 'offert' });
     startCascade(get, set, { title: fixtureText('Nuit'), purpose: 'night', steps });
     const expo = draineEtapes(get, 60, () => 1).filter((s) => s.kind === 'exposition-nocturne');
@@ -307,7 +307,7 @@ describe('Nuit — les 5 étapes de `restFlow` montées par `rollStep` (#1153 vo
     const st = jetDe(expo[0]);
     const pen = Number(rule('exposition-sans-manteau'));
     expect(pen, 'sans pénalité de manteau, ce test ne mesure rien').toBeGreaterThan(0);
-    // Exposition = « Test de Résistance » (LDB 18 l.328) : base NUE, États en chips, pénalité de manteau
+    // Exposition = « Test de Résistance » (LDB 18 l.326) : base NUE, États en chips, pénalité de manteau
     // SUR LA CIBLE — les trois séparément, sans valeur maison (#1685).
     const nue = skillBaseValue(transi, { skill: { id: 'resistance' } });
     const jetee = testValue(transi, { skill: { id: 'resistance' } });

@@ -15,7 +15,7 @@
  *
  * EAGER partout comme avant, SAUF deux endroits où l'état lu doit être POSTÉRIEUR :
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
- *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.328, l.332
+ *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.326, l.330
  */
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import { easeDifficulty } from '../engine/tests';
@@ -45,7 +45,7 @@ import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } f
 import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { temperatureDef } from '../engine/travelStages';
+import { degreDuCiel, type Ciel } from '../engine/ciel';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
@@ -57,7 +57,7 @@ import { type Applique } from '../engine/faits';
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie (ou l'origine `source` d'un symptôme
  *  octroyé) et son symptôme
  *  (`maladie-test-quotidien`/`maladie-perte-localisee`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
- *  froid/chaleur de l'Exposition (LDB 18 l.330 vs l.334) et sa VAGUE. */
+ *  froid/chaleur de l'Exposition (LDB 18 l.328 vs l.332) et sa VAGUE. */
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
   const origine = m.source && `${m.source.kind}:${m.source.id}`;
@@ -65,7 +65,7 @@ function bandEntry(step: CascadeStep): string {
 }
 
 /** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
- *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.200 ; LDB 17 l.29-32 */
+ *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.194 ; LDB 17 l.29-32 */
 export const ISSUES_DUES: ReadonlySet<string> = new Set([
   'temps-de-maladie', 'destin-de-maladie', 'epreuve-de-maladie', 'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome',
 ]);
@@ -126,7 +126,7 @@ const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
   meta: (steps) => bandCommonMeta(steps.map((s) => s.meta)),
 });
 
-/** LDB 18 l.296 */
+/** LDB 18 l.294 */
 export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): BuiltCascadeStep[] {
   const bandes = grouperLesJetsDeNuit(steps);
   if (!get || get().battle) return bandes;
@@ -168,7 +168,7 @@ export type NightBandApplier = (
 /**
  * La conséquence d'un `kind` de nuit SOUS FORME DE BANDE : la boucle par rangée (verdict sur SA rangée,
  * portrait attributeur) est écrite ICI une fois pour toutes, et les étapes INSÉRÉES par les rangées
- * repassent par la fabrique — c'est ainsi que le second Test du dessoûlage (LDB 09 l.485) fait UNE
+ * repassent par la fabrique — c'est ainsi que le second Test du dessoûlage (LDB 09 l.483) fait UNE
  * bande de gueule de bois et non N étapes. Une étape sans rangées RENONCE (fail-closed) : aucun
  * `kind` de nuit ne s'applique en MONO.
  */
@@ -235,7 +235,7 @@ export function splitBandRows(band: CascadeStep, keep: (rowId: string) => boolea
  * VAGUE SUIVANTE d'Exposition, matérialisée quand la précédente est tranchée (délestages compris) : la fabrique
  * `exposureWaveBand` rappelée, sur les porteurs vivants des rangées de la vague courante relus dans l'état courant, avec
  * les entrées que la bande garde dans son `meta` ; ce que la fabrique dit sans jet va au journal. `[]` quand la dernière
- * vague vient d'être jouée. La bande est re-mintée à l'adresse de sa vague (`bandStep`, #1262). LDB 18 l.328, l.332
+ * vague vient d'être jouée. La bande est re-mintée à l'adresse de sa vague (`bandStep`, #1262). LDB 18 l.326, l.330
  */
 export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[] {
   const m = band.meta ?? {};
@@ -251,7 +251,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
     route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
     difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
     etape: typeof m.abri === 'boolean' ? { abri: m.abri } : null,
-    ...(typeof m.pont === 'string' ? { pont: m.pont } : {}),
+    ...(m.ciel ? { ciel: m.ciel } : {}),
     ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
     ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
@@ -273,19 +273,19 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
  * dispense et la Difficulté ; la pénalité sans manteau du froid ne cède qu'à l'équipement qui chiffre déjà la pièce
  * manquante en crans. Un héros sous protection magique ne jette pas : sa ligne de journal sort dans `applique`. La bande
  * est re-mintée avec son `meta` de vague (#1262).
- * LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 13 l.185 ; EDOC 08 l.90
+ * LDB 18 l.324-332 ; LDB 65 l.44 ; MDG 63 l.26 ; EDOC 052 l.43
  */
 export function exposureWaveBand(
   heros: readonly Combatant[],
-  { route, id = route, volet, difficulte, vagues, stake, pont, temperature, etape, differeLaSuite, auRepos }: {
-    route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
+  { route, id = route, volet, difficulte, vagues, stake, ciel, temperature, etape, differeLaSuite, auRepos }: {
+    route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; ciel?: Ciel;
     temperature?: Id<'temperature'>; etape: { abri: boolean } | null; differeLaSuite?: true;
     /** La scène peut emprunter la bande de nuit sans que le groupe se repose. CRB 100 l.46 */
     auRepos?: boolean;
   },
   cat: Catalogue,
 ): { bande: BuiltCascadeStep[]; applique: Applique } {
-  const def = temperature === undefined ? undefined : temperatureDef(temperature, cat);
+  const def = temperature === undefined ? undefined : degreDuCiel('temperature', temperature, cat);
   const equipement = etape && def && ouvertParSaRegle(def, cat) ? def.equipement : undefined;
   const applique: Applique = [];
   const steps: BuiltCascadeStep[] = [];
@@ -307,7 +307,7 @@ export function exposureWaveBand(
       stake, contexte: volet,
       ligne: {
         test: { skill: { id: 'resistance' }, ...(volet === 'chaleur' ? { contexte: 'etat' as const } : {}) }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
-        surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
+        surLeDR: drDExposition(h, volet, cat, auRepos), ciel, sources: surcharge ? [surcharge] : [],
       },
       meta: { kind: volet },
     }, cat);
@@ -320,7 +320,7 @@ export function exposureWaveBand(
       return [];
     }
     const band = bandStep({ ...bandSpecOf(b), meta: {
-      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(pont ? { pont } : {}),
+      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(ciel ? { ciel } : {}),
       ...(auRepos === undefined ? {} : { auRepos }), ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}),
     } }, b.participants);
     return band ? [band] : [];

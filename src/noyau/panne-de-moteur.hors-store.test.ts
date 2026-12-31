@@ -1,6 +1,6 @@
 /**
  * La panne d'un moteur est un Critique de sa Localisation, dont les suites sont des États que l'équipage lève : en mer, au
- * fleuve, en combat et en voyage, sur les gestes du noyau. MDG 12 l.305-351 ; MSRC 12 l.247-265 ; LDB 12 l.170-185
+ * fleuve, en combat et en voyage, sur les gestes du noyau. MDG 56 l.109-155 ; MSRC 39 l.240-258 ; LDB 12 l.170-185
  */
 import { describe, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ditParLeGeste, journalDepuis, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -177,14 +177,14 @@ const REPARER = ['metier', 'complexe'];
 // L'attente qui suit un Test commence dans le Round de ce Test.
 type Rangee = [nom: string, de: number, tests: readonly string[][], minutes: number, perdues: number];
 describe.each<[Voie, Rangee[]]>([
-  // MDG 12 l.315-351 : M 4 − 3 pendant qu'il broute ou fuit, 0 à l'arrêt.
+  // MDG 56 l.119-155 : M 4 − 3 pendant qu'il broute ou fuit, 0 à l'arrêt.
   ['mer', [
     ['le moteur broute 1d10 Rounds', 20, [], 6, 6 * 0.75],
     ['pression perdue : redémarrer, puis 5 − DR Rounds', 65, [REDEMARRER, REDEMARRER], 1 + 4, 5],
     ['feu éteint : 10 DR de Force, redémarrer', 75, [FORCE, FORCE, REDEMARRER], 2 + 4, 6],
     ['réservoir rompu : le charbon, 20 + 1d10 minutes, réparer, redémarrer', 93, [FORCE, FORCE, REPARER, REDEMARRER], 1 + 26 + 1 + 4, 28 * 0.75 + 4],
   ]],
-  // MSRC 12 l.260-264 : la dérive, au quart de la vitesse.
+  // MSRC 39 l.253-257 : la dérive, au quart de la vitesse.
   ['fleuve', [
     ['le moteur broute 1d10 Rounds', 20, [], 6, 6 * 0.75],
     ['pression perdue : redémarrer, puis 5 − DR Rounds', 75, [REDEMARRER, REDEMARRER], 1 + 4, 5 * 0.75],
@@ -208,7 +208,7 @@ it.each([
   ['un double raté du capitaine', 'commandement', 99, '4e', false],
   ['un échec à −5 DR sans double, en 4e', 'metier', 80, '4e', false],
   ['le même échec, Stupéfiant en 5e', 'metier', 80, '5e', true],
-] as const)('%s : %s à %i, au cœur %s, la panne se tire : %s (MDG 12 l.313 ; LDB 12 l.102 ; CRB 024 l.97-108)', (_nom, competence, de, coeur, tiree) => {
+] as const)('%s : %s à %i, au cœur %s, la panne se tire : %s (MDG 56 l.117 ; LDB 12 l.102 ; CRB 024 l.97-108)', (_nom, competence, de, coeur, tiree) => {
   ouvrir(VAPEUR_SEULE, []);
   banc.recomposer(composer(livreDe(CAT), { coeur, regles: {} }));
   set({ party: get().party.map((h) => ({ ...h, characteristics: { ...h.characteristics, intelligence: 0 } })) });
@@ -219,7 +219,7 @@ it.each([
   expect(courante()?.kind === 'critiqueDeNavire').toBe(tiree);
 });
 
-describe('le jour garde la trace de la panne (MDG 12 l.313-351 ; MSRC 12 l.255-265)', () => {
+describe('le jour garde la trace de la panne (MDG 56 l.117-155 ; MSRC 39 l.248-258)', () => {
   const finirLeJour = () => { for (let i = 0; i < 80 && get().pendingCascade && !get().pendingRest; i++) avanceEtapeCascade(get, (st) => (st.table || st.de ? 60 : 1)); };
 
   it('en mer, les milles perdus et les minutes d’arrêt passent au relevé du jour clos, et le lendemain repart sans eux', () => {
@@ -273,7 +273,7 @@ describe('le jour garde la trace de la panne (MDG 12 l.313-351 ; MSRC 12 l.255-2
   });
 });
 
-it('sous ordres, le pilote rend la main au Test de qui sert le moteur, puis le jour se clôt une fois (MDG 12 l.328-330)', () => {
+it('sous ordres, le pilote rend la main au Test de qui sert le moteur, puis le jour se clôt une fois (MDG 56 l.132-134)', () => {
   ouvrir(VAPEUR_SEULE, []);
   partir('mer', 'commande');
   const halte = vi.fn();
@@ -287,7 +287,7 @@ it('sous ordres, le pilote rend la main au Test de qui sert le moteur, puis le j
   expect(halte).toHaveBeenCalledTimes(1);
 });
 
-describe('la fuite brûle la personne au moteur, l’explosion tout le compartiment (MDG 12 l.328-330, l.349-351 ; MSRC 12 l.261, l.265)', () => {
+describe('la fuite brûle la personne au moteur, l’explosion tout le compartiment (MDG 56 l.132-134, l.153-155 ; MSRC 39 l.254, l.258)', () => {
   const blessures = () => Object.fromEntries(get().party.map((h) => [h.id, h.wounds.current]));
   /** Les Blessures que la rangée `critique` coûte à chaque héros, les Tests ratés. */
   const subir = (voie: Voie, critique: number, rangee = 9) => {
@@ -358,7 +358,7 @@ describe('la fuite brûle la personne au moteur, l’explosion tout le compartim
   });
 });
 
-describe('un Critique à la Coque ébranle le moteur (MDG 12 l.313 ; MSRC 12 l.255)', () => {
+describe('un Critique à la Coque ébranle le moteur (MDG 56 l.117 ; MSRC 39 l.248)', () => {
   const localisations = (localisation: string, critique = 1) => {
     set({ pendingCascade: null });
     const depuis = get().journal.length;
@@ -374,7 +374,7 @@ describe('un Critique à la Coque ébranle le moteur (MDG 12 l.313 ; MSRC 12 l.2
   });
 });
 
-describe('en combat, la panne se tire au Test qui mène le navire et l’équipage la lève par ses Actions (MDG 12 l.313-351)', () => {
+describe('en combat, la panne se tire au Test qui mène le navire et l’équipage la lève par ses Actions (MDG 56 l.117-155)', () => {
   /** Le tour de la coque, tout l'équipage neuf. */
   const tour = () => donnerUnTourNeuf(banc, COQUE, { crewActed: {} });
   const combattre = () => { get().lancerLeCombat('enc'); lancerLeRoundDu(banc); banc.abandonner(); tour(); };
@@ -481,7 +481,7 @@ it('un navire sans moteur ne tire aucun dé de plus : son jour est celui d’un 
   expect(journal(CAT)).toEqual(journal(sansMoteur));
 });
 
-it('le moteur n’est pas un lieu qu’une attaque vise (EDOC 07 l.314)', () => {
+it('le moteur n’est pas un lieu qu’une attaque vise (EDOC 047 l.5)', () => {
   ouvrir(VAPEUR_SEULE, []);
   partir('fleuve');
   const lieux = lieuxVisables(coque(), CAT).map(({ emplacement }) => emplacement);

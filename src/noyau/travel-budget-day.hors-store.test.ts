@@ -23,6 +23,8 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { COND, stacks } from '../engine/conditions';
 import { applyEffects } from './effets/effets';
 import { lesDesA } from './battleRng.testkit';
+import { encumbrancePenalties } from '../engine/encumbrance';
+import { creditBourse } from './bourseFlow';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -126,6 +128,25 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
     expect(get().pendingRest?.travelMarch).toEqual(['h']);
   });
 
+  it.each([
+    ['en selle, huit heures', 'monture', { allure: 'trot', hoursPerDay: 8 }, ['h']],
+    ['en voiture, à sa cadence de six heures', 'diligence', {}, []],
+  ] as const)('%s : la route fatigue comme à pied, la charge puis la marche forcée ; LDB 51 l.195 ; LDB 61 l.33, l.48 ; MyEdO/game#6409', (_quoi, mode, allure, marcheForcee) => {
+    reglerLaPartie('voyage-allures', true);
+    const charge = hero({ items: [{ uid: 'enclume', trappingId: null, label: 'Enclume', enc: 7, qualities: [] }] as never });
+    setup(200, [charge]);
+    const { worldMap } = get();
+    banc.setState({
+      worldMap: { ...worldMap!, routes: worldMap!.routes.map((r) => ({ ...r, modes: [mode] })) },
+      possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] }],
+    });
+    creditBourse(get, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
+    const surcharge = encumbrancePenalties(get().party[0], get().catalogue).travelFatigue;
+    expect(surcharge, 'prémisse : la charge fatigue').toBeGreaterThan(0);
+    get().partirEnVoyage('r1', mode, allure);
+    expect([stacks(get().party[0], COND.extenue), get().travelPlan?.land?.marchHeroes ?? get().pendingRest?.travelMarch]).toEqual([surcharge, marcheForcee]);
+  });
+
   it('une monture perdue en route : le jour chevauché est fait, la reprise à pied est la halte : #4827', () => {
     setup(80);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -209,7 +230,7 @@ describe('#340 — nuit forcée (privation de sommeil, maison, défaut ON [arbit
   });
 });
 
-describe('#340 — voguer de nuit (÷2 mer, MDG 15 l.76) câblé sur une règle maison', () => {
+describe('#340 — voguer de nuit (÷2 mer, MDG 78 l.75) câblé sur une règle maison', () => {
   it('la capacité de navigation nocturne est portée par `mer-voguer-de-nuit` (défaut ON)', () => {
     expect(regle('mer-voguer-de-nuit', get().catalogue)).toBe(true); // navire équipé pour la nuit → distance pleine
     reglerLaPartie('mer-voguer-de-nuit', false);

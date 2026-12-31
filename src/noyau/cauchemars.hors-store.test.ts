@@ -68,7 +68,7 @@ describe('Cauchemar de la nuit (LDB 21 l.95)', () => {
     expect(stacks(banc.getState().party[0]!, 'extenue', banc.getState().catalogue)).toBe(pions);
   });
 
-  it('un jour de repos nourri efface les 2 Exténué, en un fait (LDB 18 l.296)', () => {
+  it('un jour de repos nourri efface les 2 Exténué, en un fait (LDB 18 l.294)', () => {
     const applique: EntreeDuJournal[] = [];
     const h = hero({ conditions: [{ id: 'extenue', value: 2 }] });
     applyRecoveryDay(h, null, applique, banc.getState().catalogue);

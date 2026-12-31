@@ -8,15 +8,15 @@ export const combat = {
   'hitloc.corps': 'Corps',
   'hitloc.jambeG': 'Jambe gauche',
   'hitloc.jambeD': 'Jambe droite',
-  // Ligne de touche sans effet sur une coque (MDG 13) — lue par `phraseDeTouche` (`hote/journal.ts`).
+  // Ligne de touche sans effet sur une coque (MDG 59-70) — lue par `phraseDeTouche` (`hote/journal.ts`).
   'touche.sansEffetCoque': '{tete}, sans effet sur la coque ({raison}).',
   'touche.coquePetitesArmes': 'les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau',
   'touche.coqueTropPetit': 'trop petit pour entamer cette coque',
-  // LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
+  // LDB 18 l.53, l.55 ; AA 45 l.11 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationATirer': 'nouvelle Localisation à tirer',
   'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
-  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.603 ; AA 10 l.98 ; ADE II 08 l.292.
+  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 68 l.41 ; AA 77 l.7 ; ADE II 29 l.183.
   'touche.teteSurSoi': '{attaquant} se touche',
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
@@ -49,7 +49,7 @@ export const combat = {
   // Action de la modale d'attaque quand la Défense s'interpose : elle passe la main, n'applique rien (#1765).
   'defense.passerLaMain': 'Passer à la Défense',
   'defense.secondaire': '{arme} (autre main)',
-  // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
+  // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 86 l.79 ; LDB 10 l.1033 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
   'elan.reglage.depense.momentum': 'Élan dépensé',
   // Fenêtre d'attaque — libellés lus par `fenetreDAttaque` (`noyau/fenetreDAttaque.ts`), le web et tout hôte.
@@ -97,6 +97,8 @@ export const combat = {
   'hitloc.oiseau.jambeD': 'Patte droite',
   'hitloc.araignee.jambeD': 'Patte',
   'hitloc.araignee.corps': 'Abdomen',
+  'hitloc.tentacules.tete': 'Œil ou bec',
+  'hitloc.tentacules.brasD': 'Tentacule',
   'cf.sauvegardeDuDome': ' du Dôme',
   'cf.reveilDuDormeur': '{name} réveille {foe} en l’attaquant.',
   'cf.bouclierAntiFlechesDesagrege': 'Le projectile se désagrège en entrant dans la zone — {name} est indemne (Bouclier anti-flèches).',
@@ -247,14 +249,14 @@ export const combat = {
   'if.montureEnFuite': '{animal}, la bête de {proprietaire}, s’enfuit.',
   'if.eventRevenue': 'Événement ({event}) : Revenus {pct} %.',
   'if.eventRevenueMeilleur': 'Événement ({event}) : Revenus tirés deux fois, le plus haut gardé.',
-  // ACE 12 l.21
+  // ACE 93 l.21
   'if.ouvrageCommande': '{name} commande {objet} : {semaines} semaines de travail.',
   'if.ouvrageRecommence': 'L’artisan recommence à ses frais {objet} de {name} : {semaines} semaines de travail.',
   'if.ouvrageEnRetard': '{objet} de {name} demande encore {semaines} semaines de travail.',
   'if.eventBankPct': "Événement : {pct} % sur l'argent placé ({event}).",
   'if.bankFailBank': 'la banque a fait faillite',
   'if.bankFailStash': 'la planque a été découverte',
-  // LDB 23 l.168-172 ; CRB 048 l.59, l.64
+  // LDB 23 l.166-170 ; CRB 048 l.59, l.64
   'if.deBancaireTitre': 'Dépôt',
   'if.deBancaireInvest': 'Placement de {name}',
   'if.deBancairePlanque': 'Planque de {name}',
@@ -266,7 +268,7 @@ export const combat = {
   'if.chargesDuPouvoirTitre': 'Devoirs du rang',
   'if.gaspillage': 'Gaspillage',
   'if.dette': 'Dette',
-  // BATAILLE DE MASSE (`noyau/massBattleFlow.ts`, ADE II 8) — narration de journal et libellés d'aperçu.
+  // BATAILLE DE MASSE (`noyau/massBattleFlow.ts`, ADE II 26-29) — narration de journal et libellés d'aperçu.
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
   'mbf.modPrep': 'Préparation',
@@ -365,7 +367,7 @@ export const combat = {
   'piece.ejectee': '{nom} éjecte le coup coincé : {arme} est à recharger.',
   'piece.eclate': 'La minuterie arrive à son terme : le coup éclate dans {arme}.',
   'piece.degagee': '{arme} peut de nouveau faire feu.',
-  // ── #1318 V8c₄ — SUFFOCATION (`engine/suffocation.ts`, `suff.*`, LDB 18 l.345-346).
+  // ── #1318 V8c₄ — SUFFOCATION (`engine/suffocation.ts`, `suff.*`, LDB 18 l.343-344).
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
   'suff.libelle': 'Suffocation',
@@ -383,25 +385,27 @@ export const combat = {
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items/`, `ammo.*`, hint
-  // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.412-426).
+  // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.108-121, MDG 57 l.45-59).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',
   'ammo.arc': 'Flèches',
   'ammo.arbalete': 'Carreaux',
   'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
-  // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 10 l.112-127). La ligne
+  // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 77 l.20-35). La ligne
   // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.
   'structCrit.line': 'Critique de Structure : {label}',
   'structCrit.triviale': '{phrase} (Triviale)',
+  'structCrit.debris': '{label} : qui reçoit les débris ({candidats}) ?',
   'structCrit.effondree': '{phrase} — Effondrement !',
   // L'Effondrement et la chute de passerelle (entrées `effondrementDeStructure`, `chuteDeLaPasserelle`, `redigerLEntree`,
-  // `hote/journal.ts`). AA 10 l.125-127
+  // `hote/journal.ts`). AA 77 l.33-35
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
-  'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
+  'cf.pieceTombee': '{name} tombe de la Structure et ne sert plus.',
+  'cf.effondrementDeLaPasserelle': "La passerelle s'effondre sous {name}.",
   'cf.effondrementDeLaPasserelleEnVol': "La passerelle s'effondre sous {name}, qui la quitte en volant.",
-  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.",
-  // NADJ 16 l.105 — la clause d'égalité d'un jeu, dite au résultat et au journal.
+  'cf.effondrementDeLaPasserelleSansSurface': "La passerelle s'effondre sous {name} : rien de praticable dessous où se recevoir.",
+  // NADJ 63 l.7 — la clause d'égalité d'un jeu, dite au résultat et au journal.
   'sequence.departageUnites': 'À DR égal, dé d’unités {mien} contre {sien} : le plus bas l’emporte',
   'elan.cout.avantage': '{cout} Av.',
   'elan.cout.momentum': '{cout} Élan',

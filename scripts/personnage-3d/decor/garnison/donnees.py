@@ -1,12 +1,12 @@
 """Données des lieux de garnison d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.162-164, le Temple nord de Sigmar (`porche-au-marteau`, `autel-au-marteau`) ; l.180-187, la caserne des Cerfs de
-combat (`banniere-des-cerfs`, `couchette-au-cerf`, `sanctuaire-aux-des`, `sanctuaire-aux-armes`) ; l.191-196, la caserne du Guet (`enseigne-du-guet`,
+D'après BIU 17 l.42, le Temple nord de Sigmar (`porche-au-marteau`, `autel-au-marteau`) ; l.58-62, la caserne des Cerfs de
+combat (`banniere-des-cerfs`, `couchette-au-cerf`, `sanctuaire-aux-des`, `sanctuaire-aux-armes`) ; l.67-71, la caserne du Guet (`enseigne-du-guet`,
 `banniere-du-guet`, `front-de-cellule`, `bureau-du-capitaine`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.162-196",)
+REFERENCES = ("BIU 17 l.42-71",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

@@ -2,7 +2,7 @@
  * Les formes de mécanique des Conditions du CRB, jouées par le moteur sur des États de fixture : chaque État déclare sa
  * forme de base, que le cœur 4e joue, et sa variante `{ when: { coeur: '5e' } }`, que le cœur 5e joue. S'y ajoutent la
  * perte du Momentum à la pose, le refus d'un État hors de l'édition et la cible sans défense.
- * CRB 042 l.7-137 ; CRB 036 l.159-170, l.183-187 ; CRB 086 l.234 ; LDB 16 l.13-137 ; LDB 62 l.250
+ * CRB 042 l.7-137 ; CRB 036 l.159-170, l.183-187 ; CRB 086 l.234 ; LDB 16 l.13-137 ; LDB 62 l.248
  */
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -390,7 +390,7 @@ describe('la munition logée selon l’arme du coup (CRB 086 l.232-234 ; lecture
   it('au 5e, la flèche loge un pion, la balle un pion que seul un chirurgien retire, l’arme de jet rien', () => {
     expect([loge('5e', 'tir-de-fixture'), loge('5e', 'feu-de-fixture'), loge('5e', 'jet-de-fixture')]).toEqual([[1, false], [1, true], [0, false]]);
   });
-  it('témoin 4e : la flèche loge un pion (LDB 62 l.250)', () => {
+  it('témoin 4e : la flèche loge un pion (LDB 62 l.248)', () => {
     expect(loge('4e', 'tir-de-fixture')).toEqual([1, false]);
   });
 });

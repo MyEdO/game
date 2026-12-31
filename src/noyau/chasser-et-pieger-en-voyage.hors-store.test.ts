@@ -1,6 +1,6 @@
 /**
  * Chasser, pêcher et piéger en voyage : l'Activité d'Étape que ferme l'équipement manquant, et le gibier qu'elle vise,
- * offerts, refusés ou joués au banc, sur un catalogue de fixture. LDB 09 l.562-564 ; EDOC 08 l.131-133, l.145 ;
+ * offerts, refusés ou joués au banc, sur un catalogue de fixture. LDB 09 l.560-562 ; EDOC 053 l.5-7, l.19 ;
  * CRB 030 l.25-27 ; DSLF 121 l.13-15 ; DSLF 124 l.7-22, l.30-39 ; les bêtes de chasse qui y aident, DSLF 126 l.61
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -13,7 +13,7 @@ import { stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { LIVRE_DES_PROFILS, avecLesTablesDEtape, saisonsDuCalendrierDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
+import { LIVRE_DES_PROFILS, avecLesTablesDEtape, meteoAuCalendrierDeFixture, type RangeeDEtape } from '../engine/profilsDeVoyageDeTest.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { garanti } from '../lib/garanti';
@@ -71,10 +71,10 @@ const FOURRAGE = {
   id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: SOURCE,
   fourrage: { recherche: { aLaReussite: 1, parDR: { every: 1, amount: 1 } }, chasse: { aLaReussite: 2, parDR: { every: 1, amount: 2 } }, piegeage: { aLaReussite: 3, parDR: { every: 1, amount: 3 } } },
 } satisfies RegleDeTest;
-const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', ref: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
+const OUTILS = { id: 'fourrage-outils', type: 'reglesOptionnelles', label: 'Outils de fixture', citation: 'CRB 030 l.27', maison: 'Témoin.', group: 'Voyage', kind: 'flag', default: true, coeur: '5e' } as const;
 
 const TRAQUEUR = 'traqueur-de-fixture';
-/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.864 */
+/** Le Talent de fixture dont la ligne « Tests » compte la chasse, hors du cerf. LDB 10 l.19, l.860 */
 const TALENT = {
   id: TRAQUEUR, type: 'talents', label: 'Traqueur', source: SOURCE, max: 5, specs: [],
   test: { raw: 'La chasse, sauf au cerf', matches: [{ skill: { id: 'survie-en-exterieur' }, when: { kind: 'all', of: [
@@ -83,7 +83,7 @@ const TALENT = {
   ] } }] },
 } as unknown as NonNullable<LivreDeTest['talents.json']>[number]; // ids de fixture hors de l'index des ids
 
-/** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 08 l.195 */
+/** La rencontre « Temps libre » de fixture : chaque héros choisit une Activité de voyage supplémentaire. EDOC 054 l.16 */
 const TEMPS_LIBRE: RangeeDEtape['consequence'] = { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'activiteDeVoyageSupplementaire' }] } };
 
 /** L'enjeu de fixture des Activités, sous `enjeu`. */
@@ -106,7 +106,7 @@ function composer({ coeur = '4e', outils, tempsLibre, enjeu, betes }: { coeur?: 
     'talents.json': [...(fond['talents.json'] ?? []), TALENT],
     'regles.json': [...fond['regles.json']!.filter((r) => r.id !== FOURRAGE.id), FOURRAGE],
     'reglesOptionnelles.json': [...fond['reglesOptionnelles.json']!.filter((r) => r.id !== OUTILS.id), OUTILS],
-    'weather.json': { ...fond['weather.json']!, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'beau' } }], { n: 1, sides: 100 }) },
+    'weather.json': meteoAuCalendrierDeFixture(fond['weather.json']!, [{ min: 1, max: null, temps: { id: 'beau' } }], { n: 1, sides: 100 }),
     'tables.json': avecLesTablesDEtape(fond['tables.json']!, { n: 1, sides: 6 }, (c) => [{ min: 1, max: 6, id: `rencontre-${c}`, label: 'Une rencontre', ...(tempsLibre ? { consequence: TEMPS_LIBRE } : {}) }]),
   }));
 }
@@ -206,7 +206,7 @@ describe('l’Étape joue la méthode de l’Activité tenue', () => {
   });
 });
 
-describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.864)', () => {
+describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau en DR au Test réussi (LDB 10 l.19, l.860)', () => {
   // Survie 50 au dé de 30 : 2 DR, 4 au Traqueur de niveau 2.
   for (const { poste, attendu } of [
     { poste: { activityId: 'chasse' }, attendu: 2 + 2 * 4 },
@@ -249,7 +249,7 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
   });
 });
 
-describe('l’Activité supplémentaire suit le même accès (EDOC 08 l.195)', () => {
+describe('l’Activité supplémentaire suit le même accès (EDOC 054 l.16)', () => {
   // Survie 50 au dé de 5 : 5 DR, dont le Succès tire la Rencontre.
   const auChoix = () => etapeEnCours()?.kind === 'choixDActiviteSupplementaire';
 
@@ -407,7 +407,7 @@ describe('le gibier que vise la chasse (DSLF 121 l.15)', () => {
     expect(prises()).toEqual([['ration', 4]]);
   });
 
-  it('l’Activité supplémentaire offre le gibier de la route, et joue celui qu’elle choisit (EDOC 08 l.195)', () => {
+  it('l’Activité supplémentaire offre le gibier de la route, et joue celui qu’elle choisit (EDOC 054 l.16)', () => {
     composer({ tempsLibre: true });
     poserAu('lande', 'bois', avecArc({ activityId: 'recherche' }));
     partir();
@@ -508,7 +508,7 @@ describe('les bêtes de chasse aident au Test de la chasse (DSLF 126 l.61 ; DSLF
     expect(enRoute()).toEqual([['h', 60, [ace]]]);
   });
 
-  it('la bête qui a aidé à l’Étape n’aide plus à l’Activité supplémentaire ; l’autre, oui (EDOC 08 l.195)', () => {
+  it('la bête qui a aidé à l’Étape n’aide plus à l’Activité supplémentaire ; l’autre, oui (EDOC 054 l.16)', () => {
     composer({ betes: true, tempsLibre: true });
     const [rex] = poserAvec([chasseur('h'), chasseur('b', { activityId: 'recherche' })], [['h', 'Rex']]);
     expect(enRoute()?.[0]).toEqual(['h', 60, [rex]]);

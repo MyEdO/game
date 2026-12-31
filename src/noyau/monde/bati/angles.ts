@@ -81,10 +81,18 @@ const ajouterDirection = (l: V3[], d: V3 | null) => {
   for (const q of l) if (Math.abs(Math.abs(scal(q, d)) - 1) < 1e-9) return;
   l.push(d);
 };
-const ajouterSommet = (v: V3[], p: V3) => {
-  for (const q of v) if (q[0] === p[0] && q[1] === p[1] && q[2] === p[2]) return;
-  v.push(p);
-};
+/** Les sommets distincts des `faces`, dans leur ordre : ceux qu'une même somme pondérée range ensemble se comparent seuls. */
+function sommetsDistincts(faces: readonly (readonly V3[])[]): V3[] {
+  const v: V3[] = [], parSomme = new Map<number, V3[]>();
+  for (const f of faces) for (const p of f) {
+    const somme = p[0] + p[1] * 31.7 + p[2] * 1013.3, memes = parSomme.get(somme);
+    if (!memes) parSomme.set(somme, [p]);
+    else if (memes.some((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2])) continue;
+    else memes.push(p);
+    v.push(p);
+  }
+  return v;
+}
 /** Le convexe des `faces`, qui ne changent plus : sa boîte d'abord, qui suffit à séparer la plupart des paires (`disjointe`), le
  *  reste à sa première lecture. */
 function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
@@ -93,9 +101,8 @@ function convexeDeFaces(faces: readonly (readonly V3[])[]): Convexe {
   return { ...boite(faces), get v() { return lire().v; }, get axes() { return lire().axes; }, get aretes() { return lire().aretes; } };
 }
 function sommetsEtDirections(faces: readonly (readonly V3[])[]): Pick<Convexe, 'v' | 'axes' | 'aretes'> {
-  const v: V3[] = [], axes: V3[] = [], aretes: V3[] = [];
+  const v = sommetsDistincts(faces), axes: V3[] = [], aretes: V3[] = [];
   for (const f of faces) {
-    for (const p of f) ajouterSommet(v, p);
     ajouterDirection(axes, unitaire(normaleDeNewell(f)));
     for (let i = 0; i < f.length; i++) ajouterDirection(aretes, unitaire(sous(f[(i + 1) % f.length], f[i])));
   }

@@ -10,7 +10,7 @@ export const journal = {
   'journal.nouvelles.aucune': '{name} n’apprend rien de neuf.',
   'journal.standing.chargesDuPouvoir': '{name} a négligé les devoirs de son rang : un Standing perdu pour de bon ({statut}).',
   'journal.standing.revenus': '{name} regagne un Standing perdu aux devoirs de son rang ({statut}).',
-  // LDB 23 l.33 ; CRB 048 l.19-25 ; LDB 23 l.141
+  // LDB 23 l.33 ; CRB 048 l.19-25 ; LDB 23 l.139
   'journal.niveauDeCarriere.sansRevenus': '{name} a négligé ses responsabilités (pas de Revenus) : retour au Niveau {level} de sa Carrière.',
   'journal.niveauDeCarriere.chargesDuPouvoir': '{name} a négligé les devoirs de son rang : retour au Niveau {level} de sa Carrière.',
   'journal.niveauDeCarriere.parjure': '{name} : la rumeur de sa perfidie se répand, retour au Niveau {level} de sa Carrière.',
@@ -192,7 +192,6 @@ export const journal = {
   'journal.zone.deplacee': '{zone} : la zone se déplace de {metres} m, {cap}.',
   'journal.zone.surPlace': '{zone} : la zone ne bouge pas.',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
-  'journal.mutation.note': '{name} mute : {mutation}{duree}. {note}',
   'journal.maladresse': '{name} — Maladresse ! {jet} : {effet}',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',
@@ -224,14 +223,14 @@ export const journal = {
   'journal.monture.descend': '{name} quitte sa monture ({monture}).',
   'journal.chute': '{name} chute de {m}\u00a0m.',
   'journal.chute.table': '{name} chute de {m}\u00a0m ({table}).',
-  // CRB 048 l.163-169 ; LDB 23 l.76
+  // CRB 048 l.163-169 ; LDB 23 l.74
   'journal.ouvrage.plan.reussi': '{name} achève les plans : {label} (+{dr} DR à sa Construction).',
   'journal.ouvrage.plan.rate': '{name} ne parvient pas à achever les plans : {label}.',
   'journal.ouvrage.commence': '{name} commence : {label} ({dr} DR à réunir).',
   'journal.ouvrage.abandonne': '{name} abandonne son ouvrage : {label}.',
   'journal.ouvrage.perdu': '{name} perd son ouvrage inachevé : {label}.',
   'journal.ouvrage.engage': '{name} installe son ouvrage : {label} ({dr} DR à atteindre, {skill}).',
-  // LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65
+  // LDB 23 l.162-170 ; CRB 048 l.59, l.64 ; ACE 93 l.45-65
   'journal.depot.pose.investir': "{name} investit {montant} (Indice d'intérêts {indice} — {pct} % de gains, faillite sur ≤ {seuil}).",
   'journal.depot.pose.mecenat': "{name} sponsorise un dramaturge prometteur : {montant} (retrait par {test}).",
   'journal.depot.pose.planque': '{name} planque {montant} (retrait libre — découverte sur ≤ {seuil}).',
@@ -239,7 +238,7 @@ export const journal = {
   'journal.depot.perdu.investir': '{name} — la banque a fait faillite : {montant} perdus !',
   'journal.depot.perdu.planque': '{name} — la planque a été découverte : {montant} perdus !',
   'journal.depot.perdu.mecenat': '{name} perd son investissement de mécène ({montant}).',
-  // LDB 23 l.182, l.191 ; CRB 048 l.188
+  // LDB 23 l.180, l.189 ; CRB 048 l.188
   'journal.differe.cloture': 'À la clôture de l’interlude : {fait}',
   'journal.differe.prochainInterlude': 'Au prochain interlude : {fait}',
   'journal.differe.prochaineScene': 'À la prochaine scène : {fait}',
@@ -466,7 +465,7 @@ export const journal = {
   'journal.compte.enfoncement.cede': '{porte} cède ! ({n} dégât{s})',
   'journal.compte.enfoncement.tient': '{porte} : {n} dégât{s}, reste {reste} Blessure{sB}.',
   'journal.compte.jeuDeTaverne.touche': '{who} touche {rangee} : {points} point{s} ({dr} DR).',
-  // Le tour d'un jeu d'ÉQUIPE (NADJ 16 l.119) : un patron complet par camp qui marque, jamais un suffixe interpolé.
+  // Le tour d'un jeu d'ÉQUIPE (NADJ 65 l.9) : un patron complet par camp qui marque, jamais un suffixe interpolé.
   'journal.compte.jeuDeTaverne.tour': '{jeu} — tour {tour} : {mien} DR contre {sien}',
   'journal.compte.jeuDeTaverne.tour.butDuGroupe': '{jeu} — tour {tour} : {mien} DR contre {sien} — BUT pour votre équipe !',
   'journal.compte.jeuDeTaverne.tour.butAdverse': '{jeu} — tour {tour} : {mien} DR contre {sien} — BUT pour {adversaire} !',

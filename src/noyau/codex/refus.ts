@@ -8,7 +8,7 @@ import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
 import { argentEnMots, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
-import { CHAR_LABELS } from '../../engine/types';
+import { CHAR_LABELS, locationLabel } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -45,7 +45,7 @@ export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
 /** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */
 type SansCase<M extends MotifEnClair> = [MotifEnClair] extends [M] ? M : 'un motif en clair a un case';
 
-/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.623 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',
@@ -115,6 +115,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
 function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
   switch (r.motif) {
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat), ...(r.source && { source: r.source }) };
+    case 'armureInterditeLa': return { qui: r.qui, lieux: r.lieux.map((l) => locationLabel(l)).join(', '), source: r.source };
     case 'attaqueInterdite': return { qui: r.qui, portee: libelleDeValeur(porteeDAssautSchema, r.portee), source: r.source };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
@@ -177,8 +178,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'preparationPerimee': return { objet: r.objet, preparation: libelleDeValeur(preparationSchema, r.preparation) };
     case 'preparationSansCompetence': return { objet: r.objet, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'talentOutOfCareer': case 'talentNonApprenable': case 'talentManquant': case 'ouvrageHorsDuTalent': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
-    case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':
-    case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereSansSpec':
+    case 'talentCarriereAbsent': case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
     case 'budgetInvalide': return { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass };
     case 'editionHorsCoeur': return { edition: r.edition, coeur: r.coeur };
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };

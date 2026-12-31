@@ -1,7 +1,7 @@
 /**
  * Le FACTEUR ENVIRONNEMENTAL d'une bataille de masse (`mass-battle.json › hazards`) : celui qui pèse, et ce que lisent de sa
  * seule donnée les combattants, la rivière qu'il coupe dans le terrain d'un combat, la visibilité et la Maladresse.
- * ADE II 08 l.309-322
+ * ADE II 29 l.200-213
  */
 import type { PassiveMod } from '../engine/ops/passifs';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -23,7 +23,7 @@ import { bandeDeTerrain, zoneCovers, type BattleZone } from './monde/zones';
 
 /** Le facteur qui pèse sur une bataille : la Puissance qu'il a donnée à l'ennemi et celle de son départ sans elle
  *  (`releves`), le Round de bataille à la fin duquel il finit (`finApres`), et s'il pèse sur le seul ennemi.
- *  ADE II 08 l.319-321 */
+ *  ADE II 29 l.210-212 */
 export interface AleaQuiPese { id: IdDAleaDeBataille; releves?: { puissance: number; depart: number }; finApres?: number; ennemiSeul?: true }
 
 type EtatDeLAlea = Partial<Pick<Jeu, 'massBattle'>> & Partial<CatalogueDeLaPartie>;
@@ -39,7 +39,7 @@ export function aleaQuiPese(s: EtatDeLAlea): { alea: AleaQuiPese; rangee: Hazard
 
 const sourceDeLAlea = (id: string): EffectSource => ({ kind: 'aleaDeBataille', id });
 
-/** Ce que le facteur réserve à `c` : les lignes qui le visent, sur sa bande s'il en a une. ADE II 08 l.311-322 */
+/** Ce que le facteur réserve à `c` : les lignes qui le visent, sur sa bande s'il en a une. ADE II 29 l.202-213 */
 function lignesDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>, c: Combatant): { rangee: HazardRow; lignes: readonly Occupant[] } | undefined {
   const pese = aleaQuiPese(s);
   if (!pese?.rangee.occupants || (pese.alea.ennemiSeul && !adverseAuGroupe(campOf(c)))) return undefined;
@@ -51,7 +51,7 @@ function lignesDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>, c: Combat
   return { rangee: pese.rangee, lignes: occupantsVises(pese.rangee.occupants, c, cat) };
 }
 
-/** Les passifs que le facteur projette, par id, sur les combattants et sur les héros du groupe hors du combat. ADE II 08 l.311-322 */
+/** Les passifs que le facteur projette, par id, sur les combattants et sur les héros du groupe hors du combat. ADE II 29 l.202-213 */
 export function passifsDeLAlea(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const parPorteur = new Map<string, PassiveMod[]>();
   if (!aleaQuiPese(s)) return parPorteur;
@@ -65,7 +65,7 @@ export function passifsDeLAlea(s: EtatObserve & Partial<CatalogueDeLaPartie>): M
   return parPorteur;
 }
 
-/** Ce que `c` subit de plus sur une Maladresse, et le facteur qui le cause. ADE II 08 l.318 */
+/** Ce que `c` subit de plus sur une Maladresse, et le facteur qui le cause. ADE II 29 l.209 */
 export function maladresseDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>, c: Combatant): { source: EffectSource; ops: GameOp[] } | undefined {
   const du = lignesDeLAlea(s, c);
   const ops = du?.lignes.flatMap(({ maladresse }) => maladresse ?? []) ?? [];
@@ -73,7 +73,7 @@ export function maladresseDeLAlea(s: EtatDeLAlea & Pick<Jeu, 'battle' | 'scene'>
 }
 
 /** La bande que le facteur coupe entre les deux camps de `combatants`, en travers de `scene`, et le sens de son courant ; rien
- *  dans un intérieur. ADE II 08 l.319 */
+ *  dans un intérieur. ADE II 29 l.210 */
 export function bandeDeLAlea(s: EtatDeLAlea, scene: Scene, combatants: readonly Combatant[]): BattleZone[] {
   const rangee = aleaQuiPese(s)?.rangee;
   if (!rangee?.bande || isIndoor(scene)) return [];

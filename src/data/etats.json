@@ -976,11 +976,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 26,
-      "note": "EDOC 07 l.180-182"
+      "note": "EDOC 043 l.45-47"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "043",
       "parts": [
         {
           "kind": "blocs",
@@ -1026,11 +1026,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 26,
-      "note": "EDOC 07 l.182"
+      "note": "EDOC 043 l.47"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "043",
       "parts": [
         {
           "kind": "blocs",
@@ -1735,6 +1735,7 @@
     },
     "persistsAfterCombat": true,
     "renduParLeRepos": true,
+    "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
     "passive": [
       {
         "op": "testMod",
@@ -1747,6 +1748,146 @@
     "marqueCouleur": "#8a8aa0",
     "marqueVisuel": "souffle-court",
     "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "extenue-recuperation",
+          "equals": "heures"
+        },
+        "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "minutes": 120
+            },
+            "on": "soi",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "gravite": 20,
+        "perStack": true,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "aLEcheance": null,
+        "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
+        "retireAvec": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": true,
+        "reparation": null
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "extenue-recuperation",
+          "equals": "rounds"
+        },
+        "maison": "« C'est le MJ qui va décider du temps nécessaire pour retirer un État Exténué » (LDB 16 l.101) : une nuit de repos les retire tous. La règle optionnelle « Récupération de l’Exténué » y ajoute les deux cadences plus rapides du livre.",
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -10
+          }
+        ],
+        "condition": null,
+        "effects": [
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "gating": null,
+        "gravite": 20,
+        "perStack": true,
+        "restrictsAction": null,
+        "nonCumulable": null,
+        "recover": null,
+        "lockedUntil": null,
+        "lockedReason": null,
+        "resolveHeals": null,
+        "bloqueLeSoinAZero": null,
+        "blessureRetenueParPion": null,
+        "retireParSoins": null,
+        "persistsAfterCombat": true,
+        "heuresParDefaut": null,
+        "aLaSortie": null,
+        "aLEcheance": null,
+        "revientSiSaCauseTient": null,
+        "delitDeLeFrapper": null,
+        "retireAvec": null,
+        "grantGroups": null,
+        "typeDeDegats": null,
+        "localisation": null,
+        "surUneCoque": null,
+        "sansVirage": null,
+        "aStabiliserAvantLeRepos": null,
+        "renduParLeRepos": true,
+        "reparation": null
+      },
       {
         "when": {
           "coeur": "5e"
@@ -1770,6 +1911,7 @@
           "page": 186,
           "note": "CRB 042 l.91-97"
         },
+        "maison": null,
         "passive": [
           {
             "op": "testMod",
@@ -1978,7 +2120,7 @@
         "source": {
           "book": "aux-armes",
           "page": 80,
-          "note": "AA 07 l.9"
+          "note": "AA 42 l.9"
         },
         "passive": [
           {
@@ -2069,6 +2211,7 @@
       "page": 169,
       "note": "LDB 16 l.111"
     },
+    "maison": "Qui est Inconscient ne se sert plus activement de son abri : il perd le couvert de Structure, une conduite « qui ne [lui] fournirait pas de couvert » (AA 76 l.15), que le livre laisse à la table (#4212).",
     "persistsAfterCombat": true,
     "delitDeLeFrapper": true,
     "aLaSortie": [
@@ -2093,7 +2236,8 @@
     "gating": {
       "action": "none",
       "movement": "none",
-      "cannotDefend": true
+      "cannotDefend": true,
+      "sansCouvertDeStructure": true
     },
     "icon": "etat/inconscient",
     "gravite": 100,
@@ -2124,7 +2268,7 @@
           "page": 187,
           "note": "CRB 042 l.129-137"
         },
-        "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165).",
+        "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165). Qui est Inconscient ne se sert plus activement de son abri : il perd le couvert de Structure, une conduite « qui ne [lui] fournirait pas de couvert » (AA 76 l.15), que le livre laisse à la table (#4212).",
         "passive": [
           {
             "op": "sansDefense"
@@ -2157,7 +2301,8 @@
         "gating": {
           "action": "none",
           "movement": "none",
-          "cannotDefend": true
+          "cannotDefend": true,
+          "sansCouvertDeStructure": true
         },
         "gravite": 100,
         "perStack": null,
@@ -2688,7 +2833,7 @@
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "68",
       "parts": [
         {
           "kind": "blocs",
@@ -2737,9 +2882,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.668"
+      "note": "MDG 70 l.19"
     },
-    "desc": "Un vaisseau percé d'une Voie d'eau prend l'eau : à chaque Round, l'Indice (le nombre de pions de cet État) s'ajoute au cumul d'Inondation du navire (MDG 13). L'équipage peut écoper — un Test de Force Intermédiaire (+0) retire 1 au cumul par DR positif.",
+    "desc": "Un vaisseau percé d'une Voie d'eau prend l'eau : à chaque Round, l'Indice (le nombre de pions de cet État) s'ajoute au cumul d'Inondation du navire (MDG 59-70). L'équipage peut écoper — un Test de Force Intermédiaire (+0) retire 1 au cumul par DR positif.",
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -2776,7 +2921,7 @@
       "stake": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
       "form": "descripteur"
     },
-    "maison": "MDG 13 l.738-742 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
+    "maison": "MDG 70 l.87-91 : la voie d’eau qu’ouvre un Critique se rebouche par la ligne de ce Critique ; celle qu’ouvre autre chose, sans barème, prend le plus léger, celui de la rangée 8. #7286"
   },
   {
     "id": "inondation",
@@ -2785,9 +2930,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.670"
+      "note": "MDG 70 l.21"
     },
-    "desc": "Cumul d'eau embarquée d'un navire (MDG 13). Quand il atteint la MOITIÉ de l'Endurance du vaisseau, celui-ci est alourdi par l'eau (−1 M, −1 DR aux Tests de Navigation) ; quand il atteint l'Endurance du vaisseau, il COULE.",
+    "desc": "Cumul d'eau embarquée d'un navire (MDG 59-70). Quand il atteint la MOITIÉ de l'Endurance du vaisseau, celui-ci est alourdi par l'eau (−1 M, −1 DR aux Tests de Navigation) ; quand il atteint l'Endurance du vaisseau, il COULE.",
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -2961,9 +3106,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.670"
+      "note": "MDG 70 l.21"
     },
-    "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 13) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
+    "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 59-70) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
     "passive": [
       {
         "op": "moveMod",
@@ -3021,9 +3166,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.672"
+      "note": "MDG 70 l.23"
     },
-    "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 13).",
+    "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 59-70).",
     "marqueCouleur": "#2a5a90",
     "persistsAfterCombat": true
   },
@@ -3034,9 +3179,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.78"
+      "note": "MSRC 29 l.35"
     },
-    "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 7) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
+    "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 26-32) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
     "marqueCouleur": "#6aa0c0",
     "persistsAfterCombat": true,
     "passive": [
@@ -3054,9 +3199,9 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.86"
+      "note": "MSRC 29 l.43"
     },
-    "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 7) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
+    "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 26-32) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
     "marqueCouleur": "#a07040",
     "persistsAfterCombat": true,
     "passive": [
@@ -3073,11 +3218,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.714"
+      "note": "MDG 70 l.64"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -3131,7 +3276,7 @@
     ],
     "marqueCouleur": "#a07040",
     "persistsAfterCombat": true,
-    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+    "maison": "MDG 59-70 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
   },
   {
     "id": "barre-brisee",
@@ -3140,11 +3285,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 119,
-      "note": "MDG 13 l.726"
+      "note": "MDG 70 l.75"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -3167,11 +3312,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.760"
+      "note": "MDG 70 l.108"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -3236,7 +3381,7 @@
     ],
     "marqueCouleur": "#6aa0c0",
     "persistsAfterCombat": true,
-    "maison": "MDG 13 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
+    "maison": "MDG 59-70 juge ce risque « à chaque Tour » : hors bataille, le navire le court une fois par jour de route. #7286"
   },
   {
     "id": "ancre-prise",
@@ -3245,11 +3390,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.760"
+      "note": "MDG 70 l.108"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "70",
       "parts": [
         {
           "kind": "cellule",
@@ -3281,7 +3426,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.471"
+      "note": "MDG 67 l.9"
     },
     "alsoIn": [
       {
@@ -3292,7 +3437,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -3315,11 +3460,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.483-489"
+      "note": "MDG 67 l.21-27"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "13",
+      "ch": "67",
       "parts": [
         {
           "kind": "blocs",
@@ -3349,11 +3494,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.326-351"
+      "note": "MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "cellule",
@@ -3385,11 +3530,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.260"
+      "note": "MSRC 39 l.253"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3422,11 +3567,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.262 ; MDG 12 l.326-351"
+      "note": "MSRC 39 l.255 ; MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3493,11 +3638,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.262 ; MDG 12 l.326-351"
+      "note": "MSRC 39 l.255 ; MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3530,11 +3675,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.326-351"
+      "note": "MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -3583,11 +3728,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.263"
+      "note": "MSRC 39 l.256"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3629,11 +3774,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.326-351"
+      "note": "MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -3692,11 +3837,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.326-351"
+      "note": "MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -3737,11 +3882,11 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.326-351"
+      "note": "MDG 56 l.130-155"
     },
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "12",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -3791,11 +3936,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.264"
+      "note": "MSRC 39 l.257"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3837,11 +3982,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 69,
-      "note": "MSRC 12 l.264"
+      "note": "MSRC 39 l.257"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "12",
+      "ch": "39",
       "parts": [
         {
           "kind": "cellule",
@@ -3892,11 +4037,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.37-41"
+      "note": "MSRC 28 l.21-25"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -3919,11 +4064,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.37-41"
+      "note": "MSRC 28 l.21-25"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "28",
       "parts": [
         {
           "kind": "blocs",
@@ -3946,7 +4091,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.117"
+      "note": "MSRC 30 l.13"
     },
     "alsoIn": [
       {
@@ -3956,7 +4101,7 @@
     ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "07",
+      "ch": "30",
       "parts": [
         {
           "kind": "blocs",
@@ -3979,11 +4124,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.280"
+      "note": "EDOC 044 l.99"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -4042,7 +4187,7 @@
       ],
       "minutes": 60
     },
-    "maison": "EDOC 07 l.280 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (l.353), partout où le réparateur a ses outils. #7491"
+    "maison": "EDOC 044 l.99 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (EDOC 047 l.44), partout où le réparateur a ses outils. #7491"
   },
   {
     "id": "vehicule-force",
@@ -4051,11 +4196,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.280"
+      "note": "EDOC 044 l.99"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -4097,11 +4242,11 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.284-286"
+      "note": "EDOC 044 l.103-105"
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -4180,19 +4325,19 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.274"
+      "note": "EDOC 044 l.93"
     },
     "alsoIn": [
       {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 30,
-        "note": "EDOC 07 l.343, l.347",
+        "note": "EDOC 047 l.34, l.38",
         "quote": "Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée"
       }
     ],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "044",
       "parts": [
         {
           "kind": "blocs",
@@ -4227,7 +4372,7 @@
       ],
       "minutes": 60
     },
-    "maison": "EDOC 07 l.274 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (l.353), partout où le réparateur a ses outils. Redresser un véhicule renversé le remet en état. #7491"
+    "maison": "EDOC 044 l.93 ne donne ni Difficulté ni durée à la réparation : Intermédiaire (+0) et une heure, comme les Blessures (EDOC 047 l.44), partout où le réparateur a ses outils. Redresser un véhicule renversé le remet en état. #7491"
   },
   {
     "id": "vehicule-renverse",
@@ -4236,7 +4381,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.343"
+      "note": "EDOC 047 l.34"
     },
     "alsoIn": [
       {
@@ -4248,7 +4393,7 @@
     ],
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": "07",
+      "ch": "047",
       "parts": [
         {
           "kind": "blocs",
@@ -4277,7 +4422,7 @@
       ],
       "minutes": 60
     },
-    "maison": "SWC 05 l.95 et EDOC 07 l.255 ne donnent ni Difficulté ni durée pour le relever : Intermédiaire (+0) et une heure, comme les Blessures (EDOC 07 l.353), partout où le réparateur a ses outils. #7491"
+    "maison": "SWC 05 l.95 et EDOC 044 l.74 ne donnent ni Difficulté ni durée pour le relever : Intermédiaire (+0) et une heure, comme les Blessures (EDOC 047 l.44), partout où le réparateur a ses outils. #7491"
   },
   {
     "id": "emballement",
@@ -4616,7 +4761,7 @@
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "82",
       "parts": [
         {
           "kind": "blocs",
@@ -4652,7 +4797,7 @@
         }
       ]
     },
-    "maison": "Une arme de jet à Empaleuse (Javelot, LDB 62 l.88) ne loge aucune munition : LDB 62 l.250 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
+    "maison": "Une arme de jet à Empaleuse (Javelot, LDB 62 l.88) ne loge aucune munition : LDB 62 l.248 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
     "persistsAfterCombat": true,
     "retireParSoins": {
       "label": "Retirer une munition",

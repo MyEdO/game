@@ -1,6 +1,6 @@
 /**
  * LE TALENT QUI NOURRIT LES SIENS (MyEdO/game#7466) : au repas du jour, son porteur mange sans ration, puis ceux de sa
- * compagnie qui ont le moins de vivres ; les autres mangent leur sac, puis ceux de leur table (MyEdO/game#7827). LDB 10 l.864, l.915 ; LDB 18 l.338 ; CRB 021 l.270, l.324 ; DSLF 118 l.17
+ * compagnie qui ont le moins de vivres ; les autres mangent leur sac, puis ceux de leur table (MyEdO/game#7827). LDB 10 l.860, l.911 ; LDB 18 l.336 ; CRB 021 l.270, l.324 ; DSLF 118 l.17
  *
  * Talents, outils, milieux et carte DÉCLARÉS par la suite : le Chasseur nourrit en route dans la forêt, l'arc au sac ; le
  * Pêcheur dans la prairie, sur la rivière ou sur la mer, en route ou à l'arrêt, la canne au sac.
@@ -120,7 +120,7 @@ const chasseur = (over: Partial<Voyageur> = {}): Voyageur => ({ id: 'Hans', tale
 const pecheur = (over: Partial<Voyageur> = {}): Voyageur => ({ id: 'Greta', talent: PECHEUR, outil: CANNE, rations: 2, ...over });
 const bouche = (id: string, rations: number): Voyageur => ({ id, rations });
 
-describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
+describe('le repas du Talent (LDB 10 l.860, l.911)', () => {
   it('en route dans son terrain, le chasseur et un compagnon par niveau mangent, rations intactes ; le bilan le dit', () => {
     const niveau1 = journee([chasseur(), bouche('Bert', 2), bouche('Carl', 3)]);
     expect(niveau1).toEqual({ rations: [2, 2, 2], faim: [], dit: [repas('Hans', true, 'Bert')] });
@@ -316,9 +316,10 @@ describe('la Faim à la fin d’une Étape aux vivres gâtés (`epreuvesDeFaimDe
 describe('au tour de campagne', () => {
   it('la dernière journée courte d’un trajet à 8 h par jour n’est pas une marche forcée', () => {
     const trajet = { route: 'sentier', mode: 'pied', depuis: { lieu: 'camp' }, vers: { lieu: 'etang' }, depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
-    expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour))).toEqual([8, 2, 0]);
-    expect(heuresDuJour({ ...trajet, mode: 'monture' }, 0)).toBe(0);
     const b = banc([chasseur()], { ou: { lieu: 'camp' }, heures: 0 });
+    const cat = b.getState().catalogue;
+    expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour, cat))).toEqual([8, 2, 0]);
+    expect((['monture', 'diligence', 'mer'] as const).map((mode) => heuresDuJour({ ...trajet, mode }, 0, cat)), 'la route fatigue en selle et en voiture, pas à bord d’un bateau').toEqual([8, 8, 0]);
     b.setState((s) => ({ ...avecLaPosition(s, null), tourDeCampagne: { numero: 1, debut: 0, graine: 1, ordres: {}, rencontres: [], trajets: { [s.compagnieDuGroupe]: trajet } } }));
     const s = b.getState();
     expect([0, 1].map((jour) => [...nourrisDuJour(s, s.compagnieDuGroupe, s.party, jour).keys()])).toEqual([[], ['Hans']]);
@@ -371,7 +372,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     expect(['bois', 'cimes', 'fleuve', 'large'].map((id) => nourrisAuSite(carte, [{ route: id }], groupe, { marcheForcee: false }, cat).size)).toEqual(attendus);
   });
 
-  it.each(['eau/lac', 'eau/riviere'] as const)('pecheur nourrit les siens au bord de l’eau que la carte dessine (%s, LDB 10 l.915)', (motif) => {
+  it.each(['eau/lac', 'eau/riviere'] as const)('pecheur nourrit les siens au bord de l’eau que la carte dessine (%s, LDB 10 l.911)', (motif) => {
     const points = [{ x: 10, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 40 }];
     const dessinee = { ...carte, decor: { poses: [], zones: motif === 'eau/lac' ? [{ id: 'eau', motif, contour: points, graine: 1 }] : [], traces: motif === 'eau/riviere' ? [{ id: 'eau', motif, points }] : [] } };
     const nourris = (c: typeof carte, id: string) => nourrisAuSite(c, [{ lieu: lieuDeTest(id) }], [livre('pecheur', 'canne-a-peche'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
@@ -379,7 +380,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     expect([nourris(seche, 'etang'), nourris(seche, 'camp'), nourris({ ...seche, decor: undefined }, 'etang')]).toEqual([3, 0, 0]);
   });
 
-  it('oeil-du-chasseur nourrit les siens en forêt au bord d’un lac : l’eau n’est pas une terre sans gibier (LDB 10 l.864)', () => {
+  it('oeil-du-chasseur nourrit les siens en forêt au bord d’un lac : l’eau n’est pas une terre sans gibier (LDB 10 l.860)', () => {
     const zone = (id: string, motif: 'eau/lac' | 'vegetation/feuillu', x: number) => ({ id, motif, graine: 1, contour: [{ x: 0, y: 0 }, { x, y: 0 }, { x, y: 90 }, { x: 0, y: 90 }] });
     const boisee = (...zones: ReturnType<typeof zone>[]) => carteEcrite({
       id: 'boisee', label: 'Boisée', places: ['camp', 'etang'].map((id, i) => ({ id, label: id, pos: { x: 10 * i, y: 0 }, scene: { id } })),
@@ -392,7 +393,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
   it.each([
     ['oeil-du-chasseur', { petitGibier: [2, 0, 0, 0], poisson: [0, 0, 0, 0], cerf: [2, 0, 0, 0] }],
     ['pecheur', { petitGibier: [2, 0, 2, 2], poisson: [2, 0, 2, 2], cerf: [0, 0, 0, 0] }],
-  ] as const)('%s : le bonus de Chasser et pêcher suit le gibier et le terrain (DSLF 118 l.17, LDB 10 l.915)', (talentId, attendus) => {
+  ] as const)('%s : le bonus de Chasser et pêcher suit le gibier et le terrain (DSLF 118 l.17, LDB 10 l.911)', (talentId, attendus) => {
     const h = livre(talentId, 'arc');
     const dr = (gibier: string | undefined, id: string, activite = 'chasser-et-pecher', competence = 'survie-en-exterieur') => talentTestSLBonus(h, { skill: { id: competence } },
       (cond) => evalCondition(cond, { flags: {}, gameTime: 0, activiteDuTest: { id: activite, gibier, milieux: milieuxAuSite(carte, { route: id }, cat) } }, cat), cat);

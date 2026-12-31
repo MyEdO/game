@@ -99,7 +99,7 @@ describe('#5663 — une op de navire n’est exprimable que là où `appliquerAu
   });
 });
 
-describe('`aLaVictoireEnRoute` attend la bande de l’Effet qui la précède — DSLF 114 l.6-75', () => {
+describe('`aLaVictoireEnRoute` attend la bande de l’Effet qui la précède — DSLF 114 l.7-75', () => {
   const suite = (flow: unknown) => ({ op: 'aLaVictoireEnRoute', flow });
   it('seule dans sa feuille, sur un Flow sans Test : admise', () => {
     expect(fautes(effectSchema, feuille([suite(effet([JOUEE], 'heros'))], 'groupe'))).toEqual([]);
@@ -149,7 +149,7 @@ describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuil
   });
 });
 
-describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui déclare ses heures par Test (MDG 14 l.100)', () => {
+describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui déclare ses heures par Test (MDG 73 l.45)', () => {
   const ROLE = 'role-de-l-equipage-de-la-fixture-7079';
   const AVEC = 'type-a-heures-de-la-fixture-7079';
   const SANS = 'type-sans-heures-de-la-fixture-7079';

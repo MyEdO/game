@@ -1,7 +1,7 @@
 /**
  * L'ATTELAGE : les bêtes qui tirent un véhicule possédé (`Possession.atteleeA`) ou loué (`TravelPlan.attelage`), ce qu'elles
  * portent et tirent, et le véhicule que le groupe mène sur la route. Lu par le trajet, la course, la conduite en combat et
- * les écrans. EDOC 07 l.140-146, l.229-249 ; SWC 05 l.11-13, l.161 ; #6875 ; #7491
+ * les écrans. EDOC 043 l.5-11, EDOC 044 l.48-68 ; SWC 05 l.11-13, l.161 ; #6875 ; #7491
  */
 import { fichePossedee, navalMoveMult } from '../engine/navalTraits';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -44,13 +44,13 @@ export type BetePossedee = Possession & { nature: 'bete' };
 export type VehiculePossede = Possession & { nature: 'vehicule' };
 type EtatDuConvoi = Pick<Jeu, 'party' | 'possessions' | 'battle'> & Partial<Pick<Jeu, 'travelPlan'> & CatalogueDeLaPartie>;
 
-/** Les propulsions de la fiche `vehicleId` qui la meuvent sur la route ; aucune hors d'elle. EDOC 07 l.231-249 ; DPG 28 l.29-33 */
+/** Les propulsions de la fiche `vehicleId` qui la meuvent sur la route ; aucune hors d'elle. EDOC 044 l.50-68 ; DPG 28 l.29-33 */
 const propulsionsDeRoute = (vehicleId: string, cat: Catalogue) => {
   const fiche = entreeDe('vehicles', vehicleId, cat);
   return fiche?.voies.some((v) => estVoieTerrestre(v.voie.id, cat)) ? fiche.propulsions ?? [] : [];
 };
 
-/** Combien de bêtes tirent la fiche `vehicleId` sur la route ; `undefined` pour un véhicule sans attelage. EDOC 07 l.233-243 */
+/** Combien de bêtes tirent la fiche `vehicleId` sur la route ; `undefined` pour un véhicule sans attelage. EDOC 044 l.52-62 */
 export const betesDemandees = (vehicleId: string, cat: Catalogue): { min: number; max: number } | undefined =>
   propulsionsDeRoute(vehicleId, cat).flatMap((p) => ('betes' in p ? [p.betes] : []))[0];
 
@@ -60,11 +60,11 @@ function remorquageDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue) {
   return coque && etatAZeroTenu(coque, cat) ? reparationsDeLaCoque(coque, cat)?.remorquage : undefined;
 }
 
-/** Combien de bêtes s'attellent au véhicule possédé `p` : pour le tirer, ou le remorquer. EDOC 07 l.233-243 ; EW 19 l.139 */
+/** Combien de bêtes s'attellent au véhicule possédé `p` : pour le tirer, ou le remorquer. EDOC 044 l.52-62 ; EW 19 l.139 */
 export const betesAdmises = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): { min: number; max: number } | undefined =>
   betesDemandees(p.vehicleId, cat) ?? remorquageDe(s, p, cat);
 
-/** Le véhicule possédé `p` reste-t-il sur place : il ne se conduit plus, et aucun attelage ne le remorque. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+/** Le véhicule possédé `p` reste-t-il sur place : il ne se conduit plus, et aucun attelage ne le remorque. EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
 export function resteSurPlace(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue): boolean {
   if (!vehiculeHorsDUsage(coqueQuiRoule(s, p, cat), cat)) return false;
   const remorquage = remorquageDe(s, p, cat);
@@ -95,7 +95,7 @@ export function chargerLAttelage(possessions: Possession[], coque: { id: string;
 
 const aBord = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => !h.dead && !h.outOfRencontre);
 
-/** La propulsion qui meut la fiche `vehicleId` sur la route ; `undefined` hors d'elle. EDOC 07 l.231-249 ; EW 16 l.35-39 */
+/** La propulsion qui meut la fiche `vehicleId` sur la route ; `undefined` hors d'elle. EDOC 044 l.50-68 ; EW 16 l.35-39 */
 export const propulsionDeRoute = (vehicleId: string, cat: Catalogue): EntreeDuDataset<'propulsions'> | undefined =>
   propulsionsDeRoute(vehicleId, cat).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat) ?? [])[0];
 
@@ -130,7 +130,7 @@ export const coqueQuiRoule = (s: EtatDuConvoi, p: VehiculePossede, cat: Catalogu
   (s.travelPlan?.vehicle?.id === p.uid ? s.travelPlan.vehicle : coqueDuVehicule(p, cat));
 
 /** Ce qui meut le véhicule possédé `p` : ses bêtes en état sous leur charge, sinon son moteur, sous les États de sa coque et poussé
- *  de `rythme`. EDOC 07 l.140 ; DPG 28 l.29-33 ; EW 16 l.35-37 ; EW 17 l.24, l.28 */
+ *  de `rythme`. EDOC 043 l.5 ; DPG 28 l.29-33 ; EW 16 l.35-37 ; EW 17 l.24, l.28 */
 export function tractionDe(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue = catalogueDu(s), rythme = 0): Traction {
   const remorquage = remorquageDe(s, p, cat);
   const attelage = betesAdmises(s, p, cat)
@@ -151,7 +151,7 @@ export interface ConduiteDeRoute {
   epreuve?: { competence: NonNullable<ReturnType<typeof machineDeRoute>>['skill']; difficulty: Difficulty; heures: number };
 }
 
-/** Les façons de mener le véhicule possédé `p`, la plus lente d'abord. EDOC 07 l.140-144 ; EW 16 l.35-39 */
+/** Les façons de mener le véhicule possédé `p`, la plus lente d'abord. EDOC 043 l.5-9 ; EW 16 l.35-39 */
 export function conduitesDeRoute(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue = catalogueDu(s)): ConduiteDeRoute[] {
   const traction = tractionDe(s, p, cat);
   const allures = regle('voyage-allures', cat) ? availableAllures(traction.attelage.map((b) => b.profile)) : [];
@@ -189,7 +189,7 @@ export function vehiculeEnRencontre(s: Pick<Jeu, 'travelPlan' | 'possessions' | 
 }
 
 /** Pourquoi le véhicule possédé `p` ne prend pas la route : hors d'usage, sous son attelage ou son équipage minimum, une bête
- *  hors d'état, trop chargé, ou sans personne à sa machine ou à sa conduite ; `null` : il roule. SWC 05 l.161 ; EDOC 07 l.159, l.268 ;
+ *  hors d'état, trop chargé, ou sans personne à sa machine ou à sa conduite ; `null` : il roule. SWC 05 l.161 ; EDOC 043 l.24, EDOC 044 l.87 ;
  *  DPG 28 l.29-33 ; EW 16 l.17, l.35 */
 export function refusDeRouler(s: EtatDuConvoi, p: VehiculePossede, cat: Catalogue = catalogueDu(s)): RaisonDuRefus | null {
   if (vehiculeHorsDUsage(coqueQuiRoule(s, p, cat), cat)) return { motif: 'vehiculeHorsDUsage' };
@@ -229,7 +229,7 @@ export function vehiculeDuGroupeEnRoute(s: Pick<Jeu, 'travelPlan' | 'possessions
   return p?.nature === 'vehicule' ? p : undefined;
 }
 
-/** Le véhicule que le groupe a quitté en route, dès qu'il roule de nouveau. EDOC 07 l.274, l.343, l.355 */
+/** Le véhicule que le groupe a quitté en route, dès qu'il roule de nouveau. EDOC 044 l.93, EDOC 047 l.34, l.46 */
 export function vehiculeDeNouveauEnRoute(s: EtatDuConvoi & Pick<Jeu, 'travelPlan'>, cat: Catalogue = catalogueDu(s)): VehiculePossede | undefined {
   const { travelPlan: plan } = s;
   return plan?.vehicle && plan.mode === 'pied' ? vehiculesDeRoute(s, cat).find((p) => p.uid === plan.vehicle?.id && refusDeRouler(s, p, cat) === null) : undefined;
@@ -245,7 +245,7 @@ export function attelageDuTrajet(s: EtatDuConvoi & Pick<Jeu, 'travelPlan'>, cat:
 /** Les bêtes d'un passage payé, sans charge que la règle leur compte. LDB 51 l.178-189 */
 export const attelageLoue = (betes: readonly Combatant[], cat: Catalogue): BeteDeTrait[] => betes.map((bete) => ({ bete, profile: profilDeRoute(bete, cat) }));
 
-/** L'attelage qui naît d'un passage payé en `mode`, au transporteur : une bête du catalogue par bête de sa facette `travel`. EDOC 07 l.233 */
+/** L'attelage qui naît d'un passage payé en `mode`, au transporteur : une bête du catalogue par bête de sa facette `travel`. EDOC 044 l.52 */
 export function naitreLAttelageLoue(mode: TravelMode, cat: Catalogue): Combatant[] {
   const trait = vehicleTravel(mode, cat)?.draft;
   if (!trait) return [];
@@ -256,6 +256,6 @@ export function naitreLAttelageLoue(mode: TravelMode, cat: Catalogue): Combatant
   });
 }
 
-/** La vitesse (km/h) de la `traction` à l'`allure` choisie ; sans allure, ou sans bête, celle de sa marche. LDB 51 l.193 ; EDOC 07 l.140 */
+/** La vitesse (km/h) de la `traction` à l'`allure` choisie ; sans allure, ou sans bête, celle de sa marche. LDB 51 l.193 ; EDOC 043 l.5 */
 export const vitesseEnRoute = (traction: Traction, allure: Allure | undefined, cat: Catalogue): number =>
   (allure && traction.attelage.length ? vitesseDeLAttelage(traction.attelage, allure, cat) : traction.marche);

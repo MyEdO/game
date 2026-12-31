@@ -42,7 +42,7 @@ export function zoneWalkableCells(scene: Scene, zone: SceneEffectZone, cat: Cata
 }
 
 /** La scène telle que l'AUTEUR la lit : chaque porte authorée (`porteAuteur`) est un PASSAGE — révélée si
- *  elle est secrète (`EDO 08 l.404`), ouverte si elle est fermée. PUR. */
+ *  elle est secrète (`EDO 58 l.241`), ouverte si elle est fermée. PUR. */
 const sceneSelonAuteur = memoByRef((scene: Scene): Scene =>
   (scene.walls ?? []).filter(porteAuteur).reduce((s, w) => {
     const z = w.z ?? 0;

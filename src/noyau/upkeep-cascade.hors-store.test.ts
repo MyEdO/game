@@ -24,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * #T3 — Cascade RAW d'horloge (`noyau/upkeep.ts`) : ce que le passage du temps déclenche sur les
  * franchissements de jour, QUEL QUE SOIT le chemin (avancerLeTemps, repos, voyage) :
  *  - maladies (LDB 20) : incubation/durée en jours CALENDAIRES — progressent SANS repos ;
- *  - convalescence des Blessures critiques (LDB 18 l.222 : « un nombre de jours égal à 30 – votre Bonus d'Endurance ») ;
+ *  - convalescence des Blessures critiques (LDB 18 l.220 : « un nombre de jours égal à 30 – votre Bonus d'Endurance ») ;
  *  - purge des contrecoups d'incantation à durée d'horloge (LDB 46/40) sur TOUS les chemins ;
  *  - anti-double-comptage : une journée n'est jamais décomptée deux fois (repos compris).
  */
@@ -83,8 +83,21 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(p).toBeTruthy();
     expect(p!.purpose).toBe('upkeep');
     expect(p!.participants.some((s) => s.kind === 'faim')).toBe(true);
-    expect(p!.participants.some((s) => s.kind === 'round')).toBe(false); // plus de témoin quand un jet est différé
     banc.setState({ pendingCascade: null }); // ne pas geler l'IA des tests suivants (piège connu)
+  });
+
+  it('le jour qui diffère un Test montre aussi son bilan, en tête de la même fenêtre, sans le redire au journal (#5819)', () => {
+    const affame = hero({ items: [], hunger: { days: 1, tests: 0, failures: 0 } });
+    const convalescent = hero({ id: 'c', label: 'C', items: [], traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 29, d10: 5 })]) });
+    banc.setState({ party: [affame, convalescent], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null, journal: [] });
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    const [bilan, ...tests] = banc.getState().pendingCascade!.participants;
+    expect([bilan.kind, tests.map((s) => s.kind)]).toEqual(['round', expect.arrayContaining(['faim'])]);
+    const gueri = bilan.outcome!.filter(({ entree }) => entree.sorte === 'fait' && entree.fait.cible === 'c').map((l) => l.entree);
+    expect(gueri.length).toBeGreaterThan(0);
+    draineCascade(banc.getState);
+    for (const entree of gueri) expect(banc.getState().journal.filter((l) => JSON.stringify(l).includes(JSON.stringify(entree).slice(1, -1)))).toHaveLength(1);
+    expect(banc.getState().pendingCascade).toBeNull();
   });
 
   it('un jeu qui joue l’entretien d’office n’ouvre aucune fenêtre : le Test de Faim se joue et se dit au journal (#7875)', () => {
@@ -95,7 +108,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().journal.length).toBeGreaterThan(0);
   });
 
-  it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.222), repos ou pas', () => {
+  it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.220), repos ou pas', () => {
     const c = hero({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]) }); // 30−28 = 2 jours
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);

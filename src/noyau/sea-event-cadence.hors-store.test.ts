@@ -22,7 +22,7 @@ const mer: WorldMap = {
     { id: lieuDeTest('C'), label: 'Destination', pos: { x: 20, y: 0 }, scene: { id: 'port-c' } },
   ],
   routes: [
-    { id: 'ab', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 370, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
+    { id: 'ab', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 600, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
     { id: 'bc', a: { id: lieuDeTest('B') }, b: { id: lieuDeTest('C') }, km: 5000, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
   ],
 };
@@ -37,7 +37,7 @@ function monter(graine: number): Banc {
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       gameTime: 160 * MINUTES_PER_DAY + 8 * 60,
       lastUpkeepDay: 160,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 15 }] },
     },
   });
 }
@@ -54,7 +54,7 @@ function reprendreApresLaNuit(banc: Banc): void {
   banc.reprendreTout();
 }
 
-// MDG 15 l.15, l.19
+// MDG 78 l.15, l.19
 it.each([
   { cas: 'avec rechargement en mer', recharger: true },
   { cas: 'sans rechargement', recharger: false },

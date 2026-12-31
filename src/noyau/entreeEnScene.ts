@@ -137,7 +137,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
     // La bataille QUITTÉE tombe ci-dessous (`battle: null`) : ses séquences partent avec elle (`dropBattleSequences`), puis,
     // sans issue, elle se clôt (`cloreLeCombatQuitte`) — sa fin de rencontre ouvre sa propre séquence et le groupe en
-    // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
+    // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.86 ; #5612
     if (get().battle) dropBattleSequences(get, set);
     const close = cloreLeCombatQuitte(get, set);
     // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
@@ -186,6 +186,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       battle: null,
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
+      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira. MyEdO/game#6190
+      ...(s.travelPlan && s.scene?.id !== target.id ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
