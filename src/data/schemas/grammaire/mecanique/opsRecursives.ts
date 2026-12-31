@@ -18,7 +18,6 @@ import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ecartsDeCouverture } from '../ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../valeurs/source';
 import { reachSchema } from '../valeurs/armes';
-import { sizeCategorySchema } from '../valeurs/profil';
 import { hitLocationSchema } from '../valeurs/armure';
 import { geoleSchema } from '../justice';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -66,7 +65,6 @@ import {
   flowTestAVoiesSchema,
   flowTestAJeteurSchema,
   noeudTest,
-  luSansStore,
 } from './tests';
 import {
   nomDOpRollTable,
@@ -137,6 +135,7 @@ import {
 } from './regimes';
 import { effetsDArmeDe, REGIMES_DU_WALKER, refuserCeQuUnPassifNeGardePas, REGIMES_DU_CONTRECOUP } from './familles';
 import { DECLARATIONS_D_OPS } from './declarationsDOps';
+import { declarationsDOpsEnRoute } from './opsEnRoute';
 import type { LienRecursif } from './conditions';
 import type {
   GameOpAuteur,
@@ -373,12 +372,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
-  /** Une fois battue la bande qui attend les voyageurs du porteur (`embuscadeDeRoute`), `flow` se joue à eux ; aussitôt quand
-   *  aucune ne les attend. DSLF 114 l.7-75 */
-  aLaVictoireEnRoute: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('aLaVictoireEnRoute'),
-    flow: luSansStore(liens.flowJoueEnScene()),
-  }), { op: { label: "opération" }, flow: { label: "à la victoire" } }), 'declarationsDOpsRecursives', 'aLaVictoireEnRoute'),
+  ...declarationsDOpsEnRoute(liens, () => executeesDe(liens.opDesHerosVises())),
   /** Chacun des héros visés jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
    *  de zéro. Au bout de `tentativesMax` Rounds, il échoue : le Test du dernier joué, `echec` se joue une fois, sur le premier à avoir échoué.
    *  DSLF 113 l.54 ; LRC 093 l.61 */
@@ -393,34 +387,6 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     tentativesMax: z.number().int().min(1).optional(),
     echec: executeesDe(liens.opDesHerosVises()).optional(),
   }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
-  /** Le Test étendu en chemin que mène un des voyageurs du porteur, aidé, et qu'il peut abandonner. `reussite` se joue à
-   *  l'atteinte du DR, sous le meneur ; une Maladresse lui joue `maladresse.ops`, et peut remettre le cumul à zéro. DSLF 114 l.33-75 */
-  testEtenduEnRoute: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('testEtenduEnRoute'),
-    ...jetSchema.shape,
-    difficulty: difficultySchema,
-    label: z.string(),
-    ...cibleEtendueSchema.shape,
-    stake: stakeRefSchema,
-    reussite: liens.flowJoueEnScene(),
-    maladresse: marquerProduit(nommerChamps(z.strictObject({ ops: executeesDe(liens.opDesHerosVises()), remetAZero: z.literal(true).optional() }), { ops: { label: "ce que subit le jeteur" }, remetAZero: { label: "le cumul repart de zéro" } }), 'declarationsDOpsRecursives', 'maladresse').optional(),
-  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsRecursives', 'testEtenduEnRoute'),
-  /** Les voyageurs du porteur enfoncent une porte (étape `enfoncerLaPorte`), à leur gré ; `reussite` se joue quand elle cède.
-   *  EDO 80 l.11-17 ; DSLF 114 l.69-72 */
-  enfoncerEnRoute: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('enfoncerEnRoute'),
-    label: z.string(),
-    doorBE: z.number().int().min(0),
-    doorB: z.number().int().min(1),
-    reussite: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsRecursives', 'enfoncerEnRoute'),
-  /** Les voyageurs du porteur cèdent, à leur choix, une bête de Taille `taille` ou plus qui les accompagne ; `sinon` se joue
-   *  à eux quand ils n'en cèdent aucune, ou n'en ont pas. DSLF 114 l.29 */
-  cederUneBete: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('cederUneBete'),
-    taille: sizeCategorySchema,
-    sinon: liens.flowJoueEnScene(),
-  }), { op: { label: "opération" }, taille: { label: "Taille au moins" }, sinon: { label: "sans bête cédée" } }), 'declarationsDOpsRecursives', 'cederUneBete'),
   /** `navireHostile` — MDG 79 l.62, l.68 ; `tributLivre` : MDG 74 l.40 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),

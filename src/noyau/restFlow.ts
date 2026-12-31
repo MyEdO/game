@@ -87,7 +87,7 @@ import {
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
-import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
+import { nightBands, bandeDeNuit, campeursVivants, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { coutureStep, dieStep, idDansLaSequence, monoStep, choiceStep, displayStep, ligneReportee, pousseSi, tableStep } from './rollSeam';
 import { enjeuDuTirage, jouerLaRangee } from './rangeesDeTable';
@@ -443,12 +443,6 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
 function symptomOf(meta: CascadeStepMeta | undefined): string | undefined {
   return typeof meta?.symptom === 'string' ? meta.symptom : undefined;
 }
-
-/** Les campeurs vivants d'ids `ids`, relus dans l'état courant ; ni qui attend son Destin (`attendSonDestin`). */
-const campeursVivants = (get: Get, ids: readonly string[]): Combatant[] => ids.flatMap((id) => {
-  const h = porteurParId(get(), id);
-  return h && !h.dead && !attendSonDestin(get(), h) ? [h] : [];
-});
 
 /** Bande d'Exposition dehors, au camp ou en attendant, à l'adresse `id` (la route par défaut). LDB 18 l.324-332, CRB 037 l.55 */
 export function buildExposureBand(

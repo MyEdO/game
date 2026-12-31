@@ -390,7 +390,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     if (fouilles) ouvrirLaFouille(get, set, rencontre.lieu, fouilles, fait);
   }
   if ('lieu' in rencontre && alaFin && get().reglageDuTour!.croisement && croisementAuLieu(get(), rencontre.lieu.lieu, alaFin.vainqueurs)) return ouvrirLesCroisements(get, set, [rencontre.lieu.lieu], alaFin.vainqueurs);
-  if ('route' in rencontre && rencontre.victoire && alaFin?.vainqueurs.includes(rencontre.victoire.compagnie)) {
+  if (!('lieu' in rencontre) && rencontre.victoire && alaFin?.vainqueurs.includes(rencontre.victoire.compagnie)) {
     const { compagnie, flow } = rencontre.victoire;
     const depuis = comptePorteursDeSuite(get());
     const { applique } = jouerLeFlowDeLaCompagnie(get, set, referentDesVoyageurs(get(), { compagnie }), flow, t('tour.victoireEnRoute'));

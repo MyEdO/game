@@ -172,7 +172,8 @@ import type { Get, Set } from './flowTypes';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { flowALaSuite, refusDAcces } from '../engine/flowCore';
+import { refusDAcces } from '../engine/flowCore';
+import { flowALaSuite } from '../engine/flowALaSuite';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
   CONDUITE_D_ATTELAGE,

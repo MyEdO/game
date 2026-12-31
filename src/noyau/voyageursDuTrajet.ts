@@ -133,8 +133,8 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
 /** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
  *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), ceux du temps de l'Étape ouverte jusqu'à la
  *  suivante, ceux du terrain hors des routes (`terrainDuSite`, `ouEnChemin`), et ceux du bateau qu'il mène (`passifsDuBateau`) ou qui le passe
- *  (`passifsDuModele`), le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
-export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+ *  (`passifsDuModele`), le groupe et chaque compagnie au tour ; une copie à chaque lecture. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66, l.140-142 */
+export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): Pick<ReadonlyMap<string, PassiveMod[]>, 'get'> {
   const cat = catalogueDu(s);
   const parHeros = new Map<string, PassiveMod[]>();
   const suivis: VoyageursDuTrajet[] = s.tourDeCampagne ? s.compagnies.map(({ id }) => ({ compagnie: id })) : ['groupe'];
@@ -152,7 +152,7 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
-  return parHeros;
+  return { get: (id) => structuredClone(parHeros.get(id)) };
 }
 
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */
@@ -298,10 +298,15 @@ export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs
   return stageAssignmentFromRoles(marcheurs, activitesDeVoyage([profilDuTrajet(s.worldMap, route, contourne, cat)], cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
 }
 
+/** Ce que l'état initial des Étapes lit du devis. */
+type DevisDesEtapes = Pick<DevisDeTrajet,
+  | 'etapes' | 'etapesDeMarche' | 'contourne' | 'plan'
+>;
+
 /** L'état initial des Étapes du `devis` du trajet des `voyageurs` sur la route `route`, vide sans elles : aucune ouverte, et le
  *  poste de chaque marcheur (`postesDeLaRoute`). Le constructeur des deux départs.
  *  EDOC 048 l.9, EDOC 050 l.5 ; EDOC 055 l.13 */
-export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, { etapes, etapesDeMarche, contourne, plan }: Pick<DevisDeTrajet, 'etapes' | 'etapesDeMarche' | 'contourne' | 'plan'>): Omit<EtatDEtape, 'diseasesAtStart'> => (etapes === undefined ? {} : {
+export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, { etapes, etapesDeMarche, contourne, plan }: DevisDesEtapes): Omit<EtatDEtape, 'diseasesAtStart'> => (etapes === undefined ? {} : {
   etapes, ...(etapesDeMarche === undefined ? {} : { etapesDeMarche }), etapesOuvertes: 0,
   postes: postesDeLaRoute(s, voyageurs, route, contourne, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours: garanti(plan, route, 'plan du trajet').days, etapes }])),
 });

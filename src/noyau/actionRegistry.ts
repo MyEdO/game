@@ -18,7 +18,6 @@ import { regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
-import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refusDeFocalisation } from './refusDeFocalisation';
 import type { BattleState, Jeu } from './etat';
@@ -180,9 +179,9 @@ import {
   objetsUtilisables,
 } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
-import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
+import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { difficultyText } from './difficultyText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -197,7 +196,6 @@ import {
   reserveAEvacuer,
 } from '../engine/magic';
 import { t } from '../i18n';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { aPorteeDe } from './monde/exploreNav';
 import { postesPretsAFaireFeu } from './monde/shipBattery';
 import { decorInapercu, nomEnVue } from './visionDuGroupe';
