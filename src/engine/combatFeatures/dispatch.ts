@@ -120,6 +120,10 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
   return out;
 }
 
+/** `c` sait-il se battre une arme dans chaque main ? LDB 10 l.763-769 ; CRB 021 l.230-232 */
+export const manieDeuxArmes = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  secondeArmeSansMomentum(c, cat) || attackModesFor(c, cat).includes('dual-wield');
+
 /** Les circonstances d'une attaque que lisent les Dégâts en plus (`degatsEnPlus`) et la Localisation visée
  *  (`localisationVisee`) : la Charge, la visée, et le solde d'Avantage du jet au-dessus de zéro. */
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;

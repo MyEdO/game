@@ -6593,6 +6593,9 @@
       "book": "livre-de-base",
       "page": 138
     },
+    "combat": {
+      "grimpeLesParoisReservees": true
+    },
     "variants": [
       {
         "when": {
@@ -13117,6 +13120,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
+    },
+    "combat": {
+      "voitLesVents": true
     },
     "variants": [
       {

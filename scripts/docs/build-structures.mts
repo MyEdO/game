@@ -6,6 +6,7 @@ import { lancerDepuisCLI } from './lib/ecriture-derives.mjs';
 import { lireDocuments, RACINE_DES_DONNEES, RACINE_DES_PAQUETS } from './lib/documents-de-donnee.mjs';
 import { clesJamaisPortees, formesPosees } from './lib/entrees-des-documents.mjs';
 import { defsDeDocument, LIVRES, opsDuParse, registreDesSlots, slotsDuParse } from './lib/slots-registre.mjs';
+import { estObjet } from '../../src/lib/objet.mjs';
 import { collectionsDesDocuments } from '../../src/data/schemas/grammaire/collection-cle';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
 import { paquetsDuCommun } from '../guards/lib/paquetsDuCommun.mjs';
@@ -50,7 +51,7 @@ function rendu() {
     const def = parFichier.get(d.nom);
     const brut = brutParNom.get(d.nom);
     const entrees: unknown[] = Array.isArray(brut) ? brut : def?.famille === 'record' ? Object.values((brut as { entries: object }).entries) : [brut];
-    const cles = compter(entrees.flatMap((e) => (e !== null && typeof e === 'object' && !Array.isArray(e) ? Object.keys(e).map((k) => [k]) : [])));
+    const cles = compter(entrees.flatMap((e) => (estObjet(e) ? Object.keys(e).map((k) => [k]) : [])));
     return [nom(d), def?.famille ?? '—', entrees.length, cles.map(({ cles: [k], n }) => `${code(k!)} ${n}`).join(' · ') || '—'];
   }));
 

@@ -34,7 +34,7 @@ export {
   auxDesDuPlan,
   ilManqueUnDe,
   COND,
-  hasTalent,
+  manieDeuxArmes,
   raisonVerrouDe,
   isOutOfAction,
   refusDeDetermination,

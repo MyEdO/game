@@ -9,6 +9,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { auPlusProcheAncetre, coDescendre, defDe, type PointDeDonnee } from './schemas/grammaire/descente';
 import { declarationDeFeuilleDeSpec, espaceDe, estFeuilleDId, type TypeEntite } from './schemas/grammaire/ref';
 import type { SchemaDef } from './schemas/types';
+import { auChemin } from '../lib/objet.mjs';
 
 export interface DocumentAJuger { readonly file: string; readonly schema: SchemaDef['schema']; readonly donnee: unknown; readonly cat: Catalogue }
 
@@ -57,7 +58,7 @@ const estChaineLibre = ({ noeuds }: PointDeDonnee) =>
 function fantome(donnee: unknown, chemin: readonly (string | number)[], seule: boolean): unknown {
   const lu = seule ? [0, ...chemin.slice(1)] : chemin;
   const copie = structuredClone(seule ? [(donnee as readonly unknown[])[chemin[0] as number]] : donnee) as Record<string | number, unknown>;
-  const porteur = lu.slice(0, -1).reduce<Record<string | number, unknown>>((o, c) => o[c] as Record<string | number, unknown>, copie);
+  const porteur = auChemin(copie, lu.slice(0, -1)) as Record<string | number, unknown>;
   porteur[lu[lu.length - 1]!] = FANTOME;
   return copie;
 }

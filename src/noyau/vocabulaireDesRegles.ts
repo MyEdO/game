@@ -144,14 +144,13 @@ export {
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
 export { hasCondition, isActionLocked } from '../engine/conditions';
-export { hasTalent } from '../engine/canauxDeMagie';
 export { isOutOfAction, limiteDeCritiques, raisonVerrouDe, raisonVerrouEtat } from '../engine/poseDesEtats';
 export { refusDeDetermination } from '../engine/porteeDUnTest';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { domainesPratiques, spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
-export { castingKindOf } from '../engine/combatFeatures/dispatch';
+export { castingKindOf, manieDeuxArmes } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export { cibleDuJetDeCombat, cibleDuTest, auDRRequis, libellesDesDifficultes } from '../engine/tests';

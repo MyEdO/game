@@ -40,7 +40,7 @@ import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-import { hasQuality } from '../../engine/qualities/dispatch';
+import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 
 /** Portée de voix de commandement EFFECTIVE, en mètres (règle `combat-portee-voix-m`). */
 export function voiceCommandRangeM(): number {
@@ -55,11 +55,10 @@ export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): bo
   return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...portees.map((o) => o.facteur)) && (portees.length > 0 || sonParvient(a, b));
 }
 
-/** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
+/** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `crewedTeam`) ? On lit la
  *  pièce SERVIE (`mannedPoste.item`), source de vérité de l'équipement — pas l'arme déjà dégradée au tir. */
 export function servesTeamWeapon(c: Combatant, cat: Catalogue): boolean {
-  const item = c.mannedPoste?.item;
-  return hasQuality(item, 'arme-d-equipe', cat);
+  return crewedTeamIndice(c.mannedPoste?.item, cat) > 0;
 }
 
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
