@@ -17,7 +17,7 @@ import {
 } from '../noyau/index';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
-import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium } from './compendium';
+import { compendiumOuvert, gesteDuCompendium, zonesDuCompendium, zonesDuPanneauDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
 const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, langue: null, folder: null }) as const;
@@ -89,6 +89,20 @@ describe('les zones du Compendium', () => {
     expect(familles.valeurs.find((b) => b.id === 'competences')!.detail).toBe(String(z['compendium.categories'].flatMap((c) => c.valeurs).length));
     expect(z['compendium.categories'].flatMap((c) => c.valeurs).find((b) => b.id === 'skills')!.detail).toBe('3');
     expect(z['compendium.familles'].find((e) => e.type === 'puce')).toMatchObject({ id: 'entrees' });
+  });
+});
+
+describe('l’épingle du Compendium', () => {
+  const gestes = (s: SessionDuCompendium) => zonesDuPanneauDuCompendium(s)['compendium.gestes'].map((b) => b.id);
+  it('l’entrée montrée s’épingle, puis se détache ; une autre montrée, la fiche de l’épinglée vient à côté', () => {
+    expect(gestes(jouer({ geste: 'categorie', categorie: 'skills' }))).toEqual(['fermer']);
+    const calibrage = { geste: 'suivre', categorie: 'skills', id: 'calibrage' } as const;
+    expect(gestes(jouer(calibrage))).toEqual(['fermer', 'epingler']);
+    const epinglee = jouer(calibrage, { geste: 'epingler' });
+    expect([gestes(epinglee), zonesDuCompendium(epinglee)['compendium.epinglee']]).toEqual([['fermer', 'detacher'], []]);
+    const deux = jouer(calibrage, { geste: 'epingler' }, { geste: 'montrer', id: 'arrimage' });
+    const z = zonesDuCompendium(deux);
+    expect([gestes(deux), z['compendium.epinglee'][0].nom, z['compendium.fiche'][0].nom]).toEqual([['fermer', 'epingler', 'detacher'], 'Calibrage', 'Arrimage']);
   });
 });
 

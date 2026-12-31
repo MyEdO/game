@@ -67,7 +67,7 @@ import { zonesDeLaPartie } from '../groupe';
 import type { RosterMontre } from '../roster';
 import { elementsDesGestes, idDuGeste, jauge, ligne, puce, entite, puceDeBourse, rangeesPosables } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, RangeePosable, Ligne, PanneauDeLHote, Portrait, Ton } from '../elements';
-import { fermetureDuCompendium, zonesDeConsultation } from '../compendium';
+import { zonesDuPanneauDuCompendium } from '../compendium';
 import type { ZonesDeLEcran } from './zones';
 import { auSiege, refaire, choixPortes } from './siege';
 import { rapidesDuCombat, influenceExpliquee, zonesDuTour, actifDuCombat, apercuDe, offresDuCombat } from './tour';
@@ -200,10 +200,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, nuitDesDormeurs(etat, p), !!p.carte, !fenetre && !partieEnCours(etat)),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null, rangees),
-    ...(panneau && 'compendium' in panneau ? {
-      ...zonesDeConsultation(panneau.compendium.session),
-      'compendium.gestes': fermetureDuCompendium('fermer'),
-    } : {}),
+    ...(panneau && 'compendium' in panneau ? zonesDuPanneauDuCompendium(panneau.compendium.session) : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }

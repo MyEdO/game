@@ -66,6 +66,19 @@ describe('la page du Compendium', () => {
     expect([refusee.matches('.a-l-index'), refusee.textContent!.includes('Hors de l’édition')]).toEqual([false, true]);
   });
 
+  it('l’épingle : son geste en tête ; une entrée épinglée à gauche de l’entrée lue, « Détacher » à son pied, à la place de ce qui y renvoie ; l’atelier ouvert, l’entrée lue seule', () => {
+    const [epingler, detacher] = (['epingler', 'detacher'] as const).map((g) => bouton(g, g, geste({ geste: g })));
+    const enTete = (p: HTMLElement) => ['epingler', 'detacher'].filter((g) => [...p.querySelectorAll('header [data-jeu]')].some((b) => JSON.stringify(jeuDuClic(b)) === JSON.stringify(geste({ geste: g }))));
+    const lus = (p: HTMLElement) => textes(p, '.gs-lue > .gs-panneau h2');
+    expect([enTete(monter({ ...ZONES, 'compendium.gestes': [epingler] })), enTete(monter({ ...ZONES, 'compendium.gestes': [detacher] }))], 'l’entrée lue est l’épinglée : elle se détache en tête').toEqual([['epingler'], ['detacher']]);
+    const deux = { ...ZONES, 'compendium.gestes': [epingler, detacher], 'compendium.epinglee': [entite('tete', 'Obstiné', [ligne('genre', 'Talent'), puce('meta/0', 'Max', '1')])] };
+    const page = monter(deux);
+    expect([lus(page), enTete(page), jeuDuClic(page.querySelector('.gs-lue footer [data-jeu]')), page.querySelector('.gs-qui-y-renvoie')]).toEqual([['Obstiné', 'Négociateur'], ['epingler'], geste({ geste: 'detacher' }), null]);
+    const sansLue = monter({ ...deux, 'compendium.gestes': [detacher], 'compendium.fiche': [] });
+    expect([lus(sansLue), sansLue.querySelector('.gs-lue')!.textContent!.includes('Choisissez une entrée de la liste.')]).toEqual([['Obstiné'], true]);
+    expect(lus(monter({ ...deux, 'compendium.atelier': [ligne('titre', 'Atelier : Talents')] }))).toEqual(['Négociateur']);
+  });
+
   it('en tête : la famille et la catégorie, la recherche écrite, « Précédent » fermé de sa raison, l’Index, « Fermer »', () => {
     const tete = monter().querySelector('header')!;
     expect(tete.querySelector('p')!.textContent).toBe('Compétences › Talents');
