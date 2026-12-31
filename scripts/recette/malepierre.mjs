@@ -413,12 +413,6 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
       await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`)
     },
-    /** Choisit `faction` : l'hôte la refuse au motif `motif`, et sa réponse traverse le relay. */
-    seVoirRefuser: async (faction, motif) => {
-      await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
-      await page.locator(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`).first().click()
-      await page.locator(`${JOUEUR} .refus`).filter({ hasText: motif }).waitFor({ timeout: 60_000 })
-    },
     fonder: async (membres) => {
       await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
       await engagerJusqua(page, membres)
@@ -448,12 +442,9 @@ async function ouvrirLeJoueur(nom, relay, erreurs, { cadence, garde = {}, densit
       await menerALaScene(page, `${ORDRES}, ${FINI}, ${ENSUITE}, ${JOUEUR} .table-en-ligne .siege:visible`)
     },
     dit: () => page.locator('body').textContent(),
-    /** Ferme le navigateur ; rend ce qu'il garde. */
-    fermer: async () => {
-      const gardee = await page.evaluate(() => ({ ...localStorage }))
-      await page.context().close()
-      return gardee
-    },
+    /** Ce que garde le navigateur. */
+    garde: () => page.evaluate(() => ({ ...localStorage })),
+    fermer: () => page.context().close(),
   }
 }
 
@@ -580,10 +571,11 @@ async function enLigne() {
     await marc.ecran('affaire-vue-de-l-hote')
     await finirLeTour(marc, anna, carl)
     await chacunLaSienne([[marc, deMarc], [anna, dAnna], [carl, deCarl]])
+    // La reprise repart d'ici, où chaque bande tient encore : la bataille de Carl peut se faire attendre des semaines, et les défaire.
+    const [chezAnna, chezMarc] = [await anna.garde(), await marc.garde()]
 
     // Carl attaque à son tour, et part au milieu de sa bataille : le monde la finit.
-    let semaine = 2
-    for (;; semaine++) {
+    for (;;) {
       await carl.attaquer()
       await anna.ordonner()
       await marc.ordonner()
@@ -596,30 +588,27 @@ async function enLigne() {
     await marc.ecran('depart-en-pleine-affaire')
     await marc.presser(confier)
     await finirLeTour(marc, anna)
+    await anna.fermer()
+    await marc.fermer()
 
     // Un autre soir, Anna rouvre la campagne en hôte ; Marc la rejoint, Carl manque : l'ordinateur joue sa semaine.
-    const [chezAnna, chezMarc] = [await anna.fermer(), await marc.fermer()]
     const [hote, invite] = [await ouvrir('Anna', chezAnna), await ouvrir('Marc', chezMarc)]
     await hote.clic('[data-piece="entrees"] [data-id="salon"]')
     await hote.page.locator('[data-en-ligne="reprendre"]').waitFor()
-    assert.ok((await hote.dit()).includes(`Anna, Marc et Carl, semaine ${semaine + 1}`))
+    assert.ok((await hote.dit()).includes('Anna, Marc et Carl, semaine 2'))
     await hote.photo('reprise-au-titre')
     await hote.clic('[data-en-ligne="reprendre"]')
     const nouveau = await hote.heberger()
-    await hote.attendre(`Semaine ${semaine + 1}`)
+    await hote.attendre('Semaine 2')
     await hote.ecran('reprise-table')
-    // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
-    const tient = async (joueur) => await hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: joueur }).count() > 0
-    const attendu = await tient('Marc')
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
-    if (attendu) await invite.choisir('repurgateurs')
-    else await invite.seVoirRefuser('repurgateurs', 'Une partie commencée ne s’ouvre qu’à une bande que son joueur a quittée')
-    if (await tient('Carl')) await hote.presser(confier)
+    await invite.choisir('repurgateurs')
+    await hote.presser(confier)
     await hote.presser('Jouer ma semaine')
     await hote.ordonner()
-    if (attendu) await invite.ordonner()
-    await finirLeTour(hote, ...attendu ? [invite] : [])
+    await invite.ordonner()
+    await finirLeTour(hote, invite)
     await hote.photo('reprise-semaine-suivante')
     await chacunLaSienne([[hote, dAnna], [invite, deMarc]])
     sansErreur(erreurs)
