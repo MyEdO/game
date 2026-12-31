@@ -53,7 +53,7 @@ import { jetSeul } from './testEtendu.testkit';
 import { ouvrirMarchandage } from './merchantFlow';
 import { openCatalogActivity } from './interlude/catalogue';
 import { activityById } from '../engine/activities';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { fixtureText } from '../i18n/fixtureText';
 
 const MAINTENANT = 5000 * MINUTES_PER_DAY;
 
@@ -667,7 +667,7 @@ describe('ce qui retient un Test hors combat (VDM 75 l.86, l.211, l.391)', () =>
   it('le Marchandage : le Calme raté le perd, et le joueur choisit devant ce prix', () => {
     const [tenu, manque] = [5, 90].map((calme) => {
       const banc = vapeurs();
-      ouvrirMarchandage(banc.getState, banc.setState, { kind: 'billet', compagnie: banc.getState().compagnieDuGroupe, titre: dataLabel('Marchander'), routeId: 'r', vehicule: 'v', depuis: 'd' }, { label: dataLabel('Vendeur'), valeur: 1 }, [lui(banc)]);
+      ouvrirMarchandage(banc.getState, banc.setState, { kind: 'billet', compagnie: banc.getState().compagnieDuGroupe, titre: fixtureText('Marchander'), routeId: 'r', vehicule: 'v', depuis: 'd' }, { label: fixtureText('Vendeur'), valeur: 1 }, [lui(banc)]);
       const vus = mener(banc, calme);
       return [vus, Object.values(banc.getState().compagnies.find((c) => c.id === banc.getState().compagnieDuGroupe)?.marchandagesDeBillet ?? {})[0]?.won];
     });
