@@ -13,24 +13,22 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees } from './tablesPosees';
 
 /** Réécrit chaque dataset à l'identique par son seam d'édition, la partie du banc recomposée sur lui
- *  (`recomposerSurLaBase`) : le contenu ne change pas, la version si. Rend les clés dont la réécriture a fait
- *  relire `famille`. */
-function datasetsRelusPar(famille: () => ReadonlyMap<string, unknown>): string[] {
-  const relus: string[] = [];
-  for (const cle of DATASET_KEYS) {
-    const avant = famille();
-    const copie = [...datasetArray(cle)];
-    setDataset(cle, copie as never);
+ *  (`recomposerSurLaBase`) : le contenu ne change pas, la version si. Rend le rang des `familles` dont la réécriture
+ *  d'un dataset a fait relire les tables. */
+function famillesRelues(familles: readonly (() => ReadonlyMap<string, unknown>)[]): ReadonlySet<number> {
+  const relues = new Set<number>();
+  const reecritures = [
+    ...DATASET_KEYS.map((cle) => () => setDataset(cle, [...datasetArray(cle)] as never)),
+    ...OBJECT_DATASET_KEYS.map((cle) => () => setObjectDataset(cle, datasetObject(cle))),
+  ];
+  for (const reecrire of reecritures) {
+    if (relues.size === familles.length) break;
+    const avant = familles.map((lire) => lire());
+    reecrire();
     banc.recomposerSurLaBase();
-    if (famille() !== avant) relus.push(cle);
+    familles.forEach((lire, rang) => { if (lire() !== avant[rang]) relues.add(rang); });
   }
-  for (const cle of OBJECT_DATASET_KEYS) {
-    const avant = famille();
-    setObjectDataset(cle, datasetObject(cle));
-    banc.recomposerSurLaBase();
-    if (famille() !== avant) relus.push(cle);
-  }
-  return relus;
+  return relues;
 }
 
 let banc: Banc;
@@ -38,15 +36,10 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivant', () => {
   it('chaque famille de tables tirables relit au moins un dataset après son édition', () => {
-    const familles = tablesDuJeu().famillesTirables;
+    const familles = tablesDuJeu().famillesTirables.map((famille) => () => famille(banc.getState().catalogue));
     expect(familles.length, 'des familles sont déclarées').toBeGreaterThan(0);
-    const figees = familles
-      .map((famille, rang) => {
-        const lire = () => famille(banc.getState().catalogue);
-        return { tables: [...lire().keys()].slice(0, 2).join(', '), relus: datasetsRelusPar(lire), rang };
-      })
-      .filter((f) => f.relus.length === 0)
-      .map((f) => `famille n°${f.rang} (${f.tables})`);
+    const relues = famillesRelues(familles);
+    const figees = familles.flatMap((lire, rang) => (relues.has(rang) ? [] : [`famille n°${rang} (${[...lire().keys()].slice(0, 2).join(', ')})`]));
     expect(figees, 'une famille qui ne relit aucun dataset sert la donnée d’avant l’édition').toEqual([]);
   });
 

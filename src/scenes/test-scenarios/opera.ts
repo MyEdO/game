@@ -14,8 +14,8 @@ const ETUDIANT: CustomStatblock = { type: 'statblock',
 };
 
 /**
- * « Une nuit à l'Opéra » — le Théâtre Staatsoper, reconstitué d'après le PLAN du scénario (NADJ 25,
- * source 08 l.28-41). Carte DÉCLARÉE en `MapSpec` → compilée par `buildScene` (100 % en données, éditable) :
+ * « Une nuit à l'Opéra » — le Théâtre Staatsoper, reconstitué d'après le PLAN du scénario (NADJ 28 l.9-21).
+ * Carte DÉCLARÉE en `MapSpec` → compilée par `buildScene` (100 % en données, éditable) :
  * la grille reste authorée en ASCII (une par étage, comme l'arène), la logique d'intrigue vit dans les
  * champs `triggers`/`dialogues`/`encounters` du spec.
  *
@@ -92,9 +92,9 @@ function construireScene(cat: Catalogue): Scene {
     { id: 'colonne-g', kind: 'prop', decor: { id: 'colonne-brisee' }, pos: { x: 4, y: 6 } },
     { id: 'colonne-d', kind: 'prop', decor: { id: 'colonne-brisee' }, pos: { x: 16, y: 6 } },
     { id: 'statue', kind: 'prop', decor: { id: 'statue' }, pos: { x: 4, y: 12 } },
-    // Professeur Pakker et son épouse, près de l'allée centrale (source 08 l.158) — cible des pétards.
+    // Professeur Pakker et son épouse, près de l'allée centrale (NADJ 29 l.124) — cible des pétards.
     { id: 'pakker', kind: 'personnage', creature: { id: 'humain' }, label: 'Professeur Pakker', pos: { x: 9, y: 8 }, facing: 'N' },
-    // Les deux étudiants, repliés vers l'arrière de la salle près de la porte (l.158) — combat optionnel.
+    // Les deux étudiants, repliés vers l'arrière de la salle près de la porte (NADJ 29 l.124) — combat optionnel.
     { id: 'etudiant-1', kind: 'personnage', label: 'Étudiant nerveux', pos: { x: 5, y: 15 }, facing: 'S', appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-etudiants' }, statblock: ETUDIANT },
     { id: 'etudiant-2', kind: 'personnage', label: 'Étudiant fébrile', pos: { x: 6, y: 15 }, facing: 'S', appearance: { species: 'humains-reiklander' }, statblock: ETUDIANT },
 
@@ -123,7 +123,7 @@ function construireScene(cat: Catalogue): Scene {
     { id: 'comtesse', kind: 'personnage', creature: { id: 'humain' }, label: 'Comtesse Emmanuelle', pos: { x: 10, y: 13 }, z: 1, facing: 'N', dialogueId: { id: 'dlg-comtesse' } },
     { id: 'app-royale-g', kind: 'prop', decor: { id: 'applique-murale' }, pos: { x: 7, y: 14 }, calage: { x: 0, y: -1 }, z: 1 },
     { id: 'app-royale-d', kind: 'prop', decor: { id: 'applique-murale' }, pos: { x: 13, y: 14 }, calage: { x: 0, y: -1 }, z: 1 },
-    // INTRIGUE n°1 (source 08 l.131/166) : « grande plante en pot remplie de poudre à canon, détonateur
+    // INTRIGUE n°1 (NADJ 29 l.93) : « grande plante en pot remplie de poudre à canon, détonateur
     // caché », livrée dans l'ANTICHAMBRE de la loge royale (z1). Désamorçage = retirer le détonateur.
     {
       id: 'plante-bombe', kind: 'prop', decor: { id: 'plante-pot' }, pos: { x: 10, y: 15 }, z: 1,
@@ -138,7 +138,7 @@ function construireScene(cat: Catalogue): Scene {
           flowFromEffects([
             { type: 'journal', desc: 'Sous le feuillage : le pot est bourré de poudre à canon, relié à un détonateur. Vous arrachez le détonateur — la bombe est neutralisée.' },
             { type: 'setFlag', flag: 'bombeDesamorcee' },
-            { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] }, // déjouer le complot de la bombe de Dammenblatz (source 08 l.275)
+            { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] }, // déjouer le complot de la bombe de Dammenblatz (NADJ 30 l.9)
           ]),
           flowFromEffects([{ type: 'journal', desc: 'Une grande plante en pot, sans rien de particulier.' }]),
         ) }] },
@@ -239,7 +239,7 @@ function construireScene(cat: Catalogue): Scene {
           { type: 'journal', desc: 'Les lumières de la salle baissent, le rideau se lève — la représentation commence.' },
           { type: 'setLight', niveau: 0.35 },
           { type: 'journal', desc: 'Une âcre odeur de poudre flotte depuis la galerie des loges…' },
-          // INTRIGUE n°2 (source 08 l.158-162) : à 20h30, deux étudiants jettent des pétards sur le siège
+          // INTRIGUE n°2 (NADJ 29 l.122-128) : à 20h30, deux étudiants jettent des pétards sur le siège
           // de Pakker. Flash de la mèche, pétards, spectacle interrompu SANS panique ; Glimbrin vole.
           {
             type: 'delayedEffect', afterMinutes: 10,
@@ -259,7 +259,7 @@ function construireScene(cat: Catalogue): Scene {
                   flowFromEffects([
                     { type: 'journal', desc: 'Vous surprenez un gnome glissé sous le fauteuil du professeur — il détale les mains vides. Les clés de l’École d’artillerie sont sauves.' },
                     { type: 'setFlag', flag: 'glimbrinDejoue' },
-                    { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 15 }] }, // empêcher le vol des clés du professeur Pakker (source 08 l.297)
+                    { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 15 }] }, // empêcher le vol des clés du professeur Pakker (NADJ 30 l.20)
                   ]),
                   flowFromEffects([
                     { type: 'journal', desc: 'Plus tard, le professeur Pakker s’aperçoit avec effroi que les clés de l’École impériale d’artillerie ont disparu de sa poche…' },
@@ -290,7 +290,7 @@ function construireScene(cat: Catalogue): Scene {
         onVictory: flowFromEffects([
           { type: 'journal', desc: 'Les deux étudiants sont maîtrisés et remis à la garde — ils passeront la nuit en cellule.' },
           { type: 'setFlag', flag: 'etudiantsArretes' },
-          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] }, // les étudiants en artillerie contrecarrés (source 08 l.277)
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] }, // les étudiants en artillerie contrecarrés (NADJ 30 l.10)
         ]),
       },
     ],

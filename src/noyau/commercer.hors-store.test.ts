@@ -189,7 +189,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     const avant = releve('b1', 'c1', 'c2');
     vendre(B, 'butin');
     expect(porteurDeLObjet(g(), 'butin')).toBe('c1');
-    expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 240, c1: -240, c2: 0, or: 0 });
+    expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 240, c1: -120, c2: -120, or: 0 });
   });
 
   it.each([false, true])('ce que porte un franc-tireur se vend au profit de ses compagnons, étal tenu : %s (MyEdO/game#5215)', (tenue) => {
@@ -228,10 +228,10 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
   it('tenue par une faction : sa compagnie au lieu achète ; absente du lieu, l’échoppe est fermée et la vente refusée ; or de la partie inchangé (MyEdO/game#7129)', () => {
     let { B, C } = ouvrir(true);
     rallier(C);
-    let avant = releve('b1', 'c1');
+    let avant = releve('b1', 'c1', 'c2');
     vendre(B, 'butin');
     expect(porteurDeLObjet(g(), 'butin'), 'la compagnie de la faction au lieu achète').toBe('c1');
-    expect(ecart(avant, releve('b1', 'c1'))).toEqual({ b1: 240, c1: -240, or: 0 });
+    expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 240, c1: -120, c2: -120, or: 0 });
     ({ B, C } = ouvrir(true));
     rallier(C);
     deplacer(C, Y);

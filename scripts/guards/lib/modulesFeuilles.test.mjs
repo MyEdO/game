@@ -2,7 +2,7 @@
 // `os.tmpdir()`, et les cas portent les graphies qu'un prédicat écrit à la main rate.
 // Lancé par `npm run test:hooks`.
 import { test } from 'node:test'
-import { API } from 'typescript/sync'
+import { Snapshot } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -136,7 +136,7 @@ test('un corpus garde les constatations répétées et ferme une seule API, mêm
     [second]: "export { geste } from './geste.mjs'\n",
     'scripts/ops/geste.test.mjs': 'const exclu = ;',
   })
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   const constatation = (rel, spec) => `${rel} importe la FEUILLE ${FEUILLE} (« ${spec} ») — elle porte LE geste : sors de cette feuille ce que tu viens y chercher, elle ne s’importe pas`
   try {
     const lues = [...sources, source, 'scripts/ops/absent.mjs']
@@ -163,7 +163,7 @@ test('des lectures différentes du même chemin sont refusées avant toute ouver
     writeFileSync(join(racine, source), 'export const x = 2\n')
     return source
   } })
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   try {
     assert.throws(() => manquementsDeFeuilles({ racine, sources, feuilles: FEUILLES_FIXTURE }), /manquementsDeFeuilles : textes différents pour le même chemin/)
     assert.equal(spy.mock.callCount(), 0)

@@ -430,6 +430,8 @@ export const journal = {
   'journal.jalon.detroit.courant': '{detroit} : le courant entraîne le navire de {n} mille{s}.',
   'journal.jalon.tourbillon.ouverture': '{tourbillon} : Évasion = Test étendu de Manœuvre pour {cible} DR.',
   // Le mouvement d'un compteur de séquence (`texteDuCompte`, `src/hote/journal.ts`), par flux et sujet.
+  'journal.corruptionDeRegion': 'Morrslieb corrompt une région, {region} : {nature}.',
+  'journal.corruptionDeRegion.effet': '{region}, {nature} : {effet}.',
   'journal.secret': 'Secret de {name} : {secret}.',
   'journal.alliePerdu': '{allie} disparaît : {name} perd un allié.',
   'journal.repasDuTalent': '{name} trouve de quoi manger, sans entamer les rations.',

@@ -64,7 +64,7 @@ export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue
  *  (`essaiPour`), en entier même portée ; le double de son poids, portée par qui cette matière pèse double (`armureAuDouble`) ; le double chez qui tout objet
  *  pèse double (`encombrementDouble`), sauf magique ou de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 83 l.142 ; Lustria 67 l.127 */
 export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | undefined, cat: Catalogue): number {
-  if (i.inside || i.horsDuMonde) return 0; // VDM 51 l.244
+  if (i.inside || i.horsDuMonde) return 0; // VDM 51 l.246
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const enTenue = !!i.equipped && isWearable(i, cat);

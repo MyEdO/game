@@ -796,7 +796,7 @@ const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesigne
     const n = v.carriere.skillAdvances[c.cle];
     return c.designee && n ? [{ ref: c.designee, n }] : [];
   }));
-/** La spécialisation `spec` du joker à `adresse` de la Carrière de la rangée vécue `rangee` ; ses points le suivent. LDB 09 l.38 */
+/** La spécialisation `spec` du joker à `adresse` de la Carrière de la rangée vécue `rangee` ; ses points le suivent. LDB 09 l.40 */
 export function withSpecVecue(d: CreatorDraft, option: string, rangee: string, adresse: AdresseDeCreation, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const v = rangeeVecue(d, option, rangee, cat);
   const avant = v && competencesVecues(v, cat).find((c) => c.adresse === adresse);
@@ -1146,7 +1146,7 @@ export function withEvenCareerSkillAdvances(d: CreatorDraft, cat: Catalogue = ca
   return { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
 }
 
-/** Pose la spécialisation `spec` de la Compétence de carrière `c` (LDB 09 l.38) ; ses Augmentations
+/** Pose la spécialisation `spec` de la Compétence de carrière `c` (LDB 09 l.40) ; ses Augmentations
  *  suivent la Compétence désignée (`cle`). */
 export function withCareerSkillSpec(d: CreatorDraft, c: CompetenceDeCarriere, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const specChoices = { ...d.specChoices };
@@ -1221,7 +1221,7 @@ export function withSpeciesSkillSpec(d: CreatorDraft, ref: RefASpecialisation, s
   return { ...d, speciesPlus5: d.speciesPlus5.map(poser), speciesPlus3: d.speciesPlus3.map(poser) };
 }
 
-/** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.38) ? */
+/** Une Compétence retenue attend-elle sa spécialisation sous `cat` (joker, LDB 09 l.40) ? */
 export const attendSaSpec = (r: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean => r.spec == null && estSpecialisable('skill', r.id, cat);
 
 /** Les listes de sorts et de Prières où le brouillon choisit, une par Talent qui en donne au choix (`choixDeSorts`), sur le

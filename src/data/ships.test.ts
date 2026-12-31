@@ -202,12 +202,12 @@ describe('Tarifs de pose des améliorations (MDG 56 l.3-170)', () => {
     expect(installCost(belier, 36)).toEqual({ gold: 60, enc: 120 }); // 36 m = Grande (avant) = palier suivant (après)
   });
 
-  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (MDG 56 l.31) — caraque 35 m = 7 tranches × 330 CO', () => {
+  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (MDG 56 l.33) — caraque 35 m = 7 tranches × 330 CO', () => {
     const fer = findNavalTrait('blindage-fer')!.install!;
     expect(installCost(fer, 35)).toEqual({ gold: 2310, enc: 1120 }); // 7 × 330 / 7 × 160
   });
 
-  it('Cabine de luxe : « par cabine » (MDG 56 l.45) — 2 cabines = 310 CO / 80 Enc', () => {
+  it('Cabine de luxe : « par cabine » (MDG 56 l.47) — 2 cabines = 310 CO / 80 Enc', () => {
     const cab = findNavalTrait('cabine-de-luxe')!.install!;
     expect(installCost(cab, 35, 2)).toEqual({ gold: 310, enc: 80 });
   });

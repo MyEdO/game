@@ -50,7 +50,7 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
     expect(findTableEntry(findEffectTableById(id, cat).entries, 50).label).toBe('Explosion de test');
   });
 
-  it('Table d’effets (RM 48 l.439) : borne basse ouverte, « –5 or worse »', () => {
+  it('Table d’effets (RM 48 l.441) : borne basse ouverte, « –5 or worse »', () => {
     const id = 'invocations-de-test';
     const cat = catalogueDeTest({ 'tables.json': [{
       id, type: 'tables', kind: 'tiree', label: 'Invocations de test', die: { n: 1, sides: 10 }, borneHauteOuverte: true, borneBasseOuverte: true,

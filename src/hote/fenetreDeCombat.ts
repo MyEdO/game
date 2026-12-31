@@ -34,7 +34,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t } from '../i18n';
-import { faitsDuJet } from './ecran/fenetreDeJet';
+import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
 import { type ZonesDeLEcran } from './ecran/zones';
@@ -80,9 +80,8 @@ const consequences = (etat: Partie, p: Projection): Puce[] =>
  *  opposé quand le jet de la rangée, seul, dirait le contraire, en `defense` le sort du coup. */
 function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean, defense = false): Element[] {
   if (!j?.oppose) return [];
-  const { gagnante, drNet } = j.oppose;
-  const ecart = Math.abs(drNet);
-  const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
+  const { gagnante } = j.oppose;
+  const net = drNetVuDe('drNet', j.oppose, rang);
   if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
   const gagne = gagnante === rang;
   return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(`ecran.oppose.${gagne ? 'gagne' : 'perd'}${defense ? '.defense' : ''}`)), gagne ? 'reussite' : 'echec')])];

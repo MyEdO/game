@@ -101,14 +101,14 @@ export const REPORT_DE_COMBATTANT = {
   motivation: PERSISTE, culteBorne: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, personnage: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
   tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.86
   critEntriesSuffered: PERSISTE,
-  critiquesEnCours: PERSISTE,
+  critiquesEnCours: PERSISTE, amputationsDues: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, derniereCorruption: PERSISTE, sortsSubis: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE, appelsEnAttente: PERSISTE, infractionsConsenties: rencontre(TOUR),
   blessuresDExposition: PERSISTE, // MSRC 10 l.115
   soinJusqua: PERSISTE, // LDB 43 l.20
-  caracteristiquesPerdues: PERSISTE, // LRCC 23 l.303
+  caracteristiquesPerdues: PERSISTE, // LRCC 23 l.301
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
   etapeDeRepos: PERSISTE, // EDOC 053 l.50
   guerisonDuJour: PERSISTE, // MSRC 10 l.177, l.201
@@ -116,7 +116,7 @@ export const REPORT_DE_COMBATTANT = {
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
-  corruptionContenue: rencontre(REGLE), // VDM 27 l.258
+  corruptionContenue: rencontre(REGLE), // VDM 27 l.254
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27

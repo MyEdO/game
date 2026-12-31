@@ -41,7 +41,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
+/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }

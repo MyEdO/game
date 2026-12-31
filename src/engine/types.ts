@@ -391,7 +391,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
   qualities: QualityInstance[];
-  /** AA 48 l.59-67 ; ADE I 41 l.80 */
+  /** AA 48 l.59-67 ; ADE I 41 l.82 */
   atoutOptionnel?: string;
   /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
   critiqueChoisi?: true;
@@ -405,7 +405,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   revientEnMain?: true;
   /** La Portée de tir est le Bonus de cette Caractéristique du porteur, en mètres (`porteeDeTir`). DPG 34 l.39 */
   porteeDuBonus?: CharKey;
-  /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 41 l.80 */
+  /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 41 l.82 */
   atoutsPayants?: QualityInstance[];
   /** Le coup que porte cette arme n'est jamais un Coup Critique (`attackWeaponOf`). DPG 21 l.203 */
   sansCritique?: true;
@@ -797,6 +797,8 @@ export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
  *  sa valeur. CRB 024 l.58-75 */
 export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
+  /** Ajoutée au jet par l'échange de coups (`departagerLeCoup`), qu'une re-dérivation compte à neuf. LDB 12 l.160 */
+  echange?: true;
 }
 
 /** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */
@@ -986,7 +988,7 @@ export interface ActiveEffect {
   corruptionEase?: number;
   /** La parade des gains de Corruption (op `corruptionExposure.parade`), lue par `paradeDeLaCorruption`. HEPG 48 l.33 */
   corruptionParade?: ParadeDeCorruption;
-  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 27 l.258 */
+  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 27 l.254 */
   corruptionContenue?: { cibles: readonly string[]; difficulty: Difficulty };
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
@@ -1174,7 +1176,7 @@ export interface ActiveEffect {
   /** Aucun État ni aucune Maladie n'agit sur le porteur (op `ignoreStatePenalties.toutEffet`). TT 11 l.310 */
   sansEffetDEtat?: true;
   /** N'ignore que les N PIRES pénalités d'État (op `ignoreStatePenalties{count}` — « Les dames de
-   *  L'Anguille » : « peut ignorer un État », MDG 41 l.93). Lu par combatTestPenalty/testStatePenalty. */
+   *  L'Anguille » : « peut ignorer un État », MDG 41 l.97). Lu par combatTestPenalty/testStatePenalty. */
   ignoreStatesCount?: number;
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 39-47) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
@@ -1230,7 +1232,7 @@ export interface ActiveEffect {
    *  (engine/skills). ADE3 17 l.33 */
   penalitesDeStatutIgnorees?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
-   *  ensemble », MDG 41 l.73 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
+   *  ensemble », MDG 41 l.77 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
   /** Détermination (LDB 17 l.59) : immunité PSYCHOLOGIQUE temporaire (la source est IGNORÉE, pas vaincue).
    *  Durée portée par `duration` (Rounds) → décrémentée/expirée par le système de Durée unifié. */
@@ -1513,12 +1515,6 @@ export interface Trauma {
    *  absente) impose le nœud `test` de sauvegarde (la branche empruntée porte ses ops). Stampé par
    *  `stampCriticalEscalation`, lu par `fireCritTriggers` au point unique de résolution des critiques. */
   critTrigger?: { location?: HitLocation; whileCondition: string; test: CritTestNode };
-  /** Amputation DIFFÉRÉE à la fin de la rencontre (LDB 18, « Coupure à l'orteil » l.171 : « Une fois la
-   *  rencontre terminée… ») : le/les Test(s) FABRIQUÉS par `resolveCritique` pour un
-   *  `amputation.timing === 'postEncounter'`, ENJEU POSÉ — ARMÉS ici (même patron de nœud persisté que
-   *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
-   *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
-  pendingAmputation?: import('./flowCore').Flow;
   /** Rangs rachetés sur la perte anatomique de la main principale. LDB 18 l.261 ; CRB 038 l.280 */
   reeducationMainSecondaire?: 1 | 2 | 3 | 4;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
@@ -1738,7 +1734,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 33 l.270-276 */
   replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
-   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.244 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
+   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.246 ; ISS 11 l.25 ; DSLF 018 l.49 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.201 */
   inapercu?: { jusquA?: number };
@@ -2113,7 +2109,7 @@ export interface Combatant {
    *  qui AGIT SEUL via la machinerie d'IA (`aiDriven`), sans affordance joueur — pour les défenseurs PNJ
    *  (archers, équipage d'une pièce de rempart) que le joueur ne doit pas micro-gérer. */
   aiControlled?: boolean;
-  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (85 l.143-144). */
+  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (LDB 85 l.179). */
   causesPeur?: number;
   causesTerreur?: number;
   psychImmune?: boolean;
@@ -2337,6 +2333,9 @@ export interface Combatant {
   critEntriesSuffered?: string[];
   /** Occurrences encore ouvertes, y compris pendant une épreuve différée. CRB 038 l.76 */
   critiquesEnCours?: { id: string; enResolution?: true }[];
+  /** Les amputations dues à la fin de la rencontre : leur Test, enjeu posé, de la Blessure critique `critiqueId` ou de l'occurrence
+   *  `regenerable`, que `prendreAmputationsDifferees` consomme. LDB 18 l.171 ; CRB 038 l.188 */
+  amputationsDues?: { label: string; location: HitLocation; flow: import('./flowCore').Flow; critiqueId?: string; regenerable?: string }[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,
    *  LDB 72 l.20. Empêche la contraction d'Infection Mineure en fin de combat. Transitoire (par rencontre). */
@@ -2366,7 +2365,7 @@ export interface Combatant {
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
-  /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.303 */
+  /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.301 */
   caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
   /** La minute où finit le soin qu'il donne ou reçoit, ou sa prière (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20, l.97 */
   soinJusqua?: number;
@@ -2436,7 +2435,7 @@ export interface Combatant {
   /** Le plus fort Degré d'Exposition des décors près desquels ce combattant a commencé un tour de la rencontre,
    *  Test à la fin de celle-ci. LDB 19 l.40 ; MyEdO/game#5215 */
   corruptionExposure?: ExposureLevel;
-  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 27 l.258 */
+  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 27 l.254 */
   corruptionContenue?: Difficulty;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
@@ -2507,7 +2506,7 @@ export interface Combatant {
   /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
    *  d'unicité, comme `slainNotified`. #5578 */
   zeroNotifie?: boolean;
-  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE2 13 l.110 */
+  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE II 13 l.107 */
   blessuresRegagnees?: true;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
@@ -2594,7 +2593,7 @@ export interface Combatant {
   casesDeCarriere?: Record<string, Record<number, CasesDuNiveau>>;
   /** Niveau de Carrière courant (défaut 1) — détermine le schéma in-carrière pour le coût. */
   careerLevel?: number;
-  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.38 : la Spécialisation
+  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.40 : la Spécialisation
    *  se choisit à l'allocation). Par carrière : slotKey → libellé concret (« Sens aiguisé (Ouïe) »).
    *  Deux slots d'une même carrière ne désignent jamais le même libellé ; les désignations sont
    *  PAR carrière (un changement de carrière rouvre les choix). Cf. engine/careerSlots.ts. */
@@ -2765,8 +2764,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; `incantationBlessante`, `blesser` LDB 19 l.163 ; amateurs ACE 93 l.60-62 ;
  *  `dissipation` ADE II 21 l.477 ; `poison` ADE II 21 l.481 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO 81 l.38 ; `contraction` ADE II 21 l.492 ; `document` ADE II 21 l.496 ;
  *  `contact` LDB 10 l.737, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.175 ;
- *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.276, VDM 69 l.196 ;
+ *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.177 ;
+ *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.278, VDM 69 l.196 ;
  *  `pisteDeBlesse` MDG 53 l.34 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.786, CRB 021 l.113 ;
  *  `aLOuie` VDM 31 l.21, VDM 61 l.23 ; `auToucher` VDM 55 l.19 ; `objetEnMetal` VDM 31 l.27 ; `foule` LDB 10 l.518, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.769 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 104 l.90 ;
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;

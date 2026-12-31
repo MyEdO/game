@@ -15,8 +15,8 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { cibleDeRef, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { type PsychAffliction, effectivePsychTraits, isFrenzyCapable, psychologiesIgnorees } from '../psychology';
 import { type Catalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
-import { effetActif, effetsAPenitence, immuniseALEtat, isConditionLocked, pionsRetirables, type retirerLesPions } from '../conditions';
-import { type OpsCtx, estUnSoin, limitesDuSoin } from './contexte';
+import { effetActif, effetsAPenitence, immuniseALEtat, isConditionLocked, pionsRetirables, porteursDeLEtat, type retirerLesPions } from '../conditions';
+import { type OpsCtx, estUnSoin, limitesDuSoin, sourceDuCtx } from './contexte';
 import type { PerSL } from './formules';
 import { resolveFormula, slBonus } from '../formule';
 import { type ExposureKind, echecsDExpositionPoses } from '../exposure';
@@ -424,7 +424,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const id = etatARetirer(c, o);
       if (!id) return { op: 'removeCondition' };
       const verrouille = o.verrouCompris === true;
-      const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
+      const retirable = porteursDeLEtat(c, id, sourceDuCtx(ctx)).length > 0 || c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
     case 'rollMutation': return isObjet(c) ? { op: 'rollMutation' } : null;
@@ -577,7 +577,7 @@ export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: C
 const unParCle = (choix: readonly ChoixDOp[]): ChoixDOp[] => [...new Map(choix.map((x) => [x.key, x])).values()];
 
 /** Ce que l'op `suspendreLObjet` au choix offre à son auteur chez `c` : les Sorts qu'il porte, ses objets magiques, puis les
- *  Sorts qu'il connaît. HEPG 42 l.79 */
+ *  Sorts qu'il connaît. HEPG 42 l.81 */
 export function sourcesASuspendre(c: Combatant, cat: Catalogue): ChoixDOp[] {
   const portes = effetsAgissants(c).flatMap((e) => { const r = effectRef(e); return r?.category === 'spells' ? [r.id] : []; });
   const sorts = (ids: readonly string[]): ChoixDOp[] => ids.map((id) => ({ key: cleDeSource('spells', id), label: libelleDeRef('spells', { id }, undefined, cat) }));

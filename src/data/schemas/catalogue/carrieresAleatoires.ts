@@ -79,7 +79,7 @@ const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalog
   c !== undefined && ouvertParSaRegle(c, cat) && nommeLaRace(c, sp) && carriereSousLEdition(c.id, cat) !== undefined;
 
 /** Les carrières admises au tirage (`admiseAuTirage`) à la place de `tiree`, et celles qu'y offre la colonne de l'espèce
- *  (`auChoix`), sous l'édition de la partie. ADE I 40 l.9-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 ; #1816 ;
+ *  (`auChoix`), sous l'édition de la partie. ADE I 40 l.9-23 ; MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 ; #1816 ;
  *  Lustria 82 l.374-384 ; Lustria 67 l.64, l.75 */
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
   const offertes = ((sp.refCareer && colonneDeCarrieres(sp.refCareer.id, cat).auChoix) ?? []).flatMap((choix) => {

@@ -1,7 +1,7 @@
 // La LECTURE des images CSS (`cssImages.mjs`, #1806) : le côté d'un arbre se résout contre les SEULS
 // fichiers de cet arbre. Source en mémoire, racine = ce dépôt, dont le disque porte le composant cité.
 import { test, mock } from 'node:test'
-import { API } from 'typescript/sync'
+import { Snapshot } from 'typescript/sync'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -38,7 +38,7 @@ const importeursDe = (...textes) => tableTotale(IMPORTEURS, (_f, i) => textes[i]
 const reutilises = (source) => [...coteCss(source, { racine: RACINE }).reutilises]
 
 test('importsDansLArbre : un batch conserve ordre, doublons, chemins absents et non-modules', () => {
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   try {
     const source = sourceDe({
       ...importeursDe("import { norm } from './normalize'\n", "import './normalize'\n"),
@@ -108,9 +108,9 @@ const memosNeufs = (racine) => memosDAnalyse(depotDe(racine), { racine: RACINE }
 const fichierDesMemos = (racine) => join(racine, '.git', DOSSIER_DES_MEMOS, `specificateurs-typage.${versionDesMemos(RACINE)}.json`)
 const IMPORTE = importeursDe("import { norm } from './normalize'\n", "import './normalize'\n")
 
-/** Le côté `coteCss` de `source` sous `memos`, et le nombre d'analyses (`API.close`) qu'il a coûtées. */
+/** Le côté `coteCss` de `source` sous `memos`, et le nombre d'analyses (`Snapshot.dispose`) qu'il a coûtées. */
 function coteMesure(source, memos) {
-  const spy = espionner(API.prototype, 'close')
+  const spy = espionner(Snapshot.prototype, 'dispose')
   try {
     const reutilisesVus = [...coteCss(source, { racine: RACINE, specificateurs: memos.specificateurs }).reutilises]
     memos.sauver()

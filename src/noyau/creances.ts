@@ -30,10 +30,10 @@ import { entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDuPret } from '../engine/faits';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
-import { fromBrassParCle, toBrass } from '../engine/money';
+import { fromBrass, fromBrassParCle, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { debitsDesPorteurs, payWithAllocation, porteursDeLaCotisation } from './bourseFlow';
+import { debitsDesPorteurs, payWithAllocation, porteursDeLaCotisation, soloPayer } from './bourseFlow';
 import { compagnieDeLaPlace, estDetenu, herosPlaces, membreParId, placeDuHeros } from './compagnies';
 import {
   avecLEntreprise, ecrireLesEntreprises, type Entreprise, entrepriseApresLInteret, entrepriseDe, entrepriseDuHeros, entrepriseQuiRefuse, etablissementsDEntreprise, interetDu,
@@ -99,7 +99,8 @@ export function interetsDus(s: EtatDesCreances, heros: readonly Combatant[], ech
     if (!echue(creance) || ('pret' in v && (estDetenu(s, v.pret) || placeDuHeros(s, v.pret)?.heros.dead))) return [];
     const montant = 'entreprise' in v ? interetDu(s, v.entreprise) : interetDuPret(creance as Pret);
     if (montant <= 0) return [];
-    const debits = Object.fromEntries(Object.entries(creance.refus ? {} : debitsDesPorteurs(payeursDe(s, v), montant, pris)).map(([id, m]) => [id, toBrass(m)]));
+    const parts = 'pret' in v ? soloPayer(v.pret, fromBrass(montant)) : undefined;
+    const debits = Object.fromEntries(Object.entries(creance.refus ? {} : debitsDesPorteurs(payeursDe(s, v), montant, pris, parts)).map(([id, m]) => [id, toBrass(m)]));
     const paye = Object.values(debits).reduce((n, m) => n + m, 0) === montant;
     if (paye) for (const [id, m] of Object.entries(debits)) pris[id] = (pris[id] ?? 0) + m;
     return [{ ...v, montant, creancier: creance.creancier, debits: paye ? debits : null }];

@@ -149,7 +149,7 @@ export const placeServiceSchema = proseNommee(nommerChamps(affinerAvecCatalogues
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
   tirage: tirageDEtablissementSchema.optional(),
-  /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
+  /** Une prison notoire : la table des issues de l'évasion (Effet `sEvader`, `table`) qui y remplace celle de l'Activité.
    *  DSLF 095 l.19-27 */
   evasion: ref('table', undefined, 'parValeur').optional(),
   ...champsDAcces,

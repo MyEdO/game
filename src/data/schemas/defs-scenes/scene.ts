@@ -449,13 +449,10 @@ export const architectureStoreySchema = nommerChamps(z.strictObject({
   parts: listeCle(architecturePartSchema, 'id'),
   roomZoneIds: refs(PIECES_DE_LA_SCENE),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, parts: { label: "parties" }, roomZoneIds: { label: "pièces" , texte: { regime: "technique"} } });
-/** Nature d'un ornement de façade — les trois `KINDS_DE_DECOR` (`noyau/monde/facades`) portent le libellé
- *  du prop que le catalogue de façades leur pose par défaut (`data/props.json`). */
+/** Nature d'un ornement de façade : chacune nomme son décor par défaut (`VIGNETTES_D_ORNEMENT`,
+ *  `noyau/monde/facades`), dont elle porte le libellé (`data/props.json`). */
 export const facadeFeatureKindSchema = enumNomme({
-  gable: 'Pignon',
-  'stone-entry': 'Entrée de pierre',
   sign: 'Enseigne',
-  'window-band': 'Bande de fenêtres',
   belfry: 'Clocheton',
   faitage: 'Épi de faîtage',
 });
@@ -465,9 +462,8 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   kind: facadeFeatureKindSchema,
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
-  width: z.number().optional(),
   appearance: z.string().optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
 /** `FacadeSection` — pan de façade d'un étage. */
 export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),

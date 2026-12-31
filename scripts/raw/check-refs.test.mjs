@@ -4,7 +4,7 @@
 // dans la porte du Source (`violationsDuLecteur`, `porteDuSource.mjs`).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { regenerations, scanDeadRefs, sitesMorts, STOCK_PATH } from './check-refs.mjs'
+import { regenerations, scanDeadRefs, scanEmptyLineRefs, sitesMorts, STOCK_PATH } from './check-refs.mjs'
 import { avecAtlasFixture, coeurDeBanc } from './atlasFixture.mjs'
 import { BOOKS, RAWDOC_META_GENERATED } from './_lib.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
@@ -18,8 +18,11 @@ const CHAPITRE_FORGE = ['Ligne une.', '', 'Ligne trois.', '', 'Ligne cinq.'].joi
 const [[LIVRE, DIR_LIVRE], [AUTRE, DIR_AUTRE]] = BOOKS
 const LIVRES = { [DIR_LIVRE]: { '901 - Forge.md': CHAPITRE_FORGE }, [DIR_AUTRE]: { '901 - Forge.md': CHAPITRE_FORGE } }
 /** Les réfs mortes de la fiche `content`, jugées au lecteur des livres forgés, sans catalogue rendu. */
-const mortesDe = (content, pages = { 'fixture.md': content }) => avecLivresForges(LIVRES, (lecteur) =>
-  avecAtlasFixture(pages, (dir) => scanDeadRefs(dir, undefined, () => new Map(), lecteur), { prefixe: 'check-refs-' }))
+const scruter = (scan) => (content, pages = { 'fixture.md': content }) => avecLivresForges(LIVRES, (lecteur) =>
+  avecAtlasFixture(pages, (dir) => scan(dir, undefined, () => new Map(), lecteur), { prefixe: 'check-refs-' }))
+const mortesDe = scruter(scanDeadRefs)
+/** Les réfs de la fiche qui ne citent que du blanc. */
+const videsDe = (content) => scruter(scanEmptyLineRefs)(content).map((v) => v.ref)
 
 test('clone sans catalogue : les références du rendu sont vérifiées en mémoire', () => {
   avecLivresForges(LIVRES, (lecteur) => avecAtlasFixture({ 'fixture.md': '# Fixture\n' }, (rawDir, coeur) => {
@@ -100,4 +103,18 @@ test('stock ABSENT → tolérance ZÉRO : tout site mort est neuf, et l’Atlas 
   })
   assert.deepEqual(neuves, [], `site(s) de réf morte dans docs/raw :\n${neuves.join('\n')}`)
   assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) :\n${perimees.join('\n')}`)
+})
+
+test('réf sur ligne vide → détectée, ancre par ancre', () => {
+  assert.deepEqual(videsDe(`Une citation ${LIVRE} 901 l.2 sur du blanc.\n`), [`${LIVRE} 901 l.2`])
+  assert.deepEqual(videsDe(`Trois ancres ${LIVRE} 901 l.1/2/4-4.\n`), [`${LIVRE} 901 l.2`, `${LIVRE} 901 l.4`])
+})
+
+test('plage qui touche du texte, ou réf hors borne → pas une ligne vide', () => {
+  assert.deepEqual(videsDe(`Une plage ${LIVRE} 901 l.2-3, une réf morte ${LIVRE} 901 l.6.\n`), [])
+})
+
+test('l’Atlas réel ne cite aucune ligne vide', () => {
+  const vides = violationsDuLecteur((lecteur) => scanEmptyLineRefs(undefined, undefined, undefined, lecteur))
+  assert.deepEqual(vides, [])
 })

@@ -88,12 +88,23 @@ export function leGroupeALaTour(membres = 1): Ouverte {
   });
 }
 
+/** Le porteur `h`, `or` couronnes en plus à sa bourse. */
+const enrichir = <H extends { items?: ItemInstance[] }>(h: H, or: number): H => {
+  const bourse = h.items!.find((i) => i.money)!;
+  return { ...h, items: h.items!.map((i) => (i === bourse ? { ...i, money: fromBrass(toBrass(i.money!) + or * PA_PER_CO) } : i)) };
+};
+
 /** La partie `x` rechargée, `or` couronnes en plus dans la bourse de qui mène le groupe. */
 export const verserAuGroupe = (x: Ouverte, or: number): Ouverte => rechargerAvec(x, (data) => {
   const [meneur, ...suite] = data.party;
-  const bourse = meneur.items!.find((i) => i.money)!;
-  return { ...data, party: [{ ...meneur, items: meneur.items!.map((i) => (i === bourse ? { ...i, money: fromBrass(toBrass(i.money!) + or * PA_PER_CO) } : i)) }, ...suite] };
+  return { ...data, party: [enrichir(meneur, or), ...suite] };
 });
+
+/** La partie `x` rechargée, `or` couronnes en plus dans la première bourse de la compagnie `id`. */
+export const verserALaCompagnie = (x: Ouverte, id: string, or: number): Ouverte => rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, id, (c) => {
+  const porteur = c.reserve.find((m) => m.heros.items?.some((i) => i.money));
+  return { ...c, reserve: c.reserve.map((m) => (m === porteur ? { ...m, heros: enrichir(m.heros, or) } : m)) };
+}));
 
 /** `leGroupeALaTour`, entré dans la scène de la tour. */
 export function leGroupeEnSceneALaTour(): Ouverte {

@@ -15,6 +15,7 @@ import {
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import type { Scene } from '../../src/noyau/index';
 import type { Atmosphere } from './atmosphere';
+import type { Cellules } from './cellules';
 import { CHAMP } from './matieres';
 
 /** Le plan d'eau que sert le relevé (`eau.json`), en mètres du relevé. */
@@ -84,7 +85,7 @@ const RIDES = `
     #include <colorspace_fragment>
   }`;
 
-export function miroirDuPanorama(rendu: WebGLRenderer, { plan, fleuve }: EauDuPanorama, atmosphere: Atmosphere, brume: FogExp2, direction: Vector3, origine: { x: number; z: number }) {
+export function miroirDuPanorama(rendu: WebGLRenderer, { plan, fleuve }: EauDuPanorama, atmosphere: Atmosphere, brume: FogExp2, direction: Vector3, origine: { x: number; z: number }, refleter: Cellules['refleter']) {
   const miroir = new Reflector(new ShapeGeometry(new Shape(contourDuFleuve(fleuve, plan.centre))), {
     textureWidth: 1024, textureHeight: 576, multisample: 0,
     shader: {
@@ -149,7 +150,7 @@ export function miroirDuPanorama(rendu: WebGLRenderer, { plan, fleuve }: EauDuPa
       && Math.abs(derniereBrume.b - brume.color.b) < 0.005
       && Math.abs(eclat - lumiere.value) < 0.01 && Math.abs(pluie - atmosphere.rain.value) < 0.01
       && Math.abs(brouillard - densite.value) < 0.00001) return;
-    projeter.call(this, renderer, scene, camera, geometrie, matiere, groupe);
+    refleter(() => projeter.call(this, renderer, scene, camera, geometrie, matiere, groupe));
     derniereProjection.copy(projection);
     dernierSoleil.copy(direction);
     derniereBrume.copy(brume.color);

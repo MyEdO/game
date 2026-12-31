@@ -74,7 +74,7 @@ function solderLesCommandes(get: Get, set: Set, commandes: readonly CommandeASol
   const cat = get().catalogue;
   return commandes.flatMap((o): CommandeASolder[] => {
     const h = garanti(herosDeLInterlude(get()).find((x) => x.id === o.heroId), o.heroId, 'commanditaire');
-    const { id } = o.genre === 'commande' ? activiteDeLEdition(h, 'commande', cat) : garanti(activiteDOuvrage(h, cat), h.id, 'Activité de l’ouvrage commandé');
+    const { id } = o.genre === 'commande' ? activiteDeLEdition(h, 'passerCommande', cat) : garanti(activiteDOuvrage(h, cat), h.id, 'Activité de l’ouvrage commandé');
     let du = o.aSolder ?? 0;
     for (; du > 0 && activitesNettes(get(), h.id) >= coutDeLActivite(get(), h.id, { id }); du--) depenserDesActivites(get, set, h.id, { id });
     const { aSolder: _, ...soldee } = o;
@@ -167,7 +167,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     }
     if (!hero) continue;
     if (o.aSolder) { aSolder.push(o); continue; }
-    const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
+    const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'passerCommande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
     const ne = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), undefined, cat);

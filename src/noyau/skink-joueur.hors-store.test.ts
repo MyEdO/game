@@ -93,7 +93,7 @@ describe('ce que donne la marque d’un Ancien', () => {
     expect(avec.fortune, 'part avec toute sa Chance').toBe(fortuneMax(avec, cat));
   });
 
-  it('celle d’Itzl ouvre dès la création la monte d’un Sang-froid au premier Niveau de l’Émissaire (67 l.117)', () => {
+  it('celle d’Itzl ouvre dès la création la monte d’un Sang-froid au premier Niveau de l’Émissaire (Lustria 67 l.117)', () => {
     const brouillon = withCareer(withSpecies(newDraft(1, cat), SKINK, cat), 'emissaire');
     const monte = (d: typeof brouillon) => careerSkillEntries(d, cat).some((c) => c.ref.id === 'chevaucher');
     expect([monte(brouillon), monte(withOption(brouillon, 'marque-d-un-ancien', 'marque-d-itzl', cat))]).toEqual([false, true]);
@@ -180,7 +180,7 @@ describe('le corps d’un Skink', () => {
 });
 
 describe('ce qu’une colonne offre à la place d’une Carrière tirée', () => {
-  it('un Skink tiré Érudit peut être Interprète, un Ogre tiré Mendiant pilleur de plages, un Humain non (l.64 ; 82 l.374-384)', () => {
+  it('un Skink tiré Érudit peut être Interprète, un Ogre tiré Mendiant pilleur de plages, un Humain non (l.64 ; Lustria 82 l.374-384)', () => {
     const autres = (espece: string, tiree: string) => substitutionsDe(tiree, entreeDe('species', espece, cat)!, cat);
     expect([autres(SKINK, 'erudit').includes('interprete'), autres('ogres', 'mendiant').includes('ratisseur-de-plages'), autres('humains-reiklander', 'mendiant').includes('ratisseur-de-plages')]).toEqual([true, true, false]);
   });

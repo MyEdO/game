@@ -150,6 +150,7 @@ export type { CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL, sizeGap } from '../engine/size';
 export type { IncidentDuCoup, IssueDuCamp, IssuesDesCamps, ToucheDuCoup } from '../engine/combat';
+export { surFichesFigees } from '../engine/fichesFigees';
 export { strandingPenalty } from '../engine/seaPerils';
 export {
   libelleDuTeste,
@@ -237,7 +238,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
+export { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { TIME_COST } from '../engine/timeCost';
 export { chargeSurLeMouvement, encumbrancePenalties, palierDEncombrement } from '../engine/encumbrance';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
@@ -397,8 +398,12 @@ export {
   dessinDeLaCoiffure,
   humeurDeLaTenue,
   dessinDeLaPiece,
+  dessinDeLArme,
+  dessinDuBouclier,
   silhouetteDeLaRace,
   type DessinDuCorps,
+  type DessinDeLArme,
+  type DessinDuBouclier,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
   type Humeur,
@@ -654,7 +659,7 @@ export {
   PROFILS_DE_TOIT,
   COTES_D_EGOUT,
   QUALITES_DE_REPOS,
-  SORTES_D_OUVERTURE,
+  SORTES_D_ORNEMENT,
   groupesDuLieu,
   versLaFautive,
   type BrouillonDArete,
@@ -768,10 +773,10 @@ export { type CodexItem, type CodexRow } from './codex/fiche';
 export { faitsDeLancement } from './codex/categories/magie';
 export { tokenizeLinks } from './codex/relations';
 export { buildingsMeta } from './monde/buildings';
-export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
+export { FACADE_APPEARANCE_IDS } from './monde/facades';
 export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
-export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
+export { POSITION_D_ORNEMENT } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
 export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -875,7 +880,7 @@ export {
   type JetEnVue,
   type LigneDeJet,
 } from './jetsEnVue';
-export { chancesDeLaLigne, ligneDeLApercu } from './ligneDeJet';
+export { chancesDeLaLigne, designeGaranti, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';

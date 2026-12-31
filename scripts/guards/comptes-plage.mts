@@ -17,7 +17,7 @@ if (import.meta.main) {
   const base = rang === -1 ? TRONC.suivi : valeur;
   const debut = Date.now();
   const index = process.argv.includes('--index');
-  const { ok, texte } = jugerLesComptes({ depot: depotDe(process.cwd(), { porte: porteDeTousLesProjets }), base,
+  const { ok, texte } = await jugerLesComptes({ depot: depotDe(process.cwd(), { porte: porteDeTousLesProjets }), base,
     ...(index ? { tete: INDEX, message: readFileSync(0, 'utf8') } : {}) });
   const ligne = `[comptes:plage] ${texte} (${((Date.now() - debut) / 1000).toFixed(1)} s)\n`;
   if (ok) process.stdout.write(ligne);

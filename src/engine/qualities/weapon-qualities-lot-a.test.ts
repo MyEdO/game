@@ -9,7 +9,7 @@ import {
 import { woundsFromHit, finishMelee, rollMeleeDefender } from '../combat';
 import { makeRNG, d100 } from '../dice';
 import { rollTest } from '../tests';
-import type { Combatant, QualityInstance, Weapon } from '../types';
+import { sommeDesModificateursDR, type Combatant, type QualityInstance, type Weapon } from '../types';
 import { getTestPolicy } from '../testPolicy';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -58,15 +58,15 @@ describe('préséance `beats` (LDB 62 l.300/321)', () => {
 
 describe('Imprécise — −1 DR à l’attaque (LDB 62 l.321)', () => {
   it('attackDRAdjust = −1, Test réussi comme raté', () => {
-    expect(attackDRAdjust(w(['imprecise']), true, cat)).toBe(-1);
-    expect(attackDRAdjust(w(['imprecise']), false, cat)).toBe(-1);
-    expect(attackDRAdjust(w([]), true, cat)).toBe(0);
+    expect(sommeDesModificateursDR(attackDRAdjust(w(['imprecise']), true, cat))).toBe(-1);
+    expect(sommeDesModificateursDR(attackDRAdjust(w(['imprecise']), false, cat))).toBe(-1);
+    expect(sommeDesModificateursDR(attackDRAdjust(w([]), true, cat))).toBe(0);
   });
 });
 
 describe('Lente — +1 DR à TOUTE défense adverse + frappe en dernier (LDB 62 l.327-329)', () => {
   it('vsDefenseDRAdjust = +1 (Parade ET Esquive : appliqué hors du bloc parade de finishMelee)', () => {
-    expect(vsDefenseDRAdjust(w(['lente']), cat)).toBe(1);
+    expect(sommeDesModificateursDR(vsDefenseDRAdjust(w(['lente']), cat))).toBe(1);
   });
   it('strikesLast sur l’arme active', () => {
     expect(strikesLast({ weapons: [w(['lente'])] }, cat)).toBe(true);

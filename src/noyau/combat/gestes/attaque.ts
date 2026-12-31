@@ -51,7 +51,7 @@ import { frenesieMaitrisee, hasBattement, hasDesarmer } from '../../../engine/co
 import { attaqueEnCours, declarerSurLOffre } from '../attaqueEnCours';
 import { preemptShooterIds } from '../../targeting';
 import { inBattleId } from '../../monde/combatants';
-import { refusDuTirRapide } from '../tirsPreventifs';
+import { refusDuTirRapide, viserAuRang } from '../tirsPreventifs';
 import type { AttaqueDue } from '../../pendings/attaque';
 import { coupEnCours, withArmedStance } from '../defense';
 import { ciblesDuBalayage, frapperDeLaSeconde, openAttackCascade } from '../attaque';
@@ -196,7 +196,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.304
+    // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
@@ -215,7 +215,8 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = adversairesDuCoup(coupId, active, battle.combatants, get().catalogue);
       ouvrirLeCoup(get, set, coupId, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative ──
+    // ── Tir rapide (talent, LDB 11 l.97-103) : INTERRUPTION à distance en début de Round, hors de l'ordre d'Initiative : la visée armée
+    // prend sa cible, puis la boucle (`tirsPreventifs`) la rappelle pour le jet ──
     declencherLeTirPreventif: (heroId: string, targetId: string) => {
       const battle = get().battle;
       if (!battle || attaqueEnCours(get()) || !preemptShooterIds(get).includes(heroId)) return;
@@ -226,6 +227,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       // DIT au point du geste (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const refus = refusDuTirRapide(get, hero, target);
       if (refus) return void refuserGeste(get, set, refus);
+      if (get().preemptAiming === heroId) return viserAuRang(get, set, targetId);
       const tir: AttaqueDue = { attackerId: hero.id, targetId: target.id, location: null, result: null, interrupt: true, tirImmobile: true };
       if (!franchirLaPorte(get, set, hero, atteintsDeLAttaque(get, withArmedStance(get, tir)).map(agressionDe), { verbe: 'declencherLeTirPreventif', args: [heroId, targetId] })) return;
       // Le tir se résout par l'étape d'attaque du tireur, qui n'est pas l'actif : `AttaqueDue.interrupt` l'applique sans

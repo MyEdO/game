@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
 import { rangeeDeSite } from '../catalogue/sites';
+import { conditionCondCtxSchema } from './campagne';
 import { troupeDeCreaturesSchema } from './effectif';
 import { listeSansCle } from './liste-sans-cle';
 import {
@@ -13,6 +14,7 @@ import {
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
 import { affinerAvecCatalogues, ref, refs } from './ref';
 import { LIEUX_DE_LA_CARTE } from './route';
+import { formuleSansActeurSchema } from './valeurs/formules';
 import { maisonSchema } from './valeurs/source';
 import { plageOuverteSchema } from './valeurs/plages';
 import { idDeCoucheSchema } from './valeurs/motifs';
@@ -52,6 +54,18 @@ export const rangeeDeSiteSchema = nommerChamps(proseAdressable(affinerAvecCatalo
   ...META_PROSE,
 });
 
+/** Ce qu'une compagnie préparée ajoute au dé d'une table de sites, quand elle l'est (`when`), lu sur la compagnie qui l'ouvre
+ *  (`decalageDuDeDeSite`, `src/noyau/sites.ts`). Lustria 84 l.11 ; MyEdO/game#6500 */
+export const modificateursDuSiteSchema = listeSansCle(z.array(nommerChamps(z.strictObject({
+  when: conditionCondCtxSchema,
+  mod: formuleSansActeurSchema,
+  label: z.string().min(1),
+}), {
+  when: { label: 'quand' },
+  mod: { label: 'modificateur', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+  label: { label: 'nom', texte: { regime: 'designation' } },
+})).min(1));
+
 /** Site à fouiller de ce lieu : sa rangée connue, ou la table où le dé la tire. Lustria 84 l.9-11, l.44 ; MyEdO/game#5274 */
 export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObject({
   rangee: z.string().min(1).optional(),
@@ -73,11 +87,11 @@ export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObjec
   surPiste: { label: 'Sur la piste d’une autre expédition' },
 });
 
-/** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#7442 */
 export const adversairesDuSiteSchema = listeSansCle(z.array(troupeDeCreaturesSchema).min(1));
 
-/** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#6501 */
 export const poursuiteDuPillageSchema = nommerChamps(z.strictObject({
   prises: refs('trapping', { min: 1 }),

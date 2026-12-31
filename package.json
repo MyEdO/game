@@ -68,6 +68,7 @@
     "porte:essai": "node scripts/git-hooks/essai.mjs",
     "guard:budget-contexte": "node scripts/guards/budget-contexte.mjs",
     "test:docs": "node scripts/gates/testsSansEcriture.mjs test:docs",
+    "immersion:plafond": "node scripts/recette/plafond-immersion.mjs",
     "test:recette": "node scripts/gates/testsSansEcriture.mjs test:recette",
     "test:raw": "node scripts/gates/testsSansEcriture.mjs test:raw",
     "gates": "node scripts/gates/toutes.mjs",

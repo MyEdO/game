@@ -32,6 +32,7 @@ import type { AttaqueEnCours } from '../pendings/attaque';
 import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
 import { lieuxVisables } from '../fenetreDAttaque';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
+import { declarerLeTirRapide, viserAuRang } from './tirsPreventifs';
 import { attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
@@ -234,8 +235,8 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         else depenserLaChance(hero, get, set, (depense) => { promouvoir(); depense(); });
         bus.emit(EVT.SCENE_DIRTY);
       },
-      // LDB 11 l.97-103 : le tir part au clic du combattant visé (`declencherLeTirPreventif`).
-      viser: (heroId) => set({ preemptAiming: heroId }),
+      // LDB 11 l.97-103 : à la pause, le tireur se déclare ou se rétracte ; son rang venu, il renonce (`null`).
+      viser: (heroId) => (heroId === null ? viserAuRang(get, set, null) : declarerLeTirRapide(get, set, heroId)),
     },
   };
 }
@@ -429,8 +430,7 @@ function reglagesDeLIncantation(get: Get, set: Set) {
     jetsDeTable: (n) => {
       const pc = incantationEnCours(get());
       if (!pc || !pc.result?.cast) return;
-      const max = pc.overcast?.duration ?? 0;
-      reglerLIncantation(set, { chosenTableRolls: Math.max(0, Math.min(n, max)) });
+      reglerLIncantation(set, surincantationRejugee(get(), { ...pc, chosenTableRolls: Math.max(0, n) }));
     },
     surincantationPortee: surincantation('range'),
     surincantationZone: surincantation('zone'),

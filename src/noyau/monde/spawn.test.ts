@@ -313,7 +313,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     }
   });
 
-  it('Middenheim 20 l.112-114 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
+  it('MCLB 20 l.113 : Marta porte sa massue et sa veste sans cumuler le Trait Armure', () => {
     const c = spawnEnemy({ ref: 'marta-gerbenshreiber' }, 'marta', undefined, sourceDeLaGraine, undefined, cat);
     const veste = c.items?.find((it) => it.trappingId === 'veste-de-cuir');
     const massue = c.items?.find((it) => it.trappingId === 'massue');
@@ -326,7 +326,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.mentions).toEqual([{ label: 'Grandes ambitions', nature: 'intangible', nombre: 1 }]);
   });
 
-  it.each([false, true])('Middenheim 08 l.85-89 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
+  it.each([false, true])('MCLB 08 l.85-87 : Wolfgard conserve 2 PA à la tête et au torse (heaume d’auteur %s)', (heaume) => {
     const opts = heaume ? { inventaire: { heaume: true } } : undefined;
     const c = spawnEnemy({ ref: 'wolfgard-hohmann' }, 'wolfgard', undefined, sourceDeLaGraine, opts, cat);
     expect(c.items?.filter((it) => it.equipped).map((it) => it.trappingId)).toEqual(
@@ -366,7 +366,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(c.traits?.some((t) => t.arg === 'trident-de-triton')).toBe(false);
   });
 
-  it('Middenheim 31 l.141 : une béquille d’auteur remplace une occurrence sans effacer la seconde', () => {
+  it('MCLB 31 l.140 : une béquille d’auteur remplace une occurrence sans effacer la seconde', () => {
     const c = spawnEnemy({ ref: 'kanker-flett' }, 'kanker', undefined, sourceDeLaGraine, { inventaire: { bequille: false, 'arme-simple': true } }, cat);
     expect(c.items?.filter((it) => it.trappingId === 'bequille')).toHaveLength(2);
     expect(c.items?.filter((it) => it.trappingId === 'arme-simple')).toHaveLength(1);

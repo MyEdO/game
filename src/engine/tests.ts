@@ -79,7 +79,7 @@ export type DR = number & { readonly [MARQUE_DR]: true };
 /** Verdict (réussite ou échec) d'une issue de Test, fabriqué par les mêmes portes que son `DR`. */
 export type Verdict = boolean & { readonly [MARQUE_VERDICT]: true };
 
-/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `076 l.91`), la
+/** Ce contre quoi un Test se juge : la valeur avant bornage, les modificateurs de DR (`CRB 024 l.58-63`, `CRB 076 l.91`), la
  *  part de DR qu'une réussite seule reçoit (`reussite`, LDB 10 l.19), le drapeau d'un Test de Melee ou de Ranged fait en
  *  combat (`CRB 036 l.72-74`), les sources d'Avantage et de Désavantage qu'elle porte sans porteur qui les tienne
  *  (`LigneDeSource`) et le DR qu'une réussite ne dépasse pas (`plafondDR`). Opaque : seuls `cibleDuTest`,
@@ -151,7 +151,7 @@ export interface TestResult {
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
   /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
-   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514). Absent d'une réussite achetée ou d'un dé compté. */
+   *  (Menace) (LDB 10 l.1016 ; CRB 021 l.514), ou d'une arme dont l'échec réussit (DPG 34 l.109). Absent d'une réussite achetée ou d'un dé compté. */
   sansDe?: true;
   /** La seconde lecture d'un Test combiné, jugée sur le même d100 (`combinerLesTests`), absente d'un Test simple.
    *  LDB 12 l.206 */
@@ -221,11 +221,11 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   readonly psychGroups?: readonly string[];
   /** Il exige de toucher quelqu'un, quel que soit son `contexte`. VDM 55 l.19 */
   readonly auToucher?: true;
-  /** L'attaque que ce Test porte : sa portée, `auLoin` à Portée Longue ou Extrême, et celui qu'elle vise. VDM 45 l.204 ; LDB 11 l.81 */
+  /** L'attaque que ce Test porte : sa portée, `auLoin` à Portée Longue ou Extrême, et celui qu'elle vise. VDM 45 l.208 ; LDB 11 l.81 */
   readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string; readonly visee?: HitLocation; readonly auLoin?: true };
   /** L'arme que le Test emploie, à l'attaque ou à la Parade. LDB 10 l.477 ; AA 86 l.23 ; LRCC 21 l.39 */
   readonly arme?: Weapon;
-  /** Un Test étendu. LDB 11 l.111 */
+  /** Un Test étendu. LDB 12 l.172 */
   readonly etendu?: true;
   /** Il se relance sans dépense : ce qu'il vise l'offre (`relanceContre`), ou son porteur la garde (`relanceTenueDe`). HEPG 42 l.65 ;
    *  TT 11 l.96 */
@@ -250,7 +250,7 @@ export function contexteDuJet(p: ContexteDuJet): ContexteDuJet {
     ...(p.sense ? { sense: p.sense } : {}), ...(p.psychGroups?.length ? { psychGroups: p.psychGroups } : {}), ...(p.arme ? { arme: p.arme } : {}), ...(p.attaque ? { attaque: p.attaque } : {}), ...(p.etendu ? { etendu: true } : {}), ...(p.auToucher ? { auToucher: true } : {}) };
 }
 
-/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.175). */
+/** Les contextes PLUS LARGES qui incluent un contexte (ACE 93 l.60-62 ; 2026-11-03 ; MDG 41 l.89, l.101 ; DPG 19 l.103 ; DPG 26 l.33 ; VDM 69 l.237 ; VDM 27 l.177). */
 const CONTEXTES_INCLUANTS: Partial<Record<ContexteDeTest, readonly ContexteDeTest[]>> = { aLOuie: ['oppose'], amateurDeTheatre: ['amateurDArt'], apaiserLEquipage: ['equipage'], incantationBlessante: ['incantation', 'blesser'], poison: ['etat'], enFlammes: ['etat'], empetre: ['etat'], influence: ['oppose'], jeuDEsprit: ['oppose'], jeuDeCartes: ['jeuDEsprit', 'oppose'], marcheForcee: ['etat'], fuite: ['poursuite'], assommer: ['oppose'], etatBrise: ['etat', 'tenirSaPlace'], toxineSoporifique: ['toxineAmbiante', 'endormissement'] };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test d'un autre contexte vise

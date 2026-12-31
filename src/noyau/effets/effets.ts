@@ -148,6 +148,7 @@ import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suite
 import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
 import { direLeSoinPerdu, soinRompu } from './soins';
+import { handlersDInterlude } from './interlude';
 import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
@@ -522,6 +523,7 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
 export const EFFECT_HANDLERS: EffectHandlerMap = {
+  ...handlersDInterlude(),
   // ── Narration ──────────────────────────────────────────────────────────
   journal: {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',

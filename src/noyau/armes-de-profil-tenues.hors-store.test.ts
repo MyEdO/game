@@ -100,7 +100,7 @@ describe('la main perdue d’un profil (LDB 18 l.261)', () => {
 
   it('la perte passagère et la perte illusoire la lui ôtent aussi (RM 48 l.403-405)', () => {
     const passagere = ennemi(GRANDE);
-    applyOps(passagere.lu(), [{ op: 'amputer', sequels: ['main-bras-ampute'], passagere: true, durationDays: 1 }], { idNeuf: idsDeTest, location: 'brasG', auteurId: null, catalogue: CAT });
+    applyOps(passagere.lu(), [{ op: 'amputer', sequels: ['main-bras-ampute'], passagere: true, durationDays: 1 }], { idNeuf: idsDeTest, now: 0, location: 'brasG', auteurId: null, catalogue: CAT });
     expect(passagere.tenues()).toEqual(['mains-nues']);
     const crue = ennemi(GRANDE);
     const perte = { label: 'Main', location: 'brasG', atteinte: 'main', ops: [{ op: 'maxWeaponHands', hands: 1 }] } as const;

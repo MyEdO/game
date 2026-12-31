@@ -108,7 +108,7 @@ describe('Cible « navire »', () => {
     expect([lancer(HUMEUR.id), humeur() - avant, lancer(VOILES.id)]).toMatchObject([null, 3, { motif: 'conditionDeLancement' }]);
   });
 
-  it('en voyage, Mer d’huile tombe sur la coque qui porte le groupe (LDB 48 l.244)', () => {
+  it('en voyage, Mer d’huile tombe sur la coque qui porte le groupe (MDG 11 l.70)', () => {
     embarquer('brise-fraiche');
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, focus: { spell: 'mer-d-huile', dr: 10 }, spells: ['mer-d-huile'], talents: [{ talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] })) } as never));
     expect([lancer('mer-d-huile'), !!ventSurLaCoque(g(), coque())?.encalmine]).toEqual([null, true]);

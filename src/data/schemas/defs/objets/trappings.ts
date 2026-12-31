@@ -285,7 +285,7 @@ const doc = document(
   {
     ...profilDArmeDeCatalogueSchema.shape,
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** ADE I 41 l.80 */
+    /** ADE I 41 l.82 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 41 l.99 */
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),

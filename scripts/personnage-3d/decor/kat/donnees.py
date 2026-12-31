@@ -1,12 +1,12 @@
 """Données de la Maison Kat d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe
 des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.128 : le chat de cuivre (`chat-de-cuivre`), Katya et sa prêtresse (`autel-de-katya`,
+D'après le BIU 12 l.84 : le chat de cuivre (`chat-de-cuivre`), Katya et sa prêtresse (`autel-de-katya`,
 `tenture-au-chat`). Le cuivre, le vert profond et les lys (`colonne-de-malachite`, `vase-de-lys`, `console-de-l-accueil`) suivent l'étude de
 la Maison Kat."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.128",)
+REFERENCES = ("BIU 12 l.84",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

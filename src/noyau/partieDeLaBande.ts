@@ -154,6 +154,7 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
     ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
     ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
     ...(lumieres.length ? { lumieres } : {}),
+    ...(battle.tirsRapides ? { tirsRapides: battle.tirsRapides.flatMap(({ id, auRang }) => (caches.has(id) ? [] : [{ id, ...(auRang ? { auRang } : {}) }])) } : {}),
   };
 }
 

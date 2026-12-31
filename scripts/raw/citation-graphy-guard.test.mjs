@@ -11,7 +11,7 @@ import {
   scanGraphyViolations, scanDocsRawViolations, scanImplProseViolations, BOOK_NO_CHAPTER_RE,
   scanChDotViolations, scanBareFolioViolations, scanBookNoChapterSrcViolations, scanUnknownAbbrViolations,
   scanChapterBoundaryFolioViolations, scanFolioSrcViolations, scanMultiFolioSplitViolations, STOCK_PATH,
-  scanTout, cliquets, FAMILLES_CLIQUETEES, regenerations,
+  scanSansSigleViolations, scanTout, cliquets, FAMILLES_CLIQUETEES, regenerations,
 } from './citation-graphy-guard.mjs'
 import { CHAMPS_DE_CLE, CHAMPS_D_ECHEANCE } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace, texteRegenere } from '../guards/lib/stockDeSites.mjs'
@@ -211,6 +211,32 @@ test('(l) réf coupée par un saut de ligne : relevée EXACTEMENT, citants et fi
       assert.deepEqual(releves, [...attendu('x.ts'), ...attendu('combat.md')], `livre de cœur ${sigle}`)
     })
   }
+})
+
+// (m) #3129 : une réf nomme son livre par son sigle. Le contrat est la liste EXACTE des réfs relevées ; une continuation
+// `l.N`, un sigle interpolé, un champ entier et un titre VO déclaré au registre restent silencieux.
+const lignesSansSigle = (sigle) => [
+  `Seule (${spec('', 17, '33').trim()})`,                                   // 1  relevé
+  `Continuation (${spec(sigle, 2, '65')} ; ${spec('', 85, '299').trim()})`, // 2  relevé
+  `Titre d'un livre du registre (${spec('Middenheim', 39, '18-20')})`,       // 3  relevé
+  `Zéro de tête (${spec('ch.', '09', '4')})`,                               // 4  relevé
+  `Entière (${spec(sigle, 4, '91')}, l.95)`,                                // 5  silence
+  `Interpolée (${spec('${livre}', 13, '6')})`,                              // 6  silence
+  `{ ref: '${spec('', '029', '11').trim()}' }`,                              // 7  silence
+  `Titre VO déclaré au registre (${spec('Enemy in Shadows Companion', '07', '3')})`, // 8  silence
+].join('\n') + '\n'
+
+test('(m) réf sans le sigle de son livre : relevée EXACTEMENT chez les citants', () => {
+  for (const sigle of SIGLES_COEUR) {
+    withTempSrcDir(lignesSansSigle(sigle), (srcDir) => {
+      assert.deepEqual(scanSansSigleViolations(srcDir).map((v) => [v.row, v.ref]),
+        [[1, spec('', 17, '33')], [2, spec('', 85, '299')], [3, spec('', 39, '18-20')], [4, spec('', '09', '4')]].map(([row, ref]) => [row, ref.trim()]), `livre de cœur ${sigle}`)
+    })
+  }
+})
+
+test('(m) le VRAI dépôt ne porte aucune réf sans sigle', () => {
+  assert.deepEqual(scanSansSigleViolations().map((v) => `${v.fichier}:${v.row} ${v.ref}`), [])
 })
 
 test('docs/raw (b) : réf de livre SANS chapitre (AA l.4395, ADE II l.653) → détectée ; avec chapitre → silence', () => {
@@ -723,7 +749,7 @@ test('(j) cliquet : un site DU stock ne fait pas échouer, un site NEUF et une e
   })
 })
 
-// --- (#925) la PASSE UNIQUE nourrit les douze classes : un corpus jouet portant UNE ligne fautive
+// --- (#925) la PASSE UNIQUE nourrit les treize classes : un corpus jouet portant UNE ligne fautive
 // par famille, UN seul `scanTout`, chaque détecteur voit la sienne. Un détecteur débranché de la
 // passe rougit ici en nommant sa classe (le rapport du garde, lui, resterait muet sur elle).
 const JOUET_SRC = [
@@ -735,6 +761,7 @@ const JOUET_SRC = [
   `// ${spec('LDB', 2, '651,710')} : séparateur étranger`,               // 6  separateurEtranger
   '// réf coupée LDB 12',                                                // 7  refCoupee
   '// l.28 : sur la ligne suivante',                                     // 8
+  `// ${spec('Middenheim', 39, '18')} : livre nommé par son titre`,      // 9  sansSigle
 ].join('\n') + '\n'
 const jouetFiche = (sigle) => [
   `Faim (${spec(sigle, 18, '417–422')}) plage à tiret cadratin`,           // 1  separateurEtranger
@@ -763,6 +790,7 @@ test('(#925) passe UNIQUE : une ligne fautive par classe, un seul scanTout, chaq
       multiFolioSplit: ['combat.md:8'],
       separateurEtranger: ['x.ts:6', 'combat.md:1'], // les DEUX corpus de la même passe
       refCoupee: ['x.ts:7'],
+      sansSigle: ['x.ts:9'],
       docsRaw: ['combat.md:2', 'combat.md:3'],
       implProse: ['combat.md:4'],
     }

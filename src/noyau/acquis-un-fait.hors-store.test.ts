@@ -10,6 +10,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
 import { entreeDeFait, faitDAcquis, faitDePx } from '../engine/faits';
+import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
@@ -82,7 +83,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
   const APPRENDRE = 'apprendre-du-banc';
   const livre = {
     'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, test: null, specs: [], source }],
-    'activities.json': [{ id: APPRENDRE, type: 'activities', label: 'Apprendre du banc', icon: 'navigation/compendium', contexts: ['interlude'], source: { book: 'core-rulebook-5e', page: 1 }, resolver: 'learnTalent' }],
+    'activities.json': [{ id: APPRENDRE, type: 'activities', label: 'Apprendre du banc', icon: 'navigation/compendium', contexts: ['interlude'], source: { book: 'core-rulebook-5e', page: 1 }, temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'apprendreLeTalent' } } }],
     'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
       { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true }],
@@ -94,7 +95,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
   const catalogue = catalogueDeTest(livre);
 
   /** MUTATION : `payerLePrix` n'émet plus son fait `argent` (`bourseFlow.ts`) — rouge. */
-  it('C13 — le Talent appris, le tuteur à 240 sous : `[E(px Δ), E(argent −240), E(acquis talent horsCarriere)]`', () => {
+  it('C13 — le Talent appris, le tuteur à 240 sous : `[E(argent −240), geste, E(px Δ), E(acquis talent horsCarriere)]`', () => {
     const banc = ouvrirLeBanc({ catalogue, desFixes: true });
     const h = withBourseMoney(heros({ progression: '5e', xp: 2000 }), fromBrass(5000), idsDeTest, catalogue);
     banc.setState({ party: [h], battle: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
@@ -107,8 +108,9 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     // La première entrée est la pose du dé du tuteur (`valeurLieeDe`), qui précède la résolution.
     expect([dxp < 0, toBrass(bourseOf(banc.getState().party[0])), entrees]).toEqual([true, 5000 - 240, [
       { sorte: 'dePose', nom: null, des: { n: 4, sides: 10 }, roll: 20 },
-      entreeDeFait(h, { genre: 'px', ...H, valeur: dxp }, src),
       entreeDeFait(h, { genre: 'argent', ...H, valeur: -240 }, src),
+      { sorte: 'geste', acteur: { id: h.id, nom: nomDe(h) }, geste: { verbe: 'accepterLOffre', offre: 'Apprendre du banc' } },
+      entreeDeFait(h, { genre: 'px', ...H, valeur: dxp }, src),
       entreeDeFait(h, { genre: 'acquis', ...H, valeur: 1, acquis: { quoi: 'talent', talent: { id: TALENT } }, horsCarriere: true }, src),
     ]]);
   });

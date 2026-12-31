@@ -327,7 +327,7 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
  *  l'a pas, rien d'une négative : VDM 21 l.95) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de
- *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.121, l.333 ; AA 62 l.64-65 ; ADE I 41 l.80,
+ *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.121, l.333 ; AA 62 l.64-65 ; ADE I 41 l.82,
  *  ADE I 41 l.99 ; DPG 25 l.64 */
 export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus(), atoutChoisi: string | undefined = undefined): Weapon {
   const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);

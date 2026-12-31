@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Lanceur de Vitest pour le dépôt. WFRP_TEST_PARTIE=i/K sélectionne une tranche disjointe (CI), prise dans la
-// sélection de la zone WFRP_TEST_ZONE quand elle est posée (#5037 L2), sans les essais de WFRP_TEST_ECARTES (#5041).
+// Lanceur de Vitest pour le dépôt. WFRP_TEST_PARTIE=i/K joue une partie de la suite (CI), prise dans la sélection de la zone
+// WFRP_TEST_ZONE quand elle est posée (#5037 L2), sans les essais de WFRP_TEST_ECARTES (#5041) : les paquets qu'elle prend à
+// la file commune (fileCommune.mjs), ou, sans file, une tranche disjointe.
 // Le régime demandé borne les workers par la mémoire disponible. La sortie et le verdict sont
 // enregistrés au fil de l’eau sous node_modules/.cache/vitest-run-<pid>.txt.
 import os from 'node:os'
@@ -18,6 +19,9 @@ import {
   fichiersNommes,
   enteteCapture,
   envEnfant,
+  environnementDe,
+  grouperParEnvironnement,
+  lourdsDAbord,
   partieDe,
   regimeDeArgv,
   porteBilan,
@@ -31,6 +35,8 @@ import {
   separerArguments,
   cheminsGlobSuspects,
   FICHIER_RENDU,
+  fichierVertDe,
+  ERREURS_HORS_D_UN_TEST,
   jugerLeTravail,
   SILENCE_MAX_MS,
   TAS_UTILISE,
@@ -38,6 +44,8 @@ import {
   nomDAtelier,
 } from './partition.mjs'
 import { VARIABLE_PARTAGE } from './partage.mjs'
+import { SORT_D_UN_PAQUET, VARIABLE_JETON, ouvrirLaFile, paquetsDe } from './fileCommune.mjs'
+import { vertsDesEssaisPrecedents } from './relance.mjs'
 import { refusOutillageLocal } from '../outillage-local.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
@@ -47,7 +55,7 @@ import { PEREMPTION_MS, purgerPerimes } from '../guards/lib/purgerPerimes.mjs'
 import { suiteVitestDuDepot } from '../guards/lib/suiteVitest.mjs'
 import { selectionDeLaZone } from './selectionDeZone.mjs'
 
-export async function lancerTests({ racine = fileURLToPath(new URL('../..', import.meta.url)), verrou: instance, env = process.env, argv = process.argv.slice(2), signal, enumerer = suiteVitestDuDepot, selectionner = selectionDeLaZone, enfant = spawn, silenceMaxMs = SILENCE_MAX_MS } = {}) {
+export async function lancerTests({ racine = fileURLToPath(new URL('../..', import.meta.url)), verrou: instance, env = process.env, argv = process.argv.slice(2), signal, enumerer = suiteVitestDuDepot, selectionner = selectionDeLaZone, enfant = spawn, silenceMaxMs = SILENCE_MAX_MS, dejaVerts = vertsDesEssaisPrecedents } = {}) {
   const RACINE = racine
   const VITEST = path.join(RACINE, 'node_modules/vitest/vitest.mjs')
   // Outillage LOCAL exigé AVANT tout lancement (#1679 L1c) : sans `node_modules/vitest` dans CET
@@ -183,8 +191,12 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
   }
   const compteSentinelles = compterSentinelles([])
   let tasMaxMo = null
-  // Les fichiers de la partie sans verdict, et l'heure de la dernière ligne de Vitest.
+  // Les fichiers de la partie sans verdict, ceux sans échec, et l'heure de la dernière ligne de Vitest.
   const sansVerdict = new Set()
+  const verts = new Set()
+  let erreurHorsDUnTest = false
+  let paquets = []
+  const paquetsVus = new Set()
   const durees = {}
   let derniereLigne = null
   const observer = (ligne, erreur) => {
@@ -192,9 +204,15 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     derniereLigne = Date.now()
     const rendu = ligne.match(FICHIER_RENDU)
     if (rendu) {
-      sansVerdict.delete(rendu[1])
-      durees[rendu[1]] = Number(rendu[2])
+      sansVerdict.delete(rendu[2])
+      durees[rendu[2]] = Number(rendu[3] ?? 0)
     }
+    const vert = fichierVertDe(ligne)
+    if (vert) verts.add(vert)
+    if (ERREURS_HORS_D_UN_TEST.test(ligne)) erreurHorsDUnTest = true
+    const sort = ligne.match(SORT_D_UN_PAQUET)
+    if (sort) paquetsVus.add(sort[1])
+    if (sort?.[2] === 'pris') for (const f of paquets[sort[1]]) sansVerdict.add(f)
     const tas = ligne.match(TAS_UTILISE)
     if (tas) tasMaxMo = Math.max(tasMaxMo ?? 0, Number(tas[1]))
     const ajout = compterSentinelles([ligne])
@@ -216,7 +234,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
 
   /** Un test qui tourne sans fin tient son worker et tait Vitest : la partie s'arrête sur les noms, sans attendre le plafond du job. */
   const veillerAuSilence = () => {
-    if (arret || !sansVerdict.size || Date.now() - derniereLigne < silenceMaxMs) return
+    if (arret || !(sansVerdict.size || paquetsVus.size < paquets.length) || Date.now() - derniereLigne < silenceMaxMs) return
     const ligne = `[partie] Vitest muet depuis ${Math.round(silenceMaxMs / 60_000)} min, fichier(s) sans verdict : ${[...sansVerdict].slice(0, 20).join(', ')}`
     process.stderr.write(`${ligne}\n`)
     ecrireCapture(`${ligne}\n`)
@@ -283,17 +301,20 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     return lancerVitest([VITEST, 'run', ...bornesWorkers(args, CPUS, DEMANDE), ...args])
   }
 
-  /** Config Vitest générée dans l'atelier : celle de `vitest.config.ts`, `include` REMPLACÉ par `inclus`. */
+  /** Config Vitest générée dans l'atelier : celle de `vitest.config.ts`, `include` REMPLACÉ par `inclus`, et les réglages de la
+   *  file commune quand la partie y joue ses `paquets`. */
   function ecrireConfig(nom, inclus) {
+    const reglages = paquets.length ? `, ...reglagesDeLaFile(${JSON.stringify(paquets)}, ${JSON.stringify(RACINE)})` : ''
     const config = path.join(ATELIER, `vitest.${nom}.config.ts`)
     fs.writeFileSync(
       config,
       `// Généré par scripts/test/run.mjs à chaque lancement — jamais édité, jamais committé.\n` +
         `import base from ${JSON.stringify(posix(path.join(RACINE, 'vitest.config.ts')))};\n` +
+        (paquets.length ? `import { reglagesDeLaFile } from ${JSON.stringify(posix(fileURLToPath(new URL('./fileCommune.mjs', import.meta.url))))};\n` : '') +
         // `mergeConfig` CONCATÈNE les `include` (mesuré 2026-08-23) : l'étalement explicite est
         // le seul moyen de REMPLACER la liste du fichier de base.
         `export default { ...base, root: ${JSON.stringify(posix(RACINE))}, ` +
-        `test: { ...base.test, include: ${JSON.stringify(inclus)} } };\n`,
+        `test: { ...base.test, include: ${JSON.stringify(inclus)}${reglages} } };\n`,
     )
     return config
   }
@@ -334,13 +355,30 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
       ecrireCapture(ligneEcartes)
       suite = suite.filter((f) => !ecartes.has(f))
     }
-    const tranche = trancher(suite, PARTIE)
-    const ligne =
-      `[partie] ${PARTIE.i}/${PARTIE.k} : ${tranche.fichiers.length} fichier(s) sur ${suite.length}` +
-      ` · empreinte ${tranche.empreinte} · liste ${tranche.empreinteListe}\n`
+    const prouves = dejaVerts(env, RACINE)
+    if (prouves.size) {
+      const ligneProuves = `[relance] ${prouves.size} fichier(s) déjà vert(s) à ce commit aux essais précédents, non rejoué(s)\n`
+      process.stdout.write(ligneProuves)
+      ecrireCapture(ligneProuves)
+      suite = suite.filter((f) => !prouves.has(f))
+    }
+    let ouverture
+    if (env[VARIABLE_JETON] && suite.length) {
+      const lireEnvironnement = (f) => environnementDe(fs.readFileSync(path.join(RACINE, f), 'utf8'))
+      const enPaquets = paquetsDe(grouperParEnvironnement(lourdsDAbord(suite, (f) => f), lireEnvironnement))
+      ouverture = await ouvrirLaFile(env, PARTIE, enPaquets)
+      if (ouverture === 'prise') paquets = enPaquets
+    }
+    // Relancée sans file, ou reprise dans le même essai, une partie joue tout ce qui reste : aucune autre ne le lui doit.
+    const seule = Number(env.GITHUB_RUN_ATTEMPT) > 1 || ouverture === 'refusee'
+    const tranche = trancher(suite, paquets.length || seule ? { i: 1, k: 1 } : PARTIE)
+    const ligne = paquets.length
+      ? `[file] ${suite.length} fichier(s) en ${paquets.length} paquet(s), à partager entre ${PARTIE.k} parties · empreinte ${tranche.empreinte}\n`
+      : `[partie] ${PARTIE.i}/${PARTIE.k} : ${tranche.fichiers.length} fichier(s) sur ${suite.length}` +
+        ` · empreinte ${tranche.empreinte} · liste ${tranche.empreinteListe}\n`
     process.stdout.write(ligne)
     ecrireCapture(ligne)
-    if (zone && !tranche.fichiers.length) return 0
+    if (!tranche.fichiers.length && (zone || prouves.size)) return 0
     const suspects = cheminsGlobSuspects(tranche.fichiers)
     if (suspects.length) {
       const refus = `[partie] chemin à métacaractère de glob, tranche inexprimable en \`include\` : ${suspects[0]}`
@@ -352,11 +390,21 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
 
     balayerAteliersMorts()
     fs.mkdirSync(ATELIER, { recursive: true })
-    for (const f of tranche.fichiers) sansVerdict.add(f)
+    if (!paquets.length) for (const f of tranche.fichiers) sansVerdict.add(f)
     derniereLigne = Date.now()
     const joue = await lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
-    const { bilan, refus } = jugerLeTravail(durees, PARTIE.k)
-    for (const l of [`[travail] partie ${PARTIE.i}/${PARTIE.k} : ${bilan}`, ...refus.map((r) => `[travail] REFUS — ${r}`)]) {
+    const rendus = Object.keys(durees).length
+    const { bilan, refus } = jugerLeTravail(durees, suite)
+    if (paquetsVus.size < paquets.length) refus.push(`${paquets.length - paquetsVus.size} paquet(s) ni pris ni laissé(s)`)
+    if (sansVerdict.size) refus.push(`fichier(s) sans verdict : ${[...sansVerdict].slice(0, 20).join(', ')}`)
+    // Une relance s'appuie sur ces verts (`vertsDuJournal`) : aucun quand le rouge ne tient pas aux seuls fichiers.
+    const prouvable = !refus.length && !erreurHorsDUnTest && (joue === 0 || verts.size < rendus)
+    for (const l of [
+      ...(paquets.length ? [`[partie] ${PARTIE.i}/${PARTIE.k} : ${rendus} fichier(s) sur ${suite.length}`] : []),
+      `[travail] partie ${PARTIE.i}/${PARTIE.k} : ${bilan}`,
+      ...refus.map((r) => `[travail] REFUS — ${r}`),
+      ...(prouvable ? [`[verts] ${verts.size}`] : []),
+    ]) {
       process.stdout.write(`${l}\n`)
       ecrireCapture(`${l}\n`)
       observer(l, false)

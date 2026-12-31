@@ -12,9 +12,11 @@ export const PROLOGUE_DE_FAUX_VITEST =
   "const ecrireTrace = (cible, contenu) => { fs.writeFileSync(cible + '.part', contenu, 'utf8'); fs.renameSync(cible + '.part', cible) }\n"
 
 /** Faux Vitest d'une PARTIE : il trace l'`include` de la config reçue (`--config`), dans `TRACE_INCLUDE`, ou à défaut
- *  dans `traceDuCote()`. */
+ *  dans `traceDuCote()`, et rend chacun de ses fichiers vert. */
 export const VITEST_DE_PARTIE =
   PROLOGUE_DE_FAUX_VITEST +
   "const config = fs.readFileSync(process.argv[process.argv.indexOf('--config') + 1], 'utf8')\n" +
-  "ecrireTrace(process.env.TRACE_INCLUDE ?? traceDuCote(), /include: (\\[.*?\\]) \\} \\};/.exec(config)[1])\n" +
+  "const inclus = /include: (\\[.*?\\]) \\} \\};/.exec(config)[1]\n" +
+  "ecrireTrace(process.env.TRACE_INCLUDE ?? traceDuCote(), inclus)\n" +
+  "for (const f of JSON.parse(inclus)) process.stdout.write(' ✓ ' + f + ' (1 test) 1ms\\n')\n" +
   "process.stdout.write(' Test Files  1 passed (1)\\n')\n"

@@ -51,8 +51,9 @@ import { garanti } from '../lib/garanti';
 import { faitsAnnonces } from './cascade';
 import { jetSeul } from './testEtendu.testkit';
 import { ouvrirMarchandage } from './merchantFlow';
-import { openCatalogActivity } from './interlude/catalogue';
-import { activityById } from '../engine/activities';
+import { avecLaPosition } from './compagnies';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 const MAINTENANT = 5000 * MINUTES_PER_DAY;
@@ -677,11 +678,11 @@ describe('ce qui retient un Test hors combat (VDM 75 l.86, l.211, l.391)', () =>
   it('une Activité : le Calme raté la fait manquer', () => {
     const issues = [5, 90].map((calme) => {
       const banc = subir('mineure', 77, { heros: { sinPoints: 1, skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] } });
-      banc.setState({ screen: 'interlude' });
+      faireConnaitreUnLieu(banc);
+      banc.setState((s) => ({ screen: 'interlude', ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
       banc.actions.ouvrirLInterlude(1);
       draineCascade(banc.getState, 50, () => 5);
-      const def = garanti(activityById('penitence', banc.getState().catalogue), 'Activité', 'essai');
-      openCatalogActivity(banc.getState, banc.setState, 'A', def, {});
+      pratiquer(banc.getState, 'A', 'penitence');
       return [mener(banc, calme), lui(banc).sinPoints ?? 0];
     });
     expect(issues).toEqual([[['priere', 'calme'], 0], [['priere', 'calme'], 1]]);

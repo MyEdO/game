@@ -95,4 +95,10 @@ describe('exposerALaMaladie — fusion d’une exposition', () => {
     applyOps(c, [op], { catalogue, auteurId: null, idNeuf: idsDeTest });
     expect(c.diseaseExposure).toEqual(attendu);
   });
+
+  it('une maladie laissée au choix de l’auteur n’expose à rien', () => {
+    const c = combattantDeTest({});
+    applyOps(c, [{ op: 'exposeDisease', disease: { id: 'au choix' } }], { catalogue, auteurId: null, idNeuf: idsDeTest });
+    expect(c.diseaseExposure).toBeUndefined();
+  });
 });

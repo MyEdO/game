@@ -366,10 +366,13 @@ const ATTENDU = {
   // d'os.tmpdir(), effacé en finally, y lie `node_modules` (`replay-head.mjs`) et y produit et certifie les cibles de code
   // (`genererCode` de `build-all.mjs`, cwd = l'image, et ses écrivains atteints) ; l'arbre n'est
   // jamais écrit. `comptes-plage.mts` ajoute l'inventaire de la dette au résumé du job
-  // (`GITHUB_STEP_SUMMARY`), hors de l'arbre.
+  // (`GITHUB_STEP_SUMMARY`), hors de l'arbre. #6282 : ses images se produisent et se mesurent sous `superviserProcessus.mjs`,
+  // qui n'écrit que son dossier de supervision (`mkdtempSync` d'os.tmpdir(), `rmSync`) ; `controleEcritures.mjs` ne restitue
+  // de rapport que pour un lancement `node --test` sous précharge, que la porte ne fait pas.
   'comptes:plage': ['scripts/guards/comptes-plage.mts', 'scripts/guards/lib/protectionWorktree.mjs', 'scripts/guards/lib/corpusDesComptes.mts',
     'scripts/docs/build-all.mjs', 'scripts/docs/lib/ecriture-derives.mjs', 'scripts/docs/lib/fraicheur-docs.mjs',
-    'scripts/git-hooks/journal.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs',
+    'scripts/git-hooks/journal.mjs', 'scripts/guards/lib/controleEcritures.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs',
+    'scripts/guards/lib/renommageResilient.mjs', 'scripts/guards/lib/superviserProcessus.mjs',
     'scripts/migrations/replay-head.mjs', 'scripts/test/verrou.mjs'],
   'test:ops': [
     // +1 le 2026-12-09 (#6602) : le banc des chevauchements prend un dépôt `instanceDeDepot` sous os.tmpdir(), y écrit
@@ -572,6 +575,9 @@ const ATTENDU = {
     // (`mkdtempSync` + `writeFileSync`/`copyFileSync` sous os.tmpdir(), `rmSync` en finally) — un
     // `engines.node` intenable ne se fabrique pas autrement ; l'arbre du dépôt n'est jamais écrit.
     'scripts/node-requis.test.mjs',
+    // +1 le 2026-12-31 (#8108) : le banc de la file commune pose ses fichiers d'essai et le cache de Vitest sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré par `t.after` ; l'arbre n'est jamais écrit.
+    'scripts/test/fileCommune.test.mjs',
     'scripts/test/gitDeBanc.test.mjs',
     // #5573
     'scripts/test/identiteMesuree.test.mjs',

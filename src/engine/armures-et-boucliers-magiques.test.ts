@@ -23,7 +23,7 @@ import { garanti } from '../lib/garanti';
 import { drFixe } from './tests.testkit';
 import { cibleDuTest, evaluateTest } from './tests';
 import type { EffectOp, Flow } from './flowCore';
-import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import { sommeDesModificateursDR, type Combatant, type HitLocation, type ItemInstance, type Weapon } from './types';
 
 const objet = (id: string, ...qualites: string[]): ItemInstance => {
   const o = itemFromTrappingById(id, idsDeTest)!;
@@ -138,7 +138,7 @@ describe('les atouts de bouclier (ADE II 21 l.390-394)', () => {
     expect([protectrice('melee', 'bouclier-de-ptolos'), protectrice('distance', 'bouclier-de-ptolos')]).toEqual([3, 5]);
   });
   it('le bouclier enchanté donne +3 DR à qui pare, au lieu de +1', () => {
-    const dr = (...qualites: string[]) => bonusDOpposition(porteur(objet('bouclier', ...qualites)), 'parade', undefined, 'melee');
+    const dr = (...qualites: string[]) => sommeDesModificateursDR(bonusDOpposition(porteur(objet('bouclier', ...qualites)), 'parade', undefined, 'melee'));
     expect([dr(), dr('bouclier-enchante')]).toEqual([1, 3]);
   });
   it('le bouclier enchanté sanglé au bras garde ses +3 DR au cœur 5e', () => {
@@ -146,7 +146,7 @@ describe('les atouts de bouclier (ADE II 21 l.390-394)', () => {
     const dr = (...qualites: string[]) => {
       const o = itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, cat)!;
       const c = combattantDeTest({ id: 'sangle', items: [{ ...o, equipped: true, qualities: [...o.qualities, ...qualites.map((id) => ({ id }))] }] });
-      return bonusDOpposition(c, 'parade', undefined, 'melee', cat);
+      return sommeDesModificateursDR(bonusDOpposition(c, 'parade', undefined, 'melee', cat));
     };
     expect([dr(), dr('bouclier-enchante')]).toEqual([1, 3]);
   });

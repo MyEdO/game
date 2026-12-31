@@ -351,7 +351,7 @@ Points laissés ouverts : le résultat *Complacency* d'un Contact déjà *Dreadf
 
 ## Contacts en exemple (Example Contacts)
 
-**Source :** DSLF 051 l.3-51
+**Source :** DSLF 051 l.3-51, MCLB 10 l.59-63
 
 Quatre exemples narratifs, sans profil, sans Statut et sans qualité :
 
@@ -367,6 +367,10 @@ Leur principe, pour les gros bras (DSLF 051 l.29) :
 > « whatever you ask of them, you need to spell it out explicitly, or these two thugs are as liable to kill someone as give them the friendly warning that was instructed. » — DSLF 051 l.29
 
 Défauts : le texte des lignes DSLF 051 l.43-51 raconte la légende du *Red-Scarfed Man*, encadré sans titre fondu à la suite d'Ulliafor, étranger aux Contacts ; *he money is good* (DSLF 051 l.21), *She's finds* (DSLF 051 l.41).
+
+**Un informateur de Middenheim** : Alfric « Demi-nez » Brisenclume, maître chanteur de l'Altquartier, échange les rumeurs ou les vend de une à dix pistoles (MCLB 10 l.59-63).
+
+> « S'il sent que des Personnages de passage ont des histoires intéressantes à raconter, il échange avec eux sur la base d'un *quid pro quo*. Sinon, il vend ses informations entre une et dix pistoles ; plus elles sont juteuses, plus il en demande cher. » — MCLB 10 l.61
 
 **Implémente :** [État calculé](../implemente.generated.md#4econtactscontacts-en-exemple-example-contacts)
 

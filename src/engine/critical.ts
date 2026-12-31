@@ -77,20 +77,18 @@ function situerAmputation(flow: Flow, enjeu: CatalogStake, location: HitLocation
 }
 
 /**
- * Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171) — CONSOMME les marqueurs
- * `Trauma.pendingAmputation` armés par `resolveCritique` et rend les Flows à ouvrir par la porte
- * canonique. En 5e, maintenir chaque blessure ouverte entre le retrait du marqueur et le dernier
- * Test de la plaie (CRB 038 l.76+188+252).
+ * Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171) — CONSOMME les dues
+ * (`Combatant.amputationsDues`) et rend leurs Flows à ouvrir par la porte canonique. En 5e, chaque
+ * blessure reste ouverte entre ce retrait et le dernier Test de la plaie (CRB 038 l.76+188+252).
  */
-export function prendreAmputationsDifferees(c: Combatant): { label: string; flow: Flow; critiqueId?: string; regenerable?: string; location: HitLocation }[] {
-  const pending = (c.traumas ?? []).filter((t) => t.pendingAmputation);
-  if (!pending.length) return [];
-  c.traumas = (c.traumas ?? []).filter((t) => !t.pendingAmputation);
-  return pending.map((t) => {
-    const occurrence = t.critiqueId && c.critiquesEnCours?.find((x) => x.id === t.critiqueId);
+export function prendreAmputationsDifferees(c: Combatant): NonNullable<Combatant['amputationsDues']> {
+  const dues = c.amputationsDues ?? [];
+  delete c.amputationsDues;
+  for (const { critiqueId } of dues) {
+    const occurrence = critiqueId && c.critiquesEnCours?.find((x) => x.id === critiqueId);
     if (occurrence) occurrence.enResolution = true;
-    return { label: t.label, flow: t.pendingAmputation!, critiqueId: t.critiqueId, ...(t.regenerable ? { regenerable: t.regenerable } : {}), location: t.location };
-  });
+  }
+  return dues;
 }
 
 /** Une Blessure critique telle que le journal la dit : sa Localisation sur la `forme` du corps touché, sa rangée
@@ -115,10 +113,12 @@ export interface CriticalResolved {
   testFlow?: Flow;
   /** Traumatismes posés (LDB 18), à la localisation du critique ; leur `uid` leur vient du porteur (`avecSequelles`). */
   traumas: SequelleNeuve[];
+  /** L'amputation que la rangée remet à la fin de la rencontre. LDB 18 l.171 ; CRB 038 l.188 */
+  amputationsDues?: Combatant['amputationsDues'];
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.89 */
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 83 l.87 */
   naturel?: number;
 }
 
@@ -179,10 +179,10 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   crb: { severite: severiteParBlessure, aZero: 'critiquesSeules' },
 };
 
-/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
- *  RM 48 l.183, l.381 */
-export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
-  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
+/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`)
+ *  d'une Blessure critique d'`origine`. RM 48 l.183, l.381 ; VDM 57 l.17 */
+export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue, origine?: OrigineCritique): number =>
+  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => (o.coupCritique && !estUnCoupCritique(origine) ? n : n + o.amount), REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
 /** LDB 41 l.170 ; AA 41 l.5 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
@@ -408,7 +408,7 @@ export type TirageDuCritique = {
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche: ModeDeTouche; forcedRoll?: undefined; entree?: undefined;
 } | {
-  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.89 */
+  /** La rangée que la règle nomme, appliquée sans dé. AA 83 l.87 */
   entree: string; forcedRoll?: undefined; modeDeTouche?: undefined;
 };
 
@@ -416,8 +416,10 @@ export type TirageDuCritique = {
 export interface ModulationDuCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 45 l.15. */
   overkill?: number;
-  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.58 */
   severite?: number;
+  /** D'où naît la Blessure critique, que lit `severiteSubie`. VDM 57 l.17 */
+  origine?: OrigineCritique;
 }
 
 /** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
@@ -442,14 +444,14 @@ export function resolveCritique(
   jeu: JeuDeCritique,
   target: Combatant,
   location: HitLocation,
-  { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
+  { overkill = 0, severite = 0, origine, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree !== undefined ? garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques') : undefined;
-  const roll = nommee ? nommee.min : Math.max(1, (forcedRoll ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
+  const roll = nommee ? nommee.min : Math.max(1, (forcedRoll ?? 0) + severiteDuPorteur(jeu, target, overkill, cat, origine) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
@@ -467,11 +469,12 @@ export function resolveCritique(
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
   const traumas = traumaRefs.map((id) => traumaAvecConvalescence(id, be, location, cat, jeu === 'crb'));
+  let amputationsDues: Combatant['amputationsDues'];
   // LDB 18 l.124/171/180/235 ; AA 46 l.61/101/110.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
     const amputation = situerAmputation(flow, enjeu, location);
-    if (timing === 'postEncounter') traumas.push({ label: entry.label, location, pendingAmputation: amputation });
+    if (timing === 'postEncounter') amputationsDues = [{ label: entry.label, location, flow: amputation }];
     else tests.push(amputation);
   }
   // Escalade GATÉE par les soins (« Main ouverte » : doigt/Round ; « Pied écrasé » : perte du pied sans
@@ -490,6 +493,7 @@ export function resolveCritique(
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
+    ...(amputationsDues ? { amputationsDues } : {}),
     roll,
     ...(forcedRoll === undefined ? {} : { naturel: forcedRoll }),
   };

@@ -119,7 +119,7 @@ export interface MachinerieDuNoyau {
   /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qui n'y sont pas. MyEdO/game#5211 */
   faireEntrerLaRencontre: (encounterId: string) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
-   *  la voie du site libre jusqu'à la vague suivante, ou, avant d'y entrer, cette défense levée de toute visite. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+   *  la voie du site libre jusqu'à la vague suivante, ou, avant d'y entrer, cette défense levée de toute visite. Lustria 84 l.44-51, Lustria 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
   /** Amorce une bataille de masse, de suite `suite`, et bascule sur sa vue. */
   amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
@@ -134,14 +134,14 @@ export interface MachinerieDuNoyau {
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
   orienterVers: (qui: Combatant, autre: Combatant) => void;
   // ── Le clic du champ en combat : `cliquerLaCase` les joue, et un geste différé s'y relance ──
-  /** Le clic d'un combattant, au mode de ciblage courant (`currentTargetingMode`), ou le tir du Tir rapide armé de la
-   *  pause de Round (`preemptAiming`). */
+  /** Le clic d'un combattant, au mode de ciblage courant (`currentTargetingMode`), ou la cible du Tir rapide dont la
+   *  visée est armée (`preemptAiming`). */
   cliquerLeCombattant: (id: IdDeCombattant, opts?: BattleClickOpts) => void;
   /** Le clic d'une case libre : le commit-case du mode de ciblage courant, sinon le déplacement de l'actif (aperçu,
    *  puis commit), la Course, ou le Désengagement de l'actif Engagé. */
   cliquerLaCaseDuCombat: (pt: Pt, opts?: OptionsDuClic) => void;
   // ── Commits de clic : le clic du champ (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`) les appelle ──
-  /** Tir rapide (talent, LDB 10) : INTERRUPTION à distance en début de Round (hors de l'ordre) ; le tir
+  /** Tir rapide (LDB 11 l.97-103), avant les tours du Round : la visée armée prend sa cible, puis la boucle rappelle le geste ; le tir
    *  se résout par la modale de jet normale et épuise le tour normal du tireur (Action + Mouvement). */
   declencherLeTirPreventif: (heroId: IdDeTireurRapide, targetId: IdDeCombattant) => void;
   /** Pilonnage INDIRECT : dépose le point d'impact choisi (clic-case du placeur 'siege') et ouvre la modale

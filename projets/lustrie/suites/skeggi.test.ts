@@ -145,7 +145,7 @@ const OFFRE = LIEU_DU_TABLEAU.services!.find((s) => s.id === TABLEAU)!.offres!.f
 const contrats = <O extends { poseur?: unknown }>(s: { objectives: readonly O[] }): O[] => s.objectives.filter((o) => o.poseur !== undefined);
 
 /** La chasse de la tour d'Eriksson (MyEdO/game#7115) : qui rapporte du butin pris à la cité-temple est payé par la Bande
- *  du sterk. Valeurs d'adaptation du paquet : le poseur, la faction du sterk, qui tient la tour (Lustria 18 l.13 ; 17 l.31 ;
+ *  du sterk. Valeurs d'adaptation du paquet : le poseur, la faction du sterk, qui tient la tour (Lustria 18 l.13 ; Lustria 17 l.31 ;
  *  MyEdO/game#7210) ; le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des
  *  pillards (Lustria 84 l.29, l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
 describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () => {

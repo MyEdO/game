@@ -40,9 +40,9 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
-  /** VDM 57 l.197 */
+  /** VDM 57 l.199 */
   pasDeGainDElan: z.boolean().optional(),
-  /** VDM 57 l.197 */
+  /** VDM 57 l.199 */
   inattaquable: z.boolean().optional(),
   /** VDM 69 l.266-274 ; VDM 27 l.228-230 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),

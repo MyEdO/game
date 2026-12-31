@@ -82,7 +82,7 @@ const doc = document(
     blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
-    /** LDB 85 l.170 ; Middenheim 38 l.22 ; CRB 115 l.198 */
+    /** LDB 85 l.170 ; MCLB 38 l.22 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
     /** CRB 115 l.118 */
     localisationDuCritique: hitLocationSchema.optional(),

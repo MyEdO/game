@@ -268,7 +268,7 @@
     "id": "combat-sur-la-defensive",
     "type": "reglesOptionnelles",
     "label": "Sur la Défensive",
-    "citation": "LDB 13 l.118",
+    "citation": "LDB 13 l.108-110",
     "source": {
       "book": "livre-de-base",
       "page": 158
@@ -1856,7 +1856,7 @@
     "kind": "flag",
     "default": false,
     "hint": "Dans une forteresse naine, un héros d’un autre peuple peut s’entraîner au combat, fabriquer un ouvrage et consulter un expert. Désactivée, il n’y entreprend aucune Activité.",
-    "maison": "LSS 40 l.9 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
+    "maison": "LSS 40 l.7 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
   },
   {
     "id": "argent-a-gaspiller",
@@ -2025,8 +2025,8 @@
     "id": "remaniement-plafond",
     "type": "reglesOptionnelles",
     "label": "Remaniement du contremaître : prix maximal",
-    "citation": "AA 85 l.52",
-    "maison": "AA 85 l.52 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "citation": "AA 85 l.54",
+    "maison": "AA 85 l.54 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
     "group": "Activités",
     "kind": "param",
     "default": 20,
@@ -2868,6 +2868,31 @@
     "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
+    "id": "site-preparation",
+    "type": "reglesOptionnelles",
+    "label": "Expédition préparée",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "maison": "Lustria 84 l.11 laisse le MJ ajouter au dé pour « a good map, native guide, magical vision, or similar preparation », sans dire quand ni combien. Valeur maison révisable (#6500) : la carte est celle d’un chemin qui mène au site, dressée en route, ou d’une région où il se tient ; le guide sait la Lustrie (Savoir (Lustrie) appris) ; la vision est celle d’un Oracle (Lustria 82 l.264). Chacun compte une fois.",
+    "hint": "La carte d’un chemin qui y mène ou de sa région, dressée en route, un compagnon qui a appris le Savoir de la Lustrie et un Oracle ajoutent chacun un bonus au dé qui dit ce qu’est devenue une cité-temple inconnue. Elle vaut aussi pour les compagnies menées par le jeu."
+  },
+  {
+    "id": "site-preparation-bonus",
+    "type": "reglesOptionnelles",
+    "label": "Bonus de chaque préparation",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 10,
+    "min": 5,
+    "max": 30,
+    "step": 5,
+    "maison": "Le livre ne chiffre pas le modificateur. +10 par préparation, une rangée environ de la table : les trois réunies ne donnent pas d’office une cité vivante. Valeur maison révisable (#6500).",
+    "hint": "Le bonus de chaque préparation quand « Expédition préparée » est active. Sans effet si elle est éteinte."
+  },
+  {
     "id": "voyage-etapes-groupe-lent",
     "type": "reglesOptionnelles",
     "label": "Étapes supplémentaires (groupe lent)",
@@ -2952,7 +2977,7 @@
     "type": "reglesOptionnelles",
     "label": "Durée d’une rumeur de ruine (jours)",
     "citation": "Lustria 84 l.9-11",
-    "maison": "Lustria 84 l.11 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
+    "maison": "Lustria 84 l.25 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
     "group": "Activités",
     "kind": "param",
     "default": 99,

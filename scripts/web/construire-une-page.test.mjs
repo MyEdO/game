@@ -131,6 +131,13 @@ test('le volume d’un décor et les listes de noms d’une race sortent, si cou
     [[{ kind: 'box' }], ['Voss']])
 })
 
+test('une lame de la garde-robe garde son dessin, une hache sort le sien (#6442)', () => {
+  const svg = '<svg>'.padEnd(200, 'x')
+  const donnee = [{ id: 'epee', port: 'lame', svg }, { id: 'hache', port: 'haste', svg }]
+  assert.deepEqual(sortir(donnee), [svg])
+  assert.deepEqual(donnee.map((o) => o.svg), [svg, MARQUE])
+})
+
 test('le corps d’un paquet de campagne sort dans l’ordre de ses clés, son identité reste (#5004)', () => {
   const paquet = { narratif: { objectifs: ['but'] }, id: 'arene', scenes: ['cour'], label: 'L’Arène', worldMap: { places: ['bourg'] } }
   assert.deepEqual(sortirLeCorps(paquet, CORPS[0].cles), [{ objectifs: ['but'] }, ['cour'], { places: ['bourg'] }])

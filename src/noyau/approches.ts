@@ -85,7 +85,7 @@ const raceDe = (c: Combatant, cat: Catalogue) => entreeDe('species', c.species, 
 export const enSecret = (acteur: Combatant, test: TestDesigne, difficulte: Difficulty, cat: Catalogue): TestSecret =>
   ({ jet: { porteur: acteur.id, teste: test }, cible: cibleDe(effectiveTarget(acteur, test, difficulte, undefined, cat)), base: skillBaseValue(acteur, test, cat) });
 
-/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 28 l.21, l.46 */
+/** `heros` sème-t-il ses poursuivants `hommes` : son Test opposé de Discrétion contre la meilleure de leurs Perceptions ; sans personne, oui. ADE II 28 l.19, l.46 */
 export function semeLesHommes(s: EnJeu, heros: Combatant, hommes: readonly Combatant[]): boolean {
   const cat = catalogueDu(s);
   const [discretion, perception]: TestDesigne[] = [{ skill: { id: 'discretion' } }, { skill: { id: 'perception' } }];

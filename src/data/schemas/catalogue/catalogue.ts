@@ -6,11 +6,19 @@ import type { Catalogue, CollectionDuDataset } from '../_catalogue.generated';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
-import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
+import {
+  entreeEffective,
+  remplacerLesChamps,
+  sousLaVariante,
+  varianteActive,
+  type AVariantes,
+  type LectureDeRegle,
+  type VarianteReglee,
+} from '../../../engine/variantes';
 import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { garanti } from '../../../lib/garanti';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
+import { memoParIdentite, memoParValeur } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
 import type { NomDeDonnee } from '../../../i18n/playerText';
@@ -274,6 +282,11 @@ export type DepenseDeReserve = NonNullable<EntreeDuDataset<'characteristics'>['o
 export const depenseOfferteDe = (reserve: EntreeDuDataset<'characteristics'>['id'], id: string, cat: Catalogue): DepenseDeReserve | undefined =>
   entreeDe('characteristics', reserve, cat)?.options?.find((o) => o.id === id);
 
+/** Chaque entrée telle que chacune de ses variantes la republie (`sousLaVariante`), une fois par cœur et régime de blessures :
+ *  son origine (`origineParEntreeEffective`) ne dépend que d'eux. */
+const publieesSous = memoParValeur((_regime: string) =>
+  memoParIdentite((entree: AVariantes) => memoParIdentite((variante: VarianteReglee): object => sousLaVariante(entree, variante))));
+
 /** L'entrée porte-t-elle des variantes réglées ? */
 const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteReglee[] } => estObjet(e) && Array.isArray(e.variants);
 
@@ -326,9 +339,14 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
   const blessures = blessuresEnVigueur(brut);
   const coeur = coeurDeLaPartie(brut);
   const modificationsDu = modificationsParFichier(composition.modifications);
+  const publiees = publieesSous(`${coeur}|${blessures}`);
+  const sousLeRegime = (entree: AVariantes, lecture: LectureDeRegle): object => {
+    const variante = varianteActive(entree.variants, lecture, coeur, blessures);
+    return variante ? publiees(entree)(variante) : entree;
+  };
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
-    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire, coeur, blessures) : entree;
-    const origine = aDesVariantes(entree) ? entreeEffective(entree, () => undefined, coeur, blessures) : entree;
+    const effective = aDesVariantes(entree) ? sousLeRegime(entree, lire) : entree;
+    const origine = aDesVariantes(entree) ? sousLeRegime(entree, () => undefined) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
       const modifiee: { variants?: unknown; descRef?: unknown } = remplacerLesChamps(effective as Champs, patch);

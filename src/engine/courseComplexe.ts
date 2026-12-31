@@ -36,7 +36,7 @@ export const rangeeDeProgression = (regle: CourseComplexe, dr: number): CourseCo
   regle.progression.find((r) => r.dr === undefined || dr >= r.dr) ?? regle.progression[regle.progression.length - 1];
 
 /** Les points que couvre en un Round un coureur au Mouvement `mouvement`, à la course ou, une bête `auPas`, à la marche :
- *  au moins 1. AA 83 l.35, AA 83 l.78 ; LDB 15 l.18-31 */
+ *  au moins 1. AA 83 l.35, AA 83 l.76 ; LDB 15 l.18-31 */
 export const pointsParRound = (regle: CourseComplexe, mouvement: number, auPas: boolean): number =>
   Math.max(1, Math.floor((mouvement * (auPas ? 2 : 4)) / regle.metresParPoint));
 
@@ -66,7 +66,7 @@ export const obstaclesPossibles = (regle: CourseComplexe, milieux: readonly stri
   regle.obstacles.filter((o) => !o.objets && (!o.milieux || !milieux.length || trouveDans(milieux, o.milieux, cat)));
 
 /** Le Test de Résistance dû après `foulees` Rounds de course d'affilée ; passé la dernière rangée, elle se répète à chaque
- *  Round. AA 83 l.84-112 */
+ *  Round. AA 83 l.72-111 */
 export function epreuveDEpuisement(tableau: CourseComplexe['epuisement']['aPied'], foulees: number): CourseComplexe['epuisement']['aPied'][number] | undefined {
   const derniere = maxBy(tableau, (r) => r.round)?.item;
   return derniere && foulees > derniere.round ? derniere : tableau.find((r) => r.round === foulees);

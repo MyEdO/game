@@ -90,7 +90,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     },
     // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
     floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
-      - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
+      - sommeDesModificateursDR(frozenDifficulty(p.result?.attackerDetail)?.modsDR),
     teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? jetDeLAttaque(s, p, actor, t).teste : undefined; },
     contexte: (s, p) => { const t = actorIn(s, p.targetId); const actor = porteurParId(s, p.attackerId); return { ...(actor && t ? jetDeLAttaque(s, p, actor, t) : {}), ...(t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' as const } } : {}) }; },
     jetRelance: 'attaque',
@@ -113,7 +113,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
       const aDie = bestForcedRoll(ad.target);
-      const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
+      const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(frozenDifficulty(ad).modsDR);
       const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }

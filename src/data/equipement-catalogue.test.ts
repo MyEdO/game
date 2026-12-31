@@ -450,7 +450,7 @@ describe('Munitions & rechargement', () => {
     ])('%s charge %j (AA 62 l.56)', (id, attendues) => {
       expect(chargees(id)).toEqual(expect.arrayContaining(attendues));
     });
-    it('Porte : la Ferraille chargée dans un tromblon part au tir avec ses Dégâts, Infecté et sa Portée moitié (AA 62 l.63, AA 64 l.19)', () => {
+    it('Porte : la Ferraille chargée dans un tromblon part au tir avec ses Dégâts, Infecté et sa Portée moitié (AA 62 l.64, AA 64 l.19)', () => {
       const c = porteur();
       const tromblon = { ...arme('tromblon'), ammoUid: c.items!.find((a) => a.trappingId === 'ferraille-et-poudre')!.uid };
       loadWeapon(findTrappingById, c, tromblon, undefined, catalogueDuProcessus());

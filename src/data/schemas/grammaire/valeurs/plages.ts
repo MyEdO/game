@@ -289,7 +289,7 @@ const plusDeDuree = {
 /** La Portée, la Cible ou la Durée d'un Sort que son texte seul dit. */
 export const valeurSpecialeDeSortSchema = nommerChamps(z.strictObject({
   kind: z.literal('special'), texte: z.string(),
-  /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
+  /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.49 */
   surUnObjet: z.literal(true).optional(),
 }), { kind: { label: 'Type' }, texte: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' });
 

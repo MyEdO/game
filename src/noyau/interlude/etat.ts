@@ -51,10 +51,6 @@ export interface InterludeHeroState {
    *  ACE 93 l.15 ; Standing de Réputation, LDB 23 l.232) — appliquées par `cloreLInterlude` APRÈS le repos de
    *  clôture (un État posé avant serait dissipé par la récupération des nuits écoulées). */
   closeOps?: LotDeCloture[];
-  /** Semer la dissension (LDB 23 l.234-246) : le Test de Ragot (1ʳᵉ des DEUX Activités requises) a
-   *  identifié les personnalités influentes du coin — débloque la 2ᵉ Activité (Test de Charme) DANS
-   *  CET interlude. Consommé (remis à `false`) à l'issue de la 2ᵉ Activité, succès ou échec. */
-  dissensionReady?: boolean;
   /** Faveurs (LDB 23 l.137-149, #509) déjà créditées d'une Activité CET interlude — trace la
    *  « consécutivité » (`Favor.progress`) pour `resetInterruptedFavorProgress` (noyau/favorFlow). */
   favorProgress?: string[];
