@@ -564,6 +564,7 @@ export function applyCriticalToTarget(
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
   const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
+  if (crit.amputationsDues) target.amputationsDues = [...(target.amputationsDues ?? []), ...crit.amputationsDues.map((a) => ({ ...a, ...(critiqueId ? { critiqueId } : {}), ...duCritique }))];
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).

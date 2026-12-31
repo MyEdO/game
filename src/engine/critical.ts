@@ -77,20 +77,18 @@ function situerAmputation(flow: Flow, enjeu: CatalogStake, location: HitLocation
 }
 
 /**
- * Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171) — CONSOMME les marqueurs
- * `Trauma.pendingAmputation` armés par `resolveCritique` et rend les Flows à ouvrir par la porte
- * canonique. En 5e, maintenir chaque blessure ouverte entre le retrait du marqueur et le dernier
- * Test de la plaie (CRB 038 l.76+188+252).
+ * Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171) — CONSOMME les dues
+ * (`Combatant.amputationsDues`) et rend leurs Flows à ouvrir par la porte canonique. En 5e, chaque
+ * blessure reste ouverte entre ce retrait et le dernier Test de la plaie (CRB 038 l.76+188+252).
  */
-export function prendreAmputationsDifferees(c: Combatant): { label: string; flow: Flow; critiqueId?: string; regenerable?: string; location: HitLocation }[] {
-  const pending = (c.traumas ?? []).filter((t) => t.pendingAmputation);
-  if (!pending.length) return [];
-  c.traumas = (c.traumas ?? []).filter((t) => !t.pendingAmputation);
-  return pending.map((t) => {
-    const occurrence = t.critiqueId && c.critiquesEnCours?.find((x) => x.id === t.critiqueId);
+export function prendreAmputationsDifferees(c: Combatant): NonNullable<Combatant['amputationsDues']> {
+  const dues = c.amputationsDues ?? [];
+  delete c.amputationsDues;
+  for (const { critiqueId } of dues) {
+    const occurrence = critiqueId && c.critiquesEnCours?.find((x) => x.id === critiqueId);
     if (occurrence) occurrence.enResolution = true;
-    return { label: t.label, flow: t.pendingAmputation!, critiqueId: t.critiqueId, ...(t.regenerable ? { regenerable: t.regenerable } : {}), location: t.location };
-  });
+  }
+  return dues;
 }
 
 /** Une Blessure critique telle que le journal la dit : sa Localisation sur la `forme` du corps touché, sa rangée
@@ -115,6 +113,8 @@ export interface CriticalResolved {
   testFlow?: Flow;
   /** Traumatismes posés (LDB 18), à la localisation du critique ; leur `uid` leur vient du porteur (`avecSequelles`). */
   traumas: SequelleNeuve[];
+  /** L'amputation que la rangée remet à la fin de la rencontre. LDB 18 l.171 ; CRB 038 l.188 */
+  amputationsDues?: Combatant['amputationsDues'];
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.769 ;
@@ -467,11 +467,12 @@ export function resolveCritique(
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
   const traumas = traumaRefs.map((id) => traumaAvecConvalescence(id, be, location, cat, jeu === 'crb'));
+  let amputationsDues: Combatant['amputationsDues'];
   // LDB 18 l.124/171/180/235 ; AA 46 l.61/101/110.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
     const amputation = situerAmputation(flow, enjeu, location);
-    if (timing === 'postEncounter') traumas.push({ label: entry.label, location, pendingAmputation: amputation });
+    if (timing === 'postEncounter') amputationsDues = [{ label: entry.label, location, flow: amputation }];
     else tests.push(amputation);
   }
   // Escalade GATÉE par les soins (« Main ouverte » : doigt/Round ; « Pied écrasé » : perte du pied sans
@@ -490,6 +491,7 @@ export function resolveCritique(
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
+    ...(amputationsDues ? { amputationsDues } : {}),
     roll,
     ...(forcedRoll === undefined ? {} : { naturel: forcedRoll }),
   };

@@ -29,7 +29,7 @@ import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { attelageComplet, marcheDe, routeDuTrace, routeVers } from './conduiteDeCoque';
-import { bordQuiSepare, motifDeSeparation, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, motifDeSeparation, piecesDuChef, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
@@ -71,7 +71,17 @@ import {
 } from '../engine/tests';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
-import { effectiveSkillCharKey, hasSkillAdvance, meilleurTestDe, membreAuTest, testValue, possesses, peutTenter, type TestDesigne, type VoieDuTest } from '../engine/skills';
+import {
+  effectiveSkillCharKey,
+  hasSkillAdvance,
+  meilleurTestDe,
+  membreAuTest,
+  testValue,
+  possesses,
+  peutTenter,
+  type TestDesigne,
+  type VoieDuTest,
+} from '../engine/skills';
 import {
   isOutOfAction,
   peutPrendrePourCible,
@@ -244,7 +254,6 @@ import {
 } from '../engine/journal';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { mannedPosteWeapon } from '../engine/items/postes';
-import { piecesDuChef } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;

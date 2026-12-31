@@ -120,7 +120,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     const coupure = CRITIQUE_DOCS.flatMap((d) => d.entries).find((e) => e.id === 'coupure-a-l-orteil')!;
     expect(coupure.amputation!.timing).toBe('postEncounter');
     const r = resolveCritique('ldb', heroCritique(), 'jambeD', { forcedRoll: coupure.min ?? 1 });
-    const marque = r.traumas.find((t) => t.pendingAmputation)!.pendingAmputation!;
+    const marque = r.amputationsDues![0].flow;
     expect(marque.kind, 'le marqueur PERSISTÉ doit être un nœud `test`, pas la donnée `Amputation`').toBe('test');
     expect((marque as Extract<typeof marque, { kind: 'test' }>).test.stake, 'et porter l’enjeu de sa rangée')
       .toEqual(combatStakeRef('critique-ligne-test', { entryId: 'coupure-a-l-orteil', entryCategory: 'criticalsJambe' }));

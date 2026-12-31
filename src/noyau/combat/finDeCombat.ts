@@ -690,7 +690,7 @@ export function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readon
   const monos: BuiltCascadeStep[] = [];
   const inlineLines: EntreeDuJournal[] = [];
   // Amputations DIFFÉRÉES à la fin de la rencontre (LDB 18 l.171 : « Une fois la rencontre terminée… ») :
-  // le nœud ARMÉ au critique (`Trauma.pendingAmputation`, enjeu posé) part par la PORTE canonique — porteur
+  // le nœud ARMÉ au critique (`Combatant.amputationsDues`, enjeu posé) part par la PORTE canonique — porteur
   // SURFACÉ : étape influençable APPENDÉE à la cascade 'combat' de fin de combat (`startCascade` OU-e la
   // borne quand `openSequence` suit), en bataille comme à la fermeture d'une série (`fermerLaSerieSubie`, la série
   // encore posée) ; sinon voie inline de la porte, dont le journal est drainé ici.

@@ -547,7 +547,7 @@ const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert la force que des ops donnent ou ôtent (`forceEnCombat`) et la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops` ; `lancer` : les DR que lisent ses échelles, l'auteur
- *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. */
+ *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. L'horloge de la copie part de 0. */
 export function cloneSousLesOps(
   c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   { auteur, victime, rounds, location = 'corps', ...drs }: DrsDesOps & { formeChoisie?: string; auteur?: Combatant; victime?: Combatant; rounds?: number; location?: HitLocation; sourceSpellId?: string; stacks?: number; objet?: string } = {},
@@ -557,7 +557,7 @@ export function cloneSousLesOps(
   const autre = (x: Combatant | undefined): Combatant | undefined => (x && x.id !== c.id ? structuredClone(x) : x && clone);
   const caster = autre(auteur) ?? clone;
   const des = new Map<string, number>();
-  const ctx = { idNeuf: fabriqueLocale('simulation'), caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
+  const ctx = { idNeuf: fabriqueLocale('simulation'), now: 0, caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
   for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }

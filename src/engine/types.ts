@@ -1515,12 +1515,6 @@ export interface Trauma {
    *  absente) impose le nœud `test` de sauvegarde (la branche empruntée porte ses ops). Stampé par
    *  `stampCriticalEscalation`, lu par `fireCritTriggers` au point unique de résolution des critiques. */
   critTrigger?: { location?: HitLocation; whileCondition: string; test: CritTestNode };
-  /** Amputation DIFFÉRÉE à la fin de la rencontre (LDB 18, « Coupure à l'orteil » l.171 : « Une fois la
-   *  rencontre terminée… ») : le/les Test(s) FABRIQUÉS par `resolveCritique` pour un
-   *  `amputation.timing === 'postEncounter'`, ENJEU POSÉ — ARMÉS ici (même patron de nœud persisté que
-   *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
-   *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
-  pendingAmputation?: import('./flowCore').Flow;
   /** Rangs rachetés sur la perte anatomique de la main principale. LDB 18 l.261 ; CRB 038 l.280 */
   reeducationMainSecondaire?: 1 | 2 | 3 | 4;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
@@ -2339,6 +2333,9 @@ export interface Combatant {
   critEntriesSuffered?: string[];
   /** Occurrences encore ouvertes, y compris pendant une épreuve différée. CRB 038 l.76 */
   critiquesEnCours?: { id: string; enResolution?: true }[];
+  /** Les amputations dues à la fin de la rencontre : leur Test, enjeu posé, de la Blessure critique `critiqueId` ou de l'occurrence
+   *  `regenerable`, que `prendreAmputationsDifferees` consomme. LDB 18 l.171 ; CRB 038 l.188 */
+  amputationsDues?: { label: string; location: HitLocation; flow: import('./flowCore').Flow; critiqueId?: string; regenerable?: string }[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,
    *  LDB 72 l.20. Empêche la contraction d'Infection Mineure en fin de combat. Transitoire (par rencontre). */

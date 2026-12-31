@@ -155,7 +155,7 @@ export function viserAuRang(get: Get, set: SetFn, cibleId: string | null): void 
   const { battle, preemptAiming } = get();
   set({ preemptAiming: null, pendingRoundStart: null });
   poserLesTirs(set, (battle!.tirsRapides ?? []).flatMap((t) => (t.id !== preemptAiming ? [t] : cibleId === null ? [] : [{ ...t, cible: cibleId }])));
-  jouerFlowEntier(poursuivreLesTirsRapides(get, set) ? MAIN_RENDUE : undefined);
+  jouerLesTirsRapides(get, set);
 }
 
 /** Ouvre les Tirs rapides du Round : les tireurs que l'IA conduit se déclarent avec ceux de la pause, puis la boucle joue.
@@ -227,7 +227,12 @@ function poursuivreLesTirsRapides(get: Get, set: SetFn): boolean {
   return false;
 }
 
-/** La boucle des Tirs rapides reprend (`poursuivreLesTirsRapides`), le combat débloqué ; la visée armée d'un tireur que l'IA
+/** Joue la boucle des Tirs rapides, sauf si une fenêtre tient la main. */
+function jouerLesTirsRapides(get: Get, set: SetFn): void {
+  if (!combatAdvanceBlocked(get())) jouerFlowEntier(poursuivreLesTirsRapides(get, set) ? MAIN_RENDUE : undefined);
+}
+
+/** La boucle des Tirs rapides reprend (`jouerLesTirsRapides`), le combat débloqué ; la visée armée d'un tireur que l'IA
  *  conduit lui revient. Un tir `parti` sans dé attend peut-être son geste rejoué (`chainStep`) : la boucle passe après lui. Rend
  *  `true` quand elle reprend. LDB 11 l.97-103 ; LDB 17 l.29-32 */
 export function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
@@ -238,9 +243,8 @@ export function reprendreLesTirsRapides(get: Get, set: SetFn): boolean {
     if (!tireur || !aiDriven(get(), tireur)) return false;
     set({ pendingRoundStart: null, preemptAiming: null });
   } else if (checkBattleOver(get, set)) return true;
-  const boucler = (): void => jouerFlowEntier(poursuivreLesTirsRapides(get, set) ? MAIN_RENDUE : undefined);
-  if (battle.tirsRapides.some((t) => t.tir === 'parti')) programmer(() => { if (!combatAdvanceBlocked(get())) boucler(); }, 0);
-  else boucler();
+  if (battle.tirsRapides.some((t) => t.tir === 'parti')) programmer(() => jouerLesTirsRapides(get, set), 0);
+  else jouerLesTirsRapides(get, set);
   return true;
 }
 

@@ -296,6 +296,12 @@ it('le tour perdu par le clone nomme la manœuvre et laisse la fiche simulée in
   expect(c.loseNextAction).toBeUndefined();
 });
 
+// #5900
+it('le clone porte l’effet d’horloge d’une op, sans l’heure de la partie', () => {
+  const clone = cloneSousLesOps(combattantDeTest({ id: 'simule' }), [{ op: 'charMod', characteristic: 'force', mod: 10, durationHours: 1 }], undefined, CAT);
+  expect(clone.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'clock', until: 60 }]);
+});
+
 it('la valeur du sort et le signe de son armure suivent la règle du catalogue passé au score', () => {
   const sous = (valeur: number) => catalogueDeTest({ ...livreDe(CAT), regles: { 'combat-plafond-malus-difficulte': valeur } });
   const a = sous(2), b = sous(8), c = sous(5);

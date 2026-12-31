@@ -140,7 +140,7 @@ export const OPS_DES_MALADIES = {
     // LDB 09 l.473 ; CRB 028 l.212-214
     const de = lecteurDe(rang, desDeclaresDe(o, target, ctx));
     const duree = o.ivre || o.durationMinutes !== undefined || o.durationHours !== undefined ? dureePortee(o, ctx, sujets) : undefined;
-    const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now ?? 0, de: () => de('ivresse'), duree }, sortie, cat);
+    const bu = boire(target, o, { sl: ctx.issue?.sl, now: ctx.now, de: () => de('ivresse'), duree }, sortie, cat);
     if (!bu) return;
     // Les ops de la rangée tirée et `tantQuIvre`, sous l'échéance de l'effet d'ivresse et marquées comme lui.
     const sousIvresse = [...bu.ops, ...(o.tantQuIvre ?? [])];

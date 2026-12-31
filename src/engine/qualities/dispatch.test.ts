@@ -47,6 +47,10 @@ const cat = catalogueDeTest({
       passive: [{ op: 'weaponRollMod', phase: 'paradeDuDefenseur', drMod: 1 }],
     },
     {
+      ...defaut, id: 'imprecise', label: 'Imprécise', source: sourceLdb,
+      passive: [{ op: 'weaponRollMod', phase: 'attaque', drMod: -1 }],
+    },
+    {
       ...arme, id: 'a-enroulement', label: 'À Enroulement', source: { ...sourceLdb, page: 297 },
       passive: [{ op: 'weaponRollMod', phase: 'paradeAdverse', drMod: -1 }],
     },

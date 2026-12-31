@@ -7,7 +7,7 @@ import { programmerHorsDesSites } from '../../scripts/guards/lib/gesteDeTour.mjs
  * fois parce qu'il n'a qu'un armeur, qui l'écrit sous la clé du tour et le numérote (`armerLaSuite`), et une seule
  * garde (`jouerLaSuite`). Un différé ajouté ailleurs dans les modules du combat — `programmer(…)` sous quelque nom que ce
  * soit, ou le différeur passé en valeur — ré-ouvrirait un geste lié à aucune clé (frappe ou « avancer » joué sur le
- * tour suivant). Table FIXE de deux sites, zéro violation tolérée. Les modules du combat se lisent ensemble.
+ * tour suivant). Table FIXE, zéro violation tolérée. Les modules du combat se lisent ensemble.
  */
 const modules = () => readCorpus(['src/noyau/combat']);
 
@@ -15,12 +15,13 @@ const modules = () => readCorpus(['src/noyau/combat']);
 const SITES = new Map<string, { corpsAppelle?: string; raison: string }>([
   ['armerLaSuite', { raison: 'seul armeur d’un geste différé du tour en cours : la suite écrite sous la clé du tour, numérotée' }],
   ['maybeRunEnemyTurn', { corpsAppelle: 'runEnemyAI', raison: 'seul point de reprise : programme la seule DÉCISION d’un tour non décidé (#1852)' }],
+  ['reprendreLesTirsRapides', { corpsAppelle: 'jouerLesTirsRapides', raison: 'avant l’ouverture des tours : la boucle, qui se relit de `BattleState.tirsRapides` et se tait sous une fenêtre, passe après le geste rejoué (`chainStep`)' }],
 ]);
 
 const hors = (t: string, sites: ReadonlyMap<string, { corpsAppelle?: string }> = SITES) => programmerHorsDesSites('src/noyau/fixture.ts', t, sites);
 
 describe('armement unique d’un tour en cours (#3058, #3059)', () => {
-  it('aucun geste différé du combat hors des deux sites de la table', () => {
+  it('aucun geste différé du combat hors des sites de la table', () => {
     const vus = modules().flatMap(({ rel, text }) => programmerHorsDesSites(rel, text, SITES).map((h) => `${rel}:${h.line} ${h.appele} (${h.fonction ?? 'hors fonction'})`));
     expect(vus, `Geste différé programmé hors de \`armerLaSuite\` — l'armer par elle :\n${vus.join('\n')}`).toEqual([]);
   });

@@ -214,7 +214,7 @@ describe('les séquelles d’une Blessure critique sont des faits', () => {
     setBattle([mk('groupe', 'hilda')]);
     const hilda = banc.getState().battle!.combatants[0];
     const crit = critiqueSur(hilda, 'jambeG', (e) => e.amputation?.timing === 'postEncounter');
-    expect(crit.traumas.map((t) => !!t.pendingAmputation)).toEqual([true]);
+    expect(crit.amputationsDues).toHaveLength(1);
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(hilda, 'jambeG', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     const revelee = etapes()[etapes().length - 1];
