@@ -152,7 +152,7 @@ describe('les captifs d’une table', () => {
   it('Anna échange chez elle un combattant de l’ordinateur contre le sien : chacun rentre chez les siens au départ du tour', () => {
     const s = fondees.data as unknown as Jeu;
     const [, anna, carl] = bandes(s);
-    const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
+    const ia = s.compagnies.find((c) => c.pilotage && c.position && c.reserve.length > 2)!.id;
     const { o, captifs: [rendu, recu] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }, { compagnie: anna, gardien: ia }], (h) => ({ ...h, career: 'mendiant', careerLevel: 1 }) as Combatant);
     semaine(o, anna, (chez) => {
       auSiege(chez, 'echangerDesCaptifs', [anna, rendu, recu]);

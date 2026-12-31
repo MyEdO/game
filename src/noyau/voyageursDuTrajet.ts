@@ -153,7 +153,7 @@ export function passifsDuVoyage(s: EtatObserve & Partial<CatalogueDeLaPartie>): 
     ];
     if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, passifs);
   }
-  return { get: (id) => structuredClone(parHeros.get(id)) };
+  return { get: (id) => (parHeros.has(id) ? structuredClone(parHeros.get(id)) : undefined) };
 }
 
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */

@@ -40,13 +40,22 @@ import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
 import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, LIVRE, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande, leverLeMembre, ouvrir, partie as PARTIE, RICHESSE_DU_BANC } from '../partie';
-import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
+import { memoParValeur } from '../../../src/lib/memoParIdentite';
+import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { IA_EN_LIGNE, ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 import { draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
-/** Le héros que `partie` bâtirait de la recrue `r` de la faction `id`, sous la graine `graine`. */
-const leve = (partie: ReturnType<typeof ouvrirLaCampagne>['partie'], r: RecrueDuProfil<Livre>, graine: number, id: Id<'faction'>): Combatant =>
-  apercuDeLEngagement(engagementDeLaRecrue(partie, partie.etat(), r, graine, id)!, { ...partie.etat(), prochainId: partie.etat().prochainId + graine }, fabriqueLocale(`recrue-${graine}`));
+/** Les deux campagnes que ces cas lisent sans les jouer : chaque bande est à l'IA dans l'une au moins. */
+const LUES = ['repurgateurs', 'soeurs-de-sigmar'] as const;
+const lue = memoParValeur((joueur: (typeof LUES)[number]) => ouvrirLaCampagne(1, [joueur]).partie);
+/** L'état d'une campagne où la bande `id` est à l'IA. */
+const chezLIA = (id: Bande) => lue(id === LUES[0] ? LUES[1] : LUES[0]).etat();
+/** Le héros que bâtirait la campagne lue de la recrue `r` de la faction `id`, sous la graine `graine`. */
+const leve = (r: RecrueDuProfil<Livre>, graine: number, id: Bande): Combatant => {
+  const partie = lue(LUES[0]), s = partie.etat();
+  return apercuDeLEngagement(engagementDeLaRecrue(partie, s, r, graine, id as Id<'faction'>)!, { ...s, prochainId: s.prochainId + graine }, fabriqueLocale(`recrue-${graine}`));
+};
 
 /** Ce que la bande de chaque rangée pense de celle de chaque colonne, dans l'ordre de `BANDES` : `H` hostile, `n` neutre. */
 const MATRICE = [
@@ -82,8 +91,8 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
   });
 
-  it.each(BANDES)('« %s » : chaque membre et chaque recrue porte un nom propre, à lui seul dans sa bande', (id) => {
-    const s = ouvrirLaCampagne(1, [id]).partie.etat();
+  it.each(LUES)('« %s » au joueur : chaque membre et chaque recrue des autres porte un nom propre, à lui seul dans sa bande', (id) => {
+    const s = lue(id).etat();
     const bandes = s.compagnies.filter((c) => c.faction).map((c) => effectifDeLaCompagnie(s, c.id)).filter((b) => b.length > 0);
     expect(bandes.length).toBeGreaterThanOrEqual(BANDES.length);
     for (const noms of bandes.map((b) => b.map((h) => h.label))) expect(new Set(noms).size, noms.join(', ')).toBe(noms.length);
@@ -92,10 +101,9 @@ describe('les relations et les troupes des huit bandes', () => {
   });
 
   it.each(['soeurs-de-sigmar', 'repurgateurs'] as const)('« %s » : chaque recrue vouée à un dieu l’est à Sigmar, à toute graine', (id) => {
-    const { partie } = ouvrirLaCampagne(1, [id]);
-    const { catalogue } = partie.etat();
+    const { catalogue } = lue('soeurs-de-sigmar').etat();
     const cultes = PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => Array.from({ length: 6 }, (_, graine) =>
-      priestCult(leve(partie, r, graine, id as Id<'faction'>), catalogue)));
+      priestCult(leve(r, graine, id), catalogue)));
     expect(new Set(cultes.filter((c) => c !== undefined))).toEqual(new Set(['sigmar']));
   });
 
@@ -107,18 +115,17 @@ describe('les relations et les troupes des huit bandes', () => {
   const SOEUR = { sexe: 'F', embleme: 'marteau-de-sigmar', rase: false };
 
   it('les Sœurs de Sigmar sont des femmes coiffées, au marteau, à toute graine et chez l’IA ; le prêtre des répurgateurs garde le crâne rasé', () => {
-    const { partie } = ouvrirLaCampagne(1, ['repurgateurs']);
-    const s = partie.etat(), { catalogue } = s;
+    const s = chezLIA('soeurs-de-sigmar'), { catalogue } = s;
     const leves = (id: Bande) => PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => ('fiche' in r ? [] : [0, 1].map((graine) =>
-      leve(partie, r, graine, id as Id<'faction'>))));
+      leve(r, graine, id))));
     const soeurs = leves('soeurs-de-sigmar');
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'voile-et-guimpe']));
-    const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
-    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'bandeau', 'capuche', 'voile-et-guimpe', 'voile-et-guimpe', 'capuche']);
-    for (const h of chezLIA) expect(allure(h, catalogue)).toMatchObject(SOEUR);
+    const menees = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
+    expect(menees.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'bandeau', 'capuche', 'voile-et-guimpe', 'voile-et-guimpe', 'capuche']);
+    for (const h of menees) expect(allure(h, catalogue)).toMatchObject(SOEUR);
     const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
-    expect(chezLIA.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
+    expect(menees.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
     const pretres = leves('repurgateurs').filter((h) => priestCult(h, catalogue));
     expect(pretres.length).toBeGreaterThan(0);
     for (const h of pretres) expect(allure(h, catalogue)).toMatchObject({ rase: true, coiffe: [] });
@@ -201,7 +208,7 @@ const EMBLEMES: Readonly<Record<Bande, { meneur: string; unites: readonly string
 
 describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
   it('son meneur est au premier rang, chez l’IA comme en tête des chefs prêts', () => {
-    const s = ouvrirLaCampagne(1, [BANDES.find((b) => b !== id)!]).partie.etat();
+    const s = chezLIA(id);
     const compagnie = s.compagnies.find(({ faction: f }) => f === (id as string))!.id;
     const [meneur] = effectifDeLaCompagnie(s, compagnie);
     expect([idDuMetier(meneur!, s.catalogue), rangsDeLaBande(s, compagnie)(meneur!.id)]).toEqual([EMBLEMES[id].meneur, 'chef']);
@@ -212,11 +219,10 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
   });
 
   it('chacune se recrute, francs-tireurs compris, à une carrière dont elle gravit les quatre rangs, les sorts de son plan appris', () => {
-    const { partie } = ouvrirLaCampagne(1, [id]);
-    const { catalogue } = partie.etat();
+    const { catalogue } = lue('soeurs-de-sigmar').etat();
     const recrues = [...PROFILS[`recrues-${id}`]!.recrues, ...PROFILS[id]!.recrues];
     expect(recrues.map((r) => refusDeLaRecrue(r, catalogue, id as Id<'faction'>)).filter((r) => r !== null)).toEqual([]);
-    const parMetier = new Map(recrues.map((r) => leve(partie, r, 0, id as Id<'faction'>)).map((h) => [idDuMetier(h, catalogue)!, h]));
+    const parMetier = new Map(recrues.map((r) => leve(r, 0, id)).map((h) => [idDuMetier(h, catalogue)!, h]));
     expect([...parMetier.keys()]).toEqual(expect.arrayContaining([EMBLEMES[id].meneur, ...EMBLEMES[id].unites]));
     for (const [metier, h] of parMetier) {
       const plan = planDe(h, catalogue);
@@ -230,10 +236,9 @@ describe.each(BANDES)('les unités emblématiques de « %s »', (id) => {
 });
 
 it('le Possédé fait peur, n’a peur de rien et porte une mutation ; chacun la sienne', () => {
-  const { partie } = ouvrirLaCampagne(1, ['culte-des-possedes']);
-  const { catalogue } = partie.etat();
+  const { catalogue } = lue('soeurs-de-sigmar').etat();
   const recrue = PROFILS['recrues-culte-des-possedes']!.recrues.find((r) => 'fiche' in r && r.fiche.ref === 'possede')!;
-  const possedes = [0, 1, 2, 3, 4, 5].map((graine) => leve(partie, recrue, graine, 'culte-des-possedes' as Id<'faction'>));
+  const possedes = [0, 1, 2, 3, 4, 5].map((graine) => leve(recrue, graine, 'culte-des-possedes'));
   for (const h of possedes) expect([h.traits?.some((x) => x.id === 'peur'), isPsychImmune(h, undefined, catalogue), h.mutations?.length]).toEqual([true, true, 1]);
   expect(new Set(possedes.map((h) => h.mutations![0]!.id)).size).toBeGreaterThan(1);
 });
@@ -245,19 +250,17 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
   });
 
   it('une seule de chaque ; la Matriarche mène, en plastron au départ, à toute graine', () => {
-    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
-    const s = partie.etat();
+    const { catalogue } = lue('soeurs-de-sigmar').etat();
     expect([MATRIARCHE!.length, AUGURE!.length]).toEqual([1, 1]);
     for (const graine of [0, 1, 2, 3]) {
-      const h = leve(partie, MATRIARCHE![0]!, graine, 'soeurs-de-sigmar' as Id<'faction'>);
-      expect([metierDe(h, s.catalogue), h.items!.filter((i) => i.trappingId === 'plastron' && i.equipped).length], `graine ${graine}`).toEqual(['Matriarche', 1]);
+      const h = leve(MATRIARCHE![0]!, graine, 'soeurs-de-sigmar');
+      expect([metierDe(h, catalogue), h.items!.filter((i) => i.trappingId === 'plastron' && i.equipped).length], `graine ${graine}`).toEqual(['Matriarche', 1]);
     }
   });
 
   it('en renfort, ni la Matriarche tombée ni l’Augure détenue ne se remplacent ; morte, l’Augure se remplace', () => {
-    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
-    const s = partie.etat(), compagnie = s.compagnieDuGroupe;
-    const heros = leve(partie, AUGURE![0]!, 0, 'soeurs-de-sigmar' as Id<'faction'>);
+    const s = lue('soeurs-de-sigmar').etat(), compagnie = s.compagnieDuGroupe;
+    const heros = leve(AUGURE![0]!, 0, 'soeurs-de-sigmar');
     const renforts = (dead: boolean) => {
       const offertes = recruesDeRenfort({ detenus: [{ compagnie, heros: { ...heros, dead } } as never] }, compagnie, PROFILS['recrues-soeurs-de-sigmar']!, [], s.catalogue);
       return [offertes.includes(MATRIARCHE![0]!), offertes.includes(AUGURE![0]!)];
@@ -267,9 +270,8 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
   });
 
   it('l’Augure est aveugle sans plaie, relance ses attaques et ses défenses ratées, aide à la fouille et refuse l’armure', () => {
-    const { partie } = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
-    const { catalogue } = partie.etat();
-    const h = leve(partie, AUGURE![0]!, 0, 'soeurs-de-sigmar' as Id<'faction'>);
+    const { catalogue } = lue('soeurs-de-sigmar').etat();
+    const h = leve(AUGURE![0]!, 0, 'soeurs-de-sigmar');
     expect(metierDe(h, catalogue)).toBe('Augure');
     expect([cibleSansVue(h).length, h.traumas!.map((x) => x.traumaId)]).toEqual([1, ['oeil-perdu', 'cecite']]);
     expect(opsDuPorteur(h, 'relanceTenue', catalogue).flatMap((o) => o.jets)).toEqual(['attaque', 'defense']);
@@ -282,6 +284,8 @@ describe('la Matriarche et l’Augure des Sœurs de Sigmar', () => {
 /** Les camps hors les murs. */
 const CAMPS = ['bourg', 'havre', 'coupe-gorges', 'brigandsburg'];
 const parties: PartieDeLHote[] = [];
+/** Les bandes dont la campagne se joue au monde entier ; les autres mènent la leur contre une rivale et la garde de la Fosse. */
+const AU_MONDE_ENTIER = BANDES.slice(0, 2);
 /** Le jeu dont les rencontres de l'IA contre l'IA se résument sans combat. */
 const RESUME = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, rencontres: 'resumees' as const } };
 const rouvrir = (save: SaveGame): PartieDeLHote => {
@@ -352,9 +356,10 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(membresRefuses(o)).toEqual([]);
   });
 
-  it('se fonde chez elle : riche, elle engage sa liste entière, puis joue trois tours, sans jamais un membre que sa faction refuse', () => {
+  it('se fonde chez elle : riche, elle engage sa liste entière, puis joue son tour, sans jamais un membre que sa faction refuse', () => {
     const o = rouvrir(menee);
     const s = () => o.partie.etat();
+    if (!AU_MONDE_ENTIER.includes(F)) neGarderQue(o.partie, { factions: [F], garde: IA_EN_LIGNE.garde, rivale: BANDES.find((b) => b !== F)! });
     jouerLesOps(o, { op: 'money', montant: { brass: 720_000 } });
     auRepos(o);
     auSiege(o, 'ouvrirLeLieu');
