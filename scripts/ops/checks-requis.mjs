@@ -11,7 +11,7 @@
 // NOMMÉ : aucun ticket ne se ferme alors, et le step « Se nommer en rougissant » du workflow le signale.
 import { env, exit, stderr, stdout } from 'node:process'
 import { contextesDuJob, courseDuJob, jobsRequis } from '../gates/gatesDeCi.mjs'
-import { lireCoursesRest, lireJobsRest, projeterCourseRest, triees } from '../guards/lib/coursesCi.mjs'
+import { jobsDeLaDerniereCourse } from '../guards/lib/coursesCi.mjs'
 import { appelGhRunner } from '../guards/lib/ticketsGh.mjs'
 
 /**
@@ -41,12 +41,7 @@ export const contextesDeFile = (source) =>
   jobsRequis(source).filter((b) => courseDuJob(b.job) !== 'branche').flatMap(contextesDuJob)
 
 /** Les jobs du dernier essai de la dernière course de file de `ci.yml` sur `sha`, `[]` sans course. */
-export function checksDeFile({ sha, appel }) {
-  const courses = lireCoursesRest({ commit: sha, evenement: 'merge_group', appel })
-  if (!courses.ok) return courses
-  const [course] = triees(courses.entrees.map(projeterCourseRest))
-  return course ? lireJobsRest({ id: course.databaseId, attempt: course.attempt, appel }) : { ok: true, jobs: [] }
-}
+export const checksDeFile = ({ sha, appel }) => jobsDeLaDerniereCourse({ commit: sha, evenement: 'merge_group', appel })
 
 if (import.meta.main) {
   const sha = env.SHA
