@@ -542,10 +542,8 @@ const EN_OPPOSITION = { enOpposition: true } as const;
 export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon {
   const maniee = (w: Weapon) => armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
   const declaree = uid ? c.weapons.find((x) => x.uid === uid) : undefined;
-  if (declaree) return maniee(declaree);
-  const melee = c.weapons.filter((x) => x.type === 'melee');
-  const armes = melee.filter((x) => !isUnarmed(x));
-  return meilleureParade(c, (armes.length ? armes : melee).map(maniee), cat) ?? maniee(mainsNuesDe(c, cat));
+  const melee = c.weapons.filter((x) => x.type === 'melee'), armes = melee.filter((x) => !isUnarmed(x));
+  return meilleureParade(c, (declaree ? [declaree] : armes.length ? armes : melee).map(maniee), cat) ?? maniee(mainsNuesDe(c, cat));
 }
 
 /** Celle de `armes` dont la Parade de `c` vaut le plus, la première à valeur égale : sa valeur modifiée, dix points par DR.

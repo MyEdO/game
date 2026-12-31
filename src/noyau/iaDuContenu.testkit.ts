@@ -729,6 +729,11 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     aMainsNues: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
     aMainsNuesFaceAuFort: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, blesse(adversaire(1, 4, 5, FORT), 14)); } },
     encercle: { combattants: () => auContact(blesse(expert(), 3), adversaire(1, 4, 5), adversaire(2, 4, 4), adversaire(3, 4, 6)) },
+    // Un Inconscient au contact, personne debout à portée, sous l'option 5e qui le laisse tuer. LDB 18 l.36 ; CRB 036 l.185
+    devantLInconscient: {
+      combattants: () => [ordinaire({ movement: 0 }), blesse(adversaire(1, 4, 5), 0, COND.aTerre, COND.inconscient), adversaire(2, 11, 9, { movement: 0 })],
+      preparer: () => reglerLaPartie('combat-cible-sans-defense-letale', true),
+    },
     aDistance: { combattants: () => [expert(), allie(2, 7), adversaire(1, 9, 5)] },
     archer: { combattants: () => [expert({}, ['arc']), adversaire(1, 9, 5)] },
     arbaletrier: { combattants: () => [expert({}, ['arbalete']), adversaire(1, 9, 5)] },

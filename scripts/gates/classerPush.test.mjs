@@ -450,7 +450,7 @@ test('CLI des gates sautées — une branche du seul roguelite écrit `sautees= 
     ecrire(racine, 'projets/roguelite/a.ts', 'export const a = 1\n')
     git(['add', 'projets'])
     git(['commit', '-q', '-m', 'roguelite'])
-    const vu = spawnSync(process.execPath, [join(RACINE, 'scripts', 'gates', 'sauteesDuPush.mjs')], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), SHA: 'HEAD' }, timeout: 20000 })
+    const vu = spawnSync(process.execPath, [join(RACINE, 'scripts', 'gates', 'sauteesDuPush.mjs')], { cwd: racine, encoding: 'utf8', env: { ...envDeDepotForge(), SHA: 'HEAD', GITHUB_EVENT_NAME: 'push' }, timeout: 20000 })
     assert.equal(vu.status, 0, vu.stderr)
     const attendues = [...gatesSautees(['projets/roguelite/a.ts'], { gates, ecritLu: ECRIT_LU })]
     assert.ok(attendues.includes('lustrie:construire'), `le cas ne mesure rien : ${attendues}`)
