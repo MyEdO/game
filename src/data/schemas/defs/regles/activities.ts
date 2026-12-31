@@ -240,7 +240,7 @@ const doc = document(
     recuperationAuCamp: { label: 'Récupération au camp', hint: 'Difficulté du Test de récupération de qui dort dehors, sauf camp reposant' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
-    fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement' },
     repare: { label: 'Répare le bateau', hint: 'Ses effets vont au bateau de la compagnie ; l’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
     tientLieuDe: { label: 'Tient lieu de', hint: 'L’Activité à la place de laquelle elle se joue : ce qui aide ou gêne l’une vaut pour elle' },
@@ -350,6 +350,9 @@ const doc = document(
           }
           if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
         }
+        if (a.resolver && a.contexts.some((c) => c !== 'mer')) {
+          ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un résolveur joue un poste de mer, et lui seul.` });
+        }
         if ((a.resolver === 'crewTraining') !== (a.prixParMarin !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['prixParMarin'], message: `${a.id} : le prix par marin est requis par le résolveur « crewTraining » et lui est réservé.` });
         }
@@ -361,7 +364,6 @@ const doc = document(
         }
         if ((v as { ouvrage?: object }).ouvrage) {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
-          if (a.resolver) ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage n’a pas de résolveur.` });
           if (a.contexts.length !== 1 || !a.contexts.includes('interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
         if (porteUneCibleADesigner(Reflect.get(v, 'flow')) !== ((v as { designe?: unknown }).designe !== undefined)) {

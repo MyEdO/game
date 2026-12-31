@@ -144,6 +144,13 @@ export function payerLeTravail(get: Get, set: Set): void {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [REVENUS_DU_TRAVAIL] as const;
 
+/** L'effet Revenus de la branche que l'issue `issue` du Test de `def` ouvre. LDB 08 l.110 */
+function brancheDesRevenus(get: Get, def: NonNullable<ReturnType<typeof activityById>>, issue: ReturnType<typeof issueDeTest>) {
+  const cat = get().catalogue;
+  const enchainement = garanti(def.flow?.kind === 'test' ? def.flow : undefined, def.id, 'Test des Revenus');
+  return garanti(flattenFlow(issue.reussi ? enchainement.reussite : enchainement.echec, { ...conditionCtxDe(get()), issue }, cat).find((e) => e.type === 'revenus'), def.id, 'part des Revenus');
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -155,8 +162,7 @@ export const TABLES = {
       const cat = get().catalogue;
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
-      const enchainement = garanti(def.flow?.kind === 'test' ? def.flow : undefined, def.id, 'Test des Revenus');
-      const part = garanti(flattenFlow(issue.reussi ? enchainement.reussite : enchainement.echec, { ...conditionCtxDe(get()), issue }, cat).find((e) => e.type === 'revenus'), def.id, 'part des Revenus');
+      const part = brancheDesRevenus(get, def, issue);
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
       const revenus = revenusAPrendre(get(), hero, part.pct,
         source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });

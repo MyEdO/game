@@ -3647,8 +3647,10 @@
           "sec": "tester-des-objets-magiques",
           "secOcc": 1,
           "b0": 0,
-          "b1": 2,
-          "sum": "f53d5423f4618414"
+          "finSec": "resultats-du-test-de-recherche",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "70547b8b85848b12"
         }
       ]
     },
@@ -8853,6 +8855,55 @@
           ]
         },
         "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": "<=",
+            "value": "stupefiant"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 0,
+              "carrieres": [
+                "agitateur",
+                "agitateur-5e"
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "revenus",
+              "pct": 50,
+              "carrieres": [
+                "agitateur",
+                "agitateur-5e"
+              ]
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "slThreshold",
+          "op": "<=",
+          "value": "stupefiant"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "revenus",
+            "pct": 0,
+            "carrieres": [
+              "agitateur",
+              "agitateur-5e"
+            ]
+          }
+        },
+        "sinon": {
           "kind": "effet",
           "effet": {
             "type": "revenus",
@@ -8862,17 +8913,6 @@
               "agitateur-5e"
             ]
           }
-        }
-      },
-      "echec": {
-        "kind": "effet",
-        "effet": {
-          "type": "revenus",
-          "pct": 50,
-          "carrieres": [
-            "agitateur",
-            "agitateur-5e"
-          ]
         }
       }
     },

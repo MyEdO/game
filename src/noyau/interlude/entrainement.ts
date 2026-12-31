@@ -40,7 +40,7 @@ export function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTal
   const cat = get().catalogue;
   const talent = parseRefKey(cle);
   let r: ReturnType<typeof engineBuyTalent> | undefined;
-  depenserPx(get, set, h.id, (lu) => {
+  const accepte = depenserPx(get, set, h.id, (lu) => {
     const appris = structuredClone(lu);
     const maximaAvant = maximaDesReserves(appris, cat);
     r = engineBuyTalent(appris, talent.id, talent.spec, cat);
@@ -50,7 +50,11 @@ export function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTal
     reporterLaHausseDesMaxima(appris, maximaAvant, cat);
     return appris;
   }, source);
-  if (!r?.ok) return [];
+  if (!accepte) return [];
+  if (r?.ok === false) {
+    refuserGeste(get, set, { motif: 'progressionRefusee', qui: nomDe(h), quoi: { talent }, raison: r.reason });
+    return [];
+  }
   if (h.echecsDApprentissage?.[cle]) set((s) => ecrireLePorteur(s, h.id, ({ echecsDApprentissage: { [cle]: _, ...autres } = {}, ...c }) => ({ ...c, echecsDApprentissage: autres })));
   return [entreeDeFait(h, faitDAcquis(h, { quoi: 'talent', talent }, true), source)];
 }

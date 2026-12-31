@@ -15,7 +15,6 @@ import { testFixeSchema } from '../grammaire/mecanique/tests';
 
 const type = <T extends string>(nom: T) => z.literal(nom);
 const nomDuType = { type: { label: 'type' } } as const;
-const nu = <T extends string>(nom: T) => nommerChamps(z.strictObject({ type: type(nom) }), nomDuType);
 
 /** Le gain du Statut du héros à `pct` pour cent, crédité après le gaspillage : ses Revenus, qui maintiennent son rang, ou
  *  un gain à part (`horsDuRang`) ; au Statut `statut` quand il passe le sien, ou toujours s'il s'impose ; aux seules
@@ -29,7 +28,7 @@ export const revenusSchema = nommerChamps(z.strictObject({
 }), {
   ...nomDuType, pct: { label: 'part du gain, en pour cent' },
   statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
-  carrieres: { label: 'carrières', hint: 'Présentes : le gain ne va qu’aux héros de ces Carrières' },
+  carrieres: { label: 'carrières', texte: { regime: 'technique' }, hint: 'Présentes : le gain ne va qu’aux héros de ces Carrières' },
   horsDuRang: { label: 'hors du rang', hint: 'Présent : le gain ne vaut pas les Revenus pour les devoirs du rang' },
 });
 
@@ -38,7 +37,7 @@ export const revenusSchema = nommerChamps(z.strictObject({
 export const apprendreLeTalentSchema = nommerChamps(z.strictObject({ type: type('apprendreLeTalent'), enVain: z.literal(true).optional() }), { ...nomDuType, enVain: { label: 'en vain' } });
 
 /** Le héros s'entraîne à la Caractéristique ou à la Compétence que sa composition choisit. LDB 23 l.130-134 ; CRB 048 l.216 */
-export const sEntrainerSchema = nu('sEntrainer');
+export const sEntrainerSchema = nommerChamps(z.strictObject({ type: type('sEntrainer') }), nomDuType);
 
 /** Ce que l'étude de l'objet composé apprend : `tout` ; `visible`, son nom et ses Particularités évidentes ; `uneCachee`, une
  *  cachée de plus ; `activation`, comment il s'active ; `evident`, ses seules Particularités évidentes. ADE II 21 l.43-52 ;
@@ -54,10 +53,10 @@ export const identifierLObjetSchema = nommerChamps(z.strictObject({
 export const seMeprendreSchema = nommerChamps(z.strictObject({ type: type('seMeprendre'), soupcons: z.number().int().min(0) }), { ...nomDuType, soupcons: { label: 'Particularités soupçonnées à tort' } });
 
 /** Le héros subit l'énergie étrangère de l'objet ou du Sort qu'il étudiait. TT 11 l.114-120 */
-export const subirLEnergieEtudieeSchema = nu('subirLEnergieEtudiee');
+export const subirLEnergieEtudieeSchema = nommerChamps(z.strictObject({ type: type('subirLEnergieEtudiee') }), nomDuType);
 
 /** Le héros maîtrise l'arme inhabituelle que sa composition choisit. ACE 93 l.17-21 */
-export const maitriserLArmeSchema = nu('maitriserLArme');
+export const maitriserLArmeSchema = nommerChamps(z.strictObject({ type: type('maitriserLArme') }), nomDuType);
 
 /** Le héros mémorise aussitôt le Sort que sa composition choisit, `remiseParDR` PX de moins par DR. ACE 93 l.55 */
 export const memoriserLeSortSchema = nommerChamps(z.strictObject({ type: type('memoriserLeSort'), remiseParDR: z.number().int().min(1) }), { ...nomDuType, remiseParDR: { label: 'remise en PX par DR' } });
@@ -69,7 +68,7 @@ export const dresserLaBeteSchema = nommerChamps(z.strictObject({ type: type('dre
 });
 
 /** Le héros rend à l'armure composée un PA par DR, ou la règle à son porteur. ADE3 22 l.27 ; ADE3 24 l.26-30 */
-export const reparerLArmureSchema = nu('reparerLArmure');
+export const reparerLArmureSchema = nommerChamps(z.strictObject({ type: type('reparerLArmure') }), nomDuType);
 
 /** Le héros tient le Plan de l'invention composée, l'une des `recettes`, chacune une Trapping et ses composants ; il la
  *  construira à `difficulteDeConstruction`, sur des matériaux de `materiaux` fois leur prix cumulé, ou la commandera
@@ -81,7 +80,7 @@ export const planifierLInventionSchema = nommerChamps(z.strictObject({
   materiaux: z.number().int().min(1),
   commande: z.number().int().min(1),
 }), {
-  ...nomDuType, recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
+  ...nomDuType, recettes: { label: 'Recettes d’invention', texte: { regime: 'technique' }, hint: 'Par Trapping produite, ses composants' },
   difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },
   materiaux: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
   commande: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
@@ -91,7 +90,7 @@ export const planifierLInventionSchema = nommerChamps(z.strictObject({
 export const rendreLeMecenatSchema = nommerChamps(z.strictObject({ type: type('rendreLeMecenat'), pct: z.number().int().min(0) }), { ...nomDuType, pct: { label: 'part rendue, en pour cent' } });
 
 /** Le héros accomplit le Rituel composé. VDM 13 l.13 */
-export const accomplirLeRituelSchema = nu('accomplirLeRituel');
+export const accomplirLeRituelSchema = nommerChamps(z.strictObject({ type: type('accomplirLeRituel') }), nomDuType);
 
 /** Le détenu tente son évasion par l'une des `voies` : la table de ses issues, lue par valeur (1 l'évadé, 2 le complice reconnu,
  *  3 le complice pris, 4 le complice resté dans l'ombre), celle d'un prisonnier de guerre (`captif`, MyEdO/game#7707), et en
@@ -112,13 +111,13 @@ export const sEvaderSchema = nommerChamps(z.strictObject({
 });
 
 /** L'amende du détenu se paie. DSLF 090 l.9, l.29 */
-export const payerLAmendeSchema = nu('payerLAmende');
+export const payerLAmendeSchema = nommerChamps(z.strictObject({ type: type('payerLAmende') }), nomDuType);
 
 /** Le héros passe commande de l'article composé. LDB 23 l.176-182 ; CRB 048 l.78-84 */
-export const passerCommandeSchema = nu('passerCommande');
+export const passerCommandeSchema = nommerChamps(z.strictObject({ type: type('passerCommande') }), nomDuType);
 
 /** Le héros travaille à acquitter la Faveur composée. LDB 23 l.137-149 ; CRB 048 l.196-206 */
-export const acquitterLaFaveurSchema = nu('acquitterLaFaveur');
+export const acquitterLaFaveurSchema = nommerChamps(z.strictObject({ type: type('acquitterLaFaveur') }), nomDuType);
 
 /** Le héros passe au niveau suivant de sa Carrière, ou en change (`porte`). CRB 048 l.45, l.72 */
 export const changerDeCarriereSchema = nommerChamps(z.strictObject({ type: type('changerDeCarriere'), porte: enumNomme({ niveau: 'niveau suivant', carriere: 'autre Carrière' }) }), { ...nomDuType, porte: { label: 'ce qui s’ouvre' } });

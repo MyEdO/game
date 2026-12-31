@@ -4,14 +4,13 @@
  *
  * ENTRÉES : les `*-projet.json` de `projets/`. IDEMPOTENT ; FAIL-FAST avant toute écriture sur un formatage non canonique.
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const canonique = (doc) => `${JSON.stringify(doc, null, 1)}\n`;
 const SANS_DESSIN = new Set(['window-band', 'stone-entry', 'gable']);
-const projets = execFileSync('git', ['ls-files', 'projets/*-projet.json'], { cwd: RACINE, encoding: 'utf8' }).split('\n').filter(Boolean);
+const projets = fs.globSync('projets/**/*-projet.json', { cwd: RACINE }).sort();
 
 const ecrits = [];
 for (const nom of projets) {

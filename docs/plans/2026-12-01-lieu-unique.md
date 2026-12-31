@@ -541,7 +541,8 @@ jouées par Round dans `massBattleFlow`), de voyage (7, postes tenus pendant un 
 son propre temps (le Round, l'étape, la journée de fouille), choisis à chaque pas de cette boucle, et non des choses
 qu'on va chercher à un endroit. Elles restent `ActivityDef` dans `activities.json`, sous leur `contexts`.
 
-**Les postes gardent leur forme (#5483, 2026-12-31).** Un poste applique ses ops à son héros, puis sa boucle lit
+**Les postes passent aussi au Flow (#5483, choix de Clément du 2026-12-31, cité au ticket).** À faire ; l'état mesuré
+de départ : un poste applique ses ops à son héros, puis sa boucle lit
 l'issue avec celles des autres, ou l'écrit dans un état que le Flow ne connaît pas (l'Étape, l'armée, le site) :
 
 | Boucle | Entrées | Ce qu'elle fait de l'issue |
@@ -551,11 +552,10 @@ l'issue avec celles des autres, ou l'écrit dans un état que le Flow ne connaî
 | Mer, la semaine | 4 | l'issue lit ou écrit le navire, l'équipage, la cale ou la bourse (`src/noyau/seaActivities.ts`) |
 | Site, la journée | 24 | l'issue libère la voie, clôt la fouille à sa trouvaille et marque les objets pris d'un grief (`src/noyau/sites.ts`) |
 
-Le Flow dirait 8 des 10 fouilles de site à vocabulaire constant, mais aucune Condition n'y lit le d100 (`jet`), et 16
-autres postes de site sont des défenses et des poursuites, que leur boucle seule oppose à des adversaires : la famille
-reste entière, dans une forme. `palier` a son égal au Flow (`slThreshold`), `jet` n'en a pas. Les resolvers restants
-sont ceux des quatre postes de mer. `produit-fini` est la table d'issues d'un ouvrage, sans poste ; ses `consequence`
-sont déjà des Flows.
+Ce qui manque au Flow pour les dire : une Condition sur le d100 lu (`jet`, deux fouilles de site), un Effet par issue que
+la boucle réunit (l'Étape, l'armée, le navire, le site), et l'opposition des 16 défenses et poursuites de site. `palier` a
+son égal (`slThreshold`). Les resolvers restants sont ceux des quatre postes de mer. `produit-fini` est la table d'issues
+d'un ouvrage, sans poste ; ses `consequence` sont déjà des Flows.
 
 **Une Activité à cheval [D11].** `recueillir-informations` a pour `contexts` `["voyage","auberge"]` : c'est le poste
 canonique du voyage (`travelPostes.ts:75`) et le geste d'auberge (`innFlow.ts:33`). Sa définition reste au poste,
@@ -657,7 +657,7 @@ cela. N'entre au vocabulaire que ce qu'aucune Condition ne lit **[D1]** : la **M
 `haute-alchimie`) ; une telle bande remplace toute autre issue (`matchOutcomes`, `src/engine/activities.ts:174-177`),
 et la branche du nœud `test` ne reçoit aujourd'hui que le DR (`src/noyau/testsDeScene.ts:231`). O3 pose une Condition
 de Maladresse, lue en tête de la branche `echec`. `palier` et `jet` ne servent que des postes, qui
-gardent leur forme (§ 7.3).
+passent au Flow à leur tour (§ 7.3).
 
 **Les resolvers deviennent des Effets.** Chaque logique propre (test étendu et sa progression, tuteur tiré au dé,
 revenu au Statut, dépôt bancaire, commande différée, réputation, dissension en deux temps, dressage, identification,

@@ -19,6 +19,9 @@ const lire = (nom) => {
   return { nom, texte, doc };
 };
 
+/** L'adresse des blocs d'une section du livre, lue au moment où une entrée la reçoit. */
+const blocs = (book, ch, choix) => fragmentBlocs(LECTEUR_DU_DISQUE.lire(book, ch), { secOcc: 1, ...choix });
+
 const RETIRES = ['resolver', 'issues', 'tests', 'difficulty', 'classGate', 'endeavours', 'compteCommeRevenus', 'statut', 'recettes', 'difficulteDeConstruction',
   'materiauxDeConstruction', 'commandeDeConstruction', 'voiesParGroupe', 'evasion'];
 
@@ -69,11 +72,11 @@ const seul = (type, champs) => () => ({ flow: effet(type, champs) });
 
 const DEUX = { activites: 2 };
 const AGITATEURS = ['agitateur', 'agitateur-5e'];
-const dissension = (ragot, charme, carrieres) => {
-  const echec = effet('revenus', { pct: 50, carrieres });
+const dissension = (ragot, charme, carrieres, stupefiantSansSolde) => {
+  const [gagne, echec] = issuesDesRevenus({ carrieres }, stupefiantSansSolde);
   return jet(ragot, jet(charme, suite(
     ops(...['foule-acquise', 'oreille-d-une-foule'].map((id) => ({ op: 'effetDurable', effet: id, aDesigner: true, pourLaProchaineAventure: 'pendant' }))),
-    effet('revenus', { pct: 100, carrieres }),
+    gagne,
   ), echec), echec);
 };
 
@@ -103,6 +106,7 @@ const FLOWS = {
     flow: jet({ aComposer: 'arme', difficulty: a.tests[0].difficulty }, effet('maitriserLArme'), journal(a)(NOTE_DE_L_ECHEC(a, 'echec'))),
   }),
   'tester-objets-magiques': (a) => ({
+    descRef: { ...a.descRef, parts: [blocs('altdorf-couronne-de-l-empire', '93', { sec: 'tester-des-objets-magiques', b0: 0, finSec: 'resultats-du-test-de-recherche', finSecOcc: 1, b1: 0 })] },
     flow: jet(testDe(a.tests),
       si(seuil('>=', 'impressionnant'), effet('identifierLObjet', { apprend: 'tout' }), effet('identifierLObjet', { apprend: 'activation' })),
       suite(effet('subirLEnergieEtudiee'),
@@ -165,7 +169,7 @@ const tables = lire('tables.json');
 
 /** La dissension : ses deux entrées par cœur, repérage puis émeute, en une. LDB 23 l.234-246 ; CRB 048 l.129-137 */
 const DISSENSION = [
-  { de: 'semer-dissension-reperage', emeute: 'semer-dissension-emeute', id: 'semer-dissension', adresse: { book: 'livre-de-base', ch: '23', parts: [fragmentBlocs(LECTEUR_DU_DISQUE.lire('livre-de-base', '23'), { sec: 'semer-la-dissension', secOcc: 1, b0: 1, b1: 5 })] },
+  { de: 'semer-dissension-reperage', emeute: 'semer-dissension-emeute', id: 'semer-dissension', adresse: () => ({ book: 'livre-de-base', ch: '23', parts: [blocs('livre-de-base', '23', { sec: 'semer-la-dissension', b0: 1, b1: 5 })] }),
     maison: 'Difficulté du Test de Charme « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.240) : le livre ne donne que deux exemples (Facile, Difficile) ; Intermédiaire est la valeur maison.' },
   { de: 'semer-dissension-5e', emeute: 'semer-dissension-emeute-5e', id: 'semer-dissension-5e',
     maison: 'Difficulté du Test de Charme « determined by how unpopular the target is » (CRB 048 l.133) : le livre ne donne que deux exemples (Easy, Hard) ; Intermédiaire (Challenging) est la valeur maison.' },
@@ -183,19 +187,19 @@ for (const { de, emeute, id, adresse, maison } of DISSENSION) {
   const premiere = liste.find((a) => a.id === de);
   if (!premiere) throw new Error(`${de} : absente, ${emeute} présente`);
   const gate = (test) => (premiere.classGate ? horsClasse(test, premiere.classGate.classes) : test);
-  const flow = dissension(gate(testDe(premiere.tests)), gate(testDe(seconde.tests)), AGITATEURS);
+  const flow = dissension(gate(testDe(premiere.tests)), gate(testDe(seconde.tests)), AGITATEURS, id === 'semer-dissension');
   const { resolver: _r, tests: _t, classGate: _c, endeavours: _e, compteCommeRevenus: _k, ...reste } = premiere;
-  const unie = { ...reste, id, label: 'Semer la dissension', ...(adresse ? { descRef: adresse } : {}), flow, temps: DEUX, designe: seconde.designe, stake: ENJEU_DE_LA_DISSENSION, stakeForm: 'descripteur', maison };
+  const unie = { ...reste, id, label: 'Semer la dissension', ...(adresse ? { descRef: adresse() } : {}), flow, temps: DEUX, designe: seconde.designe, stake: ENJEU_DE_LA_DISSENSION, stakeForm: 'descripteur', maison };
   liste = liste.filter((a) => a.id !== emeute).map((a) => (a.id === de ? unie : a));
   migrees.push(id);
 }
 liste = liste.map((a) => {
   const faire = FLOWS[a.id];
   if (!faire || a.flow) return a;
-  const { flow, temps = { activites: 1 }, price, variants } = faire(a);
+  const { flow, temps = { activites: 1 }, price, variants, descRef } = faire(a);
   const reste = Object.fromEntries(Object.entries(a).filter(([k]) => !RETIRES.includes(k)));
   migrees.push(a.id);
-  return { ...reste, flow, temps, ...(price ? { price } : {}), ...(variants ? { variants } : {}) };
+  return { ...reste, flow, temps, ...(price ? { price } : {}), ...(variants ? { variants } : {}), ...(descRef ? { descRef } : {}) };
 });
 const muettes = liste.filter((a) => a.contexts.includes('interlude') && !a.flow && !a.ouvrage).map((a) => a.id);
 if (muettes.length) throw new Error(`Activités d’interlude sans enchaînement : ${muettes.join(', ')}`);

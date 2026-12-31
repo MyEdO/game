@@ -7,7 +7,7 @@
  * GESTE, par porteur de `CIBLES` : `skill`, `characteristic` (ou sa graphie `char`) et `difficulty`
  * quittent le porteur pour son `test`, dans l'ordre de `jetSchema` ; `test` prend le rang de la
  * première d'entre elles, les autres clés gardent le leur. Deux porteurs ont déjà un `test` :
- *  - `sea-cargo.json › opportunite` : son `test` rend `totalDR` et `maxAttempts` au porteur, juste
+ *  - `sea-cargo.json › opportunite` : le `test` qu'il porte rend `totalDR` et `maxAttempts` au porteur, juste
  *    après lui ;
  *  - `tavernGames.json › [].throwerPenalty` : sa `difficulty` entre dans son `test`.
  *
@@ -98,7 +98,7 @@ const CIBLES = [
     { geste: composer, porteurs: [[d.tourbillonSwim, 'tourbillonSwim']] },
     { geste: composer, porteurs: porteurs(d.hazards.map((h) => h.freeTest), (_p, i) => `hazards[${d.hazards[i].id}].freeTest`) },
   ] },
-  { rel: 'src/data/sea-cargo.json', sites: (d) => [{ geste: remonterExtensions, porteurs: [[d.opportunite, 'opportunite']] }] },
+  { rel: 'src/data/sea-cargo.json', sites: (d) => [{ geste: remonterExtensions, porteurs: Object.hasOwn(d.opportunite, 'test') ? [[d.opportunite, 'opportunite']] : [] }] },
   { rel: 'src/data/steam-breakdown.json', sites: (d) => [
     { geste: composer, porteurs: lignesDe(d).flatMap((b) => porteurs(b.restart ?? [], (_p, i) => `${b.id} › restart[${i}]`)) },
   ] },

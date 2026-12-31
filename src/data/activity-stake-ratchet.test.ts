@@ -2,8 +2,7 @@
  * Une Activité à JET dit son ENJEU (#1117 L3) : garde de la DONNÉE qui alimente les étapes de cascade.
  *
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
- * déclare des `tests`/`freeSkill`, ou si son résolveur dérive la compétence du héros
- * (Revenus, Artisanat, Apprentissage, Réputation). Symétrie EXIGÉE dans les deux sens :
+ * déclare des `tests`/`freeSkill`, ou un Test dans son `flow`. Symétrie EXIGÉE dans les deux sens :
  *  - une Activité qui LANCE porte son enjeu ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */

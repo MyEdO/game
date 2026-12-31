@@ -158,4 +158,17 @@ describe('Semer la dissension (LDB 23 l.234-246) — un Repérage, puis une Éme
     confirmerLeTestDuFlow(banc, false, -2);
     expect(activiteOuverte(banc.getState())).toBeNull();
   });
+
+  // LDB 08 l.110 ; LDB 23 l.238
+  it.each([['au Repérage', 0], ['à l’Émeute', 1]] as const)('l’Agitateur touche la moitié de ses Revenus à l’échec %s, rien à l’Échec Stupéfiant', (_ou, reussis) => {
+    const gain = (sl: number) => {
+      const heroId = setup('agitateur');
+      pratiquer(banc.getState, heroId, 'semer-dissension', { cible: faireConnaitreUnLieu(banc) });
+      if (reussis) confirmerLeTestDuFlow(banc, true, 2);
+      confirmerLeTestDuFlow(banc, false, sl);
+      draineCascade(banc.getState);
+      return banc.getState().interlude!.perHero[heroId].revenueBrass ?? 0;
+    };
+    expect([gain(-5) > 0, gain(-6)]).toEqual([true, 0]);
+  });
 });

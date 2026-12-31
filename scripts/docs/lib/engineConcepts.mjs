@@ -22,6 +22,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/activities.ts', 'Activités hors combat : contexte, issues, bandes de résultat'],
   ['src/engine/postesDEtape.ts', "Postes d'une Étape de voyage : poste tenu ou inféré, issues agrégées"],
   ['src/engine/advancement.ts', 'Avancement de personnage : Points d\'Expérience, changement de Carrière'],
+  ['src/engine/effetsDActivite.ts', "Flow d'une Activité d'interlude : les Effets qu'il porte, le Test que sa composition nomme"],
   ['src/engine/cibleDesignee.ts', "Cible désignée d'une Activité : sa clé, les Tests qui la concernent"],
   ['src/engine/competencesTenues.ts', 'Les Compétences que tient un combattant sous une forme qui remplace la sienne'],
   ['src/engine/etatsAAuteur.generated.ts', 'États à auteur : dérivés des effets des États (généré)'],
