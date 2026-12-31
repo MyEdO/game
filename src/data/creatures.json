@@ -13571,7 +13571,7 @@
       "availability": "limitee"
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-de-guerre"
     },
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
@@ -61042,7 +61042,7 @@
       "page": 190
     },
     "appearance": {
-      "species": "cheval"
+      "species": "cheval-de-guerre"
     },
     "grantGroups": [
       "bete",

@@ -34,4 +34,10 @@ describe('les jambes d’une figurine de face', () => {
   it('restent d’un bloc sous une robe', () => {
     expect(jambesSeparees(DEUX_JAMBES + ROBE, HANCHE)).toEqual([{ nom: 'jambes', dessin: DEUX_JAMBES + ROBE }]);
   });
+
+  it('en selle, restent chacune de son côté sous leur robe', () => {
+    const noms = jambesSeparees(DEUX_JAMBES + ROBE, HANCHE, true);
+    expect(noms.map(({ nom }) => nom)).toEqual(['jambe-droite', 'jambe-gauche', 'bassin']);
+    expect(noms[2]!.dessin).toContain('#802');
+  });
 });
