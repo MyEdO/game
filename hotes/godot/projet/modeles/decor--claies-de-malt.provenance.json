@@ -1,0 +1,13 @@
+{
+  "model": "decor--claies-de-malt.glb",
+  "model_sha256": "6d7c759c5970219145820d31e3c1c7140da486dd1bc8525fa559f992d670427c",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

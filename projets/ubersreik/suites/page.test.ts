@@ -80,7 +80,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     const fil = FilDeTest.lance!;
     expect(fil).not.toBe(premier);
     expect([new URL(fil.adresse).pathname.endsWith('/projets/ubersreik/page.ts'), fil.options.type], 'le fil, module de la page').toEqual([true, 'module']);
-    expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik', de: 1 }]);
+    expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik', de: { graine: 1, regles: {} } }]);
     expect($('.gs-lieu'), 'rien à montrer avant le rendu').toBeNull();
     fil.servirUne();
     expect([tour(), appel().hasAttribute('aria-disabled')]).toEqual(['Tour 1', false]);

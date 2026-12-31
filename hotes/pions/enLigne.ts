@@ -23,7 +23,7 @@ import { montrerLaTable, rendre } from './enLigne/rendu';
  *  reprend un. Rend l'écran titre par `retour`. */
 export function partieEnLigne({ vie: page, poser, ...accueil }: Accueil): void {
   const { campagne, graine, salle, jeu, reseau } = accueil;
-  const neutre = campagne.ouvrir(graine(), undefined, []).partie;
+  const neutre = campagne.ouvrir(graine(), { humaines: [] }).partie;
   const controle = new AbortController();
   const { afficher, brancher } = monterLaGestion(salle, dessinsDeLaPage(neutre.etat), AbortSignal.any([page, controle.signal]), poser);
   const cle = `wfrp4.en-ligne.${jeu.id}`;

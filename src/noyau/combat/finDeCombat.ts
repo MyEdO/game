@@ -370,8 +370,9 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
  * `selectedSpellId:null` est neutre pour une action non-incantation (déjà null).
  * `geste` nomme l'auteur des lignes (`null` : un auteur hors des combattants, le chirurgien PNJ de l'infirmerie) et
  * l'action jouée, que la première ligne porte. `gratuite` : le geste ne prend pas l'Action, et rend le déplacement irrévocable.
+ * `touches` : ceux que le geste a pu muter hors combat (`touchActors`), tous sans elle.
  */
-export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false): void {
+export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string; action?: ActionId } | { auteur: null }, lines: EntreeDuJournal[], kind: CombatEventKind = 'information', gratuite = false, touches?: readonly string[]): void {
   const qui: AuteurDuGeste = geste.auteur === null ? {} : { actorId: geste.auteur, entite: 'action' in geste ? entiteDAction(geste.action) : undefined };
   const battle = get().battle;
   if (battle) {
@@ -386,7 +387,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
     bus.emit(EVT.SCENE_DIRTY);
     checkBattleOver(get, set);
   } else {
-    set(touchActors(get()));
+    set(touchActors(get(), touches));
     journaliser(get, set, lines, kind, qui);
     bus.emit(EVT.SCENE_DIRTY);
   }

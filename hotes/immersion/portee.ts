@@ -1,6 +1,6 @@
 /** Ce qu'une ville montre à son œil : ses masses de partout, ses détails fins de près, ses dedans depuis leurs abords. Un
  *  maillage trop loin ne se dessine pas. MyEdO/game#7374 */
-import { type InstancedMesh, type Mesh, Sphere, type Vector3 } from 'three';
+import { InstancedMesh, type Mesh, Sphere, type Vector3 } from 'three';
 import type { PorteeDeLot } from '../../src/noyau/index';
 
 type PorteeProche = Exclude<PorteeDeLot, 'loin'>;
@@ -32,6 +32,32 @@ export function suivreLaPortee(maillages: readonly { maillage: Mesh; portee: Por
 export interface DessinDuDecor { dessin: InstancedMesh; deM: number; aM: number }
 /** Un décor instancié : ses dessins, tous aux poses du premier. */
 export interface DecorSuivi { abrite: boolean; dessins: readonly DessinDuDecor[] }
+
+/** Un décor dont les dessins lointains passent `trianglesAuPlus` se partage en carrés de `coteM` mètres : la carte ne reçoit que ceux que
+ *  l'œil, ou l'ombre, a devant lui. */
+export const VOISINAGE = { trianglesAuPlus: 40_000, coteM: 150 };
+
+/** `decor` en un décor par carré de ville où il est posé, ou lui seul s'il pèse peu. */
+export function parVoisinage(decor: DecorSuivi): DecorSuivi[] {
+  const [{ dessin: { instanceMatrix: { array }, count } }] = decor.dessins, { geometry: lointaine } = decor.dessins.reduce((a, d) => (d.aM > a.aM ? d : a)).dessin;
+  if (decor.abrite || (lointaine.index ?? lointaine.getAttribute('position')).count / 3 * count <= VOISINAGE.trianglesAuPlus) return [decor];
+  const carres = new Map<string, number[]>();
+  for (let i = 0; i < count; i++) {
+    const cle = [12, 14].map((k) => Math.floor(array[16 * i + k] / VOISINAGE.coteM)).join();
+    const rangs = carres.get(cle);
+    if (rangs) rangs.push(i);
+    else carres.set(cle, [i]);
+  }
+  return [...carres.values()].map((rangs) => ({
+    abrite: false,
+    dessins: decor.dessins.map((d) => {
+      const { geometry, material, name, castShadow, receiveShadow, userData } = d.dessin, dessin = new InstancedMesh(geometry, material, rangs.length);
+      Object.assign(dessin, { name, castShadow, receiveShadow, userData });
+      rangs.forEach((i, rang) => dessin.instanceMatrix.array.set(array.subarray(16 * i, 16 * i + 16), 16 * rang));
+      return { ...d, dessin };
+    }),
+  }));
+}
 
 /** Suit les instances des `decors` : `actualiser` ne garde de chaque dessin que celles qui sont à sa distance de l'œil `depuis`,
  *  `dedansM` comme `suivreLaPortee`, et dit si l'une d'elles a paru, changé de dessin ou disparu. */

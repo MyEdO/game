@@ -33,6 +33,7 @@ import {
   membreParId,
   nomDuMembre,
   objetAuComptoir,
+  uniteAuComptoir,
   objetDuNarratif,
   objetsAReparer,
   passifsDeLaFiche,
@@ -51,6 +52,7 @@ import {
   type Jeu,
   type Money,
   type ObjetAuComptoir,
+  type UniteAuComptoir,
   type PieceEnVue,
   type SensDuPrix,
   qualitesSues,
@@ -65,6 +67,7 @@ import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import type { Apercu, Appel, Jeu as JeuDeLHote } from './elements';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import type { Pastille } from './pastille';
+import { ecrireLaTraction, profilDuVehicule } from './profilDuVehicule';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -157,7 +160,7 @@ function enBref({ objet: it, sorte }: ObjetAuComptoir): string {
 const encombrementDe = ({ enc }: Objet): Pastille => ({ icone: 'objet/sac', nom: t('ecran.bien.encombrement'), valeur: String(enc) });
 
 /** Ce qu'une chose dit d'elle une fois choisie : ce qu'elle donne à qui l'a sur lui, ou à qui la porte quand elle se porte (`isWearable`), puis ses mesures, ses Atouts et ses Défauts. MyEdO/game#5215 */
-function enDetail({ objet: it, sorte, groupe }: ObjetAuComptoir, cat: Catalogue): Pastille[] {
+function enDetail({ objet: it, sorte, groupe }: Omit<ObjetAuComptoir, 'manie'>, cat: Catalogue): Pastille[] {
   const portee = { icone: 'action/viser', nom: t('ecran.fiche.portee') };
   return [
     ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
@@ -166,6 +169,17 @@ function enDetail({ objet: it, sorte, groupe }: ObjetAuComptoir, cat: Catalogue)
     ...(typeof it.range === 'number' ? [{ ...portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ ...portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ icone: 'melee/au-contact', nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
     ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
     encombrementDe(it), ...qualitesDe(it, cat),
+  ];
+}
+
+/** Ce qu'une unité dit d'elle une fois choisie. */
+function mesuresDeLUnite(u: UniteAuComptoir, cat: Catalogue): Pastille[] {
+  if (u.nature === 'engin') return enDetail({ objet: u.piece, sorte: 'distance', groupe: null }, cat);
+  if (u.nature === 'bete') return [[t('ecran.jauge.mouvement'), u.mouvement] as const, [t('ecran.bien.compteur.charge'), u.capacite] as const].flatMap(([nom, n]) => (n === undefined ? [] : [{ nom, valeur: String(n) }]));
+  const traction = u.vehicule.traction;
+  return [
+    ...profilDuVehicule(u, undefined).map((p) => ({ nom: p.detail!, valeur: p.valeur! })),
+    ...(traction ? [{ nom: t(`ecran.bien.traction.${traction.par}.dit`, ecrireLaTraction(traction)) }] : []),
   ];
 }
 
@@ -279,6 +293,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
         : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
+  const unite = choisi && !choisi.chose ? uniteAuComptoir(choisi.id, cat) : null;
   const essais = choisi ? essaisDeLArticle(s, m, choisi.id, cat) : [];
   const servi = premierServi(essais, cat);
   const pour = (e: EssaiDeLArticle): Appel[] => [choix('destinataire', e.id), choix('ajouterAuPanier', choisi!.id)];
@@ -303,7 +318,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
       faits: choisi.surCommande ? t('ecran.comptoir.delai') : inconnu(choisi) ? t('ecran.comptoir.magiqueSansGarantie') : null,
-      mesures: choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : [],
+      mesures: choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : unite ? mesuresDeLUnite(unite, cat) : [],
       ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId && !inconnu(choisi) ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
       membres: essais.length ? {
         titre: t('ecran.comptoir.pourQui'),

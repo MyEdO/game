@@ -3,7 +3,7 @@ import { memeCleDObjectif } from '../etat';
 import type { Compagnie, Jeu, Objective } from '../etat';
 import type { Combatant } from '../../engine/types';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { IdDeCompagnie } from '../designations';
+import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import { entreeDeNarration } from '../../engine/journal';
 import { noeudsDuLieu, tenantDe } from '../../engine/factions';
 import { ciblesDuGrief, griefsDuMonde } from '../griefs';
@@ -11,6 +11,7 @@ import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
 import { nomDe } from '../../engine/nom';
 import {
   avecLaCompagnie,
+  compagnieDeLaPossession,
   compagnieParId,
   compagniesQuiTiennent,
   detachesDeLaCompagnie,
@@ -22,7 +23,8 @@ import {
   videeParLaMort,
   aDesCaptifs,
 } from '../compagnies';
-import { designeLeLieu } from '../worldMap';
+import { bateauxAQuai } from '../bateauDuVoyage';
+import { designeLeLieu, placeById } from '../worldMap';
 import { garanti } from '../../lib/garanti';
 import { solderCeQuiSEnVa } from '../effets/effets';
 import { reprendreLesDetenus } from '../justiceFlow';
@@ -31,6 +33,7 @@ import { equipeDeTrop, rentrerAuRepaire } from '../equipes';
 import { mandatsOuverts } from '../mandats';
 import { dire } from '../../i18n';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { nombreDHommes } from '../../engine/effectifs';
 import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
@@ -77,13 +80,27 @@ export function daterLesCompagniesLibres(get: Get, set: Set): void {
   }) }));
 }
 
-/** La compagnie pilotée `c` de `s` est-elle oubliée : hors expédition (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
- *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 */
+/** Le profil `profil` arme-t-il ses compagnies d'un navire (`ProfilDeCompagnie.vehicules`) ? PUR. MyEdO/game#8024 */
+export const armeUnNavire = (s: Pick<Jeu, 'profilsDeCompagnie'> & Partial<CatalogueDeLaPartie>, profil: IdDeProfil): boolean =>
+  !!s.profilsDeCompagnie[profil]?.vehicules?.some((v) => entreeDe('vehicles', v, catalogueDu(s))?.ship);
+
+/** La compagnie pilotée `c` de `s`, à un lieu, que son profil arme d'un navire (`armeUnNavire`), n'en a-t-elle plus aucun, ou, à un port (`MapPlace.port`), aucun
+ *  à ce quai (`bateauxAQuai`) ? Jamais tant qu'elle emploie un héros détaché (`detachesDeLaCompagnie`). PUR. MyEdO/game#8024 */
+function sansSonNavire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
+  const lieu = c.position?.lieu;
+  if (lieu === undefined || !c.pilotage || !armeUnNavire(s, c.pilotage.profil) || detachesDeLaCompagnie(s, c.id).length > 0) return false;
+  if (placeById(s.worldMap!, lieu)?.port) return bateauxAQuai(s, c.id).length === 0;
+  return !s.possessions.some((p) => p.nature === 'navire' && !p.destroyed && compagnieDeLaPossession(s, p) === c.id);
+}
+
+/** La compagnie pilotée `c` de `s` est-elle oubliée : un équipage qui a perdu ou laissé derrière lui son navire (`sansSonNavire`), ses hommes repartis chacun de son côté ; ou, hors expédition
+ *  (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
+ *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 ; valeur maison MyEdO/game#8024 */
 function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
   const oubli = s.reglageDuTour!.oubli;
   const depuis = c.pilotage?.libreDepuis;
-  return oubli !== undefined && depuis !== undefined && !c.franche && !c.pilotage!.expedition
-    && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY;
+  return sansSonNavire(s, c) || (oubli !== undefined && depuis !== undefined && !c.franche && !c.pilotage!.expedition
+    && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY);
 }
 
 /** La compagnie `c` de `s`, levée pour un grief (`Compagnie.pilotage.grief`), est-elle rentrée : son grief sans motif

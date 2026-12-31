@@ -5,12 +5,12 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
-import type { Element, Entite, Jauge, Puce } from '../../src/hote/elements';
+import type { Element, Entite, Puce } from '../../src/hote/elements';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
 import { decorDuMarche } from './decorDuMarche';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { gesteDe } from './elementsDeScene';
-import { choixDe, de, ligneDe, texteDe } from './epreuve';
+import { choixDe, courseDe, de, ligneDe, texteDe } from './epreuve';
 import { fenetreDeScene } from './fenetreDeScene';
 import { apercuDe, esc } from './kit';
 import { enLigne } from './pages';
@@ -50,10 +50,6 @@ export function friseDuTrajet(corps: Corps): string {
     reste: reste ? `${reste.valeur} ${reste.libelle} ${MOTS.avant} ${arrivee.nom}` : '',
   }) : '';
 }
-
-type Course = Jauge & { course: NonNullable<Jauge['course']> };
-/** La poursuite que le corps raconte. */
-const courseDe = (corps: Corps): Course | undefined => de(corps, 'jauge').find((j): j is Course => j.course !== undefined);
 
 /** Ce que l'en-tête de la route dit déjà, que la fenêtre tait. */
 const A_L_EN_TETE = /^(scene|voyage|evenement|bord|mer|fleuve|air|vignette|poursuite)\/(?!enjeu$)/;

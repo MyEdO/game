@@ -38,15 +38,15 @@ export function streetFront(atelier: AtelierDeBati, type: string, len: number, s
   } else if (type === 'villas' && len > 6) {
     const w = Math.min(len * 0.73, 5.6);
     box(0, story + 0.19, 0.48, w, 0.196, 1.12, 'stone', 0xd1c1a8);
-    for (const y of [0.31, 1.12, 1.19]) box(0, story + y, 0.98, w, 0.054, 0.064, 'flat', N);
+    for (const y of [0.31, 1.12, 1.19]) box(0, story + y, 0.98, w, 0.054, 0.064, 'iron', N);
     const n = Math.round(w / 0.24);
     for (let k = 0; k <= n; k++) {
       const x = w * (k / n - 0.5);
-      box(x, story + 0.74, 0.98, 0.038, 1, 0.038, 'flat', N);
-      if (k % 2 === 0) cyl(x, story + 1.17, 0.98, 0.061, 0.14, 'flat', G, 0.008, 6);
+      box(x, story + 0.74, 0.98, 0.038, 1, 0.038, 'iron', N);
+      if (k % 2 === 0) cyl(x, story + 1.17, 0.98, 0.061, 0.14, 'iron', G, 0.008, 6);
     }
     for (const s of [-1, 1]) {
-      box((s * w) / 2, story + 1.16, 0.54, 0.07, 0.07, 1, 'flat', N);
+      box((s * w) / 2, story + 1.16, 0.54, 0.07, 0.07, 1, 'iron', N);
       box(s * w * 0.36, story - 0.04, 0.32, 0.38, 0.35, 0.72, 'brick', F);
     }
   } else if (type === 'dawi') {
@@ -56,19 +56,19 @@ export function streetFront(atelier: AtelierDeBati, type: string, len: number, s
       const x = s * (len / 2 - 0.28);
       box(x, y * 0.49, 0.26 - ancrage, 0.38, y, 0.43 + 2 * ancrage, 'stone', 0x8c8275);
       for (let i = 0; i < 3; i++) box(x - s * i * 0.11, y - (etageEnRetrait ? 0.44 : 0.46) + i * 0.18, 0.24, 0.46 + i * 0.23, 0.176, 0.52, 'brick', 0x948878);
-      for (const j of [0.48, y - 0.62]) box(x, j, 0.279, 0.48, 0.083, 0.46, 'flat', 0xab793b);
+      for (const j of [0.48, y - 0.62]) box(x, j, 0.279, 0.48, 0.083, 0.46, 'iron', 0xab793b);
     }
     box(0, y + 0.11, 0.23 - ancrage, len, 0.21, 0.45 + 2 * ancrage, 'oak', 0x5d4834);
     const z = etageEnRetrait ? 0.456 : 0.468;
     for (let x = -len / 2 + 0.34; x < len / 2 - 0.32; x += 0.64)
-      face('flat', 0xac7b42, [[x - 0.117, y + 0.11, z], [x, y + 0.199, z], [x + 0.117, y + 0.11, z], [x, y + 0.022, z]]);
+      face('iron', 0xac7b42, [[x - 0.117, y + 0.11, z], [x, y + 0.199, z], [x + 0.117, y + 0.11, z], [x, y + 0.022, z]]);
   } else if (type === 'quais') {
     for (const x of [-0.38, 0.38]) {
       box(x * len, h * 0.5, 0.135, 0.21, h, 0.39, 'oak', 0x634831);
-      for (let i = 0; i < 3; i++) box(x * len, 0.46 + i * 0.21, 0.156, 0.23, 0.093, 0.438, 'flat', 0x493d32);
+      for (let i = 0; i < 3; i++) box(x * len, 0.46 + i * 0.21, 0.156, 0.23, 0.093, 0.438, 'oak', 0x493d32);
     }
     for (const k of [-1, 1]) box(k * 0.65, story + 1.21, 0.19, 1.27, 2.2, 0.19, 'oak', k < 0 ? 0x62412d : 0x725440);
-    for (const y of [0.45, 2]) box(0, story + y, 0.32, 2.74, 0.117, 0.13, 'flat', N);
+    for (const y of [0.45, 2]) box(0, story + y, 0.32, 2.74, 0.117, 0.13, 'iron', N);
     box(0, story + 0.13, 0.34, 3.01, 0.22, 0.89, 'oak', W);
   } else if (type === 'artisan' && seed % 3 === 1) {
     canvasRoof(atelier, -len * 0.18, story - 0.15, 0.19, Math.min(3.42, len * 0.54), 0.49, 1.35, 5, seed % 2 ? 0x54604c : 0x895543);

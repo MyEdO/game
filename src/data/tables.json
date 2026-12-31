@@ -13678,6 +13678,4995 @@
     ]
   },
   {
+    "id": "incidents-monte",
+    "type": "tables",
+    "kind": "voyage",
+    "moment": "monte",
+    "label": "Incidents de monte",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25,
+      "note": "EDOC 043 l.13"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "route-incident-de-monte"
+      }
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 40,
+        "id": "sangle-cassee",
+        "label": "Sangle cassée",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sangle-cassee",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "8635bbe7b2702de6"
+            }
+          ]
+        },
+        "ops": [],
+        "mount": {
+          "riderTest": {
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "characteristic": "agilite",
+              "difficulty": "complexe"
+            },
+            "fallM": 2
+          },
+          "ridingPenalty": -20
+        }
+      },
+      {
+        "min": 41,
+        "max": 85,
+        "id": "perte-d-un-fer",
+        "label": "Perte d'un fer",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "perte-d-un-fer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a1e13719972fbee8"
+            }
+          ]
+        },
+        "ops": [],
+        "mount": {
+          "riderTest": {
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "characteristic": "agilite",
+              "difficulty": "complexe"
+            },
+            "fallM": 2
+          },
+          "forcedAllure": "pas",
+          "siForcee": {
+            "devient": {
+              "id": "boiteux"
+            }
+          }
+        }
+      },
+      {
+        "min": 86,
+        "max": 98,
+        "id": "boiteux",
+        "label": "Boiteux",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "boiteux",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "91c5d5960e77a2e1"
+            }
+          ]
+        },
+        "ops": [],
+        "mount": {
+          "preventsMount": true,
+          "preventsLoad": true,
+          "halfWalkPace": true,
+          "etapeDePlus": true,
+          "siForcee": {
+            "price": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "blessuresRecues"
+                    },
+                    "op": ">=",
+                    "value": 8
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "route-monture-forcee",
+                          "entryId": "boiteux"
+                        }
+                      },
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "characteristic": "endurance",
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "blessureCritique",
+                            "lieu": "jambe"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "sinon": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "EDOC 043 l.24 fait payer 1d10 Blessures à « toute tentative » de forcer l’animal boiteux, sans dire combien dure une tentative. Valeur maison (2026-12-25, MyEdO/game#7478), révisable : une tentative par jour ; le prix se paie au plus une fois par jour, en route chaque jour où la bête est forcée ou emmenée chargée (le jour de retard de l’Étape n’en est pas un), hors voyage quand le joueur la force."
+      },
+      {
+        "min": 99,
+        "max": 100,
+        "id": "patte-brisee",
+        "label": "Patte (Jambe) brisée",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "patte-jambe-brisee",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "48088e4befde4066"
+            }
+          ]
+        },
+        "ops": [],
+        "mount": {
+          "preventsMount": true,
+          "notHealedByCare": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "problemes-vehicule",
+    "type": "tables",
+    "kind": "voyage",
+    "moment": "vehicule",
+    "label": "Problèmes de véhicule",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 044 l.76"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "route-probleme-vehicule"
+      }
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 50,
+        "id": "incontrolable",
+        "label": "Incontrôlable",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "044",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "incontrolable",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "c5a8f94eccf2fc3f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-incontrolable"
+            },
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "unlessCondition": {
+              "id": "vehicule-incontrolable"
+            }
+          }
+        ],
+        "nonMaitrise": "accident",
+        "nonMaitriseAuPas": "endommage"
+      },
+      {
+        "min": 51,
+        "max": 79,
+        "id": "endommage",
+        "label": "Endommagé",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "044",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "endommage",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4b46677ad691af4f"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-endommage"
+            }
+          }
+        ]
+      },
+      {
+        "min": 80,
+        "max": 95,
+        "id": "casse",
+        "label": "Cassé",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "044",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "casse",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "4b5304512328c74e"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": false,
+            "ignoreAP": true,
+            "min": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            }
+          }
+        ],
+        "plusViteQueLaMarche": "accident",
+        "arrete": true,
+        "victimes": [
+          {
+            "crewTarget": {
+              "stations": [
+                "conduite"
+              ]
+            },
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "fall",
+                      "hauteur": {
+                        "metres": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "crewTarget": {
+              "occupants": "tous"
+            },
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "ignoreTB": true,
+                "ignoreAP": true,
+                "enDegats": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "accident",
+        "label": "Accident",
+        "descRef": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "ch": "044",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "accident",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "aa2015bc670309f9"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "ignoreTB": false,
+            "ignoreAP": true,
+            "min": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            }
+          }
+        ],
+        "arrete": true,
+        "victimes": [
+          {
+            "crewTarget": {
+              "occupants": "tous"
+            },
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "min": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "min": null,
+        "max": null,
+        "id": "renverse",
+        "label": "Renversé",
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "manoeuvre-test-results",
+              "secOcc": 1,
+              "row": "–6 SL or less",
+              "col": "Result",
+              "sum": "df4db470eb0f33c3"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-renverse"
+            }
+          }
+        ],
+        "arrete": true,
+        "victimes": [
+          {
+            "crewTarget": {
+              "occupants": "attelageCompris"
+            },
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "min": 1,
+                "localisationAuHasard": true
+              }
+            ],
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 78,
+          "note": "SWC 05 l.95, l.174"
+        }
+      },
+      {
+        "min": null,
+        "max": null,
+        "id": "arret-en-cahots",
+        "label": "Arrêt en cahots",
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "death-of-draft-animal-table",
+              "secOcc": 1,
+              "row": "–0 to –2 SL",
+              "col": "Result",
+              "sum": "ffc2e09ca7eadf29"
+            }
+          ]
+        },
+        "ops": [],
+        "arrete": true,
+        "victimes": [
+          {
+            "crewTarget": {
+              "occupants": "attelageCompris"
+            },
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "min": 1,
+                "localisationAuHasard": true
+              }
+            ],
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "complexe"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 80,
+          "note": "SWC 05 l.173"
+        }
+      },
+      {
+        "min": null,
+        "max": null,
+        "id": "arret-brusque",
+        "label": "Arrêt brusque",
+        "descRef": {
+          "book": "sea-wardens-of-cothique",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "death-of-draft-animal-table",
+              "secOcc": 1,
+              "row": "+0 to +2 SL",
+              "col": "Result",
+              "sum": "7a3baef45f75ac0b"
+            }
+          ]
+        },
+        "ops": [],
+        "arrete": true,
+        "victimes": [
+          {
+            "crewTarget": {
+              "occupants": "attelageCompris"
+            },
+            "test": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 80,
+          "note": "SWC 05 l.172"
+        }
+      }
+    ]
+  },
+  {
+    "id": "evenements-de-bord",
+    "type": "tables",
+    "kind": "voyage",
+    "moment": "bord",
+    "label": "Événements de bord",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 131,
+      "note": "MDG 79 l.52-74, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 1ère moitié du d100"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "mer-evenement-de-bord"
+      }
+    },
+    "modDeJauge": {
+      "jauge": {
+        "id": "humeur-de-manann"
+      },
+      "lecture": "score"
+    },
+    "borneHauteOuverte": true,
+    "borneBasseOuverte": true,
+    "entries": [
+      {
+        "min": null,
+        "max": -65,
+        "id": "triton",
+        "label": "Triton !",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–65 ou moins",
+              "col": "Événement",
+              "sum": "9313907694614775"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "combatEnMer",
+                "adversaire": {
+                  "id": "triton",
+                  "count": 1
+                },
+                "victoire": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 10
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 5,
+                            "ops": [
+                              {
+                                "op": "jauge",
+                                "jauge": {
+                                  "id": "humeur-de-manann"
+                                },
+                                "delta": {
+                                  "sign": 1,
+                                  "dice": {
+                                    "n": 2,
+                                    "sides": 10
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 6,
+                            "max": 10,
+                            "ops": [
+                              {
+                                "op": "jauge",
+                                "jauge": {
+                                  "id": "humeur-de-manann"
+                                },
+                                "delta": {
+                                  "sign": -1,
+                                  "dice": {
+                                    "n": 2,
+                                    "sides": 10
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -64,
+        "max": -60,
+        "id": "maelstrom",
+        "label": "Maelstrom",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–60 à –64",
+              "col": "Événement",
+              "sum": "e205f301ff781754"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "perilDeMer",
+                "tourbillon": {
+                  "id": "maelstrom"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -59,
+        "max": -54,
+        "id": "puissant-monstre-marin",
+        "label": "Puissant monstre marin",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–54 à –59",
+              "col": "Événement",
+              "sum": "23c17795d0fc872e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 3,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "hydre-d-os",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 5,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "sangsue-des-abysses",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 9,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "gargantuan",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 10,
+                    "max": 10,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "leviathan-noir",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": -53,
+        "max": -50,
+        "id": "ouragan",
+        "label": "Ouragan",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–50 à –53",
+              "col": "Événement",
+              "sum": "ac9cab3701f9b272"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "crewTestType": "affaler",
+            "difficulty": "difficile",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "equipage-affaler-ouragan",
+                "entryId": "ouragan",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "shipCritical",
+                  "localisation": {
+                    "id": "greement"
+                  },
+                  "count": 3
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": -49,
+        "max": -46,
+        "id": "puissant-vortex",
+        "label": "Puissant vortex",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–46 à –49",
+              "col": "Événement",
+              "sum": "2547f244de5c1977"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "perilDeMer",
+                "tourbillon": {
+                  "id": "puissant-vortex"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -45,
+        "max": -44,
+        "id": "nemesis",
+        "label": "Némésis",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–44 à –45",
+              "col": "Événement",
+              "sum": "05109eaeee9f1243"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "La némésis est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique."
+      },
+      {
+        "min": -43,
+        "max": -40,
+        "id": "langskip-skaeling",
+        "label": "Langskip skaeling",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–40 à –43",
+              "col": "Événement",
+              "sum": "7d9a8714234a36b7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "navireHostile",
+                "navire": {
+                  "id": "langskip"
+                },
+                "crew": {
+                  "id": "humain",
+                  "count": 45
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -39,
+        "max": -35,
+        "id": "bateau-endommage",
+        "label": "Bateau endommagé",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–35 à –39",
+              "col": "Événement",
+              "sum": "fa6fa70ddd4a903e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "shipCritical",
+                "localisation": "aleatoire",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -34,
+        "max": -31,
+        "id": "culte-de-la-personnalite",
+        "label": "Culte de la personnalité",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–31 à –34",
+              "col": "Événement",
+              "sum": "413f85d34fa5537a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 3,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "texte": "une opinion politique révolutionnaire comme le nouveau millénarisme (voir page 140 de Middenheim) ou le kloszowskisme (voir page 34 d'Altdorf)"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 6,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "texte": "une entreprise criminelle, comme la contrebande"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 7,
+                    "max": 9,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "texte": "le culte de Stromfels"
+                      }
+                    ]
+                  },
+                  {
+                    "min": 10,
+                    "max": 10,
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "texte": "le culte de Tzeentch"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "texte": "combien d'initiés sensibles à ses paroles il a rassemblés",
+                "count": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -30,
+        "max": -29,
+        "id": "infestation-de-rats-geants",
+        "label": "Infestation de rats géants",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–29 à –30",
+              "col": "Événement",
+              "sum": "88eb846649d10d13"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "infestation",
+                "test": {
+                  "crewTestType": "extermination-nuisibles",
+                  "difficulty": "complexe"
+                },
+                "drCible": 25,
+                "chaqueNuit": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "navire",
+                        "ops": [
+                          {
+                            "op": "cargaison",
+                            "perdueEnc": {
+                              "dice": {
+                                "n": 3,
+                                "sides": 10
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "membreAuHasard",
+                        "ops": [
+                          {
+                            "op": "rollTable",
+                            "die": {
+                              "n": 1,
+                              "sides": 100
+                            },
+                            "entries": [
+                              {
+                                "min": 1,
+                                "max": 30,
+                                "ops": [
+                                  {
+                                    "op": "exposeDisease",
+                                    "disease": {
+                                      "id": "fievre-du-rongeur"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "min": 31,
+                                "max": 100,
+                                "ops": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "surDRNegatif": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "membreAuHasard",
+                    "ops": [
+                      {
+                        "op": "attaquesSubies",
+                        "assaillant": {
+                          "statblock": {
+                            "type": "statblock",
+                            "label": "Rats géants",
+                            "char": {
+                              "capacite-de-combat": 35
+                            },
+                            "traits": [
+                              {
+                                "id": "arme",
+                                "value": 5
+                              },
+                              {
+                                "id": "taille",
+                                "arg": "petite",
+                                "source": {
+                                  "book": "livre-de-base",
+                                  "page": 342,
+                                  "note": "LDB 85 l.351"
+                                }
+                              },
+                              {
+                                "id": "maladie",
+                                "arg": "fievre-du-rongeur"
+                              }
+                            ]
+                          }
+                        },
+                        "count": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -28,
+        "max": -24,
+        "id": "monstre-marin",
+        "label": "Monstre marin",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–24 à –28",
+              "col": "Événement",
+              "sum": "1461dde5e903d0a2"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 3,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "kharibde",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 4,
+                    "max": 5,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "anguille-macheprise",
+                          "count": 1,
+                          "optionals": [
+                            {
+                              "id": "nuee"
+                            }
+                          ]
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 6,
+                    "max": 9,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "syrene-bleue",
+                          "count": 3
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  },
+                  {
+                    "min": 10,
+                    "max": 10,
+                    "ops": [
+                      {
+                        "op": "combatEnMer",
+                        "adversaire": {
+                          "id": "wyrm-des-mers",
+                          "count": 1
+                        },
+                        "repousseAPct": 50
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": -23,
+        "max": -19,
+        "id": "penurie-de-nourriture",
+        "label": "Pénurie de nourriture",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–19 à –23",
+              "col": "Événement",
+              "sum": "5c67457a4ed554d1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "provisions",
+                "gateesPct": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -18,
+        "max": -11,
+        "id": "cogue-pirate",
+        "label": "Cogue pirate",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–11 à –18",
+              "col": "Événement",
+              "sum": "b353a9b935801534"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "navireHostile",
+                "navire": {
+                  "id": "cogue"
+                },
+                "crew": {
+                  "id": "humain",
+                  "count": 25
+                },
+                "chef": {
+                  "id": "jaego-roth"
+                },
+                "grandsCanons": 6,
+                "exigence": "fouille",
+                "tributLivre": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "regle",
+                    "rule": {
+                      "id": "mer-moral-deplaisir-de-manann-au-tribut"
+                    },
+                    "value": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "jauge",
+                          "jauge": {
+                            "id": "moral-d-equipage"
+                          },
+                          "facteur": {
+                            "id": "deplaisir-de-manann"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -10,
+        "max": -6,
+        "id": "infestation-de-rats",
+        "label": "Infestation de rats",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–6 à –10",
+              "col": "Événement",
+              "sum": "c6ef23b69bc55d37"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "infestation",
+                "test": {
+                  "crewTestType": "extermination-nuisibles",
+                  "difficulty": "intermediaire"
+                },
+                "drCible": 10,
+                "chaqueNuit": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "navire",
+                        "ops": [
+                          {
+                            "op": "cargaison",
+                            "perdueEnc": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "membreAuHasard",
+                        "ops": [
+                          {
+                            "op": "rollTable",
+                            "die": {
+                              "n": 1,
+                              "sides": 100
+                            },
+                            "entries": [
+                              {
+                                "min": 1,
+                                "max": 15,
+                                "ops": [
+                                  {
+                                    "op": "exposeDisease",
+                                    "disease": {
+                                      "id": "fievre-du-rongeur"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "min": 16,
+                                "max": 100,
+                                "ops": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "surDRNegatif": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "membreAuHasard",
+                    "ops": [
+                      {
+                        "op": "attaquesSubies",
+                        "assaillant": {
+                          "statblock": {
+                            "type": "statblock",
+                            "label": "Rats",
+                            "char": {
+                              "capacite-de-combat": 25
+                            },
+                            "traits": [
+                              {
+                                "id": "arme",
+                                "value": 4
+                              },
+                              {
+                                "id": "taille",
+                                "arg": "tresPetite",
+                                "maison": "rat ordinaire entre souris (Minuscule) et chat (Très petite), plus petit que le rat géant (Petite), LDB 85 l.348-351 ; MDG 15 ne donne pas la Taille"
+                              }
+                            ]
+                          }
+                        },
+                        "count": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": -5,
+        "max": -1,
+        "id": "figure-de-proue-prophetique",
+        "label": "Figure de proue prophétique",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–01 à –05",
+              "col": "Événement",
+              "sum": "95ba4c1d4adc0efa"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "moral-d-equipage"
+                },
+                "delta": {
+                  "sign": -1,
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 0,
+        "max": 5,
+        "id": "collision-soudaine",
+        "label": "Collision soudaine",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "00 à 05",
+              "col": "Événement",
+              "sum": "f0337e61e474a65a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "perilDeMer",
+                "collision": {
+                  "id": "rocher"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 9,
+        "id": "infestation-de-crabes-boxeurs",
+        "label": "Infestation de crabes boxeurs",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "06 à 09",
+              "col": "Événement",
+              "sum": "5240cde79cb0a8c6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "navireMod",
+                "m": -1,
+                "manDR": -1,
+                "jusqua": "carenage"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 18,
+        "id": "calme-plat",
+        "label": "Calme plat",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "10 à 18",
+              "col": "Événement",
+              "sum": "96a62cd434adb959"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "vent": {
+                    "id": "calme-plat"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 19,
+        "max": 23,
+        "id": "vaisseau-fantome-litteralement",
+        "label": "Vaisseau fantôme (littéralement)",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "19 à 23",
+              "col": "Événement",
+              "sum": "1d4b6542b3d7a2e5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Changer de cap",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "navireMod",
+                      "m": -2,
+                      "jusqua": {
+                        "jours": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "moral-d-equipage"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 24,
+        "max": 27,
+        "id": "vaisseau-de-pestiferes",
+        "label": "Vaisseau de pestiférés",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "24 à 27",
+              "col": "Événement",
+              "sum": "9ee8e94472f6cea5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Aborder la cogue",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "cargaison",
+                          "enc": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        {
+                          "op": "provisions",
+                          "rations": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 100
+                            }
+                          },
+                          "vivre": {
+                            "id": "ration-biscuits-de-mer"
+                          }
+                        },
+                        {
+                          "op": "provisions",
+                          "eauTonneaux": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 3,
+                                    "sides": 10
+                                  }
+                                },
+                                "facteur": 240
+                              }
+                            }
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": {
+                        "volontaires": "Monter à bord"
+                      },
+                      "ops": [
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "peste-noire"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Une caisse = 1 Enc (MDG 54 l.37 ne la chiffre pas) ; monter à bord : « non » par défaut ; le butin s'embarque sans volontaire (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 28,
+        "max": 30,
+        "id": "vents-inhabituels",
+        "label": "Vents inhabituels",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "28 à 30",
+              "col": "Événement",
+              "sum": "6c199ea62e385b33"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ventInverse": true
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 31,
+        "max": 37,
+        "id": "presage-divin-albatros",
+        "label": "Présage divin",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "31 à 37",
+              "col": "Événement",
+              "sum": "d6de1044c25aacf1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "beni",
+            "spec": "manann"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "priere"
+              },
+              "difficulty": "complexe",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "mer-priere-manann",
+                  "entryId": "presage-divin-albatros",
+                  "entryCategory": "effectTableRows"
+                }
+              },
+              "when": {
+                "kind": "talent",
+                "id": "beni",
+                "spec": "manann"
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "humeur-de-manann"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "moral-d-equipage"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "jauge",
+                  "jauge": {
+                    "id": "humeur-de-manann"
+                  },
+                  "delta": {
+                    "sign": -1,
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  }
+                },
+                {
+                  "op": "jauge",
+                  "jauge": {
+                    "id": "moral-d-equipage"
+                  },
+                  "delta": {
+                    "sign": -1,
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 38,
+        "max": 43,
+        "id": "bruine",
+        "label": "Bruine",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "38 à 43",
+              "col": "Événement",
+              "sum": "577d0966e085b4ad"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "visibilite": {
+                    "id": "brume"
+                  },
+                  "precipitations": {
+                    "id": "legeres"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 44,
+        "max": 47,
+        "id": "usure",
+        "label": "Usure",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "44 à 47",
+              "col": "Événement",
+              "sum": "e91b1e30e9f31b5b"
+            }
+          ]
+        },
+        "ops": [],
+        "infligeUsure": true,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 48,
+        "max": 80,
+        "id": "navigation-ordinaire",
+        "label": "Navigation ordinaire",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "48 à 80",
+              "col": "Événement",
+              "sum": "af8befc1c0c623c8"
+            }
+          ]
+        },
+        "ops": [],
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 81,
+        "max": 84,
+        "id": "message-dans-une-bouteille",
+        "label": "Message dans une bouteille",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "81 à 84",
+              "col": "Événement",
+              "sum": "400fb93bc7039b78"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Secourir le naufragé",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "equipage",
+                      "delta": 1,
+                      "role": {
+                        "id": "vigie"
+                      },
+                      "sansSolde": {
+                        "ans": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Le naufragé sert dès son sauvetage, MDG 79 l.81 ne chiffrant pas son rétablissement ; au terme de l'an sans paie, il rejoint l'équipage pour une paie normale, déduit de MDG 79 l.85. Marin → vigie (profil « Marin », MDG 77 l.33). #2853",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 85,
+        "max": 88,
+        "id": "autres-voyageurs",
+        "label": "Autres voyageurs",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "85 à 88",
+              "col": "Événement",
+              "sum": "7d38881030a1d7f5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Laisser le navire approcher",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "marcheDuPort",
+                      "demande": 2,
+                      "jours": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10,
+                          "plus": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "navireMod",
+                      "evite": [
+                        "iceberg",
+                        "debris-marins",
+                        "rocher",
+                        "bas-fonds"
+                      ],
+                      "jusqua": {
+                        "jours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "MDG 79 l.82 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.177), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.92), car un péril se heurte PENDANT un événement de bord ; aucun étal ne s'ouvre en mer, le livre ne disant ni ce qui se vend ni à quel prix, et la menace n'est pas jouée (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 89,
+        "max": 95,
+        "id": "debris-marins",
+        "label": "Débris marins",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "89 à 95",
+              "col": "Événement",
+              "sum": "f25116899f9e90d4"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Repêcher les caisses",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 100
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 96,
+        "max": 98,
+        "id": "rafale-de-ghyran",
+        "label": "Rafale de Ghyran",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "96 à 98",
+              "col": "Événement",
+              "sum": "fcf7ded84e90ecf1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "pendantJours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "focalisation",
+                  "spec": "vie"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "guerison"
+                },
+                "bonus": 2
+              },
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "resistance"
+                },
+                "bonus": 2
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 99,
+        "max": 102,
+        "id": "canot-de-sauvetage",
+        "label": "Canot de sauvetage",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "99 à 102",
+              "col": "Événement",
+              "sum": "923c873c9b67429f"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Recueillir les rescapés",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 3,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 2,
+                              "role": {
+                                "id": "vigie"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 4,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "vigie"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 7,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "navigateur"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 8,
+                          "max": 8,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "cuisinier"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 9,
+                          "max": 9,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "chirurgien"
+                              },
+                              "sansSolde": "jusquAuPort"
+                            }
+                          ]
+                        },
+                        {
+                          "min": 10,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "narrative",
+                              "texte": "un chat de navire"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Chaque rescapé entre à un rôle dont le profil est le sien (MDG 77 l.33, l.59, l.72, l.85) : Nautonier → cuisinier, Médecin de bord → chirurgien ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; le chat est narratif (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 103,
+        "max": 109,
+        "id": "beau-temps",
+        "label": "Beau temps",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "103 à 109",
+              "col": "Événement",
+              "sum": "70c6a0e483bc2929"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "temperature": {
+                    "id": "mediane"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 110,
+        "max": 115,
+        "id": "bonne-humeur",
+        "label": "Bonne humeur",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "110 à 115",
+              "col": "Événement",
+              "sum": "6d52454691e047df"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "moral-d-equipage"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 116,
+        "max": 120,
+        "id": "ile-inconnue",
+        "label": "Île inconnue",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "116 à 120",
+              "col": "Événement",
+              "sum": "3411baaaf848dd63"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Accoster sur l’île",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "provisions",
+                      "eauTonneaux": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    {
+                      "op": "provisions",
+                      "jours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "vivre": {
+                        "id": "nourriture-courses-journee"
+                      }
+                    },
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 2,
+                          "ops": [
+                            {
+                              "op": "perilDeMer",
+                              "collision": {
+                                "id": "bas-fonds"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 3,
+                          "max": 10,
+                          "ops": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "MDG 79 l.88 ne chiffre ni l'eau, ni les vivres, ni les dangers : 2d10 tonneaux (l.75), 1d10 jours de vivres (l.95), les bas-fonds heurtés sur 1-2 au d10 (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 121,
+        "max": 125,
+        "id": "vaisseau-fantome-figurativement",
+        "label": "Vaisseau fantôme (figurativement)",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "121 à 125",
+              "col": "Événement",
+              "sum": "cbb1d55ef8b0d007"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Monter à bord",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 100
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 126,
+        "max": 130,
+        "id": "ciel-degage",
+        "label": "Ciel dégagé",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "126 à 130",
+              "col": "Événement",
+              "sum": "cafdede440ad4c4b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "visibilite": {
+                    "id": "degage"
+                  },
+                  "precipitations": {
+                    "id": "aucune"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 131,
+        "max": 134,
+        "id": "vents-favorables",
+        "label": "Vents favorables",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "131 à 134",
+              "col": "Événement",
+              "sum": "99cb3f8d3242aa4a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "navireMod",
+                "m": 1,
+                "jusqua": "evenementDeBord"
+              }
+            ]
+          }
+        },
+        "maison": "MDG 15 ne borne pas la durée : jusqu'au prochain événement de bord (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 135,
+        "max": 140,
+        "id": "marsouin-amical",
+        "label": "Marsouin amical",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "135 à 140",
+              "col": "Événement",
+              "sum": "b03a7b28979cd675"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "navireMod",
+                "evite": [
+                  "rocher",
+                  "bas-fonds"
+                ],
+                "jusqua": {
+                  "jours": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Les périls écartés sont Rocher et Bas-fonds (MDG 67 l.29-35), Collision soudaine comprise, pendant 1d10 jours (consigne utilisateur 2026-11-07).",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 141,
+        "max": 145,
+        "id": "presage-divin-feu-bleu",
+        "label": "Présage divin",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "141 à 145",
+              "col": "Événement",
+              "sum": "d56f02f8d7ea9cb7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "beni",
+            "spec": "manann"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "priere"
+              },
+              "difficulty": "complexe",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "mer-priere-manann",
+                  "entryId": "presage-divin-feu-bleu",
+                  "entryCategory": "effectTableRows"
+                }
+              },
+              "when": {
+                "kind": "talent",
+                "id": "beni",
+                "spec": "manann"
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "humeur-de-manann"
+                    },
+                    "delta": {
+                      "sign": 1,
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "moral-d-equipage"
+                    },
+                    "delta": {
+                      "sign": 1,
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 146,
+        "max": 149,
+        "id": "chance-du-navigateur",
+        "label": "Chance du navigateur",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "146 à 149",
+              "col": "Événement",
+              "sum": "5a3ee9e92a30f9c4"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": {
+              "role": {
+                "id": "capitaine"
+              }
+            },
+            "pendantJours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "grantTalent",
+                "talent": {
+                  "id": "chanceux"
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      },
+      {
+        "min": 150,
+        "max": null,
+        "id": "manne-de-manann",
+        "label": "Manne de Manann",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "150 ou plus",
+              "col": "Événement",
+              "sum": "b1812a7b3ecf7cfe"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "provisions",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "vivre": {
+                  "id": "nourriture-courses-journee"
+                }
+              },
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "moral-d-equipage"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 132,
+          "note": "MDG 79 l.75-95, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mer-evenement-de-port",
+    "type": "tables",
+    "kind": "voyage",
+    "moment": "escale",
+    "label": "Événements d’escale dans un port",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 133,
+      "note": "MDG 79 l.158-181, « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT"
+    },
+    "die": {
+      "n": 2,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "mer-evenement-de-port"
+      }
+    },
+    "modDeJauge": {
+      "jauge": {
+        "id": "humeur-de-manann"
+      },
+      "lecture": "signe"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "embrigadement",
+        "label": "Embrigadement",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Événement",
+              "sum": "2b7ad0749132a94d"
+            }
+          ]
+        },
+        "ops": [],
+        "relache": true,
+        "liaisonEquipage": "enleves",
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "navire",
+                "ops": [
+                  {
+                    "op": "equipage",
+                    "delta": {
+                      "times": {
+                        "of": {
+                          "tire": "enleves",
+                          "de": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        "facteur": -1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Tenter de récupérer l’équipage enlevé",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Oui",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "ragot"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "mer-embrigadement-ragot",
+                          "entryId": "embrigadement",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "choix",
+                      "invite": "Comment récupérer l’équipage enlevé ?",
+                      "options": [
+                        {
+                          "id": "rancon",
+                          "label": "Payer la rançon",
+                          "price": {
+                            "montant": {
+                              "brass": {
+                                "tire": "rancon",
+                                "de": {
+                                  "times": {
+                                    "of": {
+                                      "dice": {
+                                        "n": 2,
+                                        "sides": 10
+                                      }
+                                    },
+                                    "facteur": 240
+                                  }
+                                }
+                              }
+                            },
+                            "payeur": "groupe"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "navire",
+                              "ops": [
+                                {
+                                  "op": "equipage",
+                                  "delta": {
+                                    "tire": "enleves"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "discretion",
+                          "label": "Les libérer en douce",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "discretion"
+                              },
+                              "difficulty": "complexe",
+                              "stake": {
+                                "key": {
+                                  "dataset": "voyage",
+                                  "kind": "mer-embrigadement-discretion",
+                                  "entryId": "embrigadement",
+                                  "entryCategory": "effectTableRows"
+                                }
+                              }
+                            },
+                            "reussite": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "navire",
+                                "ops": [
+                                  {
+                                    "op": "equipage",
+                                    "delta": {
+                                      "tire": "enleves"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "navire",
+                                "ops": [
+                                  {
+                                    "op": "equipage",
+                                    "delta": {
+                                      "times": {
+                                        "of": {
+                                          "dice": {
+                                            "n": 1,
+                                            "sides": 10
+                                          }
+                                        },
+                                        "facteur": -1
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "non",
+                          "label": "Renoncer"
+                        }
+                      ]
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "navire",
+                        "ops": [
+                          {
+                            "op": "equipage",
+                            "delta": {
+                              "times": {
+                                "of": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                "facteur": -1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Non"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "pretre-de-manann",
+        "label": "Prêtre de Manann",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Événement",
+              "sum": "3486771f2e5cab02"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Payer la bénédiction",
+          "icon": "foi/trident",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": {
+                    "tire": "benediction",
+                    "de": {
+                      "sum": [
+                        {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "facteur": 240
+                          }
+                        },
+                        {
+                          "times": {
+                            "of": {
+                              "tailleDuNavire": true
+                            },
+                            "facteur": 12
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "payeur": "groupe"
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "humeur-de-manann"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 4,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "controle-a-quai",
+        "label": "Contrôle à quai",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Événement",
+              "sum": "feca83c87396a103"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "subornation"
+            },
+            "difficulty": "difficile",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "mer-controle-subornation",
+                "entryId": "controle-a-quai",
+                "entryCategory": "effectTableRows"
+              }
+            },
+            "contexte": "potDeVin"
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Comment passer le contrôle ?",
+            "options": [
+              {
+                "id": "potDeVin",
+                "label": "Verser le pot-de-vin",
+                "price": {
+                  "montant": {
+                    "brass": {
+                      "tire": "potDeVin",
+                      "de": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "facteur": 240
+                        }
+                      }
+                    }
+                  },
+                  "payeur": "groupe",
+                  "potDeVin": true
+                }
+              },
+              {
+                "id": "droits",
+                "label": "Payer les droits de douane",
+                "price": {
+                  "montant": {
+                    "brass": {
+                      "parTranche": 10,
+                      "of": {
+                        "valeurCargaison": true
+                      }
+                    }
+                  },
+                  "payeur": "groupe"
+                }
+              },
+              {
+                "id": "non",
+                "label": "Laisser saisir la cargaison",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "cargaison",
+                        "perduePct": 100
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "choix",
+            "invite": "Payer les droits de douane",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "price": {
+                  "montant": {
+                    "brass": {
+                      "parTranche": 10,
+                      "of": {
+                        "valeurCargaison": true
+                      }
+                    }
+                  },
+                  "payeur": "groupe"
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "cargaison",
+                        "perduePct": 100
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Toute la cargaison est déclarée, aucune règle ne disant comment la cacher (l.247) ; les droits de 10 % s'arrondissent à l'inférieur (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "tempete",
+        "label": "Tempête",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Événement",
+              "sum": "c509d743748331f6"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "visibilite": {
+                    "id": "brouillard"
+                  },
+                  "precipitations": {
+                    "id": "abondantes"
+                  },
+                  "vent": {
+                    "id": "vent-violent"
+                  }
+                },
+                "aggravation": {
+                  "de": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "seuil": 8,
+                  "meteo": {
+                    "vent": {
+                      "id": "violente-tempete"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "port-desert",
+        "label": "Port désert",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Événement",
+              "sum": "1656207b8910b464"
+            }
+          ]
+        },
+        "ops": [],
+        "taillePortMax": 2,
+        "consequence": {
+          "kind": "choix",
+          "invite": "Fouiller le port",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "provisions",
+                      "jours": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "vivre": {
+                        "id": "ration-nourriture-preservee"
+                      }
+                    },
+                    {
+                      "op": "cargaison",
+                      "enc": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 100
+                        }
+                      }
+                    },
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "moral-d-equipage"
+                      },
+                      "delta": {
+                        "sign": -1,
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Le butin : 1d10 jours de vivres (l.235), de la nourriture préservée (l.249 ne type pas les provisions), et 1d100 Enc de cargaison (l.209) (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "gangs-des-quais",
+        "label": "Gangs des quais",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Événement",
+              "sum": "4189e1b500259168"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "cargaison",
+                "perteAuDechargement": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "la-tache-noire",
+        "label": "La tache noire",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Événement",
+              "sum": "e5e22426abef7061"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Le capitaine ennemi est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique."
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "penuries",
+        "label": "Pénuries",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Événement",
+              "sum": "7978799ac6bdecf9"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "marcheDuPort",
+                "colonnes": "penurie"
+              }
+            ]
+          }
+        },
+        "maison": "MDG 79 l.171 ne borne pas la pénurie : elle dure jusqu'au départ du navire. La cargaison de commerce (MDG 81 l.15), tirée de la colonne Production, n'est pas en vente ; le port garde sa mention Commerce pour la vente (l.53-84) (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 9,
+        "max": 12,
+        "id": "pas-d-evenement",
+        "label": "Pas d'événement",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "9 à 12",
+              "col": "Événement",
+              "sum": "42d0d1b72c4a00c4"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 13,
+        "max": 13,
+        "id": "constructeur-de-navires-itinerant",
+        "label": "Constructeur de navires itinérant",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "13",
+              "col": "Événement",
+              "sum": "db4d0b8a1c026caf"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "constructeurDEscale",
+                "value": 68,
+                "duration": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Le constructeur répare à son meilleur Métier, Constructeur de navires 68 contre Charpentier 72 − 10 (MDG 69 l.5) ; les 1d10 jours de la réparation se tirent à l'escale, et l'installation d'une Amélioration reste immédiate (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 14,
+        "max": 14,
+        "id": "trop-beau-pour-etre-vrai",
+        "label": "Trop beau pour être vrai ?",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "14",
+              "col": "Événement",
+              "sum": "9f0ef5756420b66a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "marcheDuPort",
+                "offre": {
+                  "enc": 500,
+                  "remisePct": 50
+                }
+              }
+            ]
+          }
+        },
+        "maison": "MDG 79 l.174 : l'offre vaut jusqu'au départ du navire ; le Marchandage s'applique au prix remisé ; tant qu'il reste du lot, il tient la place de l'offre ordinaire de la même cargaison, une offre par cargaison à l'étal ; l'invitation à quitter le port n'est pas jouée (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 15,
+        "max": 15,
+        "id": "beau-temps-au-port",
+        "label": "Beau temps",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "15",
+              "col": "Événement",
+              "sum": "c9a4f32fa015b0b8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "meteoImposee",
+                "jours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "meteo": {
+                  "visibilite": {
+                    "id": "degage"
+                  },
+                  "precipitations": {
+                    "id": "aucune"
+                  },
+                  "temperature": {
+                    "id": "mediane"
+                  },
+                  "vent": {
+                    "id": "brise-fraiche"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 16,
+        "max": 16,
+        "id": "passager-clandestin",
+        "label": "Passager clandestin",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "16",
+              "col": "Événement",
+              "sum": "027f14019181733c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "complexe",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "mer-passager-clandestin",
+                "entryId": "passager-clandestin",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Garder le passager à bord",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "die": {
+                          "n": 1,
+                          "sides": 10
+                        },
+                        "entries": [
+                          {
+                            "min": 1,
+                            "max": 3,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "mousse"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 4,
+                            "max": 6,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "vigie"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 7,
+                            "max": 7,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "artilleur"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 8,
+                            "max": 8,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "cuisinier"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 9,
+                            "max": 9,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "chirurgien"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "min": 10,
+                            "max": 10,
+                            "ops": [
+                              {
+                                "op": "equipage",
+                                "delta": 1,
+                                "role": {
+                                  "id": "navigateur"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
+              }
+            ]
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "texte": "vous découvrez sa présence"
+                    },
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 3,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "mousse"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 4,
+                          "max": 6,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "vigie"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 7,
+                          "max": 7,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "artilleur"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 8,
+                          "max": 8,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "cuisinier"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 9,
+                          "max": 9,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "chirurgien"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "min": 10,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "equipage",
+                              "delta": 1,
+                              "role": {
+                                "id": "navigateur"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Chacun entre au rôle dont le profil est le sien (MDG 77 l.22, l.33, l.46, l.59, l.72, l.85) : Mousse → mousse, Nautonier → cuisinier, Médecin de bord → chirurgien, Mercenaire expérimenté → artilleur ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; les 1d10 jours du passager non repéré courent depuis l'escale (consigne utilisateur 2026-11-07)."
+      },
+      {
+        "min": 17,
+        "max": 17,
+        "id": "rumeurs-commerciales",
+        "label": "Rumeurs commerciales",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "17",
+              "col": "Événement",
+              "sum": "736864e832a5ea45"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "mer-rumeurs-commerciales",
+                "entryId": "rumeurs-commerciales",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "marcheDuPort",
+                  "demande": 2,
+                  "jours": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10,
+                      "plus": 10
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "min": 18,
+        "max": 18,
+        "id": "fete-de-manann",
+        "label": "Fête de Manann",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "18",
+              "col": "Événement",
+              "sum": "9a618d47437deb32"
+            }
+          ]
+        },
+        "ops": [],
+        "relache": true,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "humeur-de-manann"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 2,
+                    "sides": 10
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 19,
+        "max": 19,
+        "id": "offre-de-mission",
+        "label": "Offre de mission",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Événement",
+              "sum": "9336f5e4990ce997"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Accepter le colis",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "commission",
+                      "montant": {
+                        "brass": 48000
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "Le port de livraison est tiré parmi les ports de la carte hors l'escale, et le colis n'a ni Encombrement ni autre mécanique."
+      },
+      {
+        "min": 20,
+        "max": 20,
+        "id": "bonne-peche",
+        "label": "Bonne pêche",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Événement",
+              "sum": "a249f604b986caa1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "rationsDEscale",
+                "montant": {
+                  "brass": 3
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 21,
+        "max": 21,
+        "id": "saturation-de-produits",
+        "label": "Saturation de produits",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "79",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "21",
+              "col": "Événement",
+              "sum": "6d8902b487243275"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "marcheDuPort",
+                "colonnes": "saturation"
+              }
+            ]
+          }
+        },
+        "maison": "MDG 79 l.181 ne borne pas la saturation : elle dure jusqu'au départ du navire ; la mention Commerce n'est pas une marchandise et reste en Production (consigne utilisateur 2026-11-07)."
+      }
+    ]
+  },
+  {
+    "id": "mer-voyage-rapide",
+    "type": "tables",
+    "kind": "voyage",
+    "moment": "rapide",
+    "label": "Voyage rapide",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 128,
+      "note": "MDG 78 l.30-37, « Longs voyages » — table VOYAGE RAPIDE"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "equipage-voyage-rapide"
+      }
+    },
+    "modDeJauge": {
+      "jauge": {
+        "id": "humeur-de-manann"
+      },
+      "lecture": "dizaine"
+    },
+    "borneHauteOuverte": true,
+    "borneBasseOuverte": true,
+    "entries": [
+      {
+        "min": null,
+        "max": 0,
+        "id": "desastreux",
+        "label": "Voyage désastreux",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "0 ou moins",
+              "col": "Effet",
+              "sum": "22596944cc54f6c5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "equipage",
+                "perdusPct": 50
+              },
+              {
+                "op": "cargaison",
+                "perduePct": 75
+              },
+              {
+                "op": "wounds",
+                "amount": {
+                  "parTranche": 4,
+                  "of": {
+                    "times": {
+                      "of": {
+                        "blessuresMax": true
+                      },
+                      "facteur": 3
+                    }
+                  }
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "shipCritical",
+                "localisation": "aleatoire",
+                "count": 3,
+                "equipageEpargne": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 1,
+        "max": 2,
+        "id": "ereintant",
+        "label": "Voyage éreintant",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "1 à 2",
+              "col": "Effet",
+              "sum": "edb1320b5da18216"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "equipage",
+                "perdusPct": 20
+              },
+              {
+                "op": "cargaison",
+                "perduePct": 50
+              },
+              {
+                "op": "wounds",
+                "amount": {
+                  "parTranche": 2,
+                  "of": {
+                    "blessuresMax": true
+                  }
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "shipCritical",
+                "localisation": "aleatoire",
+                "count": 2,
+                "equipageEpargne": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 5,
+        "id": "difficile",
+        "label": "Voyage difficile",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "3 à 5",
+              "col": "Effet",
+              "sum": "5cf018baa9af6883"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "equipage",
+                "perdusPct": 10
+              },
+              {
+                "op": "cargaison",
+                "perduePct": 25
+              },
+              {
+                "op": "wounds",
+                "amount": {
+                  "parTranche": 4,
+                  "of": {
+                    "blessuresMax": true
+                  }
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "shipCritical",
+                "localisation": "aleatoire",
+                "count": 1,
+                "equipageEpargne": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 9,
+        "id": "sans-encombre",
+        "label": "Voyage sans encombre",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "6 à 9",
+              "col": "Effet",
+              "sum": "99f0b4cbef378bd2"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "navire",
+            "ops": [
+              {
+                "op": "cargaison",
+                "perduePct": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": null,
+        "id": "parfait",
+        "label": "Voyage parfait",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "78",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "10 ou plus",
+              "col": "Effet",
+              "sum": "448cdabfe240408c"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "rencontres-de-route",
     "type": "tables",
     "kind": "tiree",
@@ -17256,43 +22245,92 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "characteristic": "initiative",
-            "difficulty": "intermediaire",
-            "chacun": "pourSoi",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-greement-arrache",
-                "entryId": "greement-arrache",
-                "entryCategory": "effectTableRows"
-              }
-            },
-            "contexte": "rencontreDExpedition"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
           },
-          "reussite": {
+          "alors": {
             "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 5,
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "min": 1,
-                  "localisationAuHasard": true
+            "etapes": [
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "initiative",
+                  "difficulty": "intermediaire",
+                  "chacun": "pourSoi",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-greement-arrache",
+                      "entryId": "greement-arrache",
+                      "entryCategory": "effectTableRows"
+                    }
+                  },
+                  "contexte": "rencontreDExpedition"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 5,
+                        "ignoreTB": false,
+                        "ignoreAP": false,
+                        "min": 1,
+                        "localisationAuHasard": true
+                      }
+                    ]
+                  }
                 }
-              ]
-            }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "bateau",
+                  "possede": true
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "navire",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "greement-arrache"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "etapes",
+                        "n": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "maison": "« Travel aboard the boat is impossible until the damage is repaired » (Lustria 83 l.139) : chaque Étape commencée sans l’avoir réparé est perdue ; faute de charpentier, ou s’il échoue, la compagnie en perd une à bricoler, et le gréement lâche de nouveau au bout de l’expédition. Le passeur répare le sien en une Étape. Une barque sans voile n’a pas de gréement. Valeurs maison révisables. MyEdO/game#6516"
       },
       {
         "min": 2,
@@ -17314,7 +22352,30 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "navire",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "gouvernail-brise"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 3,
@@ -17337,7 +22398,52 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "membreAuHasard",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 5,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1,
+                      "localisationAuHasard": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "rame-brisee"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       },
       {
         "min": 4,
@@ -17361,38 +22467,29 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "ramer"
-            },
-            "difficulty": "intermediaire",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-hauts-fonds-traitres",
-                "entryId": "hauts-fonds-traitres",
-                "entryCategory": "effectTableRows"
-              }
-            },
-            "contexte": "rencontreDExpedition"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
+          "alors": {
             "kind": "test",
             "test": {
               "skill": {
-                "id": "resistance"
+                "id": "ramer"
               },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "voile"
+                  }
+                }
+              ],
               "difficulty": "intermediaire",
-              "chacun": "pourSoi",
               "stake": {
                 "key": {
                   "dataset": "voyage",
-                  "kind": "etape-rencontre-barque-echouee",
+                  "kind": "etape-rencontre-hauts-fonds-traitres",
                   "entryId": "hauts-fonds-traitres",
                   "entryCategory": "effectTableRows"
                 }
@@ -17404,24 +22501,164 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    },
-                    "value": 1
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 12,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "pourSoi",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-barque-echouee",
+                        "entryId": "hauts-fonds-traitres",
+                        "entryCategory": "effectTableRows"
+                      }
+                    },
+                    "contexte": "rencontreDExpedition"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "ramer"
+              },
+              "difficulty": "intermediaire",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-hauts-fonds-traitres",
+                  "entryId": "hauts-fonds-traitres",
+                  "entryCategory": "effectTableRows"
+                }
+              },
+              "contexte": "rencontreDExpedition"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 12,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "pourSoi",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-barque-echouee",
+                        "entryId": "hauts-fonds-traitres",
+                        "entryCategory": "effectTableRows"
+                      }
+                    },
+                    "contexte": "rencontreDExpedition"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           }
         },
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
       },
       {
         "min": 5,
@@ -17443,7 +22680,104 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "bateau",
+              "voile": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "voile"
+                    }
+                  }
+                ],
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-rapides-de-la-riviere",
+                    "entryId": "rapides-de-la-riviere",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 15,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-rapides-de-la-riviere",
+                    "entryId": "rapides-de-la-riviere",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "navire",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 15,
+                      "ignoreTB": false,
+                      "ignoreAP": false,
+                      "min": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
       },
       {
         "min": 6,
@@ -17467,45 +22801,53 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "esquive"
-            },
-            "difficulty": "intermediaire",
-            "chacun": "pourSoi",
-            "stake": {
-              "key": {
-                "dataset": "voyage",
-                "kind": "etape-rencontre-bome-folle",
-                "entryId": "bome-folle",
-                "entryCategory": "effectTableRows"
-              }
-            },
-            "contexte": "rencontreDExpedition"
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "voile": true
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 5,
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "min": 1,
-                  "localisationAuHasard": true
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire",
+              "chacun": "pourSoi",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-bome-folle",
+                  "entryId": "bome-folle",
+                  "entryCategory": "effectTableRows"
                 }
-              ]
+              },
+              "contexte": "rencontreDExpedition"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
             }
           }
-        }
+        },
+        "maison": "Une barque sans voile n’a pas de bôme. « and probably fall into the water » (Lustria 83 l.144) : le livre ne donne ni Test ni suite à cette chute ; le coup seul se joue. MyEdO/game#6516"
       },
       {
         "min": 7,
@@ -17527,7 +22869,126 @@
           ]
         },
         "ops": [],
-        "maison": "Le bateau, ses avirons et sa voile sont au passeur : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967"
+        "maison": "Le bateau d’un passeur, ses rames et sa voile sont à lui : ce qui les abîme ne coûte rien à qui a payé son passage. MyEdO/game#7967",
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "bateau",
+            "possede": true
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "bateau",
+              "voile": true
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "voile"
+                    }
+                  }
+                ],
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-debris-genants",
+                    "entryId": "debris-genants",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "repeter",
+                "fois": 2,
+                "faire": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 10,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "sinon": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "ramer"
+                },
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-debris-genants",
+                    "entryId": "debris-genants",
+                    "entryCategory": "effectTableRows"
+                  }
+                },
+                "contexte": "rencontreDExpedition"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "repeter",
+                "fois": 2,
+                "faire": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "bateau",
+                    "possede": true
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "navire",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 10,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "min": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       {
         "min": 9,
@@ -17883,6 +23344,255 @@
                       {
                         "op": "faveurAuCreancier",
                         "niveau": "importante"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "impayes-d-un-pret",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Intérêts manqués d’un prêt",
+    "maison": "ADE3 07 l.13-29 ne parle que de la dette d’une Entreprise. L’arbitrage étend au prêt d’une personne ses intérêts, ses trois avertissements et la Faveur que le créancier peut préférer ; faute d’Entreprise à saisir, l’Exemple prend tout ce que porte le débiteur et l’envoie trente jours à la prison pour dettes, ce qui éteint le prêt. L’emprunteur paie l’intérêt, puis les autres porteurs de la bourse de sa compagnie. Au tour de campagne, un intérêt, celui d’une Entreprise compris, se paie le premier du mois, un seul quel que soit le nombre de mois passés.",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 8,
+      "note": "ADE3 07 l.27"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "pret-conversation",
+        "min": 1,
+        "max": 1,
+        "label": "Une Conversation",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "mineure",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier accepte de passer l’éponge si votre prochain intérêt est triplé. Acceptez-vous, plutôt que de lui devoir une Faveur Mineure ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "interetMajore",
+                        "facteur": 3,
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "mineure",
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "pret-avertissement",
+        "min": 2,
+        "max": 2,
+        "label": "Un Avertissement",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "majeure",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier envoie ses agents saisir votre bien le plus précieux. Les laissez-vous faire, plutôt que de lui devoir une Faveur Majeure ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "plusPrecieux"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "majeure",
+                        "pret": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "pret-exemple",
+        "min": 3,
+        "max": null,
+        "label": "Un Exemple",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "regle",
+            "rule": {
+              "id": "choix-du-creancier"
+            },
+            "value": "faveur"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "faveurAuCreancier",
+                  "niveau": "importante",
+                  "pret": true
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "Votre créancier fait de vous un exemple : ses agents prennent tout ce que vous portez et vous mènent trente jours à la prison pour dettes. Les suivez-vous, plutôt que de lui devoir une Faveur Importante ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "confisquer",
+                        "tout": true
+                      },
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "pret"
+                      },
+                      {
+                        "op": "emprisonner",
+                        "geole": "prison",
+                        "terme": {
+                          "jours": 30,
+                          "puis": [
+                            {
+                              "op": "liberer",
+                              "auTerme": true
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "faveurAuCreancier",
+                        "niveau": "importante",
+                        "pret": true
                       }
                     ]
                   }

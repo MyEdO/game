@@ -4,6 +4,7 @@
  * `grandeScene.css` ; `brancherLesElements` les joue.
  */
 import type { Bouton, Curseur, Element, Formulaire, Jet, Puce, Saisie } from '../../src/hote/elements';
+import { issuesDeLaCourse, type Course } from './epreuve';
 import { attenteDes, designe, dessinDuPlan, gesteDeLaPuce, joue, quiJette, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { apercuDe, esc, picto } from './kit';
 import { prose } from './pages';
@@ -21,6 +22,10 @@ export const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeSce
 /** Une mesure et sa barre : les Blessures (`attrs`) à leurs couleurs, une charge dépassée à celle de ce qui dessert. */
 export const mesure = (nom: string, courant: number, max: number, texte = `${courant} sur ${max}`, attrs?: string): string =>
   mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
+
+/** L'écart d'une poursuite : qui l'on chasse ou fuit, sa mesure, et ce qui la finit à chaque bout. */
+const distanceDeLaCourse = (c: Course): string =>
+  mesureDeScene({ nom: `${c.course.role} : ${c.course.nom}`, valeur: `${c.courant} sur ${c.max}`, barre: jaugeDeScene(c.courant, c.max), cout: issuesDeLaCourse(c).join(' · ') });
 
 /** Le curseur `c`, dit `texte`, sinon en pour cent. */
 export const curseurDe = (c: Curseur, texte = `${c.valeur} %`): string =>
@@ -67,7 +72,7 @@ const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
 function piece(e: Exclude<Element, Puce>, d: DessinsDeLHote): string {
   switch (e.type) {
     case 'ligne': return e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table: d.table });
-    case 'jauge': return mesure(e.libelle, e.courant, e.max, e.texte);
+    case 'jauge': return e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte);
     case 'bouton': return ligneDuBouton(e);
     case 'choix': return h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse })));
     case 'liste': return familleDeScene({ groupe: 'choix', nom: [e.libelle, e.valeurs.find((v) => v.presse)?.libelle].filter(Boolean).join(' : '), combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false });

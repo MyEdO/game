@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaudiere-a-mout.glb",
+  "model_sha256": "9d6ec73a549d3718366c490e7b346c967188fc01e75fd6c03d30d974ca9a315b",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

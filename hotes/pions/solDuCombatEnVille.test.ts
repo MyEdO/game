@@ -9,7 +9,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
 import { cliquer, PLAQUE_DE_LA_FENETRE } from './ecranDeCombat.testkit';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
-import { poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
+import { RUE_SERVIE, poserLaPageDeLImmersion, suivreLesMontees } from './immersion.testkit';
 import { VIE_DE_LA_PAGE } from './page';
 
 const DESSINS: DessinsDeLHote = {
@@ -31,7 +31,7 @@ describe('le sol d’un combat en ville', () => {
   beforeEach(async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     for (const cote of ['clientWidth', 'clientHeight'] as const) vi.spyOn(Element.prototype, cote, 'get').mockReturnValue(600);
-    page.servir({ 'vues/villes.json': '{}' });
+    page.servir(RUE_SERVIE);
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouverte = ouvrirLaPartie([scenario], contenu, nouvelEntete([scenario], scenario.id, { graine: 1, cadence: 'manuel' }), () => {});

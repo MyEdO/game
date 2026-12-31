@@ -1,4 +1,5 @@
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { rangeeNommee } from '../../data/schemas/catalogue/effectTables';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { GENRES_DU_TERRAIN, ListeDuTerrain } from '../../data/schemas/grammaire/terrain';
 import { fichesDePersonnage, BORNES_DE_LA_TROUPE, sceneMetresPerTile, tirageOffert, rangeesImposables, aLEchelleDesPonts } from '../../noyau/index';
@@ -38,7 +39,7 @@ function libelleDeLaRangeeTiree({ id, tirage }: EntreeDuDataset<'generateurs'>['
   if (tirage.sur === 'carrieres') return garanti(entreeDe('careers', rangee, cat), rangee, 'carrière tirée').label;
   const table = tirage.sur === 'table' ? tirage.table : tirage.tables[rangees[tirage.etape.id]];
   if (table.type === 'especesAleatoires') return garanti(entreeDe('species', rangee, cat), rangee, 'espèce tirée').label;
-  return entreeDe('effectTables', table.id, cat)?.entries.find((r) => r.id === rangee)?.label ?? rangee;
+  return rangeeNommee(table.id, rangee, cat)?.label ?? rangee;
 }
 
 /** Le formulaire qui tire du générateur `gen` en imposant la rangée de certaines étapes (`{ type: 'tirer', args:

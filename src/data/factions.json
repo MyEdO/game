@@ -1171,11 +1171,163 @@
       },
       {
         "faction": {
+          "id": "marins-de-skeggi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
           "id": "veslvakt"
         },
         "attitude": "hostile"
       }
     ]
+  },
+  {
+    "id": "elfes-noirs-de-karond-kar",
+    "type": "factions",
+    "label": "Les Elfes noirs de Karond Kar",
+    "source": {
+      "book": "lustria",
+      "page": 90,
+      "note": "Lustria 39 l.13, l.41, l.49 ; 54 l.47"
+    },
+    "maison": "En guerre avec le réseau skink, dont ils pillent les cités-temples (Lustria 54 l.47), et hostiles à toutes les compagnies de Skeggi, où ils prennent des esclaves (Lustria 39 l.49) ; valeur d’adaptation MyEdO/game#8019.",
+    "relations": [
+      {
+        "faction": {
+          "id": "reseau-skink-d-hexoatl"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "bande-du-sterk"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-de-la-baie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-du-cap"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "deserteurs"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "dodvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "jarlvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "marins-de-skeggi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "orcs-sauvages-de-lustrie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "veslvakt"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "captifs": "vente"
+  },
+  {
+    "id": "marins-de-skeggi",
+    "type": "factions",
+    "label": "Les marins de Skeggi",
+    "source": {
+      "book": "lustria",
+      "page": 211,
+      "note": "Lustria 86 l.52, l.58"
+    },
+    "maison": "Un équipage de marchands de Skeggi, qui porte sur son knarr les commandes des ports du sud (Lustria 86 l.52) ; allié de la maisonnée du négociant, dont il prend les commandes ; valeur d’adaptation MyEdO/game#8024.",
+    "relations": [
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "allie"
+      }
+    ],
+    "captifs": "rancon",
+    "traite": "accords"
+  },
+  {
+    "id": "pirates-de-port-reaver",
+    "type": "factions",
+    "label": "Les pirates de Port Reaver",
+    "source": {
+      "book": "lustria",
+      "page": 52,
+      "note": "Lustria 23 l.7-9"
+    },
+    "maison": "L’un des équipages du port pirate (Lustria 23 l.7), hostile à qui commerce ou garde la côte à Skeggi ; valeur d’adaptation MyEdO/game#8024.",
+    "relations": [
+      {
+        "faction": {
+          "id": "defricheurs-de-la-baie"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-du-cap"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "dodvakt"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "marins-de-skeggi"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "captifs": "rancon",
+    "traite": "accords"
   },
   {
     "id": "bande-du-sterk",

@@ -26,7 +26,7 @@ export function poserLaFigure({ box, cyl, face, rod }: AtelierDeBati, couronneme
     });
     for (let i = 1; i < anneaux.length; i++) for (let j = 0; j < f; j++) {
       const g = (j + 1) % f, vers = 0.78 + 0.3 * (0.5 + 0.5 * sin((2 * PI * (j + 0.5)) / f));
-      face('flat', patine(teinte, vers), [anneaux[i - 1][g], anneaux[i - 1][j], anneaux[i][j], anneaux[i][g]]);
+      face('iron', patine(teinte, vers), [anneaux[i - 1][g], anneaux[i - 1][j], anneaux[i][j], anneaux[i][g]]);
     }
   };
   if (couronnement === 'boule') {
@@ -38,16 +38,16 @@ export function poserLaFigure({ box, cyl, face, rod }: AtelierDeBati, couronneme
   const q = (x: number, y: number, z: number): PointDeBati => [k * x, sol + k * y, k * z];
   for (const s of COTES) {
     tuyau([[0, -0.02, 0.05], [0.04, -0.08, 0.13], [0.2, -0.12, 0.15], [0.34, -0.1, 0.04]], s * 0.19, BRONZE, 6);
-    rod(q(s * 0.13, 0.42, 0.06), q(s * 0.14, 0.02, 0.22), 0.1 * k, 0.1 * k, OR, 'flat');
-    box(s * 0.14 * k, sol + 0.035 * k, 0.27 * k, 0.12 * k, 0.07 * k, 0.17 * k, 'flat', BRONZE);
-    cyl(s * 0.07 * k, sol + 0.96 * k, 0.12 * k, 0.035 * k, 0.12 * k, 'flat', BRONZE, 0, 5);
+    rod(q(s * 0.13, 0.42, 0.06), q(s * 0.14, 0.02, 0.22), 0.1 * k, 0.1 * k, OR, 'iron');
+    box(s * 0.14 * k, sol + 0.035 * k, 0.27 * k, 0.12 * k, 0.07 * k, 0.17 * k, 'iron', BRONZE);
+    cyl(s * 0.07 * k, sol + 0.96 * k, 0.12 * k, 0.035 * k, 0.12 * k, 'iron', BRONZE, 0, 5);
     // L'aile, sur ses deux faces, une teinte par rémige.
     const epaule = q(s * 0.13, 0.5, -0.03), aisselle = q(s * 0.17, 0.3, -0.15), bouts = [q(s * 0.18, 0.78, 0), ...REMIGES.map(([x, y, z]) => q(s * x, y, z))];
     bouts.forEach((b, i) => {
       const suivant = bouts[i + 1];
       const plume: PointDeBati[] = suivant ? [epaule, b, suivant] : [epaule, b, aisselle], ton = patine(OR, i % 2 ? 0.82 : 1.04);
-      face('flat', ton, plume);
-      face('flat', patine(ton, 0.8), [...plume].reverse());
+      face('iron', ton, plume);
+      face('iron', patine(ton, 0.8), [...plume].reverse());
     });
   }
 }
@@ -67,17 +67,17 @@ export function couronnerPilier(atelier: AtelierDeBati, points: readonly Point[]
     base(x, z, angle);
     const plaque = (k: number, d: number, teinte: number) => {
       const tour = [...ECU, ...ECU.slice(1).reverse().map(([u, v]) => [-u, v] as const)].map(([u, v]): PointDeBati => [u * l * k, y + v * H * k, d]);
-      face('flat', teinte, tour);
-      tour.forEach((p, i) => { const q = tour[(i + 1) % tour.length]; face('flat', patine(teinte, 0.7), [q, p, [p[0], p[1], 0], [q[0], q[1], 0]]); });
+      face('iron', teinte, tour);
+      tour.forEach((p, i) => { const q = tour[(i + 1) % tour.length]; face('iron', patine(teinte, 0.7), [q, p, [p[0], p[1], 0], [q[0], q[1], 0]]); });
     };
     plaque(1, 0.05, OR);
     plaque(0.84, 0.065, couleur(blason));
     // L'aigle éployée.
     const a = (u: number, v: number): PointDeBati => [u * l, y + v * H, 0.075];
-    face('flat', OR, [a(0, -0.26), a(0.09, -0.02), a(0.05, 0.2), a(0, 0.28), a(-0.05, 0.2), a(-0.09, -0.02)]);
+    face('iron', OR, [a(0, -0.26), a(0.09, -0.02), a(0.05, 0.2), a(0, 0.28), a(-0.05, 0.2), a(-0.09, -0.02)]);
     for (const s of COTES) {
       const aile = [a(s * 0.05, 0.14), a(s * 0.07, -0.02), a(s * 0.2, -0.13), a(s * 0.3, 0.02), a(s * 0.27, 0.22)];
-      face('flat', patine(OR, 0.92), s > 0 ? aile : aile.reverse());
+      face('iron', patine(OR, 0.92), s > 0 ? aile : aile.reverse());
     }
   }
   if (!couronnement) return;

@@ -26,6 +26,7 @@ import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parPa
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
 import { journalAvec, vueParLaCompagnie } from '../journal';
 import type { JournalTenu } from '../journal';
+import { quitterLesBateauxPerdus } from '../finDuTrajet';
 import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
@@ -46,34 +47,28 @@ import { visiterLeSite } from '../sites';
 import { marquesDuMonde } from '../monde/usable';
 import { listeEt, t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { puissanceDesMachines } from '../monde/machinesDeSiege';
 import { nombreDHommes, troupesDe } from '../../engine/effectifs';
 import { aguerrirLesSurvivants, engagerAuPlateau, hommesEnNombre, perdreDesHommes } from '../garde';
 import { servirLeComplice } from '../approches';
-import { aUnComplice } from '../renseignement';
 import { jugerLaRencontre } from '../viesDesChefs';
 import { noterEntreLesCamps } from '../ententes';
-import { lignesDeLaFaim, machinesDesCompagnies, poidsDerriereLesMurs } from '../placeAssiegee';
+import { lignesDeLaFaim } from '../placeAssiegee';
 import { croisementAuLieu } from '../croisement';
 import { rentrerLesEclaireurs } from '../eclaireurs';
 import { compterLaBataille, meneurParmi } from '../lieutenants';
 import { connaitLesPrisonniers } from '../captifs';
 import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonniers';
 import { lignesDeLaSolde } from '../soldeDesTroupes';
-import { puissanceDuLieu } from '../travauxDuLieu';
-import { battleOutcome, puissancesDeDepart } from '../../engine/massBattle';
+import { battleOutcome } from '../../engine/massBattle';
 import type { IssueDeLaBataille } from '../../engine/massBattle';
 import type { SuiteDeBataille } from '../massBattleFlow';
-import { buildActorView } from '../../engine/actorView';
-import type { ActorView } from '../../engine/flowCore';
 import { poserInconscientSiAbsent, saigneAuRound } from '../../engine/conditions';
 import { fateSaveOrDie, survivreParLeDestin } from '../../engine/fortune';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { estUnBien } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import { placeDeLAdversaire, sansSesTenanciers, sceneAuxAdversaires } from '../bandeDeRencontre';
@@ -102,7 +97,6 @@ import {
   apresLEmbuscade,
   apresLaRencontreEnChemin,
   apresLaRencontreDeLieu,
-  assautDuLieu,
   rencontreAuxDesDuMonde,
   plateauDeLaRencontre,
   compagniesDe,
@@ -113,6 +107,7 @@ import {
   vainqueursEtVaincus,
   type PartageDeLIssue,
 } from './rencontre';
+import { campAuComplice, campDuSiege, puissancesDeLaRencontre } from './puissance';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
 import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
 import type { CampsDuTour, IssuesDuTour, RencontreDuTour, ReglageDuTour } from './etat';
@@ -137,6 +132,7 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
+    quitterLesBateauxPerdus(get, set);
     // Une rencontre attend encore, derrière la séquence qu'a ouverte l'issue de la précédente. DSLF 114 l.7-75
     if (get().tourDeCampagne!.rencontres.length) {
       journaliserLesMorts(get, morts);
@@ -416,45 +412,6 @@ const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [
 /** Les Rounds de bataille d'un siège. ADE II 29 l.15 */
 const ROUNDS_D_UN_SIEGE = 5;
 
-/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`assautDuLieu`), 0 ou 1 ;
- *  `undefined` : ce n'est pas un siège. PUR. */
-function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0 | 1 | undefined {
-  const assaut = assautDuLieu(s, r);
-  return assaut && (assaut.assaillant === 'groupe' ? 0 : 1);
-}
-
-/** Le camp de la rencontre `r`, 0 ou 1, qui a un complice parmi les hommes du lieu, en face (`aUnComplice`) ; `undefined` : aucun, ou l'on se bat hors de la place. PUR. MyEdO/game#7710 */
-function campAuComplice(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0 | 1 | undefined {
-  if (!('lieu' in r) || r.rase || r.rixe) return undefined;
-  return ([0, 1] as const).find((i) => aUnComplice(s, r.lieu.lieu, r.camps[i]) && r.camps[1 - i].some((id) => compagnieParId(s, id)?.garde));
-}
-
-/** Ce que coûte à la Puissance de la garde le désordre d'un complice, hors d'une enceinte : l'issue du Sabotage. PUR. ADE II 28 l.50 */
-const desordreDuComplice = (cat: Catalogue): number =>
-  garanti(entreeDe('activities', 'sabotage', cat)?.issues?.find((o) => 'palier' in o && o.palier === 'normal')?.battle?.find((b) => b.target === 'startMight')?.amount, 'sabotage', 'issue du Sabotage');
-
-/** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
- *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
- *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux et des constructions du lieu (`puissanceDuLieu`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 27 l.10-20, ADE II 29 l.195 ; MyEdO/game#7672 */
-function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
-  const cat = catalogueDu(s);
-  const siege = campDuSiege(s, r);
-  const hommes = r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
-  const complice = campAuComplice(s, r);
-  const poids = siege === undefined || siege === complice || !('lieu' in r) ? 1 : poidsDerriereLesMurs(s, r.camps[siege], r.lieu.lieu);
-  const vues = r.camps.map((camp, i) => {
-    const siennes = [
-      ...camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!),
-      ...hommesEnNombre(s, camp, cat).flatMap(({ homme, nombre }) => Array<ActorView>(nombre).fill(buildActorView(homme, cat)!)),
-    ];
-    return i === siege ? siennes : Array.from({ length: Math.round(siennes.length * poids) }, (_, n) => siennes[n % siennes.length]);
-  });
-  const defenses = siege !== undefined && 'lieu' in r ? puissanceDuLieu(s, r.lieu.lieu) : 0;
-  const desordre = complice !== undefined && siege === undefined ? desordreDuComplice(cat) : 0;
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : defenses) + (complice === 1 - i ? desordre : 0));
-  return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
-}
-
 /** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
 export const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);
 
@@ -474,7 +431,9 @@ export function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreD
   const cat = catalogueDu(get());
   const debout = hommesParCamp(get(), rencontre);
   const siege = campDuSiege(get(), rencontre);
+  const touches: string[] = [];
   const tombe = (h: Combatant, camp: number): boolean => {
+    touches.push(h.id);
     if (epargneAuxPertes(get(), h, rencontre.camps[1 - camp])) {
       a.push(...poserInconscientSiAbsent(h, null, cat));
       return true;
@@ -497,7 +456,7 @@ export function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreD
     }
     for (const h of membres.slice(membres.length - enFiches).reverse()) if (!tenuParUnHumain(get(), h.id)) tombe(h, i);
   });
-  set(touchActors(get()));
+  set(touchActors(get(), touches));
   if (a.length) get().ecrireAuJournal(a);
   return a;
 }

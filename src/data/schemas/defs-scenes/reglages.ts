@@ -5,8 +5,10 @@
  */
 import { z } from 'zod';
 import { caractereDeChefSchema } from '../grammaire/jauge';
+import { conduiteSchema } from '../grammaire/campagne';
 import { reglageDuCoffreSchema } from '../grammaire/coffre';
 import { listeCle } from '../grammaire/collection-cle';
+import { conditionSchema } from '../grammaire/mecanique/conditions';
 import { gameOpSchema } from '../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { idDe, recordDIds, refs, ref } from '../grammaire/ref';
@@ -135,6 +137,14 @@ export const equipeDeRepaireSchema = nommerChamps(z.strictObject({ poste: texte,
  *  AA 09 l.11 ; MyEdO/game#7713 */
 export const bandeDeDeserteursSchema = nommerChamps(z.strictObject({ faction: idDe('faction'), profil: texte, label: texte, de: z.array(idDe('faction')).readonly() }), { faction: { label: 'faction' }, profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, de: { label: 'factions désertées' } });
 
+/** La politique d'une faction : ses choix dans leur ordre de préférence, le dernier toujours recevable ; un état de campagne la garde (`etatDePolitique`). Un choix : sa valeur de
+ *  l'état, quand il se prend (`siMenacee`, un hostile à l'un des lieux de la faction ou en marche vers lui ; `when`), s'il se prend dès qu'il le peut sans attendre le mois
+ *  (`urgent`), et les buts qu'il donne aux profils de la faction (`buts` ; un profil qu'il ne nomme pas garde les siens). MyEdO/game#8011 */
+export const politiqueDeFactionSchema = z.array(nommerChamps(z.strictObject({
+  valeur: texte, urgent: oui.optional(), siMenacee: oui.optional(), when: conditionSchema.optional(),
+  buts: z.record(texte, z.partialRecord(conduiteSchema.shape.but, z.number().min(0))).optional(),
+}), { valeur: { label: 'valeur de l’état', texte: { regime: 'technique' } }, urgent: { label: 'sans attendre le mois' }, siMenacee: { label: 'sous une menace' }, when: { label: 'quand' }, buts: { label: 'buts par profil' } })).readonly();
+
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`) ; l'assaut d'un lieu
  *  clos a les siennes (`MapPlace.assaut`, `rencontreDAssaut`, MyEdO/game#7566) ; la levée de
@@ -166,10 +176,14 @@ export const bandeDeDeserteursSchema = nommerChamps(z.strictObject({ faction: id
  *  aucun Événement (`noyau/interlude/`) ; absent, il en tire. `entretienDOffice` : l'entretien quotidien se joue sans fenêtre, dit au journal (`openSequence`) ; `desDuMondeDOffice` : un dé qui n'est à aucun personnage tombe sans fenêtre (`deDuMondeDOffice`), et en bataille toute table ou tout dé nu (`deNuDOffice`) ;
  *  absent, chaque Test d'un héros tenu s'ouvre. `depuisLeCamp` : chaque bande vit à son camp (`Compagnie.camp`), en sort au plus une fois par tour, pour un lieu à
  *  sa portée, et y rentre à la clôture (`noyau/camps.ts`) ; absent, elle reste où elle marche. MyEdO/game#7875. `secours` : ce que les gens de chaque lieu font pour le groupe dont plus personne ne tient debout, et ce qui
- *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967 */
+ *  se fait à tout autre (`ailleurs`, `noyau/secours.ts`) ; absent, nul ne vient. MyEdO/game#7967.
+ *  `compagniesAuPlus` : les compagnies pilotées que le jeu compte au plus ; au complet, une levée, une réponse, une équipe ou une bande attend (`compagniesAuComplet`) ; absent, sans borne. MyEdO/game#8005.
+ *  `politiques` : ce que chaque faction poursuit de mois en mois (`noyau/politiques.ts`) ; absente, une faction garde les buts de ses profils. MyEdO/game#8011 */
 export const reglageDuTourSchema = nommerChamps(z.strictObject({
   duree: z.union([z.number(), dureeEnJoursSchema.options[1]]),
   rencontre: texte,
+  compagniesAuPlus: compte.optional(),
+  politiques: recordDIds('faction', politiqueDeFactionSchema).optional(),
   levees: recordDIds('faction', leveeDeFactionSchema).optional(),
   reponses: recordDIds('activity', reponseAuGriefSchema).optional(),
   equipes: recordDIds('serviceDeLieu', equipeDeRepaireSchema).optional(),
@@ -201,7 +215,7 @@ export const reglageDuTourSchema = nommerChamps(z.strictObject({
   desDuMondeDOffice: oui.optional(),
   depuisLeCamp: oui.optional(),
   secours: nommerChamps(z.strictObject({ lieux: z.array(nommerChamps(z.strictObject({ lieu: idDeLieuSchema, flow: flowDuNoyau }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, flow: { label: 'effets' } })).readonly(), ailleurs: flowDuNoyau }), { lieux: { label: 'par lieu' }, ailleurs: { label: 'ailleurs' } }).optional(),
-}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, depuisLeCamp: { label: 'vie au camp' }, secours: { label: 'secours' } });
+}), { duree: { label: 'durée du tour' }, rencontre: { label: 'rencontre des plateaux', texte: { regime: 'technique' } }, compagniesAuPlus: { label: 'compagnies au plus' }, politiques: { label: 'politiques des factions' }, levees: { label: 'levées des factions' }, reponses: { label: 'réponses aux griefs' }, equipes: { label: 'équipes des repaires' }, deserteurs: { label: 'bande des déserteurs' }, rencontres: { label: 'jeu des rencontres' }, victoire: { label: 'PX d’une victoire' }, combat: { label: 'PX d’un combat' }, survie: { label: 'PX de survie' }, prise: { label: 'PX d’un lieu pris' }, oubli: { label: 'délai d’oubli' }, fouille: { label: 'fouille après bataille' }, scenarios: { label: 'scénarios de bataille' }, evenementsDeBataille: { label: 'évènements de bataille' }, giteEtCouvert: { label: 'gîte et couvert' }, trajets: { label: 'trajets' }, rendLaMain: { label: 'rend la main à l’arrivée' }, croisement: { label: 'croisement des bandes' }, defense: { label: 'défense des lieux tenus' }, coffre: { label: 'réserve de la bande' }, vue: { label: 'vue des bandes' }, eclaireurs: { label: 'éclaireurs' }, pistage: { label: 'pistage' }, lieutenants: { label: 'lieutenants' }, repit: { label: 'répit du joueur' }, planDOffice: { label: 'progression d’office' }, sansLouage: { label: 'sans louage' }, sansEvenements: { label: 'sans Événements' }, entretienDOffice: { label: 'entretien d’office' }, desDuMondeDOffice: { label: 'dés du monde d’office' }, depuisLeCamp: { label: 'vie au camp' }, secours: { label: 'secours' } });
 
 /** Ce qu'un niveau de difficulté change : sa gravure, ce qu'il en dit au joueur (`change`, un nom et sa valeur, `auDepart` : seulement pour une bande qui se fonde), et ce qu'il
  *  règle : les bandes que mène l'IA (`rivaux` : combien de rangs de leur liste elles engagent, `troupiers` seulement ou leur élite et leurs francs-tireurs avec), les réglages du tour

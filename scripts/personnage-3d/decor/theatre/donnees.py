@@ -23,7 +23,7 @@ DECORS = {
     "gradin-de-balcon-haut": ("bois brun laiton", 900),
     "colonne-de-balcon": ("brun or", 1800),
     "cadre-de-scene": ("bois brun or rouge jade noir", 14000),
-    "tableau-des-varietes": ("clair ardoise fer ecru jaune", 9000),
+    "tableau-des-varietes": ("clair ardoise fer ecru jaune", 30000),
     "masque-dore": ("bois or acier noir rouge laque fer", 3500),
     "guichet-du-theatre": ("bois brun rouge or laiton papier noir", 1800),
     "affiches-de-theatre": ("bois papier noir rouge nuit or laque ecru", 2100),

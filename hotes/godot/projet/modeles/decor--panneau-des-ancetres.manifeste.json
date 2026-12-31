@@ -1,0 +1,21 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "panneau-des-ancetres"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--granit-taille"
+    }
+  ],
+  "glb": {
+    "sha256": "251e359eccb35a804e236848ed102b7c04cf5e4b449a85d057982d68f2f97530",
+    "octets": 680596
+  }
+}

@@ -53,7 +53,7 @@ describe('une Étape est une marche, DSLF 108 l.5', () => {
 
   it('une route tracée garde ses Étapes et ses Activités', () => {
     partir({}, { horsPiste: undefined });
-    const releve = () => [plan().etapes, plan().kmDone, plan().postes, plan().etapesDeMarche, activitesSurLaRoute(get(), plan(), undefined, get().catalogue).map((a) => a.id)];
+    const releve = () => [plan().etapes, plan().kmDone, plan().postes, plan().etapesDeMarche, activitesSurLaRoute(get(), 'groupe', plan(), undefined, get().catalogue).map((a) => a.id)];
     const avec = releve();
     partir({}, { horsPiste: undefined, actif: false });
     expect(releve()).toEqual(avec);

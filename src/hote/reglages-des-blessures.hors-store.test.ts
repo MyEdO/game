@@ -6,6 +6,8 @@ import { t } from '../i18n';
 import { codexLookupById } from '../noyau/index';
 import { ouvrirLeBanc, partieDuBanc } from '../noyau/banc.testkit';
 import { jouerUnReglage, reglagesEnScene } from './reglages';
+import { reglesDuStockage } from './reglesMaison';
+import { stockageEnMemoire } from '../lib/stockage.testkit';
 
 const BLESSURES = 'combat-aa-blessures';
 const DECES = 'combat-mort-subite-deces';
@@ -26,11 +28,10 @@ const complet = { ...AUX_ARMES_DE_TEST, ...avecOption };
 
 function reglages(catalogue: Catalogue) {
   const partie = partieDuBanc(ouvrirLeBanc({ catalogue }));
-  let regles: Catalogue['composition']['regles'] = {};
-  const lire = (id: string) => reglagesEnScene(null, regles, partie.etat(), {}).familles.flatMap((f) => f.regles).find((r) => r.id === id);
+  const lire = (id: string) => reglagesEnScene(null, null, partie.etat(), {}).familles.flatMap((f) => f.regles).find((r) => r.id === id);
   const jouer = (type: string, ...args: unknown[]) => {
-    regles = jouerUnReglage(null, regles, { type, args }, partie).regles;
-    return regles;
+    jouerUnReglage(null, null, { type, args }, partie);
+    return partie.etat().catalogue.composition.regles;
   };
   return { lire, jouer };
 }
@@ -65,7 +66,7 @@ it('au cœur 5e, le choix enregistré ldb désigne le CRB et le décès est rég
   });
   expect(lire(MORT)?.aide).toBe('Aide 5e');
   expect(lire(DECES)).toBeDefined();
-  expect(jouer('regle', DECES, true)).toEqual({ [DECES]: true });
+  expect(jouer('regle', DECES, true)).toEqual({ [BLESSURES]: 'ldb', [DECES]: true });
   jouer('regle', BLESSURES, 'aa');
   expect(lire(DECES)).toBeUndefined();
   expect(jouer('retablir', BLESSURES)).toEqual({ [DECES]: true });
@@ -86,16 +87,18 @@ it.each([
   expect(reglages(cat).lire(MORT)?.aide).toBe(fiche?.desc);
 });
 
-it('sans partie, le réglage de l’hôte accepte Aux Armes et conserve le cœur 4e', () => {
-  const ids = reglagesEnScene(null, {}, null, {}).familles.flatMap((f) => f.regles.map((r) => r.id));
+it('sans partie, les réglages d’un jeu au cœur 4e acceptent Aux Armes', () => {
+  const s = stockageEnMemoire(), jeu = { id: 'essai', composition: { regles: {} } };
+  const ids = reglagesEnScene(s, jeu, null).familles.flatMap((f) => f.regles.map((r) => r.id));
   expect(ids).toContain(BLESSURES);
   expect(ids).not.toContain(DECES);
-  expect(jouerUnReglage(null, {}, { type: 'regle', args: [BLESSURES, 'aa'] }, null).regles).toEqual({ [BLESSURES]: 'aa' });
+  jouerUnReglage(s, jeu, { type: 'regle', args: [BLESSURES, 'aa'] }, null);
+  expect(reglesDuStockage(s, jeu)).toEqual({ [BLESSURES]: 'aa' });
 });
 
 it('un combat en cours ferme les règles maison et en dit la raison ; hors combat, rien ne les ferme', () => {
   const etat = partieDuBanc(ouvrirLeBanc()).etat();
-  const verrou = (battle: unknown) => reglagesEnScene(null, {}, { ...etat, battle } as typeof etat, {}).verrou;
+  const verrou = (battle: unknown) => reglagesEnScene(null, null, { ...etat, battle } as typeof etat, {}).verrou;
   expect(verrou(null)).toBeNull();
   expect(verrou({})).toContain('Un combat est en cours');
 });

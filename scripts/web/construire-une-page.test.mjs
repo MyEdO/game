@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CORPS, MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { CORPS, MARQUE, sansAidesDAtelier, sortir, sortirLeCorps } from './complements.mjs'
 import { maisonsServies } from './maisons-servies.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
@@ -39,6 +39,13 @@ test('la page et la façade lisent le même état d’un module qu’elles tiren
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
+})
+
+test('une page construite ne porte aucune aide d’atelier des schémas, et garde le reste du module', () => {
+  const { transform } = sansAidesDAtelier()
+  const source = `export const m = { a: { label: 'A', hint: 'l’aide, \\'dite\\'' }, b: { hint: "seule", label: 'B' }, c: { hint: z.string() } };`
+  assert.equal(transform(source, '/x/src/data/schemas/defs/m.ts').code, `export const m = { a: { label: 'A',  }, b: {  label: 'B' }, c: { hint: z.string() } };`)
+  assert.equal(transform(source, '/x/src/hote/m.ts'), undefined)
 })
 
 test('seul le module d’entrée de la page démarre, pas la page d’un autre projet qu’il tire', async () => {
@@ -283,12 +290,12 @@ test('un habitant dont l’index ne porte pas `redistribution: true` fait échou
 test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque fil la garderait en mémoire (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDuBati.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
   assert.ok(modules.includes('src/noyau/monde/bati/maison.ts'))
-  assert.deepEqual(modules.filter((m) => m.endsWith('.json') || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
+  assert.deepEqual(modules.filter((m) => (m.startsWith('src/data/') && m.endsWith('.json')) || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
 })
 
-test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
+test('le fil des dessins servis ne charge du noyau que leur lecture et leurs normales (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
-  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+  assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts', 'src/noyau/monde/bati/normalesDuLot.ts'])
 })
 
 test('les maisons d’un projet se dessinent à la construction, et un projet sans maison n’en porte aucune', async () => {

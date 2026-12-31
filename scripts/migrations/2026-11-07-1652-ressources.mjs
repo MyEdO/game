@@ -3,16 +3,16 @@
  * passent de leur genre (`kind` + `params`) à leur `consequence` en grammaire (`Flow`, joué par `runFlow`).
  *
  *   genre (rangée)          consequence (dérivée des `params` de la rangée)
- *   `debris-cargaison`      `choice` repêcher : ops navire `cargaison` (`cargoEnc`)              MDG 15 l.209-210
- *   `epave-cargaison`       `choice` monter à bord : ops navire `cargaison` (`cargoEnc`)         MDG 15 l.224-225
- *   `penurie-nourriture`    ops navire `provisions` (`gateesPct` = `spoilPct`)                   MDG 15 l.169-170
+ *   `debris-cargaison`      `choice` repêcher : ops navire `cargaison` (`cargoEnc`)              MDG 79 l.158
+ *   `epave-cargaison`       `choice` monter à bord : ops navire `cargaison` (`cargoEnc`)         MDG 79 l.158
+ *   `penurie-nourriture`    ops navire `provisions` (`gateesPct` = `spoilPct`)                   MDG 79 l.90-91
  *   `manne`                 ops navire `provisions` 1d10 jours, `shipMorale` +2d10 (`params` vide :
- *                           les valeurs sont celles du livre)                                    MDG 15 l.235-236
- *   `bouteille`             `choice` secourir : ops navire `equipage` +1                         MDG 15 l.202-204
- *   `canot-sauvetage`       `choice` recueillir : table navire (`roll`) des rescapés, `equipage`  MDG 15 l.213-218
+ *                           les valeurs sont celles du livre)                                    MDG 79 l.158
+ *   `bouteille`             `choice` secourir : ops navire `equipage` +1                         MDG 79 l.95
+ *   `canot-sauvetage`       `choice` recueillir : table navire (`roll`) des rescapés, `equipage`  MDG 79 l.158
  *   `passager-clandestin`   `test` de Perception (`perceptionDifficulty`) ; réussite : `choice`
- *                           le garder ; échec : il reste. Table navire (`roll`), `equipage`      MDG 15 l.258
- *   `gangs-des-quais`       ops navire `cargaison` perte au déchargement (`lostEnc`)             MDG 15 l.250
+ *                           le garder ; échec : il reste. Table navire (`roll`), `equipage`      MDG 79 l.178
+ *   `gangs-des-quais`       ops navire `cargaison` perte au déchargement (`lostEnc`)             MDG 79 l.170
  *
  * Correspondance MAISON d'un rescapé à un rôle d'équipage (`crew-roles.json`), sur la consigne de
  * l'utilisateur du 2026-11-07 (« met ce qui te semble juste ») : Mousse → `mousse`, Nautonier →
@@ -20,7 +20,7 @@
  * Mercenaire expérimenté, sans rôle au catalogue, accroissent l'effectif anonyme. Les rescapés du canot à
  * un rôle servent sans solde jusqu'au prochain port (l.216-217).
  *
- * Les Infestations (`infestation`, MDG 15 l.159-164, l.174-178) ne sont pas des entrées de cette migration.
+ * Les Infestations (`infestation`, MDG 79 l.80-85, l.95) ne sont pas des entrées de cette migration.
  *
  * Entrée : src/data/sea-events.json.
  *
@@ -28,10 +28,11 @@
  * `consequence` et `kind`/`params`. Des `params` hors de la forme attendue ou un document non canonique
  * sont un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -131,7 +132,7 @@ function reecrire(e, consequence) {
   }
 }
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 let gestes = 0;
 if (brut !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');
