@@ -1888,5 +1888,67 @@
       "page": 20,
       "note": "ADE II 08 l.164"
     }
+  },
+  {
+    "id": "loi",
+    "type": "groups",
+    "label": "La loi",
+    "inclut": [
+      "garde",
+      "miliciens",
+      "patrouilleurs-fluviaux",
+      "patrouilleurs-routiers",
+      "bailli",
+      "juriste"
+    ],
+    "source": {
+      "book": "ce-sont-tes-funerailles",
+      "page": 15,
+      "note": "CSTF 11 l.234"
+    },
+    "maison": "Groupe composite : ceux que l’Empire charge de faire appliquer la loi. Lecture révisable."
+  },
+  {
+    "id": "pilleurs-de-tombes",
+    "type": "groups",
+    "label": "Pilleurs de tombes",
+    "source": {
+      "book": "ce-sont-tes-funerailles",
+      "page": 12,
+      "note": "CSTF 11 l.18"
+    }
+  },
+  {
+    "id": "pretres-de-morr",
+    "type": "groups",
+    "label": "Prêtres de Morr",
+    "source": {
+      "book": "ce-sont-tes-funerailles",
+      "page": 16,
+      "note": "CSTF 11 l.253"
+    },
+    "maison": "Groupe de comportement : ni l'espèce, ni la carrière, ni un Trait ou Talent ne le confère (`groupesDe`, LDB 21) ; seule une donnée d'auteur y range un combattant — `grantGroups` d'une créature ou d'un profil de preset, `groups` d'un statbloc de scène (`src/noyau/monde/spawn.ts`) — et un Personnage joueur n'y entre jamais."
+  },
+  {
+    "id": "classes-inferieures",
+    "type": "groups",
+    "label": "Classes inférieures",
+    "source": {
+      "book": "ce-sont-tes-funerailles",
+      "page": 14,
+      "note": "CSTF 11 l.145"
+    },
+    "maison": "Groupe de comportement : ni l'espèce, ni la carrière, ni un Trait ou Talent ne le confère (`groupesDe`, LDB 21) ; seule une donnée d'auteur y range un combattant — `grantGroups` d'une créature ou d'un profil de preset, `groups` d'un statbloc de scène (`src/noyau/monde/spawn.ts`) — et un Personnage joueur n'y entre jamais."
+  },
+  {
+    "id": "famille-ledermann",
+    "type": "groups",
+    "label": "Famille Ledermann",
+    "source": {
+      "book": "ce-sont-tes-funerailles",
+      "page": 16,
+      "note": "CSTF 11 l.280"
+    },
+    "maison": "Groupe de comportement : ni l'espèce, ni la carrière, ni un Trait ou Talent ne le confère (`groupesDe`, LDB 21) ; seule une donnée d'auteur y range un combattant — `grantGroups` d'une créature ou d'un profil de preset, `groups` d'un statbloc de scène (`src/noyau/monde/spawn.ts`) — et un Personnage joueur n'y entre jamais."
   }
 ]

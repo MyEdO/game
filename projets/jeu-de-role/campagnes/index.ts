@@ -4,6 +4,7 @@ import { campagneDuPaquet, type BuiltinCampaign } from '../../../src/noyau/index
 import areneProjet from './arene/arene-projet.json';
 import loupEtSaumureProjet from './loup-et-saumure/loup-et-saumure-projet.json';
 import bargeDuSelProjet from './barge-du-sel/barge-du-sel-projet.json';
+import ceSontTesFuneraillesProjet from './ce-sont-tes-funerailles/ce-sont-tes-funerailles-projet.json';
 import diligenceProjet from './diligence/diligence-projet.json';
 import ceQuiFrappeProjet from './ce-qui-frappe/ce-qui-frappe-projet.json';
 import nuitDeSangProjet from './nuit-de-sang/nuit-de-sang-projet.json';
@@ -21,6 +22,9 @@ export const nuitDeSangCampaign: BuiltinCampaign = campagneDuPaquet(nuitDeSangPr
 /** « Ce qui frappe », aventure fluviale : l'épave, le hameau, la nuit aux saules et l'île des pirates. #5922 */
 export const ceQuiFrappeCampaign: BuiltinCampaign = campagneDuPaquet(ceQuiFrappeProjet, 'ce-qui-frappe-projet.json');
 
+/** « Ce sont tes funérailles », aventure d'un après-midi : deux enterrements au Jardin de Morr. #5922 */
+export const ceSontTesFuneraillesCampaign: BuiltinCampaign = campagneDuPaquet(ceSontTesFuneraillesProjet, 'ce-sont-tes-funerailles-projet.json');
+
 /** Les campagnes du jeu, dans l'ordre de la bibliothèque et de « Ouvrir » de l'éditeur (#367). Ajouter une campagne =
  *  un item ICI, jamais un chemin parallèle. */
 export const campagnes: readonly BuiltinCampaign[] = [
@@ -30,4 +34,5 @@ export const campagnes: readonly BuiltinCampaign[] = [
   diligenceCampaign,
   nuitDeSangCampaign,
   ceQuiFrappeCampaign,
+  ceSontTesFuneraillesCampaign,
 ];

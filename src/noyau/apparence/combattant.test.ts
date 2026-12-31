@@ -293,6 +293,14 @@ describe('porteeDuCombattant', () => {
       .toEqual({ vet1: '#5a3a24' });
   });
 
+  it('la tenue de métier que son auteur lui donne retire l’habit de sa créature', () => {
+    const creature = { ...cat['creatures.json'][0], appearance: { ...cat['creatures.json'][0].appearance, species: ESPECE_DE_RENDU, habit: { id: TENUE_DE_BASE } } };
+    const avec = catalogueDeTest({ ...livreDe(cat), 'creatures.json': [creature] });
+    const tenueDe = (appearanceOverride?: Combatant['appearanceOverride']) =>
+      porteeDuCombattant(combattantDeTest({ species: ESPECE_DE_RENDU, creatureId: CREATURE, appearanceOverride }), avec)!.portees.find((p) => p.par?.type === 'tenue')?.par?.id;
+    expect([tenueDe(), tenueDe({ tenue: CARRIERE }), tenueDe({ tenue: CARRIERE, habit: { id: TENUE_DU_CULTE } })]).toEqual([TENUE_DE_BASE, TENUE, TENUE_DU_CULTE]);
+  });
+
   it('ne met la barbe de sa tenue ni à une femme ni au membre d’une race imberbe, et leur garde sa coiffure', () => {
     const BARBE = 'combattant-barbe' as Id<'gardeRobe', 'coiffure'>, COUPE = 'combattant-coupe' as Id<'gardeRobe', 'coiffure'>;
     const barbu = (imberbe: boolean) => catalogueDeTest({ ...livreDe(cat),

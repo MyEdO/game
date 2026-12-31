@@ -120,8 +120,10 @@ describe('l’île (CQF 09)', () => {
   it('un pirate réveillé se bat ; deux compagnons de chambrée (CQF 09 l.34)', () => {
     surLIle();
     p.repondre('grimper');
+    p.aller(30, 20);
+    expect(p.dialogue()).toBe('cqf-campement');
+    p.repondre('fin');
     p.aller(30, 14, 0, 99);
-    if (p.dialogue() === 'cqf-campement') p.repondre('fin');
     p.vaincre();
     expect(p.drapeau('cqf-case-1-morts')).toBe(true);
   });

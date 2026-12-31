@@ -48,8 +48,12 @@ import { profilDuPorteur } from '../../engine/statblock';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { isObjet } from '../../engine/structures';
 
-/** L'apparence d'auteur de `c` : celle de sa créature, sous la sienne (`appearanceOverride`). */
-const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => ({ ...entreeDe('creatures', c.creatureId, cat)?.appearance, ...c.appearanceOverride });
+/** L'apparence d'auteur de `c` : celle de sa créature, sous la sienne (`appearanceOverride`), dont la tenue de métier retire
+ *  l'habit de cette créature. */
+const apparenceDAuteur = (c: Combatant, cat: Catalogue): EntityAppearance => {
+  const { habit, ...creature } = entreeDe('creatures', c.creatureId, cat)?.appearance ?? {}, sienne = c.appearanceOverride;
+  return { ...creature, ...(habit && !sienne?.tenue ? { habit } : {}), ...sienne };
+};
 
 /** La race de rendu de `c` : celle que nomme son auteur (`rendu`), sinon celle du plan de son espèce (`planDeLEspece`) ; aucune
  *  si l'espèce n'y porte pas la base humanoïde. */

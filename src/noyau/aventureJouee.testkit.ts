@@ -36,11 +36,13 @@ export function ouvrirLAventure(campagne: BuiltinCampaign, groupe: Combatant[]) 
 
   const dialogue = () => get().dialogue?.dialogue.id;
   const jouerLesDes = (de: number) => { for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => de); };
-  /** Choisit la réponse `id` ; chaque Test qu'elle ouvre reçoit `de`. */
+  /** Choisit la réponse `id` ; chaque Test qu'elle ouvre reçoit `de`, et ce qu'elle donne est pris. */
   const repondre = (id: string, de = 1): void => {
     expect(reponsesDuNoeud(get()).map((r) => r.id as string), `« ${dialogue()} »`).toContain(id);
     get().fenetreChoisir('dialogue', 'reponse', id);
+    expect(get().refus, `« ${dialogue()} » › ${id}`).toBeFalsy();
     jouerLesDes(de);
+    if (get().pendingLoot) get().fenetreFermer('butin');
   };
   const combattant = (id: string): Combatant => garanti(get().battle!.combatants.find((c) => c.id === id), id, 'combattant');
   return {
