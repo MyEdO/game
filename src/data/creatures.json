@@ -30455,9 +30455,7 @@
       }
     ],
     "appearance": {
-      "species": "humain",
-      "sex": "M",
-      "tenue": "nu"
+      "species": "triton"
     },
     "grantGroups": [
       "magie"

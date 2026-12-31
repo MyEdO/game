@@ -173,7 +173,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une tête dont l’id n’est aucune race de `raceAppearance.json` est refusée', () => {
-    expect(refus(avec('nain', { id: 'triton' }))).toMatch(/la tête « triton » porte l’id de sa race de rendu — « triton » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
+    expect(refus(avec('nain', { id: 'race-inconnue' }))).toMatch(/la tête « race-inconnue » porte l’id de sa race de rendu — « race-inconnue » est absent du catalogue des races de rendu \(raceAppearance\.json\)/);
   });
 
   it('une ligne autre qu’une tête à l’id d’une race de `raceAppearance.json` est refusée', () => {
@@ -417,6 +417,32 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
     it('seule une coiffure rase la tête', () => {
       expect(refus(avec('humain', { rase: true }))).toMatch(/« rase » n’appartient qu’au\(x\) cas kind « coiffure » — refusée sur « humain » \(kind « tete »\)/);
+    });
+  });
+
+  describe('les armes et boucliers dessinés, sur des lignes témoins (#6442)', () => {
+    const svg = (repere: string) => `<svg viewBox="${repere}"></svg>`;
+    const [D_ARME, DE_BOUCLIER] = ['-40 -90 80 135', '-20 -24 40 48'].map(svg) as [string, string];
+    const ARME = { id: 'arme-temoin', type: 'garde-robe', label: 'Arme témoin', kind: 'arme', svg: D_ARME, port: 'lame', longueur: 40 };
+    const BOUCLIER = { id: 'bouclier-temoin', type: 'garde-robe', label: 'Bouclier témoin', kind: 'bouclier', svg: DE_BOUCLIER, umbo: DE_BOUCLIER, points: { embleme: { x: 0, y: 0 } }, tailleDeLEmbleme: 12 };
+    const avecTemoin = (ligne: Entree, champs: Record<string, unknown> = {}): Entree[] => [...structuredClone(gardeRobeJson), { ...ligne, ...champs }];
+
+    it('chacun parse, et exige ce que la figurine en lit', () => {
+      for (const ligne of [ARME, BOUCLIER]) expect(parserSousCatalogue(schema, avecTemoin(ligne), catalogueDuProcessus()).success).toBe(true);
+      for (const cle of ['svg', 'port', 'longueur']) expect(refus(avecTemoin(ARME, { [cle]: undefined }))).toContain(`« arme-temoin » (kind « arme ») exige « ${cle} »`);
+      for (const cle of ['svg', 'umbo', 'points', 'tailleDeLEmbleme']) expect(refus(avecTemoin(BOUCLIER, { [cle]: undefined }))).toContain(`« bouclier-temoin » (kind « bouclier ») exige « ${cle} »`);
+    });
+
+    it.each([
+      ['l’arme', ARME, 'svgAuFourreau', '-40 -90 80 135'],
+      ['le bouclier', BOUCLIER, 'umbo', '-20 -24 40 48'],
+    ])('%s refuse tout dessin hors de son repère', (nature, ligne, champ, repere) => {
+      for (const cle of ['svg', champ]) expect(refus(avecTemoin(ligne, { [cle]: svg('0 0 9 9') }))).toContain(`${nature} « ${ligne.id} » porte le viewBox « 0 0 9 9 », « ${repere} » attendu`);
+    });
+
+    it('le dessin d’une facture se tient au repère de l’arme', () => {
+      expect(refus(avecTemoin(ARME, { factures: { brutale: { svg: svg('0 0 9 9') } } }))).toContain('l’arme « arme-temoin » porte le viewBox « 0 0 9 9 »');
+      expect(parserSousCatalogue(schema, avecTemoin(ARME, { factures: { brutale: { svg: D_ARME } } }), catalogueDuProcessus()).success).toBe(true);
     });
   });
 

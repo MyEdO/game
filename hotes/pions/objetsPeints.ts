@@ -5,7 +5,7 @@
  */
 import { melange } from '../kit/peinture';
 import { garanti } from '../../src/lib/garanti';
-import { dessinDArme } from './armes';
+import { armeSeule } from './armes';
 import { OUTILS } from './outilsPeints';
 import { a, BOIS, c, CUIR, EAU, en, FER, LIN, lueur, nu, OR, OS, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
 import { BRONZE, ENCRE, rond, trait } from './trace';
@@ -13,7 +13,7 @@ import { BRONZE, ENCRE, rond, trait } from './trace';
 const CADRE = '-32 -32 64 64';
 
 /* ce qui revient d'un objet à l'autre */
-const epee = (k = 1.4) => en(dessinDArme('epee', {}), 0, 0, 0, k);
+const epee = (k = 1.4) => en(armeSeule('epee'), 0, 0, 0, k);
 const elan = (y: number, x: number, l: number) => c(`M${x},${y}H${x + l}`, OR.moyen, 2);
 const botte = () => a('M-9,-24H7L8,-2C10,4 24,5 25,13V19H-11C-13,8 -8,-6 -9,-24Z', CUIR.moyen) + nu('M-7.6,-22.8H-1L-2,-3C-2,6 -4,12 -4,17.8H-10C-11.4,8 -6.8,-6 -7.6,-22.8Z', CUIR.sombre) + nu('M9,3C12,6 20,7 22.6,12L10,11Z', CUIR.clair)
   + a('M-11,17H25.4V22.6H-11Z', CUIR.sombre) + a('M-11,-26.6H9V-19.6H-11Z', CUIR.clair) + trait('M0,-9L8,-10.6M.6,-3L9,-5', OS.moyen, 2);
@@ -36,8 +36,8 @@ const OBJETS: readonly { id: string; dessin: string }[] = [
   { id: 'action/attaquer', dessin: epees() },
   { id: 'navigation/nouvelle-partie', dessin: epees() },
   { id: 'action/attaque-gratuite', dessin: en(epee(), -20, 20, 45) + fleche('M15,4V24M5,14H25', '') },
-  { id: 'objet/arme', dessin: en(epee(), -19, 20, 42) + en(dessinDArme('hache', {}), 17, 20, -38, 1.35) },
-  { id: 'action/tirer', dessin: en(en(dessinDArme('arc', {}), 0, 0, 0, 0.95) + trait('M-14,0H22', ENCRE, 4.4) + trait('M-14,0H22', BOIS.clair, 2) + a('M20,-5L31,0L20,5Z', FER.clair, 2) + a('M-18,-4L-10,0L-18,4Z', SANG.moyen, 1.6), 0, 1, -38) },
+  { id: 'objet/arme', dessin: en(epee(), -19, 20, 42) + en(armeSeule('hache'), 17, 20, -38, 1.35) },
+  { id: 'action/tirer', dessin: en(en(armeSeule('arc'), 0, 0, 0, 0.95) + trait('M-14,0H22', ENCRE, 4.4) + trait('M-14,0H22', BOIS.clair, 2) + a('M20,-5L31,0L20,5Z', FER.clair, 2) + a('M-18,-4L-10,0L-18,4Z', SANG.moyen, 1.6), 0, 1, -38) },
   { id: 'journal/charge', dessin: elan(-15, -27, 15) + elan(0, -30, 13) + elan(15, -26, 15) + en(epee(1.35), -14, 9, 62) },
   { id: 'voyage/a-pied', dessin: elan(-13, -29, 11) + elan(-1, -31, 12) + elan(11, -29, 9) + en(botte(), 5, 2, 0, 0.95) },
   { id: 'ressource/mouvement', dessin: en(botte(), -4, -4, -16, 0.72) + trait('M-26,28C-18,17 10,17 24,26', ENCRE, 6) + trait('M-26,28C-18,17 10,17 24,26', OR.moyen, 2.6) + a('M14,27L29,30L25,15Z', OR.moyen, 2) },
@@ -65,7 +65,7 @@ const OBJETS: readonly { id: string; dessin: string }[] = [
   { id: 'etat/a-terre', dessin: a('M-29,18H29V25H-29Z', BOIS.sombre) + fleche('M0,-26V-3', 'M-12,-6L0,14L12,-6Z') },
   { id: 'action/roulade', dessin: fleche('M-9,-17C10,-26 26,-6 17,9C8,24 -16,20 -19,3', 'M-31,6L-20,-14L-8,4Z') },
   { id: 'action/commander', dessin: a('M-28,9C-24,18 -13,19 -4,12L11,0L22,16C30,9 32,-8 25,-22L7,-13C-2,-7 -12,5 -22,1Z', OS.moyen) + nu('M-25,8C-15,8 -4,-3 7,-10L22,-18C10,-6 -4,14 -16,14C-20,14 -23,12 -25,8Z', OS.clair) + `<ellipse cx="24" cy="-3" rx="6" ry="18" transform="rotate(8 24 -3)" fill="${OS.sombre}" stroke="${ENCRE}" stroke-width="2.4"/>` + a('M-31,-1L-22,0L-22,8L-30,10Z', OR.moyen, 2) + c('M-9,2L-3,12M7,-11L13,2', OR.moyen, 3) },
-  { id: 'voyage/reparer', dessin: en(dessinDArme('marteau', { mains: 1 }), -16, 20, 40, 1.65) },
+  { id: 'voyage/reparer', dessin: en(armeSeule('marteau_guerre', 1), -16, 20, 40, 1.65) },
   { id: 'melee/poing', dessin: a('M-19,-7C-21,-17 -10,-19 -8,-14C-7,-21 3,-21 4,-15C7,-20 15,-18 15,-11C20,-13 24,-8 22,-2L19,12C17,19 10,22 9,28H-11C-11,20 -19,16 -20,6Z', PEAU.moyen) + nu('M-17,-6C-18,-13 -11,-15 -10,-11L-10,3C-14,7 -13,14 -8,19V26H-9.6C-10,19 -17,15 -18,6Z', PEAU.clair) + trait('M-8,-14V0M4,-14V-1M15,-10L14,0M-19,4C-10,-1 0,2 8,4C10,9 5,11 -3,10', ENCRE, 2) + a('M-13,24H11V31H-13Z', SANG.moyen) },
   { id: 'drapeau/frenesie', dessin: nu(etoile(31, 21, 9), SANG.sombre) + crane(SANG, OR.clair) + trait('M-15,-13L-4,-8M15,-13L4,-8', ENCRE, 3.4) },
   { id: 'drapeau/peur', dessin: crane(OS, '#8cff74') },
@@ -89,7 +89,7 @@ const OBJETS: readonly { id: string; dessin: string }[] = [
   { id: 'interface/interdit', dessin: c('M-17,-17L17,17M17,-17L-17,17', SANG.moyen, 7) + trait('M-17,-18L-1,-2M17,-18L-17,16', SANG.clair, 1.8) },
   { id: 'interface/reglages', dessin: tourne(8, a('M-6,-17L-4.4,-28H4.4L6,-17Z', FER.moyen)) + r(0, 0, 19, FER.moyen) + nu('M-16.6,2A16.8,16.8 0 0 1 4,-16.4C-6,-12 -11,-6 -12,8Q-16,6 -16.6,2Z', FER.clair) + r(0, 0, 8, FER.sombre) + rond(0, 0, 4, ENCRE) },
   { id: 'navigation/journal', dessin: a('M-17,-22H15C22,-22 22,-12 15,-12V20H-17Z', LIN.clair) + nu('M8,-20.6H15C19,-20 19,-14 15,-13.4H13.4V18.6H8Z', LIN.sombre, 'opacity=".5"') + a('M-24,14H11V20C11,27 4,28 1,26H-19C-24,26 -26,19 -24,14Z', LIN.moyen) + trait('M-11,-14H8M-11,-7H8M-11,0H5M-11,7H8', '#6d5a3c', 2.4) },
-  { id: 'action/tir-immobile', dessin: a('M-13,5L-3,7L-7,20L-10,29H-29V23H-17Z', CUIR.sombre) + a('M-9,3L15,4C19,5 19,9 18,12L17,23H24V29H9V13H-8Z', CUIR.moyen) + a('M-15,-11C-9,-15 -1,-14 3,-10L4,8H-13Z', SANG.moyen) + nu('M-13,-9.6C-11,-11 -9,-11.6 -7,-11.8L-6,6.8H-11.4Z', SANG.clair) + r(-4, -18, 6.6, PEAU.moyen) + a('M-17,-21C-12,-32 4,-32 8,-20C0,-24 -9,-24 -17,-21Z', BOIS.sombre) + en(dessinDArme('arbalete', {}), 9, -5, 90, 1.02) + c('M-9,-7L-3,0L7,-4', SANG.clair, 4) },
+  { id: 'action/tir-immobile', dessin: a('M-13,5L-3,7L-7,20L-10,29H-29V23H-17Z', CUIR.sombre) + a('M-9,3L15,4C19,5 19,9 18,12L17,23H24V29H9V13H-8Z', CUIR.moyen) + a('M-15,-11C-9,-15 -1,-14 3,-10L4,8H-13Z', SANG.moyen) + nu('M-13,-9.6C-11,-11 -9,-11.6 -7,-11.8L-6,6.8H-11.4Z', SANG.clair) + r(-4, -18, 6.6, PEAU.moyen) + a('M-17,-21C-12,-32 4,-32 8,-20C0,-24 -9,-24 -17,-21Z', BOIS.sombre) + en(armeSeule('arbalete'), 9, -5, 90, 1.02) + c('M-9,-7L-3,0L7,-4', SANG.clair, 4) },
   { id: 'action/tir-dans-le-tas', dessin: en(badaud(FER), -9, 13) + en(badaud(CUIR), 17, 13) + en(badaud(SANG), 4, 20) + trait('M-27,-28L-1,-2', ENCRE, 6) + trait('M-27,-28L-1,-2', BOIS.clair, 2.6) + a('M7,6L-5,1L2,-6Z', FER.clair, 2) + a('M-31,-24L-23,-32L-19,-26L-25,-20Z', SANG.moyen, 1.8) },
   { id: 'magie/rune', dessin: rond(0, 0, 29, '#57a9d8', 'opacity=".25"') + a('M-15,-24L10,-28L20,-9L17,20L-3,28L-19,14Z', FER.sombre) + nu('M-13,-22L8,-25.4L3,-20L-9,-17L-13,11L-17,12Z', FER.moyen) + trait('M-6,17V-15L9,-5L-6,3M9,17L-2,1', ENCRE, 8) + trait('M-6,17V-15L9,-5L-6,3M9,17L-2,1', EAU.moyen, 5) + trait('M-6,17V-15L9,-5L-6,3M9,17L-2,1', '#ffffff', 1.6) },
   { id: 'melee/pousser', dessin: en(main(PEAU), -14, 4, 62, 0.74) + en(badaud(EAU), 17, 2, 24, 1.25) + trait('M-2,-22L5,-17M-1,24L6,20', OR.clair, 3) },

@@ -1254,6 +1254,17 @@
     "maison": "des bras et aucune jambe : les rangées des Jambes vont au Corps"
   },
   {
+    "id": "triton",
+    "type": "planDeBestiaire",
+    "label": "Triton",
+    "corps": {
+      "id": "triton"
+    },
+    "echelle": 1,
+    "localisations": "apode",
+    "maison": "des bras et une queue de poisson : les rangées des Jambes vont au Corps"
+  },
+  {
     "id": "skaven",
     "type": "planDeBestiaire",
     "label": "Skaven",

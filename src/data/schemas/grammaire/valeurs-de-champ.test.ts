@@ -722,7 +722,10 @@ const NOMMES = [
   'ennemis|allies|tous|maitre|engages|cavalier|servants',
   'positives|fortuites|dangereuses',
   // `defs/apparence/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
-  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
+  'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race|arme|bouclier',
+  // `portDArmeSchema` (`figurine.ts`), `apparences.dessin` (#6442) : comment une figurine tient une arme, et la nature du dessin d'un objet.
+  'lame|courte|haste|baton|lourde|brandie|fleau|pendante|arc|arbalete|fusil',
+  'arme|bouclier',
   // `defs/regles/tables.ts` (#5481) : le `kind` d'une table.
   'tiree|parValeur',
   'vetement|armure|accessoire',
