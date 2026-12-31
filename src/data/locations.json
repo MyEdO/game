@@ -2564,7 +2564,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « ville à cartouche (écu) »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "montfort",
@@ -2711,7 +2713,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "wallenholt",
@@ -2726,7 +2730,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "kotzdam",
@@ -2741,7 +2747,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "lussen",
@@ -2756,7 +2764,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "maisberg",
@@ -2771,7 +2781,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "lechheim",
@@ -2786,7 +2798,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "amchensee",
@@ -2801,7 +2815,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "schwachhof",
@@ -2816,7 +2832,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "gramdorf",
@@ -2831,7 +2849,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "midfurt",
@@ -2846,7 +2866,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "grosslin",
@@ -2861,7 +2883,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "dabernick",
@@ -2876,7 +2900,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "onling",
@@ -2891,7 +2917,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "lengern",
@@ -2906,7 +2934,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "oberonl",
@@ -2921,7 +2951,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "waldenhof",
@@ -2936,7 +2968,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "achern",
@@ -2951,7 +2985,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "haal",
@@ -2966,7 +3002,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "hupeberg",
@@ -2981,7 +3019,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "lilahalle",
@@ -2996,7 +3036,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "konigsdorf",
@@ -3009,7 +3051,9 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
     },
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "graumarkschlosse",
@@ -3020,7 +3064,9 @@
     },
     "prefix": null,
     "suffix": null,
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "sanglac-castle",
@@ -3031,7 +3077,9 @@
     },
     "prefix": null,
     "suffix": null,
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "swollen-corpse",
@@ -3042,7 +3090,9 @@
     },
     "prefix": null,
     "suffix": null,
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "reikwald-circle",
@@ -3053,7 +3103,9 @@
     },
     "prefix": null,
     "suffix": null,
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "farbrandts-tomb",
@@ -3064,7 +3116,9 @@
     },
     "prefix": null,
     "suffix": null,
-    "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
+    "source": {
+      "book": "carte-de-garde-5e"
+    }
   },
   {
     "id": "montagnes-du-bord-du-monde",

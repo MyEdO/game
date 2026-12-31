@@ -15,6 +15,7 @@
       },
       "manchesPerPlayer": 1,
       "roundsPerManche": 40,
+      "relanceParChance": true,
       "rows": [
         {
           "min": 2,
@@ -64,6 +65,18 @@
         }
       ]
     },
+    "specials": [
+      {
+        "effet": "des",
+        "hasTalent": "maitrise-des-des",
+        "parNiveau": 1,
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 91,
+          "note": "NADJ 55 l.9"
+        }
+      }
+    ],
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 91
@@ -162,6 +175,31 @@
       ],
       "attritionEvery": {
         "charBonus": "endurance"
+      },
+      "effondrement": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "regle",
+            "rule": {
+              "id": "effondrement-au-bras-de-fer"
+            },
+            "value": true
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "etat": "extenue"
+            },
+            "op": ">",
+            "value": {
+              "who": "target",
+              "characteristic": "endurance",
+              "bonus": true
+            }
+          }
+        ]
       }
     },
     "descRef": {
@@ -283,7 +321,11 @@
     "volley": {
       "throws": 3,
       "gain": "dr",
-      "manches": 1
+      "manches": 1,
+      "ecartage": true,
+      "auxPoints": {
+        "manches": 3
+      }
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
@@ -404,6 +446,18 @@
         }
       ]
     },
+    "specials": [
+      {
+        "effet": "unites",
+        "hasTalent": "tireur-d-elite",
+        "ecart": 1,
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 94,
+          "note": "NADJ 62 l.9"
+        }
+      }
+    ],
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94

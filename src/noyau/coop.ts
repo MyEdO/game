@@ -6,6 +6,7 @@
 import { CADENCE_DEFAULT, CADENCE_MODES, cadence } from '../engine/cadence';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { etatIdsConnus } from '../engine/conditions';
+import { ecartDeJson, rendreLEcart } from '../lib/ecartDeJson';
 import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
 import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
@@ -83,7 +84,8 @@ export interface InstantaneApplique {
 
 /** Applique l'instantané `data` à l'état `mien` d'un invité : l'état de jeu de l'hôte est posé sur l'état initial du
  *  jeu, sans ses règles maison ni son cœur de règles, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
- *  re-dérivé (`reposerPaquetDeCampagne`), et l'invité garde son identité réseau (mode, siège, liaison),
+ *  re-dérivé (`reposerPaquetDeCampagne`), ce que la carte reçue a de pareil à la sienne gardé par référence
+ *  (MyEdO/game#7314), et l'invité garde son identité réseau (mode, siège, liaison),
  *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte. La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */
 export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu & Partial<CatalogueDeLaPartie>): InstantaneApplique {
@@ -94,6 +96,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
+    worldMap: rendreLEcart(mien.worldMap, ecartDeJson(mien.worldMap, entrant.worldMap ?? null)) as EtatDeJeu['worldMap'],
     battle: entrant.battle ? { ...servantsALeurPiece(entrant.battle), reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as PorteeEnvoyee, entrant.scene ?? null, catalogueDu(mien)) } : null,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),

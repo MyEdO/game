@@ -54,7 +54,7 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
     runFlow(banc.getState, banc.setState, testFlow<Effect>({ skill: { id: 'escalade' }, stake, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW));
     const step = firstStep();
     expect(step.stake, 'étape muette : le joueur ne saurait pas ce que ce jet met en jeu').toEqual(stake);
-    expect(resolveStake(step.stake!).text).toContain('4 m de chute');
+    expect(resolveStake(step.stake!).text).toContain('tombe seul de 4 m');
     expect(resolveStake(step.stake!).rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 
@@ -107,12 +107,12 @@ describe('l’enjeu d’un `FlowTest` DESCEND jusqu’à l’étape qui lance, v
     expect(() => resolveStake({ authored: '   ' })).toThrow(/enjeu vide/);
   });
 
-  it('en descente, l’enjeu d’Escalade annonce le seuil, la hauteur et le retour à l’appui sur les autres échecs', () => {
+  it('en descente, l’enjeu d’Escalade annonce la réussite qui suffit, le seuil et la hauteur de la chute', () => {
     banc.setState({ scene: cliff(), mode: 'exploration', partyPos: { x: 2, y: 0 } });
     banc.getState().franchirLArete({ x: 2, y: 1 }, 'escalade');
     const resolu = resolveStake(firstStep().stake!);
-    expect(resolu.text).toContain('−4 DR ou moins ou une Maladresse entraîne 4 m de chute');
-    expect(resolu.text).toContain('Sur les autres échecs, vous restez à votre point de départ');
+    expect(resolu.text).toContain('Une seule réussite suffit');
+    expect(resolu.text).toContain('−4 DR ou moins, ou est une Maladresse, tombe seul de 4 m');
     expect(resolu.rule).toEqual({ category: 'skills', id: 'escalade' });
   });
 });

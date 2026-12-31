@@ -326,6 +326,19 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
+  it('en route, la compagnie de l’IA garde ses morts et prend leur bourse (MyEdO/game#6363)', () => {
+    const { r: posee, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true }), 500);
+    const r = rouverteChangee(posee, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === ligue ? { ...c, position: null } : c)) }), JEU);
+    try {
+      resoudreAuSiege(r);
+      const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
+      expect(membres.map((h) => h.id).sort()).toEqual(['debout', 'tombe']);
+      expect(toBrass(bourseOf(membres.find((h) => h.id === 'tombe')!))).toBe(0);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
   it('au-dessus de son seuil, la compagnie sans le sou dont un membre hors de combat est privé travaille sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
     try {

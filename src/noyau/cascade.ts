@@ -427,7 +427,7 @@ export function rollTableStep(decl: CascadeTableDecl, rng: RNG, ctx?: TableStepC
 export const tirageDeTable = (decl: CascadeTableDecl, get: Get): CascadeTableResult => rollTableStep(decl, battleRng(), { get });
 
 /** Le dé nu `de` au dé de la partie. */
-const deNuJete = (de: CascadeDeDecl): CascadeDeResult => roulerLeDeNu(de, battleRng());
+export const deNuJete = (de: CascadeDeDecl): CascadeDeResult => roulerLeDeNu(de, battleRng());
 
 /**
  * LA LECTURE EN TABLE d'un dé déjà tombé (#1508) — le TOTAL sert de dé EFFECTIF au lookup (convention

@@ -102,17 +102,18 @@ export function fuirAuLieuVoisin(get: Get, set: Set, id: IdDeCompagnie): void {
   logerLaCompagnieASonLieu(get, set, id);
 }
 
-/** Chaque compagnie de l'IA arrivée à un lieu y laisse ses morts : ce qui sert (`partagerLesSacs`), leur Bourse (`verserLesBourses`)
- *  et ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
+/** Chaque compagnie de l'IA prend à ses morts ce qui sert (`partagerLesSacs`) et leur Bourse (`verserLesBourses`) ; arrivée à un
+ *  lieu, elle les y laisse : ce que ses vivants peuvent porter (`repartirLeButin`) pris sur eux, leurs affaires soldées (`solderCeQuiSEnVa`), puis ils
  *  quittent l'état (`laisserPartirLeHeros`) ; sauf un mort recherché (`Casier.mandats`), dont la prime court.
  *  Valeur maison du tour. MyEdO/game#6363, MyEdO/game#7825 */
 function laisserLesMorts(get: Get, set: Set): void {
   for (const { id, pilotage, position } of get().compagnies) {
-    if (!pilotage || !position || estTenueParUnSiege(get(), id) || !aUnMembreVivant(get(), id)) continue;
+    if (!pilotage || estTenueParUnSiege(get(), id) || !aUnMembreVivant(get(), id)) continue;
     const morts = () => effectifDeLaCompagnie(get(), id).filter((h) => h.dead);
     if (!morts().length) continue;
     partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
     verserLesBourses(get, set, morts(), id);
+    if (!position) continue;
     const lignes = butinDesVaincus(morts(), get().forgerUnId, get().catalogue);
     const receveurs = effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && !sEquipeSeul(get(), h));
     const destinataires = Object.entries(repartirLeButin(get(), lignes, receveurs));

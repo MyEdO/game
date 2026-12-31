@@ -1,5 +1,5 @@
 // LE SERVEUR DU POSTE (#3086, #5004) : une page construite, servie en statique sur un port libre de la boucle locale. Avec
-// `--depot <racine>`, la page lit et écrit le dépôt de racine `<racine>` : l'éditeur de campagne ses projets manuscrits,
+// `--depot <racine>`, la page lit et écrit le dépôt de racine `<racine>` : l'éditeur de campagne ses projets,
 // `GET /depot/<id>` et `PUT /depot/<id>` ; le Compendium les données de `src/data`, `PUT /donnees/<fichier>` ; l'Atelier
 // des villes les villes de `src/scenes/villes`, `GET /villes/<id>` et `PUT /villes/<id>` ; et tous le `Source/` du dépôt,
 // `GET /source/manifest.json` et `GET /source/<livre>/<NNN>.md` (`servirLaSource`,
@@ -11,7 +11,7 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { dossierDesProjetsLivres, estManuscrit, lireLeLivre, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
+import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
 import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
@@ -33,17 +33,15 @@ const CORPS_MAX = 32 * 1024 * 1024
 /*
  * Le dépôt est servi par `servir.mjs` lancé avec `--depot <racine>` (`npm run editeur:ouvrir` construit la page de l'éditeur
  * puis l'y sert) : `GET depot/` rend la liste `{ id, label }[]` de ses
- * projets manuscrits, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet manuscrit d'id `id` (`estManuscrit`,
- * `scripts/guards/lib/projetsLivres.mjs`), prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
+ * projets livrés, dans l'ordre du corpus (`listerProjetsLivres`), en `no-store` ; `GET depot/<id>` rend le projet d'id `id`, prose adressée matérialisée (`lireProjetLivre`), en `no-store` ; `PUT
  * depot/<id>` écrit son corps à la place du fichier, 200, ou le refuse en 422 avec sa raison s'il n'est pas du JSON,
- * pas ce projet, ou pas en forme dépôt (`violationDuDocument` le refuse). Un projet généré (un `generate.mjs` voisin)
- * ou inconnu reçoit 404 : il s'ouvre tel que le jeu l'embarque.
+ * pas ce projet, ou pas en forme dépôt (`violationDuDocument` le refuse). Un projet inconnu reçoit 404.
  */
 
-/** Les projets manuscrits (`estManuscrit`) du dépôt `depot`, dans l'ordre du corpus : chacun son chemin relatif
- *  au corpus, son id et son libellé. */
-function manuscrits(depot) {
-  return listerProjetsLivres(depot).filter((rel) => estManuscrit(rel, depot))
+/** Les projets livrés du dépôt `depot`, dans l'ordre du corpus : chacun son chemin relatif au corpus, son id et son
+ *  libellé. */
+function projetsDuDepot(depot) {
+  return listerProjetsLivres(depot)
     .map((rel) => {
       const { id, label } = JSON.parse(readFileSync(join(dossierDesProjetsLivres(depot), rel), 'utf8'))
       return { rel, id, label }
@@ -64,14 +62,14 @@ function refusDuTexte(texte, id, cible, corpus) {
   return violationDuDocument(doc, cible, { corpus })
 }
 
-/** `GET depot/` : l'id et le libellé des projets manuscrits du dépôt `depot` (`manuscrits`), en `no-store`, 405 une autre méthode ;
- *  `GET depot/<id>` : le projet manuscrit `id` du dépôt `depot`, prose matérialisée (`lireProjetLivre`), en `no-store` ;
+/** `GET depot/` : l'id et le libellé des projets du dépôt `depot` (`projetsDuDepot`), en `no-store`, 405 une autre méthode ;
+ *  `GET depot/<id>` : le projet `id` du dépôt `depot`, prose matérialisée (`lireProjetLivre`), en `no-store` ;
  *  `PUT depot/<id>` : le corps écrit à sa place (`ecrireTexteAtomique`), 200, ou 422 et sa raison (`refusDuTexte`). 404
- *  hors des manuscrits, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets ; une lecture ou une écriture
+ *  hors d'eux, 405 une autre méthode, 413 un corps de plus de `CORPS_MAX` octets ; une lecture ou une écriture
  *  qui échoue rejette (`ecouter` répond 500) : le corps se calcule avant l'en-tête, qu'un échec ne trouve pas déjà envoyé.
  *  `corpus` (`servir`) lit le Source des projets d'un dépôt de test hors domaine. */
 async function servirLeDepot(req, res, depot, id, corpus) {
-  const tous = manuscrits(depot)
+  const tous = projetsDuDepot(depot)
   if (id === '') {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
     return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(tous.map(({ id, label }) => ({ id, label }))))
@@ -381,7 +379,7 @@ async function servirLesHabitants(req, res, depot, id, json, web) {
 }
 
 /** Sert la page construite `web` sur un port libre de 127.0.0.1 ; avec `depot`, la racine
- *  d'un dépôt, ses projets manuscrits sous `/depot/` (`servirLeDepot`), ses données sous `/donnees/` (`servirLesDonnees`),
+ *  d'un dépôt, ses projets sous `/depot/` (`servirLeDepot`), ses données sous `/donnees/` (`servirLesDonnees`),
  *  ses villes sous `/villes/` (`servirLesVilles`), et le `Source/` de ce dépôt-ci sous `/source/`,
  *  son index des chapitres et chacun de ses chapitres (`servirLaSource`), jamais sans lui ; `corpus`, que seuls les tests
  *  injectent (corpus forgé hors dépôt), en remplace le `Source/`, et lit le Source des projets et des données de ce dépôt-là. Une

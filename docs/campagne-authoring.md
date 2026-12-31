@@ -10,23 +10,13 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
 ## 1. Pipeline
 
 - **Paquet MANUSCRIT** `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json`, commité (fiche
-  `user-doctrine-campagne-jamais-generee-par-script`), édité à l'éditeur ou comme document JSON. Un paquet est
-  manuscrit quand aucun `generate.mjs` n'est son voisin (`estManuscrit`, `scripts/guards/lib/projetsLivres.mjs` ;
-  volet couverture de `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`). Modèle :
+  `user-doctrine-campagne-jamais-generee-par-script`), édité à l'éditeur ou comme document JSON. Modèle :
   `projets/jeu-de-role/campagnes/diligence/`.
 - **Chargement et validation** : `parseProject()` (`src/noyau/worldMap.ts`) est la porte UNIQUE — relit
   le JSON, résout les réfs sparse (ports, cf. §5), refuse un document mal formé. `validateScene()`
   (`src/noyau/validateScene.ts`) et `projets/jeu-de-role/suites/bundled-projects.test.ts` (tout `*-projet.json` au glob)
   confrontent le contenu. Un changement de forme réécrit les paquets commités dans le MÊME commit, par
-  leur générateur ou, pour un paquet manuscrit, par un script one-shot non commité (#2404).
-- **Générateurs (dette)** `projets/jeu-de-role/campagnes/<dossier>/generate.mjs` + lib `projets/jeu-de-role/campagnes/lib.mjs` : contrat byte-stable
-  (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`, #1522 — `build()` PUR et chemin `OUT`, artefact comparé
-  à l'octet) qui fait du script le propriétaire exclusif de son paquet ; leur `scene()` compile un `MapSpec` par
-  `buildScene()` (`src/noyau/mapSpec.ts`), comme les scénarios de test décrits dans `docs/test-scenarios.md`.
-  Une option que `scene()` ne lit pas LÈVE en se nommant. Régime réservé au contenu CALCULÉ
-  non authorable à la main, jamais à un projet de campagne : `barge-du-sel`, `loup-et-saumure` et `arene`
-  sont une dette dont la migration vers le manuscrit relève de l'épique #665. Les validateurs id-only de la lib (`creatureId`/`skillId`/`spellId`/`speciesId`/
-  `tenueId`/`inventaire`) FAIL-FAST pour ses seuls consommateurs.
+  un script one-shot non commité (#2404).
 
 ## 2. Navire de campagne (`state.vessel`)
 
@@ -218,8 +208,7 @@ frappe : formation d'interface (#210)) ; une position de scène DISTINCTE prime 
 
 Le corps d'une entité nomme son type (#2968) : `decor` (`props.json`), et d'un personnage au plus un de
 `creature` (bestiaire), `vehicule` (`vehicles.json`, #218) et `engin` (engin de siège), chacun `{ id }`. Un `vehicule`
-(`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES ; le générateur
-le valide dans son catalogue (`corpsValide`, `projets/jeu-de-role/campagnes/lib.mjs`).
+(`cogue`/`langskip`/`loup-imperial`) passe en `encounters[].enemies[]` terse comme en `entities` BRUTES.
 Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, améliorations `upgrades`) se pose en
 `entities` + s'enrôle via `encounters[].members` (plus expressif que le terse).
 Un membre qui ouvre la rencontre blessé, *Surpris* ou sous un autre État le porte à ses `ops` (`encounterMember.ops`), jouées à
@@ -741,11 +730,8 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   document : aucun numéro de version, aucune migration de chargement — un document d'une autre forme est
   REFUSÉ par `parseProject` (`ProjetRefuse`, cause `schema`, rapport zod), et une scène d'autosave par
   `parseSceneDeProjet` (#2404, décision utilisateur du 2026-10-05). La fabrique UNIQUE du document est
-  `documentDeProjet` (`src/noyau/worldMap.ts`) : l'éditeur y passe, et les générateurs y délèguent par
-  `projectDoc` (`projets/jeu-de-role/campagnes/lib.mjs`). Les paquets committés (corpus `listerProjetsLivres`,
-  `scripts/guards/lib/projetsLivres.mjs`) sont produits par le `generate.mjs` de leur dossier, sauf les manuscrits, sans générateur voisin
-  (`estManuscrit` du même module) — « La Diligence »
-  (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, doctrine `user-doctrine-campagne-jamais-generee-par-script`) ;
+  `documentDeProjet` (`src/noyau/worldMap.ts`) : l'éditeur y passe. Les paquets committés (corpus `listerProjetsLivres`,
+  `scripts/guards/lib/projetsLivres.mjs`) sont manuscrits (doctrine `user-doctrine-campagne-jamais-generee-par-script`) ;
   tous passent `parseProject` et `validateScene` en CI (`projets/jeu-de-role/suites/bundled-projects.test.ts`).
   Un Effect `document` désigne son entrée du registre `narratif.documents` par `{ documentId }` (#679).
 - **Éditeur.** Ouvrir le narratif puis les documents. Le formulaire édite le titre,

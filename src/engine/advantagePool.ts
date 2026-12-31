@@ -91,22 +91,25 @@ export function effectifsParReserve(pools: Readonly<AdvantagePools>, combatants:
   return comptes;
 }
 
-/** Le transfert d'Avantage de fin de Round : le bloc strictement le plus nombreux au combat en prend 1 à la réserve du moins
- *  nombreux, la plus fournie à égalité, ou en gagne 1 si elle est vide ; personne à égalité de tête. `weightOf` pondère chaque
- *  combattant (AA 86 l.43). Mute `pools`. AA 84 l.43 ; MyEdO/game#5210 */
+/** Le transfert d'Avantage de fin de Round : le bloc le plus nombreux au combat, à égalité celui qui tient l'avantage tactique
+ *  (`tactique`), en prend 1 à la réserve du dernier au même ordre, la plus fournie à égalité, ou en gagne 1 si elle est vide ;
+ *  personne à égalité de tête. `weightOf` pondère chaque combattant (AA 86 l.43). Mute `pools`. AA 84 l.43 ; MyEdO/game#5210 ;
+ *  MyEdO/game#2871 */
 export function dominationTransfer(
   pools: AdvantagePools,
   combatants: Combatant[],
   active: (c: Combatant) => boolean,
   weightOf: (c: Combatant) => number,
+  tactique: (bloc: CampDeLaRencontre) => number,
 ): { dominant: CampDeLaRencontre; faible: CampDeLaRencontre; pris: boolean } | null {
   const comptes = effectifsParReserve(pools, combatants, active, weightOf);
   const effectif = (bloc: CampDeLaRencontre): number => comptes.get(bloc) ?? 0;
   const blocs = [...new Set([...Object.keys(pools) as CampDeLaRencontre[], ...comptes.keys()])];
-  const [dominant, second] = [...blocs].sort((a, b) => effectif(b) - effectif(a));
-  if (dominant === undefined || effectif(dominant) === (second === undefined ? 0 : effectif(second))) return null;
+  const ecart = (a: CampDeLaRencontre, b: CampDeLaRencontre): number => effectif(a) - effectif(b) || tactique(a) - tactique(b);
+  const [dominant, second] = [...blocs].sort((a, b) => ecart(b, a));
+  if (dominant === undefined || (second === undefined ? !effectif(dominant) : !ecart(dominant, second))) return null;
   const enLice = blocs.filter((bloc) => bloc !== dominant && (effectif(bloc) > 0 || blocs.length === 2));
-  const faible = enLice.sort((a, b) => effectif(a) - effectif(b) || (pools[b] ?? 0) - (pools[a] ?? 0))[0];
+  const faible = enLice.sort((a, b) => ecart(a, b) || (pools[b] ?? 0) - (pools[a] ?? 0))[0];
   if (faible === undefined) return null;
   const pris = (pools[faible] ?? 0) > 0;
   if (pris) addToPool(pools, faible, -1);

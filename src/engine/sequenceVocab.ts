@@ -7,6 +7,7 @@
  */
 import type { CharKey, Difficulty } from './types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { DiceSpec } from './dice';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import type { JetFixe } from './flowCore';
@@ -50,6 +51,8 @@ export interface SequenceRoundOps {
   winner?: readonly GameOp[];
   attrition?: readonly GameOp[];
   attritionEvery?: number | { charBonus: CharKey };
+  /** Qui la remplit après une manche s'effondre et perd. MyEdO/game#2876 */
+  effondrement?: Condition;
 }
 
 /** PHASES d'une séquence (mi-temps, sets) : `count` phases de `rounds` manches chacune. Middenball
@@ -189,6 +192,11 @@ export interface SequenceVolleyRules {
    *  quand le socle, lui, compte des manches. La borne effective s'en dérive (passages × lanceurs ×
    *  lancers), sous le plafond absolu du contrat. */
   manchesBorne?: number;
+  /** Un lancer peut dépenser ses DR pour réduire d'autant un lancer adverse qui ne le dépasse pas. NADJ 59 l.7 */
+  ecartage?: true;
+  /** La formule AUX POINTS, au choix du challenger : chaque lancer au-dessus du meilleur lancer adverse marque un point,
+   *  sur `manches` passages. NADJ 59 l.7 */
+  auxPoints?: { manches: number };
 }
 
 /** CE QUE VOIT un effet de lancer — le jet, son DR (plafond et Bonus déjà appliqués), ses formes
@@ -206,6 +214,8 @@ export interface SequenceThrowTurn {
   rowIndex?: number;
   rows: readonly SequenceVolleyRow[];
   libre?: { min: number; max: number };
+  /** Ce que le lanceur peut ajouter ou soustraire à son dé des unités. NADJ 62 l.9 */
+  ecartDesUnites?: number;
   /** Gain DÉJÀ calculé, quand l'effet est rappelé pour en juger (dépassement de la cible exacte). */
   gain?: number;
 }

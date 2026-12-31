@@ -136,7 +136,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'lancer': return c.lanceur.nom;
         case 'prises': return `${c.prises.joueur.cote.nom} ${c.prises.adversaire.cote.nom}`;
         case 'gorgee': case 'sansMise': case 'chouette': case 'totalDuPot': case 'pot': return c.joueur.nom;
-        case 'sanction': return c.lanceur.nom;
+        case 'sanction': case 'ecartage': return c.lanceur.nom;
         case 'mise': case 'rendu': case 'balayage': return '';
         default: { const jamais: never = c; return jamais; }
       }

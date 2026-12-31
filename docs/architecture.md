@@ -901,13 +901,9 @@ hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et so
 src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
                             + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
-                            `campagnes/<x>/<x>-projet.json` (les paquets, et le
-                            `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
+                            `campagnes/<x>/<x>-projet.json` (les paquets, manuscrits), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
                             (fiches de dossier de chapitre), `cadrages/`, `cibles/maquettes/` (ses écrans de
-                            maquette, rendus avec ceux du commun, `ecransDesMaquettes`, #5022), `suites/`. L'Arène est l'octet du `build()` de
-                            `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
-                            une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
-                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
+                            maquette, rendus avec ceux du commun, `ecransDesMaquettes`, #5022), `suites/`.
 src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,

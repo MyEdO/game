@@ -319,6 +319,7 @@ const NOMMES = [
   'ldb|aa|crb',
   'blessures|degats',
   'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
+  'dos|gauche|droite',
   'main|bras',
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
@@ -349,6 +350,7 @@ const NOMMES = [
   // `charKeySchema` (#3606) : les 10 Caractéristiques, nommées par `CHAR_LABELS`.
   'capacite-de-combat|capacite-de-tir|force|endurance|initiative|agilite|dexterite|intelligence|force-mentale|sociabilite',
   'circonstance|jet',
+  'epee|dague|grande-epee|hache|marteau|pioche|massue|couperet|fleau|lance|hallebarde|baton|arc|arbalete|fronde|fouet|griffes|bombe|pistolet|fusil|rond|grand',
   'esquive|parade|init|resist|auto',
   'fermes|berceau',
   'favorable|hostile',
@@ -416,7 +418,7 @@ const NOMMES = [
   'pietre|normale|grande',
   'prop|roof|relief|objet|couleur',
   // `specialSchema.effet` (#1921) : l'effet d'un Spécial de jeu de taverne (NADJ 60 l.19).
-  'cran|difficulte',
+  'cran|difficulte|des|unites',
   // `typeDePossessionSchema` (#3012) : le `type` de la référence d'un effet `givePossession`, bête ou véhicule.
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.

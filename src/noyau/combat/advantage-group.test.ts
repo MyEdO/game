@@ -236,10 +236,37 @@ describe('roundEndAdvantageTransfer — domination de fin de Round (AA 84 l.43)'
     const combatants = [mk('h1', 'groupe'), mk('h2', 'groupe'), mk('e1', 'ennemis')];
     const { get, battle } = makeGet(combatants, { groupe: 1, ennemis: 2 });
     void get;
-    expect(roundEndAdvantageTransfer(battle)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'groupe' }, faible: { camp: 'ennemis' }, pris: true, reserve: 2, reste: 1 } }]);
+    expect(roundEndAdvantageTransfer(battle, catalogueDuProcessus())).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'groupe' }, faible: { camp: 'ennemis' }, pris: true, reserve: 2, reste: 1 } }]);
     expect(battle.advantagePools).toEqual({ groupe: 2, ennemis: 1 }); // alliés majoritaires (2 c.1)
     expect(combatants[0].advantage).toBe(2); // projection alliés
     expect(combatants[2].advantage).toBe(1); // projection adverses
+  });
+
+  describe('à effectif égal, le camp qui tient l’avantage tactique domine (AA 84 l.43, MyEdO/game#2871)', () => {
+    const enHauteur = () => [mk('h1', 'groupe', { pos: { x: 0, y: 0, h: 3 } }), mk('e1', 'ennemis', { pos: { x: 3, y: 0, h: 0 } })];
+    const reserves = (combatants: Combatant[]) => {
+      const { battle } = makeGet(combatants, { groupe: 1, ennemis: 1 });
+      roundEndAdvantageTransfer(battle, catalogueDuProcessus());
+      return battle.advantagePools;
+    };
+
+    it('le surplomb d’un combattant suffit, une marche ne suffit pas', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      expect(reserves(enHauteur())).toEqual({ groupe: 2, ennemis: 0 });
+      expect(reserves([mk('h1', 'groupe', { pos: { x: 0, y: 0, h: 1 } }), mk('e1', 'ennemis', { pos: { x: 3, y: 0, h: 0 } })])).toEqual({ groupe: 1, ennemis: 1 });
+    });
+
+    it('qui attaque un adversaire en Surnombre domine', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      const pris = mk('h1', 'groupe', { engagedWith: ['e1', 'e2'] });
+      expect(reserves([pris, mk('h2', 'groupe'), mk('e1', 'ennemis', { engagedWith: ['h1'] }), mk('e2', 'ennemis', { engagedWith: ['h1'] })])).toEqual({ groupe: 0, ennemis: 2 });
+    });
+
+    it('règle maison éteinte, personne ne domine', () => {
+      reglerLaPartie('combat-aa-avantage-groupe', true);
+      reglerLaPartie('avantage-tactique-a-egalite', false);
+      expect(reserves(enHauteur())).toEqual({ groupe: 1, ennemis: 1 });
+    });
   });
 });
 
@@ -257,8 +284,8 @@ describe('Redoutable en Avantage de groupe, de bout en bout (MDG 82 l.13)', () =
   it('réserve adverse vide : le camp dominant gagne 1 Avantage, rien n’est pris ; à égalité, rien ne se dit (AA 84 l.43)', () => {
     reglerLaPartie('combat-aa-avantage-groupe', true);
     const adverses = makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis'), mk('e2', 'ennemis')], { groupe: 0, ennemis: 0 }).battle;
-    expect(roundEndAdvantageTransfer(adverses)).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: false, reserve: 1, reste: 0 } }]);
-    expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis')], { groupe: 2, ennemis: 2 }).battle)).toEqual([]);
+    expect(roundEndAdvantageTransfer(adverses, catalogueDuProcessus())).toEqual([{ sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: false, reserve: 1, reste: 0 } }]);
+    expect(roundEndAdvantageTransfer(makeGet([mk('h1', 'groupe'), mk('e1', 'ennemis')], { groupe: 2, ennemis: 2 }).battle, catalogueDuProcessus())).toEqual([]);
   });
 
   it('Surpris, il ne donne rien (MDG 82 l.11)', () => {

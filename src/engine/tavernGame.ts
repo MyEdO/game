@@ -111,7 +111,7 @@ export function difficulteDeBase(game: TavernGame, choix?: number): Difficulty {
  *  Spéciaux dans leur ordre de déclaration (NADJ 60 l.19). PUR. */
 export function difficulteDuJoueur(base: Difficulty, specials: readonly TavernSpecial[]): Difficulty {
   return specials.reduce<Difficulty>(
-    (d, s) => (s.effet === 'cran' ? easeDifficulty(d, s.steps) : s.difficulty),
+    (d, s) => (s.effet === 'cran' ? easeDifficulty(d, s.steps) : s.effet === 'difficulte' ? s.difficulty : d),
     base,
   );
 }

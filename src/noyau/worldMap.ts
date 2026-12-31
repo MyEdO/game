@@ -1139,12 +1139,8 @@ export interface ProjectDoc extends ProjectIdentite {
  * bibliothèque, export d'une entrée. Il vit ICI, avec `ProjectDoc` et la porte `parseProject` : ce
  * qu'on écrit et ce qu'on relit ont un seul propriétaire.
  *
- * Les générateurs de campagne des projets y DÉLÈGUENT aussi (`projectDoc`) : une
- * seule fabrique de la forme (credo.md:3-4).
- *
  * ORDRE D'ÉCRITURE : `id`, `type`, `label`, le reste de l'identité, `narratif`, `scenes`,
- * puis `worldMap` et `activeAxes` — l'ordre des paquets GÉNÉRÉS, figé à l'octet par
- * la suite des générateurs de chaque projet (#1601). Les clés optionnelles ne s'écrivent que FOURNIES :
+ * puis `worldMap` et `activeAxes` — l'ordre des paquets livrés. Les clés optionnelles ne s'écrivent que FOURNIES :
  * un `worldMap: undefined` posé se lirait « carte effacée » au diff du document, là où son absence
  * dit « aucune carte ».
  */

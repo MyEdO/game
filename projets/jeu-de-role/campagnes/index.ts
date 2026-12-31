@@ -1,5 +1,5 @@
-/** Les campagnes du jeu de rôle : chacune est un paquet commité, `campagnes/<campagne>/<campagne>-projet.json` — un
- *  paquet généré est l'octet du `build()` de son `generate.mjs` voisin (#1522, #1601) —, lu par `campagneDuPaquet`. */
+/** Les campagnes du jeu de rôle : chacune est un paquet commité, `campagnes/<campagne>/<campagne>-projet.json`,
+ *  lu par `campagneDuPaquet`. */
 import { campagneDuPaquet, type BuiltinCampaign } from '../../../src/noyau/index';
 import areneProjet from './arene/arene-projet.json';
 import loupEtSaumureProjet from './loup-et-saumure/loup-et-saumure-projet.json';

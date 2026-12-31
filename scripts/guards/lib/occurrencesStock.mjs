@@ -13,8 +13,8 @@ const siteDeRedeclaration = (r) => `${r.def} | ${r.champ} | ${r.concept} | ${r.s
 /** Les redéclarations de l'AST des defs (`scannerRedeclarations`), comptées par identité. */
 function redeclarationsComptees(redeclarations) {
   const parSite = new Map()
-  for (const { def, champ, concept, signature, statut, commun } of redeclarations) {
-    const e = { def, champ, concept, signature, statut, commun }
+  for (const { def, fichier, champ, concept, signature, statut, commun } of redeclarations) {
+    const e = { def, fichier, champ, concept, signature, statut, commun }
     const k = siteDeRedeclaration(e)
     parSite.set(k, { ...e, occurrences: (parSite.get(k)?.occurrences ?? 0) + 1 })
   }

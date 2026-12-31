@@ -84,7 +84,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
   it.each(bundledFiles.map((f) => [f] as const))('%s : parseProject ne lève pas et porte une identité valide', (file) => {
     const raw = lireProjetLivre(file);
     const doc = parseProject(raw, catalogueDuPaquet(file));
-    expect(doc.id, `${file} : identité absente — régénérer via projectDoc()`).toBeTruthy();
+    expect(doc.id, `${file} : identité absente`).toBeTruthy();
     expect(typeof doc.id).toBe('string');
     expect(doc.id!.length).toBeGreaterThan(0);
     expect(typeof doc.label).toBe('string');

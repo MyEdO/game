@@ -2174,6 +2174,10 @@ Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pa
 Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
 à l’entrée `escalade` de `src/data/regles.json`.
 
+**Le groupe, hors combat.** Chacun grimpe à son propre Test (`LDB 15 l.57`). Valeur maison : une seule réussite amène tout le
+groupe, que le premier arrivé hisse ; chacun de ceux qui tombent subit sa chute, et lui seul ; sans réussite, le groupe rejoint
+qui est tombé, ou reste où il est.
+
 ### Saut
 
 > « Vous pouvez sauter de votre valeur de Mouvement/3 en mètres sans avoir à effectuer de Test. » — `LDB 15 l.76`
@@ -6997,6 +7001,10 @@ Ce système modifie aussi la liste des Actions de combat :
 > « Les Avantages ne sont plus accumulés par chaque Joueur ou PNJ individuellement. Au lieu de cela, ils sont acquis et stockés dans la réserve d'Avantages des alliés ou dans celle des adversaires. » — `AA 84 l.11`
 
 > « transférez 1 Avantage de la réserve d'Avantages du camp défavorisé vers celle du camp dominant. Si la réserve d'Avantages du camp défavorisé ne contient pas d'Avantage, la réserve du camp dominant gagne 1 Avantage. » — `AA 84 l.43`
+
+**[au MJ]** Valeur maison, règle optionnelle `avantage-tactique-a-egalite`. À effectif égal, chaque camp compte ses combattants
+plus hauts de plus d'1 m qu'un adversaire, et les adversaires qu'il attaque en Surnombre ; le total le plus haut domine, et à
+total égal personne (`AA 84 l.43`).
 
 **Voir aussi** : Avantage (système standard LDB, individuel) ; États À Terre / Aveuglé / Empêtré / En flammes ; Tests opposés et Degrés de Réussite (DR) ; Désengagement (remplacé par Retraite stratégique) ; Trait Instable (version LDB) ; Surprise et État Surpris ; Évaluer (Compétence en combat) ; Charge.
 

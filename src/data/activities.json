@@ -5671,86 +5671,118 @@
         }
       },
       "sinon": {
-        "kind": "test",
-        "test": {
-          "skill": {
-            "id": "ragot"
-          },
-          "difficulty": "intermediaire",
-          "modificateurs": [
-            {
-              "when": {
-                "kind": "regle",
-                "rule": {
-                  "id": "ragot-selon-la-taille"
-                },
-                "value": true
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "ragot"
               },
-              "mod": {
-                "times": {
-                  "of": {
-                    "sum": [
-                      {
-                        "tailleDuLieu": true
-                      },
-                      -2
-                    ]
+              "difficulty": "intermediaire",
+              "modificateurs": [
+                {
+                  "when": {
+                    "kind": "regle",
+                    "rule": {
+                      "id": "ragot-selon-la-taille"
+                    },
+                    "value": true
                   },
-                  "facteur": 10
+                  "mod": {
+                    "times": {
+                      "of": {
+                        "sum": [
+                          {
+                            "tailleDuLieu": true
+                          },
+                          -2
+                        ]
+                      },
+                      "facteur": 10
+                    }
+                  },
+                  "label": "Taille du lieu"
                 }
-              },
-              "label": "Taille du lieu"
+              ],
+              "secret": true
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "skills": [
+                      "savoir"
+                    ],
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  },
+                  {
+                    "op": "expertTrouve"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "skills": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  },
+                  {
+                    "op": "expertTrouve",
+                    "trompeur": true
+                  }
+                ]
+              }
             }
-          ],
-          "secret": true
-        },
-        "reussite": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "freeReroll",
-                "skills": [
-                  "savoir"
-                ],
-                "pourLaProchaineAventure": "jusquALaFin"
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "charme"
               },
-              {
-                "op": "expertTrouve"
+              "difficulty": "intermediaire",
+              "label": "Convaincre l’expert"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "grantFavor",
+                "niveau": "mineure",
+                "owedTo": "l’expert consulté",
+                "desc": "Il ne t’a reçu que contre la promesse d’une Faveur.",
+                "adapteDe": {
+                  "book": "livre-de-base",
+                  "page": 197
+                }
               }
-            ]
+            }
           }
-        },
-        "echec": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "freeReroll",
-                "skills": [
-                  "savoir"
-                ],
-                "trompeuse": true,
-                "pourLaProchaineAventure": "jusquALaFin"
-              },
-              {
-                "op": "expertTrouve",
-                "trompeur": true
-              }
-            ]
-          }
-        }
+        ]
       }
     },
     "temps": {
       "activites": 1
     },
     "consultationLibre": true,
-    "maison": "Consulter un expert (LDB 23 l.116-124) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.116) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.118) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.122) jusqu’à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (LDB 23 l.116-124) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.116) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. Trouvé, vrai ou faux, il faut le convaincre (« vous devrez d’abord le convaincre de s’entretenir avec vous », l.118) : un Test de Charme Intermédiaire (+0), et à l’échec une Faveur Mineure le décide ; déjà connu, il parle sans l’un ni l’autre (« une fois que vous avez établi une relation », l.124) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.122) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
         "genre": "regle",
@@ -5761,6 +5793,11 @@
         "genre": "regle",
         "titre": "L’expert",
         "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "Le convaincre",
+        "effet": "un Test de Charme, et à l’échec tu lui dois une Faveur Mineure."
       },
       {
         "genre": "regle",
@@ -5811,84 +5848,116 @@
       }
     },
     "flow": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "ragot"
-        },
-        "difficulty": "intermediaire",
-        "modificateurs": [
-          {
-            "when": {
-              "kind": "regle",
-              "rule": {
-                "id": "ragot-selon-la-taille"
-              },
-              "value": true
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
             },
-            "mod": {
-              "times": {
-                "of": {
-                  "sum": [
-                    {
-                      "tailleDuLieu": true
-                    },
-                    -2
-                  ]
+            "difficulty": "intermediaire",
+            "modificateurs": [
+              {
+                "when": {
+                  "kind": "regle",
+                  "rule": {
+                    "id": "ragot-selon-la-taille"
+                  },
+                  "value": true
                 },
-                "facteur": 10
+                "mod": {
+                  "times": {
+                    "of": {
+                      "sum": [
+                        {
+                          "tailleDuLieu": true
+                        },
+                        -2
+                      ]
+                    },
+                    "facteur": 10
+                  }
+                },
+                "label": "Taille du lieu"
               }
-            },
-            "label": "Taille du lieu"
+            ],
+            "secret": true
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "skills": [
+                    "savoir"
+                  ],
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "skills": [
+                    "savoir"
+                  ],
+                  "trompeuse": true,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve",
+                  "trompeur": true
+                }
+              ]
+            }
           }
-        ],
-        "secret": true
-      },
-      "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "freeReroll",
-              "skills": [
-                "savoir"
-              ],
-              "pourLaProchaineAventure": "jusquALaFin"
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
             },
-            {
-              "op": "expertTrouve"
+            "difficulty": "intermediaire",
+            "label": "Convaincre l’expert"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "niveau": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Il ne t’a reçu que contre la promesse d’une Faveur.",
+              "adapteDe": {
+                "book": "livre-de-base",
+                "page": 197
+              }
             }
-          ]
+          }
         }
-      },
-      "echec": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "freeReroll",
-              "skills": [
-                "savoir"
-              ],
-              "trompeuse": true,
-              "pourLaProchaineAventure": "jusquALaFin"
-            },
-            {
-              "op": "expertTrouve",
-              "trompeur": true
-            }
-          ]
-        }
-      }
+      ]
     },
     "temps": {
       "activites": 1
     },
-    "maison": "Chercher un autre expert (LDB 23 l.116-124) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "maison": "Chercher un autre expert (LDB 23 l.116-124) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur, le tirage de l’expert et le Test de Charme qui le convainc sont ceux de « Consulter un expert ».",
     "stake": [
       {
         "genre": "regle",
@@ -5899,6 +5968,11 @@
         "genre": "regle",
         "titre": "L’expert",
         "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "Le convaincre",
+        "effet": "un Test de Charme, et à l’échec tu lui dois une Faveur Mineure."
       },
       {
         "genre": "regle",

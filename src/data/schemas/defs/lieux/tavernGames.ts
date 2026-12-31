@@ -9,6 +9,7 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { maisonSchema } from '../../grammaire/valeurs/source';
 import { plageOuverteSchema, plageSchema } from '../../grammaire/valeurs/plages';
+import { conditionSchema } from '../../grammaire/mecanique/conditions';
 import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
 import { jetSchema, refuserLesDes, sujetDuJetSchema } from '../../grammaire/mecanique/valeursDOp';
@@ -21,10 +22,16 @@ export const famille = 'entite';
 
 const throwEffectSchema = z.enum(LANCERS);
 
-/** Le jeu se résout-il par un TEST ? — seule capacité qu'un Spécial exige (NADJ 60 l.19). */
-function joueUnTest(jeu: { mode?: string }): boolean {
-  return jeu.mode !== undefined;
-}
+/** Ce que chaque effet de Spécial exige du jeu, et le refus qui le dit : un Test dont il règle la Difficulté
+ *  (NADJ 60 l.19), les dés d'un tour de mise (NADJ 55 l.9), un lancer noté aux chiffres du dé (NADJ 62 l.9). */
+interface JeuASpeciaux { mode?: string; pot?: unknown; volley?: { gain?: string }; specials?: { effet: string }[] }
+const JOUE_UN_TEST = { tenu: (jeu: JeuASpeciaux) => jeu.mode !== undefined, refus: 'Ce Spécial modifie un Test : le jeu doit se résoudre par un Test.' };
+const EXIGENCES_DU_SPECIAL: Record<string, { tenu: (jeu: JeuASpeciaux) => boolean; refus: string }> = {
+  cran: JOUE_UN_TEST,
+  difficulte: JOUE_UN_TEST,
+  des: { tenu: (jeu) => jeu.pot !== undefined, refus: 'Ce Spécial ajoute des dés au tour : le jeu doit se jouer à la mise.' },
+  unites: { tenu: (jeu) => jeu.volley?.gain === 'chiffres-du-de', refus: 'Ce Spécial change le dé des unités : le lancer doit se noter aux chiffres du dé.' },
+};
 
 const doc = document(
   'tavernGames',
@@ -67,10 +74,13 @@ const doc = document(
       winner: executeesDe().optional(),
       attrition: executeesDe().optional(),
       attritionEvery: z.union([nommerNoeud(z.number(), { label: 'nombre' }), nommerChamps(z.strictObject({ charBonus: charKeySchema }), { charBonus: { label: 'Bonus de Caractéristique' } })]).optional(),
+      /** Le porteur qui la remplit après une manche s'effondre et perd. MyEdO/game#2876 */
+      effondrement: conditionSchema.optional(),
     }), {
       winner: { label: 'Vainqueur' },
       attrition: { label: 'Attrition' },
       attritionEvery: { label: 'Fréquence d’attrition' },
+      effondrement: { label: 'S’effondre et perd', hint: 'Jugé après chaque manche, sur chaque joueur' },
     }).superRefine((v, ctx) => refuserLesDes(v.winner, ctx, 'winner')).optional(),
     /** Effectif RAW d'un camp d'un jeu d'ÉQUIPE (Middenball l.119 : 11 par équipe) — le groupe le
      *  complète de figurants (`src/noyau/tavernFlow.ts`). */
@@ -128,6 +138,9 @@ const doc = document(
       ordre: z.enum(['declare', 'tirage']).optional(),
       /** Unité de borne de la famille quand la règle ne fixe aucun terme (anti-boucle, pas une règle). */
       manchesBorne: z.number().optional(),
+      /** NADJ 59 l.7 */
+      ecartage: z.literal(true).optional(),
+      auxPoints: nommerChamps(z.strictObject({ manches: z.number() }), { manches: { label: 'Manches' } }).optional(),
     }), {
       throws: { label: 'Lancers' },
       reserve: { label: 'Réserve' },
@@ -142,6 +155,8 @@ const doc = document(
       manches: { label: 'Manches' },
       ordre: { label: 'Ordre' },
       manchesBorne: { label: 'Limite de manches' },
+      ecartage: { label: 'Écartage', hint: 'Un lancer dépense ses DR pour réduire d’autant un lancer adverse qui ne le dépasse pas' },
+      auxPoints: { label: 'Partie aux points', hint: 'Formule au choix du joueur : un point par lancer au-dessus du meilleur adverse, sur ces manches' },
     }).optional(),
     /** NADJ 61 l.9 */
     combined: nommerChamps(z.strictObject({
@@ -222,6 +237,8 @@ const doc = document(
       manchesPerPlayer: z.number().optional(),
       /** Unité de borne de la famille : tours qu'une manche peut prendre (anti-boucle, pas une règle). */
       roundsPerManche: z.number().optional(),
+      /** NADJ 55 l.9 */
+      relanceParChance: z.literal(true).optional(),
       rows: z.array(nommerChamps(z.strictObject({
         ...plageSchema.shape,
         potEffectId: z.enum(EFFETS_DE_POT),
@@ -239,6 +256,7 @@ const doc = document(
       targetRange: { label: 'Plage cible' },
       manchesPerPlayer: { label: 'Manches par joueur' },
       roundsPerManche: { label: 'Rounds par manche' },
+      relanceParChance: { label: 'Relance par la Chance', hint: 'Un Point de Chance relance les dés du tour' },
       rows: { label: 'Rangées' },
     }).optional(),
   },
@@ -291,7 +309,7 @@ const doc = document(
     sides: { label: 'Camps asymétriques', hint: 'Conversion du score de chaque camp en prises sur l’adversaire' },
     specials: {
       label: 'Spéciaux',
-      hint: 'Effets d’un Talent sur la Difficulté des Tests du jeu, pour le seul joueur qui le possède',
+      hint: 'Effets d’un Talent sur les Tests ou les dés du jeu, pour le seul joueur qui le possède',
     },
     pot: { label: 'Mise et pot', hint: 'Mise, pot, et abandon/élimination d’une partie à mise' },
   },
@@ -303,13 +321,10 @@ const doc = document(
     exiges: ['desc', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const jeu = v as { id: string; mode?: string; specials?: unknown[]; roundShape?: string; table?: SequenceTableRow[] };
-        if (jeu.specials?.length && !joueUnTest(jeu)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['specials'],
-            message: 'Un Spécial modifie un Test : le jeu doit se résoudre par un Test.',
-          });
+        const jeu = v as unknown as JeuASpeciaux & { id: string; roundShape?: string; table?: SequenceTableRow[] };
+        for (const { effet } of jeu.specials ?? []) {
+          const { tenu, refus } = EXIGENCES_DU_SPECIAL[effet];
+          if (!tenu(jeu)) ctx.addIssue({ code: 'custom', path: ['specials'], message: refus });
         }
         if (jeu.roundShape === 'thrower') {
           const table = jeu.table ?? [];

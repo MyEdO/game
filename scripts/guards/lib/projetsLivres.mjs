@@ -18,12 +18,6 @@ const RACINE_DEPOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 /** Le corpus, en descripteur entier : dossier (relatif à la racine du dépôt), suffixe, récursivité. */
 export const PROJETS_LIVRES = Object.freeze({ dossier: 'projets', suffixe: '-projet.json', recursif: true });
 
-/** Le projet livré `rel` (relatif au dossier du corpus, tel que `listerProjetsLivres` le rend) est-il MANUSCRIT : aucun
- *  générateur n'est son voisin (`generate.mjs` dans son dossier), l'éditeur l'écrit (`hotes/godot/servir.mjs`,
- *  `depot/`) ; sinon il est l'artefact de son générateur. */
-export const estManuscrit = (rel, racine = RACINE_DEPOT) =>
-  !existsSync(path.join(dossierDesProjetsLivres(racine), path.dirname(rel), 'generate.mjs'));
-
 /** Dossier ABSOLU du corpus sous `racine` (le dépôt par défaut). */
 export function dossierDesProjetsLivres(racine = RACINE_DEPOT) {
   return path.join(racine, PROJETS_LIVRES.dossier);

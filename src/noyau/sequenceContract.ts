@@ -195,6 +195,9 @@ export interface SequenceDef<P = unknown> {
   manche: (get: Get, seq: SequenceState<P>) => SequenceRound<P> | undefined;
   /** RÉDUCTEUR de clôture : lit les rangées closes, rend le verdict. Ne mute RIEN du store. */
   clore: (ctx: SequenceCloseCtx<P>) => SequenceVerdict<P>;
+  /** L'ISSUE que les effets de la manche (`SequenceParams.rounds`) donnent à la séquence qui continuait, et ce qui s'en
+   *  dit ; `undefined`, elle continue. */
+  issueDesEffets?: (get: Get, seq: SequenceState<P>) => { issue: string; log: EntreeDuJournal[] } | undefined;
   /** DÉNOUEMENT terminal (bourse, combat, modale de résultat) — appelé APRÈS le retrait de l'état.
    *  `seq.manche` y est la DERNIÈRE manche JOUÉE : un abandon entre deux Tests rend la manche ouverte
    *  et non jouée (`abandonSequence`). */

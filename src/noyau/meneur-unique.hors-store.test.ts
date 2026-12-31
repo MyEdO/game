@@ -19,7 +19,7 @@ import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
-import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { testOuvert } from './testDeScene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -216,11 +216,12 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
     banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
-    expect(testOuvert(banc.getState())).toMatchObject({ actorId: b.id, sujet: { skill: { id: 'escalade' } } });
+    const bande = () => banc.getState().pendingCascade!.participants[0];
+    expect(bande()).toMatchObject({ kind: 'escalade-du-groupe', participants: [{ id: b.id, teste: { skill: { id: 'escalade' } } }] });
     setDesFixes(true);
-    banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
-    banc.getState().jetImposerLeResultat('cascade', 1, idDuTest(banc.getState()));
-    expect(testOuvert(banc.getState())).toMatchObject({ roll: 1, success: true });
+    banc.getState().jetLancer('cascadeEnBande', b.id);
+    banc.getState().jetImposerLeResultat('cascadeEnBande', 1, b.id);
+    expect(bande().participants![0].result).toMatchObject({ roll: 1 });
     banc.getState().jetValider('cascade');
     expect(banc.getState().partyPos).toMatchObject(SOMMET);
   });

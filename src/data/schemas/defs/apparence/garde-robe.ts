@@ -98,6 +98,10 @@ const LIBELLES_DE_CATEGORIE = {
   accessoire: 'Accessoire',
 } as const;
 
+/** La nature d'une ligne, et la catégorie d'une pièce, avec leurs libellés. */
+export const natureDeGardeRobeSchema = enumNomme(LIBELLES_DE_KIND);
+export const categorieDePieceSchema = enumNomme(LIBELLES_DE_CATEGORIE);
+
 /** Catégorie d'une pièce de garde-robe. */
 export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 
@@ -198,8 +202,8 @@ const doc = document(
   'garde-robe',
   famille,
   {
-    kind: enumNomme(LIBELLES_DE_KIND),
-    categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
+    kind: natureDeGardeRobeSchema,
+    categorie: categorieDePieceSchema.optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
     couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
     armeRangee: enumNomme({ dos: 'Au dos', gauche: 'À la ceinture, à gauche', droite: 'À la ceinture, à droite' }).optional(),
@@ -311,14 +315,8 @@ const doc = document(
     parDefaut: { label: 'Par défaut', hint: 'La tenue du pion d’un humanoïde qui n’en porte aucune ; une seule tenue l’est' },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'vocabulaire-app-interne',
-        raison:
-          'garde-robe des éléments 3D, clés des têtes, coiffures, tenues, pièces portées et emblèmes (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : elle s’édite au fichier `src/data/garde-robe.json`',
-      },
-    },
-    edit: { none: 'vocabulaire d’art (têtes, coiffures, tenues, pièces portées, emblèmes), édité au fichier `src/data/garde-robe.json` — aucun écran ne l’écrit', dataset: 'gardeRobe' },
+    codex: { keys: ['gardeRobe'] },
+    edit: { dataset: 'gardeRobe' },
   },
   {
     espace: { discriminant: 'kind', chargeParDiscriminant, requisesParDiscriminant },

@@ -253,6 +253,9 @@ Au moindre doute, **lire le \`.md\` et citer**
   page) et **Traits propres** (\`traits.json\`, texte verbatim, cités par page, mécanique par la donnée seule, #4930), #4916,
   fiche \`user-arbitrage-bestiaire-non-officiel\` ; ses modèles de carrière, profils de héros et rôles de bête sont des
   aides de création de l'Atelier des PNJ, qui en tire une fiche ordinaire (L10 de #4903).
+- **${abbr('carte-de-garde-5e')}** (${book('carte-de-garde-5e').label}) — la **carte de garde de la 5e**, une image seule sous
+  \`Source/\` (« Endpaper Map »), sans folio : elle source les lieux qu'elle est seule à nommer (\`locations.json\`), nom tel
+  qu'elle l'écrit, #5620.
 - **${abbr('peuples-du-bestiaire')}** (${book('peuples-du-bestiaire').label}) — **livre fan de l'application**, sans
   extraction dans \`Source/\` ni folio : les **espèces jouables** dérivées des profils du bestiaire
   (LDB 77 l.109 ; CRB 102 l.19), leurs races, natures de mutation, colonnes de carrières et Tableaux des Races aléatoires (\`species.json\`,

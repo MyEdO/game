@@ -452,8 +452,7 @@ describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)
       '// le geste, déplacé de `src/noyau/combatFlow.ts`.',
       // Le site réel de `src/noyau/combat/roundHooks.ts` (reformulé dans le même geste), coupure de ligne comprise.
       '// --- derniers blocs du franchissement de Round (corps copiés tel quel,\n//     `ctx.sink` remplace `tickLine`).',
-      // Le site réel de `projets/jeu-de-role/campagnes/barge-du-sel/generate.mjs` (reformulé dans le même geste).
-      " * ASCII de mer (`seaRows()`) repris À L'IDENTIQUE de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` :",
+      " * le geste (`rangees()`) repris À L'IDENTIQUE de `scripts/mer/rangees.mjs` :",
     ]) expect(tombstonesIn(site), site).toContain(L);
   });
 

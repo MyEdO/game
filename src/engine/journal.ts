@@ -1353,11 +1353,11 @@ export type JalonDeFlux =
   | { flux: 'sequence'; moment: 'borne'; tours: number }
   /** VDM 21 l.154-166 */
   | { flux: 'prisme'; moment: 'pose'; de: { id: string }; vers: { id: string } }
-  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
+  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable' | 'effondrement'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
   | { flux: 'jeuDeTaverne'; moment: 'potVide' }
   | { flux: 'jeuDeTaverne'; moment: 'cloture'; jeu: CodexTarget; joueur: Designe; adversaire: Designe; resultat: TavernGameResult; abandon?: true;
-      partie: { forme: 'pot'; mise: number } | { forme: 'torchon' | 'equipe' | 'camps' | 'volee' | 'etendu' } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
+      partie: { forme: 'pot'; mise: number; soldes: { joueur: Designe; montant: number }[] } | { forme: 'torchon' | 'equipe' | 'camps' | 'etendu' } | { forme: 'volee'; auxPoints?: true } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
   | { flux: 'tourbillon'; moment: 'ouverture'; tourbillon: Designe; cible: number }
   | { flux: 'detroit'; moment: 'courant'; detroit: Designe; milles: number }
   | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
@@ -1437,6 +1437,8 @@ export type CompteDeFlux =
   | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'adversaire'>; adversaire: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; gain: number }
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; depasse: number }
+  /** NADJ 59 l.7 */
+  | { flux: 'jeuDeTaverne'; quoi: 'ecartage'; lanceur: Designe; lancer: number; depense: number }
   | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number; critique?: true }>> }
   | { flux: 'jeuDeTaverne'; quoi: 'gorgee' | 'sansMise'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; quoi: 'chouette'; joueur: Designe; dr: number }

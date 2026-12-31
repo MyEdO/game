@@ -4850,7 +4850,7 @@
     "type": "stakes",
     "label": "Escalade d’une paroi",
     "cascade": "combat",
-    "template": "Une réussite permet de franchir la paroi. Un échec à −4 DR ou moins ou une Maladresse entraîne {metres} m de chute, jusqu’au premier appui libre sous votre point de départ. Sur les autres échecs, vous restez à votre point de départ.",
+    "template": "Une seule réussite suffit pour que tout le groupe franchisse la paroi. Chaque grimpeur dont l’échec atteint −4 DR ou moins, ou est une Maladresse, tombe seul de {metres} m, jusqu’au premier appui libre sous votre point de départ. Sans réussite, le groupe rejoint qui est tombé, ou reste à son point de départ.",
     "form": "descripteur",
     "rule": {
       "id": "escalade",
@@ -4867,7 +4867,7 @@
     "type": "stakes",
     "label": "Escalade d’une paroi",
     "cascade": "combat",
-    "template": "Réussite : vous franchissez la paroi. Échec : vous restez à votre point de départ.",
+    "template": "Une seule réussite suffit pour que tout le groupe franchisse la paroi. Sans réussite, il reste à son point de départ.",
     "form": "descripteur",
     "rule": {
       "id": "escalade",

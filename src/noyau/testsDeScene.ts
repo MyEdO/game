@@ -43,7 +43,6 @@ import { qualiteACapacite, isUnbreakable } from '../engine/qualities/dispatch';
 import { cederALaForce } from './verrous';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { flowFromEffects } from './monde/flow';
-import { poserLeGroupe } from './marcheDuGroupe';
 import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
@@ -183,7 +182,7 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
+/** Ce qu'une réussite ou un échec d'Escalade fait, en combat, du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
  *  `undefined` sans chute. */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
@@ -191,10 +190,9 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    return chute && flowFromEffects([chute]);
+    return chute && flowFromEffects([{ type: 'fall', target: 'heros', heroId: actorId, ...chute }]);
   }
-  if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
-  else if (grimpeur) {
+  if (grimpeur) {
     const tour = garanti(escalade.tour, actorId, 'mètres du Tour d’escalade');
     gravir(get, set, grimpeur, escalade.arrivee, Math.max(0, tour.gain + issue.sl), tour.retour);
   }

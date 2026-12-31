@@ -45,6 +45,7 @@ import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierEngins } from '../../../data/schemas/defs/combat/siege-engines';
 import { file as fichierPossessions } from '../../../data/schemas/defs/objets/trappings';
 import { libelleDUnEnginAuCodex } from '../relations';
+import { categorieDePieceSchema, natureDeGardeRobeSchema } from '../../../data/schemas/defs/apparence/garde-robe';
 import { file as fichierGroupesDArmes } from '../../../data/schemas/defs/combat/weaponGroups';
 import { garanti } from '../../../lib/garanti';
 import { baseDeCoutSchema } from '../../../data/schemas/grammaire/creationDArtefact';
@@ -78,6 +79,28 @@ const damageFact = (t: { damage?: WeaponDamageSpec | null; degatsSansAtout?: num
     t.damage && 'flat' in t.damage && t.degatsSansAtout !== undefined ? tr('codex.fiche.degatsSansAtout', { v: damageString({ ...t.damage, flat: t.damage.flat + t.degatsSansAtout }) }) : null,
     conditionalDamageNote(t, cat),
   );
+
+/** Ce que la ligne `e` de la garde-robe nomme : ce qu'elle habille, ses pièces, qui la porte, où elle se monte. */
+const renvoisDeGardeRobe = (e: EntreeDuDataset<'gardeRobe'>, cat: Catalogue): (CodexSection | null)[] => {
+  const deGardeRobe = (titre: string, refs: readonly ({ id: string } | undefined)[]) =>
+    chips(titre, refs.flatMap((r) => (r ? [idRefRow('gardeRobe', r.id, undefined, undefined, cat)] : [])));
+  switch (e.kind) {
+    case 'ensemble': return [
+      chips(tr('codex.fiche.habille'), [idRefRow(e.habille.type === 'tenue' ? 'gardeRobe' : 'trappings', e.habille.id, undefined, undefined, cat)]),
+      deGardeRobe(tr('codex.fiche.piecesDeTenue'), e.pieces.map((id) => ({ id }))),
+    ];
+    case 'tenue': return [
+      chips(tr('codex.fiche.carrieres'), (e.carrieres ?? []).map((id) => idRefRow('careers', id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.dieux'), (e.dieux ?? []).map((id) => idRefRow('gods', id, undefined, undefined, cat))),
+      deGardeRobe(tr('codex.fiche.coiffures'), [e.coiffure, e.barbe]),
+      deGardeRobe(tr('codex.fiche.variantesDePieces'), Object.values(e.variantesPieces ?? {})),
+      deGardeRobe(tr('codex.fiche.embleme'), [e.embleme]),
+    ];
+    case 'piece': return [deGardeRobe(tr('codex.fiche.emplacement'), [e.emplacement])];
+    case 'variante': return [deGardeRobe(tr('codex.fiche.varianteDe'), [e.piece])];
+    default: return [];
+  }
+};
 
 type QualiteAuCodex = Parameters<typeof qualityRefLabel>[0];
 /** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
@@ -194,6 +217,13 @@ export const CATEGORIES_EQUIPEMENT = {
         spellFlowSection(e.repas, ETATS_DU_CODEX, tr('codex.fiche.etatAuRepas'), cat),
         chips(tr('codex.fiche.etatEmpeche'), (e.empeche ?? []).map((id) => idRefRow('etatsDObjet', id, undefined, undefined, cat))),
       ),
+    }, cat)),
+  },
+  gardeRobe: {
+    label: 'codex.fiche.gardeRobe', genre: 'codex.genre.gardeRobe', group: 'equipement',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('gardeRobe', cat).map((e) => depuisEnveloppe(e, {
+      sub: join(libelleDeValeur(natureDeGardeRobeSchema, e.kind), e.kind === 'piece' ? libelleDeValeur(categorieDePieceSchema, e.categorie) : undefined),
+      sections: () => sections(...renvoisDeGardeRobe(e, cat)),
     }, cat)),
   },
   siegeEngines: {

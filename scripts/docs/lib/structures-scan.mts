@@ -1759,7 +1759,7 @@ function litterauxZod(node: ts.Node, sf: ts.SourceFile, resoudre: Resolveur) {
   return out;
 }
 
-type LitteralDef = { def: string } & LitteralZod;
+type LitteralDef = { def: string; fichier: string } & LitteralZod;
 
 /** Les dossiers des modules de schéma des documents que déclarent `registres` : ceux des registres de `SchemaDef`. */
 export const dossiersDeDefsDe = (registres: readonly { type: string; dir: string }[]): readonly string[] =>
@@ -1784,7 +1784,8 @@ function litterauxDefs(root: string, resoudre: Resolveur = resolveurDe(sourcesGr
       const deja = dossierDu.get(f);
       if (deja !== undefined) throw new Error(`redéclarations : le module « ${f} » vit dans ${deja} ET dans ${dossierDuModule}, la clé \`def\` les confondrait.`);
       dossierDu.set(f, dossierDuModule);
-      for (const lit of litteraux) out.push({ def: f, ...lit });
+      const chemin = relative(root, fichier.rel).split('\\').join('/');
+      for (const lit of litteraux) out.push({ def: f, fichier: chemin, ...lit });
     }
   }
   return out;
@@ -1818,6 +1819,8 @@ export function empreintesDefs(root: string) {
 
 export type Redeclaration = {
   def: string;
+  /** Le chemin de son module, depuis la racine. */
+  fichier: string;
   ligne: number;
   champ: string;
   signature: string;
@@ -1910,6 +1913,7 @@ export function scannerRedeclarations(root: string, dossiers = DOSSIERS_DE_DEFS)
     if (!cl && !commun) return;
     out.push({
       def: lit.def,
+      fichier: lit.fichier,
       ligne: lit.ligne,
       champ: lit.champ,
       signature: cl?.signature ?? sig,

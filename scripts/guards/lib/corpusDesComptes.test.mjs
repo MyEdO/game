@@ -111,3 +111,67 @@ test('#5386 un module de src/ DÉPLACÉ qu’importe le détecteur se lit aux de
   assert.equal(verdict.status, 0, verdict.texte)
   assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
 })
+
+test('#5450 une DONNÉE de src/ renommée qu’importe le détecteur se lit aux deux bornes : chaque paire se lie', () => {
+  const detecteurQuiLit = (chemin) => `import livres from '../../../${chemin}' with { type: 'json' }\nprocess.stdout.write(JSON.stringify(livres.length === 1 ? [] : null))\n`
+  const verdict = jugerUnRenommage({
+    [POINT]: detecteurQuiLit('src/data/livres.json'),
+    'src/data/livres.json': '[{ "id": "livre-de-banc" }]\n',
+  }, (git, racine) => {
+    git('mv', 'src/data/livres.json', 'src/data/registre.json')
+    writeFileSync(join(racine, POINT), detecteurQuiLit('src/data/registre.json'))
+    git('add', POINT)
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+test('#5450 un fichier renommé d’un dossier que les générateurs ÉNUMÈRENT se mesure aux deux bornes', () => {
+  const verdict = jugerUnRenommage({
+    [POINT]: "process.stdout.write(JSON.stringify([]))\n",
+    'annexe/lu.json': '{}\n',
+    'scripts/docs/build-all.mjs': [
+      "import { readFileSync, readdirSync } from 'node:fs'",
+      "export const LUS_PAR_LES_GENERATEURS = ['annexe']",
+      "export async function genererCode() { return readdirSync('annexe').map((n) => readFileSync(`annexe/${n}`)).length === 1 ? 0 : 1 }",
+      '',
+    ].join('\n'),
+  }, (git) => git('mv', 'annexe/lu.json', 'annexe/renomme.json'))
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+/** De quoi garder la similarité d'un renommage (`git diff -M`) quand le banc y ajoute une ligne. */
+const CORPS = Array.from({ length: 12 }, (_, i) => `// ligne ${i} assez longue pour la similarité du renommage\n`).join('')
+for (const { nom, collection, avant, apres, site } of [
+  { nom: 'un DEF', collection: 'STRUCTURES_REDECLARATIONS', avant: 'src/data/schemas/defs/armes.ts', apres: 'src/data/schemas/defs/lames.ts',
+    site: '{ def: n, fichier, champ: m, concept: "", signature: "", statut: "", commun: "", occurrences: c }' },
+  { nom: 'un CHAPITRE', collection: 'scripts/raw/source-format-stock.json', avant: 'Source/Livre/01 - A.md', apres: 'Source/Livre/001 - A.md',
+    site: '{ famille: "f", fichier, ref: m, nombre: c, occurrence: 1 }' },
+]) {
+  const dossier = avant.slice(0, avant.lastIndexOf('/'))
+  const detecteur = [
+    "import { readdirSync, readFileSync } from 'node:fs'",
+    `const sites = readdirSync('${dossier}').flatMap((n) => { const fichier = '${dossier}/' + n`,
+    "  const lignes = readFileSync(fichier, 'utf8').split(String.fromCharCode(10))",
+    `  return ['// ANCIEN', '// NEUF'].flatMap((m) => { const c = lignes.filter((l) => l.startsWith(m)).length; return c ? [${site}] : [] }) })`,
+    `process.stdout.write(JSON.stringify([['${collection}', sites]]))`,
+    '',
+  ].join('\n')
+  const juger = (texte) => jugerUnRenommage({ [POINT]: detecteur, [avant]: `// ANCIEN un\n${CORPS}` }, (git, racine) => {
+    git('mv', avant, apres)
+    writeFileSync(join(racine, apres), texte)
+    git('add', apres)
+  })
+  test(`#5450 ${nom} renommé : le renommage pur ne fait naître aucun site`, () => {
+    const verdict = juger(`// ANCIEN un\n${CORPS}`)
+    assert.equal(verdict.status, 0, verdict.texte)
+    assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+  })
+  for (const [geste, ajout, attendu] of [['une hausse', '// ANCIEN deux\n', /HAUSSE/], ['une naissance', '// NEUF un\n', /NEUF/]])
+    test(`#5450 ${nom} renommé et réécrit : ${geste} se refuse`, () => {
+      const verdict = juger(`// ANCIEN un\n${ajout}${CORPS}`)
+      assert.notEqual(verdict.status, 0, verdict.texte)
+      assert.match(verdict.texte, attendu)
+    })
+}

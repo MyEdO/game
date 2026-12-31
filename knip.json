@@ -24,8 +24,7 @@
     "projets/ubersreik/page.ts",
     "projets/atelier-pnj/page.ts",
     "projets/atelier-des-villes/page.ts",
-    "projets/jeu-de-role/{contenu,page}.ts",
-    "projets/jeu-de-role/campagnes/*/generate.mjs"
+    "projets/jeu-de-role/{contenu,page}.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",

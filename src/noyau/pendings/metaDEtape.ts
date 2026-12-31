@@ -30,6 +30,7 @@ import type {
 } from './gels';
 import type { ChargeDeChoc, FileDeFrappes } from './fuite';
 import type { ChuteVolontaire, DeclarationDeContreSort, GainPare, NaissanceEnCours, IncantationDue, RituelEnCours } from './incantation';
+import type { EscaladeEnAttente } from '../monde/climbMove';
 import type {
   Cloture,
   DesarmementEnSuspens,
@@ -337,6 +338,8 @@ export interface CascadeStepMeta {
   /** La chute volontaire que la chaîne des déclarations transmet jusqu'à la bande des tombants qui tentent le Test.
    *  LDB 15 l.82 ; EDO 09 l.153 */
   chute?: ChuteVolontaire;
+  /** L'ascension que le groupe tente hors combat, chacun à son Test. LDB 15 l.57 ; MyEdO/game#2217 */
+  escaladeDuGroupe?: EscaladeEnAttente;
   /** Donnée de la rangée de l'incident de bête (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   /** UID de la possession de la bête liée à l'étape : celle que vise le Test d'incident, celle dont la table des suites
@@ -798,6 +801,10 @@ export interface CascadeStepMeta {
   stakeBrass?: number;
   seat?: number;
   potRoll?: number;
+  /** Le lancer du pot que la Chance reprend. NADJ 55 l.9 */
+  relanceDuPot?: boolean;
+  /** Les DR que la politique dépense à écarter le lancer adverse. NADJ 59 l.7 */
+  depense?: number;
   row?: number;
   side?: string;
   who?: string;

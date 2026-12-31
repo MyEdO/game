@@ -197,7 +197,11 @@ describe('Al-zahr — la partie au store', () => {
     const { entrees } = await drain();
     const res = get().tavernGames!.result!;
     expect(res.jeu).toEqual({ category: 'tavernGames', id: 'al-zahr' });
-    expect(res.partie).toEqual({ forme: 'pot', mise: 100 });
+    expect(res.partie).toMatchObject({ forme: 'pot', mise: 100 });
+    const soldes = res.partie.forme === 'pot' ? res.partie.soldes : [];
+    expect(soldes.map((s) => s.joueur.nom), 'chaque joueur de la table, pas le seul vis-à-vis (MyEdO/game#2881)').toHaveLength(3);
+    expect(soldes.reduce((n, s) => n + s.montant, 0), 'ce que l’un gagne, les autres le perdent').toBe(0);
+    expect(soldes.find((s) => s.joueur.id === a.id)?.montant ?? 0).toBe(verseALaCloture(entrees, a.id));
     expect(toBrass(bourseOf(get().party[0]))).toBe(avant + verseALaCloture(entrees, a.id));
     expect(get().sequence).toBeNull();
   });
@@ -219,6 +223,8 @@ describe('Al-zahr — la partie au store', () => {
     expect(cur().table && !cur().table!.result && cur().actorId, 'tour du challenger, dé non posé').toBe(a.id);
     fermeEntreDeuxManches('tour non lancé du challenger');
     get().jetImposerLeResultat('cascadeTirage', 4, cur().id);
+    get().jetValider('cascade');
+    get().jetRegler('cascade', 'choix', '4', cur().id);
     get().jetValider('cascade');
     expect(cur().kind, 'le 4 appende « remettre ou abandonner »').toBe('tavernePotCoucher');
     expect(cur().defaultChoice, 'aucune demande ne fait du pli un défaut').toBe('remise');
@@ -479,5 +485,51 @@ describe('Al-zahr — la partie au store', () => {
     const partie = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(partie.pot).toBe(300);
     expect(partie.seats).toHaveLength(3);
+  });
+});
+
+describe('Al-zahr — Maîtrise des dés et Points de Chance (NADJ 55 l.9)', () => {
+  const courante = () => { const p = get().pendingCascade!; return p.participants[p.cursor]; };
+  /** Le tour du héros au nombre annoncé 10, ses talents et ses Points de Chance posés. */
+  function auTour(talents: Combatant['talents'], fortune: number): Combatant {
+    const a = tableDeJeu();
+    banc.setState({ party: [{ ...a, talents, fortune }] });
+    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 2 });
+    for (let i = 0; i < 10 && !['tavernePotTour', 'tavernePotDe'].includes(courante().kind); i++) avanceEtapeCascade(get, undefined, () => undefined);
+    return get().party[0];
+  }
+  const poser = (...des: number[]) => { for (const de of des) avanceEtapeCascade(get, () => de); };
+  const trancher = (cle: string) => { get().jetRegler('cascade', 'choix', cle, courante().id); get().jetValider('cascade'); };
+
+  it('un dé de plus par niveau, deux gardés au choix : un total par paire', () => {
+    auTour([{ talentId: 'maitrise-des-des', times: 2 }], 0);
+    expect(get().pendingCascade!.participants.filter((e) => e.kind === 'tavernePotDe')).toHaveLength(4);
+    poser(1, 2, 3, 5);
+    expect(courante()).toMatchObject({ kind: 'tavernePotGarde' });
+    expect(courante().options!.map((o) => Number(o.key))).toEqual([3, 4, 5, 6, 7, 8]);
+    trancher('7');
+    expect(get().journal.map(compteDe)).toContainEqual(expect.objectContaining({ quoi: 'totalDuPot', total: 7 }));
+  });
+
+  it('un Point de Chance relance les dés une seule fois ; sans Chance, rien n’est offert', () => {
+    auTour([], 1);
+    poser(4);
+    expect(courante().options!.map((o) => o.key)).toEqual(['4', 'relance']);
+    trancher('relance');
+    expect(get().party[0].fortune).toBe(0);
+    expect(courante()).toMatchObject({ kind: 'tavernePotTour' });
+    poser(5);
+    expect(courante()?.kind, 'le second lancer se joue tel quel').not.toBe('tavernePotGarde');
+    expect(get().journal.map(compteDe).filter((c) => c?.quoi === 'totalDuPot').map((c) => (c?.quoi === 'totalDuPot' ? c.total : 0))[0]).toBe(5);
+    auTour([], 0);
+    poser(4);
+    expect(courante()?.kind).not.toBe('tavernePotGarde');
+  });
+
+  it('le lancer qui remporte la manche n’offre pas la relance', () => {
+    auTour([], 1);
+    poser(20);
+    expect(get().pendingCascade?.participants.some((e) => e.kind === 'tavernePotGarde') ?? false).toBe(false);
+    expect(get().party[0].fortune).toBe(1);
   });
 });
