@@ -34,7 +34,7 @@ import {
 import type { Corps } from '../kit/animation/corps';
 import { aUneHampe, estVoute, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
 import { enMarche, porter } from '../kit/animation/gestes';
-import type { Allure, Main } from '../kit/animation/pose';
+import type { Allure, Main, Mimique } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { trajet } from '../kit/animation/temps';
 import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, tir, viser, type NomDeTir } from '../kit/animation/tirs';
@@ -225,8 +225,12 @@ const entreDeux = ({ ou: [x, y], angle: d }: Main, b: Main, k: number): Main => 
 const redressee = (corps: Corps): Partial<Posture> => ({ arme: estVoute(corps) ? [192, 0.72, -44] : [172, 0.62, -6] });
 /** Son contact une fois son jeu fini : il dure jusqu'à ce qu'il s'en aille. */
 const auRepos = ({ contact }: Figurant): Figurant['contact'] => (contact?.[1] === Infinity ? [0, Infinity] : null);
+/** Ce que dit son visage entre deux gestes : la peur, la douleur d'une blessure grave, l'ennemi à portée de bras. */
+const humeurDe = ({ emoi, situation: { blesse, cernes } }: Figurant): Mimique | undefined => (emoi === 'effroi' ? { colere: -1, clos: -0.5, ouvre: 0.3 } : blesse ? { colere: 0.4, clos: 0.4, ouvre: 0.25 } : cernes ? { colere: 0.6 } : undefined);
+/** Chacun a ses appuis, plus larges et plus bas ou plus serrés, selon sa `graine`. */
+const campe = ({ fond = [0], pres = [0], bassin = [0, 0], ...q }: Partial<Posture>, graine: number): Partial<Posture> => { const e = ((graine * 7) % 11) / 5 - 1; return { ...q, fond: [fond[0] + 0.07 * e, fond[1] ?? 0, fond[2] ?? 0], pres: [pres[0] - 0.07 * e, pres[1] ?? 0, pres[2] ?? 0], bassin: [bassin[0], Math.max(0, bassin[1] + 0.05 * e)] }; };
 /** Le jeu entier d'un figurant, sa garde celle de son émoi, de sa situation ou du contact. */
-const jeuDe = (f: Figurant): Temps[] => { const tenue = tenueDe(f.corps, f.deux, { ...f.situation, peur: f.emoi === 'effroi' }); return tous(f).map(([t, x, posture, rythme, q]): Temps => (posture !== 'garde' ? [t, x, posture, rythme, q] : f.emoi && GARDE_DE[f.emoi] !== 'garde' ? [t, x, GARDE_DE[f.emoi], rythme, q] : [t, x, posture, rythme, { ...tenue, ...(f.contact && t >= f.contact[0] && t < f.contact[1] ? redressee(f.corps) : {}), ...q }])); };
+const jeuDe = (f: Figurant): Temps[] => { const tenue = campe(tenueDe(f.corps, f.deux, { ...f.situation, peur: f.emoi === 'effroi' }), f.graine); return tous(f).map(([t, x, posture, rythme, q]): Temps => (posture !== 'garde' ? [t, x, posture, rythme, q] : f.emoi && GARDE_DE[f.emoi] !== 'garde' ? [t, x, GARDE_DE[f.emoi], rythme, q] : [t, x, posture, rythme, { ...tenue, ...(f.contact && t >= f.contact[0] && t < f.contact[1] ? redressee(f.corps) : {}), ...q }])); };
 /** La place et l'allure de `f` à `ms`. */
 function enScene(f: Figurant, ms: number): { place: { x: number; y: number; echelle: 1 }; allure: Allure } {
   const { corps, voltes, courses } = f, i = voltes.reduce((n, [t], k) => (t <= ms + VOLTE_MS ? k : n), -1), avant = i > 0 ? voltes[i - 1][1] : f.sens, [volte, apres] = voltes[i] ?? [Infinity, avant];
@@ -246,11 +250,11 @@ function enScene(f: Figurant, ms: number): { place: { x: number; y: number; eche
     /** Un voûté qui charge baisse la tête et se jette en avant. */
     const jete = court.charge && estVoute(corps) && a.vue !== 'face' ? SE_JETTE * (1 - arme) : 0;
     const buste = (avantLui || jete) && { penche: reste(avantLui?.penche, (a.penche ?? 0) + jete), hoche: reste(avantLui?.hoche, (a.hoche ?? 0) - 0.4 * jete), torse: reste(avantLui?.torse, a.torse), bassin: avantLui ? [reste(avantLui.bassin?.[0]), reste(avantLui.bassin?.[1])] as const : a.bassin };
-    return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...a, ...buste, mains: mains && [de(mains[0], 0), de(mains[1], 1)] } };
+    return { place: { x: PIED[0], y: PIED[1], echelle: 1 }, allure: { ...a, ...buste, visage: court.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] } };
   }
   const jeu = jeuDe(f);
   const { x, allure } = jouer(corps, ms, jeu, {
-    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
+    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
     plusBas: -f.prise[0] * adoucie(fenetre(ms, f.prise[2], f.prise[1] - 160)) * (1 - adoucie(fenetre(ms, f.prise[1] + 60, f.prise[1] + 340))), aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
   });
   return { place: { x: PIED[0] + x, y: PIED[1], echelle: 1 }, allure: f.tir ? viser(corps, allure, f.tir[0], ms - f.tir[1], f.tir[2]) : allure };
@@ -394,7 +398,7 @@ const DEVANT_LUI = 19;
 /** Les prises d'un coup que l'autre arrête ; celles d'un coup à qui est tout près. */
 const PARES = [36, 48, 60, 72, 84, 96].flatMap((d) => [0.5, 0.7, 0.85, 1].flatMap((loin) => [-24, 0, 24].map((a) => [d, loin, d + a] as const))), RACCOURCIS = [70, 95, 120, 145].flatMap((d) => [0.6, 0.8, 1].flatMap((loin) => [60, 90, 120, 150].map((a) => [d, loin, a] as const)));
 /** À genoux, son courage brisé, il lève encore l'arme au-dessus de lui ; un arc se tient en travers. */
-const A_GENOUX = { fond: [-0.3, 0, 90], pres: [-0.42, 0, 90], bassin: [-0.06, 0.5], penche: 4, hoche: -8 } as const, ARC_EN_TRAVERS = { arme: [34, 1, 78], libre: [150, 0.7] } as const;
+const A_GENOUX = { fond: [-0.3, 0, 90], pres: [-0.42, 0, 90], bassin: [-0.06, 0.5], penche: 4, hoche: -8 } as const, ARC_EN_TRAVERS = { arme: [34, 1, 78], libre: [150, 0.7] } as const, HAMPE_DRESSEE = -10;
 
 /** Le temps qu'il tient ses appuis, au plus, avant le coup qui suit. */
 const ENCHAINE_MS = 2000;
@@ -525,9 +529,9 @@ export function recevoir(el: HTMLElement, issue: keyof typeof RECEPTIONS, dx: nu
   f.choc = t0 + choc; f.attend = true;
   tourner(f, sens, t0 + Math.max(VOLTE_MS, choc - 420));
   if (abattu || f.tombe !== null) f.tombe = t0 + choc + PLIE_MS;
-  /** Ce qu'il lève pour parer, debout ou à genoux. */
+  /** Ce qu'il lève pour parer, debout ou à genoux ; le coup paré, une hampe se dresse contre lui au lieu de pencher sur l'autre. */
   const pose = (posture: Temps[2]) => (posture === 'pare' ? { ...(f.corps.arme?.corde ? ARC_EN_TRAVERS : {}), ...(f.emoi === 'deroute' ? A_GENOUX : {}) } : {});
-  ajouter(f, surPlace(pas, sens).map(([t, x, posture, rythme, retouches]): Temps => [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture) }]), fin, vitesse);
+  ajouter(f, surPlace(pas, sens).map(([t, x, posture, rythme, retouches]): Temps => [Math.max(0, choc + t), x, posture, rythme, { ...retouches, ...pose(posture), ...(issue === 'pare' && t > 200 && retouches?.arme && aUneHampe(f.corps) ? { arme: [retouches.arme[0], retouches.arme[1], HAMPE_DRESSEE] } : {}) }]), fin, vitesse);
 }
 /** Où le pion `el` tient à `ms` millisecondes l'arme qu'il lève pour parer, de son pied, aux unités de la figurine ; `null` sans elle. */
 export function ouIlPare(el: HTMLElement, ms: number): Point | null {

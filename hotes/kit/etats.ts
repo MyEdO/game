@@ -221,7 +221,7 @@ export const MARQUES = {
   },
   /** La peur : des sueurs froides perlent à ses tempes et coulent, l'une après l'autre. */
   effroi: (_pied, [x, tete], { couleur, echelle: k, graine }) => {
-    const r = hasard(graine), gouttes = [-1, 1, -1].map((cote, i) => ({ cote, d: i / 3, loin: 17 + r() * 3 + (i === 2 ? 4 : 0), t: 3 + r() * 0.8 }));
+    const r = hasard(graine), gouttes = [-1, 1, -1].map((cote, i) => ({ cote, d: i / 3, loin: 23 + r() * 3 + (i === 2 ? 4 : 0), t: 3 + r() * 0.8 }));
     return {
       dureeMs: 1500,
       peindre(ctx, ms) {
@@ -592,8 +592,8 @@ export function poserLesMarques(hote: HTMLElement, marques: readonly MarqueAPein
     POSES.delete(hote);
   }
   if (!marques.length) return;
-  /** La déroute dit la peur qui l'a causée : un seul dessin. */
-  const brise = marques.some((m) => m.visuel === 'deroute'), visibles = marques.filter((m) => m.visuel && !(brise && m.visuel === 'effroi'));
+  /** Un seul dessin pour ce qu'un autre dit déjà : la déroute dit la peur qui l'a causée ; qui dort ne montre ni peur, ni vertige. */
+  const tait = marques.some((m) => m.visuel === 'sommeil') ? ['deroute', 'effroi', 'etoiles', 'sursaut'] : marques.some((m) => m.visuel === 'deroute') ? ['effroi'] : [], visibles = marques.filter((m) => m.visuel && !tait.includes(m.visuel));
   let calque: CalqueDEffets | null = null;
   if (visibles.length) {
     const [gauche, haut] = [Math.min(pied[0], tete[0]) - MARGE.cote * k, Math.min(pied[1], tete[1]) - MARGE.dessus * k];

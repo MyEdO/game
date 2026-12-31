@@ -150,11 +150,13 @@ export function hautDuMot(el: HTMLElement, autres: Iterable<HTMLElement>): numbe
   const couvre = (au: number) => voisins.some((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), y = pied - (MOT.au + au) * s; return Math.abs(X - x) < MOT.demi * s + 24 * k && y > Y - hautDe(q) * k && y - MOT.haut * s < Y + 12 * k; });
   return couvre(dessus) && !couvre(MOT.sousLeSocle) ? MOT.sousLeSocle : dessus;
 }
-/** Où naît le chiffre qui monte du pion `el`, ou le mot large de deux `demi`, de son pied, aux unités de la figurine : au-dessus de lui, sous lui quand il est couché, ou du premier côté où il ne s'écrit sur aucun des `autres`. */
-export function placeDuChiffre(el: HTMLElement, autres: Iterable<HTMLElement>, demi = 20): Point {
+/** Ce qui sépare deux textes d'un même pion. */
+const UNE_LIGNE = 24;
+/** Où naît le chiffre qui monte du pion `el`, ou le mot large de deux `demi`, de son pied, aux unités de la figurine : au-dessus de lui, sous lui quand il est couché, ou du premier côté où il ne s'écrit sur aucun des `autres`, ni sur les textes qui en partent déjà (`dits`). */
+export function placeDuChiffre(el: HTMLElement, autres: Iterable<HTMLElement>, dits: readonly Point[] = [], demi = 20): Point {
   const [x, pied] = piedDe(el), s = echelleDe(el), couche = el.matches('.couche'), haut = hautDe(el), voisins = [...autres].filter((q) => q !== el);
-  const places: readonly Point[] = couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 34], [0, 62], [0, 78], [0, -30], [0, -50]] : [[0, -haut - 30], [44, -haut * 0.75], [-44, -haut * 0.75], [40, -haut * 0.3], [-40, -haut * 0.3], [0, 18]];
-  const ecrit = ([dx, dy]: Point) => voisins.filter((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), h = q.matches('.couche') ? 24 : hautDe(q); return Math.abs(X - x - dx * s) < demi * s + 20 * k && pied + (dy + 26) * s > Y - h * k && pied + (dy - 8) * s < Y + 6 * k; }).length;
+  const places: readonly Point[] = couche ? [[0, 18], [-46, 4], [46, 4], [-30, 26], [30, 26], [0, 44], [0, 66], [0, 78], [0, -30], [0, -50]] : [[0, -haut - 30], [44, -haut * 0.75], [-44, -haut * 0.75], [40, -haut * 0.3], [-40, -haut * 0.3], [0, 18]];
+  const ecrit = ([dx, dy]: Point) => voisins.filter((q) => { const [X, Y] = piedDe(q), k = echelleDe(q), h = q.matches('.couche') ? 24 : hautDe(q); return Math.abs(X - x - dx * s) < demi * s + 20 * k && pied + (dy + 26) * s > Y - h * k && pied + (dy - 8) * s < Y + 6 * k; }).length + 9 * dits.filter(([X, Y]) => Math.abs(X - dx) < demi + 20 && Math.abs(Y - dy) < UNE_LIGNE).length;
   return places.reduce((mieux, p) => (ecrit(p) < ecrit(mieux) ? p : mieux));
 }
 /** Ce que la vue montre de `el` qui enrage, le pied en `pied` : lui, et de la place au-dessus de sa tête. */

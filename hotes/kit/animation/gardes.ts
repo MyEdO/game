@@ -44,8 +44,8 @@ export function gardeDe(corps: Corps): Garde {
   return { ...GARDES.baton, arme: plante, deux: plante };
 }
 
-/** Une tête plus large que cette part de son manche emporte l'arme ; ce que pèse la plus lourde, sa tête au bout de son manche. */
-const TETE_LARGE = 0.3, LA_PLUS_LOURDE = 1900;
+/** Une tête plus large que cette part de son manche emporte l'arme ; ce qui dépasse moins sous le poing pend tout entier devant lui ; ce que pèse la plus lourde, sa tête au bout de son manche. */
+const TETE_LARGE = 0.3, TOUT_DEVANT = 0.3, LA_PLUS_LOURDE = 1900;
 /** La tête de son arme l'emporte-t-elle : hache, marteau, massue, hallebarde ? */
 export const aUneTeteLourde = ({ arme }: Corps): boolean => !!arme && arme.tete > TETE_LARGE * arme.auDessus;
 /** Ce que son arme pèse dans son geste, de 0 (une lame) à 1 (la massue d'un troll) ; `deux` : elle prend ses deux mains. */
@@ -54,14 +54,16 @@ export const poidsDe = (corps: Corps, deux: boolean): number => (corps.arme ? Ma
 export interface Situation { cernes: number; peur: boolean; blesse: boolean }
 /** Ce que sa `situation` change à la garde de `corps` ; `deux` : son arme prend ses deux mains. */
 export function tenueDe(corps: Corps, deux: boolean, { cernes, peur, blesse }: Situation): Partial<Posture> {
-  const garde = gardeDe(corps), voute = estVoute(corps), [direction, loin, angle = 0] = deux ? garde.deux : garde.arme, lourde = deux && !aUneHampe(corps);
+  const garde = gardeDe(corps), voute = estVoute(corps), [direction, loin, angle = 0] = deux ? garde.deux : garde.arme, lourde = deux && (!aUneHampe(corps) || corps.arme!.sousLePoing < TOUT_DEVANT * corps.arme!.auDessus);
   /** Un voûté ne se redresse ni ne se plie : seuls ses appuis et ses bras parlent. */
   const buste = (penche: number, hoche: number) => (voute ? { hoche: 0.4 * hoche } : { penche, hoche });
   /** Une hampe se redresse face à qui est tout près : elle lui barrerait le visage. */
   const haste: Partial<Posture> = aUneHampe(corps) ? { arme: voute ? [192, 0.72, -44] : [136, 0.74, 20] } : {};
+  /** Une masse à deux mains se couche devant lui : dressée, elle lui barrerait le visage. */
+  const masse: Partial<Posture> = lourde && !voute ? { arme: [132, 0.84, 62] } : {};
   if (blesse) return { ...buste(19, 12), fond: [0.3], pres: [-0.46], bassin: [-0.03, 0.13], arme: lourde ? [148, 0.84, 124] : [Math.min(166, direction + 30), Math.min(1, loin + 0.1), angle + 34], ...(deux ? {} : { libre: [152, 0.5] }) };
-  if (peur) return { ...buste(3, 15), fond: [0.3], pres: [-0.46], bassin: [-0.04, 0.11], arme: [direction + 8, (lourde ? 0.86 : 0.68) * loin, angle - (lourde ? 6 : 16)], ...(deux ? {} : { libre: [112, 0.6] }) };
-  if (cernes > 1) return { ...buste(7, 6), fond: [0.52], pres: [-0.54], bassin: [0, 0.14], arme: [direction - 14, 0.84 * loin, angle - 14], ...(deux ? {} : { libre: [106, 0.62] }), ...haste };
-  if (cernes) return { ...buste(11, 0), fond: [0.52], pres: [-0.52], bassin: [0.03, 0.1], ...haste };
+  if (peur) return { ...buste(3, 15), fond: [0.3], pres: [-0.46], bassin: [-0.04, 0.11], arme: [direction + 8, (lourde ? 0.86 : 0.68) * loin, lourde ? Math.max(58, angle - 6) : angle - 16], ...(deux ? {} : { libre: [112, 0.6] }) };
+  if (cernes > 1) return { ...buste(7, 6), fond: [0.52], pres: [-0.54], bassin: [0, 0.14], arme: [direction - 14, 0.84 * loin, angle - 14], ...(deux ? {} : { libre: [106, 0.62] }), ...haste, ...masse };
+  if (cernes) return { ...buste(11, 0), fond: [0.52], pres: [-0.52], bassin: [0.03, 0.1], ...haste, ...masse };
   return { ...buste(2, 1), fond: [0.2], pres: [-0.24], bassin: [0, 0.015], ...(corps.arme?.baton || corps.arme?.crosse || corps.arme?.corde ? {} : { arme: deux ? lourde ? [152, 0.8, 134] : [128, 0.78, 18] : [164, 0.94, voute ? angle : 112] }), ...(deux ? {} : { libre: [172, 0.9] }) };
 }

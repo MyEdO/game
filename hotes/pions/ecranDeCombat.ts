@@ -117,8 +117,10 @@ import {
 import {
   animer,
   auDessusDuCorps,
+  decouvrir,
   devant,
   dire,
+  partentDe,
   ecarter,
   entamer,
   fendre,
@@ -1149,16 +1151,16 @@ function poserDeLaFile(anime = true) {
 
 const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
 
-/** La vie d'un texte flottant. */
-const VIE_DU_FLOTTANT_MS = 1500;
+/** La vie d'un texte flottant ; le temps qu'on voie qui prend son tour. */
+const VIE_DU_FLOTTANT_MS = 1500, PREND_SON_TOUR_MS = 1500;
 
-/** Le pion `el` porte un texte pendant `ms` millisecondes de l'écran : les noms d'États du plateau se taisent. */
-const parler = (el: HTMLElement, ms: number) => { for (const q of [el, $('.pions')]) dire(q, ms, differer); };
+/** Le pion `el` porte un texte pendant `ms` millisecondes de l'écran : les noms d'États du plateau se taisent, et rien ne le cache. */
+const parler = (el: HTMLElement, ms: number) => { decouvrir($('.pions'), el, ms, differer); for (const q of [el, $('.pions')]) dire(q, ms, differer); };
 
 /** Fait monter `texte` du pion ou de la case `sur`. */
 function flotter(sur: HTMLElement | CaseDEffet | null, texte: string, genre: string, couleur = '') {
   if (!sur) return;
-  const mot = genre === 'horsDeCombat', ou = sur instanceof HTMLElement && (mot || (/\d/.test(texte) && genre !== 'soin')) ? placeDuChiffre(sur, figuresDuCalque($('.pions')).values(), mot ? texte.length * 4 : undefined) : null;
+  const mot = genre === 'horsDeCombat', ou = sur instanceof HTMLElement && (mot || (/\d/.test(texte) && genre !== 'soin')) ? placeDuChiffre(sur, figuresDuCalque($('.pions')).values(), partentDe($('.pions'), sur), mot ? texte.length * 4 : undefined) : null;
   const retirer = flotterSur($('.pions'), sur instanceof HTMLElement ? sur : placeDuPion(plateau!, sur.x, sur.y, 1, sur.z ?? 0), texte, genre, couleur, ou);
   differer(retirer, VIE_DU_FLOTTANT_MS);
   if (sur instanceof HTMLElement) { parler(sur, VIE_DU_FLOTTANT_MS); if (genre === 'rate') tues.set(sur, performance.now()); }
@@ -1264,7 +1266,7 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   recevoir(vers, e.issue, de ? ecartDe(vers, de)[0] : 0, impact, vitesseDuCombat(), !pas.effets.slice(rang + 1).some((a) => a.quoi === 'coup' && a.vers === e.vers) && pas.plateau.some((c) => c.id === e.vers && seCouche(c, pas.marques[c.id])));
   const croise = e.issue === 'pare' && de ? ouIlPare(vers, impact) : null; if (croise) contact = [(contact[0] + cible[0] + croise[0] * s) / 2, (contact[1] + cible[1] + croise[1] * s) / 2]; else if (de && !e.trajet && s > 1.25 * echelleDe(de)) contact = [cible[0] + Math.max(-LE_FLANC * s, Math.min(LE_FLANC * s, contact[0] - cible[0])), contact[1]];
   /** Un coup sans auteur en suit un autre : on laisse voir ce que celui-ci a fait. */ plusTard(t0 - prepareDe(e, JOUES) + (de ? 0 : 170), () => { const ms = (vol + prepareDe(e, JOUES) + (de ? 1500 : 700)) / vitesseDuCombat(); seRetirer(quiCachent($('.pions'), de, vers, contact), ms, differer); tenirLaScene($('.pions'), [de, vers], ms, differer); });
-  plusTard(t0 - prepareDe(e, JOUES), () => { if (de && e.trajet) tues.set(de, performance.now()); vers.classList.add('cible'); if (de && !e.trajet && vers.matches('.couche')) surplomber(de, vers, (vol + prepareDe(e, JOUES) + 500) / vitesseDuCombat()); });
+  plusTard(t0 - prepareDe(e, JOUES), () => { if (de) tues.set(de, performance.now()); vers.classList.add('cible'); if (de && !e.trajet && vers.matches('.couche')) surplomber(de, vers, (vol + prepareDe(e, JOUES) + 500) / vitesseDuCombat()); });
   if (de && !e.trajet && aCote(de, vers)) plusTard(impact - PASSE_DEVANT_MS, () => surplomber(de, vers, devant / vitesseDuCombat()));
   plusTard(impact + 500, () => vers.classList.remove('cible'));
   /** Un caillou, une lame, la massue d'un troll : l'éclat dit la force du coup. */
@@ -1329,7 +1331,7 @@ function jouerLeGeste(e: DuGeste, t: number, graine: number, tous: readonly stri
   const harangue = e.rendu?.visuel === 'harangue', taille = harangue ? k * hautDe(de) / 98 : k * (hautDe(de) + 60) / 158, crie = harangue || e.rendu?.visuel === 'fureur', serre = emeut && hautDuMot(de, figuresDuCalque($('.pions')).values()) < -100;
   if (e.rendu?.visuel && !peur) visuel(e.rendu.visuel, [x - (crie && de.matches('.couche') ? 12 * regardDe(de) * echelleDe(de) : 0), pied + (serre ? 30 * taille : 0)], e.couleur, crie && de.matches('.couche') ? 0.62 * taille : taille, t0 + (crie ? RUGIT_MS[0] : 0), graine + 1, regardDe(de), pied);
   plusTard(t0, () => { vignettes.set(de, vignette); taire($('.pions'), 140 / vitesseDuCombat(), `[data-de="${CSS.escape(e.de)}"]`); });
-  peindre({ ...vignette, peindre(ctx, ms) { if (tue === null && (tues.get(de) ?? 0) > debut + VIENT_DE_PARAITRE_MS) tue = tues.get(de)!; ms = tue === null ? ms : Math.max(ms, 1250 + performance.now() - tue); if (rang === null) { rang = flottantsSur($('.pions'), de); monte = dit ? auDessusDe(dit.au) : emeut ? hautDuMot(de, figuresDuCalque($('.pions')).values()) : auDessusDe(de) + (harangue ? L_ARME_LEVEE : 0); } if (vignettes.get(de) !== vignette) return; const [la, pose] = dit?.ou ?? piedEnRoute(de), haut = pose - (rang * 24 + monte + (monte < -100 || !emeut ? 0 : peur ? 14 : 34)) * echelleDe(de); ctx.save(); ctx.translate(la, haut); vignette.peindre(ctx, ms); ctx.restore(); } }, t0);
+  peindre({ ...vignette, peindre(ctx, ms) { if (tue === null && (tues.get(de) ?? 0) > debut + VIENT_DE_PARAITRE_MS) tue = tues.get(de)!; ms = tue === null ? ms : Math.max(ms, 1250 + 2.4 * (performance.now() - tue)); if (rang === null) { rang = flottantsSur($('.pions'), de); monte = dit ? auDessusDe(dit.au) : emeut ? hautDuMot(de, figuresDuCalque($('.pions')).values()) : auDessusDe(de) + (harangue ? L_ARME_LEVEE : 0); } if (vignettes.get(de) !== vignette) return; const [la, pose] = dit?.ou ?? piedEnRoute(de), haut = pose - (rang * 24 + monte + (monte < -100 || !emeut ? 0 : peur ? 14 : 34)) * echelleDe(de); ctx.save(); ctx.translate(la, haut); vignette.peindre(ctx, ms); ctx.restore(); } }, t0);
   plusTard(t0, () => parler(de, vignette.dureeMs / vitesseDuCombat()));
   const cible = e.vers === null ? null : figureDe(e.vers), gite = de.matches('.couche'), tient = mimer(e, de, reponse ? figureDe(reponse.qui) : cible, reponse, t0, vitesseDuCombat()); if (tient) peindre(tient, t0);
   if (e.rendu?.visuel === 'fureur') plusTard(t0, () => { const ms = (gite ? 1900 : 2300) / vitesseDuCombat(), eux = enCours!.pas[enCours!.i].effets.flatMap((a) => (a.quoi === 'geste' && a.cause === e.de ? [figureDe(a.de)] : [])); tenirLaScene($('.pions'), [de, cible, ...eux], ms, differer); seRetirer([...devant($('.pions'), de, cible), ...(cible ? devant($('.pions'), cible, de) : []), ...(gite ? auDessusDuCorps($('.pions'), de, cible) : [])].filter((q) => !eux.includes(q)), (gite ? 1250 : 1700) / vitesseDuCombat(), differer); });
@@ -1390,15 +1392,13 @@ function suivreLeChemin(e: DuDeplacement, t0: number, depuisLeDepart: boolean) {
       plusTard(ms - 280, () => ecarter(q, ecart, 1000 / vitesseDuCombat())); plusTard(ms, () => auChoc(q));
     }
   }
-  if (el.classList.contains('actif')) plusTard(t0, () => {
-    const suivre = accompagner(el, finDuChemin(enCours!.pas, enCours!.i, e.qui)!, (charge ? 0.75 : 1) * duree / vitesseDuCombat()); plusTard(duree, () => { suivre(true); degager(1300); });
-  });
-  /** Ce qui le cache s'efface pendant `ms`, où qu'il en soit de son chemin, sauf qui il va frapper : tous deux tiennent la scène dès son départ. */
-  const vise = enCours!.pas.slice(enCours!.i, enCours!.i + 3).flatMap((p) => p.effets).find((a): a is DuCoup => a.quoi === 'coup' && a.de === e.qui), degager = (ms: number) => { if (el.matches('.actif')) seRetirer(devant($('.pions'), el, vise ? figureDe(vise.vers) : null), ms / vitesseDuCombat(), differer); };
+  if (el.classList.contains('actif')) plusTard(t0, () => { const suivre = accompagner(el, finDuChemin(enCours!.pas, enCours!.i, e.qui)!, (charge ? 0.75 : 1) * duree / vitesseDuCombat()); plusTard(duree, () => suivre(true)); decouvrir($('.pions'), el, (duree + 1300) / vitesseDuCombat(), differer); });
+  /** Qui il va frapper tient la scène avec lui dès son départ. */
+  const vise = enCours!.pas.slice(enCours!.i, enCours!.i + 3).flatMap((p) => p.effets).find((a): a is DuCoup => a.quoi === 'coup' && a.de === e.qui);
   if (vise) plusTard(t0 - elan, () => tenirLaScene($('.pions'), [el, figureDe(vise.vers)], (elan + duree + 900) / vitesseDuCombat(), differer));
   for (const c of e.cases.slice(1)) {
     const de = au(parcourus), la = debut + (t0 + au(parcourus + c.metres)) / vitesseDuCombat();
-    plusTard(t0 + de, () => { aller(c, Math.max(1, la - performance.now())); degager(1300); });
+    plusTard(t0 + de, () => aller(c, Math.max(1, la - performance.now())));
     parcourus += c.metres;
   }
 }
@@ -1557,7 +1557,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const actif = pions.find((q) => q.id === p.actif);
   lacherLaVue();
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
-  if (bouge) r.regarde = false;
+  if (bouge) { const lui = pionActif(); r.regarde = false; if (anime && lui) decouvrir($('.pions'), lui, PREND_SON_TOUR_MS / vitesseDuCombat(), differer); }
   if (actif && bouge && !(joue && p.effets.some((e) => impactAuPlateau(e) || e.quoi === 'deplacement' && e.qui === p.actif && court(e, JOUES)))) garderLActifEnVue(anime);
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {

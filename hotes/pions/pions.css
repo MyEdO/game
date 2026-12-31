@@ -168,8 +168,9 @@
 .pions.en-vedette > .pion:not(.en-vedette, .actif) > .pv-fig { opacity: .3; }
 .pions.en-vedette > .pion > .marques-d-etat { opacity: 0; }
 .pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
-.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .3; filter: brightness(.2) !important; transition: opacity .2s, filter .2s; }
-.pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
+.pion.en-retrait:is(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .55; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.figurant, .figurine) { opacity: .4; filter: brightness(.3) !important; transition: opacity .2s, filter .2s; }
+.pion.en-retrait:not(.actif, .cible, .en-vedette) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 /* la fiche d'un combattant (`ficheDeScene`) couvre le combat entier, son coin compris */
 .combat-ecran.recit-pose > .main.grande-scene { z-index: 20; max-height: none; }

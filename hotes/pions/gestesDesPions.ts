@@ -8,6 +8,7 @@ import { mouvementReduit, type Dessin } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
 import { leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
 import { gisant, poseGisante, seCouche } from './pionCouche';
+import { echelleDe, piedDe, piedEnRoute } from './mesuresDesPions';
 import { PIED_DU_PION as PIED, type placeDuPion, type SolDuCombat } from './plateau';
 
 /** L'élan d'une fente, à rebours du coup, avant sa détente vers le contact, et son retour en garde après lui. */
@@ -40,12 +41,12 @@ const CACHE = 0.42;
 const SON_BUSTE = 18;
 /** Jusqu'où l'on cache un corps debout, et un corps étendu. */
 const DEBOUT = 34, ETENDU = 56;
-/** Les pions de `pions` qui se tiennent devant `el` et le cachent, de leur corps ou de leur arme, sauf `de`. */
-export function devant(pions: HTMLElement, el: HTMLElement, de: HTMLElement | null): HTMLElement[] {
-  const echelle = (q: HTMLElement) => Number(q.style.getPropertyValue('--s')) || 1, s = echelle(el), [x, y] = [Number(el.dataset.px), Number(el.dataset.py)], haut = (q: HTMLElement) => (parseFloat(q.style.getPropertyValue('--haut')) || 106) * echelle(q), lui = haut(el);
-  const barre = (q: HTMLElement) => leLongDeLArme(q).some(([X, Y]) => Math.abs(Number(q.dataset.px) + X * echelle(q) - x) < SON_BUSTE * s && Math.abs(y - Number(q.dataset.py) - Y * echelle(q) - lui / 2) < lui / 2);
-  const couvre = (q: HTMLElement) => Math.abs(Number(q.dataset.px) - x) < (el.matches('.couche') ? ETENDU : DEBOUT) * Math.max(s, echelle(q)) && y - Math.max(y - lui, Number(q.dataset.py) - haut(q)) > CACHE * lui;
-  return [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => q !== el && q !== de && Number(q.dataset.py) > y && (couvre(q) || barre(q)));
+/** Les pions de `pions` qui se tiennent devant `el`, chacun sur son `pied`, et le cachent, de leur corps ou de leur arme, sauf `de`. */
+export function devant(pions: HTMLElement, el: HTMLElement, de: HTMLElement | null, pied: (q: HTMLElement) => Point = piedDe): HTMLElement[] {
+  const echelle = (q: HTMLElement) => Number(q.style.getPropertyValue('--s')) || 1, s = echelle(el), [x, y] = pied(el), haut = (q: HTMLElement) => (parseFloat(q.style.getPropertyValue('--haut')) || 106) * echelle(q), lui = haut(el);
+  const barre = (q: HTMLElement) => { const [u, v] = pied(q); return leLongDeLArme(q).some(([X, Y]) => Math.abs(u + X * echelle(q) - x) < SON_BUSTE * s && Math.abs(y - v - Y * echelle(q) - lui / 2) < lui / 2); };
+  const couvre = (q: HTMLElement) => { const [u, v] = pied(q); return v > y && Math.abs(u - x) < (el.matches('.couche') ? ETENDU : DEBOUT) * Math.max(s, echelle(q)) && y - Math.max(y - lui, v - haut(q)) > CACHE * lui; };
+  return [...pions.querySelectorAll<HTMLElement>(':scope > .pion')].filter((q) => q !== el && q !== de && (couvre(q) || (pied(q)[1] > y && barre(q))));
 }
 
 /** Ceux qui se tiennent autour de `el`, derrière lui, et couvrent ce qui s'élève de son corps à terre ; pas ceux de `sauf`. */
@@ -75,11 +76,26 @@ export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (
 }
 /** Jusqu'à quand chaque pion tient la scène, et chaque plateau le fait. */
 const scenes = new WeakMap<HTMLElement, number>();
-/** Pendant `ms` millisecondes, `acteurs` tiennent la scène : le reste des `pions` passe dans l'ombre ; `plusTard` les rend. */
+/** Pendant `ms` millisecondes, `acteurs` tiennent la scène : le reste des `pions` passe dans l'ombre ; `plusTard` les rend. Quand l'un d'eux agit, le premier, ceux d'avant la quittent, sauf qui porte encore un texte. */
 export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement | null)[], ms: number, plusTard: (faire: () => void, ms: number) => void): void {
+  if (acteurs[0]) for (const q of pions.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette')) if (!acteurs.includes(q) && !q.matches('.dit')) { q.classList.remove('en-vedette'); scenes.delete(q); }
   const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];
   for (const q of eux) { q.classList.add('en-vedette'); scenes.set(q, Math.max(fin, scenes.get(q) ?? 0)); }
   plusTard(() => { for (const q of eux) if (scenes.get(q)! <= fin) q.classList.remove('en-vedette'); }, ms);
+}
+/** Le temps entre deux regards sur ce qui cache un pion. */
+const GUETTE_MS = 120;
+/** Pendant `ms` millisecondes, ceux qui cachent le pion `el` s'effacent, où qu'il en soit de son chemin et là où il va ; la scène qu'il tient dure autant. */
+export function decouvrir(pions: HTMLElement, el: HTMLElement, ms: number, plusTard: (faire: () => void, ms: number) => void): void {
+  const fin = performance.now() + ms;
+  if (el.matches('.en-vedette')) tenirLaScene(pions, [null, ...pions.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette')], ms, plusTard);
+  /** Qui tient la scène avec lui ne s'efface que s'il le couvre : à côté de lui, on les voit tous deux. */
+  const couvre = (q: HTMLElement) => !q.matches('.en-vedette, .actif, .cible') || Math.abs(piedEnRoute(q)[0] - piedEnRoute(el)[0]) < 22 * echelleDe(q) + 4 * echelleDe(el);
+  const guetter = () => {
+    seRetirer([...devant(pions, el, null), ...devant(pions, el, null, piedEnRoute)].filter(couvre), 4 * GUETTE_MS, plusTard);
+    if (performance.now() + GUETTE_MS < fin && el.isConnected) plusTard(guetter, GUETTE_MS);
+  };
+  guetter();
 }
 /** Le pion `el` s'écarte de `ecart`, aux pixels du plateau, devant plus gros que lui, et reprend sa place en `ms` millisecondes. */
 export function ecarter(el: HTMLElement, [dx, dy]: Point, ms: number): void {
@@ -150,13 +166,15 @@ export function flotterSur(pions: HTMLElement, sur: HTMLElement | ReturnType<typ
   f.className = `flottant ${genre}${/\d/.test(texte) ? ' chiffres' : ''}${!ou && sur instanceof HTMLElement && sur.matches('.couche') ? ' au-sol' : ''}`;
   f.dataset.rang = String(rang);
   f.textContent = texte;
-  f.style.marginTop = `${rang * -1.4}em`;
   if (couleur) f.style.color = couleur;
-  if (ou) Object.assign(f.style, { left: `${PIED[0] + ou[0]}px`, top: `${PIED[1] + ou[1]}px` });
+  if (!ou) f.style.marginTop = `${rang * -1.4}em`;
+  else Object.assign(f.style, { left: `${PIED[0] + ou[0]}px`, top: `${PIED[1] + ou[1]}px` });
   repere.append(f);
   return () => { f.remove(); if (!repere.childElementCount) repere.remove(); };
 }
 
+/** D'où partent les textes qui montent encore du pion `el`, de `pions`, de son pied, aux unités de la figurine. */
+export const partentDe = (pions: HTMLElement, el: HTMLElement): Point[] => [...pions.querySelectorAll<HTMLElement>(`.repere[data-de="${CSS.escape(el.dataset.id!)}"] > .flottant:not(.tu)`)].filter((f) => f.style.top).map((f) => [parseFloat(f.style.left) - PIED[0], parseFloat(f.style.top) - PIED[1]]);
 /** Les textes qui montent encore des `pions`, ou de `celui` d'entre eux, s'effacent en `ms` millisecondes. */
 export function taire(pions: HTMLElement, ms: number, celui = ''): void {
   for (const f of pions.querySelectorAll<HTMLElement>(`.repere${celui} > .flottant:not(.tu)`)) { f.classList.add('tu'); f.animate?.([{ opacity: 0 }], { duration: ms, fill: 'forwards' }); }

@@ -147,15 +147,16 @@ const A_DEUX_MAINS: Partial<Record<NomDePosture, Prise>> = { elan: [-46, 0.8, -6
 /** Ce que font les doigts de sa main libre : le poing serré quand il se bat, ouverts quand il jette un sort. */
 const DOIGTS: Partial<Record<NomDePosture, Doigts>> = { ...Object.fromEntries((['garde', 'elan', 'elanHaut', 'fente', 'abat', 'suite', 'brandit', 'pare', 'recule', 'plie', 'basse', 'remonte', 'genouHaut', 'coupDePied', 'rugit', 'ramasse', 'bond', 'epaulee', 'vise', 'releve'] as const).map((nom) => [nom, 'serres'])), effraye: 'ouverts', prostre: 'laches', lache: 'laches', puise: 'laches', canalise: 'ouverts', projette: 'ouverts' };
 
-/** Ce que dit son visage à une posture : l'effort, la douleur, la peur, l'accablement. */
-const EFFORT: Mimique = { colere: 0.8 }, DOULEUR: Mimique = { colere: 0.5, clos: 0.75, ouvre: 0.45 };
+/** Ce que dit son visage à une posture : l'effort, l'application, la douleur, la peur, l'accablement. */
+const EFFORT: Mimique = { colere: 0.9, ouvre: 0.3 }, APPLIQUE: Mimique = { colere: 0.6, clos: 0.3 }, DOULEUR: Mimique = { colere: 0.5, clos: 0.75, ouvre: 0.45 };
 const VISAGES: Partial<Record<NomDePosture, Mimique>> = {
   fente: EFFORT, abat: EFFORT, remonte: EFFORT, epaulee: EFFORT, coupDePied: EFFORT, plie: DOULEUR, projete: DOULEUR, surLeDos: DOULEUR, cede: DOULEUR,
+  pare: { colere: 0.7, clos: 0.25 }, vise: APPLIQUE, bande: APPLIQUE, lache: APPLIQUE, canalise: APPLIQUE,
   effraye: { colere: -1, clos: -0.7, ouvre: 0.4 }, prostre: { colere: -1, clos: 0.8 },
 };
-/** Le visage à la part `u` du passage de la posture `de` à la posture `a` ; rien quand ni l'une ni l'autre ne l'émeut. */
-function visageEntre(de: NomDePosture, a: NomDePosture, u: number): Mimique | undefined {
-  const [v, w] = [VISAGES[de], VISAGES[a]];
+/** Le visage à la part `u` du passage de la posture `de` à la posture `a` , celui de son `humeur` quand elle ne l'émeut pas. */
+function visageEntre(de: NomDePosture, a: NomDePosture, u: number, humeur: Mimique | undefined): Mimique | undefined {
+  const [v, w] = [VISAGES[de] ?? humeur, VISAGES[a] ?? humeur];
   if (!v && !w) return undefined;
   const au = (cle: 'colere' | 'clos' | 'ouvre') => { const [p, q] = [v?.[cle] ?? 0, w?.[cle] ?? 0]; return p + (q - p) * borne(2 * u); };
   return { colere: au('colere'), clos: au('clos'), ouvre: au('ouvre') };
@@ -232,10 +233,10 @@ export interface Joue { x: number; allure: Allure }
 /** Ce que joue `corps` à `ms` en passant par chaque temps de `jeu` : sa place et son allure. `objet` : ce que tient sa main
  *  droite, ou l'autre s'il est un arc ; `corde` : ce que tient alors la droite ; `enLibre` : ce que tient sa main libre quand elle quitte une arme à deux mains ; `parti`, `lache` : le carreau de son arbalète est parti, sa corde n'est plus bandée ; `aDeux`, de 0 à 1 : l'autre la rejoint sur la hampe, `ecart` longueurs de bras plus bas ; `demiTour` : l'instant où il se retourne ;
  *  `plusBas` : de combien il le tient plus bas que sa prise, ou plus haut ; `traineDe` : sa cape traîne derrière lui. Entre deux temps qui se tiennent, il respire et se balance. */
-export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle, versLaGauche = false, objet, corde, enLibre, parti, lache, aDeux: aDeuxMains = objet === 'arme' && corps.deCote && aUneHampe(corps) ? 1 : 0, ecart: ecartDesMains = corps.arme?.crosse ? ECART_SUR_LA_CROSSE : ECART_DES_MAINS, graine = 0, visage: impose, demiTour = Infinity, plusBas = 0, traineDe = true }: { echelle: number; versLaGauche?: boolean; objet?: Main['tient']; corde?: Main['tient']; enLibre?: Main['tient']; parti?: boolean; lache?: number; aDeux?: number; ecart?: number; graine?: number; visage?: Mimique; demiTour?: number; plusBas?: number; traineDe?: boolean }): Joue {
+export function jouer(corps: Corps, ms: number, jeu: readonly Temps[], { echelle, versLaGauche = false, objet, corde, enLibre, parti, lache, aDeux: aDeuxMains = objet === 'arme' && corps.deCote && aUneHampe(corps) ? 1 : 0, ecart: ecartDesMains = corps.arme?.crosse ? ECART_SUR_LA_CROSSE : ECART_DES_MAINS, graine = 0, visage: impose, humeur, demiTour = Infinity, plusBas = 0, traineDe = true }: { echelle: number; versLaGauche?: boolean; objet?: Main['tient']; corde?: Main['tient']; enLibre?: Main['tient']; parti?: boolean; lache?: number; aDeux?: number; ecart?: number; graine?: number; visage?: Mimique; humeur?: Mimique; demiTour?: number; plusBas?: number; traineDe?: boolean }): Joue {
   const arc = objet === 'arme' && !!corps.arme?.corde;
   const suivant = jeu.findIndex(([t]) => t > ms), b = jeu[suivant < 0 ? jeu.length - 1 : suivant], a = suivant < 0 ? b : jeu[Math.max(0, suivant - 1)];
-  const u = a === b ? 1 : fenetre(ms, a[0], b[0]), loi = RYTHMES[b[3] ?? 'doux'], aGauche = versLaGauche !== ms >= demiTour, sens = aGauche ? -1 : 1, H = -corps.hanche, visage = impose ?? visageEntre(a[2], b[2], u), ecart = ecartDesPieds(corps), aLEcu = !!corps.deCote?.pieces.some(({ nom }) => nom === 'bouclier'), auFond = !arc && !aLEcu && tientAuFond(corps);
+  const u = a === b ? 1 : fenetre(ms, a[0], b[0]), loi = RYTHMES[b[3] ?? 'doux'], aGauche = versLaGauche !== ms >= demiTour, sens = aGauche ? -1 : 1, H = -corps.hanche, visage = impose ?? visageEntre(a[2], b[2], u, humeur), ecart = ecartDesPieds(corps), aLEcu = !!corps.deCote?.pieces.some(({ nom }) => nom === 'bouclier'), auFond = !arc && !aLEcu && tientAuFond(corps);
   const [A, B] = [a, b].map(([, , nom, , retouches]): Posture => {
     const enGarde = nom === 'garde' && !arc && corps.deCote ? (objet === 'arme' ? gardeDe(corps) : !objet && corps.deCote.voute ? GRIFFES : null) : null;
     const p: Posture = { ...DEBOUT, ...POSTURES[nom], ...(arc && corps.deCote?.voute ? ARC_DU_VOUTE[nom] : {}), ...(nom === 'fente' && corps.deCote?.voute ? { arme: AU_VENTRE } : {}), ...(enGarde ? { arme: enGarde.arme, libre: enGarde.libre } : {}) }, deux = enNombres((enGarde && 'deux' in enGarde ? enGarde.deux : A_DEUX_MAINS[nom]) ?? p.arme);

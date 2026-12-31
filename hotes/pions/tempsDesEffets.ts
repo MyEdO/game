@@ -127,7 +127,7 @@ const enPressant = (ms: number): number => Math.min(ms, (ms + PRESSE_LE_PAS_MS) 
 export const dureeDeLaMarche = (e: DuDeplacement, joues: Joues): number => Math.max(GLISSE_DU_PION_MS, court(e, joues) ? Math.min(COURSE_MAX_MS, e.allure === 'charge' ? metresDuChemin(e) * MS_PAR_METRE_CHARGE : joues.rampe(e.qui) ? metresDuChemin(e) * MS_PAR_METRE_A_TERRE : enPressant(metresDuChemin(e) * MS_PAR_METRE_COURU)) : metresDuChemin(e) * MS_PAR_METRE);
 
 /** De combien la vue reste à qui vient de tomber, le temps qu'on lise qu'il est hors de combat. */
-const TOMBE_DIT_MS = 260;
+const TOMBE_DIT_MS = 1100;
 /** Un coup d'arme se lit d'autant plus vite qu'il ne fait rien : le tour passe plus tôt. */
 const PLUS_TOT_MS: Record<DuCoup['issue'], number> = { touche: 80, critique: 0, pare: 120, manque: 80 };
 /** Un trait touche au loin : rien n'en revient, le tour passe dès qu'on a vu ce qu'il fait. */
@@ -177,8 +177,8 @@ function passagesDe(e: DuGeste, pris: readonly string[], approche: DuDeplacement
 }
 /** Le temps de voir un courage brisé avant que celui qui l'a fait céder n'avance ; ce qui sépare un geste du chiffre qu'il donne, ou du mot qui dit qu'il a manqué. */
 const BRISE_MS = 1000, CHIFFRE_MS = 160, RATE_MS = 1260;
-/** Quand se voit ce que fait un soin, la plaie pressée ; ce qu'on lit d'un échec, puis d'un résultat, avant la suite. */
-const SOIGNE_MS = 620, RATE_SE_LIT_MS = 500, RESULTAT_SE_LIT_MS = 560, ETAT_SE_LIT_MS = 380;
+/** Quand se voit ce que fait un soin, la plaie pressée ; ce qu'on lit d'un échec, de qui a bravé un cri, puis d'un résultat, avant la suite. */
+const SOIGNE_MS = 620, RATE_SE_LIT_MS = 500, BRAVE_SE_LIT_MS = 900, RESULTAT_SE_LIT_MS = 560, ETAT_SE_LIT_MS = 380;
 /** Quand se dit l'échec d'une action que rien ne mime. */
 const RATE_TOUT_DE_SUITE_MS = 700;
 /** Ce que le cri qui le vise laisse voir de celui qui en sursaute. */
@@ -224,7 +224,7 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
     if (e.quoi === 'flottant' && dit) {
       const { cause, rang, n } = dit, rate = e.flottant.genre === 'rate', brave = rugitSurEux(cause), soin = soigne(cause), mime = cause.quoi === 'geste' && !!cause.rendu?.visuel;
       debuts[i] = debuts[rang] + n * ECART_DES_FLOTTANTS_MS + (cause.quoi === 'coup' ? prepareDe(cause, joues) + volDe(cause, sansElan(effets, rang, joues)) + ARRET_MS[cause.issue] + TOUCHE_LE_SOL_MS : soin ? SOIGNE_MS : brave ? prepareDe(cause, joues) + RUGIT_MS[1] : rate ? prepareDe(cause, joues) + (mime ? RATE_MS : RATE_TOUT_DE_SUITE_MS) : CHIFFRE_MS);
-      if (rate || brave || soin || (cause.quoi === 'coup' && !cause.flottants.some(({ genre }) => genre === 'horsDeCombat'))) t = Math.max(t, debuts[i] + (rate || brave ? RATE_SE_LIT_MS : soin ? RESULTAT_SE_LIT_MS : ETAT_SE_LIT_MS));
+      if (rate || brave || soin || (cause.quoi === 'coup' && !cause.flottants.some(({ genre }) => genre === 'horsDeCombat'))) t = Math.max(t, debuts[i] + (brave ? BRAVE_SE_LIT_MS : rate ? RATE_SE_LIT_MS : soin ? RESULTAT_SE_LIT_MS : ETAT_SE_LIT_MS));
       return;
     }
     if (e.quoi === 'deplacement' && deLuiMeme(e)) {
@@ -245,13 +245,13 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
   return { debuts, duree: t };
 }
 
-/** Le temps que met qui a frappé à se reprendre avant de faire un pas. */
-const SE_REPREND_MS = 330;
+/** Le temps que met qui a frappé à se reprendre avant de faire un pas, et celui où l'on voit d'abord tomber qui il abat. */
+const SE_REPREND_MS = 330, TOMBE_SOUS_LUI_MS = 1300;
 /** Quand font leur pas ceux que ces `effets` ont posés ailleurs (`bougent`) sans dire leur chemin : son premier coup porté, quand l'un d'eux frappe ; quand il est touché ; sinon d'emblée. */
 export function quandIlsCedent(effets: readonly Effet[], bougent: ReadonlySet<string>, libre: boolean, joues: Joues): (id: string) => number {
   const { debuts } = fileDesEffets(effets, libre, joues), coups = effets.flatMap((e, i) => (e.quoi === 'coup' ? [{ ...e, porte: debuts[i] + prepareDe(e, joues) + volDe(e, sansElan(effets, i, joues)) + ARRET_MS[e.issue] }] : []));
   const avance = coups.find(({ de }) => de !== null && bougent.has(de));
-  return (id) => (avance ? avance.porte + SE_REPREND_MS : coups.find(({ vers }) => vers === id)?.porte ?? 0);
+  return (id) => (avance ? avance.porte + (avance.flottants.some(({ genre }) => genre === 'horsDeCombat') ? TOMBE_SOUS_LUI_MS : SE_REPREND_MS) : coups.find(({ vers }) => vers === id)?.porte ?? 0);
 }
 
 /** Quand arrive sur chacun le dernier des `effets` qui le vise : un coup, une incantation, ou l'État et la Psychologie qui le prennent. */

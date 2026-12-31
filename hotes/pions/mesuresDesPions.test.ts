@@ -26,6 +26,11 @@ describe('ce qui s’écrit sur un pion', () => {
     expect(placeDuChiffre(lui, [lui])[1]).toBeGreaterThan(0);
   });
 
+  it('le mot ne s’écrit pas sur le chiffre qui monte encore de lui', () => {
+    const lui = pion([0, 0], { classe: 'couche' }), chiffre = placeDuChiffre(lui, [lui]), mot = placeDuChiffre(lui, [lui], [chiffre], 64);
+    expect(Math.abs(mot[1] - chiffre[1])).toBeGreaterThanOrEqual(24);
+  });
+
   it('le mot passe sous son socle quand il s’écrirait sur un autre', () => {
     const lui = pion([0, 0]);
     expect(hautDuMot(lui, [lui, pion([0, -80])])).toBeLessThan(hautDuMot(lui, [lui]));
@@ -49,16 +54,18 @@ describe('un coup dans la mêlée', () => {
     expect(marges[1]).toBeLessThan(-22 / 17);
   });
   const plateau = (...pions: HTMLElement[]) => { const el = document.createElement('div'); pions.forEach((q) => { q.classList.add('pion'); el.append(q); }); return el; };
-  it('laisse la scène à qui la tient, jusqu’à la fin du dernier échange', () => {
+  it('laisse la scène à qui agit, et à qui porte encore un texte, jusqu’à la fin du dernier échange', () => {
     const [de, vers] = [pion([0, 0]), pion([60, 0])], la = plateau(de, vers), dits: (() => void)[] = [], horloge = vi.spyOn(performance, 'now').mockReturnValue(0), enScene = () => [la, de, vers].map((q) => q.classList.contains('en-vedette'));
     const plusTard = (faire: () => void) => { dits.push(faire); };
     tenirLaScene(la, [de, vers, null], 500, plusTard);
     horloge.mockReturnValue(300);
+    vers.classList.add('dit');
     tenirLaScene(la, [de], 500, plusTard);
     expect(enScene()).toEqual([true, true, true]);
-    dits[0]();
+    vers.classList.remove('dit');
+    tenirLaScene(la, [de], 500, plusTard);
     expect(enScene()).toEqual([true, true, false]);
-    dits[1]();
+    dits[2]();
     expect(enScene()).toEqual([false, false, false]);
     horloge.mockRestore();
   });
