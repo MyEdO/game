@@ -21506,8 +21506,7 @@
             "faisceau": {
               "radiusM": 20,
               "arcDeg": 90
-            },
-            "dirigee": true
+            }
           }
         ]
       }
