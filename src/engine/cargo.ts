@@ -228,21 +228,16 @@ export interface PorteurLocalise {
 // depuis les objets réels (héros/monture/véhicule/navire) vit dans la couture d'état `noyau/carriers.ts`,
 // qui assemble ces structures via les constructeurs ci-dessous.
 
-/** Nature physique d'un porteur → table de surcharge RAW (jambes = LDB 61 l.35-40 ; coque = MDG 54-58). Portée
- *  par la structure pour que la couche de risque (lot D) DISPATCHE sans flag ad hoc — décision 4. */
-export type CarrierHull = 'jambes' | 'coque';
-
 /** Un PORTEUR DE CHARGE générique. `capacity`/`discreteEnc` sont des Enc déjà RÉSOLUS par la couture d'état
  *  (héros : `maxEncumbrance`/`totalEncumbrance` ; bête : `encPortee` ; véhicule : `chargement` ; navire :
  *  `ship.capacity`). L'Enc occupé se DÉRIVE (`carrierUsedEnc`) — jamais un 2ᵉ compteur à maintenir. */
 export interface CargoCarrier extends PorteurLocalise {
   label: SansMarqueNonAffichable;
-  hull: CarrierHull;
   /** Capacité en Points d'Enc (source de la donnée du maillon). `Infinity` = non plafonné (convoi abstrait
    *  sans véhicule matérialisé : « information, pas plafond », landMarketFlow). */
   capacity: number;
   /** Enc déjà occupé HORS vrac, résolu par la couture d'état : héros, ses objets discrets (`totalEncumbrance`) ; navire de
-   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 54 l.21-37) ; autres porteurs, 0. */
+   *  campagne, le surnombre et la charge de ce qui embarque avec le groupe (MDG 54 l.21-37) ; bateau à soi, ce que ses gens et ses biens y prennent (`chargeHorsVrac`) ; autres porteurs, 0. */
   discreteEnc: number;
   /** Cargaison en VRAC (cale/convoi/bât) — canal `CargoLot`. Vide, pas absent, pour l'uniformité. */
   cargo: CargoLot[];
@@ -301,8 +296,16 @@ export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boole
 export function transferCargo(
   from: CargoCarrier, to: CargoCarrier, lotId: string, enc: number, idNeuf: FabriqueDId,
 ): { from: CargoCarrier; to: CargoCarrier; moved: number } {
+  return carriersColocated(from, to) ? passerLeLot(from, to, lotId, enc, idNeuf) : { from, to, moved: 0 };
+}
+
+/** Passe jusqu'à `enc` points du lot `lotId` d'un porteur à un autre, où qu'ils soient : `transferCargo` sans sa co-localisation, ce que
+ *  fait qui prend la cargaison d'un navire abordé. Nouveaux porteurs. */
+export function passerLeLot(
+  from: CargoCarrier, to: CargoCarrier, lotId: string, enc: number, idNeuf: FabriqueDId,
+): { from: CargoCarrier; to: CargoCarrier; moved: number } {
   const lot = from.cargo.find((l) => l.uid === lotId);
-  if (!lot || !carriersColocated(from, to)) return { from, to, moved: 0 };
+  if (!lot) return { from, to, moved: 0 };
   const { remaining, taken } = splitCargo([lot], lot.cargoId, Math.min(Math.max(0, enc), carrierFreeEnc(to)));
   const [part] = taken;
   if (!part) return { from, to, moved: 0 };

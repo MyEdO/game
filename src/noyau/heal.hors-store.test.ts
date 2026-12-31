@@ -403,7 +403,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().ouvrirLeMedecin(patient.id);
     reglerLeSoin(banc, 'acte', 'chirurgie');
 
-    const regler = (valeur: unknown) => jouerUnReglage(null, {}, { type: 'regle', args: ['chirurgie-dr-cible', valeur] }, partieDuBanc(banc));
+    const regler = (valeur: unknown) => jouerUnReglage(null, null, { type: 'regle', args: ['chirurgie-dr-cible', valeur] }, partieDuBanc(banc));
     regler(9);
     expect(() => regler(4)).toThrow();
     expect(() => regler(11)).toThrow();
@@ -543,7 +543,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], medic: null });
     banc.getState().ouvrirLeMedecin('p');
     expect(soinTenu(banc.getState())!.mode).toBe('reeducation');
-    jouerUnReglage(null, {}, { type: 'regle', args: ['chirurgie-dr-cible', 9] }, partieDuBanc(banc));
+    jouerUnReglage(null, null, { type: 'regle', args: ['chirurgie-dr-cible', 9] }, partieDuBanc(banc));
     passer();
     const sg0 = banc.getState().medic!.surgery!;
     expect(sg0.kind).toBe('reeducation');

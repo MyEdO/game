@@ -10,7 +10,7 @@ import { seedBattleRng } from './battleRng';
 import { emptyScene, type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
-import { campaignStart } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { allumerLesEtapes, reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { resetCadence } from '../engine/cadence';
@@ -22,8 +22,10 @@ import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { lignesDeVisibilite } from '../engine/ciel';
 import { tableSpec, tableStepDef } from './cascade';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { creditBourse } from './bourseFlow';
-import { sceneLieu } from './restFlow';
+import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { toBrass } from '../engine/money';
+import { positionDuGroupe } from './compagnies';
+import { restCost, sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
 import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
@@ -114,6 +116,68 @@ function etapesDeLaNuit(): (string | undefined)[][] {
 
 beforeEach(() => { seedBattleRng(1); resetDesFixes(); resetCadence(); });
 afterEach(() => { resetDesFixes(); resetCadence(); retablirLaPartie('voyage-etapes'); retablirLaPartie('voyage-attraper-froid'); });
+
+describe('#2533 (6, 7) — sous ordres, un voyage sans incident se joue en un geste', () => {
+  const dormeur = () => creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+  it('la première nuit réglée vaut pour les suivantes : le voyage va à son arrivée, chaque nuit payée', () => {
+    setup(map({ km: 120, inns: true }));
+    dormeur();
+    get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
+    const avant = toBrass(partyMoneyTotal(get));
+    const nuit = toBrass(restCost(get().pendingRest!, get().party, get().catalogue));
+    get().fenetreValider('repos');
+    expect([get().pendingRest, get().pendingCascade, positionDuGroupe(get())?.lieu]).toEqual([null, null, 'pb']);
+    expect(avant - toBrass(partyMoneyTotal(get)), 'cinq jours à pied : quatre nuits au même réglage').toBe(4 * nuit);
+  });
+
+  it('la cadence choisie en route vaut pour le départ suivant, qui la prend dès son premier jour (MyEdO/game#4173)', () => {
+    setup(map({ km: 120, inns: true }));
+    dormeur();
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().travelPlan!.orders, 'la cadence d’une partie neuve').toEqual({ cadence: 'jourParJour' });
+    get().fixerLaCadence('commande');
+    get().fenetreValider('repos');
+    expect(positionDuGroupe(get())?.lieu, 'chemin : le groupe arrivé').toBe('pb');
+    get().fenetreFermer('recitDeVoyage');
+    set({ gameTime: (dayIndex(get().gameTime) + 1) * MINUTES_PER_DAY + 8 * 60 });
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().travelPlan!.orders).toEqual({ cadence: 'commande' });
+  });
+
+  it('sous ordres, une nuit où quelqu’un jeûne attend le joueur, au même réglage', () => {
+    setup(map({ km: 120, inns: true }));
+    dormeur();
+    get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
+    get().fenetreChoisir('repos', 'pitance', 'rien', 'h');
+    const { lodging } = get().pendingRest!.perHero.h;
+    get().fenetreValider('repos');
+    expect(get().pendingRest!.perHero.h).toEqual({ lodging, food: 'rien' });
+  });
+
+  it('jour par jour, la halte garde le couchage et la pitance de la nuit d’avant, et attend le joueur', () => {
+    setup(map({ km: 120, inns: true }));
+    dormeur();
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineCascade(get);
+    expect(get().pendingRest!.perHero.h, 'chemin : la nuit propose autre chose').not.toEqual({ lodging: 'dehors', food: 'repas' });
+    get().fenetreChoisir('repos', 'couchage', 'dehors', 'h');
+    get().fenetreChoisir('repos', 'pitance', 'repas', 'h');
+    get().fenetreValider('repos');
+    draineCascade(get);
+    expect(get().pendingRest!.perHero.h).toEqual({ lodging: 'dehors', food: 'repas' });
+  });
+
+  it('une bourse que la nuit retenue dépasse la propose neuve ; sans de quoi dormir sous un toit, elle se passe dehors', () => {
+    setup(map({ km: 120, inns: true }));
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineCascade(get);
+    const { nuit: _nuit, ...plan } = get().travelPlan!;
+    set({ travelPlan: { ...plan, nuit: { h: { lodging: 'commune', food: 'repas' } } } });
+    get().fenetreValider('repos');
+    draineCascade(get);
+    expect(get().pendingRest!.perHero.h.lodging).toBe('dehors');
+  });
+});
 
 describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOUR', () => {
   it('la halte est sur la route du voyage, par ses deux extrémités, jamais la scène de départ — relais ou bivouac', () => {

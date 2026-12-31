@@ -11,7 +11,7 @@
     {
       "nom": "poil",
       "palette": "corps",
-      "matiere": "prop--crin"
+      "matiere": "prop--pelage-blanc"
     },
     {
       "nom": "truffe",
@@ -20,7 +20,7 @@
     }
   ],
   "glb": {
-    "sha256": "49ce33f809992e9ac253180548d6f6eee17b63fed1375a6bfa41af5fe5fb5207",
-    "octets": 22304
+    "sha256": "65fb94b33267ad70de88b90a60be00d0331d9ad5bf9c302503160e00412aa78a",
+    "octets": 196456
   }
 }

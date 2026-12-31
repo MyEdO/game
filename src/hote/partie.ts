@@ -73,6 +73,8 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly composition: CompositionDeclaree & { readonly livre?: L };
   /** Ses niveaux de difficulté : ce que chacun déclare à la place du jeu (`auNiveau`). MyEdO/game#5215 */
   readonly niveaux?: Readonly<Record<string, Partial<Pick<JeuOuvert<L>, 'richesseDeDepartDeCompagnie' | 'profilsDeCompagnie' | 'reglageDuTour'>>>>;
+  /** Le joueur seul rejoue à d'autres dés un combat fini. MyEdO/game#8041 */
+  readonly rejeu?: true;
   /** Les campagnes qu'il livre, absentes d'un jeu sans campagne. */
   readonly campagnes?: readonly BuiltinCampaign[];
 }

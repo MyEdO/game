@@ -15,13 +15,12 @@ def tourne(maille, mat, centre, profil, pans, azimut=0):
 
 
 def mobilier(D, G, pieces, rng):
-    table = G.id == "table-ronde-2-bancs"
     for i, primitive in enumerate(G.primitives):
-        mat = "bois" if table else "vitres" if primitive["material"] == "braises" else "fer"
+        mat = "vitres" if primitive["material"] == "braises" else "fer"
         maille = pieces[NOEUD_EMISSIF if mat == "vitres" else mat]
         if primitive["kind"] == "cylinder":
             centre, rayon, hauteur = geometrie.rond(primitive)
-            pans, haut = (10, rayon) if table else D["FERRONNERIE"][i]
+            pans, haut = D["FERRONNERIE"][i]
             tourne(maille, mat, centre, [(centre.z - hauteur / 2, rayon), (centre.z + hauteur / 2, haut)], pans)
         else:
             centre, taille = geometrie.pave(primitive)
@@ -57,7 +56,7 @@ def statue(D, G, pieces, rng):
     tour(pieces["laiton"], profil, "y", (0, -0.755, sol + 0.966), 20, "laiton", ferme=True)
 
 
-BATIR = {"table-ronde-2-bancs": mobilier, "lampadaire-a-deux-lanternes": mobilier, "statue-de-chien": statue}
+BATIR = {"lampadaire-a-deux-lanternes": mobilier, "statue-de-chien": statue}
 
 
 def construire(D, id_):

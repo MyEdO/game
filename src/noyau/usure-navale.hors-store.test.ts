@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { SeaEventDef } from '../engine/seaVoyage';
+import { livreALaTable } from '../engine/travelTables.testkit';
 import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -29,14 +28,13 @@ const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
 };
 
-const USURE: SeaEventDef = {
+const USURE = {
   id: 'usure-dessai',
   label: 'Usure de la coque',
   desc: 'La coque s’abîme.',
   min: 44,
   max: 47,
-  infligeUsure: true,
-  source: { book: 'mer-des-griffes', page: 132 },
+  infligeUsure: true as const,
   consequence: {
     kind: 'effet',
     effet: { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, ignoreTB: true, ignoreAP: true }] },
@@ -45,11 +43,9 @@ const USURE: SeaEventDef = {
 
 function jouerUnJourDUsure(current: number) {
   const base = catalogueDuBanc();
-  const evenements = base['sea-events.json'];
   const catalogue = catalogueDeTest({
-    ...bibliothequeDe(base),
+    ...livreALaTable(base, 'bord', { entries: [USURE] }),
     'vehicles.json': [...base['vehicles.json'], NAVIRE],
-    'sea-events.json': { ...evenements, boardEvents: { ...evenements.boardEvents, entries: [USURE] } },
   });
   const { getState: get, setState: set } = ouvrirLeBanc({ catalogue });
   seedBattleRng(3);

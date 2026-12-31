@@ -11,7 +11,7 @@
     {
       "nom": "robe",
       "palette": "corps",
-      "matiere": "prop--cuir-tanne"
+      "matiere": "prop--pelage-blanc"
     },
     {
       "nom": "crins",
@@ -20,7 +20,7 @@
     }
   ],
   "glb": {
-    "sha256": "db1784bed203efcf2c2bf2092a1e9ab1af357e493866ec7b5cc95eab3b739200",
-    "octets": 24848
+    "sha256": "c9abd951e6ea4c7735e283e01dec0e4d58f29a054d4c41f45050f25f3685c183",
+    "octets": 681044
   }
 }

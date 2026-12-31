@@ -13,12 +13,13 @@ import { monterLeMonde } from './immersion/monde';
 import { Vector2, WebGLRenderer } from 'three';
 import { type Immersion, instantDuCiel } from './immersion/vivante';
 import { ajuster, demonter, dessiner, image, montrerLesProches, reglerLImage } from './immersion/image';
-import { accorderLesPortes, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
+import { accorderLesPortes, meublerLesMaisons, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
 import { suivreLesNavettes } from './passeurs';
 import { auSol, libreDansLaRue } from './immersion/marche';
 import { adressesDevantLesSeuils } from './adresses';
 import { plonger, portesDuRez, poser, poserAdresse, survoler } from './immersion/regard';
 import { prechauffer } from './prechauffe';
+import { imagesCompressees } from './texturesCompressees';
 import { accueillirLesHabitants } from './immersion/foule';
 import { poserLeBestiaire } from './bestiaire';
 
@@ -37,14 +38,21 @@ export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../
 export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
   ville?.signal.throwIfAborted();
   const respirer = respiration(ville?.signal);
-  const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville, respirer, avancer);
-  const monde = await monterLeMonde(lieu, apports, servis, ville, respirer);
-  ville?.signal.throwIfAborted();
-  const { scene3d, cat, dessins, portes } = lieu, { scene, camera, ensemble } = monde;
   const document = racine.ownerDocument, toile = document.createElement('canvas');
-  const rendu = new WebGLRenderer({ canvas: toile, antialias: true });
+  const rendu = new WebGLRenderer({ canvas: toile, antialias: true }), images = imagesCompressees(rendu, servis.compressees);
+  const rendre = () => { images.oublier(); rendu.dispose(); rendu.forceContextLoss(); };
+  const { lieu, monde } = await (async () => {
+    const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville, images.lire, respirer, avancer);
+    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer);
+    ville?.signal.throwIfAborted();
+    return { lieu, monde };
+  })().catch((erreur: unknown) => {
+    rendre();
+    throw erreur;
+  });
+  const { scene3d, cat, dessins, portes } = lieu, { scene, camera, ensemble } = monde;
   const im: Immersion = {
-    ...lieu, ...monde, racine, reglages, ville, toile, rendu, respirer, vie: new AbortController(), indications: document.createElement('div'),
+    ...lieu, ...monde, racine, reglages, ville, toile, rendu, rendre, respirer, vie: new AbortController(), indications: document.createElement('div'),
     taille: new ResizeObserver(() => ajuster(im)), tampon: new Vector2(), jouee: scene3d, espace: espaceDeLaScene(scene3d, cat),
     instantFixe: { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteoDuLieu(etat), cat) },
     demonte: false, discussions: 0, aDessiner: true, temps: 0, oeilDuVisiteurM: lieu.plateau.oeilM, oeil: null, battants: null,
@@ -57,6 +65,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     racine.append(toile, im.indications);
     if (dessins) await ouvrirLesQuartiers(im, dessins, avancer);
     else await im.battants?.monter(portes, monde.monde);
+    if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
     reglerLImage(im);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);
     await respirer();

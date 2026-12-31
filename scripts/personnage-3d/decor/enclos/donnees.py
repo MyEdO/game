@@ -8,15 +8,14 @@ import math
 REFERENCES = ("Livre d’Ubersreik : l’Enclos", "modèle fait par Codex pour l’utilisateur (#7142)")
 
 MATERIAUX = {
-    "table-ronde-2-bancs": {"bois": ("bois", "bois-chene")},
     "lampadaire-a-deux-lanternes": {"fer": ("metal", "fer-noirci"), "vitres": ("accent", "braises")},
     "statue-de-chien": {
         "pierre": ("corps", "pierre-atre"), "brique": ("accent", "terre-cuite"),
         "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"),
     },
 }
-BUDGET_TRIANGLES = {"table-ronde-2-bancs": 120, "lampadaire-a-deux-lanternes": 400, "statue-de-chien": 7000}
-ANGLE_LISSE = {"bois": 15, "fer": 15, "emet": 15, "pierre": 46, "brique": 15, "laiton": 25}
+BUDGET_TRIANGLES = {"lampadaire-a-deux-lanternes": 400, "statue-de-chien": 7000}
+ANGLE_LISSE = {"fer": 15, "emet": 15, "pierre": 46, "brique": 15, "laiton": 25}
 RETRAIT = 0.0005
 
 # Profil de chaque ouvrage tourné du lampadaire (pans, rayon au sommet).

@@ -1,0 +1,13 @@
+{
+  "model": "decor--peaux-en-rouleaux.glb",
+  "model_sha256": "3806d1cdd351574b5c1321d5c2a8bb1d4b3b8752668b258e6e08eea17904f6e2",
+  "importe_le": "2026-12-30",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

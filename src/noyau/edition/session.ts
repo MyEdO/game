@@ -699,6 +699,19 @@ function contexteDesCopies(s: SessionDEdition) {
   return { catalogue: s.catalogue, presetDe: presetDuNarratif(projetEdite(s).narratif), autres: idsDesAutresScenes(scenesEnProjet(s)), vue: poserLesNavires(scene, s.catalogue), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
+/** Les copies que le geste `g` pose de l'entité sélectionnée (`dupliquerLEntite`, `poserUneTroupe`) : la scène qui les porte et la
+ *  sélection qui suit ; `null` : rien à copier, ou aucune case où une copie tienne. #6653 */
+export function copiesDeLaSelection(s: SessionDEdition, g: Extract<GesteDEdition, { geste: 'dupliquer' | 'troupe' }>): { scene: Scene; sel: SessionDEdition['sel'] } | null {
+  const scene = sceneEditee(s), ent = entiteDeLaSelection(scene, s.sel);
+  if (!ent) return null;
+  if (g.geste === 'dupliquer') {
+    const { scene: posee, id } = dupliquerLEntite(scene, ent, contexteDesCopies(s));
+    return posee === scene ? null : { scene: posee, sel: { type: 'entity', id } };
+  }
+  const troupe = ent.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
+  return troupe?.ids.length ? { scene: troupe.scene, sel: s.sel } : null;
+}
+
 /** La couche `z` est-elle l'une de la vue de `scene` (`sceneEnJeu`) ? */
 const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => sceneEnJeu(scene, cat).layers.some((l) => l.z === z);
 
@@ -1597,16 +1610,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), collee, s.pointee, s.z, s.catalogue);
       return { ...ecrire(s, out.scene, { type: 'entity', id: out.id }), presse: collee };
     }
-    case 'dupliquer': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      if (!ent) return s;
-      const out = dupliquerLEntite(scene, ent, contexteDesCopies(s));
-      return out.scene === scene ? s : ecrire(s, out.scene, { type: 'entity', id: out.id });
-    }
+    case 'dupliquer':
     case 'troupe': {
-      const ent = entiteDeLaSelection(scene, s.sel);
-      const out = ent?.kind === 'personnage' ? poserUneTroupe(scene, ent, g.nombre, contexteDesCopies(s)) : null;
-      return out?.ids.length ? ecrire(s, out.scene, s.sel) : s;
+      const copies = copiesDeLaSelection(s, g);
+      return copies ? ecrire(s, copies.scene, copies.sel) : s;
     }
     case 'tirer':
     case 'relancer': {

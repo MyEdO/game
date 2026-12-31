@@ -10,6 +10,7 @@ import type { precipitations } from '../precipitations';
 import type { allumerLesFeux } from '../feux';
 import type { piloterLePanorama } from '../panorama';
 import type { dessinerAutour } from '../autourDeLOeil';
+import type { MobilierAutour } from '../mobilierAutour';
 import type { installerLesHabitants } from '../habitants';
 import type { menerLOeil } from '../oeil';
 import type { suivreLesEscaliers } from '../escaliers';
@@ -24,6 +25,8 @@ export interface Immersion extends Lieu, MondeMonte {
   ville?: Ville;
   toile: HTMLCanvasElement;
   rendu: WebGLRenderer;
+  /** Rend le rendu et le transcodeur de ses textures. */
+  rendre: () => void;
   vie: AbortController;
   indications: HTMLElement;
   taille: ResizeObserver;
@@ -44,6 +47,7 @@ export interface Immersion extends Lieu, MondeMonte {
   feux?: ReturnType<typeof allumerLesFeux>;
   survol?: { pilote: ReturnType<typeof piloterLePanorama>; position: Vector3; rotation: Euler; fov: number; near: number };
   quartiers?: ReturnType<typeof dessinerAutour>;
+  mobilier?: MobilierAutour;
   habitants?: Awaited<ReturnType<typeof installerLesHabitants>>;
   oeil: ReturnType<typeof menerLOeil> | null;
   etages?: ReturnType<typeof suivreLesEscaliers>;

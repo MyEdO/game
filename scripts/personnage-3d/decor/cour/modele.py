@@ -63,12 +63,17 @@ def ardoise(pieces, primitive, chevrons, cote, V, D, a):
     return pente
 
 
-def vantail(m, primitive, nombre, sens, traverse, D, a):
+def vantail(m, primitive, nombre, sens, traverse, D, a, jour=None):
     """Un vantail de planches debout dans la boîte `primitive`, deux traverses et une écharpe sur son front, qui monte du côté
-    `sens`, larges de deux `traverse` (m). Rend le centre de son front, sa demi-largeur et sa demi-hauteur."""
+    `sens`, larges de deux `traverse` (m) ; un `jour` (bas et haut, m) s'ouvre dans la planche du milieu. Rend le centre de son
+    front, sa demi-largeur et sa demi-hauteur."""
     c, (lx, ly, lz) = pave(primitive)
-    epais = ly * 0.5
-    bordage(m, c - FRONT * (ly / 2 - epais / 2), HAUT, X, lz, lx, epais, {"planches": nombre, "ecart": 0.12, "jour": 0.003, "bout": (0.0, 0.0)}, D, a)
+    epais, bas, haut = ly * 0.5, c.z - lz / 2, c.z + lz / 2
+    bornes = [lx * (part - 1 / 2) for part in partage(a, nombre, 0.12)]
+    for k, (g0, g1) in enumerate(zip(bornes, bornes[1:])):
+        axe = Vector((c.x + (g0 + g1) / 2, (c - FRONT * (ly / 2 - epais / 2)).y, 0))
+        for z0, z1 in ((bas, jour[0]), (jour[1], haut)) if jour and k == nombre // 2 else ((bas, haut),):
+            planche(m, axe + HAUT * z0, axe + HAUT * z1, X, Y, (g1 - g0) / 2 - lx * 0.003, epais / 2, epais * D["ARETE"])
     p = c + FRONT * (ly / 4)
     zs = [cote * (lz / 2 - 3 * traverse) for cote in COTES]
     for z in zs:
@@ -107,19 +112,12 @@ def latrines(D, G, pieces, a):
     dessus = sous_le_rampant(pente, front, 0.06).z
     planche(bois, seuil - X * (px / 2) + HAUT * ((dessus - seuil.z) / 2), seuil + X * (px / 2) + HAUT * ((dessus - seuil.z) / 2), Y, HAUT,
             epais / 2, (dessus - seuil.z) / 2, 0.003)
-    face, demi, haut = vantail(bois, P[L["porte"]], L["planches"], -1, L["traverse"], D, a)
+    lune, _ = pave(P[L["lune"]])
+    vantail(bois, P[L["porte"]], L["planches"], -1, L["traverse"], D, a, (lune.z - L["jour"], lune.z + L["jour"]))
     for rang in L["pentures"]:
         penture(pieces["fer"], P[rang], 1)
     equarrie(pieces["fer"], P[L["loquet"]], 0.006, "fer")
     equarrie(bois, P[L["marche"]], 0.012, MAT)
-    r, creux, pas = L["croissant"]
-    q, (_, e, _) = pave(P[L["lune"]])
-    dehors = [(r * math.cos(t), r * math.sin(t)) for t in (math.radians(70 + 220 * k / pas) for k in range(pas + 1))]
-    dedans = [(x * creux + r * 0.35 * (1 - abs(k / pas - 1 / 2) * 2) * 0.3, z) for k, (x, z) in enumerate(dehors)][1:-1]
-    for (x0, z0), (x1, z1), (u0, w0), (u1, w1) in zip(dehors, dehors[1:], [dehors[0], *dedans], [*dedans, dehors[-1]]):
-        coins = [(x0, z0), (x1, z1), (u1, w1), (u0, w0)]
-        coins = [p for k, p in enumerate(coins) if p != coins[k - 1]]
-        decoupee(pieces["ombre"], [q + X * x + HAUT * z for x, z in coins], FRONT, (-e / 2, e / 2), 0.0004, "ombre")
 
 
 def equarrie(m, primitive, arete, mat):
@@ -191,10 +189,14 @@ def soue(D, G, pieces, a):
     c, (lx, ly, lz) = pave(P[S["hutte"]])
     sol, epais = c.z - lz / 2, D["EPAIS"]
     coin = lambda x, y: Vector((c.x + x * (lx / 2 - epais / 2), c.y + y * (ly / 2 - epais / 2), sol))
-    for debut, fin in ((coin(-1, 1), coin(1, 1)), (coin(-1, -1), coin(-1, 1)), (coin(1, -1), coin(1, 1)), (coin(-1, -1), coin(1, -1))):
+    q, (ex, _, ez) = pave(P[S["entree"]])
+    devant = coin(-1, math.copysign(1, q.y - c.y)).y
+    bord = lambda cote: Vector((q.x + cote * ex / 2, devant, sol))
+    for debut, fin in ((coin(-1, -1), coin(-1, 1)), (coin(1, -1), coin(1, 1)), (Vector((coin(-1, 0).x, 2 * c.y - devant, sol)), Vector((coin(1, 0).x, 2 * c.y - devant, sol))),
+                       (Vector((coin(-1, 0).x, devant, sol)), bord(-1)), (bord(1), Vector((coin(1, 0).x, devant, sol)))):
         paroi(bois, debut, fin, pente, D, a)
-    q, (ex, ey, ez) = pave(P[S["entree"]])
-    planche(pieces["ombre"], q - HAUT * (ez / 2), q + HAUT * (ez / 2), X, Y, ex / 2, ey / 2, 0.002, "ombre")
+    dessus = q.z + ez / 2
+    paroi(bois, Vector((bord(-1).x, devant, dessus)), Vector((bord(1).x, devant, dessus)), pente, D, a)
     q, (ex, ey, ez) = pave(P[S["cadre"]])
     b = S["bord"]
     for cote in COTES:

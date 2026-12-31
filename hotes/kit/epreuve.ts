@@ -4,7 +4,7 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
-import type { Choix, Element, Entite, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { quiJette, type DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';
 
@@ -18,6 +18,12 @@ type Corps = readonly Element[];
 interface ArretDuTest { titre: string; jour: string; nomme?: true }
 
 export const de = <T extends Element['type']>(es: Corps, type: T) => es.filter((e): e is Extract<Element, { type: T }> => e.type === type);
+/** La Distance d'une poursuite, sa jauge que dit `Jauge.course`. */
+export type Course = Jauge & { course: NonNullable<Jauge['course']> };
+/** La poursuite que le corps raconte. */
+export const courseDe = (corps: Corps): Course | undefined => de(corps, 'jauge').find((j): j is Course => j.course !== undefined);
+/** Ce qui clôt une poursuite à zéro, et à son maximum. */
+export const issuesDeLaCourse = ({ course: { issues: [aZero, auMax] }, max }: Course): [string, string] => [`${aZero} à 0`, `${auMax} à ${max}`];
 export const choixDe = (es: Corps): Choix[] => es.filter((e): e is Choix => e.type === 'choix');
 export const ligneDe = (es: Corps, id: string): Ligne | undefined => de(es, 'ligne').find((l) => l.id === id);
 export const texteDe = (es: Corps, id: string): string => ligneDe(es, id)?.texte ?? '';

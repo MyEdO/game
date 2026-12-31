@@ -25,7 +25,9 @@
     "surchauffe": "L'eau bouillante jaillit de la chaudière. Tous ceux qui sont à bord subissent **1d10 Dégâts**, réduits par leur Bonus d'Endurance et leur armure. La pression maximale du tank baisse de **1** par surchauffe. En voyage, il perd 1,6 km par heure, par surchauffe.\n\n**La réparer :** une heure de travail et un **Test de Métier (Ingénieur) Intermédiaire (+0)**.",
     "epave": "Le tank est à 0 Blessure. Il ne gagne plus de Points de Vapeur, n'en dépense plus et ne sert plus à rien tant qu'un atelier ne l'a pas réparé.",
     "acces-detruit": "La trappe ou la porte du tank a sauté. Les ennemis peuvent maintenant attaquer directement ceux qui sont dedans.",
-    "betes-perdues": "La bête qui portait ou tirait le navire est morte. Il ne bouge plus."
+    "betes-perdues": "La bête qui portait ou tirait le navire est morte. Il ne bouge plus.",
+    "greement-arrache": "Un coup de vent a arraché les cordages de la voile. Le bateau n'avance plus tant qu'on ne l'a pas réparé.",
+    "rame-brisee": "Une bête a croqué une des rames. **−1 DR** aux Tests pour manœuvrer le bateau, jusqu'à la réparation."
   },
   "psychologies": {
     "frenesie": "**Entrer en Frénésie :** à ton Tour, **Test de Force Mentale** réussi.\n\n**Tant qu'elle dure :** immunisé à toute autre Psychologie, une attaque de corps à corps gratuite par Round, **+1 Dégât** au corps à corps. Tu dois aller vers l'ennemi le plus proche et l'attaquer : ton Mouvement et ton Action ne servent qu'à ça.\n\n**Fin :** quand les ennemis proches sont vaincus, ou si tu deviens *Sonné* ou *Inconscient*. Tu gagnes 1 État *Exténué*.",

@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "corbeau-sur-sa-console"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "granit",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "noir",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "laque-noire",
+      "palette": "corne",
+      "matiere": "prop--chitine"
+    }
+  ],
+  "glb": {
+    "sha256": "699534117e9bdbf6a1426a9f4d9a34a70936ea15c2fc72d31a292b5e696de77d",
+    "octets": 35304
+  }
+}

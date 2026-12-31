@@ -4,7 +4,8 @@ import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import type { Visite } from '../immersion';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
-import { type AffaireOuverte, type LancementDePartie, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { type AffaireOuverte, type LancementDePartie, type VisiteOuverte, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { reglesDuStockage } from '../../../src/hote/reglesMaison';
 import type { IssueDeLaSemaineZero } from '../../../src/hote/guide';
 import type { IssueDeRencontre, RencontreClose } from '../../../src/hote/rencontre';
 import type { SemaineAPreparer } from '../../../src/hote/semaine';
@@ -47,7 +48,8 @@ export const SORTIES = {
 };
 
 /** Rend la main à la page, ou lui remet la partie `autre` à ouvrir à la place de celle-ci. */
-export type Retour = (autre?: ReturnType<PartieDeCampagne['sauver']>) => void;
+type SaveGame = ReturnType<PartieDeCampagne['sauver']>;
+export type Retour = (autre?: SaveGame) => void;
 
 export interface Promenade {
   destination(lieu: string): Visite | undefined;
@@ -125,7 +127,9 @@ export interface EtatDeSeance {
   joueur: PartieDuJoueur;
   o: PartieDuJoueur['o'];
   /** La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée. */
-  visite: Extract<AffaireOuverte, { visite: string }> | null;
+  visite: VisiteOuverte | null;
+  /** La partie telle que le dernier geste l'a laissée hors combat, le monde ou la visite en cours : ce que rejoue un combat (`rejeuEnScene`) ; `null` : rien à reprendre. MyEdO/game#8041 */
+  avant: SaveGame | null;
   /** La bande telle que sa semaine l'a prise : ses pages montrent encore qui la quitte ou meurt pendant qu'elle se joue. */
   bandeDeLaSemaine: ReadonlyMap<string, Etat['party'][number]>;
   /** Les cases que le groupe vient de parcourir, que la scène montre pas à pas, et la scène que la page montre. */
@@ -232,8 +236,10 @@ interface Page extends Pick<ReturnType<typeof monterLaGestion>, 'afficher' | 'br
 }
 export type Seance = Campagne & EtatDeSeance & Page;
 
-/** La partie joueur que la séance ouvre au `lancement`, son roster et ses batailles en fond compris. */
-export const joueurDe = ({ campagne, roster, fond }: Pick<Campagne, 'campagne' | 'roster' | 'fond'>, lancement: LancementDePartie) => ouvrirLaPartieJoueur(campagne, lancement, roster, fond);
+/** La partie joueur que la séance ouvre au `lancement`, neuve aux règles maison réglées pour le jeu à l'écran titre, son roster et ses
+ *  batailles en fond compris. MyEdO/game#8053 */
+export const joueurDe = ({ campagne, projet, garde, roster, fond }: Pick<Campagne, 'campagne' | 'projet' | 'garde' | 'roster' | 'fond'>, lancement: LancementDePartie) =>
+  ouvrirLaPartieJoueur(campagne, lancement.reprise ? lancement : { ...lancement, regles: reglesDuStockage(garde, projet) }, roster, fond);
 
 /** L'état d'une séance à l'ouverture de `lancement`. */
 export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour: Retour, sortie: Sortie, tableEnLigne?: TableDeLaSession): EtatDeSeance {
@@ -245,7 +251,7 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   if (etat.tourDeCampagne) jeu.fond?.preparer();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
-    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
+    depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, avant: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
     ouvert: null, domaine: null, membre: null, troupe: null, renvoyer: false, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,

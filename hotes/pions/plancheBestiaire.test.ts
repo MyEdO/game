@@ -48,3 +48,24 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
 it('garde le groupe de la rencontre jouable en l’absence de profil', async () => {
   expect((await projection()).party.length).toBeGreaterThan(0);
 });
+
+it('transmet au même montage les corps du bestiaire et les moyennes des textures compressées', async () => {
+  const porteur = { espece: 'chien', taille: 'petite', echelleDArt: 1 };
+  const manifestes = { chien: { base: 'chien', porteur, glb: { sha256: 'abc' } } };
+  page.servir({
+    'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]',
+    'textures/provenance.json': JSON.stringify({ 'prairie.jpg.ktx2': { moyenne: '#827a38' } }),
+    'modeles/listage.json': JSON.stringify({ manifestes }),
+  });
+  const arret = new Error('Ressources reçues');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValueOnce(arret);
+  try {
+    await expect(ouvrirLaScene(document.createElement('div'), { scenario: 'bestiaire', vue: 'face', profil: 'chien' },
+      'aucune', false, new AbortController().signal, true)).rejects.toBe(arret);
+    const servis = monter.mock.calls[0][2];
+    expect(servis.compressees.get('prairie.jpg')).toBe('#827a38');
+    expect(servis.corps.get('chien')).toMatchObject({ porteur, fichier: 'modeles/chien.glb?v=abc' });
+  } finally {
+    monter.mockRestore();
+  }
+});

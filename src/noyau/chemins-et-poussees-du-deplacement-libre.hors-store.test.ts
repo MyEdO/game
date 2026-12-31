@@ -28,7 +28,7 @@ import { espaceDeLaScene, memeNiveau } from './monde/espaceDeLaScene';
 import { cheminsDuGroupe, exploreMovePlan } from './monde/exploreNav';
 import { auContact, distanceDeContact } from './monde/footprint';
 import { enCourant, estUnEspaceClos, marcheLibre, porteeFiltree, pullToward, pushAway, reachable, sensDepuis, tileKey, type Pt } from './monde/path';
-import { basculerLaPorteBatie, type Scene } from './monde/scene';
+import { ouvrirLesPortesBaties, type Scene } from './monde/scene';
 import { positionPosee } from './monde/poseDuCorps';
 import { dismount } from './mount';
 import { pushReachable } from './siegePush';
@@ -40,8 +40,10 @@ const cat = catalogueDuProcessus();
 const M = 2;
 let n = 0;
 const fermee: Scene = rueDu48.construire(() => `e${n++}`, cat).scene;
-const porte = espaceDeLaScene(fermee, cat).bati.portes.find((p) => p.id.startsWith('emprise|greffe-sud|'))!;
-const rue = basculerLaPorteBatie(fermee, porte);
+const portesDuGreffe = espaceDeLaScene(fermee, cat).bati.portes.filter((p) => p.emprise === 'greffe-sud');
+const porte = portesDuGreffe.find((p) => p.id.startsWith('emprise|'))!;
+/** La rue, la porte du greffe et celles de ses pièces grandes ouvertes. */
+const rue = ouvrirLesPortesBaties(fermee, portesDuGreffe);
 const espace = espaceDeLaScene(rue, cat), HOMME = espace.pour(0.36);
 
 const RUE = { x: 29.7, y: 41 };
@@ -71,7 +73,7 @@ describe('la marche et la Course', () => {
     const portee = computeMoveReach(g);
     expect(portee.get(tileKey(but.x, but.y, 0))).toBeCloseTo(3, 6);
     expect(portee.has(tileKey(RUE.x + 4.01, RUE.y, 0))).toBe(false);
-    const dedans = auMur(1.6, -0.7);
+    const dedans = auMur(-1.6, -0.7);
     expect(portee.get(tileKey(dedans.x, dedans.y, 0))!).toBeGreaterThan(ecart(RUE, dedans) + 0.1);
     g().cliquerLaCaseDuCombat(but, { confirm: true });
     expect(heros().pos).toMatchObject(but);
@@ -124,7 +126,7 @@ describe('ce que traverse la marche d’un corps', () => {
   it('la rune de Passage mène droit au travers du mur et de la porte close, à la Marche seule, sans s’y arrêter ; elle ne franchit pas l’air (DPG 34 l.255)', () => {
     const relique = { ...itemFromTrappingById('relique', idsDeTest)!, equipped: true, qualities: [{ id: 'rune-maitresse-de-passage' }] };
     const nain = corps('nain', RUE, { items: [relique] }), homme = corps('homme', RUE);
-    const dedans = auMur(1.6, -0.7), dansLeMur = auMur(1.6, 0.1);
+    const dedans = auMur(-1.6, -0.7), dansLeMur = auMur(1.6, 0.1);
     recomputeLoadout(nain, cat);
     expect([homme, nain].map((c) => allures(fermee, c, RUE, dedans))).toEqual([[null, null], [+ecart(RUE, dedans).toFixed(3), null]]);
     expect(allures(fermee, nain, RUE, dansLeMur)).toEqual([null, null]);
@@ -290,7 +292,7 @@ describe('les places autour d’un point', () => {
 
 describe('l’espace clos et la marche du groupe', () => {
   it('une ruelle est un espace clos, pas la rue', () => {
-    const ruelle = { x: 31, y: 34.5 };
+    const ruelle = { x: 31, y: 33.5 };
     expect(espace.pieceA(ruelle)).toBeUndefined();
     expect([ruelle, RUE].map((p) => estUnEspaceClos(rue, p, cat))).toEqual([true, false]);
   });

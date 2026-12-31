@@ -9,19 +9,19 @@
   },
   "surfaces": [
     {
-      "nom": "email",
+      "nom": "pbleu",
       "palette": "vet1",
-      "matiere": "prop--emaille"
+      "matiere": "prop--pigment-bleu"
     },
     {
-      "nom": "laque",
+      "nom": "rouille",
       "palette": "accent",
-      "matiere": "prop--cire-a-cacheter"
+      "matiere": "prop--pigment-rouille"
     },
     {
-      "nom": "faience",
-      "palette": "vet2",
-      "matiere": "prop--os"
+      "nom": "blanchi",
+      "palette": "bois",
+      "matiere": "prop--bois-blanchi"
     },
     {
       "nom": "fer",
@@ -29,13 +29,13 @@
       "matiere": "prop--fer-noirci"
     },
     {
-      "nom": "or",
-      "palette": "metal2",
-      "matiere": "prop--or-fin"
+      "nom": "por",
+      "palette": "cuir",
+      "matiere": "prop--pigment-or"
     }
   ],
   "glb": {
-    "sha256": "a653b9887bfb97eddae03ab2877eeca9850b4949adbe81b88f74a646135601d9",
-    "octets": 59224
+    "sha256": "9d1d7823d8b3106887a4c7f366ccba023f18ddd379eee7cfddf5bef7c17c045b",
+    "octets": 66548
   }
 }

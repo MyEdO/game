@@ -284,6 +284,13 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       parse(CORPS, { svg: '<svg viewBox="-50,-130,100,150"></svg>' });
     });
 
+    it('un corps qu’on monte porte ses trois couches de face et tournées, chacune à son repère', () => {
+      const couche = CORPS.svg, point = { x: 0, y: -40 }, vue = { fond: couche, tronc: couche, devant: couche, mors: [point, point], garrot: point }, montee = { selle: 50, ecart: 18, face: vue, tournee: vue };
+      parse(CORPS, { montee });
+      expect(refus(avecTemoin(CORPS, { montee: { ...montee, tournee: { ...vue, devant: '<svg viewBox="0 0 8 8"></svg>' } } }))).toContain('la monture « corps-temoin » porte le viewBox « 0 0 8 8 », « -50 -130 100 150 » attendu');
+      expect(refus(avecTemoin(CORPS, { montee: { ...montee, face: { ...vue, mors: [point] } } }))).toBeTruthy();
+    });
+
     it.each([
       ['l’emblème', EMBLEME, '0 0 8 8'],
       ['le corps', CORPS, '-50 -130 100 150'],

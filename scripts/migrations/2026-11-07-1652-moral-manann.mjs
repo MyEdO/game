@@ -4,21 +4,21 @@
  * `adjustManann` devient l'op `manann` sur la cible `navire`.
  *
  *   genre (rangée)                     consequence (dérivée des `params` de la rangée)
- *   `usure`         (usure)            ops navire `wounds` (`params.wounds`), sans BE ni PA       MDG 15 l.200
- *   `coup-critique` (bateau-endommage) ops navire `shipCritical` (`crits`, `critLocation`)       MDG 15 l.152-153
- *   `presage`       sans prière        ops navire `manann` / `shipMorale`                        MDG 15 l.179-180
+ *   `usure`         (usure)            ops navire `wounds` (`params.wounds`), sans BE ni PA       MDG 79 l.95
+ *   `coup-critique` (bateau-endommage) ops navire `shipCritical` (`crits`, `critLocation`)       MDG 79 l.73-74
+ *   `presage`       sans prière        ops navire `manann` / `shipMorale`                        MDG 79 l.95
  *   `presage`       avec prière        `if` Talent Béni (Manann) → `test` Prière à la difficulté
  *                                      de la rangée ; funeste : l'effet tombe sauf succès (et sans
- *                                      prêtre) ; favorable : seul le succès l'applique           MDG 15 l.197-198, l.230-232
- *   `bonne-humeur`                     ops navire `shipMorale`                                   MDG 15 l.220
- *   `fete-manann`                      `relache: true` + ops navire `manann`                     MDG 15 l.260
- *   `embrigadement` (genre gardé)      `relache: true` (la rangée ne se joue qu'avec la relâche)  MDG 15 l.245
+ *                                      prêtre) ; favorable : seul le succès l'applique           MDG 79 l.95, l.158
+ *   `bonne-humeur`                     ops navire `shipMorale`                                   MDG 79 l.158
+ *   `fete-manann`                      `relache: true` + ops navire `manann`                     MDG 79 l.180
+ *   `embrigadement` (genre gardé)      `relache: true` (la rangée ne se joue qu'avec la relâche)  MDG 79 l.165
  *   Effet `adjustManann {factorId}`    `{type:'ops', on:'navire', ops:[{op:'manann', factorId}]}`
  *
  * L'enjeu du Test de Prière (`stakes.json` « sea-priere-manann ») renvoie à la RANGÉE jouée : sa clé porte
  * `entryId` (l'id de la rangée) et `entryCategory: 'seaBoardEvents'` (porte dynamique bornée, `data/index.ts`).
  *
- * Le Prêtre de Manann (`pretre-manann`, MDG 15 l.246) n'est pas une entrée de cette migration.
+ * Le Prêtre de Manann (`pretre-manann`, MDG 79 l.166) n'est pas une entrée de cette migration.
  *
  * Entrées : src/data/sea-events.json, projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json.
  *
@@ -31,6 +31,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -119,7 +120,7 @@ function reecrire(e, consequence) {
 }
 
 // ── sea-events.json ──────────────────────────────────────────────────────────────────────────────
-const brutSea = readFileSync(SEA, 'utf8');
+const brutSea = documentOuVide(SEA);
 const sea = JSON.parse(brutSea);
 let gestes = 0;
 if (brutSea !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');
