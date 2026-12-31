@@ -81,6 +81,8 @@ import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene'
 import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene';
 import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
 import { CARNET_DE_SCENE, carnetDeScene, type VueDuCarnetDeScene } from './carnetDeScene';
+import { PAROLE_DE_VILLE, paroleDeVille, type VueDeLaParole } from './paroleDeVille';
+import { GUIDE_DE_VILLE, guideDeVille, PETITE_CARTE, petiteCarte, type VueDeLaPetiteCarte, type VueDuGuideDeVille } from './guideDeVille';
 import { COMPAGNIE_DE_SCENE, compagnieDeScene, fondDeScene, type VueDeLaCompagnie } from './compagnieDeScene';
 import { bilanDeScene, type VueDuBilan } from './bilanDeScene';
 import { momentDeScene, type VueDuMoment } from './momentDeScene';
@@ -226,12 +228,15 @@ const GABARITS_PAR_ZONES = {
  *  données propres (`VuesDuVoyage`, `VuesPropres`). */
 export const GABARITS = {
   ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
-  visite: VISITE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, domaineDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
+  visite: VISITE, petiteCarte: PETITE_CARTE, guideDeVille: GUIDE_DE_VILLE, paroleDeVille: PAROLE_DE_VILLE, annonce: ANNONCE, signalement: SIGNALEMENT, enRoute: EN_ROUTE, grandeScene: GRANDE_SCENE, origines: ORIGINES, personnages: ORIGINES, composition: ORIGINES, fondationDeScene: COMPAGNIE_DE_SCENE, niveauDeScene: COMPAGNIE_DE_SCENE, domaineDeScene: COMPAGNIE_DE_SCENE, creationDeScene: COMPAGNIE_DE_SCENE,
   carnetDeScene: CARNET_DE_SCENE, compagnieDeScene: COMPAGNIE_DE_SCENE, recrutementDeScene: COMPAGNIE_DE_SCENE, departDeScene: COMPAGNIE_DE_SCENE, semaineDeScene: COMPAGNIE_DE_SCENE, bilanDeScene: COMPAGNIE_DE_SCENE, momentDeScene: FENETRE_DE_SCENE, guideDevantLaPage: FENETRE_DE_SCENE, comptoirDeScene: COMPAGNIE_DE_SCENE, fondDeScene: COMPAGNIE_DE_SCENE, ficheDeScene: FICHE_DE_SCENE, rencontreDeScene: RENCONTRE_DE_SCENE, personnageDeScene: PERSONNAGE_DE_SCENE, recitDeScene: RECIT_DE_SCENE, fenetreDeScene: FENETRE_DE_SCENE, citeDeScene: CITE_DE_SCENE, lieuxDeLaCite: CITE_DE_SCENE, solDeLaCite: CITE_DE_SCENE, menuDeScene: MENU_DE_SCENE, optionsDeScene: OPTIONS_DE_SCENE,
 };
 interface VuesPropres {
   comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
   signalement: VueDuSignalement;
+  petiteCarte: VueDeLaPetiteCarte;
+  guideDeVille: VueDuGuideDeVille;
+  paroleDeVille: VueDeLaParole;
   enRoute: VueEnRoute;
   grandeScene: VueDeLaGrandeScene;
   origines: VueDesOrigines;
@@ -391,6 +396,9 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'enTeteDuComptoir') return enTeteDuComptoir(montage[1], montage[2]);
   if (montage[0] === 'enTeteDuGroupe') return enTeteDuGroupe(montage[1]);
   if (montage[0] === 'visite') return barreDeLaVisite(montage[1]);
+  if (montage[0] === 'petiteCarte') return petiteCarte(montage[1]);
+  if (montage[0] === 'guideDeVille') return guideDeVille(montage[1], montage[2]);
+  if (montage[0] === 'paroleDeVille') return paroleDeVille(montage[1], montage[2]);
   if (montage[0] === 'annonce') return annonce(montage[1], montage[2]);
   if (montage[0] === 'signalement') return signalement(montage[1], montage[2]);
   if (montage[0] === 'enRoute') return enRoute(montage[1], montage[2]);

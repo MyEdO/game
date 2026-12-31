@@ -11,6 +11,7 @@ import {
   etat,
   fermer,
   quitter,
+  rangerLaPromenade,
   retenirLaBande,
   seJoueEnScene,
   table,
@@ -72,7 +73,7 @@ const seTenirAuLieu = (seance: Seance) => {
     const lieu = seance.joueur.lieu();
     if (lieu === seance.enPlace) {
       // L'écran du lieu ne s'ouvre que sur qui le groupe aborde.
-      if (disposition === 'ecranDuLieu' && !seance.balade && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
+      if (disposition === 'ecranDuLieu' && !enScene(s, seance.aborde)?.conversation) fermerLaFenetre(seance);
       return;
     }
     if (disposition && disposition !== 'ecranDuLieu') return;
@@ -179,6 +180,7 @@ const rejeuEnScene = (seance: Seance): (() => void) | undefined => {
 /** Joue dans l'écran de combat la rencontre `r` du tour. */
 const seBattre = (seance: Seance, r: RencontreOuverte) => {
   const { derivee, recus, rendre: clore } = r;
+  rangerLaPromenade(seance, true);
   // Le combat a la page : le calcul qui le suit la repeint.
   seance.section.removeAttribute('aria-busy');
   seance.grandeScene.cacher();
@@ -194,6 +196,15 @@ const seBattre = (seance: Seance, r: RencontreOuverte) => {
 const laisserA = (seance: Seance, siege: number, sorte: 'affaire' | 'jet') => {
   seance.ailleurs = true;
   seance.tableEnLigne!.ailleurs!(siege, sorte);
+};
+/** Garde la partie telle qu'elle est, à sa sauvegarde automatique et pour ce qui la rejoue. */
+export const garder = (seance: Seance) => {
+  if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
+    const save = seance.campagne.sauver(seance.o, new Date().toISOString());
+    seance.avant = save;
+    if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
+    if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
+  } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
 };
 /** Joue `agir` et ce qui le suit sans le joueur : les fenêtres que personne ne tient, le combat ouvert, la visite rendue,
  *  l'affaire due (`calculer`, puis de nouveau cette suite), puis sauve et dessine. MyEdO/game#7392 */
@@ -217,7 +228,7 @@ const jouer = (seance: Seance, agir: () => void) => {
     seance.auQuartierPris &&= !!campEnScene(etat(seance))?.revenir;
     if (seance.bilanDu && !seance.auQuartierPris && seJoueEnScene(seance) && !seance.visite && !seance.panneau && !seance.tableEnLigne?.ailleurs) jouerSansLeJoueur(seance.o, seance.panneau, (c) => poserLeCoup(seance, c));
     if (etat(seance).battle) {
-      seance.balade?.controle.fermer();
+      rangerLaPromenade(seance, true);
       seance.grandeScene.cacher();
       seance.voile.lever();
       musique.jouer(musiqueDeLaTable(table(seance)));
@@ -233,15 +244,12 @@ const jouer = (seance: Seance, agir: () => void) => {
     if (auJourLeJour(seance) && !seance.panneau && etat(seance).pendingLoot) fermerLaFenetre(seance);
     if (auJourLeJour(seance)) cloreLaRoute(seance);
     seTenirAuLieu(seance);
+    // L'arrivée au lieu déclenche ce que sa scène y tient prêt.
+    if (etat(seance).battle) return jouer(seance, () => {});
     seance.tableEnLigne?.jouee(seance.o);
     if (seance.semaineZero) return rendre(seance);
     seance.engagee ||= commencee(seance) || (seance.joueur.faction() !== undefined && entamee(seance));
-    if (!seance.tableEnLigne && (seance.engagee || seance.joueur.faction()) && !seance.visite && seance.joueur.sauvegardable()) {
-      const save = seance.campagne.sauver(seance.o, new Date().toISOString());
-      seance.avant = save;
-      if (seance.engagee) ecrireLaSauvegarde(seance.garde, seance.projet, AUTO_SLOT, save);
-      if (etat(seance).tourDeCampagne) seance.fond?.devancer(save);
-    } else if (seance.visite && seRejoue(seance)) seance.avant = seance.campagne.sauver(table(seance), new Date().toISOString());
+    garder(seance);
   } catch (e) {
     seance.refus = e instanceof Error ? e.message : String(e);
   }

@@ -58,3 +58,36 @@ export function suivreLesMontees() {
   });
   return montees;
 }
+
+/** Un modèle GLB de contenu `donnees`, ses points à la suite. */
+export function glb(donnees: object, points: Uint8Array<ArrayBuffer>) {
+  const contenu = JSON.stringify(donnees);
+  const json = new TextEncoder().encode(contenu.padEnd(4 * Math.ceil(contenu.length / 4))), glb = new Uint8Array(28 + json.length + points.length);
+  new Uint32Array(glb.buffer, 0, 5).set([0x46546c67, 2, glb.length, json.length, 0x4e4f534a]);
+  glb.set(json, 20);
+  new Uint32Array(glb.buffer, 20 + json.length, 2).set([points.length, 0x004e4942]);
+  glb.set(points, 28 + json.length);
+  return glb;
+}
+
+/** Un habitant articulé sans maillage, sa marche et son repos de quatre secondes. */
+export function habitantArticule() {
+  const temps = Array.from({ length: 17 }, (_, i) => i / 4);
+  const rotations = (angle: number) => temps.flatMap(() => [Math.sin(angle / 2), 0, 0, Math.cos(angle / 2)]);
+  const points = new Uint8Array(new Float32Array([...temps, ...rotations(1.14), ...rotations(0)]).buffer);
+  const nodes = [{ name: 'thigh_L', translation: [-0.126, 0.84, 0] }, { name: 'head', translation: [0, 1.5, 0] },
+    { name: 'elbow_L' }, { name: 'elbow_R' }, { name: 'ankle_L' }];
+  const count = temps.length, taille = count * 4;
+  return glb({
+    asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'habitant', nodes: nodes.map((_, i) => i) }], nodes,
+    animations: ['marche', 'repos'].map((name) => ({
+      name, samplers: [{ input: 0, output: 1 }, { input: 0, output: 2 }],
+      channels: nodes.map(({ name }, node) => ({ sampler: name.startsWith('elbow') ? 0 : 1, target: { node, path: 'rotation' } })),
+    })),
+    buffers: [{ byteLength: points.length }], bufferViews: [{ buffer: 0, byteLength: points.length }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count, type: 'SCALAR', min: [0], max: [4] },
+      ...[taille, taille * 5].map((byteOffset) => ({ bufferView: 0, componentType: 5126, count, type: 'VEC4', byteOffset })),
+    ],
+  }, points);
+}

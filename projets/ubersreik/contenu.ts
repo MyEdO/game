@@ -2,7 +2,7 @@
  *  partie, dont les profils des compagnies de l'IA et le réglage de son tour de campagne, et sa campagne, le paquet du
  *  plan redessiné d'Ubersreik et de son duché (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
-import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { campagneDuPaquet, FORMAT_DES_CONTENUS_DE_PROJET, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import ubersreikProjet from './ubersreik-projet.json';
 
 /** Le paquet du projet : le duché d'Ubersreik, ses fiefs, ses lieux et ses routes, et le plan de la ville, ses quartiers et
@@ -164,12 +164,12 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
  *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'jouees', vue: 'sur-place', eclaireurs: true, pistage: true };
 
-/** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
+/** Les héros qu'engage son groupe, le carnet de ses visites en ville, aucune succession de patron, aucune réserve, aucune richesse
  *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 27 l.41-42) et où le terrain compte (DSLF 113) ; sa
  *  seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'ubersreik',
-  formatDuContenu: null,
+  formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.ubersreik,
   successionDuPatron: null,
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,

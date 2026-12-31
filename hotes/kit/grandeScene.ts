@@ -83,24 +83,29 @@ const reponse = (r: ReponseEnScene, k: number): string => ligneDeScene({
   attrs: 'sujet' in r.jeu ? `data-sujet="${esc(r.jeu.sujet ?? '')}"` : joue(r.jeu), designe: `data-reponse="${esc(r.id)}"`,
 });
 
+/** Les réponses d'une conversation, chacune à sa touche. */
+export const reponsesDeScene = (reponses: readonly ReponseEnScene[]): string => reponses.map(reponse).join('');
+
 /** Les alinéas d'une réplique : l'italique du Markdown (`*…*`) dit ce qui se voit, non ce qui se dit. */
-const replique = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
+const alineas = (texte: string): string => texte.split(/\n{2,}/).map((p) => {
   const vu = /^\*([^*]+)\*$/.exec(p.trim());
   return vu ? `<p class="gs-vu">${esc(vu[1])}</p>` : `<p>${enLigne(p)}</p>`;
 }).join('');
+/** Ce qui se dit. */
+export const repliqueDeScene = (texte: string): string => `<div class="gs-replique">${alineas(texte)}</div>`;
 
 const trouve = ({ par, gains }: NonNullable<VueDeLaGrandeScene['trouvaille']>, d: DessinsDeLHote): string =>
   `<div class="gs-trouvaille"><div>${rondDeScene(par.id, undefined, d)}<span><b>${esc(par.nom)}</b> a trouvé</span></div>${gainsDeScene(gains, d)}</div>`;
 
 const conversation = ({ orateur, site, replique: dit, reponses }: NonNullable<EnScene['conversation']>, trouvaille: VueDeLaGrandeScene['trouvaille'], recentes: string, d: DessinsDeLHote): string => `<div class="gs-conversation${orateur?.visage ? '' : ' sans-visage'}">${recentes}
   ${orateur?.visage ? `<div class="gs-visage">${d.portrait(orateur.id, 'affiche')}</div>` : ''}
-  ${panneauDeScene({ titre: orateur?.nom ?? site, corps: `${dit ? `<div class="gs-replique">${replique(dit)}</div>` : ''}${trouvaille ? trouve(trouvaille, d) : ''}`, pied: reponses.map(reponse).join('') }, d)}
+  ${panneauDeScene({ titre: orateur?.nom ?? site, corps: `${dit ? repliqueDeScene(dit) : ''}${trouvaille ? trouve(trouvaille, d) : ''}`, pied: reponsesDeScene(reponses) }, d)}
 </div>`;
 
 /** La page qui clôt un chapitre : l'Ambition, ce qui la suit, et ses étapes faites. */
 const finDeChapitre = ({ ambition, but }: EnScene, { titre, faites, suite }: NonNullable<VueDeLaGrandeScene['chapitre']>, d: DessinsDeLHote): string => `<div class="gs-chapitre">${panneauDeScene({
   titre, sousTitre: ambition, pied: appelDeScene(suite),
-  corps: `${but ? `<div class="gs-replique">${replique(but.texte)}</div>` : ''}<ul>${faites.map((f) => `<li>${enLigne(f)}</li>`).join('')}</ul>`,
+  corps: `${but ? repliqueDeScene(but.texte) : ''}<ul>${faites.map((f) => `<li>${enLigne(f)}</li>`).join('')}</ul>`,
 }, d)}</div>`;
 
 /** Ce que la fouille de la semaine a donné. */

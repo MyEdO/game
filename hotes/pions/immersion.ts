@@ -6,12 +6,16 @@
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import type { TerrainEnVue } from '../../src/hote/projection';
+import { t } from '../../src/i18n';
 import type {
-  AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, Ville, VueDeLOeil,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
+import { placeDuGroupe, suivreLeGroupe, type GroupeEnVisite } from './groupeEnVille';
+import { tenirLesParoles } from './parolesEnVille';
 import { densiteDeLEcran } from '../kit/effets';
 import { esc, plaque } from '../kit/kit';
 
@@ -65,8 +69,10 @@ export interface Visite {
   adresse?: string;
   panorama?: string;
   climat?: ClimatDePartie;
-  service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
+  groupe?: GroupeEnVisite;
+  /** Le nom d'un lieu de la carte. */
+  nommer?: (lieu: string) => string | undefined;
 }
 
 /** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
@@ -122,7 +128,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     rue.className = 'rue-de-la-ville';
     racine.append(rue);
   }
-  const partie = donnees ? donnees.ouvrir() : scenarios!.partieDuScenario(id);
+  const partie = donnees ? donnees.ouvrir(visite.groupe?.carnet().portes) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -138,7 +144,8 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
-    const depart = apercu ? vue.case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
+    const reprise = visite.groupe && ville ? placeDuGroupe(visite.groupe, ville.adresses) : null;
+    const depart = apercu ? vue.case : reprise ?? ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
       climat: ciel?.climat, courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
@@ -146,16 +153,25 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
         immersion!.accorderLesPortes(joue.scene);
+        visite.groupe?.noter({ portes: joue.scene.flags });
         return null;
       },
     };
+    let ecouter: ReturnType<typeof tenirLesParoles> | undefined;
+    /** Un habitant se note une fois, à son premier mot. */
+    const aborder: Ville['aborder'] = (habitant, adresse) => {
+      const id = habitant?.id, connus = visite.groupe?.carnet().habitants;
+      if (id !== undefined && connus && !connus.includes(id)) visite.groupe!.noter({ habitants: [...connus, id] });
+      ecouter?.(habitant, adresse);
+    };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, service: visite.service, auPoste: visite.auPoste }, avancer);
+      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, avancer);
     await respirer();
     signal.throwIfAborted();
     montee.poser(vue);
-    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
+    if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
+    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {
@@ -173,8 +189,11 @@ export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullab
   return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion, depart }, undefined, avancer);
 }
 
-export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
-  await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
+/** Ouvre `visite` dans `racine`, ce que le groupe y découvre dit à `annoncer` ; rend ce qui note sa place. */
+export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void, annoncer: (texte: string) => void): Promise<() => void> {
+  const { immersion } = await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
+  if (!visite.groupe) return () => {};
+  return suivreLeGroupe(immersion, visite.groupe, () => !racine.closest('[hidden]'), (vus) => annoncer(vus.map(({ quoi, nom }) => t(`ecran.visite.${quoi}`, { nom })).join('. ')), signal);
 }
 
 export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {

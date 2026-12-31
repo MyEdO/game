@@ -6,6 +6,7 @@
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+import { nomsDesLieux } from '../../src/hote/carnetDeVisite';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
 import { graineDEntropie } from '../../src/hote/entropie';
@@ -270,7 +271,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
           racine.hidden = true;
           const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
-          explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
+          visiter({ ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
         };
         racine.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-panorama]')) survoler(); });
         const depuisLeLien = () => {
@@ -394,6 +395,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     jouerUnReglage(duGroupe.garde, duGroupe.jeu, reglage, null);
     titrer();
   });
+  /** Visite la ville, ses quartiers sous leurs noms de la carte. */
+  const visiter = (visite: Visite, retour: () => void) => {
+    const noms = nomsDesLieux(partie.contenu.campagnes ?? []);
+    return explorer(page, { ...visite, nommer: (lieu) => noms.get(lieu) }, retour);
+  };
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;
     ecran?.redessiner();
@@ -401,7 +407,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   };
   const duGroupe = joueurDeCampagne(partie, joueur, stockage, poser, graine, decor, vie, enScene, visites && survol ? {
     destination: (lieu) => visites.get(lieu),
-    ouvrir: (visite, retour) => explorer(page, visite, retour),
+    ouvrir: visiter,
   } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined,
   typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), Math.max(1, Math.min(FILS_DE_FOND, navigator.hardwareConcurrency - 1))));
   titrer();
@@ -435,7 +441,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     const visite = lieu && visites?.get(lieu);
     if (visite && !enCours && !racine.hidden) {
       racine.hidden = true;
-      return explorer(page, visite, () => revenirALaCarte('[data-explorer]'));
+      return visiter(visite, () => revenirALaCarte('[data-explorer]'));
     }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
     if (ici && !enCours && !racine.hidden) return jouerDIci(ici.dataset.jouerIci!, ici.dataset.nomDepart!);
@@ -459,9 +465,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   });
 }
 
-function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+/** Ce que dure à l'écran ce que la visite annonce. */
+const ANNONCE_MS = 6000;
+/** Ouvre `visite` dans `page` ; `retour` dit qu'elle s'est refermée. */
+export function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   const dessins = dessinsSansPartie();
-  const retourVers = visite.service ? 'au groupe' : 'à la carte';
+  const retourVers = visite.groupe ? 'au groupe' : 'à la carte';
   const section = document.createElement('section');
   section.className = 'visite-de-campagne';
   const { vue, barre } = poserLesCouches(section, { vue: { classes: 'vue-de-la-visite' }, barre: { classes: 'barre-de-la-visite' } });
@@ -472,8 +481,16 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   dire({ texte: 'Chargement de la visite…' });
   const controle = new AbortController();
   const { signal } = controle;
+  let noterSaPlace = () => {}, silence: ReturnType<typeof setTimeout> | undefined;
+  /** Dit `texte` au visiteur, un moment. */
+  const annoncer = (texte: string) => {
+    clearTimeout(silence);
+    dire({ texte });
+    silence = setTimeout(() => { if (!signal.aborted) dire(null); }, ANNONCE_MS);
+  };
   const fermer = () => {
     if (signal.aborted) return;
+    noterSaPlace();
     if (document.pointerLockElement) document.exitPointerLock();
     if (visite.ville && location.hash) history.replaceState(history.state, '', location.pathname + location.search);
     controle.abort();
@@ -483,15 +500,15 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
   barre.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-retour-carte]')) fermer(); }, { signal });
   barre.querySelector<HTMLElement>('[data-retour-carte]')!.focus();
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.repeat || section.hidden) return;
+    if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || section.hidden) return;
     if (document.pointerLockElement) document.exitPointerLock();
     else fermer();
   }, { signal });
   void import('./immersion').then(async ({ ouvrirLaVisite }) => {
     if (signal.aborted) return;
-    await ouvrirLaVisite(vue, visite, signal, (part) => {
+    noterSaPlace = await ouvrirLaVisite(vue, visite, signal, (part) => {
       dire({ texte: 'Chargement de la visite…', part });
-    });
+    }, annoncer);
     if (signal.aborted) return;
     if (visite.ville) return dire(null);
     const afficherLesCommandes = () => {
@@ -509,9 +526,10 @@ function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
     dire({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, alerte: true });
   });
   return {
-    fermer,
+    fermer, annoncer,
     suspendre(pause: boolean) {
-      if (signal.aborted) return;
+      if (signal.aborted || section.hidden === pause) return;
+      if (pause) noterSaPlace();
       if (pause && vue.contains(document.pointerLockElement)) document.exitPointerLock();
       section.hidden = pause;
       if (!pause) vue.focus({ preventScroll: true });

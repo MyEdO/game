@@ -1,5 +1,5 @@
 /** Les déplacements du groupe, son départ, et qui le mène. */
-import { type Brouillon, type Seance, auJourLeJour, entamee, etat, joueurDe, quitter, table } from './seance';
+import { type Brouillon, type Seance, auJourLeJour, entamee, etat, joueurDe, quitter, rangerLaPromenade, table } from './seance';
 import { vueDeGestion } from '../partieDeGestion';
 import { calculer, jouerLeTour, ordonner, poserLeCoup, prendre, tenter } from './tour';
 import { departEnScene, enScene, sansChemin } from '../../../src/hote/enScene';
@@ -8,8 +8,6 @@ import { t } from '../../../src/i18n';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { jeuDuClicDeScene } from '../ecranDeScene';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
-import type { ServiceDeVisite } from '../../immersion/immersion';
-import type { Bouton } from '../../../src/hote/elements';
 import { combatOuvert } from '../combatALEcran';
 import { rendre } from './rendu';
 import type { coeurARouvrir } from '../../../src/hote/groupe';
@@ -28,30 +26,6 @@ export const marcher = (seance: Seance, cible: { x: number; y: number; z: number
   if (!surPlace) poserLeCoup(seance, jouerLeJeu(table(seance), jeuDuClicDeScene(NOM_DE_VERBE.cliquerLaCase)(ou, qui), seance.panneau));
   if (passant && arrive(seance, ou)) poserLeCoup(seance, jouerLeJeu(table(seance), passant.jeu, seance.panneau));
 });
-export const consulter = (seance: Seance, lieu: string, service: string): ReturnType<ServiceDeVisite> => {
-  const active = seance.balade;
-  if (!active || active.lieu !== lieu || seance.joueur.lieu() !== lieu) return { refus: 'Cet établissement est dans un autre quartier. Rejoignez-le avec le groupe depuis la carte.' };
-  const { disposition, zones } = vueDeGestion(seance.o, seance.panneau, () => null);
-  const entite = zones['fenetre.corps'].find((e) => e.id === 'service/' + service);
-  if (disposition !== 'ecranDuLieu' || entite?.type !== 'entite') {
-    return { refus: 'Cet établissement ne propose aucun service au groupe pour le moment.' };
-  }
-  const offres = entite.elements
-    .filter((b): b is Bouton => b.type === 'bouton' && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.prendreLOffre)
-    .map(({ id, libelle, refus, jeu }) => ({
-      id, libelle, refus,
-      prendre: () => {
-        if (refus !== null || seance.balade !== active || !seance.section.hidden) return;
-        tenter(seance, () => {
-          active.controle.suspendre(true);
-          seance.section.hidden = false;
-          if (seance.joueur.lieu() !== lieu) throw new Error('Le groupe a quitté ce quartier.');
-          poserLeCoup(seance, jouerLeJeu(seance.o, jeu, seance.panneau));
-        });
-      },
-    }));
-  return offres.length ? { offres } : { refus: 'Aucune offre n’est disponible dans cet établissement.' };
-};
 /** Joue `agir`, le départ du groupe, sous le voile, puis résout le tour ; un départ qui se prépare ouvre d'abord ses
  *  préparatifs, dont la validation repasse ici. MyEdO/game#7827 */
 export const prendreLaRoute = (seance: Seance, agir: () => void) => seance.voile.passer(() => {
@@ -123,7 +97,7 @@ export const laisser = (seance: Seance) => {
 export const rouvrir = (seance: Seance, demande: ReturnType<typeof coeurARouvrir>, coeur: ReturnType<typeof seance.joueur.coeur>, faction: string | undefined) => {
   if (!demande) return;
   if ('refus' in demande) throw new Error(demande.refus);
-  seance.balade?.controle.fermer();
+  rangerLaPromenade(seance);
   seance.o.partie.fermer();
   seance.joueur = joueurDe(seance, { depart: seance.depart, graine: demande.graine, coeur, factions: faction === undefined ? undefined : [faction] });
   ({ o: seance.o } = seance.joueur);
