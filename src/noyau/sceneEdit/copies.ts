@@ -1,5 +1,6 @@
 import type { Scene, SceneEntity } from '../monde/scene';
 import { isWalkable, isMerScene, solPraticable } from '../monde/scene';
+import { sansLesAbsents } from '../monde/acteurDeScene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { ficheNommee } from '../monde/sceneNpc';
 import type { ResolveurDePreset } from '../monde/resolveursDuNarratif';
@@ -21,10 +22,11 @@ import { champs } from './porteurs';
 
 /** Colle une copie de `data` (id frais) à la case p plafonnée selon son rôle (`borneALaCarte`, comme
  *  `moveSel`), sur la couche `z` (défaut 0 — jamais le z SOURCE de l'entité copiée, cf. #835 FU-3 :
- *  coller reprend la couche ACTIVE de l'éditeur). */
+ *  coller reprend la couche ACTIVE de l'éditeur), sans les personnages à son bord que la scène ne pose pas (`sansLesAbsents`). */
 export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: SceneEntity, p: Pt, z = 0, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } {
   const id = idDEntiteNeuf(data.kind, scene, autres);
-  const ent: SceneEntity = { ...(JSON.parse(JSON.stringify(data)) as SceneEntity), id, pos: borneALaCarte(scene, p, aUnRoleEnJeu(scene, data, cat)) };
+  const poses = new Set(scene.entities.map((e) => e.id));
+  const ent: SceneEntity = { ...sansLesAbsents(JSON.parse(JSON.stringify(data)) as SceneEntity, (acteur) => !poses.has(acteur)), id, pos: borneALaCarte(scene, p, aUnRoleEnJeu(scene, data, cat)) };
   return { scene: addEntity(scene, ent, z, cat), id };
 }
 

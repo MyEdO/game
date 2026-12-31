@@ -14,6 +14,7 @@ import { toBrass } from '../../engine/money';
 import { possessionLabel } from '../../engine/possession';
 import { garanti } from '../../lib/garanti';
 import { sePrepare } from '../previsionsDeTrajet';
+import { prixDesPassages } from '../billetFlow';
 import type { TronconPaye } from '../previsionsDeTrajet';
 import type { Approche } from '../approches';
 import { seSuit } from '../pistage';
@@ -107,5 +108,5 @@ export function departVers(s: Jeu & CatalogueDeLaPartie, cible: IdDeLieu): (Gest
   const { geste: marcher, refus, surLeChamp } = gesteDeMarcher(s, s.compagnieDuGroupe, route, ici, mode, conduite);
   const geste: GesteDuNoyau = !surLeChamp && chemin.some((x) => sePrepare(s, x.route, x.mode, x.jours)) ? { verbe: 'ouvrirLesPreparatifs', args: conduite ? [route.id, mode, cible, conduite] : [route.id, mode, cible] } : marcher;
   const somme = (f: (t: TronconPaye) => number) => chemin.reduce((n, t) => n + f(t), 0);
-  return { geste, refus, par: vers, surLeChamp, jours: somme((t) => t.jours), prix: somme((t) => t.passage), surSesSacs: chemin.some(surSesSacs), bateau: bateau ? possessionLabel(garanti(s.possessions.find((p) => p.uid === bateau), bateau, 'bateau du groupe'), s.catalogue) : null };
+  return { geste, refus, par: vers, surLeChamp, jours: somme((t) => t.jours), prix: prixDesPassages(chemin), surSesSacs: chemin.some(surSesSacs), bateau: bateau ? possessionLabel(garanti(s.possessions.find((p) => p.uid === bateau), bateau, 'bateau du groupe'), s.catalogue) : null };
 }

@@ -23,7 +23,7 @@ import type { Jeton } from '../plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from '../proprietaireDuJeu';
 import { travailEnCours } from '../reprises';
 import { jouerLesAppelsEnAttente } from '../summonFlow';
-import { quitterLesBateauxPerdus } from '../voyageursDuTrajet';
+import { quitterLesBateauxPerdus } from '../finDuTrajet';
 
 /** Un nom d'événement du bus (`EVT`), hors la ligne de journal, que l'appel rend dans `journal`. */
 type NomDEvenement = Exclude<(typeof EVT)[keyof typeof EVT], typeof EVT.LIGNE_AU_JOURNAL>;

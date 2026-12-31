@@ -104,8 +104,8 @@ describe('les ports du sud', () => {
       jouer('ordonner', groupe, { verbe: 'deplacer', route: VERS_PORT_REAVER, vers: { lieu: 'port-reaver' }, mode: KNARR, bateau: navire.uid });
       expect(s().tourDeCampagne!.ordres[groupe]).toMatchObject({ bateau: navire.uid });
       jouer('ouvrirLeLieu');
-      drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
-      expect(lieuDuGroupe(s())?.id).toBe('port-reaver');
+      for (let n = 0; n < 2; n++) drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+      expect(lieuDuGroupe(s())?.id, 'à deux, on ne vogue pas la nuit : deux semaines de mer').toBe('port-reaver');
       expect([lances(), s().objectives.some((o) => o.id === 'livraison-de-port-reaver')], 'livrées').toEqual([0, false]);
       expect(or(), 'la commande payée, aucun passage').toBeGreaterThanOrEqual(avant + SOLDE - 24);
       expect(s().possessions.find((p) => p.uid === navire.uid)).toMatchObject({ location: { kind: 'au-lieu', ref: { lieu: 'port-reaver' } }, lastVoyageMilles: 320 });

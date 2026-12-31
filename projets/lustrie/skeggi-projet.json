@@ -127328,6 +127328,9 @@
   "enceinteBatie": {
    "id": "skeggi-enceinte"
   },
+  "params": {
+   "perilDie": 0
+  },
   "routes": [
    {
     "id": "rue-playa-stockade",

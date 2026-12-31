@@ -42,6 +42,7 @@ import {
   poserLaReparationTemporaire,
 } from './voyageEnMer/reparationTemporaire';
 import { estUnAeronef } from '../engine/airNavigation';
+import { quitterLeTrajet } from './finDuTrajet';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { maladiesAuDepart } from './voyageursDuTrajet';
 import {
@@ -298,7 +299,7 @@ export function runRiverDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.river || plan.interrupted || get().pendingRest || get().pendingCascade) return;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route, to } = trajet;
   if (plan.river.pendingFinish) { finirLaJournee(get, set, route); return; }
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [], 'fleuve'); return; }
@@ -667,7 +668,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const river = plan.river;
   const ctx = river.day;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route } = trajet;
 
   const sunk = aCoule(get());
@@ -710,7 +711,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   const fin = river?.pendingFinish;
   if (!plan || !river || !fin) return;
   const trajet = trajetDuPlan(get);
-  if (!trajet) { set({ travelPlan: null }); return; }
+  if (!trajet) { quitterLeTrajet(get, set, 'groupe'); return; }
   const { route, to } = trajet;
   const jour: TravelRecapDay = { ...fin.jour, lines: [...fin.jour.lines, ...lignesDuJour(done)] };
   if (fin.etape === 'exposition') {

@@ -24,10 +24,10 @@ import { momentLabel, onLabel } from './triggerLabels';
 type Critique = EntreeDuDataset<'criticalsTete'>;
 type NoeudDeTest = Extract<Flow, { kind: 'test' }>;
 /** La mécanique qu'un nœud de la donnée peut porter ; son `test` n'est un Flow que sur une rangée de Critique. */
-type Mecanique = { ops?: GameOp[]; passive?: GameOp[]; effects?: Flow | TriggeredEffect[] | null; flow?: Flow; test?: NoeudDeTest | object | null }
+type Mecanique = { ops?: GameOp[]; passive?: GameOp[]; effects?: Flow | TriggeredEffect[] | null; flow?: Flow; consequence?: Flow; test?: NoeudDeTest | object | null }
   & Partial<Pick<Critique, 'lethal' | 'traumas' | 'amputation' | 'escalation'>>;
 /** Ses champs : une variante qui en change un ne joue plus ce que dit la prose de son entrée de base. */
-const MECANIQUE = ['ops', 'passive', 'effects', 'flow', 'test'] as const satisfies readonly (keyof Mecanique)[];
+const MECANIQUE = ['ops', 'passive', 'effects', 'flow', 'consequence', 'test'] as const satisfies readonly (keyof Mecanique)[];
 
 const minuscule = (x: string): string => `${x.charAt(0).toLocaleLowerCase('fr')}${x.slice(1)}`;
 const phrase = (x: string): string => (x ? `${x.charAt(0).toLocaleUpperCase('fr')}${x.slice(1)}${/[.!?…]$/.test(x) ? '' : '.'}` : '');
@@ -85,12 +85,13 @@ const declencheDit = (e: TriggeredEffect, cat: Catalogue): string =>
 
 /** La mécanique du nœud `n` en phrases courtes, vide s'il n'en porte aucune qui se dise. */
 export function effetEnClair(n: Mecanique, cat: Catalogue): string {
-  const { ops = [], passive = [], effects, flow, test, lethal, traumas = [], amputation, escalation } = n;
+  const { ops = [], passive = [], effects, flow, consequence, test, lethal, traumas = [], amputation, escalation } = n;
   return [
     lethal ? t('codex.enClair.mort') : '',
     opsDites([...ops, ...(passive ?? [])], cat),
     test && 'kind' in test ? testDit(test, cat) : '',
     flow ? flowDit(flow, cat) : '',
+    consequence ? flowDit(consequence, cat) : '',
     ...(Array.isArray(effects) ? effects.filter(estSimple).map((e) => declencheDit(e, cat)) : effects && 'kind' in effects ? [flowDit(effects, cat)] : []),
     amputation?.flow ? flowDit(amputation.flow, cat) : '',
     sequellesDites(traumas, cat),

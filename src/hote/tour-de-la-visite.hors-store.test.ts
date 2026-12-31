@@ -94,10 +94,10 @@ describe('l’hôte du tour devant une visite (MyEdO/game#7015)', () => {
       const avant = snapshotSave(derivee(), '2026-12-30T00:00:00.000Z');
       derivee().fouillerLeSite(derivee().party[0].id, FOUILLES.sansTest as never);
       draineCascade(derivee);
-      expect(derivee().site, 'témoin : la fouille a laissé sa trace').not.toEqual(avant.data.site);
+      expect(derivee().sitesVisites, 'témoin : la fouille a laissé sa trace').not.toEqual(avant.data.sitesVisites);
       const reprise = visite.reprendre(aDesDesNeufs(avant));
       const relue = reprise.derivee.partie.etat;
-      expect([reprise.visite, relue().site, relue().party.map((h) => h.items)]).toEqual([RUINES, avant.data.site, avant.data.party.map((h) => h.items)]);
+      expect([reprise.visite, relue().site, relue().sitesVisites, relue().party.map((h) => h.items)]).toEqual([RUINES, avant.data.site, avant.data.sitesVisites, avant.data.party.map((h) => h.items)]);
       relue().quitterLeSite();
       expect(reprise.rendre(null).resultats.map((r) => r.issue)).not.toContain('refusee');
       expect([etat().tourDeCampagne!.rencontres, joueur.affaire(null)]).toEqual([[], null]);

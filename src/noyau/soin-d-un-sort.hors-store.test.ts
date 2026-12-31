@@ -50,7 +50,7 @@ function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
   patient(blesse);
   banc.setState({ party: [pretre, blesse], battle: null, pendingCascade: null });
   applyEffects(banc.getState, banc.setState, [
-    { type: 'castSpell', casterId: pretre.id, spell: { id: SOIN.id }, targetId: blesse.id, mode: 'forcerLaReussite' },
+    { type: 'castSpell', caster: { kind: 'entite', entityId: { id: pretre.id } }, spell: { id: SOIN.id }, target: { kind: 'entite', entityId: { id: blesse.id } }, mode: 'forcerLaReussite' },
   ]);
   return banc.getState().party.find((c) => c.id === blesse.id)!;
 }

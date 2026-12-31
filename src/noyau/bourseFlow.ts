@@ -1,7 +1,7 @@
 /** LDB 64 l.11 */
 import { betesDuHeros } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
-import { aggregateActivityOutcomes } from '../engine/activities';
+import { aggregateActivityOutcomes } from '../engine/postesDEtape';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';
@@ -371,7 +371,9 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     ...s, worldMap: s.worldMap ?? null, vessel: s.vessel ?? null, possessions: s.possessions ?? [], entreprises: s.entreprises ?? {}, jauges: s.jauges ?? {},
     rumeurs: s.rumeurs ?? [], battle: s.battle ?? null, tourDeCampagne: s.tourDeCampagne ?? null,
   };
+  const evaluee = { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits(complet, compagnie) };
   const monde: MondeEnLecture = {
+    evaluee,
     worldMap: complet.worldMap, compagnies: s.compagnies.map((c) => ({ ...c, gardienne: gardeSonLieu(s.profilsDeCompagnie, c) })), tenants: s.tenants ?? {}, ententes: s.ententes ?? {}, reputations: s.reputations ?? {}, accords: s.accords ?? [], cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, pays: (lieu) => paysDuLieu(s, lieu), enInterlude: !!s.interlude,
@@ -399,7 +401,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const bateau = bateauDesConditions({ ...s, possessions: s.possessions ?? [], tourDeCampagne: s.tourDeCampagne ?? null }, compagnie);
   const { battle } = s;
   const camps = battle && { force: (camp: CampDeLaRencontre) => forceDuCamp(battle, camp, cat), tenue: (camp: CampDeLaRencontre, zone: string) => battle.tenues?.[zone]?.[camp] ?? 0 };
-  return { ...ctx, roundDeCombat: !!battle, abattus, ...(camps ? { camps } : {}), ...(bateau ? { bateau } : {}), compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits(complet, compagnie) }, monde, ...(etape ? { enRoute: {
+  return { ...ctx, roundDeCombat: !!battle, abattus, ...(camps ? { camps } : {}), ...(bateau ? { bateau } : {}), compagnie: evaluee, monde, ...(etape ? { enRoute: {
     etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, complet.possessions).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),

@@ -18,22 +18,29 @@ const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jou
 const gensDe = (x: Ouverte, faction: string) => effectifDeLaCompagnie(x.partie.etat(), deLaFaction(sauver(x).data, faction).id);
 const lancesDe = (x: Ouverte) => gensDe(x, MARINS).flatMap((h) => h.items ?? []).filter((i) => i.trappingId === LANCE).reduce((n, i) => n + (i.qty ?? 1), 0);
 
-it('à l’ouverture, quatre marins à la Playa et quatre pirates à Port Reaver, un knarr à quai et de quoi le mener à la voile', () => {
-  const x = partie.ouvrir(1);
+it('à l’ouverture, quatre marins à la Playa et quatre pirates à Port Reaver, un knarr à quai et de quoi le mener à la voile ; le journal du groupe ignore les pirates', () => {
+  const x = leGroupeALaTour();
   try {
-    for (const [faction, lieu, effectif] of [[MARINS, 'playa', 3], [PIRATES, 'port-reaver', 4]] as const) {
+    for (const [faction, lieu, effectif] of [[MARINS, 'playa', 4], [PIRATES, 'port-reaver', 4]] as const) {
       const gens = gensDe(x, faction), s = x.partie.etat();
       expect(gens).toHaveLength(effectif);
       expect(s.possessions.filter((p) => gens.some((h) => h.id === p.ownerId))).toMatchObject([{ nature: 'navire', vehicleId: KNARR, location: { kind: 'au-lieu', ref: { lieu } } }]);
       expect(gens.filter((h) => hasSkillAdvance(h, { id: 'voile', spec: 'drakkar' }, s.catalogue)).length, 'la voile en demande deux').toBeGreaterThanOrEqual(2);
     }
+    x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
+    jouerUnTour(x);
+    const s = x.partie.etat(), nommeLesPirates = (e: unknown) => JSON.stringify(e).includes(deLaFaction(sauver(x).data, PIRATES).id);
+    expect([s.journal.filter((e) => !e.ailleurs && nommeLesPirates(e)), s.faitsDuTour.some(nommeLesPirates)]).toEqual([[], true]);
   } finally {
     x.partie.fermer();
   }
 }, 60_000);
 
-it('les marins prennent les lances d’Aldegonde, les livrent à Port Reaver par la mer et rentrent, sans rien montrer des ports à qui ne les connaît pas', () => {
-  const x = leGroupeALaTour();
+it('une mer sans pirates : les marins prennent les lances d’Aldegonde, les livrent à Port Reaver et rentrent, sans rien montrer des ports à qui ne les connaît pas', () => {
+  const x = rechargerAvec(leGroupeALaTour(), (data) => {
+    const pirates = deLaFaction(data, PIRATES);
+    return { ...data, compagnies: data.compagnies!.filter((c) => c.id !== pirates.id), possessions: data.possessions!.filter((p) => !pirates.reserve.some(({ heros }) => heros.id === p.ownerId)) };
+  });
   try {
     x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     const lieux: (string | undefined)[] = [], lances: number[] = [];
@@ -46,14 +53,13 @@ it('les marins prennent les lances d’Aldegonde, les livrent à Port Reaver par
     expect(lances).toEqual([10, 0, 0]);
     const s = x.partie.etat();
     expect(visiblePlaces(s.worldMap!, conditionCtxDe(s)).map((p) => p.id)).not.toContain('port-reaver');
-    expect(s.journal.filter((e) => !e.ailleurs && JSON.stringify(e).includes(deLaFaction(sauver(x).data, PIRATES).id)), 'le journal du groupe ignore les pirates').toEqual([]);
   } finally {
     x.partie.fermer();
   }
 }, 180_000);
 
 it('le joueur guette de Port Reaver sur son knarr, dépouille les marins et vend leurs lances', () => {
-  const x = rechargerAvec(leGroupeALaTour(3), (data) => {
+  const x = rechargerAvec(leGroupeALaTour(4), (data) => {
     const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('port-reaver') } }));
     const pirate = (h: Combatant): Combatant => ({ ...h, characteristics: { ...h.characteristics, force: 95, agilite: 95 }, skills: [...h.skills.filter((k) => k.id !== 'intimidation'),
       { id: 'voile', spec: 'drakkar', characteristic: 'agilite', advances: 5 }, { id: 'intimidation', characteristic: 'force', advances: 5 }] });

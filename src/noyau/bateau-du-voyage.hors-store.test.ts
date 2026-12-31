@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import type { Possession } from '../engine/possession';
 import type { Condition } from '../engine/flowCore';
 import { evalCondition } from '../engine/flowCore';
-import { activitesDeVoyage, travelActivitySpec } from '../engine/activities';
+import { travelActivitySpec } from '../engine/activities';
+import { activitesDeVoyage } from '../engine/postesDEtape';
 import { issue } from '../engine/tests.testkit';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
 import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
@@ -476,7 +477,7 @@ describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 78 l.75)', () => {
     expect(partir(o, c, NEF, 'nef')).toBe('appliquee');
     resoudreLeTour(o);
     const t = garanti(trajet(o, c), c, 'trajet');
-    const devis = (m: number) => Math.ceil((200 / millesDeCroisiere(m, catalogueDu(etat(o)))) * 24 * 60);
+    const devis = (m: number) => Math.ceil((200 / millesDeCroisiere(m, false, catalogueDu(etat(o)))) * 24 * 60);
     expect({ H: t.H, etapes: t.etapes, bateau: t.bateau }).toEqual({ H: 24, etapes: undefined, bateau: 'nef' });
     expect(Math.abs(t.arrivee - t.depart - devis(4)), 'à la voile, cinq rameurs manquent').toBeLessThanOrEqual(1);
     expect(lisible(o)).toBe(true);
@@ -485,13 +486,18 @@ describe('un navire à soi en mer (MyEdO/game#8024 ; MDG 78 l.75)', () => {
     expect(sien(relue, 'nef').location).toEqual({ kind: 'au-lieu', ref: { lieu: RUINES } });
   });
 
-  it('coulé en mer, la compagnie rebrousse chemin sans lui, et la save se relit', () => {
+  it('coulé en mer, la compagnie rebrousse chemin sans lui, son voyage finit, et la save se relit', () => {
     const { o, c } = auPort([coqueDe(NEF, 'nef')]);
     partir(o, c, NEF, 'nef');
     resoudreLeTour(o);
+    const [duVoyage, jouer] = ['voyage-planifie', (on: string, ops: readonly object[]) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on, ops } } } as never)] as const;
+    jouer('groupe', [{ op: 'effetsDeclenches', effet: duVoyage, pourLaProchaineAventure: 'jusquALaFin', effects: [{ trigger: 'onFinDuVoyage', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'leverLEffetDurable', effet: duVoyage }] } } }] }]);
+    const effets = () => etat(o).party.map((h) => (h.activeEffects ?? []).length);
+    expect(effets().every((n) => n > 0), 'prémisse : un effet jusqu’au bout du voyage').toBe(true);
     const parti = garanti(trajet(o, c), c, 'trajet');
-    o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [COUP] } } } as never);
+    jouer('navire', [COUP]);
     expect(sien(o, 'nef').destroyed, 'prémisse : coulé').toBe(true);
+    expect(effets()).toEqual(effets().map(() => 0));
     const t = garanti(trajet(o, c), c, 'retour');
     expect({ mode: t.mode, bateau: t.bateau, vers: t.vers, depuis: t.depuis }).toEqual({ mode: 'mer', bateau: undefined, vers: parti.depuis, depuis: parti.vers });
     expect(t.arrivee - t.depart).toBeLessThan(parti.arrivee - parti.depart);

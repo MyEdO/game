@@ -538,7 +538,9 @@ export {
   aAgiCeRound,
 } from './monde/combatants';
 export { chanceDisponible } from './reserveCommune';
-export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
+export { seatSlotsOf } from './monde/seating';
+export { acteursOfferts, memeActeur } from './monde/acteurDeScene';
+export type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 export { assoirALaPlace } from './sceneEdit/entites';
 export { ECRITURES_DES_PORTEURS } from './sceneEdit/registres';
 export { retraitOffert, type PatchDeZone } from './sceneEdit/porteurs';
@@ -1009,7 +1011,7 @@ export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { marcheursEnVue, type MarcheurEnVue } from './travelPostes';
+export { marcheursEnVue, type MarcheurEnVue } from './rolesDeMarche';
 export {
   avitaillementEnVue,
   escaleEnVue,

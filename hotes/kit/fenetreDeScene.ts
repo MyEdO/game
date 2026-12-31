@@ -8,9 +8,14 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Appel, Bouton, Element, Jeu } from '../../src/hote/elements';
 import type { RencontreEnScene } from '../../src/hote/rencontreEnScene';
 import type { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
-import { bandeAuJet, deLaRangee, rangeesDeLaBande } from './bandeAuJet';
+import { bandeAuJet, rangeesDeLaBande } from './bandeAuJet';
 import { designe, dessinerLesElements, joue, type DessinsDeLHote } from './elements';
-import { auDe, courseDe, estUneQuestion } from './epreuve';
+import {
+  auDe,
+  courseDe,
+  estUneQuestion,
+  deLaRangee,
+} from './epreuve';
 import { aLaSuite } from './ficheDeScene';
 import { jetDeScene, paragraphes } from './jetDeScene';
 import { esc } from './kit';

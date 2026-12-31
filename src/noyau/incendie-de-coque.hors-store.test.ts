@@ -3,6 +3,7 @@
  * gestes qui l'éteignent, et sa fin après la bataille.
  * MDG 68 l.22-37 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
@@ -67,7 +68,7 @@ function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = [], { heros 
   const vehicle = vehicleCombatant(entreeDe('vehicles', vehicleId, cat())!, vessel.uid)!;
   lierLaCoqueDeCampagne(vehicle, vessel);
   const entites = [
-    { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, label: 'Coque', pos: { x: 10, y: 8 }, facing: 'E', crewIds: ['m'] } as SceneEntity,
+    { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, label: 'Coque', pos: { x: 10, y: 8 }, facing: 'E', equipage: personnagesDeScene('m') } as SceneEntity,
     corps('m', 10, 8),
   ];
   banc.setState({ party: heros });

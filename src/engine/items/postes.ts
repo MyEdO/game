@@ -28,7 +28,7 @@ export function mannedPosteWeapon(c: Combatant, poste: ShipPoste, cat: Catalogue
  * La pièce reçoit `uidDeLaPlace` et chaque munition `<uidDeLaPlace>-<id>` (#2907).
  */
 export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Catalogue = catalogueDuProcessus()): ShipPoste {
-  const { engin: { id: trappingId }, munitions: ammo, selectedAmmo, ...etat } = a;
+  const { engin: { id: trappingId }, munitions: ammo, selectedAmmo, servants: _servants, ...etat } = a;
   const fiche = entreeDe('siegeEngines', trappingId, cat);
   if (!fiche) throw new Error(`[poste] Engin de siège inconnu « ${trappingId} » (#222)`);
   const poste: ShipPoste = { ...etat, item: instanceDuGabarit(gabaritDuCatalogue(fiche), uidDeLaPlace) };

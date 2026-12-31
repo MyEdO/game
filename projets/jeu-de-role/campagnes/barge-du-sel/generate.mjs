@@ -3,51 +3,23 @@
  * Génère `projets/jeu-de-role/campagnes/barge-du-sel/barge-du-sel-projet.json` (`projectDoc()` : paquet de projet au
  * schema courant, forme décidée par `documentDeProjet`).
  * Mini-campagne navale « La Barge du Sel » (issue #218, expérience auteur) — modelée sur
- * `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` : RÉUTILISE `scene()`/`hero()`/`P()`/`flowOf()`/`poste()`/
- * `resetIds()` de `projets/jeu-de-role/campagnes/lib.mjs` (IMPORT, zéro modification de ce fichier).
+ * `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` : RÉUTILISE `scene()`/`hero()`/`P()`/`flowOf()`/`armedPoste()`/`hull()`/
+ * `seaRows()`/`resetIds()` de `projets/jeu-de-role/campagnes/lib.mjs` (IMPORT).
  *
  * 3 scènes : le quai de départ (le navire du groupe et l'objectif courant sont posés à l'entrée), une
  * embuscade de pirates ancrée à MI-ROUTE (coque type cogue, trait naval « Renforcé » du catalogue,
- * reddition à 40 % de Blessures), et l'îlot d'arrivée. Les entités-coque (`hull()`) et les rangées ASCII
- * de mer (`seaRows()`) sont les jumelles de celles de `projets/jeu-de-role/campagnes/loup-et-saumure/generate.mjs` :
- * ces deux fabriques sont LOCALES à chaque générateur naval (`lib.mjs` ne les exporte pas).
+ * reddition à 40 % de Blessures), et l'îlot d'arrivée.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scene, hero, P, flowOf, poste, resetIds, projectDoc, flagWhen } from '../lib.mjs';
+import { scene, hero, P, flowOf, armedPoste, resetIds, hull, seaRows, projectDoc, flagWhen } from '../lib.mjs';
 import { effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
  *  (`projets/jeu-de-role/campagnes/barge-du-sel/barge-du-sel-projet.json`), le CLI ci-dessous n'en est que la voie d'écriture.
  *  Rejouable à volonté dans un même process — garde `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`. */
 export function build() {
-/** Poste d'artillerie ARMÉ (#241) : le `poste()` doté de son coffre (`coffre`, chaque munition du catalogue par son id, sa
- *  quantité) et de sa munition choisie, la première. MDG 57 l.45-59 */
-function armedPoste(trappingId, side, coffre) {
-  return { ...poste(trappingId, side), munitions: coffre, selectedAmmo: { id: Object.keys(coffre)[0] } };
-}
-
-/** Entité-COQUE brute (chemin `entities` du MapSpec, JAMAIS normalisée par `creatureId`) — une coque
- *  RICHE (crewIds/postes/upgrades) se pose ainsi puis s'enrôle via `encounters[].members` (doc
- *  `campagne-authoring.md` §7). */
-function hull(id, ref, x, y, facing, label, crewIds, postes, upgrades) {
-  return { id, kind: 'personnage', vehicule: { id: ref }, pos: { x, y }, facing, label, crewIds, postes, ...(upgrades ? { upgrades } : {}) };
-}
-
-/** Rangées ASCII d'une scène MER : `w`×`h` cases d'eau ('.') avec des empreintes rectangulaires ('=')
- *  posées par coordonnées — construites par CODE (jamais comptées à la main), `parseAsciiRows` lève sinon
- *  une erreur explicite sur une ligne de largeur fautive. */
-function seaRows(w, h, footprints) {
-  const rows = [];
-  for (let y = 0; y < h; y++) {
-    const chars = new Array(w).fill('.');
-    for (const f of footprints) if (y >= f.y && y < f.y + f.h) for (let x = f.x; x < f.x + f.w; x++) chars[x] = '=';
-    rows.push(chars.join(''));
-  }
-  return rows;
-}
-
 /** Compétences NAVALES d'un marin représentant (MDG 72 l.34) — barreur (Voile) / canonnier (Poudre noire) : de
  *  quoi que la coque MANŒUVRE et FASSE FEU à la couche Mer. Témoin cohérent avec `loup-et-saumure`. */
 const HELM_SKILLS = [{ id: 'voile', value: 55 }, { id: 'ramer', value: 45 }];

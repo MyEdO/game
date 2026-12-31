@@ -52,12 +52,12 @@ type CoquePossedee = Possession & { nature: 'vehicule' | 'navire' };
 type PorteurDePieces = Pick<CampaignVessel, 'uid' | 'vehicleId' | 'upgrades' | 'pieces'>;
 
 /** Arme la coque de campagne `coque` aux postes d'auteur `postes` : chaque pièce que le navire a déjà servie y revient dans son
- *  état, une pièce détruite n'y revient pas. Mute `coque`. MyEdO/game#7464 ; DPG 29 l.38 */
+ *  état, une pièce détruite n'y revient pas ; les servants de chaque poste de `coque` y restent. Mute `coque`. MyEdO/game#7464 ; DPG 29 l.38 */
 export function prendreLesPieces(coque: Combatant, vessel: PorteurDePieces, postes: readonly AuthoredShipPoste[], cat: Catalogue): void {
-  const uids = uidsDesPieces(vessel, postes), instable = nacelleInstable(vessel, cat);
+  const uids = uidsDesPieces(vessel, postes), instable = nacelleInstable(vessel, cat), servants = coque.postes?.map((p) => p.crewIds);
   coque.postes = postes.flatMap((auteur, i) => {
     const piece = vessel.pieces?.find((p) => p.item.uid === uids[i]);
-    return piece?.item.destroyed ? [] : [{ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...structuredClone(piece), ...(instable ? { instable } : {}) }];
+    return piece?.item.destroyed ? [] : [{ ...hydratePoste(structuredClone(auteur), uids[i], cat), ...(servants?.[i] ? { crewIds: servants[i] } : {}), ...structuredClone(piece), ...(instable ? { instable } : {}) }];
   });
 }
 

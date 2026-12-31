@@ -35,7 +35,7 @@ describe('projection d’un emplacement de siège', () => {
     const a = catalogueAvecPiece('Pièce A');
     const b = catalogueAvecPiece('Pièce B');
     const vide = catalogueDeTest({});
-    const opts = { crewIds: ['chef', 'servant'], side: 'tribord', facing: 'SO' } satisfies SiegeEmplacementOpts;
+    const opts = { side: 'tribord', facing: 'SO' } satisfies SiegeEmplacementOpts;
     const projeter = (cat: typeof a) =>
       siegeEmplacementEntity('emplacement', PIECE, { x: 5, y: 3 }, opts, cat);
     const emplacement = {
@@ -43,7 +43,7 @@ describe('projection d’un emplacement de siège', () => {
       kind: 'personnage',
       pos: { x: 5, y: 3 },
       engin: { id: PIECE },
-      postes: [{ engin: { id: PIECE }, crewIds: ['chef', 'servant'], side: 'tribord' }],
+      postes: [{ engin: { id: PIECE }, side: 'tribord' }],
       facing: 'SO',
     };
 

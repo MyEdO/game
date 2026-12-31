@@ -59,11 +59,25 @@
         "difficultyBy": [
           {
             "when": {
-              "kind": "hasItem",
-              "objet": {
-                "id": "carte"
-              },
-              "duTrajet": true
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true
+                }
+              ]
             },
             "difficulty": "accessible"
           }
@@ -219,6 +233,35 @@
       "monter-camp"
     ],
     "enPleineNature": {
+      "joursParEtape": 1,
+      "activites": {
+        "route": [
+          "naviguer",
+          "hate",
+          "cueillir-en-pleine-nature",
+          "chasser-en-pleine-nature",
+          "chercher-de-l-eau-en-pleine-nature",
+          "cartographier-en-pleine-nature",
+          "eclairer"
+        ],
+        "depart": {
+          "id": "planification-du-voyage"
+        },
+        "camp": [
+          "naviguer",
+          "camper-en-pleine-nature",
+          "veiller-en-pleine-nature",
+          "recuperer-en-pleine-nature",
+          "cartographier-en-pleine-nature",
+          "cuisiner",
+          "pieger-en-pleine-nature",
+          "tenir-un-journal"
+        ],
+        "drAuCamp": 1
+      },
+      "maladieDuCru": {
+        "id": "courante-galopante"
+      },
       "cadence": {
         "die": {
           "n": 1,
@@ -231,9 +274,263 @@
         "rencontres-en-foret-profonde",
         "rencontres-en-marais",
         "rencontres-en-pays-decouvert"
-      ]
+      ],
+      "eclaireur": {
+        "effet": "route-eclairee",
+        "detour": 2
+      }
     },
-    "maison": "EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "outils-professionnels-navigateur"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "soignee"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "soignee"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "ordinaire"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "ordinaire"
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "carte"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "defectueuse"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "journal"
+                  },
+                  "portee": "compagnie",
+                  "duTrajet": true,
+                  "facture": "defectueuse"
+                }
+              ]
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "ordinaire"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "ordinaire"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "carte"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "journal"
+                    },
+                    "portee": "compagnie",
+                    "duTrajet": true,
+                    "facture": "soignee"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "skill",
+              "id": "savoir",
+              "advances": 1,
+              "duTrajet": true
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "dr",
+        "when": {
+          "kind": "testDActivite",
+          "jumelee": true
+        }
+      }
+    ],
+    "maison": "DSLF 118 l.35-39 ne dit ni quand un navigateur est habitué du pays, ni ce qui fait une carte de qualité ou trompeuse. L’habitué a acquis le Savoir d’une région que traverse le trajet. Une carte à Atout est de qualité, une carte à Défaut est trompeuse, à −1 DR des −1 à −3 du livre. La meilleure carte vaut seule. Les conseils des gens du pays, que le livre met au rang d’une carte, passent par le Savoir de la région. Valeurs maison révisables. EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   },
   {
     "id": "lustrie",
@@ -326,6 +623,7 @@
               "objet": {
                 "id": "carte"
               },
+              "portee": "compagnie",
               "duTrajet": true
             },
             "mod": 20,
@@ -431,6 +729,7 @@
               "objet": {
                 "id": "carte"
               },
+              "portee": "compagnie",
               "duTrajet": true
             },
             "mod": 20,
@@ -564,6 +863,7 @@
               "objet": {
                 "id": "carte"
               },
+              "portee": "compagnie",
               "duTrajet": true
             },
             "difficulty": "accessible"

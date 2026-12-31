@@ -385,8 +385,10 @@ const travailSchema = z.strictObject({
   semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
 }).optional();
 
-/** Les ventes à cours d'une compagnie (`Compagnie.ventes`) à la frontière de la save. MyEdO/game#5215 */
+/** Les ventes à cours d'une compagnie, son billet en main et ses Marchandages de billet à la frontière de la save. MyEdO/game#5215 ; MyEdO/game#6406 */
 const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z.record(z.string(), z.int().positive()) }).optional();
+const billetSchema = z.strictObject({ routeId: z.string(), vehicule: z.string(), classeId: z.string(), routesRestantes: z.array(z.string()).min(1) }).optional();
+const marchandagesDeBilletSchema = z.record(z.string(), z.strictObject({ won: z.boolean(), drNet: z.number(), negotiator: z.boolean() })).optional();
 
 /** Les captifs qu'une compagnie laisse à régler au monde (`Compagnie.captifsARegler`) à la frontière de la save. MyEdO/game#5325 */
 const captifsAReglerSchema = z.array(z.union([
@@ -502,28 +504,33 @@ const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compag
 
 /** Une fouille close appartient à la rangée du site et ne s'y répète pas. La découverte d'un lieu reste attachée
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
-const siteEnPartieSchema = z.strictObject({
-  lieu: z.string().optional(), rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()), vaincues: z.array(z.string()).min(1).optional(),
-  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(),
+const siteConnuSchema = z.strictObject({
+  rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()), vaincues: z.array(z.string()).min(1).optional(),
 });
+const visiteDuGroupeSchema = z.strictObject({ vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional() });
+const siteOuvertSchema = z.union([visiteDuGroupeSchema.extend({ lieu: z.string() }), visiteDuGroupeSchema.extend({ horsCarte: siteConnuSchema })]);
 
 function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  const valide = (site: unknown, id?: string) => {
-    const lecture = siteEnPartieSchema.safeParse(site);
-    if (!lecture.success) return false;
-    const { lieu, rangee, surPiste, closes } = lecture.data;
+  /** Le site connu `site`, du lieu `lieu` s'il est sur la carte ; `null` : refusé. */
+  const connu = (site: unknown, lieu?: string) => {
+    const lecture = siteConnuSchema.safeParse(site);
+    if (!lecture.success) return null;
+    const { rangee, surPiste, closes, vaincues = [] } = lecture.data;
     const def = rangeeDeSite(rangee, cat);
-    if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
-    const { voieLibre, vague, vaincues = [] } = lecture.data;
-    if (new Set(vaincues).size !== vaincues.length || vaincues.some((f) => !entreeDe('activities', f, cat)?.defense || !def.fouilles.some((id) => id === f))) return false;
-    if (id !== undefined && (lieu !== id || voieLibre || vague)) return false;
-    if (voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague)) return false;
-    if (lieu === undefined) return true;
+    if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return null;
+    if (new Set(vaincues).size !== vaincues.length || vaincues.some((f) => !entreeDe('activities', f, cat)?.defense || !def.fouilles.some((id) => id === f))) return null;
+    if (lieu === undefined) return def;
     const pose = data.worldMap?.places.find((p) => p.id === lieu)?.site;
-    return !!pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste;
+    return pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste ? def : null;
   };
-  return (data.site != null && !valide(data.site))
-    || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
+  const sites = data.sitesVisites ?? {};
+  if (Object.entries(sites).some(([lieu, site]) => !connu(site, lieu))) return true;
+  if (data.site == null) return false;
+  const ouvert = siteOuvertSchema.safeParse(data.site);
+  if (!ouvert.success) return true;
+  const def = 'lieu' in ouvert.data ? connu(new Map(Object.entries(sites)).get(ouvert.data.lieu), ouvert.data.lieu) : connu(ouvert.data.horsCarte);
+  const { voieLibre, vague } = ouvert.data;
+  return !def || (!!voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague));
 }
 
 /** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save : son auteur (`GriefDeLObjet.auteur`) jugé par sa
@@ -754,18 +761,25 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
   });
 }
 
+const champsDUnPoste = { activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() };
+
 /** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
  *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 048 l.9, EDOC 052 l.43 ; EDOC 055 l.13 ; MyEdO/game#7127 */
 const champsDeLEtatDEtape = {
   etapes: z.int().positive().optional(),
+  etapesDeMarche: z.number().positive().optional(),
   etapesOuvertes: z.int().nonnegative().optional(),
-  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional(), gibier: z.string().optional() })).optional(),
+  evenementDu: z.literal(true).optional(),
+  postes: z.record(z.string(), z.strictObject({ ...champsDUnPoste, jumeau: z.strictObject(champsDUnPoste).optional() })).optional(),
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
     ravitailles: z.record(z.string(), z.array(z.string())), integrite: integriteDuLieuSchema.optional(), close: z.literal(true).optional(),
+    auCamp: z.int().nonnegative().optional(), jourDuCamp: z.int().optional(), aguetsDeLaVeille: z.literal(true).optional(), reposAuCamp: z.enum(['du', 'pris']).optional(),
   }).optional(),
-  extendedProgress: z.number().nonnegative().optional(),
+  extendedProgress: z.record(z.string(), z.number().nonnegative()).optional(),
+  moindreDR: z.record(z.string(), z.number()).optional(),
+  auteurs: z.record(z.string(), z.string()).optional(),
   diseasesAtStart: z.array(z.string()),
   vivresGates: z.literal(true).optional(),
   etapeDesBetes: z.literal(true).optional(),
@@ -829,10 +843,12 @@ const tourDeCampagneSchema = z.strictObject({
     contourne: z.literal(true).optional(),
     piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(), bateau: z.string().optional(),
     assaillants: z.array(z.strictObject({ profil: ref('creature'), effectif: z.int().positive(), gabarits: z.array(gabaritAppliqueSchema).min(1).optional() })).min(1).optional(),
+    surpris: z.literal(true).optional(),
+    victoire: sceneFlowSchema.optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
-    z.strictObject({ route: z.string(), minute: z.number(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
+    z.strictObject({ route: z.string(), minute: z.number(), surpris: z.literal(true).optional(), victoire: z.strictObject({ compagnie: z.string(), flow: sceneFlowSchema }).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { route: unknown }>>),
     z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() } satisfies ChampsDe<Extract<RencontreDuTour, { visite: unknown }>>),
   ])),
   mainRendue: z.literal(true).optional(),
@@ -1061,6 +1077,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success
+      || !billetSchema.safeParse(compagnie.billet).success || !marchandagesDeBilletSchema.safeParse(compagnie.marchandagesDeBillet).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && [...r.camps, ...r.vaincus ?? []].flat().includes(compagnie.id))))) return true;

@@ -23,7 +23,7 @@ import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { lireSave, snapshotSave } from './persistance/save';
-import { marcheursEnVue } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import { jetsEnVue, libelleDeLaLigne } from './jetsEnVue';
 import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from './betesDeFixture.testkit';
 import type { BatchParticipant, CascadeRoll } from './pendings/cascade';

@@ -18,6 +18,7 @@ import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ecartsDeCouverture } from '../ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../valeurs/source';
 import { reachSchema } from '../valeurs/armes';
+import { sizeCategorySchema } from '../valeurs/profil';
 import { hitLocationSchema } from '../valeurs/armure';
 import { geoleSchema } from '../justice';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -65,6 +66,7 @@ import {
   flowTestAVoiesSchema,
   flowTestAJeteurSchema,
   noeudTest,
+  luSansStore,
 } from './tests';
 import {
   nomDOpRollTable,
@@ -371,6 +373,12 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
+  /** Une fois battue la bande qui attend les voyageurs du porteur (`embuscadeDeRoute`), `flow` se joue à eux ; aussitôt quand
+   *  aucune ne les attend. DSLF 114 l.7-75 */
+  aLaVictoireEnRoute: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('aLaVictoireEnRoute'),
+    flow: luSansStore(liens.flowJoueEnScene()),
+  }), { op: { label: "opération" }, flow: { label: "à la victoire" } }), 'declarationsDOpsRecursives', 'aLaVictoireEnRoute'),
   /** Chacun des héros visés jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
    *  de zéro. Au bout de `tentativesMax` Rounds, il échoue : le Test du dernier joué, `echec` se joue une fois, sur le premier à avoir échoué.
    *  DSLF 113 l.54 ; LRC 093 l.61 */
@@ -385,6 +393,34 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     tentativesMax: z.number().int().min(1).optional(),
     echec: executeesDe(liens.opDesHerosVises()).optional(),
   }).superRefine(nommerCeQueTesteLeJet).refine((o) => !o.tentativesMax === !o.echec, { path: ['echec'], message: 'Un nombre de Rounds au plus et ce que coûte l’échec se disent ensemble.' }), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" }, tentativesMax: { label: "Rounds au plus", hint: "Vide : chacun jette jusqu’à réussir" }, echec: { label: "si l’un échoue" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
+  /** Le Test étendu en chemin que mène un des voyageurs du porteur, aidé, et qu'il peut abandonner. `reussite` se joue à
+   *  l'atteinte du DR, sous le meneur ; une Maladresse lui joue `maladresse.ops`, et peut remettre le cumul à zéro. DSLF 114 l.33-75 */
+  testEtenduEnRoute: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('testEtenduEnRoute'),
+    ...jetSchema.shape,
+    difficulty: difficultySchema,
+    label: z.string(),
+    ...cibleEtendueSchema.shape,
+    stake: stakeRefSchema,
+    reussite: liens.flowJoueEnScene(),
+    maladresse: marquerProduit(nommerChamps(z.strictObject({ ops: executeesDe(liens.opDesHerosVises()), remetAZero: z.literal(true).optional() }), { ops: { label: "ce que subit le jeteur" }, remetAZero: { label: "le cumul repart de zéro" } }), 'declarationsDOpsRecursives', 'maladresse').optional(),
+  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsRecursives', 'testEtenduEnRoute'),
+  /** Les voyageurs du porteur enfoncent une porte (étape `enfoncerLaPorte`), à leur gré ; `reussite` se joue quand elle cède.
+   *  EDO 80 l.11-17 ; DSLF 114 l.69-72 */
+  enfoncerEnRoute: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('enfoncerEnRoute'),
+    label: z.string(),
+    doorBE: z.number().int().min(0),
+    doorB: z.number().int().min(1),
+    reussite: liens.flowJoueEnScene(),
+  }), { op: { label: "opération" }, label: { label: "libellé", texte: { regime: "designation" } }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, reussite: { label: "quand elle cède" } }), 'declarationsDOpsRecursives', 'enfoncerEnRoute'),
+  /** Les voyageurs du porteur cèdent, à leur choix, une bête de Taille `taille` ou plus qui les accompagne ; `sinon` se joue
+   *  à eux quand ils n'en cèdent aucune, ou n'en ont pas. DSLF 114 l.29 */
+  cederUneBete: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('cederUneBete'),
+    taille: sizeCategorySchema,
+    sinon: liens.flowJoueEnScene(),
+  }), { op: { label: "opération" }, taille: { label: "Taille au moins" }, sinon: { label: "sans bête cédée" } }), 'declarationsDOpsRecursives', 'cederUneBete'),
   /** `navireHostile` — MDG 79 l.62, l.68 ; `tributLivre` : MDG 74 l.40 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
@@ -463,7 +499,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  qui manque comprise. LDB 23 l.116 ; CRB 048 l.90 : `trompeuse`, le conseil d'un beau parleur, le pire de deux dés
    *  (`opReroll`). PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.158 : `cadence`, la relance se rouvre au lieu de s'éteindre ; `cout`, ce que le
    *  porteur subit après chaque relance (`payerLaRelance`). DSLF 022 l.11 : `tables`, le tirage commun qu'il garde ou relance (`relanceDeTable`).
-   *  DSLF 079 l.69 : `count`, la réserve de relances ; `enVoyage`, les Tests d'Activité de voyage de la compagnie du porteur. HEPG 40 :
+   *  DSLF 079 l.69 : `count`, la réserve de relances ; `enVoyage`, les Tests d'Activité de voyage de la compagnie du porteur ; DSLF 115 l.32-35 : une même réserve
+   *  pour les deux ; `effet` : l'effet durable qui la porte, que `leverLEffetDurable` lève. HEPG 40 :
    *  `domains`, un jet du lancer d'un
    *  Sort de ces Domaines : sa Focalisation, son Incantation, son Imparfaite, sa Corruption, son surmenage ; `max`, ce que
    *  le porteur en garde d'une même source ; `aPorteeDeBras`, perdue hors de portée de bras de l'endroit où elle est posée.
@@ -472,16 +509,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     op: z.literal('freeReroll'), skills: z.array(ouReserve(idDe('skill'), ARG_TEMPLATE)).min(1).optional(), attaque: z.literal(true).optional(), psychTypes: refs('psychology', { min: 1 }).optional(),
     surEchecSeulement: z.literal(true).optional(), trompeuse: z.literal(true).optional(), cadence: enumNomme({ round: 'une fois par Round', illimitee: 'à chaque Test' }).optional(), cout: liens.flow().optional(),
     domains: refs('domain', { min: 1 }).optional(), max: formuleSansTirageSchema.optional(), aPorteeDeBras: z.literal(true).optional(), contreLui: enumNomme({ distance: 'à distance' }).optional(), tables: refs('table', { min: 1, sousListe: 'tiree' }).optional(),
-    count: formulaSchema.optional(), enVoyage: z.literal(true).optional(), ...champsDuModExecute,
+    count: formulaSchema.optional(), enVoyage: z.literal(true).optional(), effet: effetDurableSchema.optional(), ...champsDuModExecute,
   }).superRefine((v, ctx) => {
     if (v.cadence && v.count !== undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'Une relance qui se rouvre à cadence ne se compte pas.' });
     if (v.cout) refuserLesLecturesDuDR(ctx, 'cout', v.cout);
-    if (v.tables && (v.skills || v.attaque || v.psychTypes || v.surEchecSeulement || v.trompeuse || v.cadence || v.cout || v.count !== undefined || v.enVoyage)) ctx.addIssue({ code: 'custom', path: ['tables'], message: 'Une relance de tables ne vaut pour aucun Test : ni Compétence, ni cadence, ni coût, ni nombre.' });
+    if (v.tables && (v.skills || v.attaque || v.psychTypes || v.surEchecSeulement || v.trompeuse || v.cadence || v.cout)) ctx.addIssue({ code: 'custom', path: ['tables'], message: 'Une relance de tables n’a ni Compétence, ni cadence, ni coût.' });
+    if (v.enVoyage && v.tables && v.count === undefined) ctx.addIssue({ code: 'custom', path: ['count'], message: 'Une relance qui vaut pour des tables et des Activités dit son nombre.' });
   }), {
     op: { label: "opération" }, skills: { label: "Compétences relancées", texte: { regime: "technique" } }, attaque: { label: 'attaques seules' }, psychTypes: { label: "psychologies résistées", hint: "Absent : tout Test", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' },
     trompeuse: { label: 'trompeuse', hint: 'Deux dés, le pire gardé ; rien ne la distingue en jeu' }, cadence: { label: 'cadence', hint: 'Absente : une seule relance' }, cout: { label: 'subi après chaque relance' },
-    count: { label: 'nombre de relances', hint: 'Absent : une seule' }, enVoyage: { label: 'Activités de voyage seules', hint: 'Toute la compagnie du porteur y puise' },
-    tables: { label: 'tables relancées', hint: 'Tout tirage sur elles se refait une fois, le second tient ; aucun Test', texte: { regime: 'technique' } },
+    count: { label: 'nombre de relances', hint: 'Absent : une seule' }, enVoyage: { label: 'Activités de voyage seules', hint: 'Toute la compagnie du porteur y puise' }, effet: { label: 'effet durable' },
+    tables: { label: 'tables relancées', hint: 'Un tirage sur elles se refait une fois, le second tient, tant que dure l’effet ou sa réserve ; aucun Test, hors des Activités de voyage', texte: { regime: 'technique' } },
     contreLui: { label: 'à qui l’attaque', hint: 'Toute attaque à distance qui le manque se relance, tant que l’effet dure' }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, max: { label: 'relances en réserve, au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, aPorteeDeBras: { label: 'perdue en s’éloignant' },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }), 'declarationsDOpsRecursives', 'freeReroll'),
@@ -542,6 +580,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     /** Les cases d'arrivée se comptent de la case du lanceur, pas de celle du téléporté. TT 11 l.418 */
     depuisLeLanceur: z.literal(true).optional(),
     auRoundSuivant: z.literal(true).optional(),
+    /** Toutes les cibles du lancer vont à une même case, que son lanceur voit, comptée du centre de sa Zone. VDM 51 l.258 */
+    ensemble: z.literal(true).optional(),
     /** Le Test par lequel une cible adverse, arrivée, change sa destination d'un mètre par DR, au cap de son choix. LRCC 23 l.117 */
     devie: z.lazy(() => flowTestSchema).optional(),
     /** La hauteur que le trajet survole ; un obstacle plus haut, un plancher ou un toit l'arrête (`trajetDegage`). VDM 51 l.248 */
@@ -553,7 +593,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
       .refine((v) => v.depart || v.arrivee, { message: '« surLesEngages » dit « depart », « arrivee » ou les deux' }), 'declarationsDOpsRecursives', 'teleport.surLesEngages').optional(),
     /** Le Test de qui se tient à `radiusM` mètres du départ ou de l'arrivée, le téléporté excepté. TOS 28 l.206 */
     auxDeuxBouts: marquerProduit(nommerChamps(z.strictObject({ radiusM: formuleSansTirageSchema, test: z.lazy(() => flowTestSchema), echec: executeesDe(liens.op()) }), { radiusM: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, test: { label: 'Test' }, echec: { label: 'opérations de l’échec' } }), 'declarationsDOpsRecursives', 'teleport.auxDeuxBouts').optional(),
-  }).refine((v) => !v.surLOccupant || v.auRoundSuivant, { path: ['surLOccupant'], message: '« surLOccupant » exige « auRoundSuivant » : une arrivée immédiate vise une case libre' }), { op: { label: "opération"  }, metres: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, terrain: { label: "gêné par le terrain" }, depuisLeLanceur: { label: "à cette distance du lanceur", hint: "Absent : du téléporté" }, auRoundSuivant: { label: "arrive au Round suivant" }, devie: { label: "Test de la cible adverse", hint: "Réussi, elle change sa destination de DR mètres" }, survolM: { label: "hauteur survolée (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, terrainsFermes: { label: "terrains fermés", hint: "Il n’en part ni n’y surgit, et ne traverse aucun mur", texte: { regime: "technique" } }, surLOccupant: { label: "sur qui occupe l’arrivée" }, surLesEngages: { label: "sur les ennemis Engagés" }, auxDeuxBouts: { label: "autour du départ et de l’arrivée" } }), 'declarationsDOpsRecursives', 'teleport'),
+  }).refine((v) => !v.surLOccupant || v.auRoundSuivant, { path: ['surLOccupant'], message: '« surLOccupant » exige « auRoundSuivant » : une arrivée immédiate vise une case libre' })
+    .refine((v) => !v.ensemble || v.auRoundSuivant, { path: ['ensemble'], message: '« ensemble » exige « auRoundSuivant » : le groupe se retrouve à la case où son premier est attendu' }), { op: { label: "opération"  }, metres: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, terrain: { label: "gêné par le terrain" }, depuisLeLanceur: { label: "à cette distance du lanceur", hint: "Absent : du téléporté" }, auRoundSuivant: { label: "arrive au Round suivant" }, ensemble: { label: "tout le groupe à la même case", hint: "En vue du lanceur, comptée du centre de la Zone" }, devie: { label: "Test de la cible adverse", hint: "Réussi, elle change sa destination de DR mètres" }, survolM: { label: "hauteur survolée (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, terrainsFermes: { label: "terrains fermés", hint: "Il n’en part ni n’y surgit, et ne traverse aucun mur", texte: { regime: "technique" } }, surLOccupant: { label: "sur qui occupe l’arrivée" }, surLesEngages: { label: "sur les ennemis Engagés" }, auxDeuxBouts: { label: "autour du départ et de l’arrivée" } }), 'declarationsDOpsRecursives', 'teleport'),
   /** Le Test qui ouvre au porteur son tour, l'un des `tests` au choix, ou, avec `contre`, tout acte hostile envers l'auteur de
    *  l'op (`auteur`), et de l'auteur envers lui (`lunLAutre`). Raté, `echec` s'applique au porteur, un tour perdu au sien ; sans
    *  elle, il choisit au tour entre son Action et son Mouvement, et renonce à l'acte. LDB 71 l.35 ; VDM 51 l.90, l.106 ;
