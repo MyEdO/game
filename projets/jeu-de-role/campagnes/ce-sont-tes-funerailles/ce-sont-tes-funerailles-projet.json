@@ -10925,41 +10925,53 @@
           "expr": "!cst-ute-jugee,!cst-sait-ute"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "intuition"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-ute-jugee"
+            }
            },
-           "difficulty": "intermediaire",
-           "stake": {
-            "authored": "Sentir ce qui sonne faux."
-           },
-           "chacun": "unSuffit"
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-ute-demasquee"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "intuition"
+             },
+             "difficulty": "intermediaire",
+             "stake": {
+              "authored": "Sentir ce qui sonne faux."
+             },
+             "chacun": "unSuffit"
             },
-            "speakerId": {
-             "id": "cst-ute"
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-ute-demasquee"
+              },
+              "speakerId": {
+               "id": "cst-ute"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Elle pleure bien. On en a la gorge serrée.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 17,
+               "note": "11 l.286"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Elle pleure bien. On en a la gorge serrée.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 17,
-             "note": "11 l.286"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -11202,41 +11214,53 @@
           "expr": "!cst-ute-jugee,!cst-sait-ute"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "intuition"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-ute-jugee"
+            }
            },
-           "difficulty": "intermediaire",
-           "stake": {
-            "authored": "Sentir ce qui sonne faux."
-           },
-           "chacun": "unSuffit"
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-ute-demasquee"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "intuition"
+             },
+             "difficulty": "intermediaire",
+             "stake": {
+              "authored": "Sentir ce qui sonne faux."
+             },
+             "chacun": "unSuffit"
             },
-            "speakerId": {
-             "id": "cst-ute"
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-ute-demasquee"
+              },
+              "speakerId": {
+               "id": "cst-ute"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Elle pleure bien. On en a la gorge serrée.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 17,
+               "note": "11 l.286"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Elle pleure bien. On en a la gorge serrée.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 17,
-             "note": "11 l.286"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -11458,38 +11482,50 @@
           "expr": "!cst-sait-willa,!cst-willa-jugee"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "perception"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-willa-jugee"
+            }
            },
-           "difficulty": "complexe",
-           "stake": {
-            "authored": "Voir ce que le voile ne cache pas."
-           },
-           "chacun": "unSuffit"
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-willa-mains"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "perception"
+             },
+             "difficulty": "complexe",
+             "stake": {
+              "authored": "Voir ce que le voile ne cache pas."
+             },
+             "chacun": "unSuffit"
+            },
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-willa-mains"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Des mains de petite fille, dans des gants de petite fille.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 17,
+               "note": "11 l.307"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Des mains de petite fille, dans des gants de petite fille.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 17,
-             "note": "11 l.307"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -11951,40 +11987,52 @@
           "expr": "!cst-albrecht-tente,!cst-sait-albrecht"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "charme"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-albrecht-tente"
+            }
            },
-           "difficulty": "complexe",
-           "stake": {
-            "authored": "Lui donner envie de le dire à quelqu’un."
-           }
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-albrecht-parle"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "charme"
+             },
+             "difficulty": "complexe",
+             "stake": {
+              "authored": "Lui donner envie de le dire à quelqu’un."
+             }
             },
-            "speakerId": {
-             "id": "cst-albrecht"
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-albrecht-parle"
+              },
+              "speakerId": {
+               "id": "cst-albrecht"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Il regarde ailleurs. Vous n’êtes pas de la famille non plus.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 16,
+               "note": "11 l.269"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Il regarde ailleurs. Vous n’êtes pas de la famille non plus.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 16,
-             "note": "11 l.269"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -12033,40 +12081,52 @@
           "expr": "!cst-albrecht-tente,!cst-sait-albrecht"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "charme"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-albrecht-tente"
+            }
            },
-           "difficulty": "complexe",
-           "stake": {
-            "authored": "Lui donner envie de le dire à quelqu’un."
-           }
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-albrecht-parle"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "charme"
+             },
+             "difficulty": "complexe",
+             "stake": {
+              "authored": "Lui donner envie de le dire à quelqu’un."
+             }
             },
-            "speakerId": {
-             "id": "cst-albrecht"
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-albrecht-parle"
+              },
+              "speakerId": {
+               "id": "cst-albrecht"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Il regarde ailleurs. Vous n’êtes pas de la famille non plus.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 16,
+               "note": "11 l.269"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Il regarde ailleurs. Vous n’êtes pas de la famille non plus.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 16,
-             "note": "11 l.269"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -12461,41 +12521,53 @@
           "expr": "!cst-gustav,!cst-soupcon,!cst-gustav-tente"
          },
          "flow": {
-          "kind": "test",
-          "test": {
-           "skill": {
-            "id": "intuition"
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "cst-gustav-tente"
+            }
            },
-           "difficulty": "intermediaire",
-           "stake": {
-            "authored": "Deviner quel métier regarde ainsi un cercueil."
-           },
-           "chacun": "unSuffit"
-          },
-          "reussite": {
-           "kind": "effet",
-           "effet": {
-            "type": "startDialogue",
-            "dialogue": {
-             "id": "cst-gustav-se-dit"
+           {
+            "kind": "test",
+            "test": {
+             "skill": {
+              "id": "intuition"
+             },
+             "difficulty": "intermediaire",
+             "stake": {
+              "authored": "Deviner quel métier regarde ainsi un cercueil."
+             },
+             "chacun": "unSuffit"
             },
-            "speakerId": {
-             "id": "cst-gustav"
+            "reussite": {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "cst-gustav-se-dit"
+              },
+              "speakerId": {
+               "id": "cst-gustav"
+              }
+             }
+            },
+            "echec": {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Il est venu quand même. Vous aussi. La conversation s’arrête là.",
+              "adapteDe": {
+               "book": "ce-sont-tes-funerailles",
+               "page": 16,
+               "note": "11 l.242"
+              }
+             }
             }
            }
-          },
-          "echec": {
-           "kind": "effet",
-           "effet": {
-            "type": "journal",
-            "desc": "Il est venu quand même. Vous aussi. La conversation s’arrête là.",
-            "adapteDe": {
-             "book": "ce-sont-tes-funerailles",
-             "page": 16,
-             "note": "11 l.242"
-            }
-           }
-          }
+          ]
          }
         },
         {
@@ -24891,6 +24963,9 @@
         {
          "id": "garder",
          "label": "Le garder.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -24918,14 +24993,14 @@
             }
            }
           ]
-         },
-         "next": {
-          "id": "n"
          }
         },
         {
          "id": "rendre",
          "label": "Le porter à sa veuve.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -24962,9 +25037,6 @@
             }
            }
           ]
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -24984,15 +25056,15 @@
         {
          "id": "suite",
          "label": "Garder l’adresse.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "setFlag",
            "flag": "cst-vu-schaler"
           }
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25012,6 +25084,9 @@
         {
          "id": "suite",
          "label": "S’incliner.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -25062,9 +25137,6 @@
             }
            }
           ]
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25084,6 +25156,9 @@
         {
          "id": "suite",
          "label": "Le promettre.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -25123,9 +25198,6 @@
             }
            }
           ]
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25145,15 +25217,15 @@
         {
          "id": "suite",
          "label": "Lui souhaiter une bonne nuit.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "setFlag",
            "flag": "cst-vu-erwin"
           }
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25173,15 +25245,15 @@
         {
          "id": "suite",
          "label": "Remonter la couverture.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "setFlag",
            "flag": "cst-vu-erwin"
           }
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25216,15 +25288,15 @@
           "kind": "flag",
           "expr": "cst-b-saisi"
          },
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "setFlag",
            "flag": "cst-vu-greta"
           }
-         },
-         "next": {
-          "id": "n"
          }
         },
         {
@@ -25234,15 +25306,15 @@
           "kind": "flag",
           "expr": "cst-denonce,!cst-b-saisi"
          },
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "effet",
           "effet": {
            "type": "setFlag",
            "flag": "cst-vu-greta"
           }
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]
@@ -25262,6 +25334,9 @@
         {
          "id": "suite",
          "label": "Accepter la bouteille.",
+         "next": {
+          "id": "n"
+         },
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -25282,9 +25357,6 @@
             }
            }
           ]
-         },
-         "next": {
-          "id": "n"
          }
         }
        ]

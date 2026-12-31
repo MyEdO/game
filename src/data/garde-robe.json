@@ -1987,6 +1987,19 @@
     "sommet": -9
   },
   {
+    "id": "humain-sans-tete",
+    "type": "garde-robe",
+    "label": "Cou tranché",
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 9,
+      "note": "EDSH 05 l.67 ; d’après la description : une armure, une hache, et rien au-dessus du col"
+    },
+    "kind": "tete",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 40\"><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H5C4,7.6 3.6,5.6 3.7,3.4Z\" fill=\"var(--peau, #d9a98a)\"/><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H-1.6C-1.9,7.8 -1.9,5.8 -1.7,4.6Z\" fill=\"var(--peau-ombre, #987661)\"/><path d=\"M-3.5,3.4C-3.4,5.6 -3.8,7.6 -4.8,10H5C4,7.6 3.6,5.6 3.7,3.4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><ellipse cx=\".1\" cy=\"3.4\" rx=\"3.6\" ry=\"1.35\" fill=\"#5e1a16\" stroke=\"#15100c\" stroke-width=\".8\"/><ellipse cx=\".1\" cy=\"3.6\" rx=\"2.5\" ry=\".8\" fill=\"#3a0f0d\"/><ellipse cx=\".3\" cy=\"3.4\" rx=\"1.05\" ry=\".48\" fill=\"#e6dfc6\" stroke=\"#15100c\" stroke-width=\".3\"/><path d=\"M-2.4,4.6l-.1,1.5M1.5,4.9l.1,2.1M2.7,4.4v1.1\" fill=\"none\" stroke=\"#5e1a16\" stroke-width=\".55\" stroke-linecap=\"round\"/></svg>",
+    "sommet": 0
+  },
+  {
     "id": "halfling",
     "type": "garde-robe",
     "label": "Tête de halfling",
@@ -19345,6 +19358,51 @@
     }
   },
   {
+    "id": "armure-du-cavalier-sans-tete",
+    "type": "garde-robe",
+    "label": "Armure du cavalier sans tête",
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 9,
+      "note": "EDSH 05 l.67 ; sans illustration, d’après la description : armure noire et lugubre, rien au-dessus du col, une hache de bourreau"
+    },
+    "kind": "tenue",
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-noir"
+      },
+      "vet2": {
+        "id": "tissu-anthracite"
+      },
+      "metal": {
+        "id": "fer-sombre"
+      }
+    },
+    "variantesPieces": {
+      "plastron": {
+        "id": "plastron-en-plates"
+      },
+      "tassettes": {
+        "id": "tassettes-en-plates"
+      },
+      "brassards": {
+        "id": "brassards-d-acier"
+      },
+      "bottes": {
+        "id": "grevieres"
+      },
+      "cape": {
+        "id": "cape-en-lambeaux"
+      }
+    },
+    "arme": {
+      "id": "grande_hache"
+    },
+    "masque": [
+      "casque"
+    ]
+  },
+  {
     "id": "armure-de-demon-majeur",
     "type": "garde-robe",
     "label": "Armure de démon majeur",
@@ -25683,6 +25741,27 @@
       "cape",
       "trophees-de-cranes",
       "col-de-fourrure"
+    ]
+  },
+  {
+    "id": "tenue-armure-du-cavalier-sans-tete",
+    "type": "garde-robe",
+    "label": "Armure du cavalier sans tête",
+    "kind": "ensemble",
+    "habille": {
+      "id": "armure-du-cavalier-sans-tete",
+      "type": "tenue"
+    },
+    "pieces": [
+      "plastron",
+      "epaulieres",
+      "brassards",
+      "tassettes",
+      "haut-de-chausses",
+      "bottes",
+      "gants",
+      "ceinture",
+      "cape"
     ]
   },
   {
