@@ -563,9 +563,9 @@ export const flowTestAJeteurSchema = testDeDonnee(
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
- *  branche portée par lui, ou tous encore, la branche jouée au DR du nombre de réussites. EDOC 054 l.48 ;
- *  Lustria 83 l.114-127 ; LSS 35 l.77 */
-const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
+ *  branche portée par lui, ou tous encore, la branche jouée au DR du nombre de réussites ; ou le seul qui a le moins de
+ *  chances le fait pour tous. EDOC 054 l.48 ; Lustria 83 l.114-127 ; LSS 35 l.77 ; EDO, page 103 */
+const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites', lePlusFaible: 'fait pour tous par le moins doué' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
 /** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */

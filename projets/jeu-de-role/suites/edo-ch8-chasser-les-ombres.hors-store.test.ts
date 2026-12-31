@@ -138,7 +138,7 @@ describe('la place des Dieux et la Fosse (EDO, pages 82 et 83)', () => {
   });
 });
 
-describe('le Fort (EDO 58 l.307-321, EDO, page 103)', () => {
+describe('le Fort (EDO 58 l.307-321, EDO, page 102)', () => {
   it('la cellule a une dalle, et la dalle mène aux égouts', () => {
     enquete(FORT, 3, 22, { 'edo-ch8-recherche': true });
     aller(20, 9); expect([dialogue(), su('en-cellule')]).toEqual(['edo-ch8-cellule', true]);

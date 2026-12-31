@@ -113,7 +113,7 @@ describe('les neuf (EDO, pages 83 et 84)', () => {
   it('battu, on se réveille assis ; le quatrième jour, on se réveille dans la Bögen, la bourse vide', () => {
     enquete(PLACE, 2, 22); aller(16, 18); if (dialogue() !== 'edo-ch8-message') { ferme(); aller(17, 19); }
     repondre('frapper'); tomber(); expect([dialogue(), get().party.every((h) => h.wounds.current > 0)]).toEqual(['edo-ch8-lecon', true]);
-    enquete(PLACE, 4, 14, { 'edo-ch8-suivis': true, 'edo-ch8-accules': true }); aller(16, 18); expect(dialogue()).toBe('edo-ch8-accules');
+    enquete(PLACE, 4, 14, { 'edo-ch8-suivis': true, 'edo-ch8-accules': true, 'edo-ch9-visite': true }); aller(16, 18); expect(dialogue()).toBe('edo-ch8-accules');
     repondre('battre'); tomber(); const bourse = sous(); unPas(); expect([ou(), dialogue(), bourse]).toEqual([OSTENDAMM, 'edo-ch8-a-la-riviere', 0]);
   });
 });

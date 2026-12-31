@@ -36,11 +36,14 @@ const moraleALaBlessureSchema = nommerChamps(z.strictObject({ difficulty: diffic
 /** La morale que le texte d'une rencontre chiffre, qui remplace les règles optionnelles `deroute-*` : le seuil du premier
  *  Test de Commandement et sa Difficulté, le seuil de la fuite sans Test (absent, aucune), et, la coque de la bande au
  *  contact d'une coque adverse, sa morale à l'abordage ; à la première Blessure de chacun de ses hommes, l'État que leur
- *  vaut son échec. MSRC 43 l.72-74 ; EDO 36 l.27 */
+ *  vaut son échec. `skill` : ce que teste le meilleur de la bande au lieu du Commandement de son chef ; `pertesParCran` : le nombre de
+ *  pertes qui durcit ce Test d'un rang. MSRC 43 l.72-74 ; EDO 36 l.27 ; EDO, page 106 */
 export const moraleDeRencontreSchema = nommerChamps(z.strictObject({
   premierTest: pourcentageSchema,
   difficulty: difficultySchema,
+  skill: ref('skill').optional(),
+  pertesParCran: z.number().int().min(1).optional(),
   fuite: pourcentageSchema.optional(),
   abordage: moraleALAbordageSchema.optional(),
   aLaBlessure: moraleALaBlessureSchema.optional(),
-}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulty: { label: 'Difficulté du Test' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' }, aLaBlessure: { label: 'à la blessure de l’un d’eux' } });
+}), { premierTest: { label: 'premier Test à ce pourcentage de pertes' }, difficulty: { label: 'Difficulté du Test' }, skill: { label: 'Compétence testée', hint: 'Absente : le Commandement du chef' }, pertesParCran: { label: 'un rang plus dur toutes les', hint: 'En pertes ; absent : la Difficulté ne change pas' }, fuite: { label: 'fuite à ce pourcentage de pertes' }, abordage: { label: 'à l’abordage' }, aLaBlessure: { label: 'à la blessure de l’un d’eux' } });

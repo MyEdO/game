@@ -20,7 +20,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { rule } from '../engine/policy';
 import { isPsychImmune } from '../engine/psychology';
 import { adverseAuGroupe, bandeDe, campOf, type Camp } from '../engine/relations';
-import type { Combatant, Difficulty } from '../engine/types';
+import { type Combatant, type Difficulty, durcir } from '../engine/types';
 import { flowStakeRef } from '../data';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -84,12 +84,12 @@ const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
   [s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.slice(c.cursor).some((e) => e.kind === DEROUTE && e.meta?.bande === camp));
 
 /** Le chef de la bande parmi ses membres debout, un franc-tireur seulement s'ils le sont tous (`francTireur`) : le meneur pour
- *  le groupe, sinon le premier au meilleur Commandement. MyEdO/game#5215 */
-export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes: Combatant[]): Combatant | undefined {
+ *  le groupe, sinon le premier au meilleur Commandement, ou au meilleur `test`. MyEdO/game#5215 */
+export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes: Combatant[], test: RollRequest['test'] = COMMANDEMENT): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
   const siens = aptes.filter((c) => !francTireur(c, catalogueDu(s)));
   const membres = siens.length ? siens : aptes;
-  const enTete = meneur && membres.some((c) => c.id === meneur.id) ? meneur.id : testeurPrevu({ membres, sansSoutien: true }, COMMANDEMENT)?.id;
+  const enTete = meneur && membres.some((c) => c.id === meneur.id) ? meneur.id : testeurPrevu({ membres, sansSoutien: true }, test)?.id;
   return membres.find((c) => c.id === enTete);
 }
 
@@ -104,11 +104,11 @@ function fuir(membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
 /** Le membre que la pesée compte : tel qu'avant le coup que son Destin peut encore éviter. LDB 17 l.29-32 */
 const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, c.id) ?? c;
 
-/** Le chef `chef` de la bande `meta.bande` teste son Commandement ; sous `meta.etatDeLEchec`, son échec le donne à ses hommes au lieu de
+/** Le chef `chef` de la bande `meta.bande` teste son Commandement, ou `test` ; sous `meta.etatDeLEchec`, son échec le donne à ses hommes au lieu de
  *  les faire fuir. MSRC 43 l.72 ; EDO 36 l.27 */
-function testerLeChef(get: Get, set: Set, battle: BattleState, chef: Combatant, debout: Combatant[], meta: { bande: Camp; etatDeLEchec?: string }, difficulty: Difficulty): void {
+function testerLeChef(get: Get, set: Set, battle: BattleState, chef: Combatant, debout: Combatant[], meta: { bande: Camp; etatDeLEchec?: string }, difficulty: Difficulty, test: RollRequest['test'] = COMMANDEMENT): void {
   pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...COMMANDEMENT, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty,
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...test, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty,
     label: t('deroute.test'), meta, stake: meta.etatDeLEchec === undefined ? flowStakeRef('deroute-test')
       : flowStakeRef('deroute-blessure', { values: { etat: garanti(entreeDe('etats', meta.etatDeLEchec, get().catalogue), meta.etatDeLEchec, 'État de la bande').label } }),
   }));
@@ -147,8 +147,10 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   if (morale.fuite !== undefined && peses.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(membres, camp, cat);
   const pertes = peses.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
-  const chef = chefDe(get(), camp, debout);
-  if (chef) testerLeChef(get, set, battle, chef, debout, { bande: camp }, abordage?.difficulty ?? morale.difficulty);
+  const test = morale.skill ? { skill: morale.skill } : COMMANDEMENT;
+  const chef = chefDe(get(), camp, debout, test);
+  const crans = morale.pertesParCran ? Math.floor(pertes / morale.pertesParCran) : 0;
+  if (chef) testerLeChef(get, set, battle, chef, debout, { bande: camp }, durcir(abordage?.difficulty ?? morale.difficulty, crans), test);
   return [];
 }
 

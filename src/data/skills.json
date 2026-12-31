@@ -131,6 +131,15 @@
           "page": 66,
           "note": "HEPG 28 l.29"
         }
+      },
+      {
+        "id": "dramaturgie",
+        "label": "Dramaturgie",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 112,
+          "note": "EDO 71 l.70"
+        }
       }
     ],
     "descRef": {

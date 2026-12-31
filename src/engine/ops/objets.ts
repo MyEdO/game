@@ -40,6 +40,7 @@ import {
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
+import { aRetenir, bourseARetenir } from '../items/saisie';
 import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -76,6 +77,9 @@ import { effectiveSize } from '../size';
 import { objetsAuMonde } from '../capabilities';
 import { refusDOter } from '../items/mecanisme';
 import { applyActiveEffect } from '../effetsActifs';
+import { removeActiveEffects } from '../conditions';
+import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { effetDurableSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { postesDeLaFamille } from '../coque';
 import { slBonus } from '../formule';
 import { type ChampDuGrimoire, ecrireLeGrimoire } from '../grimoire';
@@ -302,13 +306,18 @@ export const OPS_DES_OBJETS = {
   },
   confisquer: (o, { target, ctx, cat, source, sortie, emettre }) => {
     const objets = o.tout ? objetsAuMonde(target).filter((i) => i.money === undefined && !refusDOter(i, cat)) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
-    const retenus = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map((i) => ({ ...structuredClone(i), equipped: false, inside: undefined })) : [];
+    const magiques = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map(aRetenir) : [];
+    const depot = o.enDepot ? [...objets.map(aRetenir), ...bourseARetenir(target)] : [];
     const bourse = bourseBrass(target);
     if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
     retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
     // LDB 40 l.78
-    if (retenus.length) {
-      applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: retenus.length }, objetsRetenus: retenus, ...(source ? { source } : {}) }, sortie, cat);
+    if (magiques.length) {
+      applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: magiques.length }, objetsRetenus: magiques, ...(source ? { source } : {}) }, sortie, cat);
+    }
+    if (depot.length) {
+      const dejaSaisi = removeActiveEffects(target, (e) => e.effectId === 'affaires-saisies', [], cat).flatMap((e) => e.objetsRetenus ?? []);
+      applyActiveEffect(target, { label: libelleDeValeur(effetDurableSchema, 'affaires-saisies'), bonus: 0, duration: { scale: 'permanent' }, effectId: 'affaires-saisies', objetsRetenus: [...dejaSaisi, ...depot] }, sortie, cat);
     }
   },
   // LDB 40 l.85

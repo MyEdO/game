@@ -10,14 +10,13 @@ import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { traitOctroye, traitsPsyAuChoix } from '../psych/opsPsy';
 import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
-import { faitDePossession, nomDeSource, objetPossede } from '../faits';
+import { nomDeSource } from '../faits';
 import { slBonus } from '../formule';
 import { corruptionEaseSteps, easeExposure, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import { entreeDeJalon } from '../journal';
 import { nomDe } from '../nom';
-import { recevoirLObjet } from '../items/reception';
-import { unitesDeLObjet } from '../items/inventaire';
+import { rendreLesRetenus } from '../items/saisie';
 import { deitySkills, priestCult } from '../magic';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
@@ -192,13 +191,13 @@ export const OPS_DE_L_ESPRIT = {
     sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
   },
   // LDB 40 l.75-85
-  penitenceAchevee: (o, { target, cat, emettre, appliquer, absorber }) => {
+  penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {
     if (!effetsAPenitence(target).length) return;
     const rendus = effetsAPenitence(target).flatMap((e) => e.objetsRetenus?.splice(0, 1) ?? []);
     appliquer(o);
     const { journal } = acheverUnePenitence(target, cat);
     absorber(journal);
-    for (const it of rendus) emettre(target, faitDePossession(target, objetPossede(recevoirLObjet(target, it, cat), cat), unitesDeLObjet(it)));
+    rendreLesRetenus(target, rendus, ctx.idNeuf, cat, emettre);
   },
   deityBan: (o, { target, ctx, cat, ref, sujets, sortie, appliquer }) => {
     const dieu = ctx.divinite ?? priestCult(ref, cat);

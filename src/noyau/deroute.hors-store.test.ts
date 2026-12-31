@@ -91,9 +91,9 @@ const etapeDeDeroute = (banc: Banc): CascadeStep | undefined =>
   [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants.slice(c.cursor) ?? []).find((e) => e.kind === 'deroute');
 
 /** Joue au dé `de` le Test de déroute ouvert, qui doit être Facile. */
-function jouerLaDeroute(banc: Banc, de: number): CascadeStep {
+function jouerLaDeroute(banc: Banc, de: number, jet: { difficulty: string; skill: string } = { difficulty: 'facile', skill: 'commandement' }): CascadeStep {
   const etape = etapeDeDeroute(banc)!;
-  expect(etape).toMatchObject({ difficulty: 'facile', teste: { skill: { id: 'commandement' } } });
+  expect(etape).toMatchObject({ difficulty: jet.difficulty, teste: { skill: { id: jet.skill } } });
   if (!etape.result) banc.getState().jetLancer('cascade', etape.id);
   banc.getState().jetImposerLeResultat('cascade', de, etape.id);
   banc.getState().jetValider('cascade');
@@ -198,6 +198,22 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual([ids[0], ids[1]]);
+  });
+});
+
+describe('la morale qui teste le Calme (`skill`, `pertesParCran` ; EDO, page 106)', () => {
+  it('à chaque perte, le plus calme teste, un rang plus dur toutes les deux pertes ; le premier échec les fait tous fuir', () => {
+    const scene = testScene();
+    const deroute = { premierTest: 0, difficulty: 'tresFacile', skill: { id: 'calme' }, pertesParCran: 2 } as const;
+    const banc = rencontre({}, undefined, { ...scene, encounters: scene.encounters!.map((e) => ({ ...e, deroute })) } as typeof scene);
+    const ids = mutants(banc);
+    combattant(banc, ids[2]!).skills.push({ id: 'calme', characteristic: 'force-mentale', advances: 40 });
+    abattre(banc, ids[0]!);
+    expect(jouerLaDeroute(banc, 1, { difficulty: 'tresFacile', skill: 'calme' }).actorId).toBe(ids[2]);
+    expect(fuyards(banc)).toEqual([]);
+    abattre(banc, ids[1]!);
+    expect(jouerLaDeroute(banc, 100, { difficulty: 'facile', skill: 'calme' }).actorId).toBe(ids[2]);
+    expect(fuyards(banc)).toContain(ids[2]);
   });
 });
 

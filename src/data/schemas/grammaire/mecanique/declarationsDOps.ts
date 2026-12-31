@@ -1124,11 +1124,13 @@ export const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, pour: { label: "Taille", hint: "Absente : celle du porteur" }, armures: { label: "ses armures", hint: "Chaque armure du porteur qui n’est pas à sa Taille, au lieu de l’objet en jeu" }, remove: { label: "Qualités retirées", texte: { regime: "technique" } },
   }),
   /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`) ;
-   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée.
+   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée ;
+   *  `enDepot` : tout est retenu sous l'effet durable `affaires-saisies`, rendu quand il se lève.
    *  DSLF 085 l.9 ; DSLF 090 l.33 ; LDB 40 l.78 */
-  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional() })
-    .refine((o) => !o.magiquesParPenitence || !!o.tout, { path: ['magiquesParPenitence'], message: '`magiquesParPenitence` rend ce que `tout` a pris.' }),
-  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" } }),
+  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional(), enDepot: z.literal(true).optional() })
+    .refine((o) => !(o.magiquesParPenitence || o.enDepot) || !!o.tout, { path: ['tout'], message: '`magiquesParPenitence` et `enDepot` rendent ce que `tout` a pris.' })
+    .refine((o) => !o.magiquesParPenitence || !o.enDepot, { path: ['enDepot'], message: 'Des biens reviennent par Pénitence ou d’un dépôt, pas des deux.' }),
+  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" }, enDepot: { label: "gardés, à rendre", hint: "Lever l’effet « Affaires saisies » les rend" } }),
   /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`, écrit par `flowDeLActivite`), sinon celui qu'elle choisit (`OpAChoix`), part contre
    *  `pct` pour cent de sa valeur (`valeurDeLObjet`). `unSeulAchat` : d'une pile, un seul de ses achats. `clientele` : des seuls objets qui ont la leur,
    *  là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 ; CRB 047 l.29 */

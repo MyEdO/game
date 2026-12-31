@@ -2068,5 +2068,15 @@
       "page": 99,
       "note": "EDO 61 l.116"
     }
+  },
+  {
+    "id": "ceux-qui-desobeissent",
+    "type": "groups",
+    "label": "Ceux qui désobéissent",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 112,
+      "note": "EDO 71 l.50"
+    }
   }
 ]

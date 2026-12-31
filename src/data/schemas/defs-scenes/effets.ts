@@ -466,7 +466,13 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
   label: z.string(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  difficulty: difficultySchema.optional(),
+  echec: executeesDe().optional(),
+}), {
+  type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
+  target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
+  difficulty: { label: "Difficulté du Test", hint: "Absente : celle de la règle" }, echec: { label: "à qui échoue, en plus" },
+});
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
  *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */

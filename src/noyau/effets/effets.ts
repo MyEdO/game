@@ -159,6 +159,7 @@ import {
   metaDeBranche,
   ouvrirLeTestDeLInterlocuteur,
   ouvrirLeTestDeChacun,
+  leMoinsDoue,
   ouvrirLeTestOppose,
   testeursAdmis,
   ouvrirLeTestDuFlow,
@@ -465,7 +466,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const hais = haisDeLInterlocuteur(get());
         const groupe = groupeDuFlow().filter((h) => !hais.has(h.id));
         const cc = ccDuFlow();
-        const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : groupe;
+        const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : node.test.chacun === 'lePlusFaible' ? leMoinsDoue(get(), groupe, node.test, cc) : groupe;
         // LDB 09 l.30 ; CRB 020 l.17
         if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
         return ouvrir(() => (node.test.opposed ? ouvrirLeTestOppose(get, set, node, label, cc, capables, porteur) : ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur)), after, after);
@@ -1151,7 +1152,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
       // silencieux. Frénésie s'octroie déjà via `ops`/`grantPsychTrait` (capacité, pas une affliction testée).
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      openScriptedPsych(env.get, env.set, e.kind, Math.max(1, e.indice ?? 1), e.label || t('eff.sceneDePsychologie'), heroes);
+      openScriptedPsych(env.get, env.set, e.kind, Math.max(1, e.indice ?? 1), e.label || t('eff.sceneDePsychologie'), heroes, { difficulty: e.difficulty, echec: e.echec });
     },
   },
   corruptionExposure: {

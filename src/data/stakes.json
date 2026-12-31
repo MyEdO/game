@@ -3640,10 +3640,6 @@
     "cascade": "flux",
     "template": "Échec : la bande prend la fuite et perd le combat.",
     "form": "descripteur",
-    "rule": {
-      "id": "commandement",
-      "type": "skill"
-    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 83,

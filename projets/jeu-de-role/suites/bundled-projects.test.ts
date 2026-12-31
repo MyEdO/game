@@ -149,7 +149,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /**
    * EFFETS DE CAMPAGNE, relus par glob — chacun est une RÉFÉRENCE, jamais une valeur devinée :
-   * l'op `jauge` un facteur, jamais une variation brute,
+   * l'op `jauge` un facteur ou un score atteint, jamais une variation brute,
    * `setVessel` un véhicule du catalogue et un roster de rôles réels en effectif non nul,
    * `setObjective` un id d'objectif non vide (la pile est keyée par id STABLE).
    */
@@ -158,7 +158,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     const fautifs: string[] = [];
     for (const { sceneId, eff } of effetsDuProjet(doc)) {
       if (eff.type === 'ops') {
-        for (const o of eff.ops) if (o.op === 'jauge' && !('facteur' in o && o.facteur)) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
+        for (const o of eff.ops) if (o.op === 'jauge' && o.delta !== undefined) fautifs.push(`${sceneId} : op jauge « ${o.jauge.id} » sans facteur`);
       }
       if (eff.type === 'setVessel') {
         if (!findVehicleById(eff.navire.id)) fautifs.push(`${sceneId} : setVessel « ${eff.navire.id} » absent de vehicles.json`);
