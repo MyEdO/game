@@ -18,7 +18,7 @@ import { nouvellesEntrees, ouvrirAuGroupe } from '../hote/partie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resetData, setDataset } from '../data/overrides';
+import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
@@ -157,7 +157,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
-    setDataset('reglesOptionnelles', [...collectionDuCatalogue('reglesOptionnelles', catalogueDuProcessus()), REGLE_DE_FIXTURE]);
+    setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
     const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: !regle.default } }) });
     try {
@@ -211,7 +211,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('les résolveurs narratifs sans catalogue suivent les écritures au seam', () => {
-    const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
+    const original = [...datasetArray('trappings')];
     onTestFinished(() => setDataset('trappings', original));
 
     const id = 'objet-prive-du-repli-narratif';
@@ -242,7 +242,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('chaque partie garde ses règles maison dans son catalogue, à travers suspension et rebranchement', () => {
-    setDataset('reglesOptionnelles', [...collectionDuCatalogue('reglesOptionnelles', catalogueDuProcessus()), REGLE_DE_FIXTURE]);
+    setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
     const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: valeur } }) });

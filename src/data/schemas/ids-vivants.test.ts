@@ -8,9 +8,8 @@
  * `validateDataset` (la porte que `CodexEdit.save` emprunte), sur `props.json` qui référence une
  * matière par `idDe('material', 'prop')` — donc par la SOUS-LISTE discriminée, le cas le plus étroit.
  */
-import { collectionDuCatalogue } from './catalogue/catalogue';
 import { describe, it, expect, afterEach } from 'vitest';
-import { setDataset } from '../overrides';
+import { datasetArray, setDataset } from '../overrides';
 import { validateDataset } from './validate';
 import { props } from '../index';
 import { catalogueDuProcessus } from '../catalogueDuProcessus';
@@ -25,7 +24,7 @@ const NEUVE = {
   metalness: 0,
 } as const;
 
-const AVANT = collectionDuCatalogue('materials', catalogueDuProcessus()).slice();
+const AVANT = datasetArray('materials').slice();
 afterEach(() => { setDataset('materials', AVANT as never); });
 
 /** Le document `props.json` réel, dont la 1ʳᵉ primitive volumique référence la matière `id`. */

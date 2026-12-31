@@ -2,11 +2,9 @@
  * `attrMod` de Blessures d'un Trait du statbloc (`statblockToCombatant`) : un B explicite est réputé final,
  * Traits compris (LDB 77 l.89-93 ; #1463) ; sans B, la formule reçoit l'`attrMod` dès le spawn.
  */
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { describe, it, expect, afterEach } from 'vitest';
 import { statblockToCombatant } from './spawn';
-import { resetData, setDataset } from '../../data/overrides';
+import { datasetArray, resetData, setDataset } from '../../data/overrides';
 import { sourceDeLaGraine } from '../rollSeam';
 
 const TRAIT = 'trait-de-test';
@@ -15,7 +13,7 @@ afterEach(() => resetData());
 
 /** Pose au catalogue un Trait fabriqué qui porte « +3 Blessures », par le seam `setDataset`. */
 const poserLeTrait = () =>
-  setDataset('traits', [...collectionDuCatalogue('traits', catalogueDuProcessus()), { id: TRAIT, label: 'Trait de test', passive: [{ op: 'attrMod', attr: 'wounds', mod: 3 }] }] as never);
+  setDataset('traits', [...datasetArray('traits'), { id: TRAIT, label: 'Trait de test', passive: [{ op: 'attrMod', attr: 'wounds', mod: 3 }] }] as never);
 
 const statbloc = (B?: number, avecTrait = true) => ({
   type: 'statblock' as const,

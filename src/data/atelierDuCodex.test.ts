@@ -6,7 +6,6 @@
  * Le dataset se pose et se restaure par son seam (`setDataset`, `resetData`).
  */
 import { deDeLaTable } from './deDeLaTable.testkit';
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { enregistrerEntree, supprimerEntree, type Enregistrement } from './atelierDuCodex';
 import { ancetreDeSonDe, designations, entreesDeLaCategorie, validateEntry, type EcritureDEnTete, type PaquetLu } from './schemas/catalogue/atelier';
@@ -20,7 +19,7 @@ import { suivreLeChemin } from './schemas/grammaire/cle-d-espace';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
-import { champDEnTete, resetData, setDataset } from './overrides';
+import { datasetArray, champDEnTete, resetData, setDataset } from './overrides';
 import { CATEGORY_DATASET_DERIVE } from './schemas/exposition-derivee';
 import { effectTableDie, findEffectTableById } from './schemas/catalogue/effectTables';
 import { levelsForCareer } from './schemas/catalogue/porteurs';
@@ -51,7 +50,7 @@ const confirmee = (issue: Enregistrement): Enregistrement => {
   if (issue.ok) issue.poserALaBaseVivante();
   return issue;
 };
-const traits = () => collectionDuCatalogue('traits', catalogueDuProcessus());
+const traits = () => datasetArray('traits');
 let avant = traits().slice();
 beforeEach(() => { avant = traits().slice(); });
 afterEach(() => { setDataset('traits', avant); });
@@ -194,8 +193,8 @@ describe('enregistrerEntree — une référence morte d’un champ typé est ref
   });
 
   it('une dotation de POSSESSION `{ id, type }` d’un véhicule inconnu', () => {
-    const marchand = collectionDuCatalogue('careerLevels', catalogueDuProcessus()).findIndex((e) => e.id === 'marchand-1');
-    const entree = collectionDuCatalogue('careerLevels', catalogueDuProcessus())[marchand];
+    const marchand = datasetArray('careerLevels').findIndex((e) => e.id === 'marchand-1');
+    const entree = datasetArray('careerLevels')[marchand];
     const trappings = entree.trappings.map((t) => ('type' in t && t.type === 'vehicle' ? { ...t, id: 'vehicule-fantome' } : t));
     const issue = enregistrer('careerLevels', { ...entree, trappings }, marchand);
     expect(issue.ok).toBe(false);
@@ -207,7 +206,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
   afterEach(() => resetData());
 
   it('refuse une Espèce qui rend ambigu le tableau de ses Races', () => {
-    const especes = collectionDuCatalogue('species', catalogueDuProcessus());
+    const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
     const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar.id));
@@ -247,7 +246,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
       diagnostic: 'plusieurs rangées pour la race « nain »',
     },
   ])('$cas', ({ id, modification, diagnostic }) => {
-    const especes = collectionDuCatalogue('species', catalogueDuProcessus());
+    const especes = datasetArray('species');
     const index = especes.findIndex((e) => e.id === id);
     const espece = especes[index];
     const table = randomSpeciesTable();
@@ -266,7 +265,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
   });
 
   it('refuse une Carrière créée sans aucun Niveau (LDB 07 l.26)', () => {
-    const carrieres = collectionDuCatalogue('careers', catalogueDuProcessus());
+    const carrieres = datasetArray('careers');
     const existantes = carrieres.slice();
     const id = 'carriere-sans-niveau';
     expect(entreeDe('careers', id, catalogueDuProcessus())).toBeUndefined();
@@ -300,7 +299,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
   ];
 
   it.each(mutationsDeCargaison)('refuse une cargaison $cas', ({ modifier, message }) => {
-    const cargaisons = collectionDuCatalogue('cargoes', catalogueDuProcessus());
+    const cargaisons = datasetArray('cargoes');
     const index = cargaisons.findIndex((c) => c.id === 'cereales');
     const cereales = cargaisons[index];
     const de = deSelonLaPlage((min) => min);
@@ -320,7 +319,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
   });
 
   it('accepte la Carrière valide avec ses Niveaux, que la pose publie', () => {
-    const carriere = collectionDuCatalogue('careers', catalogueDuProcessus())[0];
+    const carriere = datasetArray('careers')[0];
     const label = 'Libellé de Carrière édité';
     const issue = enregistrer('careers', { ...carriere, label }, 0);
 
@@ -339,7 +338,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
 
 describe('enregistrerEntree — écritures d’en-tête de la table (#1667)', () => {
   afterEach(() => resetData());
-  const rangees = () => collectionDuCatalogue('drunkenness', catalogueDuProcessus());
+  const rangees = () => datasetArray('drunkenness');
   const de = (valeur: DiceSpec) => [{ ancetre: '', champ: 'die', valeur }];
 
   it('le dé posé s’écrit avec l’entrée, et la forme disque le porte', () => {
@@ -387,7 +386,7 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   afterEach(() => resetData());
 
   it('table d’effets : le dé et une rangée édités changent ce que tire le lecteur', () => {
-    const tables = collectionDuCatalogue('effectTables', catalogueDuProcessus());
+    const tables = datasetArray('effectTables');
     const index = tables.findIndex((t) => t.id === 'allure-demoniaque-nurgle');
     const table = tables[index];
     expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle', catalogueDuProcessus()).entries, 10).label).toBe(table.entries[9].label);
@@ -398,8 +397,8 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   });
 
   it('Imparfaites : une rangée, puis le dé d’une table, édités changent ce que tire le lecteur', () => {
-    const index = collectionDuCatalogue('imparfaites', catalogueDuProcessus()).findIndex((t) => t.id === 'miscast-mineure-vdm');
-    const table = collectionDuCatalogue('imparfaites', catalogueDuProcessus())[index];
+    const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
+    const table = datasetArray('imparfaites')[index];
     // Lecture AVANT l'édition : le lecteur mémoïsé est construit, l'édition doit l'invalider.
     expect(miscastRowAt(table.id, 1, catalogueDuProcessus()).label).toBe(table.entries[0].label);
     const editee = { ...table, entries: table.entries.map((r, i) => (i === 0 ? { ...r, label: 'Contrecoup édité' } : r)) };
@@ -410,8 +409,8 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   });
 
   it('Imparfaites : gravité et remplacement s’éditent ; ce que le schéma refuse, l’Atelier le refuse', () => {
-    const index = collectionDuCatalogue('imparfaites', catalogueDuProcessus()).findIndex((t) => t.id === 'miscast-mineure-vdm');
-    const table = collectionDuCatalogue('imparfaites', catalogueDuProcessus())[index];
+    const index = datasetArray('imparfaites').findIndex((t) => t.id === 'miscast-mineure-vdm');
+    const table = datasetArray('imparfaites')[index];
     expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure');
     const avec = (tables: string[]) => ({ ...table, gravite: 'mineure', remplace: { tables, when: { ...table.remplace!.when, value: false } } });
     for (const [tables, motif] of [[['table-inconnue'], 'table-inconnue'], [['miscast-colere'], 'ne se remplace pas']] as const) {
@@ -419,14 +418,14 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
       expect(refus.ok, motif).toBe(false);
       expect(JSON.stringify(refus)).toContain(motif);
     }
-    expect(collectionDuCatalogue('imparfaites', catalogueDuProcessus())[index]).toBe(table);
+    expect(datasetArray('imparfaites')[index]).toBe(table);
     expect(confirmee(enregistrer('imparfaites', avec(['miscast-mineure']), index)).ok).toBe(true);
-    expect(collectionDuCatalogue('imparfaites', catalogueDuProcessus())[index].gravite).toBe('mineure');
+    expect(datasetArray('imparfaites')[index].gravite).toBe('mineure');
     expect(miscastTableId('mineure', catalogueDuProcessus())).toBe('miscast-mineure-vdm');
   });
 
   it('Dispersion : le dé édité est celui que tire le lecteur', () => {
-    const rangees = collectionDuCatalogue('dispersion', catalogueDuProcessus());
+    const rangees = datasetArray('dispersion');
     setDataset('dispersion', rangees.filter((r) => r.max <= 8));
     expect(confirmee(enregistrer('dispersion', rangees[0], 0, [{ ancetre: ancetreDeSonDe('dispersion', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 8 } }])).ok).toBe(true);
     expect(deDeDispersion()).toMatchObject({ n: 1, sides: 8 });
@@ -435,11 +434,11 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
   });
 
   it('Capricieux et Réaction au Statut : le dé édité est celui que tire le lecteur', () => {
-    const capricieux = collectionDuCatalogue('tableauCapricieux', catalogueDuProcessus());
+    const capricieux = datasetArray('tableauCapricieux');
     setDataset('tableauCapricieux', capricieux.filter((r) => r.max <= 3));
     expect(confirmee(enregistrer('tableauCapricieux', capricieux[0], 0, [{ ancetre: ancetreDeSonDe('tableauCapricieux', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 3 } }])).ok).toBe(true);
     expect(deDuCapricieux(catalogueDuProcessus())).toMatchObject({ n: 1, sides: 3 });
-    const reaction = collectionDuCatalogue('reactionAuStatut', catalogueDuProcessus());
+    const reaction = datasetArray('reactionAuStatut');
     setDataset('reactionAuStatut', reaction.filter((r) => r.max <= 2));
     expect(confirmee(enregistrer('reactionAuStatut', reaction[0], 0, [{ ancetre: ancetreDeSonDe('reactionAuStatut', bibliothequeDe(catalogueDuProcessus()))!, champ: 'die', valeur: { n: 1, sides: 2 } }])).ok).toBe(true);
     expect(deDeReactionAuStatut(catalogueDuProcessus())).toMatchObject({ n: 1, sides: 2 });
@@ -466,8 +465,8 @@ describe('mutationTables — références et couverture dans la transaction de l
     const mutations = [premierId, secondId].map((id) => ({
       id, type: 'mutations' as const, label: id, maison: 'Mutation de test', source: { book: 'livre-de-base', page: 1 }, desc: 'Mutation de test.', kind: 'physique' as const,
     }));
-    setDataset('mutations', [...collectionDuCatalogue('mutations', catalogueDuProcessus()), ...mutations]);
-    setDataset('mutationTables', [...collectionDuCatalogue('mutationTables', catalogueDuProcessus()), { ...table, entries: rangs.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(r))) }]);
+    setDataset('mutations', [...datasetArray('mutations'), ...mutations]);
+    setDataset('mutationTables', [...datasetArray('mutationTables'), { ...table, entries: rangs.map((r) => jugerSousCatalogue(catalogueDuProcessus(), () => rangee.parse(r))) }]);
   });
   afterEach(() => resetData());
 
@@ -478,45 +477,45 @@ describe('mutationTables — références et couverture dans la transaction de l
     ['un chevauchement entre deux rangées', [rangs[0], { ...rangs[1], min: 10 }], /commence à 10 au lieu de 11/],
     ['deux bornes fractionnaires consécutives', [{ ...rangs[0], max: 9.5 }, { ...rangs[1], min: 10.5 }], /entier attendu/],
   ] as const)('refuse %s au schéma et restaure l’entrée', (_cas, entries, erreur) => {
-    const index = collectionDuCatalogue('mutationTables', catalogueDuProcessus()).length - 1;
-    const avant = collectionDuCatalogue('mutationTables', catalogueDuProcessus())[index];
+    const index = datasetArray('mutationTables').length - 1;
+    const avant = datasetArray('mutationTables')[index];
     const editee = { ...table, entries };
     expect(validateDataset(fichier, [avant], catalogueDuProcessus())).toBeNull();
     expect(validateDataset(fichier, [editee], catalogueDuProcessus())).toMatch(erreur);
     const resultat = enregistrer('mutationTables', editee, index);
     expect(resultat).toEqual({ ok: false, erreurs: expect.arrayContaining([expect.stringMatching(erreur)]) });
-    expect(collectionDuCatalogue('mutationTables', catalogueDuProcessus())[index]).toBe(avant);
+    expect(datasetArray('mutationTables')[index]).toBe(avant);
   });
 
   it('désigne la mutation par son catalogue et protège son retrait', () => {
     const designe = designations('mutations', premierId, [], catalogueDuProcessus());
     expect(designe).toEqual([expect.stringContaining(`${fichier} › élément « ${table.id} »`)]);
-    const mutations = collectionDuCatalogue('mutations', catalogueDuProcessus()).slice();
+    const mutations = datasetArray('mutations').slice();
     const index = mutations.findIndex((m: { id: string }) => m.id === premierId);
     expect(supprimer('mutations', index, []).ok).toBe(false);
-    expect(collectionDuCatalogue('mutations', catalogueDuProcessus())).toEqual(mutations);
+    expect(datasetArray('mutations')).toEqual(mutations);
   });
 });
 
 describe('designations et supprimerEntree — ce qui désigne une entrée, et son retrait (#4020)', () => {
   afterEach(() => resetData());
-  const niveau = () => collectionDuCatalogue('careerLevels', catalogueDuProcessus())[0];
+  const niveau = () => datasetArray('careerLevels')[0];
 
   it('un talent qu’un niveau de carrière accorde est désigné par lui, dit « fichier › chemin » ; une entrée neuve, par personne', () => {
     const cite = niveau().talents.flatMap((r) => ('id' in r ? [r.id] : []))[0];
     expect(designations('talents', cite, [], catalogueDuProcessus())).toContain(`careerLevels.json › élément « ${niveau().id} » › Talents du Niveau 1 › identifiant`);
-    expect(confirmee(enregistrer('talents', { ...collectionDuCatalogue('talents', catalogueDuProcessus())[0], id: 'talent-sans-renvoi', label: 'Talent sans renvoi' }, -1)).ok).toBe(true);
+    expect(confirmee(enregistrer('talents', { ...datasetArray('talents')[0], id: 'talent-sans-renvoi', label: 'Talent sans renvoi' }, -1)).ok).toBe(true);
     expect(designations('talents', 'talent-sans-renvoi', [], catalogueDuProcessus())).toEqual([]);
   });
 
   it('une entrée qui se désigne elle-même ne compte pas', () => {
-    const entree = { ...collectionDuCatalogue('talents', catalogueDuProcessus())[0], id: 'talent-reflexif', label: 'Talent réflexif', passive: [{ op: 'grantTalent', talent: { id: 'talent-reflexif' } }] };
+    const entree = { ...datasetArray('talents')[0], id: 'talent-reflexif', label: 'Talent réflexif', passive: [{ op: 'grantTalent', talent: { id: 'talent-reflexif' } }] };
     expect(confirmee(enregistrer('talents', entree, -1)).ok).toBe(true);
     expect(designations('talents', 'talent-reflexif', [], catalogueDuProcessus())).toEqual([]);
   });
 
   it('une op posée dans une autre entrée désigne sa cible', () => {
-    const base = collectionDuCatalogue('talents', catalogueDuProcessus())[0];
+    const base = datasetArray('talents')[0];
     expect(confirmee(enregistrer('talents', { ...base, id: 'talent-accorde', label: 'Talent accordé' }, -1)).ok).toBe(true);
     expect(confirmee(enregistrer('talents', { ...base, id: 'talent-qui-accorde', label: 'Talent qui accorde', passive: [{ op: 'grantTalent', talent: { id: 'talent-accorde' } }] }, -1)).ok).toBe(true);
     expect(designations('talents', 'talent-accorde', [], catalogueDuProcessus()).filter((d) => d.startsWith('talents.json › élément « talent-qui-accorde » › '))).toHaveLength(1);
@@ -526,7 +525,7 @@ describe('designations et supprimerEntree — ce qui désigne une entrée, et so
     const competence = niveau().skills.flatMap((c) => ('id' in c ? [c.id] : []))[0];
     const parLaCompetence = designations('skills', competence, [], catalogueDuProcessus()).filter((d) => d.startsWith(`careerLevels.json › élément « ${niveau().id} » › `));
     expect(parLaCompetence.length).toBeGreaterThan(0);
-    expect(confirmee(enregistrer('talents', { ...collectionDuCatalogue('talents', catalogueDuProcessus())[0], id: competence, label: 'Talent homonyme' }, -1)).ok).toBe(true);
+    expect(confirmee(enregistrer('talents', { ...datasetArray('talents')[0], id: competence, label: 'Talent homonyme' }, -1)).ok).toBe(true);
     const datasetsDeLId = new Map<string, Set<string>>();
     for (const d of Object.values(DATASET_DE_LA_CATEGORIE)) {
       const collection = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin);
@@ -549,29 +548,29 @@ describe('designations et supprimerEntree — ce qui désigne une entrée, et so
   });
 
   it('supprimer une entrée désignée est refusé sans rien retirer', () => {
-    const talents = collectionDuCatalogue('talents', catalogueDuProcessus()).slice();
+    const talents = datasetArray('talents').slice();
     const cite = talents.findIndex((t) => t.id === niveau().talents.flatMap((r) => ('id' in r ? [r.id] : []))[0]);
     const issue = supprimer('talents', cite, []);
     expect(issue.ok).toBe(false);
     expect(issue.ok ? [] : issue.erreurs).toContain(`désignée par careerLevels.json › élément « ${niveau().id} » › Talents du Niveau 1 › identifiant`);
-    expect(collectionDuCatalogue('talents', catalogueDuProcessus())).toEqual(talents);
+    expect(datasetArray('talents')).toEqual(talents);
   });
 
   it('supprimer une entrée que personne ne désigne la retire, et rend la source sans elle', () => {
-    expect(confirmee(enregistrer('talents', { ...collectionDuCatalogue('talents', catalogueDuProcessus())[0], id: 'talent-a-retirer', label: 'Talent à retirer' }, -1)).ok).toBe(true);
-    const issue = confirmee(supprimer('talents', collectionDuCatalogue('talents', catalogueDuProcessus()).findIndex((t) => (t.id as string) === 'talent-a-retirer'), []));
+    expect(confirmee(enregistrer('talents', { ...datasetArray('talents')[0], id: 'talent-a-retirer', label: 'Talent à retirer' }, -1)).ok).toBe(true);
+    const issue = confirmee(supprimer('talents', datasetArray('talents').findIndex((t) => (t.id as string) === 'talent-a-retirer'), []));
     expect(issue.ok).toBe(true);
     expect(issue.ok && issue.texte.includes('talent-a-retirer')).toBe(false);
-    expect(collectionDuCatalogue('talents', catalogueDuProcessus()).some((t) => (t.id as string) === 'talent-a-retirer')).toBe(false);
+    expect(datasetArray('talents').some((t) => (t.id as string) === 'talent-a-retirer')).toBe(false);
   });
 
   it('une racine que son schéma refuse sans l’entrée laisse le dataset tel qu’avant', () => {
-    const bandes = collectionDuCatalogue('advancementCosts', catalogueDuProcessus()).slice();
+    const bandes = datasetArray('advancementCosts').slice();
     const issue = supprimer('advancementCosts', 1, []);
     expect(issue.ok).toBe(false);
     expect(issue.ok ? '' : issue.erreurs.join('\n')).toMatch(/ne couvrent pas les Augmentations déjà achetées d'un seul tenant/);
-    expect(collectionDuCatalogue('advancementCosts', catalogueDuProcessus())).toEqual(bandes);
-    expect(collectionDuCatalogue('advancementCosts', catalogueDuProcessus())[1]).toBe(bandes[1]);
+    expect(datasetArray('advancementCosts')).toEqual(bandes);
+    expect(datasetArray('advancementCosts')[1]).toBe(bandes[1]);
   });
 
   it('une configuration unique ne se supprime pas', () => {

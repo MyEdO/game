@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { reverseGroups, bookContents, tokenizeLinks } from './relations';
 import { categoryByKey } from './registry';
-import { setDataset } from '../../data/overrides';
+import { datasetArray, setDataset } from '../../data/overrides';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { lignesDeTest } from '../../data/carriereDeTest.testkit';
@@ -265,8 +265,8 @@ it('renommer une créature par setDataset reconstruit le graphe inverse du proce
     appearance: { species: 'humain' }, source,
   } satisfies NonNullable<LivreDeTest['creatures.json']>[number];
   const renommee = 'Créature de fraîcheur renommée';
-  const creaturesAvant = [...collectionDuCatalogue('creatures', catalogueDuProcessus())];
-  const traitsAvant = [...collectionDuCatalogue('traits', catalogueDuProcessus())];
+  const creaturesAvant = [...datasetArray('creatures')];
+  const traitsAvant = [...datasetArray('traits')];
   try {
     setDataset('traits', [...traitsAvant, trait]);
     setDataset('creatures', [...creaturesAvant, creature]);

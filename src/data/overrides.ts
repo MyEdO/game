@@ -201,9 +201,6 @@ import navalProgressionJson from './naval-progression.json';
 import type * as progressionDeNavire from './schemas/defs/mer/naval-progression';
 import { estObjet } from '../lib/objet.mjs';
 
-/** Entrée d'une table de miscast (`entries` d'un document de `miscast.json`) : ses `ops` portent le terme de
- *  Péché non lié (`opsAuPecheSchema`), projetés par un renderer DÉDIÉ côté Codex (jamais `passiveSection`). */
-
 // Les documents-tables de `criticals.json` (4 Localisations par jeu) : rangées des documents de base pour les surcharges du processus.
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
 const criticalsBras = critiqueEntries('criticals-ldb-bras');
@@ -255,7 +252,6 @@ const ARRAYS = {
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
   pregens, oups, talentsAleatoires, optionsDeCreation, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
-  // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
   apparences,
   // Carrures (#2972) : vocabulaire d'art, édité au fichier.
@@ -365,6 +361,12 @@ const OBJECTS = {
 } as const;
 export type ObjectDatasetKey = keyof typeof OBJECTS;
 export const OBJECT_DATASET_KEYS = Object.keys(OBJECTS) as ObjectDatasetKey[];
+
+/** Le tableau vivant d'un dataset, tel que `setDataset` l'écrit : ses entrées portent leurs `variants`, qu'une collection
+ *  composée (`collectionDuCatalogue`) replie. @internal */
+export function datasetArray<K extends DatasetKey>(key: K): (typeof ARRAYS)[K] {
+  return ARRAYS[key];
+}
 
 /** Fichier disque d'un dataset-objet : celui du def qui déclare sa route `object`. */
 export function datasetObjectFile(key: ObjectDatasetKey): string {

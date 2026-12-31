@@ -1,5 +1,4 @@
 import { tableStepIds } from './tableDEtape.testkit';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { stripBookMarker } from '../data/schemas/catalogue/bookMarker';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -21,7 +20,7 @@ import { findTableEntry, deDeLaTableTiree } from '../engine/tables';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { entreeDeNarration } from '../engine/journal';
 import { intentAllowedFor } from './netOwnership';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import type { CascadeStep, CascadeTableDecl } from './pendings/cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -178,7 +177,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     // Le registre SUIT la donnée (#1692) : une table retirée de la donnée rend irrésoluble toute
     // cascade persistée qui la tirait — refus nommé sur l'id, jamais un repli sur une autre table,
     // aucune migration de sauvegarde (`.claude/memory/user-arbitrage-saves-reset-pas-migration.md`).
-    const livrees = [...collectionDuCatalogue('mutationTables', catalogueDuProcessus())];
+    const livrees = [...datasetArray('mutationTables')];
     const retiree = livrees[0];
     expect(tableStepDef(retiree.id), 'la table doit exister AVANT le retrait').toBeDefined();
     startCascade(banc.getState, banc.setState, {

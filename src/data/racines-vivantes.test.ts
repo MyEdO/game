@@ -10,7 +10,7 @@ import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset } from './overrides';
+import { datasetArray, DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset } from './overrides';
 import { CLES_DE_DATASET } from './schemas/_cles-de-dataset.generated';
 import { DATASET_FICHIER_DERIVE } from './schemas/exposition-derivee';
 import { IDS_PAR_ESPACE } from './_ids.generated';
@@ -28,11 +28,11 @@ describe('CLÉS DE DATASET — le binding de la couche donnée EST la collection
 
   it('ce que `setDataset` écrit à une clé se lit à la même clé du catalogue du processus', () => {
     const sourdes = DATASET_KEYS.filter((cle) => {
-      const livre = collectionDuCatalogue(cle, catalogueDuProcessus()).slice();
-      setDataset(cle, [] as never);
-      const vide = collectionDuCatalogue(cle, catalogueDuProcessus()).length === 0;
-      setDataset(cle, livre as never);
-      return !vide || livre.length === 0;
+      const livre = datasetArray(cle).slice();
+      try {
+        setDataset(cle, [...livre, livre[0]] as never);
+        return livre.length === 0 || collectionDuCatalogue(cle, catalogueDuProcessus()).length !== livre.length + 1;
+      } finally { setDataset(cle, livre as never); }
     });
     expect(sourdes).toEqual([]);
   });

@@ -34,7 +34,7 @@ import { tableStepDef } from './tableDEtape';
 // La FAMILLE des Tableaux de Corruption s'enregistre au chargement de son module : on l'importe par
 // ce qu'on en LIT (l'id de table d'une nature + un alignement), jamais par un import d'effet de bord.
 import { mutationTableIdFor } from '../engine/corruption';
-import { setDataset, setObjectDataset, type ObjectDatasetKey } from '../data/overrides';
+import { datasetArray, setDataset, setObjectDataset, type ObjectDatasetKey } from '../data/overrides';
 import { findCargoById, rollSeasonalCargo, cargoBasePrice, type CargoDef } from '../engine/cargo';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { createHero } from '../engine/character';
@@ -64,13 +64,13 @@ const CARACS_LIVREES = [...characteristics];
 const ETATS_LIVRES = [...etats];
 const SAISONS_LIVREES = [...weather];
 const VEHICULES_LIVRES = [...vehicles];
-const TRAUMAS_LIVRES = [...collectionDuCatalogue('traumas', catalogueDuProcessus())];
-const TABLES_MUTATION_LIVREES = [...collectionDuCatalogue('mutationTables', catalogueDuProcessus())];
-const IMPARFAITES_LIVREES = [...collectionDuCatalogue('imparfaites', catalogueDuProcessus())];
+const TRAUMAS_LIVRES = [...datasetArray('traumas')];
+const TABLES_MUTATION_LIVREES = [...datasetArray('mutationTables')];
+const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 /** Les datasets des vues dérivées migrées (#1692) : restaurés par le seam, comme les autres. */
 const LISTES_LIVREES = tableTotale(
   ['cargoes', 'cargaisonsAleatoires', 'vents', 'advancementCosts', 'shipHullSizes', 'calendarPhases', 'calendarMonths', 'calendarIntercalary', 'stakes', 'effectTables'] as const,
-  (k) => structuredClone(collectionDuCatalogue(k, catalogueDuProcessus())),
+  (k) => structuredClone(datasetArray(k)),
 ) as { [K in 'cargoes' | 'cargaisonsAleatoires' | 'vents' | 'advancementCosts' | 'shipHullSizes' | 'calendarPhases' | 'calendarMonths' | 'calendarIntercalary' | 'stakes' | 'effectTables']: ReturnType<typeof collectionDuCatalogue<K>> };
 const OBJETS_LIVRES = structuredClone({
   riverNavigation: catalogueDuProcessus()['river-navigation.json'], seaNavigation: catalogueDuProcessus()['sea-navigation.json'],
@@ -148,7 +148,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     // La sonde du juge, promue en cas POSITIF : `mutations.ts` indexait `mutationTables` à l'import
     // (`TABLE_BY_ID`/`ROWS_BY_TABLE`/`MUTATION_TABLE_IDS`), si bien qu'une édition au Codex laissait
     // les lignes d'étape, le libellé et le registre des tables tirables sur l'état d'AVANT.
-    const tables = collectionDuCatalogue('mutationTables', catalogueDuProcessus());
+    const tables = datasetArray('mutationTables');
     const physique = tables.find((t) => t.id === 'physique')!;
     const avant = mutationTableRows('physique', catalogueDuProcessus())[0];
     expect(mutationTablePlayerLabel('physique', catalogueDuProcessus())).toBe('Tableau de Corruption physique');
@@ -178,7 +178,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   it('une rangée d’Incantation Imparfaite ÉDITÉE : `rollMiscast` joue la NOUVELLE, comme `miscastRowAt`', () => {
     // `RUNTIME_ROWS` dépliait les rangées (ops closées, Tests) une fois à l'import : `rollMiscast`
     // servait les ops d'AVANT pendant que `miscastRowAt` servait déjà les nouvelles.
-    const tables = collectionDuCatalogue('imparfaites', catalogueDuProcessus());
+    const tables = datasetArray('imparfaites');
     const rangees = tables.find((t) => t.id === 'miscast-mineure')!.entries;
     const premiere = rangees[0];
     const de = premiere.min;
@@ -215,7 +215,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   it('une règle de CUMUL éditée (`traumas.json`) : la consolidation applique la NOUVELLE', () => {
     // `engine/trauma.ts` lit `traumas.json` par import direct + alias (`FICHES`) : les fiches à cumul
     // étaient filtrées une fois à l'import — un seuil d'escalade édité au Codex ne changeait rien.
-    const fiches = collectionDuCatalogue('traumas', catalogueDuProcessus());
+    const fiches = datasetArray('traumas');
     const doigt = fiches.find((f) => f.id === 'doigt-ampute')!;
     expect(doigt.cumul!.escalade!.atLeast).toBe(4);
     const porteur = (): Combatant => ({
@@ -253,7 +253,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       const id = `cargo-${voie}-qc-1692`;
       const autre = voie === 'mer' ? 'terre' : 'mer';
       expect(findCargoById(id)).toBeUndefined();
-      setDataset('cargoes', [...collectionDuCatalogue('cargoes', catalogueDuProcessus()), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
+      setDataset('cargoes', [...datasetArray('cargoes'), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
       banc.recomposerSurLaBase();
       expect(marchandisesDe(voie).map((c) => c.id)).toContain(id);
       expect(marchandisesDe(autre).map((c) => c.id)).not.toContain(id);
@@ -265,9 +265,9 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     for (const voie of ['mer', 'terre'] as const) {
       const id = `cargo-${voie}-qc-1692`;
       expect(findCargoById(id)).toBeUndefined();
-      setDataset('cargoes', [...collectionDuCatalogue('cargoes', catalogueDuProcessus()), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
+      setDataset('cargoes', [...datasetArray('cargoes'), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
       banc.recomposerSurLaBase();
-      setDataset('cargaisonsAleatoires', collectionDuCatalogue('cargaisonsAleatoires', catalogueDuProcessus()).map((t) => (t.voie === voie && t.saison === 'ete' ? { ...t, entries: [{ ...t.entries[0], id: id as (typeof t.entries)[number]['id'], min: 1, max: 100 }] } : t)));
+      setDataset('cargaisonsAleatoires', datasetArray('cargaisonsAleatoires').map((t) => (t.voie === voie && t.saison === 'ete' ? { ...t, entries: [{ ...t.entries[0], id: id as (typeof t.entries)[number]['id'], min: 1, max: 100 }] } : t)));
       banc.recomposerSurLaBase();
       expect(rollSeasonalCargo(voie, 'ete', auxDes(deFixe(37))).label).toBe(`Cargo ${voie} QC`);
       expect(rollSeasonalCargo(voie, 'hiver', auxDes(deFixe(37))).id).not.toBe(id);
@@ -279,14 +279,14 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const cible = { kind: 'caracteristique', char: 'agilite' } as const;
     h.charAdvances = { ...h.charAdvances, agilite: 0 };
     expect(coutDeLAugmentation(h, cible)).toEqual({ ok: true, cout: 25 });
-    setDataset('advancementCosts', collectionDuCatalogue('advancementCosts', catalogueDuProcessus()).map((b, i) => (i === 0 ? { ...b, coutCarac: 99 } : b)));
+    setDataset('advancementCosts', datasetArray('advancementCosts').map((b, i) => (i === 0 ? { ...b, coutCarac: 99 } : b)));
     banc.recomposerSurLaBase();
     expect(coutDeLAugmentation(h, cible)).toEqual({ ok: true, cout: 99 });
   });
 
   it('une bande de longueur de coque ÉDITÉE : `shipSizeOfLength` lit la NOUVELLE colonne « Taille »', () => {
     expect(shipSizeOfLength(11)).not.toBe('minuscule');
-    setDataset('shipHullSizes', collectionDuCatalogue('shipHullSizes', catalogueDuProcessus()).map((r) => (r.size === 'minuscule' ? { ...r, longueurM: { min: 1, max: 12 } } : r)));
+    setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, longueurM: { min: 1, max: 12 } } : r)));
     banc.recomposerSurLaBase();
     expect(shipSizeOfLength(11)).toBe('minuscule');
   });
@@ -323,7 +323,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('les vents de mer ÉDITÉS : `windForces` sert l’échelle NEUVE, `windEffect` lit sa rangée', () => {
-    const forces = structuredClone(collectionDuCatalogue('vents', catalogueDuProcessus()));
+    const forces = structuredClone(datasetArray('vents'));
     const [calme, second] = forces;
     expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, second.id]);
     const brise = idDeFixture('forceDeVent', 'brise-mer-qc');
@@ -335,7 +335,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('une force de vent de mer NEUVE : refusée sans toutes ses cellules, servie avec', () => {
-    const [calme, second, ...fortes] = structuredClone(collectionDuCatalogue('vents', catalogueDuProcessus()));
+    const [calme, second, ...fortes] = structuredClone(datasetArray('vents'));
     const neuve = { ...second, id: idDeFixture('forceDeVent', 'risee-qc'), label: 'Risée' };
     const { face: _face, ...sansFace } = neuve.effet;
     const admise = (force: unknown) => parserSousCatalogue(forceDeVentSchema, force, catalogueDuProcessus()).success;
@@ -376,7 +376,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   it('les phases du jour ÉDITÉES : aube, crépuscule, créneau de départ et arche solaire suivent', () => {
     expect(dawnMinute()).toBe(300);
     expect(isTravelDaylight(330)).toBe(true);
-    setDataset('calendarPhases', collectionDuCatalogue('calendarPhases', catalogueDuProcessus()).map((p) => (
+    setDataset('calendarPhases', datasetArray('calendarPhases').map((p) => (
       p.id === 'aube' ? { ...p, seuil: 360 } : p.id === 'crepuscule' ? { ...p, seuil: 1140 } : p)));
     banc.recomposerSurLaBase();
     expect(dawnMinute()).toBe(360);
@@ -386,7 +386,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un jour intercalaire AJOUTÉ : `daysPerYear` le compte', () => {
     const avant = daysPerYear();
-    const inter = collectionDuCatalogue('calendarIntercalary', catalogueDuProcessus());
+    const inter = datasetArray('calendarIntercalary');
     setDataset('calendarIntercalary', [...inter, { ...inter[0], id: 'jour-qc-1692', label: 'Jour QC' }]);
     banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 1);
@@ -394,7 +394,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un mois ALLONGÉ : `daysPerYear` suit `calendarMonths`', () => {
     const avant = daysPerYear();
-    setDataset('calendarMonths', collectionDuCatalogue('calendarMonths', catalogueDuProcessus()).map((m, i) => (i === 0 ? { ...m, jours: m.jours + 3 } : m)));
+    setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, jours: m.jours + 3 } : m)));
     banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 3);
   });
@@ -418,7 +418,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('un Événement de bord ÉDITÉ : la table tirable `evenements-de-bord` sert les NOUVELLES bornes', () => {
-    const tables = collectionDuCatalogue('effectTables', catalogueDuProcessus());
+    const tables = datasetArray('effectTables');
     const premier = tables.find((t) => t.id === TABLES_DE_VOYAGE.bord)!.entries[0];
     expect(tableStepDef(TABLES_DE_VOYAGE.bord)!.rows[0].max).toBe(premier.max);
     setDataset('effectTables', tables.map((t) => (t.id === TABLES_DE_VOYAGE.bord ? { ...t, entries: t.entries.map((e) => (e === premier ? { ...e, max: premier.max! - 1 } : e)) } : t)));

@@ -1,8 +1,6 @@
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { compatibleAmmo, loadedAmmo, loadWeapon } from '../engine/items/munitions';
@@ -42,7 +40,7 @@ function objetDeBanc(id: string, label: string, categorie: TrappingData['categor
 }
 
 beforeEach(() => {
-  const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
+  const original = [...datasetArray('trappings')];
   onTestFinished(() => setDataset('trappings', original));
   setDataset('trappings', [
     ...original,

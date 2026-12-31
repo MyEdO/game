@@ -29,11 +29,11 @@ describe('Pratique / Peu Fiable en mêlée — Test opposé (LDB 60 l.22/58)', (
   });
   it('Pratique (+1 DR au jet raté) → DR net +1 → +1 Blessure (impacte le DR total ET les dégâts)', () => {
     const base = run([]);
-    const prat = run(['Pratique']);
+    const prat = run(['pratique']);
     expect(prat.netSL).toBe(base.netSL + 1); // 2 vs 1
     expect(prat.woundsLost!).toBe(base.woundsLost! + 1); // le DR net s'ajoute aux Dégâts
   });
   it('Peu Fiable (−1 DR au jet raté) → DR net 0 (égalité) → l’attaque échoue', () => {
-    expect(run(['Peu Fiable']).hit).toBe(false);
+    expect(run(['peu-fiable']).hit).toBe(false);
   });
 });

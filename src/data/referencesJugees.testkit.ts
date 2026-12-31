@@ -7,7 +7,7 @@ import { IDS_PAR_ESPACE } from './_ids.generated';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { auPlusProcheAncetre, coDescendre, defDe, type PointDeDonnee } from './schemas/grammaire/descente';
-import { declarationDeFeuilleDeSpec, espaceDe, estFeuilleDId, type TypeEntite } from './schemas/grammaire/ref';
+import { declarationDeFeuilleDeSpec, espaceDe, estFeuilleDId, porteeDeLaFeuille, type TypeEntite } from './schemas/grammaire/ref';
 import type { SchemaDef } from './schemas/types';
 import { auChemin } from '../lib/objet.mjs';
 
@@ -50,9 +50,9 @@ const cheminLu = (chemin: readonly (string | number)[]) => chemin.map((c) => (ty
 /** Le nom du champ qui porte `p`, son tableau compris. */
 const nomDuChamp = (p: PointDeDonnee) => String(p.chemin.filter((c) => typeof c === 'string').pop());
 
-/** `p` n'est lu que par des chaînes sans déclaration de cible. */
+/** `p` n'est lu que par des chaînes sans déclaration de cible, ni au catalogue ni au projet (`porteeDeLaFeuille`). */
 const estChaineLibre = ({ noeuds }: PointDeDonnee) =>
-  noeuds.length > 0 && noeuds.every((n) => defDe(n)?.type === 'string' && !estFeuilleDId(n) && !declarationDeFeuilleDeSpec(n));
+  noeuds.length > 0 && noeuds.every((n) => defDe(n)?.type === 'string' && !estFeuilleDId(n) && !porteeDeLaFeuille(n) && !declarationDeFeuilleDeSpec(n));
 
 /** `donnee` où la valeur de `chemin` est le fantôme ; seule l'entrée atteinte d'une racine-liste, si `seule`. */
 function fantome(donnee: unknown, chemin: readonly (string | number)[], seule: boolean): unknown {

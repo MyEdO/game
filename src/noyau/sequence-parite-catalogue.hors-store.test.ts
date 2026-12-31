@@ -424,15 +424,15 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
   });
 
   it('le recensement couvre les TROIS lots — un site migré s’y ajoute', () => {
-    expect(SEQUENCE.length, 'les 6 positions de séquence migrées (V8b)').toBe(6);
+    expect(SEQUENCE.length, 'les 5 positions de séquence migrées (V8b)').toBe(5);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂)').toBe(5);
     expect(COMBAT.length, 'les littéraux de combat/ rendus au catalogue (V8c₀)').toBe(4);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse)').toBe(7);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(8);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(7);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(5);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(8);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(10);
-    expect(TOUS.length).toBe(53);
+    expect(TOUS.length).toBe(51);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

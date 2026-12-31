@@ -5,11 +5,11 @@
  */
 import { critiqueDie } from './schemas/catalogue/criticals';
 import { deDeLaTable } from './deDeLaTable.testkit';
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { etats } from './index';
-import { OBJECT_DATASET_KEYS, setDataset, resetData, ancetreDuDe, champDEnTete, setEnTete, type DatasetKey } from './overrides';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { datasetArray, OBJECT_DATASET_KEYS, setDataset, resetData, ancetreDuDe, champDEnTete, setEnTete, type DatasetKey } from './overrides';
 import { bibliothequeAuSeed, versionDuDataset } from './versionDataset';
 
 
@@ -22,7 +22,7 @@ describe('overrides — mutation en place de la façade', () => {
     const original = etats.length;
     expect(original).toBeGreaterThan(1);
     setDataset('etats', [fakeEtat]);
-    expect(collectionDuCatalogue('etats', catalogueDuProcessus())).toEqual(etats);
+    expect(datasetArray('etats')).toEqual(etats);
     expect(etats.length).toBe(1);
     expect(etats[0].label).toBe('TEST');
   });
@@ -33,12 +33,12 @@ describe('overrides — mutation en place de la façade', () => {
     expect(etats.length).toBe(0);
     resetData();
     expect(etats.length).toBe(n0);
-    expect(collectionDuCatalogue('etats', catalogueDuProcessus())).toEqual(etats);
+    expect(datasetArray('etats')).toEqual(etats);
   });
 
   it('resetData ne repose que les datasets écrits depuis le seed : un dataset intact garde ses entrées et sa version (#5416)', () => {
     resetData();
-    const intact = collectionDuCatalogue('symptoms', catalogueDuProcessus());
+    const intact = datasetArray('symptoms');
     const [entreeIntacte] = intact;
     const vIntact = versionDuDataset('symptoms');
     const vObjets = OBJECT_DATASET_KEYS.map(versionDuDataset);
@@ -54,7 +54,7 @@ describe('overrides — mutation en place de la façade', () => {
 
   it('un dataset dont une suite remet les entrées livrées revient au seed ; sous un en-tête écrit, seul `resetData` l’y ramène (#5041)', () => {
     resetData();
-    const livrees = etats.slice(), corps = collectionDuCatalogue('criticalsCorps', catalogueDuProcessus()).slice();
+    const livrees = etats.slice(), corps = datasetArray('criticalsCorps').slice();
     setDataset('etats', [fakeEtat]);
     expect(bibliothequeAuSeed()).toBe(false);
     setDataset('etats', livrees);
@@ -86,7 +86,7 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
     setEnTete('weatherConditions', [{ ancetre: '', champ: 'label', valeur: 'Racine écrite' }]);
     expect(cles.map((cle) => champDEnTete(cle, '', 'label'))).toEqual(cles.map(() => 'Racine écrite'));
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
-    const tableaux = cles.map((cle) => collectionDuCatalogue(cle, catalogueDuProcessus()));
+    const tableaux = cles.map((cle) => datasetArray(cle));
     const avantRangees = cles.map(versionDuDataset);
     cles.forEach((cle, i) => setDataset(cle, [{ ...tableaux[i][0], id: `rangee-de-test-${i}` } as never]));
     cles.forEach((cle, i) => {

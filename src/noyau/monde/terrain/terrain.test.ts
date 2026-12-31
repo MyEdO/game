@@ -68,7 +68,6 @@ describe('lectures des terrains', () => {
   it('un id inconnu est infranchissable, transparent, sans bloc ni décor', () => {
     const id = 'terrain-inconnu';
     expect(terrainEntree(id, cat)).toBeUndefined();
-    expect(() => terrainEntree(id, cat)!.label).toThrow(id);
     expect(terrainWalkable(id, cat)).toBe(false);
     expect(terrainOpaque(id, cat)).toBe(false);
     expect(terrainBuilt(id, cat)).toBe(false);

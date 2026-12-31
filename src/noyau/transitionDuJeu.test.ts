@@ -1,12 +1,10 @@
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, afterEach } from 'vitest';
 import { transitionDuJeu } from './transitionDuJeu';
 import { type EtatDeJeu } from './etat';
 import { CHEMINS_NOMMES, lireAuChemin, poserAuChemin } from './combattantsDeLEtat.testkit';
 import { blesseDeTest, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { ID_DE_PORTEUR, PORTEURS } from '../engine/porteursDePassifs.testkit';
-import { resetData, setDataset } from '../data/overrides';
+import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { statblockToCombatant } from './monde/spawn';
 import type { CustomStatblock } from '../engine/statblock';
 import type { Combatant } from '../engine/types';
@@ -117,7 +115,7 @@ describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () =>
   });
 
   it('un porteur NÉ mutant (`statblockToCombatant`, LDB 85 l.245) entre dans l’état à son maximum : aucune écriture', () => {
-    setDataset('mutations', [...collectionDuCatalogue('mutations', catalogueDuProcessus()), { id: ID_DE_PORTEUR, type: 'mutations', label: 'Mutation de test', desc: '', kind: 'physique', passive: plus3() }]);
+    setDataset('mutations', [...datasetArray('mutations'), { id: ID_DE_PORTEUR, type: 'mutations', label: 'Mutation de test', desc: '', kind: 'physique', passive: plus3() }]);
     const ne = statblockToCombatant({ label: 'Mutant', char: {}, traits: [{ id: 'mutation', arg: ID_DE_PORTEUR }] } as unknown as CustomStatblock, 'ne', sourceDeLaGraine, { x: 0, y: 0 });
     expect(ne.wounds.current).toBe(ne.wounds.max);
     expect(ne.wounds.max - effectiveMaxWounds({ ...ne, mutations: [] })).toBe(3);

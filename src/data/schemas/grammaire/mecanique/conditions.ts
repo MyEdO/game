@@ -25,12 +25,13 @@ import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
-import { idDeLieuSchema, refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
+import { refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { idDe, ref, type RefDesignee, refOuSpec, refs, type RegimeDePorteur } from '../ref';
 import { raffinementDeCatalogue } from '../raffinement';
 import type { PorteeLocale } from '../ref';
+import { LIEUX_DU_PROJET } from '../route';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
@@ -569,7 +570,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Salzenmund 69 l.35-46 ; Salzenmund 71 l.49 ; MyEdO/game#7473
     variante('Le groupe transporte une cargaison illicite', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lotsIllicites'), nature: ref('natureDeContrebande').optional(), couverts: z.literal(true).optional() }), { kind: { label: "type" }, nature: { label: "de cette nature ou pire" }, couverts: { label: "cachée sous autant de marchandises licites" } }), 'conditionDe', 'condition.lotsIllicites')),
     // VDM 67 l.21
-    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: z.array(idDeLieuSchema).min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
+    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: refs(LIEUX_DU_PROJET).min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
     // Lustria 87 l.91
     variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
     // Lustria 84 l.29 ; Lustria 85 l.23 ; MyEdO/game#7115

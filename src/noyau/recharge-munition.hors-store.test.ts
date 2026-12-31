@@ -3,11 +3,9 @@
  * arme de banc à Recharge 2, chargée d'une munition qui majore la Recharge de 2, vise 4 DR. LDB 62 l.333 ; AA 62 l.65 ;
  * #4417
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import type { TrappingData } from '../data';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -41,7 +39,7 @@ const objetDeBanc = (id: string, label: string, categorie: TrappingData['categor
 
 let banc: Banc;
 beforeEach(() => {
-  const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
+  const original = [...datasetArray('trappings')];
   onTestFinished(() => setDataset('trappings', original));
   setDataset('trappings', [
     ...original,

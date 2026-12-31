@@ -21,7 +21,7 @@ import { file as fichierExposition } from '../../data/schemas/defs/voyage/water-
 import { file as fichierPhenomenes } from '../../data/schemas/defs/magie/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { t } from '../../i18n';
-import { setDataset } from '../../data/overrides';
+import { datasetArray, setDataset } from '../../data/overrides';
 import { CHAR_KEYS, libelleDeDifficulte } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
@@ -118,7 +118,7 @@ describe('Codex registry', () => {
 
   it('FRAÎCHEUR après persist : setDataset (mutation en place) → items re-projetés + lookup à jour, sans autre geste', () => {
     const cat = categoryByKey('etats')!;
-    const before = [...collectionDuCatalogue('etats', catalogueDuProcessus())];
+    const before = [...datasetArray('etats')];
     const original = {
       id: 'etat-de-fixture', type: 'etats', label: 'État initial', desc: 'Un état de test.', marqueCouleur: '#abcdef',
       source: { book: 'livre-de-base', page: 1 },

@@ -78,8 +78,6 @@ const champsDeVoyage = {
   taillePortMax: z.number().int().min(1).optional(),
   /** MDG 79 l.164 */
   liaisonEquipage: z.string().min(1).optional(),
-  /** Son livre, quand ce n'est pas celui de sa table. SWC 05 l.95, l.171-174 */
-
 };
 const metaDeVoyage = {
   mount: { label: 'Séquelle de la monture' },

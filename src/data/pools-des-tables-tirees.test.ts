@@ -1,9 +1,8 @@
-import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
 import { critiqueEntries } from './criticals';
-import { resetData, setDataset } from './overrides';
+import { datasetArray, resetData, setDataset } from './overrides';
 import structureCriticalsJson from './structure-criticals.json';
 import artilleryMisfireJson from './artillery-misfire.json';
 import crewTestTypesJson from './crew-test-types.json';
@@ -65,7 +64,7 @@ describe('pools des tables tirées — porte (b) de `entryCategoryOf`', () => {
   });
 
   it('les Imparfaites : chaque rangée de chaque table au pool, jamais une table ; une table ajoutée y entre par ses rangées', () => {
-    const tables = collectionDuCatalogue('imparfaites', catalogueDuProcessus());
+    const tables = datasetArray('imparfaites');
     expect(tables.flatMap((t) => t.entries).filter((r) => !descend('imparfaiteRows', r.id)).map((r) => r.id)).toEqual([]);
     expect(tables.filter((t) => descend('imparfaiteRows', t.id)).map((t) => t.id)).toEqual([]);
     const ajoutee = { ...tables[0], id: 'table-ajoutee-au-codex', entries: [{ ...tables[0].entries[0], id: 'rangee-ajoutee-au-codex' }] };

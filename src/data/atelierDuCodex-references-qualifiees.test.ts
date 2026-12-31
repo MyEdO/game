@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { enregistrerEntree } from './atelierDuCodex';
-import { setDataset, type DatasetKey } from './overrides';
+import { datasetArray, setDataset, type DatasetKey } from './overrides';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { versDisque } from './schemas/grammaire/prose';
 import { specAuCatalogue } from './schemas/catalogue/ids';
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 function ajouter(cle: DatasetKey, ...entrees: Entree[]): void {
-  const avant = collectionDuCatalogue(cle, catalogueDuProcessus()).slice();
+  const avant = datasetArray(cle).slice();
   setDataset(cle, [...avant, ...entrees] as Parameters<typeof setDataset>[1]);
   restaurations.push(() => setDataset(cle, avant as Parameters<typeof setDataset>[1]));
 }
@@ -51,7 +51,7 @@ function verifierRefusPuisEdition(
   compatible: Entree,
   { creation = false, verifierEdition }: { creation?: boolean; verifierEdition?: (candidat: Catalogue) => void } = {},
 ): void {
-  const vivante = collectionDuCatalogue(cle, catalogueDuProcessus());
+  const vivante = datasetArray(cle);
   const entrees = vivante.slice();
   const valeurs = structuredClone(entrees);
   const index = vivante.findIndex((e) => 'id' in e && e.id === origine.id);
@@ -178,7 +178,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
           const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><circle r="8"/></svg>', sommet: -8 } as const;
           const bibCandidate = bibliothequeDe(candidat);
           const avecTete = composer({ ...bibCandidate, 'garde-robe.json': [...(bibCandidate['garde-robe.json'] as readonly unknown[]), tete] }, candidat.composition);
-          expect(validateDataset('garde-robe.json', versDisque([...collectionDuCatalogue('gardeRobe', catalogueDuProcessus()), tete]), avecTete)).toBeNull();
+          expect(validateDataset('garde-robe.json', versDisque([...datasetArray('gardeRobe'), tete]), avecTete)).toBeNull();
           expect(validateDataset('planDeBestiaire.json', plan, avecTete)).toBeNull();
         },
       },
@@ -208,7 +208,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
       {
         verifierEdition: (candidat) => {
           expect(specAuCatalogue('skill', competence.id, nouvelle, candidat)).toBe(true);
-          const rang = collectionDuCatalogue('careerLevels', catalogueDuProcessus()).findIndex((e) => e.id === niveau.id);
+          const rang = datasetArray('careerLevels').findIndex((e) => e.id === niveau.id);
           const transforme = { ...niveau, skills: [{ id: competence.id, spec: nouvelle }] };
           const porteur = enregistrerEntree('careerLevels', transforme, rang, [], candidat);
           expect(porteur.ok, porteur.ok ? '' : porteur.erreurs.join('\n')).toBe(true);

@@ -3,12 +3,11 @@
  * désigne une entrée que seule la suite déclare passe sous le catalogue qui la porte, et se refuse sous celui du
  * processus, qui ne la porte pas.
  */
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDObjet } from '../data';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { opsDeRetourDEquipage } from './navireOps';
 import type { CampaignVessel } from './etat';
@@ -24,7 +23,7 @@ const composer = () => catalogueAvec({
 });
 const CAT = composer();
 
-const IMPARFAITES_LIVREES = [...collectionDuCatalogue('imparfaites', catalogueDuProcessus())];
+const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 afterEach(() => { setDataset('imparfaites', IMPARFAITES_LIVREES); });
 
 describe('parses du moteur — chaque id jugé sous le catalogue passé', () => {

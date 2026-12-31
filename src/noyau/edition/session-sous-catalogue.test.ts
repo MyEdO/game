@@ -28,7 +28,7 @@ import { t } from '../../i18n';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resetData, setDataset } from '../../data/overrides';
+import { datasetArray, resetData, setDataset } from '../../data/overrides';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
@@ -249,7 +249,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
 
 describe('la session écrit et pose un navire sous son catalogue', () => {
   it('la table d’écriture juge le véhicule écrit sous le catalogue de la session : le navire au cap NE, refusé sous le processus où il a ses ponts, s’écrit sous un catalogue où il n’en a pas', () => {
-    setDataset('vehicles', [...collectionDuCatalogue('vehicles', catalogueDuProcessus()), vehiculeDuLivreDeTest(CHARRETTE), navireDuLivreDeTest()]);
+    setDataset('vehicles', [...datasetArray('vehicles'), vehiculeDuLivreDeTest(CHARRETTE), navireDuLivreDeTest()]);
     const charrette = navire('NE', { pos: { x: 12, y: 12 }, vehicule: { id: CHARRETTE } });
     const ecrireLeNavire = valeur('n', ['vehicule', 'id'], NAVIRE);
     const sansPonts = ouverteSous(SANS_PONTS, bassin(charrette), 'n');
@@ -282,7 +282,7 @@ describe('la fiche d’un personnage se juge sous le catalogue de la session (`f
   const A_SORTS = 'fiche-a-sorts-de-la-suite';
   /** La fiche déclarée par la suite, à Trait de sorts, posée au seam du processus ; la base vivante porte la définition
    *  du Trait et ses sorts (`listesDeSorts`, `findTraitById`). */
-  const poserLaFiche = () => setDataset('creatures', [...collectionDuCatalogue('creatures', catalogueDuProcessus()), { ...fiche(A_SORTS), traits: [{ id: 'miracles', arg: 'taal' }] }]);
+  const poserLaFiche = () => setDataset('creatures', [...datasetArray('creatures'), { ...fiche(A_SORTS), traits: [{ id: 'miracles', arg: 'taal' }] }]);
   const porteur: SceneEntity = { id: 'o', kind: 'personnage', creature: { id: A_SORTS }, pos: { x: 1, y: 1 }, combat: {} };
   const sansCreature = () => ouverteSous(SANS_CREATURE, bassin(porteur), 'o');
   const sousLeProcessus = () => ouverteSous(undefined, bassin(porteur), 'o');

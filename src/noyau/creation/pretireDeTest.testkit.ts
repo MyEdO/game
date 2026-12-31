@@ -1,10 +1,8 @@
 /**
  * LE PRÉTIRÉ DE TEST : une fiche imprimée DÉCLARÉE (`PregenDef`), posée au registre `pregens` par sa couture d'écriture (`setDataset`), jamais une entrée de `pregens.json`, et retiré à la fin du test.
  */
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { onTestFinished } from 'vitest';
-import { setDataset } from '../../data/overrides';
+import { datasetArray, setDataset } from '../../data/overrides';
 import { type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../data/schemas/datasets';
 import { adresseDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -35,7 +33,7 @@ export const PRETIRE_DE_TEST: EntreeVivante<EntreeDuDataset<'pregens'>> = {
 
 /** Pose `defs` pour seuls prétirés du registre `pregens`, jusqu'à la fin du test courant. */
 export function poserLesPretires(defs: readonly EntreeVivante<EntreeDuDataset<'pregens'>>[] = [PRETIRE_DE_TEST]): void {
-  const avant = [...collectionDuCatalogue('pregens', catalogueDuProcessus())];
+  const avant = [...datasetArray('pregens')];
   setDataset('pregens', defs);
   onTestFinished(() => setDataset('pregens', avant));
 }

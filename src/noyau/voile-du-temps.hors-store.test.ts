@@ -2,11 +2,9 @@
  * Le temps du lieu au combat (MyEdO/game#6498) : la portée où il borne la vue, et la poudre qu'il gâte.
  * EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.56
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { findTrappingById, type TrappingData } from '../data';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -47,7 +45,7 @@ const objet = (id: string, categorie: TrappingData['categorie'], groupe: string,
 const RECHARGE: TrappingData['qualities'] = [{ id: 'recharge', value: 2 }];
 
 beforeEach(() => {
-  const original = [...collectionDuCatalogue('trappings', catalogueDuProcessus())];
+  const original = [...datasetArray('trappings')];
   onTestFinished(() => setDataset('trappings', original));
   setDataset('trappings', [
     ...original,

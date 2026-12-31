@@ -273,7 +273,6 @@ type LocationData = EntreeDe<typeof locationsDef>;
 /** Une espèce du plan de bestiaire (`planDeBestiaire.json`, #2993) : la base humanoïde à sa race de rendu, un corps
  *  de générateur, ou omise et son motif ; l'échelle d'art de qui porte un corps. */
 type PlanDEspece = EntreeDe<typeof planDeBestiaireDef>;
-/** Mémo d'une vue dérivée d'un dataset vivant (#1692). */
 
 export const characteristics = datasetDe<typeof characteristicsDef>(characteristicsJson);
 /** La caractéristique à jet qu'abrège un sigle imprimé (« F », « FM »), casse ignorée — inverse de

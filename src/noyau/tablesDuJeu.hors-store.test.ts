@@ -4,12 +4,11 @@
  */
 import { DATASET_FICHIER_DERIVE } from '../data/schemas/exposition-derivee';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset, setObjectDataset } from '../data/overrides';
+import { datasetArray, DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset, setObjectDataset } from '../data/overrides';
 import { makeRNG } from '../engine/dice';
 import { rollTableStep } from './tableDEtape';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -22,7 +21,7 @@ function datasetsRelusPar(famille: () => ReadonlyMap<string, unknown>): string[]
   const relus: string[] = [];
   for (const cle of DATASET_KEYS) {
     const avant = famille();
-    const copie = [...collectionDuCatalogue(cle, catalogueDuProcessus())];
+    const copie = [...datasetArray(cle)];
     setDataset(cle, copie as never);
     banc.recomposerSurLaBase();
     if (famille() !== avant) relus.push(cle);

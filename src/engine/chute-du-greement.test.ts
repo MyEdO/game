@@ -1,5 +1,4 @@
 import { shipSizeOfLength } from './coque';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -18,7 +17,7 @@ import { schema as tablesDeCoqueSchema } from '../data/schemas/defs/mer/tables-d
 import type * as tablesDeCoqueDef from '../data/schemas/defs/mer/tables-de-coque';
 import tablesDeCoqueJson from '../data/tables-de-coque.json';
 import { datasetDe } from '../data/schemas/datasets';
-import { setDataset } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -226,7 +225,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
 
   it('une table de hauteur référencée absente du catalogue vivant est nommée à l’exécution', () => {
     const ops = opsDEchec(10);
-    const tables = [...collectionDuCatalogue('tablesDeCoque', catalogueDuProcessus())];
+    const tables = [...datasetArray('tablesDeCoque')];
     expect(findFallTable('tomberDuGreement', catalogueDuProcessus())).toBeDefined();
     setDataset('tablesDeCoque', tables.map(({ tablesDeChute: _chutes, ...table }) => table));
     try {
