@@ -45,7 +45,7 @@ export const enPleineNatureSchema = nommerChamps(z.strictObject({
   /** DSLF 117 l.13 */
   maladieDuCru: ref('maladie').optional(),
   cadence: cadenceDeRencontreSchema,
-  tables: refs('table', { min: 1 }),
+  tables: refs('table', { min: 1, sousListe: 'rencontre' }),
   eclaireur: nommerChamps(z.strictObject({ effet: effetDurableSchema, detour: z.number().int().min(1) }), { effet: { label: 'effet qui prévient les voyageurs' }, detour: { label: 'Étapes de plus' } }).optional(),
 }).refine((v) => !v.maladieDuCru || !!v.activites?.camp, { path: ['maladieDuCru'], message: 'le cru ne rend malade que là où le camp offre de le cuire.' })
   .refine((v) => !v.activites?.drAuCamp || !!v.activites.camp, { path: ['activites', 'drAuCamp'], message: 'une Activité ne se reprend qu’au camp.' }), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, maladieDuCru: { label: 'maladie du cru', hint: 'Celle à laquelle s’expose qui mange cru ce qu’il a cueilli ou chassé' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' }, eclaireur: { label: 'Éclaireur', hint: 'Ce qui prévient d’une rencontre défavorable, et les Étapes de plus de qui l’évite ; absent, nul ne l’évite' } });
@@ -53,7 +53,7 @@ export const enPleineNatureSchema = nommerChamps(z.strictObject({
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */
 export const tableDuJourSchema = nommerChamps(z.strictObject({
-  table: ref('table'),
+  table: ref('table', undefined, 'rencontre'),
   tirages: z.int().positive(),
   sansMarcher: z.int().positive().optional(),
 }), { table: { label: 'table' }, tirages: { label: 'tirages' }, sansMarcher: { label: 'tirages en selle ou en voiture' } });

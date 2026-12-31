@@ -2,15 +2,15 @@
  * Migration #1652 lot 8 — combat en mer à issue : trois rangées de bord de `sea-events.json` passent de leur
  * genre (`kind` + `params`) à leur `consequence` en grammaire (`Flow`, joué par `runFlow`), et l'objectif de
  * victoire `woundsThreshold` des projets de campagne nomme son seuil `atOrBelowPercent` (à ce pourcentage
- * des Blessures de départ OU MOINS, MDG 15 l.143, l.166-168).
+ * des Blessures de départ OU MOINS, MDG 79 l.64, l.87-89).
  *
  *   rangée                     consequence (dérivée des `params` de la rangée)
  *   `triton`                   op navire `combatEnMer` contre `triton` ; victoire : `rollTable` du dé
  *                              `victoryRoll`, `impressed` → Humeur `impressedManann`, `wrathful` →
- *                              `wrathfulManann`                                      MDG 15 l.136-139
+ *                              `wrathfulManann`                                      MDG 79 l.57-60
  *   `puissant-monstre-marin`   `rollTable` du dé `roll` → `combatEnMer`, repoussé à 50 % ; les créatures se
  *   `monstre-marin`            lisent dans `params.creatures` (« 1-3 : hydre d'os »…), nombre et Trait Nuée
- *                              compris                                 MDG 15 l.142-143, l.165-168
+ *                              compris                                 MDG 79 l.63-64, l.86-89
  *
  * Entrées : src/data/sea-events.json et chaque projet livré `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`). Une rangée nommée absente
  * n'est pas une anomalie : la migration rejouée après sa suppression sort 0 sans écrire.
@@ -25,21 +25,22 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { cheminsDesProjetsLivres } from '../guards/lib/projetsLivres.mjs';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
 const GENRES_MIGRES = new Set(['triton', 'monstre-puissant']);
-/** MDG 15 l.143 « à la moitié de ses Blessures de départ » ; l.166-168 */
+/** MDG 79 l.64 « à la moitié de ses Blessures de départ » ; l.87-89 */
 const REPOUSSE_A_PCT = 50;
 
-/** Le libellé de créature du livre → son entrée de `creatures.json`. MDG 15 l.142-143, l.165-166 */
+/** Le libellé de créature du livre → son entrée de `creatures.json`. MDG 79 l.63-64, l.86-87 */
 const CREATURES_DU_LIVRE = new Map([
   ["hydre d'os", { id: 'hydre-d-os', nombre: 1 }],
   ['sangsue des abysses', { id: 'sangsue-des-abysses', nombre: 1 }],
   ['gargantuan', { id: 'gargantuan', nombre: 1 }],
   ['léviathan noir', { id: 'leviathan-noir', nombre: 1 }],
   ['kharibde', { id: 'kharibde', nombre: 1 }],
-  // MDG 16 l.67 : Nuée, Trait facultatif de l'anguille mâcheprise.
+  // MDG 84 l.31 : Nuée, Trait facultatif de l'anguille mâcheprise.
   ["nuée d'anguilles mâcheprises", { id: 'anguille-macheprise', nombre: 1, optionals: [{ id: 'nuee' }] }],
   ['3 syrènes bleues', { id: 'syrene-bleue', nombre: 3 }],
   ['wyrm des mers', { id: 'wyrm-des-mers', nombre: 1 }],
@@ -107,7 +108,7 @@ function reecrire(e, consequence) {
 let gestes = 0;
 
 // ── sea-events.json ──────────────────────────────────────────────────────────────────────────────
-const brutSea = readFileSync(SEA, 'utf8');
+const brutSea = documentOuVide(SEA);
 const sea = JSON.parse(brutSea);
 if (brutSea !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');
 else {

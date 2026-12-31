@@ -24,7 +24,7 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
 import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
-import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
+import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
 import { preferenceDef } from './preferences';
 import { choisirLaPreference } from './proprietaireDuJeu';
@@ -649,12 +649,12 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     });
     try {
       expect(partie.etat().party).toEqual([]);
-      reglerUneRegleMaison(null, {}, partie, 'test-bandes-auto', 'off');
-      remettreUneRegleMaison(null, {}, partie, 'test-bandes-auto');
-      reglerUneRegleMaison(null, {}, partie, regle, true);
-      reglerUneRegleMaison(null, {}, partie, regle, true);
-      remettreUneRegleMaison(null, {}, partie, regle);
-      remettreUneRegleMaison(null, {}, partie, regle);
+      reglerUneRegleDeLaPartie(partie, 'test-bandes-auto', 'off');
+      reglerUneRegleDeLaPartie(partie, 'test-bandes-auto');
+      reglerUneRegleDeLaPartie(partie, regle, true);
+      reglerUneRegleDeLaPartie(partie, regle, true);
+      reglerUneRegleDeLaPartie(partie, regle);
+      reglerUneRegleDeLaPartie(partie, regle);
       expect(publications).toEqual([{ 'test-bandes-auto': 'off' }, {}, { [regle]: true }, {}]);
     } finally {
       arreter();

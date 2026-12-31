@@ -4,24 +4,24 @@
  *
  *   genre (rangée)                        consequence (dérivée des `params` de la rangée)
  *   `ouragan`                             `test` d'équipage (`crewTestType` = `testType`, `difficulty`),
- *                                         échec : ops navire `shipCritical` (`failCrits`, `critLocation`)  MDG 15 l.144-145
- *   `crabes-boxeurs`                      ops navire `navireMod` (`mMod`, `manDR`) jusqu'au carénage       MDG 15 l.184-185
+ *                                         échec : ops navire `shipCritical` (`failCrits`, `critLocation`)  MDG 79 l.65-66
+ *   `crabes-boxeurs`                      ops navire `navireMod` (`mMod`, `manDR`) jusqu'au carénage       MDG 79 l.95
  *   `choix-vaisseau-fantome`              `choice` changer de cap : `navireMod` (`detourMMod`, `detourDays`
- *                                         jours) ; continuer : `shipMorale` (`moral`)                       MDG 15 l.187-188
- *   `calme-plat`/`bruine`/`beau-temps`/   ops navire `meteoImposee` (`days`, `weather`)                     MDG 15 l.189, l.199,
+ *                                         jours) ; continuer : `shipMorale` (`moral`)                       MDG 79 l.95
+ *   `calme-plat`/`bruine`/`beau-temps`/   ops navire `meteoImposee` (`days`, `weather`)                     MDG 79 l.95, l.95,
  *   `ciel-degage`                                                                                          l.219, l.226-227, l.257
- *   `vents-inhabituels`                   ops navire `meteoImposee` (`days`, vents dominants inversés)     MDG 15 l.196-197
+ *   `vents-inhabituels`                   ops navire `meteoImposee` (`days`, vents dominants inversés)     MDG 79 l.95
  *   `tempete` (escale)                    ops navire `meteoImposee` (`days`, `weather`), aggravation
- *                                         (`escalation`)                                                   MDG 15 l.248
+ *                                         (`escalation`)                                                   MDG 79 l.168
  *   `rafale-ghyran`                       ops du groupe `skillDRBonus` (`skills`, `specs`, `drBonus`)
- *                                         pendant `days` jours                                             MDG 15 l.211-212
+ *                                         pendant `days` jours                                             MDG 79 l.158
  *   `chance-navigateur`                   ops du rôle `capitaine` `grantTalent` (`talent`) pendant `days`
- *                                         jours                                                            MDG 15 l.233-234
+ *                                         jours                                                            MDG 79 l.158
  *
  * L'enjeu du Test d'Affaler (`stakes.json` « sea-ouragan-affaler ») renvoie à la RANGÉE jouée : sa clé porte
  * `entryId` et `entryCategory: 'seaBoardEvents'`, comme celle du Test de Prière (lot 1).
  *
- * Vents favorables (MDG 15 l.228) et Marsouin amical (l.229) ne sont pas des entrées de cette migration.
+ * Vents favorables (MDG 79 l.158) et Marsouin amical (l.158) ne sont pas des entrées de cette migration.
  *
  * Entrée : src/data/sea-events.json.
  *
@@ -29,10 +29,11 @@
  * `consequence` et `kind`/`params`. Des `params` hors de la forme attendue ou un document non canonique
  * sont un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
+import { documentOuVide } from './lib/documentOuVide.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SEA = join(ROOT, 'src/data/sea-events.json');
@@ -141,7 +142,7 @@ function reecrire(e, consequence) {
   }
 }
 
-const brut = readFileSync(SEA, 'utf8');
+const brut = documentOuVide(SEA);
 const sea = JSON.parse(brut);
 let gestes = 0;
 if (brut !== serializeDataset(sea)) arrets.push('sea-events.json : forme non canonique');

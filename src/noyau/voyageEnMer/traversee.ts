@@ -6,14 +6,14 @@ import type { TravelPlan } from '../travelFlow';
 import { varierLaJaugeDuNavire } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { seaMilesPerDay } from '../../engine/seaNavigation';
-import { modDuVoyageRapide, scoreDHumeur } from '../../engine/seaVoyage';
+import { modDuVoyageRapide } from '../../engine/seaVoyage';
+import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../../engine/travelTables';
+import { enjeuDuTirage, ouvrirLaConsequence } from '../rangeesDeTable';
 import { DEFAULT_VOYAGE_ORDERS } from '../voyageCadence';
 import type { VoyageOrders, VoyageCadence } from '../voyageCadence';
 import { rudeEpreuveMoraleDelta, jaugeDuMoral } from '../../engine/crewMorale';
-import { runFlow } from '../effets/effets';
 import { cloturer } from '../effets/suites';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
@@ -41,8 +41,7 @@ export function buildSeaPlan(
   if (!ship || refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), get().catalogue), route.voie?.id, get().catalogue)) return null;
   const heading = route.seaHeading;
   if (!heading) throw new Error(`buildSeaPlan: route mer sans seaHeading — cap requis, jamais de défaut silencieux (#416, pit #408)`);
-  // ORDRES permanents (couche `voyageCadence`) : `DEFAULT_VOYAGE_ORDERS` faute de cadence passée ;
-  // l'écran de départ passe COMMANDÉE (son défaut d'affichage) hors traversée rapide.
+  // ORDRES permanents (couche `voyageCadence`) : `DEFAULT_VOYAGE_ORDERS` faute de cadence passée.
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
   const zone = zoneDuTrajet(get, fromPlaceId, toPlaceId, route.km);
   return {
@@ -102,8 +101,8 @@ export function etapeDuPalierRapide(get: Get, crewDR: number): BuiltCascadeStep 
   const { weeks } = garanti(travelPlan?.sea?.fast, PALIER_RAPIDE, 'traversée rapide');
   return garanti(tableStep({
     id: PALIER_RAPIDE, kind: PALIER_RAPIDE, worldOwner: true, icon: 'voyage/vague', label: t('step.seaFastPalier'),
-    table: { tableId: PALIER_RAPIDE, mod: modDuVoyageRapide(crewDR, scoreDHumeur(vessel?.jauges, catalogue), weeks) },
-    stake: stakeRef('voyage', 'equipage-voyage-rapide', undefined, catalogue),
+    table: { tableId: TABLES_DE_VOYAGE.rapide, mod: modDuVoyageRapide(crewDR, vessel?.jauges, weeks, catalogue) },
+    stake: enjeuDuTirage(TABLES_DE_VOYAGE.rapide, catalogue),
   }), PALIER_RAPIDE, 'tirage du voyage rapide');
 }
 
@@ -125,7 +124,7 @@ export function finalizeFastVoyage(get: Get, set: Set): void {
     return;
   }
   patchSea(get, set, { fast: { ...fast, pendingFinalize: false } });
-  const palier = entreeDe('seaFastVoyage', fast.palierId, get().catalogue);
-  if (palier) tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
-  cloturer(get, set, palier?.consequence ? runFlow(get, set, palier.consequence, palier.label) : undefined, [{ verbe: 'acheverLeVoyageRapide' }]);
+  const palier = fast.palierId === undefined ? undefined : rangeeDeVoyage('rapide', fast.palierId, get().catalogue);
+  if (palier) tell(get, set, [entreeDeDonnee({ category: 'effectTableRows', id: palier.id }, { nature: 'prose' })]);
+  cloturer(get, set, palier && ouvrirLaConsequence(get, set, palier), [{ verbe: 'acheverLeVoyageRapide' }]);
 }

@@ -126,11 +126,19 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { StagePosting } from '../engine/postesDEtape';
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { dispenseParLePleinAir, etapesDuTrajet, groupeAuxAguets, type StageContext, campDu, campeAuSoir } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
 import { finirLeJourAuCamp, passerLeJourAuCamp } from './campDuTrajet';
-import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import {
+  jouerLaJournee,
+  pushStep,
+  purposeDeLaCascadeEnCours,
+  reprendreLePilote,
+} from './cascade';
+import { traverseeCommandee } from './voyageCadence';
 import { choiceStep, monoStep, coutureStep, tableStep, pousseSi, sourceAuxFaces, dieStep, stepDetail, idDansLaSequence, type GroupeDuTest } from './rollSeam';
+import { enjeuDuTirage } from './rangeesDeTable';
 import { rencontresDuJour } from './rencontresDeVoyage';
 import { COND } from '../engine/conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -167,7 +175,6 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { sommeDesModificateursDR, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
-import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
@@ -177,7 +184,6 @@ import {
   CONDUITE_D_ATTELAGE,
   DIFFICULTE_DE_REPRISE,
   infligerLeProbleme,
-  PROBLEMES_DE_VEHICULE,
   suiteDuProbleme,
   vehiculeAuPas,
   finirAPied,
@@ -288,6 +294,9 @@ export interface TravelPlan {
    *  pilote du jour joue tout jet d'office) ou JOUR-PAR-JOUR (une fenêtre par jet), lue par `traverseeCommandee` ;
    *  absents, jour par jour. */
   orders?: import('./voyageCadence').VoyageOrders;
+  /** Le réglage que chaque voyageur a pris à la dernière nuit du trajet : la halte suivante le repropose (`nuitRetenue`,
+   *  `restFlow.ts`). MyEdO/game#2533 */
+  nuit?: import('./nuitProposee').NuitRetenue;
   /** Postes d'Activité de l'Étape : un héros → une Activité, ou deux de front (EDOC 053 ; DSLF 116 l.13). Initialisé depuis les rôles
    *  PERSISTANTS (`travelRole`) au départ, réutilisé chaque Étape (0 ré-assignation par jour). */
   postes?: Record<string, StagePosting>;
@@ -326,7 +335,7 @@ export interface TravelPlan {
    *  (`betesAttelees`). Lues par `attelageDuTrajet`. EDOC 044 l.48-62 ; #6875 */
   attelage?: Combatant[];
   /** Coque transitoire du véhicule du trajet (`Combatant`, depuis `vehicles.json` hull) — encaisse les
-   *  Problèmes de véhicule (`vehicleOps`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
+   *  Problèmes de véhicule (`problemeDeVehicule.ts`). Présente seulement si le trajet utilise un véhicule à coque, à l'id de sa possession s'il est au groupe.
    *  Route MARITIME : la coque du NAVIRE DE CAMPAGNE (Blessures persistées sur `vessel.wounds`, #30). */
   vehicle?: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet;
   /** La coque portée que le navire du trajet a mise à l'eau, à l'id de sa possession, ceux qui y sont à bord en `crewIds`
@@ -701,7 +710,8 @@ export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: 
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
-export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, opts: OptionsDeDepart = {}): void {
+export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: TravelMode, demande: OptionsDeDepart = {}): void {
+  const opts = { ...demande, cadence: demande.cadence ?? get().cadenceDeVoyage };
   if (refuseSi(get, set, (s) => refusDeDepart(s, routeId, mode, opts))) return;
   const { from, route, to } = trajetDIci(get(), routeId) as Exclude<ReturnType<typeof trajetDIci>, { refus: unknown }>;
   const { catalogue } = get();
@@ -788,7 +798,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   const plan: TravelPlan = {
     routeId, fromPlaceId: from.id, toPlaceId: to.id, mode, departAt: get().gameTime, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     hoursPerDay: hours, km: route.km, kmDone: 0, interrupted: false,
-    orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
+    orders: { cadence: opts.cadence },
     ...(allure ? { allure } : {}),
     ...(devis.possede && opts.rythme ? { rythme: opts.rythme } : {}),
     ...(devis.contourne ? { contourne: true as const } : {}),
@@ -995,7 +1005,7 @@ function runTravelDays(get: Get, set: Set): void {
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
       // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finirLaChaine`).
       const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
-      jouerLaJournee(get, set, [...betes, premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      jouerLaJournee(get, set, [...betes, premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, true);
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     const hoursToday = Math.min(budget, kmLeft / kmh);
@@ -1035,7 +1045,7 @@ function runTravelDays(get: Get, set: Set): void {
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
     if (daySteps.length) {
-      jouerLaJournee(get, set, daySteps, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, traverseeCommandee(get()));
+      jouerLaJournee(get, set, daySteps, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, true);
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
     // Aucun jet influençable : finalisation immédiate (arrivée / halte de nuit) — comme la cascade le
@@ -1441,6 +1451,15 @@ export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travel
   return !s.worldMap ? { motif: 'sansCarte' } : positionDuGroupe(s) || s.travelPlan ? null : { motif: 'niLieuNiRoute' };
 }
 
+/** La journée de route ouverte à la fenêtre suit les ordres que le trajet vient de prendre : commandée, son pilote la reprend
+ *  à l'étape de son curseur, la première du premier jour comprise. #4173 */
+function suivreLesOrdres(get: Get, set: Set): void {
+  const p = get().pendingCascade;
+  if (p?.piloteImmediat?.arret !== 'ordres' || !traverseeCommandee(get())) return;
+  set({ pendingCascade: null });
+  reprendreLePilote(get, set, { ...p, piloteImmediat: p.piloteImmediat });
+}
+
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {
     ouvrirLaCarte: () => { if (!refusDOuvrirLaCarte(get())) set({ worldMapOpen: true }); },
@@ -1451,7 +1470,12 @@ export function creerActionsDuVoyage(get: Get, set: Set) {
     },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
-    fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },
+    fixerLaCadence: (cadence) => {
+      const p = get().travelPlan;
+      if (!p) return;
+      set({ cadenceDeVoyage: cadence, travelPlan: { ...p, orders: { ...p.orders, cadence } } });
+      suivreLesOrdres(get, set);
+    },
   } satisfies FabriqueDuNoyau;
 }
 
@@ -1551,8 +1575,8 @@ export const TABLES = {
       const finalKm = Math.min(kmLeft, km + restHours * walkKmh), finalHours = hours + restHours;
       const probleme = stupefiant && plan.vehicle && tableStep({
         id: `${step.id}-probleme`, kind: 'rythmeForceATerreVehicule', actorId: step.actorId, icon: 'voyage/charrette',
-        label: t('step.problemeDeVehicule'), table: { tableId: PROBLEMES_DE_VEHICULE },
-        stake: stakeRef('voyage', 'route-probleme-vehicule', undefined, get().catalogue),
+        label: t('step.problemeDeVehicule'), table: { tableId: TABLES_DE_VOYAGE.vehicule },
+        stake: enjeuDuTirage(TABLES_DE_VOYAGE.vehicule, get().catalogue),
         meta: { km: finalKm, hours: finalHours },
       });
       if (probleme) return { applique: j, insert: [...betes, probleme] };

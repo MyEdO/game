@@ -1,7 +1,6 @@
 import type { TextesDe } from './domaines';
 
 export const mer = {
-  'sv.boardEventLine': 'Événement de bord : {label}.',
   'pont.gestes': 'Gestes du groupe',
   'pont.ecrans': 'Écrans de campagne',
   'pont.possessions': 'Possessions du groupe',

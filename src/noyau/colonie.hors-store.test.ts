@@ -485,7 +485,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 79 l.
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, jauges: moralDeTest(), cargo: [] } });
   const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
-  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents');
+  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'effectTableRows');
   const aLArrivee = (banc: Banc) => {
     navire(banc);
     openPortAt(banc.getState, banc.setState, ici(banc));

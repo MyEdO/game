@@ -11,7 +11,7 @@ import type { z } from 'zod';
 import { catalogStakeSchema, flowTestSchema, stakeRefSchema } from './schemas/grammaire/mecanique/tests';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import seaEvents from './sea-events.json';
+import tables from './tables.json';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -80,7 +80,7 @@ describe('L19 — un enjeu, une identité : son id', () => {
     expect(refus(voyageStakeRef('equipage-affaler').key)).toEqual([]);
   });
 
-  it('chaque enjeu au catalogue authoré par `sea-events.json` vise une entrée sans trou', () => {
+  it('chaque enjeu au catalogue authoré par `tables.json` vise une entrée sans trou', () => {
     const cles: unknown[] = [];
     const visiter = (v: unknown): void => {
       if (Array.isArray(v)) v.forEach(visiter);
@@ -90,7 +90,7 @@ describe('L19 — un enjeu, une identité : son id', () => {
         Object.values(o).forEach(visiter);
       }
     };
-    visiter(seaEvents);
+    visiter(tables);
     expect(cles.length, 'le document authore des enjeux au catalogue').toBeGreaterThan(0);
     expect(cles.filter((c) => !parserSousCatalogue(catalogStakeSchema, c, catalogueDuProcessus()).success)).toEqual([]);
   });

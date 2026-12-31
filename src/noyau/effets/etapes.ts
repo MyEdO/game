@@ -89,6 +89,8 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       rows: issue.entries,
       lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
+        // Le journal écrit la prose d'une rangée de voyage à son heure : le tirage la nomme.
+        if (entree.kind === 'voyage' && rangee.label !== undefined) return [rangee.label];
         return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',

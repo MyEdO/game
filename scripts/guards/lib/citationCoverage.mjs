@@ -128,8 +128,7 @@ export function auditDataset(data) {
   }
   if (estObjet(data)) {
     // La RACINE citée prime (convention documentée `SourceRef`, `src/data/schemas/grammaire/valeurs/source.ts`) : elle couvre tout le
-    // fichier, y compris les tableaux/sous-tables imbriqués (`river-navigation.json.windForces`…) — même quand une valeur scalaire annexe (`sea-events.json.humeur`) est la seule
-    // réellement visée par cette réf précise, le fichier est considéré couvert.
+    // fichier, y compris les tableaux/sous-tables imbriqués (`river-navigation.json.windForces`…).
     if (isCitedItem(data)) return { total: 1, cited: 1, missing: [], shape: 'single' };
     const categoryProps = Object.entries(data)
       .map(([k, v]) => (estTableTiree(v) ? [`${k}.entries`, v.entries] : [k, v]))

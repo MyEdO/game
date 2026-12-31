@@ -162,7 +162,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'crew-morale.json': origine['crew-morale.json'],
       'weather.json': origine['weather.json'],
       'sea-navigation.json': origine['sea-navigation.json'],
-      'sea-events.json': origine['sea-events.json'],
+      'tables.json': origine['tables.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
       'sizes.json': origine['sizes.json'],
       'ship-construction.json': origine['ship-construction.json'],
@@ -315,7 +315,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(get().battle, 'l’embuscade n’a pas ouvert son combat').toBeTruthy();
     expect(get().pendingCascade, 'le jour s’est ouvert en fenêtre').toBeNull();
     const [parque] = get().suspendedCascades;
-    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'horsOrdres' });
+    expect(parque?.piloteImmediat, 'le jour parqué a perdu son contexte de lancement').toEqual({ rowSurface: 'pv', arret: 'ordres' });
     const joues = parque.participants.slice(0, parque.cursor);
     expect(joues.map((x) => x.kind)).toEqual(expect.arrayContaining(['equipage-progression', 'equipage-embuscade']));
     const resumesDR = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'testDEquipage');
