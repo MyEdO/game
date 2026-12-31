@@ -19383,7 +19383,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -21045,7 +21047,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
@@ -53580,7 +53584,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -53782,7 +53788,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "corps-a-corps",
@@ -53864,7 +53872,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -54166,7 +54176,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       },
       {
         "id": "signes-secrets",
@@ -55085,7 +55097,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region"
+        "choix": {
+          "groupe": "region"
+        }
       }
     ],
     "talents": [
