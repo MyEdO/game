@@ -1,6 +1,6 @@
 import { Color, PlaneGeometry, SRGBColorSpace } from 'three';
 import { describe, expect, it } from 'vitest';
-import { geometrieDuMaillage, ouvrirLeSol } from './monde';
+import { geometrieDuMaillage, lotsDeLaGeometrie, ouvrirLeSol } from './monde';
 
 /** Un triangle par surface ; la deuxième, `priseSeulement`, n'a que ses positions. */
 const g = {
@@ -33,6 +33,15 @@ describe('géométrie du monde en maillage', () => {
     expect(couleurs.getX(3)).toBeCloseTo(1);
     expect(couleurs.getY(3)).toBeCloseTo(0);
   });
+});
+
+it('fait un lot de chaque groupe d’une géométrie', () => {
+  const { geometrie, matieres } = geometrieDuMaillage(g), [herbe, plein] = lotsDeLaGeometrie(geometrie, matieres);
+  expect([herbe, plein].map(({ mat, positions, normales, indices }) => [mat, [...positions], Array.from(normales.subarray(0, 4)), [...indices]])).toEqual([
+    ['terrain--herbe', [0, 0, 0, 1, 0, 0, 0, 0, 1], [0, 127, 0, 0], [0, 1, 2]],
+    ['structure--plain', [2, 0, 0, 3, 0, 0, 2, 0, 1], [0, 0, 127, 0], [0, 1, 2]],
+  ]);
+  expect(Array.from(plein.couleurs.subarray(0, 3))).toEqual([65535, 0, 0]);
 });
 
 describe('sol ouvert au-dessus des caves', () => {

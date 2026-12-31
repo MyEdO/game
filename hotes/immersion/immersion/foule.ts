@@ -57,7 +57,7 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
       const trouve = yield* marche(im).cheminsDepuis(enVille(de), { budget }).chercher(enVille(vers));
       return trouve?.points.slice(1).map((p) => { const { x, y } = im.enReleve(p); return { x, z: y }; }) ?? [];
     },
-    vueDegagee,
+    vueDegagee, cachent: im.cellules.cachent,
   }).then((population) => {
     if (im.demonte) { population.demonter(); return; }
     im.habitants = population;

@@ -40,11 +40,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   ville?.signal.throwIfAborted();
   const respirer = respiration(ville?.signal);
   const document = racine.ownerDocument, toile = document.createElement('canvas');
-  const rendu = new WebGLRenderer({ canvas: toile, antialias: true }), images = imagesCompressees(rendu, servis.compressees);
+  const rendu = new WebGLRenderer({ canvas: toile, antialias: reglages.controle }), images = imagesCompressees(rendu, servis.compressees);
   const rendre = () => { images.oublier(); rendu.dispose(); rendu.forceContextLoss(); };
   const { lieu, monde } = await (async () => {
     const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville, images.lire, respirer, avancer);
-    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer);
+    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer, rendu);
     ville?.signal.throwIfAborted();
     return { lieu, monde };
   })().catch((erreur: unknown) => {
@@ -64,7 +64,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     ville?.signal.addEventListener('abort', () => demonter(im), { once: true, signal: im.vie.signal });
     racine.append(toile, im.indications);
     if (dessins) await ouvrirLesQuartiers(im, dessins, avancer);
-    else await im.battants?.monter(portes, monde.monde);
+    else await im.battants?.monter(portes);
     if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
     reglerLImage(im);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);

@@ -312,6 +312,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
       observer(refus, true)
       return 1
     }
+    const entiere = suite
     const zone = env[VARIABLE_ZONE]
     if (zone) {
       let selection
@@ -355,7 +356,7 @@ export async function lancerTests({ racine = fileURLToPath(new URL('../..', impo
     for (const f of tranche.fichiers) sansVerdict.add(f)
     derniereLigne = Date.now()
     const joue = await lancer(['--config', ecrireConfig('partie', tranche.fichiers), ...ARGV])
-    const { bilan, refus } = jugerLeTravail(durees, PARTIE.k)
+    const { bilan, refus } = jugerLeTravail(durees, PARTIE.k, entiere)
     for (const l of [`[travail] partie ${PARTIE.i}/${PARTIE.k} : ${bilan}`, ...refus.map((r) => `[travail] REFUS — ${r}`)]) {
       process.stdout.write(`${l}\n`)
       ecrireCapture(`${l}\n`)
