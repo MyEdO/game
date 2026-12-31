@@ -21,7 +21,6 @@ export const SUJETS = Object.freeze({
   'hotes/godot/asset/element.hors-store.test.ts': ['hotes/godot/asset/', 'scripts/personnage-3d/'],
   'hotes/godot/asset/tenue.hors-store.test.ts': ['hotes/godot/asset/', 'src/data/presets-de-personnage', 'src/data/schemas/', 'scripts/personnage-3d/'],
   'hotes/texte/serveur.hors-store.test.ts': ['hotes/texte/', 'scripts/hote-texte'],
-  'scripts/personnage-3d/base/sources.test.ts': ['scripts/personnage-3d/', 'hotes/godot/asset/'],
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 
