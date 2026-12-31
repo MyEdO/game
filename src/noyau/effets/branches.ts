@@ -256,7 +256,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     return [{
       actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
       ...(voies.length > 1 ? {
-        voies: voies.map(({ difficulty, ...test }) => ({ test, ...(difficulty ? { difficulty } : {}) })),
+        voies: voies.map(({ difficulty, ...test }) => ({ test: { ...situation, ...test }, ...(difficulty ? { difficulty } : {}) })),
         ligne: { ...situation, ...commun, ciel: () => ciel, sources: () => subis.sources, surLeDR: () => surLeDR },
       } : { ligne: { ...commun, test: { ...situation, skill, characteristic, value }, ciel, sources: subis.sources, surLeDR } }),
     }];

@@ -96,6 +96,11 @@ describe('les modes de `chacun`, le fort réussit et le faible échoue', () => {
     jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }] } as never), 'heros');
     expect(portes(), 'le faible, Agilité 30 et +20, réussit à 50 là où sa Force 20 échoue').toEqual([[REUSSI], [REUSSI]]);
   });
+
+  it('le modificateur de situation du Test pèse sur chacune de ses voies (LDB 12 l.137)', () => {
+    jouer(test('pourSoi', { ou: [{ characteristic: 'agilite', difficulty: 'accessible' }], modificateurs: [{ mod: -40, label: 'Distrait' }] } as never), 'heros');
+    expect(portes()).toEqual([[ECHOUE], [ECHOUE]]);
+  });
 });
 
 describe('le Flow que porte un héros', () => {
