@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { desEnSuite } from '../engine/dice.testkit';
+import { bibliothequeDe, collectionDuCatalogue, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationTablePlayerLabel, mutationTableRows } from './schemas/catalogue/mutations';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 
 const livre = { id: 'livre-du-test', type: 'books', label: 'Livre de test', abbr: 'T.+', langue: 'VF', folder: null } as const;
 const type = 'mutationTables' as const;
@@ -40,5 +42,31 @@ describe('Table de Corruption du catalogue', () => {
     expect(rows[0]).toEqual({ min: 1, max: 4, id: 'sang-acide', label: 'Mutation simple' });
     expect(mutationTableRows('table-du-test-toute', catalogue)).toBe(rows);
     expect(mutationTablePlayerLabel('table-du-test-toute', catalogue)).toBe('Table des mutations');
+  });
+});
+
+describe('Les Tableaux de Corruption suivent le cœur (LDB 19 l.112-163 ; CRB 043 l.84-136)', () => {
+  const sous = (coeur: '4e' | '5e') => composer(bibliothequeDe(catalogueDuBanc()), { regles: {}, coeur });
+  const coeurDuLivre = (id: string, cat: Catalogue) => entreeDe('books', entreeDe('mutations', id, cat)?.source?.book ?? '', cat)?.coeur;
+
+  it.each(['4e', '5e'] as const)('%s : chaque rangée porte la description et l’effet de son livre, le dé couvert de 1 à 100', (coeur) => {
+    const cat = sous(coeur);
+    for (const table of ['physique', 'mentale']) {
+      const rangees = mutationTableRows(table, cat);
+      expect(rangees.flatMap(({ min, max }) => Array.from({ length: max - min + 1 }, (_, i) => min + i))).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+      expect(rangees.filter(({ id }) => coeurDuLivre(id, cat) !== coeur)).toEqual([]);
+    }
+  });
+
+  it('5e : les rangées neuves se tirent à leur place, celles que le 4e a seul n’y sont plus', () => {
+    const [au4e, au5e] = (['4e', '5e'] as const).map((c) => (de: number) => mutationAuxDes('physique', desEnSuite([de]), sous(c)).id);
+    expect([au5e(78), au5e(93)]).toEqual(['protuberances-epineuses', 'pieds-palmes-5e']);
+    expect([au4e(78), au4e(93)]).not.toEqual([au5e(78), au5e(93)]);
+    expect(mutationTableRows('physique', sous('5e')).filter(({ id }) => id === 'choix-du-mj' || id === 'suintement-de-pus')).toEqual([]);
+  });
+
+  it('les Tableaux des Puissances de la Ruine valent aux deux cœurs', () => {
+    const tables = (c: '4e' | '5e') => collectionDuCatalogue('mutationTables', sous(c)).filter((t) => t.id !== 'physique' && t.id !== 'mentale');
+    expect(tables('5e')).toEqual(tables('4e'));
   });
 });

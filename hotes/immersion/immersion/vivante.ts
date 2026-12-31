@@ -37,6 +37,7 @@ export interface Immersion extends Lieu, MondeMonte {
   espace: ReturnType<typeof espaceDeLaScene>;
   demonte: boolean;
   discussions: number;
+  enParole: boolean;
   aDessiner: boolean;
   temps: number;
   /** Depuis quand (s de `temps`) les ombres ne disent plus tout ce qui paraît. */

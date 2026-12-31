@@ -18,7 +18,7 @@ const ID_MAITRISE = 'maitrise-du-temoin-de-surnombre';
 const source = { book: 'livre-de-base', page: 141 };
 const LIVRE: Omit<LivreDeTest, 'regles'> = {
   'talents.json': [{
-    id: ID_MAITRISE, type: 'talents', label: 'Maîtrise du témoin', max: { bonusOf: 'agilite' }, test: null, source,
+    id: ID_MAITRISE, type: 'talents', label: 'Maîtrise du témoin', max: { bonusOf: 'agilite' }, source,
     combat: { outnumberCount: ['defense'] },
     variants: [{ when: { coeur: '5e' }, source, max: 1, combat: { outnumberCount: ['attaque', 'defense'] } }],
   }],

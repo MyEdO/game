@@ -15,7 +15,8 @@ import { applyOps } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
 import type { Cloture } from './pendings/cloture';
-import { estJete, extendedTestStep, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from '../engine/tests';
+import { estJete, isDoubleRoll, ISSUE_AVANT_LE_JET, jetPose, type JetPose } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
@@ -120,6 +121,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
+import { refermer } from './stateFields';
 import { entrepris } from './gardesDuTest';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
@@ -217,12 +219,12 @@ function appliquerLaPasse(get: Get, set: Set, ps: SoinJoue, de?: number): void {
   const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
   // LDB 12 l.170-185 ; CRB 076 l.111
   const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
-  set({ medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll, sl } } } });
+  set({ medic: { ...m, surgery: { ...sg, cumDR: cum, ...(echoue && !cum ? { rompue: true } : {}), last: { roll, sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const extraction = extractionDe(patient, sg.traumaUid, get().catalogue);
   const passe = { sorte: 'etendu', test: sg.kind, porteur: sg.healerName, objet: nomDe(patient), cumul: cum, cible: sg.drCible } as const;
-  const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, cumul: 0, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
+  const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
   const avant = comptePorteursDeSuite(get());
   if (!passeQuiBlesse(patient, sg, get().catalogue)) {
     // CRB 038 l.19+142+192
@@ -298,7 +300,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient, catalogueDu(get())));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.cumDR < 0) return void retirerLOperation(get, set); // CRB 076 l.113
+  if (sg.rompue) return void retirerLOperation(get, set); // CRB 076 l.113
   if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
@@ -416,9 +418,9 @@ export function sortiesDuMedecin(get: Get, set: Set) {
   return {
     infirmerie: () => {
       const { medic, suspendedCascades } = get();
-      if (!infirmerieDuRound(get())) return void set({ medic: null });
+      if (!infirmerieDuRound(get())) return void set(refermer('medic'));
       const parquee = garanti(suspendedCascades[suspendedCascades.length - 1], 'suspendedCascades', 'séquence du Round');
-      set({ medic: null, suspendedCascades: [...suspendedCascades.slice(0, -1), avecLesSoigneursDuRound(parquee, medic?.soigneursDuRound ?? [])] });
+      set({ ...refermer('medic'), suspendedCascades: [...suspendedCascades.slice(0, -1), avecLesSoigneursDuRound(parquee, medic?.soigneursDuRound ?? [])] });
       reprendreLaPile(get, set);
       if (roundOuvertAuxSoins(get().pendingCascade) && !testDeSortie(get())) passerLEtapeCourante(get, set);
       else passerLeTestSansObjet(get, set);

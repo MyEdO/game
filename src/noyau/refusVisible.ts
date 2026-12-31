@@ -21,6 +21,7 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
+import { refermer } from './stateFields';
 
 /** Le refus AFFICHÉ (un seul à la fois : le dernier geste refusé). */
 export interface RefusIHM {
@@ -46,5 +47,5 @@ export { refuserGeste as refuserGesteDuSiege };
 /** Éteint le refus `refus` — SI c'est toujours lui qui s'affiche (identité d'objet) : un refus survenu entre-temps a sa
  *  propre durée d'affichage, et la minuterie du précédent ne doit pas la couper. */
 export function eteindreRefus(get: Get, set: Set, refus: RefusIHM): void {
-  if (get().refus === refus) set({ refus: null });
+  if (get().refus === refus) set(refermer('refus'));
 }

@@ -37,7 +37,7 @@ it('à l’ouverture, quatre marins à la Playa et quatre pirates à Port Reaver
 }, 60_000);
 
 it('une mer sans pirates : les marins prennent les lances d’Aldegonde, les livrent à Port Reaver et rentrent, sans rien montrer des ports à qui ne les connaît pas', () => {
-  const x = rechargerAvec(leGroupeALaTour(), (data) => {
+  const x = rechargerAvec(leGroupeALaTour(2), (data) => {
     const pirates = deLaFaction(data, PIRATES);
     return { ...data, party: data.party.map((h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 95 } })), compagnies: data.compagnies!.filter((c) => c.id !== pirates.id), possessions: data.possessions!.filter((p) => !pirates.reserve.some(({ heros }) => heros.id === p.ownerId)) };
   });

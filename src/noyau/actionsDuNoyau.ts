@@ -83,6 +83,7 @@ import type {
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
+  IdDeCompetenceDeDefense,
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
@@ -107,6 +108,7 @@ import type {
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
+import type { ReglageDeLampe } from '../data/schemas/grammaire/valeurs/objets';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -151,8 +153,11 @@ export interface VerbesDeLaBarre {
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
   /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
   achever: (cibleId: IdDeCombattant) => void;
-  /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
-  prendreLaDefensive: (skillId?: IdDeCompetence) => void;
+  /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
+  secourirUnNoye: (cibleId: IdDeCombattant) => void;
+  /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.
+   *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 21 l.236 */
   prendreLActionDePlus: () => void;
   /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 84 l.37 */
@@ -169,6 +174,8 @@ export interface VerbesDeLaBarre {
   seRelever: () => void;
   /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
   seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 86 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
@@ -402,6 +409,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
    *  (`visiere` de `actions.json`). ADE3 25 l.34 */
   basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Règle les obturateurs de la lampe `uid` de son porteur : ouverts, dirigés vers son cap, ou fermés. LDB 74 l.56 ; CRB 100 l.60 */
+  reglerLaLampe: (uid: IdDObjet, reglage: ReglageDeLampe) => void;
   /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
    *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
   reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;

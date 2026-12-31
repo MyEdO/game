@@ -38,7 +38,6 @@ import {
   type GateDeMain,
   type Main,
   type ConditionId,
-  type RaisonDuRetrait,
   modificateurDeDifficulte,
   type ReverseQuery,
   type ContexteDeTest,
@@ -48,6 +47,7 @@ import {
   type HitLocation,
   type Weapon,
 } from './types';
+import type { RaisonDuRetrait } from './raisonsDePresence';
 import {
   evalCondition,
   flowLitLaCondition,
@@ -90,11 +90,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { EnvironnementDeScene, GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { ligneDeLaPosture } from './reglesChiffrees';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { bonusDe, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { trouveDans } from './milieux';
@@ -1499,12 +1500,12 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
   });
 }
 
-/** Ce que les effets actifs (`drDesEffets`) et les crans de Difficulté des passifs (`cransPassifs`) de `c` ajoutent à son Test
- *  `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
+/** Ce que les effets actifs (`drDesEffets`), les crans de Difficulté des passifs (`cransPassifs`) et, en défense, la posture
+ *  (`ligneDeLaPosture`) de `c` ajoutent à son Test `sujet` de Difficulté `difficulty` : lu par la ligne d'un jet et par le dé jeté sans elle. LDB 12 l.92-94 ; CRB 024 l.58-75 */
 export function lignesDuTesteur(c: Combatant, sujet: SujetContextualise & Pick<EtatTestCtx, 'sense'>, difficulty: Difficulty, cat: Catalogue): ModificateursDuTest {
   const ctx = contexteDesEtats(c, sujet, sujet.sense, cat);
   const lues: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
-  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat));
+  verser(lues, ...drDesEffets(c, ctx, cat), ...cransPassifs(c, ctx, difficulty, cat), sujet.enDefense ? ligneDeLaPosture(c, sujet.skill, cat) : null);
   return lues;
 }
 
@@ -2453,7 +2454,7 @@ export function rentrerDansLaRencontre(c: Combatant): void {
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
 export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'endurance', cat));
+  return bonusDe(c, 'endurance', undefined, cat);
 }
 
 /** Condition de mort lente : LDB 18 l.34, l.344 */

@@ -596,7 +596,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       return p;
     }),
     'talents.json': [{
-      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, test: null, specs: [],
+      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, specs: [],
       combat: { fearImmune: true }, source,
     }],
     'trappings.json': [{

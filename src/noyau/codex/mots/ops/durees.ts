@@ -201,9 +201,9 @@ export const MOTS_DE_LA_DUREE = {
     mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount ?? 0 } : { value: o.amount ?? 0 }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
     contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
   })) + milieuDit(o),
-  sbBonus: (o, cat) => {
+  bonusMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
+    return t(perte ? 'codex.op.bonusMod.perd' : 'codex.op.bonusMod', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
   },
   mitigateIncoming: (o, cat) => {
     const contre = porteeDeLAttenuation('contre' in o ? o.contre : undefined, cat);

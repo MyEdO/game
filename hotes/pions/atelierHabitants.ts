@@ -1,19 +1,20 @@
 import type { OperationsDuTrace } from '../../src/hote/traceDeVille';
 import { estPostureDebout, POSTURE_PAR_DEFAUT, POSTURES_DEBOUT } from '../../src/lib/tenueDesHabitants';
-import type { AdresseDeVille, Catalogue, gardeRobeDuModele, Habitant, Modele } from '../immersion/immersion';
+import type { AdresseDeVille, Catalogue, EvenementDeVille, gardeRobeDuModele, Habitant, Modele } from '../immersion/immersion';
 import { dossierDuReleve, lire } from './immersion';
 
 type Releve = { habitants: Habitant[]; empreinte: number };
 type Tenue = Awaited<ReturnType<typeof gardeRobeDuModele>>;
 const heure = (m: number) => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
 
-function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, trace: OperationsDuTrace) {
+/** `auxHeures` donne à un horaire de la fiche les heures de l'événement qu'il nomme. */
+function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, auxHeures: (horaire: unknown) => unknown, trace: OperationsDuTrace) {
   const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine } = trace;
-  const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
+  const lireLesHoraires = (bruts: unknown) => (bruts as unknown[]).flatMap((h) => lireLesHorairesDeVille(fiche.id, [auxHeures(h)], adresses)), horaires = lireLesHoraires(fiche.horaires);
   const label = (id: string) => libelleDe('gardeRobe', id, cat);
   const formes = modele.formesDeTete?.filter(estFormeDeTete) ?? [];
   const postes = horaires.flatMap(({ debut, fin, tournee }, i) => tournee.flatMap((etape, j) =>
-    etape.poste ? [{ debut, fin, etape, i, j }] : []));
+    etape.poste && (fiche.horaires as { tournee?: unknown }[])[i].tournee ? [{ debut, fin, etape, i, j }] : []));
   const axes = { x: 'X (m)', z: 'Z (m)', lacet: 'Lacet (°)' } as const;
   const portees = (fiche.pieces ?? []).map((id) => fiche.variantesPieces?.[id]?.id ?? id);
   const pieces = new Set([...portees, ...tenue.pieces]);
@@ -61,6 +62,10 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
   repliques.dataset.repliques = '';
   repliques.rows = 5;
   repliques.value = fiche.repliques.join('\n');
+  const appel = champ(panneau, 'Appel aux passants', document.createElement('input'));
+  appel.type = 'text';
+  appel.dataset.appel = '';
+  appel.value = fiche.appel ?? '';
   const coiffures = champ(panneau, 'Coiffure', document.createElement('select'));
   coiffures.dataset.coiffure = '';
   coiffures.add(new Option('Par défaut', ''));
@@ -103,6 +108,8 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
       else habitant.posture = posture.value;
     }
     habitant.repliques = repliques.value.split('\n').filter((ligne) => ligne.trim());
+    if (appel.value.trim()) habitant.appel = appel.value.trim();
+    else delete habitant.appel;
     if (!habitant.nom) throw new Error('Renseignez le nom.');
     if (!habitant.repliques.length) throw new Error('Renseignez au moins une réplique.');
     const coiffure = coiffures.value;
@@ -124,7 +131,7 @@ function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogu
       const pose = bruts[i].tournee[j] as Record<string, number>;
       for (const axe of Object.keys(axes)) pose[axe] = entree(`[data-poste="${rang}-${axe}"]`).valueAsNumber;
     }
-    lireLesHorairesDeVille(habitant.id, habitant.horaires, adresses);
+    lireLesHoraires(habitant.horaires);
     return habitant;
   }
   return { panneau, saisir, enregistrer };
@@ -172,11 +179,12 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       message.textContent = 'Aucun habitant dans ce relevé.';
       return;
     }
-    const [{ gardeRobeDuModele, modelesDesHabitants, verifierHabitant }, catalogue, lieux] = await Promise.all([
+    const [{ auxHeuresDe, gardeRobeDuModele, lireAuReleve, lireLesEvenements, modelesDesHabitants, verifierHabitant }, catalogue, lieux] = await Promise.all([
       import('../immersion/immersion'),
       lire<{ modeles: Modele[] }>(dossier + '/habitants/index.json'), lire<AdresseDeVille[]>(base + '/adresses.json'),
     ]);
-    const adresses = new Map(lieux.map((a) => [a.id, a]));
+    const bruts = await lireAuReleve<EvenementDeVille[]>(dossier + '/evenements.json');
+    const adresses = new Map(lieux.map((a) => [a.id, a])), evenements = lireLesEvenements(bruts ?? [], adresses);
     const modeles = modelesDesHabitants(releve.habitants, catalogue, cat);
     const tenues = new Map<string, Tenue>();
     let courant: Releve = releve;
@@ -192,7 +200,7 @@ export function monterAtelierHabitants(racine: HTMLElement, id: string, base: st
       const { modele } = verifierHabitant(h, modeles, cat);
       const tenue = tenues.get(modele.id) ?? await gardeRobeDuModele(dossier, modele, cat);
       tenues.set(modele.id, tenue);
-      const { panneau, saisir, enregistrer } = formulaire(h, modele, tenue, cat, adresses, trace);
+      const { panneau, saisir, enregistrer } = formulaire(h, modele, tenue, cat, adresses, (horaire) => auxHeuresDe(h.id, horaire, evenements), trace);
       fiche.replaceChildren(panneau);
       message.textContent = '';
       enregistrer.onclick = () => void tenter(async () => {

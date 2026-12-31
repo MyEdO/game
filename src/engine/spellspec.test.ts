@@ -54,10 +54,10 @@ describe('specs curées — résolution', () => {
     expect(target.wounds.current).toBe(10); // 6 + 4
   });
 
-  it('Écorce : +2 BE (charMod E +20) et −10 en Agilité/Dextérité — effets lus de spell.effects', () => {
+  it('Écorce : +2 au Bonus d’Endurance et −10 en Agilité/Dextérité — effets lus de spell.effects', () => {
     const spell = findSpellById('ecorce')!;
     expect(spellOps(spell.effects, 'target')).toEqual([
-      { op: 'charMod', characteristic: 'endurance', mod: 20 },
+      { op: 'bonusMod', characteristic: 'endurance', amount: 2 },
       { op: 'charMod', characteristic: 'agilite', mod: -10 },
       { op: 'charMod', characteristic: 'dexterite', mod: -10 },
     ]);

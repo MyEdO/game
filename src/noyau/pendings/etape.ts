@@ -143,7 +143,7 @@ export interface CascadeStepMeta {
     | import('../reparationEnRoute').GesteDeReparation
     | import('../corruptionDesRegions').RegionEprouvee
     | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
+    | import('../influenceAuCombat').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
@@ -658,7 +658,7 @@ export interface CascadeStepMeta {
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  intimidation?: import('../influenceAuCombat').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;

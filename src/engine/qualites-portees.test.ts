@@ -13,7 +13,7 @@ const qualite = (id: string, subType: Qualite['subType'], over: Partial<Qualite>
   ({ id, type: 'qualities', label: id, polarite: 'atout', subType, source, ...over });
 const ENDURANCE = { op: 'charMod', characteristic: 'endurance', mod: 5 } as const;
 const talent = (id: string, over: Partial<NonNullable<LivreDeTest['talents.json']>[number]> = {}): NonNullable<LivreDeTest['talents.json']>[number] =>
-  ({ id, type: 'talents', label: id, max: 1, test: null, specs: [], source, ...over });
+  ({ id, type: 'talents', label: id, max: 1, specs: [], source, ...over });
 const cat = catalogueDeTest({
   'talents.json': [
     talent('coup-de-fixture', { max: 2, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] }),

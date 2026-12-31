@@ -277,7 +277,7 @@ const DISPATCH = new Set<string>([
   'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
-  // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
+  // (`path.traverseeDe`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
   // (`ai-climb.test.ts`). Canal dispatch.
   'grimpant',
   // Lanceur de Sorts : capability `spellcaster` (donnée), lue par `knowsCastingSkill` (`engine/magic.ts`) —

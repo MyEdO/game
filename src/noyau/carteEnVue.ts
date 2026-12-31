@@ -8,6 +8,8 @@
  * chaque lieu montré posé sans chevauchement à chaque niveau de zoom (`placerLesEtiquettes`, #5651) et le plan cadré sur
  * les lieux qu'il montre (#5642, #5644). Lecteurs PURS, lus par la projection des hôtes (`hote/projection.ts`).
  */
+import { rameAForcer } from './propulsionDeRiviere';
+import { coqueDeDescente } from './riverVoyageFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { t } from '../i18n';
@@ -96,7 +98,7 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
  *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne) ;
- *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine (`rythme`), et le Test qu'elle
+ *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine ou de la rame (`rythme`), et le Test qu'elle
  *  demande (`epreuve`) ; sur l'eau, si le bateau est à la compagnie (`aSoi`) ; `id` : le sien parmi ceux de la route, `conduite` : ce que son départ dit en plus de son mode. #6875 ; #7491 ; Lustria 83 l.150-158 */
 export interface ModeDuTrajet { id: IdDeModeDuDepart; conduite: ConduiteDuDepart | null; mode: ModeEnVue; allure: Allure | null; rythme: number | null; epreuve: ConduiteDeRoute['epreuve'] | null; kmh: number | null; aSoi: boolean; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
@@ -335,12 +337,12 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   }));
 }
 
-/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé ou le bateau de la compagnie (`uid`) qui le fait. */
-type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string };
+/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé, la rame qu'on force (`rame`, `rameAForcer`) ou le bateau de la compagnie (`uid`) qui le fait. */
+type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string; rame?: true };
 
-/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé ou le bateau de la compagnie. */
-const idDuMode = ({ mode, uid, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
-  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? `vapeur-${rythme}` : undefined)].filter(Boolean).join('/');
+/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé de sa machine ou de la rame, ou le bateau de la compagnie. */
+const idDuMode = ({ mode, uid, rame, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
+  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? (rame ? `rame-${rythme}` : `vapeur-${rythme}`) : undefined)].filter(Boolean).join('/');
 
 /** Chaque façon de prendre la route `route` depuis le lieu `ici` : ses modes, puis chaque bateau de la compagnie du groupe sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), refusée par la raison
  *  de son départ (`refusDeDepart`), sauf celle que nul ordre du tour ne prend ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */
@@ -349,7 +351,8 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
   const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
   const offerts = [...modesDuTrajet(route.modes, !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions), vehicules).flatMap((mode) => {
     const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
-    return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite }));
+    const force = !mene && !s.tourDeCampagne && route.modes.includes(mode) ? rameAForcer(coqueDeDescente(s, route, mode, cat), cat) : undefined;
+    return [...(mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite })), ...(force ? [{ mode, conduite: { rythme: force }, rame: true } satisfies DepartOffert] : [])];
   }), ...(s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route) : []).map((b): DepartOffert => ({ mode: b.vehicleId, uid: b.uid }))];
   return offerts.flatMap((offert) => {
     const { mode, uid, conduite: { allure, rythme, epreuve } = {} } = offert;

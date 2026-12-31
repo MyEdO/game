@@ -58,7 +58,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
       { id: 'encercle', label: 'Encerclé', dr: 2, famille: 'circonstance' },
     ] }],
   }],
-  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
+  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, source }],
   'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
@@ -197,7 +197,7 @@ describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.761)', () => {
     const sansMaitrise = catalogueDeBase;
     const avecMaitrise = catalogueDeRound({}, {
       'talents.json': [{
-        id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
+        id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1,
         source, combat: { outnumberCount: ['defense'] },
       }],
     });

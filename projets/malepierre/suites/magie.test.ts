@@ -120,7 +120,7 @@ describe('en bataille jouée', () => {
     ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 5],
     ['clan-eshin', ['sorcier-eshin'], 2],
     ['morts-vivants', ['necromancien'], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage'], 1],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 12],
   ])('contre %s : %j', (bande, lanceurs, graine) => {
     expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);

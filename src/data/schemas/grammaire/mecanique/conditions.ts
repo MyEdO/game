@@ -20,6 +20,7 @@ import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
+import { saisonSchema } from '../valeurs/meteo';
 import { formuleSansTirageSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
@@ -391,6 +392,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       if (('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema, variante('Palier', palierDuJetSchema)]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
+    // CRB 024 l.41-45
+    variante('Réussite du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testReussi'), critique: z.literal(true).optional() }), { kind: { label: "type" }, critique: { label: "Critique, sur un double" } }), 'conditionDe', 'condition.testReussi')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     // VDM 49 l.29
     variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
@@ -415,6 +418,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // CRB 031 l.41-46
+    variante('Saison du calendrier', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('saison'), parmi: z.array(saisonSchema).min(1) }), { kind: { label: "type" }, parmi: { label: "saisons" } }), 'conditionDe', 'condition.saison')),
     // VDM 49 l.22
     variante('Dans la brume, le brouillard, la fumée ou une vapeur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('dansLaBrume') }), { kind: { label: "type" } }), 'conditionDe', 'condition.dansLaBrume')),
     // LDB 19 l.155 ; EDOC 084 l.174-176

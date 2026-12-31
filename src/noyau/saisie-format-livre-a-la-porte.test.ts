@@ -12,7 +12,7 @@ const cotes = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, e
 const livre = catalogueDeTest({
   'skills.json': [{ id: 'competence-de-la-fixture-saisie', type: 'skills', label: 'Compétence de la saisie', characteristic: 'agilite', acces: 'base', desc: '', source,
     specs: [{ id: 'specialite-de-la-saisie', label: 'Spécialité de la saisie' }] }],
-  'talents.json': [{ id: 'talent-de-la-fixture-saisie', type: 'talents', label: 'Talent de la saisie', max: 1, test: null, desc: '', source,
+  'talents.json': [{ id: 'talent-de-la-fixture-saisie', type: 'talents', label: 'Talent de la saisie', max: 1, desc: '', source,
     specs: [{ id: 'voie-de-la-saisie', label: 'Voie de la saisie' }] }],
   'traits.json': [{ id: 'trait-de-taille-de-la-saisie', type: 'traits', label: 'Taille de la saisie', desc: '', source, specsSource: 'sizes' },
     { id: 'trait-de-mutation-de-la-saisie', type: 'traits', label: 'Mutation de la saisie', desc: '', source, specsSource: 'mutations' }],

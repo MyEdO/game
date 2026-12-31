@@ -147,6 +147,7 @@ describe('spellAffinity : une op se classe par sa polarité signée', () => {
   });
   it('bienfait et malus visés ensemble → tout', () => {
     expect(spellAffinity(sort('mixte', { effects: surLaCible([{ op: 'charMod', characteristic: 'endurance', mod: 20 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
+    expect(spellAffinity(sort('mixte-au-bonus', { effects: surLaCible([{ op: 'bonusMod', characteristic: 'endurance', amount: 2 }, { op: 'charMod', characteristic: 'agilite', mod: -10 }]) }), CAT)).toBe('tout');
   });
 });
 

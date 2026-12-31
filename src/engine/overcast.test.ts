@@ -62,6 +62,10 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     const cible = (over: object) => overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'count', n: 1, ...over } } as never, false, LDB).includes('targets');
     expect([cible({}), cible({ maximum: true })]).toEqual([true, false]);
   });
+  it('une Portée et une Zone d’Effet « maximum » ne s’étendent pas (`CRB 070 l.555` ; `CRB 072 l.154`)', () => {
+    const axes = (over: { maximum?: true }) => overcastAxesFor({ ...ouvert('arcane'), range: { kind: 'distance', value: 10, unite: 'm', ...over }, target: { kind: 'area', span: 'diameter', metres: 4, ...over } }, false, LDB);
+    expect([axes({}), axes({ maximum: true })]).toEqual([['range', 'zone', 'duration'], ['duration']]);
+  });
   it('« Vous » ferme Portée et Cibles, pas la ZdE centrée sur le lanceur (`LDB 47 l.15`)', () => {
     expect(overcastAxesFor({ ...ouvert('arcane'), range: { kind: 'self' } }, false, LDB)).toEqual(['zone', 'duration']);
   });

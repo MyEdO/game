@@ -69,6 +69,7 @@ import {
   withCoastalSwap,
   withCompteur,
   withCouleurDesYeux,
+  withCouleurDesCheveux,
   withEvenCareerSkillAdvances,
   withIgnoreRestrictions,
   withImportance,
@@ -102,6 +103,9 @@ import {
   rangeesVecuesDuBrouillon,
   repartitionDuCompteur,
   withAge,
+  withTaille,
+  plageDeLAge,
+  physiquePropose,
   withCarriereVecue,
   withOption,
   withSpecVecue,
@@ -139,7 +143,7 @@ import {
   deDuTableauDeCouleur,
   documentDeRace,
   libelleDeCouleur,
-  rangeeDeCouleur,
+  rangeeTiree,
   starDie,
   tableDeTalents,
   type TableauDeCouleur,
@@ -261,7 +265,9 @@ const GESTES_DU_BROUILLON = {
   tirerLePhysique: (d: CreatorDraft, cat: Catalogue) => physiqueATirer(d, cat),
   tirerLaDestinee: (d: CreatorDraft, _cat: Catalogue) => d,
   age: (d: CreatorDraft, cat: Catalogue, ans: number) => withAge(d, ans, cat),
+  taille: (d: CreatorDraft, _cat: Catalogue, cm: number) => withTaille(d, cm),
   couleurDesYeux: (d: CreatorDraft, cat: Catalogue, rang: 0 | 1, id: string | null) => withCouleurDesYeux(d, rang, id, cat),
+  couleurDesCheveux: (d: CreatorDraft, cat: Catalogue, id: string) => withCouleurDesCheveux(d, id, cat),
 } satisfies Record<string, (d: CreatorDraft, cat: Catalogue, ...args: never[]) => CreatorDraft>;
 
 export const nomsDesGestesDuBrouillon: readonly string[] = Object.keys(GESTES_DU_BROUILLON);
@@ -356,7 +362,7 @@ type JetDeCreation =
 type TableDesVariantes = { signe: Nomme; de: DeDeTable; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: RaisonDuRefus | null }[] };
 
 /** Ce que règle un choix que la page nomme à elle seule. */
-type QuoiDeLaPage = 'famille' | 'lignee' | 'tirees' | 'classe' | 'carriere' | 'methode' | 'variante' | 'signe' | 'talentDeCarriere' | 'choixYeux' | 'choixSecondeCouleur' | 'reglerLAge' | 'sexe' | 'motivation';
+type QuoiDeLaPage = 'famille' | 'lignee' | 'tirees' | 'classe' | 'carriere' | 'methode' | 'variante' | 'signe' | 'talentDeCarriere' | 'choixYeux' | 'choixSecondeCouleur' | 'choixCheveux' | 'reglerLAge' | 'reglerLaTaille' | 'sexe' | 'motivation';
 
 /** Ce qu'un choix règle. */
 type SujetDuChoix =
@@ -556,13 +562,23 @@ function classeDeLaCarriere(d: CreatorDraft, cat: Catalogue): PlayerText | null 
 }
 
 /** Le physique du brouillon `d` tiré ou choisi : son âge et sa taille, ses yeux, ses cheveux, chacun avec le dé de sa
- *  table et son jet quand il est tiré. LDB 06 l.385-452 */
+ *  table et son jet quand il est tiré ; au physique choisi, chaque trait dès que le joueur l'a posé. LDB 06 l.385-452 ;
+ *  CRB 006 l.21 */
 function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueDeCreation, { genre: 'valeur' }>[] {
   const sp = draftSpecies(d, cat);
   const jetDe = (trait: keyof JetsDuPhysique): JetDuPhysique | null => {
     const n = d.jetsDuPhysique?.[trait];
     return sp && n !== undefined ? { de: traitsDuPhysique[trait].de(sp.refChar.id, cat), n: [n].flat() } : null;
   };
+  if (procedureDe(d).physique === 'choisi') {
+    const cheveux = couleurEnVue('cheveux', d.cheveux, cat);
+    return [
+      ...(d.age === undefined ? [] : [valeur('age', { genre: 'age', ans: d.age, jet: null })]),
+      ...(d.height === undefined ? [] : [valeur('taille', { genre: 'taille', cm: d.height, jet: null })]),
+      ...(d.yeux ? [valeur('yeux', { genre: 'yeux', couleurs: d.yeux.flatMap((c) => couleurEnVue('yeux', c, cat) ?? []), jet: null })] : []),
+      ...(cheveux ? [valeur('cheveux', { genre: 'cheveux', couleur: cheveux, jet: null })] : []),
+    ];
+  }
   // Un âge posé par une option de création ne dit rien du physique avant ses jets. DPG 19 l.99
   if (d.height === undefined && ageDesOptions(prisesDuBrouillon(d, cat))) return d.age === undefined ? [] : [valeur('age', { genre: 'age', ans: d.age, jet: null })];
   return [
@@ -1158,15 +1174,25 @@ function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefi
 }
 
 /** Le choix de la couleur des yeux et, quand la race en tire deux, de la seconde : chaque couleur à sa plage au dé du
- *  tableau (`PlageAuDe`), la choisie ; la seconde peut n'être aucune. LDB 06 l.387, l.426-438 */
-function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+ *  tableau (`PlageAuDe`), la choisie ; la seconde peut n'être aucune. Au physique choisi, les couleurs que l'espèce propose
+ *  (`physiquePropose`), sans dé, et celles des cheveux. LDB 06 l.387, l.426-438 ; CRB 006 l.21 ; CRB 008 l.49-51 */
+function choixDesCouleurs(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const proposees = physiquePropose(d, cat);
+  if (proposees) {
+    const offertes = (tableau: TableauDeCouleur, actuelle: CouleurDePersonnage | undefined, poser: (id: string) => GesteDuBrouillon) =>
+      proposees[tableau].map((c) => nomme(garanti(libelleDeCouleur(tableau, c, cat), c.id, 'couleur proposée'), poser(c.id), !!actuelle && 'id' in actuelle && actuelle.id === c.id));
+    return [
+      choix('choixYeux', { genre: 'page', quoi: 'choixYeux' }, offertes('yeux', d.yeux?.[0], (id) => geste('couleurDesYeux', 0, id))),
+      choix('choixCheveux', { genre: 'page', quoi: 'choixCheveux' }, offertes('cheveux', d.cheveux, (id) => geste('couleurDesCheveux', id))),
+    ];
+  }
   const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
   if (!couleurs.length) return [];
   const de = deDuTableauDeCouleur('yeux', cat);
   const optionsDeCouleur = (rang: 0 | 1): OptionDeCreation[] => {
     const actuelle = d.yeux?.[rang];
     return couleurs.map((c) => {
-      const { label, min, max } = garanti(rangeeDeCouleur('yeux', c, cat), c.id, 'rangée du tableau des yeux');
+      const { label, min, max } = garanti(rangeeTiree('yeux', c, cat), c.id, 'rangée du tableau des yeux');
       return {
         ...nomme(dataLabel(label), geste('couleurDesYeux', rang, c.id), !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne),
         plage: { de, min, max },
@@ -1188,17 +1214,27 @@ function predictionDuBrouillon(d: CreatorDraft, cat: Catalogue): RubriqueDeCreat
   return rangee ? [valeur('destinee', { genre: 'destinee', rangee: rangee.id, texte: rangee.desc ?? null, renvoi: renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat).renvoi })] : [];
 }
 
-/** Les âges que le joueur saisit de proche en proche dans la plage de l'option prise. HEPG 20 l.21-26 ; DPG 19 l.99 */
-function reglageDeLAge(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
-  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
-  if (!plage) return [];
-  const { age } = d;
-  const ages = age === undefined ? [plage.min] : [-100, -10, -1, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
-  return [choix('reglerLAge', { genre: 'page', quoi: 'reglerLAge' }, ages.map((n) => nombre(n, geste('age', n), false)))];
+/** Le plus petit, le moyen et le plus grand des nombres que l'espèce propose. CRB 008 l.45-47 */
+const reperes = ({ min, max }: { min: number; max: number }): number[] => [...new Set([min, Math.round((min + max) / 2), max])];
+
+/** Les âges que le joueur saisit de proche en proche dans la plage ouverte (`plageDeLAge`) : au physique choisi, à partir de
+ *  ceux que l'espèce propose (`physiquePropose`), et sa taille de même. HEPG 20 l.21-26 ; DPG 19 l.99 ; CRB 006 l.21 */
+function reglagesDuPhysique(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
+  const plage = plageDeLAge(d, cat);
+  const propose = physiquePropose(d, cat);
+  const { age, height } = d;
+  const ages = !plage ? [] : age === undefined ? (propose ? reperes(propose.age) : [plage.min])
+    : [-100, -10, -1, 1, 10, 100].map((n) => age + n).filter((n) => n >= plage.min && n <= plage.max);
+  const tailles = !propose ? [] : height === undefined ? reperes(propose.height) : [-10, -1, 1, 10].map((n) => height + n).filter((n) => n > 0);
+  return [
+    ...(ages.length ? [choix('reglerLAge', { genre: 'page', quoi: 'reglerLAge' }, ages.map((n) => nombre(n, geste('age', n), false)))] : []),
+    ...(tailles.length ? [choix('reglerLaTaille', { genre: 'page', quoi: 'reglerLaTaille' }, tailles.map((n) => nombre(n, geste('taille', n), false)))] : []),
+  ];
 }
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
- *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre. LDB 06 l.115-127, l.385-452 ; LDB 10 l.313 ; ADE II 08 l.226 */
+ *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre ; le physique se tire, ou se choisit
+ *  (`ProcedureDeCreation.physique`). LDB 06 l.115-127, l.385-452 ; LDB 10 l.313 ; ADE II 08 l.226 ; CRB 006 l.21 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar.id, cat);
@@ -1208,10 +1244,10 @@ function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] 
     gesteDe('nom', geste('tirerUnNom'), { genre: 'nom', race: race && emprunt ? dataLabel(race.individu) : null }),
     ...(emprunt ? [gesteDe('nom-d-emprunt', geste('tirerUnNom', true), { genre: 'nom', race: dataLabel(emprunt.individu) })] : []),
     { genre: 'nomDuHeros', id: 'nomDuHeros', valeur: d.label },
-    ...(d.age === undefined || (ageDesOptions(prisesDuBrouillon(d, cat)) && d.height === undefined) ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
+    ...(procedureDe(d).physique === 'tire' && (d.age === undefined || (ageDesOptions(prisesDuBrouillon(d, cat)) && d.height === undefined)) ? [gesteDe('physique', geste('tirerLePhysique'))] : []),
     ...physiqueDuBrouillon(d, cat),
-    ...reglageDeLAge(d, cat),
-    ...choixDeCouleurDesYeux(d, cat),
+    ...reglagesDuPhysique(d, cat),
+    ...choixDesCouleurs(d, cat),
     ...(d.jetDeLaDestinee === undefined && destineeDuBrouillon(d, cat) ? [gesteDe('destinee', geste('tirerLaDestinee'))] : predictionDuBrouillon(d, cat)),
     ...(modeleDe({ progression: procedureDe(d).progression }).motivation ? [choix('motivation', { genre: 'page', quoi: 'motivation' }, collectionDuCatalogue('motivations', cat).map((m) =>
       nomme(dataLabel(m.label), geste('motivation', m.id), m.id === d.motivation, null, renvoyable('motivations', m.id, m.label, cat).renvoi)))] : []),

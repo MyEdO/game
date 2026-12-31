@@ -181,7 +181,7 @@ export {
 export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
-export { currentSeason } from '../engine/travelStages';
+export { currentSeason } from '../engine/saisons';
 export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
 export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
@@ -500,7 +500,7 @@ export {
   penaliteDeMainSecondaire,
   weaponSkillId,
 } from '../engine/combat';
-export { armeDefensiveAUneMain } from '../engine/weaponGroup';
+export { armeDefensiveAUneMain, opposeSansMainSecondaire } from '../engine/weaponGroup';
 export { zoneEnPose } from './targetingHolder';
 export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
@@ -1284,6 +1284,7 @@ export {
   type Preference,
   type PrefValue,
 } from './preferences';
+export { reglerLeRegard, regardDuVisiteur } from './regardDuVisiteur';
 export {
   snapshotSave, nomDeLaScene, lireSave, exporterLaSauvegarde, chargerLaSave, refusDeSauvegarde, estUnPointDeReprise, pointDeRepriseAGarder,
   type SaveGame, type ObsoleteCause, type RefusDeSauvegarde, CAUSES_DE_REFUS_DE_SAVE,

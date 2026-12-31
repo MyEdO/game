@@ -34,7 +34,8 @@ import {
 import { runCascadeImmediate, stepReady } from './cascade';
 import { sansLesGardes } from './gardesDuTest';
 import { stepInteraction } from './interactionDEtape';
-import { estJete, extendedTestStep } from '../engine/tests';
+import { estJete } from '../engine/tests';
+import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
@@ -63,6 +64,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
 import { jouerDesOps } from './effets/ops';
+import { refermer } from './stateFields';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de
@@ -399,7 +401,7 @@ export function setSequenceCumuls(get: Get, set: Set, cumuls: Record<string, num
 
 /** Retire la séquence en cours (dénouement, abandon) — sans dénouer : l'appelant joue sa suite. */
 export function clearSequence(set: Set): void {
-  set({ sequence: null });
+  set(refermer('sequence'));
 }
 
 /**

@@ -1,5 +1,5 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, variante } from '../meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante } from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -7,6 +7,7 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
+import { listeCle } from '../collection-cle';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
@@ -173,17 +174,28 @@ export const peurInfligeeSchema = nommerChamps(z.strictObject({
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 });
 
-/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
- *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
- *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+/** L'ordre qu'une Compétence dicte à qui a peur de son porteur (`combatSubstitute`, rôle d'attaque), et ce que l'obéir fait.
+ *  LDB 09 l.207, l.287 */
+export const ordreAuxEffrayesSchema = nommerChamps(z.strictObject({
+  skill: ref('skill'),
+  aUnAnimal: z.literal(true).optional(),
+  effet: enumNomme({ lacherLArme: 'Lâcher son arme', fuir: 'Fuir, Brisé' }),
+}), {
+  skill: { label: 'Compétence' },
+  aUnAnimal: { label: 'À un seul animal', hint: 'La Compétence se joue à la Spécialisation qui couvre l’animal, contre sa Force Mentale' },
+  effet: { label: 'Ce que fait qui obéit' },
+});
+
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes, et chaque objet dont la spécialisation en désigne un : la Difficulté
+ *  du Test qui l'emploie, et son prix s'il se vend. CRB 031 l.58-64 ; CRB 039 l.207-215 ; CRB 097 l.15-17 */
 export const groupeDeSymptomesSchema = nommerChamps(z.strictObject({
   id: z.string(),
-  price: moneySchema,
-  difficulty: difficultySchema,
+  symptomes: refs('symptome', { min: 1 }),
+  objets: listeCle(ref('trapping', { difficulty: nommerNoeud(difficultySchema, { nom: 'difficulté' }), price: nommerNoeud(moneySchema.optional(), { nom: 'prix' }) }), 'id', { min: { taille: 1, message: 'un groupe de symptômes a au moins un objet à son Test' } }),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
-  price: { label: 'Prix d’un remède' },
-  difficulty: { label: 'Difficulté du remède' },
+  symptomes: { label: 'Symptômes soignés' },
+  objets: { label: 'Objets', hint: 'Remèdes et ingrédients de ce groupe : la Difficulté du Test qui les emploie, leur prix' },
 });
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
@@ -430,12 +442,12 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
 }
 
 /** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
-const champsDeSituation = {
+export const champsDeSituation = {
   modificateurs: z.array(modificateurDuTestSchema).min(1).optional(),
   /** Le jeteur se défend du danger, il n'entreprend pas : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
   subi: z.literal(true).optional(),
 };
-const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
+export const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
 
 /** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
  *  sans perte (`TestDesigne`, `engine/skills.ts`). */

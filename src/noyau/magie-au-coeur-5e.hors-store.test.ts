@@ -309,7 +309,7 @@ describe('Guérison à distance : la Portée payée 3 DR (CRB 072 l.148)', () =>
 });
 
 describe('l’offre suit l’édition et le Dieu (CRB 074)', () => {
-  const NEUFS = ['haletha-s-joy', 'shepherd-s-eye', 'glamour', 'make-hale', 'festering-inflammation'];
+  const NEUFS = ['haletha-s-joy', 'shepherd-s-eye', 'glamour', 'make-hale', 'festering-inflammation', 'miasma-of-pestilence'];
   const offre = (talent: object, cat: Catalogue): string[] => learnableSpells(mage({ talents: [talent] } as Fiche), cat).map((o) => o.spell.id);
   it('un adepte n’apprend que les Sorts de son dieu', () => {
     const du = (dieu: string) => offre({ talentId: 'magie-du-chaos', spec: dieu, times: 1 }, g().catalogue);

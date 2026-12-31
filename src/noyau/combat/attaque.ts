@@ -24,7 +24,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar, bonus } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../registresDuBord';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -73,6 +73,7 @@ import { distanceDeLAttaque } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
 import { jouerSousLePiloteIA, jouerLOffre, offreDuGeste, frappePiloteeEnAttente } from './tourPilote';
 import { aiCreatureFreeAttacks } from './vueIA';
+import { refermer } from '../stateFields';
 
 /**
  * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test que la cible d'un Tir rapide exige avant un acte
@@ -157,7 +158,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const target = inBattleId(battle, targetId);
   if (!attacker || !target) return;
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!off) { fermerLEnchainement(get, set, refermer('pendingDualStrike')); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
@@ -314,7 +315,7 @@ export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> &
 export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
-  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
   return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
@@ -363,7 +364,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
   if (enAction && estTue(target, get().catalogue, res) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? estTue(target, get().catalogue, res) : res.hit);
@@ -374,7 +375,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
     set({ pendingCleave: { attackerId: attacker.id, hitIds, count, fm, ...(portee ? { restitution: portee } : {}) }, battle: { ...battle } });
     return true;
   }
-  set({ pendingCleave: null, battle: { ...battle } });
+  set({ ...refermer('pendingCleave'), battle: { ...battle } });
   return false;
 }
 

@@ -31,9 +31,8 @@ import type {
   ItemInstance,
   ObjetOuvre,
   EffectSource,
-  RaisonDeLEntree,
-  RaisonDuRetrait,
 } from './types';
+import type { RaisonDeLEntree, RaisonDuRetrait } from './raisonsDePresence';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
  *  Round), la rencontre, ou un nombre de Pénitences achevées. */

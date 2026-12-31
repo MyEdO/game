@@ -53,7 +53,7 @@ import {
 } from './footprint';
 import { coteDuPied, coteDuSol, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
-import { pointDeCase, type Pt } from './path';
+import { pointDeCase, tilesBetween, trajetDroit, type Pt } from './path';
 import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { effectiveSize, type SizeCategory } from '../../engine/size';
@@ -62,7 +62,6 @@ import {
   casesDansLaPortee,
   chebyshev,
   porteeEnCases,
-  pasDuTrajet,
 } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -88,20 +87,6 @@ function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undef
   const prop = entreeDe('props', ref, cat);
   return prop?.opaque ? undefined : prop?.cover;
 }
-
-/** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée), à l'étage de `a`. */
-export function tilesBetween(a: Pt, b: Pt): Pt[] {
-  const steps = chebyshev(a, b);
-  const out: Pt[] = [];
-  for (let i = 1; i < steps; i++) {
-    out.push(pointDeCase(pasDuTrajet(a.x, b.x, i, steps), pasDuTrajet(a.y, b.y, i, steps), a.z));
-  }
-  return out;
-}
-
-/** Le trajet droit de `de` à `a`, bouts compris, tel que le lisent les zones traversées (`priseDeLaTraversee`). */
-export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
-  scene.deplacement === 'libre' ? [{ ...de }, { ...a }] : [{ ...de }, ...tilesBetween(de, a), { ...a }];
 
 /** Ce que traverse un corps poussé ou tiré de `de` à `a` : sur une grille, les cases où il entre. */
 export const trajetSubi = (scene: Scene, de: Pt, a: Pt): Pt[] => trajetDroit(scene, de, a).slice(scene.deplacement === 'libre' ? 0 : 1);

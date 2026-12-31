@@ -296,7 +296,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
-    variantes: VARIANT_RESOLVED_FIELDS,
+    variantes: VARIANT_RESOLVED_FIELDS, nullables: ['titre'],
     // `harvest` : pool de la source `creatures` (`grammaire/sourcesDeSpecs.ts`).
     espace: { marqueurs: ['harvest'] },
     /** #2993 */

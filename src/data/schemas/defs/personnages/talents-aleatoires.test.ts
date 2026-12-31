@@ -6,7 +6,7 @@ import { schema } from './talents-aleatoires';
 
 const source = { book: idDeFixtureSousCatalogue('book', 'livre-des-talents-de-test', undefined, catalogueDeTest({})), page: 1 };
 const talents = ['talent-de-l-aube', 'talent-de-brume', 'talent-du-soir'].map((id) => ({
-  id, type: 'talents' as const, label: id, max: 1, test: null, source,
+  id, type: 'talents' as const, label: id, max: 1, source,
 }));
 const [premier, median, dernier] = talents;
 const livre = {

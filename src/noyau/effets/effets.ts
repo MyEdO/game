@@ -118,7 +118,7 @@ import { designeGaranti } from '../ligneDeJet';
 import { campOf } from '../../engine/relations';
 import { touchActors } from '../combatOrParty';
 import { batailleEnCours } from '../objectifDeBataille';
-import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
+import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, porteurParId, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
 import { garanti } from '../../lib/garanti';
@@ -224,6 +224,7 @@ import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { refermer } from '../stateFields';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
@@ -437,20 +438,21 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
       if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
       const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
       const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
-      const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
+      const nomme = porteur === undefined && node.test.testeur !== undefined ? porteurParId(get(), node.test.testeur) : undefined;
+      const parmi = testeursAdmis(nomme ? [nomme] : porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
       // LDB 09 l.30 ; CRB 020 l.17
       if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) {
         if (node.test.secret) get().ecrireAuJournal(entreeDuJetCache(nomDe(porteurEnJeu), designeGaranti(node.test, porteurEnJeu.id)));
         return { kind: 'sequence', etapes: [node.echec, after] };
       }
-      const teneurs = porteurEnJeu ? [porteurEnJeu] : (porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
+      const teneurs = porteurEnJeu ? [porteurEnJeu] : (nomme ? [nomme] : porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
       const dispense = dispenseDuFlow(get(), teneurs, node.test, cc);
       if (dispense) {
         get().ecrireAuJournal([dispense]);
         return { kind: 'sequence', etapes: [node.reussite, after] };
       }
-      const qui = seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {};
+      const qui = seul !== undefined ? { actorId: seul } : nomme && parmi?.length ? { actorId: nomme.id } : parmi ? { parmi } : {};
       if (node.test.secret) {
         const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
         return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
@@ -1265,7 +1267,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (_e, env) => {
       const prev = env.get().previousScene;
       if (prev) {
-        env.set({ previousScene: null });
+        env.set(refermer('previousScene'));
         env.get().quitterLaScene(prev.id, undefined, prev.pos);
       }
     },

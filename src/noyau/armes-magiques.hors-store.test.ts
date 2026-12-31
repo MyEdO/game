@@ -46,7 +46,7 @@ const auCoeur = (coeur: '4e' | '5e') => catalogueAvec({
     qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
     qualite('plus-un-fx', { passive: [{ op: 'weaponDamageMod', flat: 1 }] }),
   ] as never,
-  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }] as never,
+  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }] as never,
 }, { regles: {}, coeur }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT_4E = auCoeur('4e');
 const CAT_5E = auCoeur('5e');

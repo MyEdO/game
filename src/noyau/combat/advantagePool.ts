@@ -21,7 +21,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
   elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
-import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { isOutOfAction } from '../../engine/conditions';
 import { estDistrait } from '../../engine/effetsActifs';
@@ -58,11 +58,14 @@ function variation(c: Combatant, de: number, total: number, cat: Catalogue): Fai
   return total === de ? null : faitDElan(c, total - de, total, cat);
 }
 
+/** `c` gagne-t-il `n` Avantages par la règle `regle`, même quand son plafond n'en laisse rien. LDB 14 l.196, l.217 */
+const gagneDeLElan = (c: Combatant, n: number, regle: RegleDElan, cat: Catalogue): boolean => n > 0 && peutGagnerLElan(c, cat) && regleDElanJoue(regle, cat);
+
 /** Le gain de `n` Avantages par `c`, qui en tient `avant`, par la règle `regle` : en mode groupe (`reserve`), à la
  *  réserve de son camp, `total` = la réserve ; `null` sans variation, ou quand la règle ne joue pas. LDB 10 l.362 ;
  *  AA 86 l.51 ; CRB 021 l.199 ; LDB 14 l.195-196 ; AA 84 l.11-13. PUR. */
 function gainDeCamp(reserve: AdvantagePools | null, c: Combatant, avant: number, n: number, regle: RegleDElan, cat: Catalogue): FaitDAvantage | null {
-  if (n <= 0 || !peutGagnerLElan(c, cat) || !regleDElanJoue(regle, cat)) return null;
+  if (!gagneDeLElan(c, n, regle, cat)) return null;
   if (reserve) return variation(c, reserveDuCombattant(reserve, c), reserveDuCombattant(reserve, c) + n, cat);
   return variation(c, avant, elanApresGain(avant, n, plafondDElan(c, cat), regle, c, cat), cat);
 }
@@ -97,13 +100,14 @@ export function defaireLAvantage(get: Get, faits: readonly FaitDAvantage[], vict
 }
 
 /**
- * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait, et un gain marque
- * `c` d'Avantage gagné ce Round. Sans bataille (tests unitaires du moteur), le gain est celui du combattant. LDB 14 l.217
+ * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait, et marque `c` d'un
+ * Avantage gagné ce Round, son plafond atteint ou non (`gagneDeLElan`). Sans bataille (tests unitaires du moteur), le gain est celui du combattant. LDB 14 l.217
  */
 export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): FaitDAvantage | null {
-  const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, catalogueDu(get()));
+  const cat = catalogueDu(get());
+  const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, cat);
   appliquerLAvantage(get, [f], [c]);
-  if (f) c.gainedAdvThisRound = true;
+  if (gagneDeLElan(c, n, regle, cat)) c.gainedAdvThisRound = true;
   return f;
 }
 
@@ -168,6 +172,7 @@ export function avantageDuCoup(
   const e: EtatDAvantage = { ...etat, reserve: etat.reserve && { ...etat.reserve } };
   const faits: FaitDAvantage[] = [];
   let renversement: RenversementDuCoup | undefined;
+  let aGagne = false;
   const avantDe = (c: Combatant): number => (c === attaquant ? e.attaquant : e.cible);
   const sansAvantage = resolveQualities(arme, cat).some((q) => q.caps?.sansAvantage); // EW 19 l.66
   const poser = (f: FaitDAvantage | null): void => {
@@ -183,6 +188,7 @@ export function avantageDuCoup(
   // AA 86 l.87-93 ; LDB 10 ; #4785 (arbitrage 2026-11-23).
   const perdre = (c: Combatant, regle: RegleDElan): void => poser(variation(c, avantDe(c), elanApresPerte(avantDe(c), 'tout', regle, c, cat, (c === attaquant ? cible : attaquant).id), cat));
   const vaincre = (gagnant: Combatant, perdant: Combatant, regle: RegleDElan): void => {
+    aGagne = !(sansAvantage && gagnant === attaquant) && gagneDeLElan(gagnant, 1, regle, cat);
     const sansDegats = gagnant === attaquant ? !!res.issue && 'genre' in res.issue && res.issue.genre === 'renversement' : !frappeEnRetour;
     const pris = avantDe(perdant);
     const prise = arme.type === 'melee' && sansDegats ? priseDuRenversement(gagnant, perdant, pris, e.reserve, cat) : null;
@@ -200,18 +206,13 @@ export function avantageDuCoup(
   };
   // Le coup est un Test opposé de Corps à corps, ou une touche sans opposition.
   const oppose = arme.type === 'melee' && !!res.defenderDetail;
-  let aGagne = false;
   if (phase === 'touche') {
-    if (res.advantageTo === 'attaquant' && !differe) {
-      vaincre(attaquant, cible, oppose ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
-      aGagne = !sansAvantage;
-    }
+    if (res.advantageTo === 'attaquant' && !differe) vaincre(attaquant, cible, oppose ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
   } else {
     if (res.advantageTo === 'defenseur') {
       // LDB 13 l.125 ; CRB 037 l.11
-      if (arme.type === 'melee' || coeurDeLaPartie(cat) === '5e') {
+      if (arme.type === 'melee' || regleDElanJoue('defenseContreUnTir', cat)) {
         vaincre(cible, attaquant, res.parryWeapon ? 'opposeDeMeleeGagne' : 'opposeGagneParEsquive');
-        aGagne = true;
       }
       if (!groupAdvantage()) perdre(attaquant, 'opposeDeMeleePerdu');
     }
@@ -226,7 +227,7 @@ export function avantageDuCoup(
     const bouclier = res.advantageTo === 'attaquant' ? shieldAdvantageLevel(cible, res.parryWeapon) : 0;
     if (bouclier) {
       poser(gainDeCamp(e.reserve, cible, e.cible, bouclier, 'contenu', cat));
-      aGagne = true;
+      aGagne ||= gagneDeLElan(cible, bouclier, 'contenu', cat);
     }
   }
   return { faits, etat: e, ...(renversement ? { renversement } : {}), aGagne };

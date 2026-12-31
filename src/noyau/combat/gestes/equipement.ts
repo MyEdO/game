@@ -11,7 +11,8 @@ import { catalogueDu } from '../../../engine/catalogueDu';
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from '../../monde/carrier';
 import { garanti } from '../../../lib/garanti';
 import { actorIn, ecrireActeur, inBattleId } from '../../monde/combatants';
-import { casqueAVisiere, refusDuMecanisme } from '../../../engine/items/mecanisme';
+import { aDesObturateurs, casqueAVisiere, refusDuMecanisme } from '../../../engine/items/mecanisme';
+import type { ReglageDeLampe } from '../../../data/schemas/grammaire/valeurs/objets';
 import { armeADistanceParDefaut, ciblesAAsperger, refusDeLOffreHorsDuTour } from '../../actionRegistry';
 import { qualiteACapacite } from '../../../engine/qualities/dispatch';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from '../../defautsDeRune';
@@ -51,11 +52,14 @@ import { itemCapability } from '../../../engine/capabilities';
 import { retirerLesUnites } from '../../../engine/items/inventaire';
 import { emitCombatEvent } from '../../combatEvents';
 import { finishPlayerAction } from '../finDeCombat';
-import { type UsageVise, consommableDe, usageDeLObjet, usagePayeDuMouvement } from '../../../engine/consumables';
+import { cloturer, comptePorteursDeSuite } from '../../effets/suites';
+import { MAIN_RENDUE } from '../../effets/marche';
+import { type UsageVise, consommableDe, minutesDeLUsage, usageDeLObjet, usagePayeDuMouvement } from '../../../engine/consumables';
 import { refuseSi } from '../../verrousDeFiche';
 import { refusDeConsommer, refusHorsDuJeu } from '../../verdictDeConsommation';
 import { payerLUsage, runConsumable } from '../../consumableFlow';
 import { mountMovement } from '../../mount';
+import { noyesASecourir, secourirLeNoye } from '../../nage';
 import { echelleDe } from '../../../geometry/grid';
 import { touchActors } from '../../combatOrParty';
 import { objetTenu } from '../../../engine/items/gabarit';
@@ -90,6 +94,17 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
   }
   const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
   return it && qualiteACapacite(it, 'visiere', cat) ? refusDuMecanisme(it, cat) : { motif: 'noVisor' };
+}
+
+/** Refus de régler les obturateurs de la lampe `uid` : personne ne la porte ; une lampe sans obturateurs (op `light`, `faisceau`) ;
+ *  en combat, le tour du porteur (`refusDuTourDe`). Verdict UNIQUE de `reglerLaLampe` et de son offre (`gestesDeLObjet`).
+ *  LDB 74 l.56 ; CRB 100 l.60 */
+export function refusDeReglerLaLampe(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
+  const porteurId = porteurDeLObjet(s, uid);
+  if (porteurId === undefined) return { motif: 'objetSansPorteur' };
+  const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
+  if (!it || !aDesObturateurs(it)) return { motif: 'sansObturateurs' };
+  return s.battle ? refusDuTourDe(s, porteurId, { motif: 'inventoryLocked' }) : null;
 }
 
 /** Refus de réveiller la rune `rune` de l'objet `uid` que `porteurId` porte ou sert : hors d'un combat ou éveillée, aucune ne dort de
@@ -149,6 +164,16 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (!active) return;
       active.aiming = false; // une autre action que le tir gâche la visée
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    /** Règle les obturateurs de la lampe `uid`, sans Action en combat : le livre n'en demande pas. LDB 74 l.56 ; CRB 100 l.60 */
+    reglerLaLampe: (uid: string, reglage: ReglageDeLampe) => {
+      const s = get();
+      const refus = refusDeReglerLaLampe(s, uid);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      set(ecrireLesPorteurs(s, {
+        [porteurDeLObjet(s, uid)!]: (items) => items.map((i) => (i.uid === uid ? { ...i, reglageDeLampe: reglage === 'ouverte' ? undefined : reglage } : i)),
+      }, s.catalogue));
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, jusqu'à la fin du combat. DPG 33 l.60 */
@@ -277,6 +302,16 @@ export function gestesDEquipement(get: Get, set: Set) {
       emitCombatEvent('onAsperge', { get, set, battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: active } });
       finishPlayerAction(get, set, { auteur: active.id, action: 'aspersion' }, lignes, 'detail');
     },
+    // CRB 032 l.49
+    secourirUnNoye: (cibleId: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      if (refuseParSonEntree(get, set, 'sauvetage-d-un-noye', active, battle)) return;
+      const noye = noyesASecourir(get().scene, battle, active, get().catalogue).find((c) => c.id === cibleId);
+      if (!noye) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidat' });
+      secourirLeNoye(get, set, active, noye);
+    },
     /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
      *  `vise`, celui par défaut sans lui (`usageDeLObjet`), Action gratuite
      *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
@@ -306,7 +341,10 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, echelleDe(s.scene)), reachable: new Map() } });
       set(touchActors(get()));
       journaliser(get, set, [...(perdu.length ? perdu : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })]), ...suites], 'objet', { actorId: porteur.id, entite });
+      const avant = comptePorteursDeSuite(get());
       runConsumable(get, set, garanti(membreParId(get(), porteurId), porteurId, 'porteur de l’objet utilisé'), it, { vise: vu.vise });
+      const minutes = minutesDeLUsage(it, resolveTrapping);
+      if (minutes !== undefined) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]); // CRB 031 l.50
       const b = get().battle;
       // Les lignes du Flow (inline) rejoignent le journal du combat.
       if (b) set({ battle: { ...b, action: null, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });

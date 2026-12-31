@@ -20,6 +20,7 @@ export const objets = {
   'objet.paireDArmes': '{main} + {secondaire}',
   'objet.recolte': '{objet}, état : {etat}',
   'objet.entame': '{objet} ({reste} doses sur {doses})',
+  'objet.prepare': '{objet}, préparé à DR {dr}',
   'objet.ebauche': '{objet}, à achever',
   'objet.sortDeLObjet': '{objet} ({sort})',
   'cargo.chargeNominale': 'Charge nominale',

@@ -342,7 +342,7 @@ function modifierHabitant(fiche, saisie) {
   if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
   if (!Array.isArray(horaires) || horaires.length !== fiche.horaires.length) return 'horaires invalides'
   for (const [i, horaire] of fiche.horaires.entries()) {
-    for (const [j, etape] of horaire.tournee.entries()) {
+    for (const [j, etape] of (horaire.tournee ?? []).entries()) {
       if (etape.poste !== true) continue
       const poste = horaires[i]?.tournee?.[j]
       if (![poste?.x, poste?.z, poste?.lacet].every(Number.isFinite)) return `poste invalide (horaires ${i + 1}, étape ${j + 1})`

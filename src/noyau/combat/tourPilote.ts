@@ -322,10 +322,10 @@ export function eprouverAvantLeDe(get: Get, set: SetFn, mobile: Combatant): bool
   });
 }
 
-/** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.217 ; CRB 037 l.17 */
-export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
+/** `c` perd tout son élan par `regle`, du fait d'`auteur` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.217 ; CRB 037 l.17 ; LDB 10 l.277 */
+export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue, auteur?: string): CombatEvent[] {
   const avant = elanDe(c);
-  perdreLElan(c, 'tout', regle, cat);
+  perdreLElan(c, 'tout', regle, cat, auteur);
   return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), cat)), c.id)] : [];
 }
 

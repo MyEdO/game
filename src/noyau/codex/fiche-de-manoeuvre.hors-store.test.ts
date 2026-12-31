@@ -19,7 +19,7 @@ const FIGURE = {
   reussite: ops(etat('empoisonne')),
   echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: ops(etat('aveugle')) },
 };
-const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, ...plus });
+const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, ...plus });
 
 poserLeDataset('maneuvers', (livre) => [...livre,
   manoeuvre('figure-de-test', { effects: [{ trigger: 'onHit', on: 'victime', flow: FIGURE }] }),

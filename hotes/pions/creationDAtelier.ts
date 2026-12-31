@@ -78,7 +78,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
   etape.addEventListener('click', (e) => { regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? regarde; }, { capture: true });
   etape.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-detail]:not([data-jeu], [aria-disabled])')) rendre(); });
   addEventListener('keydown', (e) => {
-    if (!menee || presserDevant(devant, e) || e.defaultPrevented || devant.querySelector('.vue')!.childElementCount || (e.target as Element | null)?.closest?.('input, textarea, select')) return;
+    if (!menee || !conteneur.isConnected || presserDevant(devant, e) || e.defaultPrevented || devant.querySelector('.vue')!.childElementCount || (e.target as Element | null)?.closest?.('input, textarea, select')) return;
     const touche = nomDeLaTouche(e);
     if (touche === 'Entrée' && repondAEntree(etape)) return;
     const geste = gesteALaTouche(etape, touche);

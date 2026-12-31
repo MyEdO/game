@@ -46,7 +46,7 @@ const doc = document(
     codex: { keys: ['mutations'] },
     edit: { dataset: 'mutations' },
   },
-  { exiges: ['desc'], variantes: ['passive'] },
+  { exiges: ['desc'], variantes: ['passive', 'effects', 'descRef', 'source'] },
 );
 
 export const schema = doc.schema;

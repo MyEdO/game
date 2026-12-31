@@ -335,6 +335,7 @@ import { refusHorsDEtatDAgir } from './refusDuTour';
 import { garanti } from '../lib/garanti';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { sansMaterielDeCamp } from '../engine/exposure';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { subirUnConge, tirerLaConscienceDuMembre } from './conscience';
@@ -1279,7 +1280,7 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
 
 /** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 47 l.113 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
-  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping), resolveTrapping));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 47 l.113-115 */
@@ -1805,6 +1806,11 @@ const sertUnChef = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeComp
   compagnieParId(s, id)?.pilotage !== undefined && effectifDeLaCompagnie(s, id).some((m) => !m.dead)
   && (h.career !== undefined || followsCharacterRules(h));
 
+/** Le sac de couchage qu'apporte la recrue `h` d'une compagnie de l'IA, au cœur où qui dort dehors sans rien s'épuise
+ *  (`campSchema`) : aucun sous un autre cœur, ni à qui a déjà son couchage. Valeur maison MyEdO/game#6362. CRB 030 l.31 */
+const couchageDeLaRecrue = (s: Parameters<typeof effectifDeLaCompagnie>[0], id: IdDeCompagnie, h: Combatant, cat: Catalogue): TrappingRef[] =>
+  (compagnieParId(s, id)?.pilotage !== undefined && entreeDe('regles', 'camper', cat)?.camp?.materielCompense && sansMaterielDeCamp([h]).length ? [{ id: 'sac-de-couchage' }] : []);
+
 /** Ajoute un héros au groupe dans un emplacement du siège qui décide (`decidingSeat` : le siège local, ou celui
  *  du transport pour un intent), au rang `rangDAjout` — point d'entrée UNIQUE de la composition d'équipe (PartyScreen, HeroSelector,
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
@@ -1859,7 +1865,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   poserLEntrepriseDeDepart(get, set, recrute);
   const dotation = richesseDeLEngagement(heros, s.catalogue);
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
-  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
+  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...couchageDeLaRecrue(s, compagnieDeLEntree(s, entree), recrute, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
   if ('pretire' in heros) offrirUnSecret(get, set, recrute, heros.pretire);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   seedStartingPossessions(get, set, [recrute]);

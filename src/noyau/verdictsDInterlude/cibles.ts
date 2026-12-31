@@ -6,8 +6,8 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { poserEnjeu, reecrireFlow, walkFlow } from '../../engine/flowCore';
-import type { Condition } from '../../engine/flowCore';
-import type { Flow, FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
+import type { Condition, FlowTest } from '../../engine/flowCore';
+import type { Flow, FlowDeScene, TestDeScene, TestEtendu } from '../../data/schemas/defs-scenes/effets';
 import { activityStakeRef } from '../../data';
 import type { VoiesComposees } from './voiesDuTest';
 import { garanti } from '../../lib/garanti';
@@ -142,22 +142,24 @@ export const seDonneDOffice = (h: Combatant, def: ActivityDef, cat: Catalogue): 
 export const viseDuTrait = (h: Combatant, cle: IdDeTraitPsyPorte | undefined): TraitPsyVise | undefined =>
   (cle === undefined ? undefined : traitsPsyChoisissables(h).find((x) => x.cle === cle)?.vise);
 
-/** La spécialisation choisie à la composition : l'objet que donne le Flow (`objetASpecialiser`), et l'ouvrage qu'elle
- *  désigne — son id, son nom, et la Difficulté des ingrédients qui modifie les Tests du Flow. VDM 75 l.42, l.255 */
+/** La spécialisation choisie à la composition : l'objet que donne le Flow (`objetASpecialiser`), sa spécialisation, et l'ouvrage
+ *  qu'elle désigne quand c'est un objet, dont la Difficulté des ingrédients modifie les Tests du Flow. VDM 75 l.42, l.255 ;
+ *  CRB 031 l.33-35 */
 export interface SpecialisationChoisie {
   objet: string;
-  ouvrage: Pick<EntreeDuDataset<'trappings'>, 'id' | 'label' | 'difficulteDesIngredients'>;
+  spec: string;
+  ouvrage?: Pick<EntreeDuDataset<'trappings'>, 'label' | 'difficulteDesIngredients'>;
 }
 
 /** Les ops d'issue sous les cibles choisies : le retrait d'un Trait psychologique « de votre choix » vise
  *  l'INSTANCE choisie `vise`, portée ou non (`opSansObjet` juge une instance disparue) ; l'objet à spécialiser, donné sans
- *  spécialisation, reçoit l'ouvrage choisi (`specialisation`). Lu par le verdict et par le Flow de l'Activité
+ *  spécialisation, reçoit la spécialisation choisie. Lu par le verdict et par le Flow de l'Activité
  *  (`flowDeLActivite`). ADE II 34 l.11 ; VDM 75 l.255 */
-export function opsCiblees(ops: GameOp[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): GameOp[] {
-  return ops.map((o): GameOp => {
-    if (o.op === 'removePsychTrait' && !o.psychType && vise) return { op: 'removePsychTrait', psychType: { id: vise.type }, ...(vise.cible ? { target: vise.cible } : {}) };
+export function opsCiblees<O extends GameOp>(ops: readonly O[], vise: TraitPsyVise | undefined, specialisation?: SpecialisationChoisie): O[] {
+  return ops.map((o): O => {
+    if (o.op === 'removePsychTrait' && !o.psychType && vise) return { ...o, psychType: { id: vise.type }, ...(vise.cible ? { target: vise.cible } : {}) };
     return o.op === 'giveTrapping' && o.objet && !o.objet.spec && o.objet.id === specialisation?.objet
-      ? { ...o, objet: { ...o.objet, spec: specialisation.ouvrage.id } } : o;
+      ? { ...o, objet: { ...o.objet, spec: specialisation.spec } } : o;
   });
 }
 
@@ -210,7 +212,7 @@ function avecSesVoies({ aComposer: _, ...test }: TestDeScene, { voies: [premiere
 }
 
 /** Le Flow de l'entrée d'offre `def`, joué sous les cibles choisies `vise`, `specialisation` et les choix `choix` :
- *  chaque feuille d'ops passée par `opsCiblees`, le Test à composer jeté sur ses voies (`avecSesVoies`), la Bénédiction et sa divinité nommant le sort qu'elle laisse à
+ *  chaque feuille d'ops et chaque Test étendu passés par `opsCiblees`, le Test à composer jeté sur ses voies (`avecSesVoies`), la Bénédiction et sa divinité nommant le sort qu'elle laisse à
  *  l'établissement (`avecLaBenediction`), l'établissement rejoint, l'expédition financée de la mise choisie, l'artefact commandé à ses capacités choisies, la dette remboursée du montant choisi,
  *  chaque Effet `batir` écrit sur la sorte choisie avec sa Bénédiction, sa divinité et les apports de l'Entreprise, le Contact établi de la seule sorte choisie (`etablirUnContact`, Condition `soutien`), chaque Effet `developper` sans
  *  cible écrit sur l'établissement du preneur, ses apports et la Source qu'il relève au choix, le navire donné sur le navire choisi, chacun de ses Tests enjeué à l'Activité (`activityStakeRef`) quand
@@ -225,18 +227,23 @@ export function flowDeLActivite(
   const enjeu = def.stake ? activityStakeRef(def.id) : undefined;
   const ouvrage = specialisation?.ouvrage;
   const situation = [...(ouvrage?.difficulteDesIngredients ? [{ mod: ouvrage.difficulteDesIngredients, label: ouvrage.label }] : []), ...(periode?.mods ?? [])];
+  const testDeLActivite = <T extends FlowTest | TestEtendu>(pose: T): T => {
+    const enjeue = poserEnjeu(pose, enjeu);
+    const visee = clientele === undefined ? enjeue : { ...enjeue, difficulty: clientele };
+    const { modificateurs: lignes, drAjoutes, ...test } = contact === undefined ? visee : avecLeContactChoisi(visee, contact);
+    const lus = (lignes ?? []).flatMap((m) => (!litLeTerme(m.mod, 'tailleDuLieu') ? [m] : taille === undefined ? [] : [figerLeTerme(m, 'tailleDuLieu', taille)]));
+    const modificateurs = [...lus, ...situation];
+    const bonusSL = [...(drAjoutes ?? []), ...(periode?.dr ? [{ dr: periode.dr }] : [])];
+    return { ...test, ...(modificateurs.length ? { modificateurs } : {}), ...(bonusSL.length ? { drAjoutes: bonusSL } : {}) } as T;
+  };
   return reecrireFlow(designee ? avecLaCible(def.flow, designee) : def.flow, (n): FlowDeScene => {
     if (n.kind === 'test') {
       const compose = n.test.aComposer ? avecSesVoies(n.test, garanti(voies, def.id, 'voies du Test à composer')) : n.test;
-      if (!compose) return n.reussite;
-      const enjeue = poserEnjeu(compose, enjeu);
-      const visee = clientele === undefined ? enjeue : { ...enjeue, difficulty: clientele };
-      const test = contact === undefined ? visee : avecLeContactChoisi(visee, contact);
-      const lus = (test.modificateurs ?? []).flatMap((m) => (!litLeTerme(m.mod, 'tailleDuLieu') ? [m] : taille === undefined ? [] : [figerLeTerme(m, 'tailleDuLieu', taille)]));
-      const modificateurs = [...lus, ...situation];
-      const { modificateurs: _, ...sans } = test;
-      const bonusSL = [...(sans.drAjoutes ?? []), ...(periode?.dr ? [{ dr: periode.dr }] : [])];
-      return { ...n, test: { ...sans, ...(modificateurs.length ? { modificateurs } : {}), ...(bonusSL.length ? { drAjoutes: bonusSL } : {}) } };
+      return compose ? { ...n, test: testDeLActivite(compose) } : n.reussite;
+    }
+    if (n.kind === 'effet' && n.effet.type === 'extendedTest') {
+      const { reussite, ...test } = testDeLActivite(n.effet);
+      return { ...n, effet: { ...test, ...(reussite ? { reussite: opsCiblees(reussite, vise, specialisation) } : {}) } };
     }
     const sorte = n.kind === 'effet' && n.effet.type === 'batir' ? n.effet.sortes?.find((x) => x === batiment) : undefined;
     if (n.kind === 'effet' && sorte !== undefined) return { ...n, effet: { type: 'batir', sorte: { id: sorte }, ...(benediction === undefined ? {} : { benediction: { id: benediction } }), ...(dieu === undefined ? {} : { dieu: { id: dieu } }), ...(entreprise ? { entreprise } : {}) } };
@@ -289,12 +296,14 @@ export function opsDeReussite(def: ActivityDef): GameOp[] | null {
   return [...(def.reussite ?? []), ...bandes.flatMap((b) => b.ops ?? [])];
 }
 
-/** Les ops des feuilles de `flow` qu'aucune branche d'échec d'un Test ne porte : ce qu'une réussite peut poser. */
+/** Les ops des feuilles de `flow` qu'aucune branche d'échec d'un Test ne porte, et celles d'un Test étendu réussi : ce qu'une
+ *  réussite peut poser. */
 export function opsHorsDeLEchec(flow: Flow): GameOp[] {
   const ops: GameOp[] = [];
   walkFlow(flow, (n, chemin) => {
     if (chemin[chemin.length - 1] === 'echec') return 'ignorer';
     if (n.kind === 'effet' && n.effet.type === 'ops') ops.push(...n.effet.ops);
+    if (n.kind === 'effet' && n.effet.type === 'extendedTest') ops.push(...n.effet.reussite ?? []);
   });
   return ops;
 }

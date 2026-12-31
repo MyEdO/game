@@ -185,7 +185,7 @@ describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG
     const id = 'vin-spiritueux-verre';
     const fiche = findTrappingById(id);
     const flow = fiche?.consumable;
-    if (flow?.kind !== 'test') throw new Error(`Test de consommation absent pour ${id}`);
+    if (!flow || !('kind' in flow) || flow.kind !== 'test') throw new Error(`Test de consommation absent pour ${id}`);
 
     const h = buveur('h1');
     const autre = buveur('h2');

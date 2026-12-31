@@ -856,6 +856,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",
@@ -945,6 +946,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",

@@ -85,7 +85,8 @@ const construireCarte = (): CarteEcrite => ({
   ],
   routes: [
     { id: 'r-route', a: { id: 'waldenhof' }, b: { id: 'templehof' }, points: [{ x: 29, y: 44 }, { x: 36, y: 31 }, { x: 44, y: 27 }], km: 40, modes: ['pied', 'diligence'], region: { id: 'sylvanie' }, ...embuscade('embuscade') },
-    { id: 'r-fleuve', a: { id: 'waldenhof' }, b: { id: 'schwartzhafen' }, points: [{ x: 32, y: 54 }, { x: 48, y: 49 }, { x: 65, y: 54 }], km: 90, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, region: { id: 'sylvanie' }, ...embuscade('embuscade-sur-la-berge') },
+    { id: 'r-fleuve', a: { id: 'waldenhof' }, b: { id: 'schwartzhafen' }, points: [{ x: 32, y: 54 }, { x: 48, y: 49 }, { x: 65, y: 54 }], km: 90, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, aval: { id: 'schwartzhafen' },
+      provenances: { courant: { maison: 'Le Stir naît au confluent de Waldenhof et en descend (SYL 27 l.7, l.170).' } }, region: { id: 'sylvanie' }, ...embuscade('embuscade-sur-la-berge') },
     { id: 'r-foret', a: { id: 'waldenhof' }, b: { id: 'clairiere' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'foret-de-sylvanie' }, ...embuscade('embuscade') },
     { id: 'r-marais', a: { id: 'waldenhof' }, b: { id: 'ilot' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'marais-de-sylvanie' }, ...embuscade('embuscade') },
   ],

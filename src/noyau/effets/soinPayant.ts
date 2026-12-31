@@ -5,7 +5,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { accueilDuGroupe, refusDesEvites } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { peutTenter, possesses, testValue, refusNePeutTenter } from '../../engine/skills';
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../../engine/healing';
@@ -46,7 +46,7 @@ export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: E
     skill: { id: HEAL_SKILL, value: testValue(npc, { skill: { id: HEAL_SKILL } }, undefined, cat) },
     ...(possesses(npc, { id: SOIN_AUX_ANIMAUX }, cat)
       ? { soinAnimal: testValue(npc, { skill: { id: SOIN_AUX_ANIMAUX } }, undefined, cat) } : {}),
-    intBonus: bonus(effectiveChar(npc, 'intelligence', cat)),
+    intBonus: bonusDe(npc, 'intelligence', undefined, cat),
     acts,
     ...(e.portee ? { portee: e.portee } : {}),
   };

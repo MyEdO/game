@@ -1,6 +1,6 @@
 /** Les phrases des ops : les États. */
 import { humanizeFormula, humanizePerSL, plural } from '../nombres';
-import { auDebutDeLAventure, humanizeResolveWindow, pendant } from '../portees';
+import { auDebutDeLAventure, echeance, humanizeResolveWindow, pendant } from '../portees';
 import { pluriel, t } from '../../../../i18n';
 import { quoiDuTourPerdu, stateItal } from '../noms';
 import { libelleDElan } from '../../../../engine/elan';
@@ -18,13 +18,13 @@ import { voiesDuTestAuChoix } from '../../../../engine/voiesDuTest';
 export const MOTS_DES_ETATS = {
   condition: (o, cat) => {
     const parDR = o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : '';
-    const duree = pendant(o, cat);
+    const duree = echeance(o, cat);
     const fenetre = humanizeResolveWindow(o.resolveWindow, cat);
     const determination = fenetre ? ` — ${fenetre}` : '';
     return t('codex.op.condition', {
       fois: o.value != null && o.value !== 1 ? `${humanizeFormula(o.value, cat)} × ` : '',
       etat: stateItal(o.id.id, cat), parDR, duree, parRound: o.perRound ? t('codex.op.condition.parRound') : '', determination,
-    }) + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
+    }) + (o.difficulty ? t('codex.op.condition.difficulte', { difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)) }) : '') + (o.malgreLImmunite ? t('codex.op.condition.malgreLImmunite') : '') + (o.uniqueParSource ? t('codex.op.condition.uniqueParSource') : '') + auDebutDeLAventure(o);
   },
   removeCondition: (o, cat) => o.grapple ? t('codex.op.lachePrise') : o.desSymptomes ? t('codex.op.perd.desSymptomes', { symptomes: o.desSymptomes.map((id) => refLabel('symptoms', { id }, undefined, cat)).join(', ') }) : t('codex.op.perd', { quoi: `${o.id ? t('codex.op.etat', { etat: stateItal(o.id.id, cat) }) : t('codex.op.etatAuChoix') + (o.sauf ? t('codex.op.etatAuChoix.sauf', { etats: o.sauf.map((e) => stateItal(e, cat)).join(', ') }) : '')}${o.valueParDR ? ` (${humanizePerSL(o.valueParDR)})` : ''}` }) + (o.devient ? t('codex.op.perd.devient', { etat: stateItal(o.devient.id, cat) }) : '') + (o.verrouCompris ? t('codex.op.perd.verrouCompris') : '') + auDebutDeLAventure(o),
   gainAdvantage: (o, cat) => libelleDElan('gain', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : ''),

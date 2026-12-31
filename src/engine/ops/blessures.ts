@@ -19,7 +19,9 @@ import { paIgnoresParLaTouche } from '../items/armure';
 import { membrePerdu } from '../bras';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
-import { effectiveArmourAt } from '../characteristics';
+import {
+  effectiveArmourAt,
+} from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';

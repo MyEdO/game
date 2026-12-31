@@ -19,7 +19,6 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../../geometry/grid';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { apportDeLaFoule } from '../fouleDuDomaine';
-import { voileDuLieu } from '../meteoDuLieu';
 import { sousLePrisme } from '../../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
@@ -37,10 +36,10 @@ import type { JeuAvecCatalogue } from './arme';
 /** Ce que vaut l'attaque de Souffle du Sort `spell` centrée sur une cible, aux Dégâts moyens de son Projectile, ou aux siens. LDB 47 l.505 ;
  *  CRB 070 l.443 */
 export function valeurDuSouffleDuSort(get: Get, caster: Combatant, spell: SortJoue, souffle: SouffleDuSort): (cible: Combatant) => number {
-  const { scene, battle, catalogue: cat } = get();
+  const { catalogue: cat } = get();
   const { def, indice } = souffleDuSort(caster, spell, souffle, drsMedians(cat), cat);
   const degats = isMagicMissile(spell) ? degatsMoyensDuSort(caster, spell, indice, cat) : indice;
-  return (cible) => (battle ? valeurDeLaZone(scene, battle, voileDuLieu(get(), caster), get().possessions, caster, def, degats, cible, cat, faitsDuLieu(get)) ?? 0 : 0);
+  return (cible) => valeurDeLaZone(get(), caster, def, degats, cible, faitsDuLieu(get)) ?? 0;
 }
 
 /** Aura anti-Sort qui frappe la CIBLE d'un Sort (`ActiveEffect.castWard`, posé par l'op du même nom —
