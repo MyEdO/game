@@ -2,6 +2,7 @@
  * La Voile du pilote s'oppose au coup de corps à corps porté à son aéronef en marche ; ce que l'esquive, le vent et le
  * canon à vapeur prennent au charbon. DPG 28 l.23 ; EER 014 l.43 ; DPG 29 l.52 ; #7421
  */
+import { personnagesDeScene } from './monde/acteurDeScene';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -70,7 +71,7 @@ function lancer({ vehicule = 'dirigeable-moyen', altitude = 60, savoir = true, x
   });
   const pilote = [{ id: 'voile', spec: 'aeronef', value: VOILE }, { id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, ...(savoir ? [{ id: 'savoir', spec: 'ingenierie', value: 40 }] : [])];
   const coque = (x: number, camp: AuthoredEnemy['camp'], crewIds: string[], plus: object = {}) => ({
-    vehicule: { id: vehicule }, label: camp === 'groupe' ? 'Amie' : 'Adverse', pos: { x, y: 8 }, facing: camp === 'groupe' ? 'O' : 'E', camp, crewIds, ...(altitude ? { altitude } : {}), ...plus,
+    vehicule: { id: vehicule }, label: camp === 'groupe' ? 'Amie' : 'Adverse', pos: { x, y: 8 }, facing: camp === 'groupe' ? 'O' : 'E', camp, equipage: personnagesDeScene(...crewIds), ...(altitude ? { altitude } : {}), ...plus,
   });
   const scene = avecRencontres(arena({ id: 'ciel', label: 'Ciel', w: 60, h: 20, heroStart: { x: 2, y: 18 } }), [{
     id: 'e', enemies: [
@@ -430,7 +431,7 @@ describe('le canon à vapeur use la réserve (DPG 29 l.52)', () => {
   });
 
   it('12. la bordée compte comme le tir servi', () => {
-    auVol('gyrocoptere', 0, { postes: [{ engin: { id: VAPEUR }, side: 'proue', crewIds: [PILOTE_AMI] }] });
+    auVol('gyrocoptere', 0, { postes: [{ engin: { id: VAPEUR }, side: 'proue', servants: personnagesDeScene(PILOTE_AMI) }] });
     servir();
     piece(VAPEUR).loaded = true;
     aLui(PILOTE_AMI);
@@ -439,7 +440,7 @@ describe('le canon à vapeur use la réserve (DPG 29 l.52)', () => {
   });
 
   it('12. le canon à soufre, et le canon à vapeur hors d’un vol du groupe : rien', () => {
-    auVol('gyrocoptere', 0, { postes: [{ engin: { id: 'canon-a-soufre' }, side: 'proue', crewIds: [PILOTE_AMI] }] });
+    auVol('gyrocoptere', 0, { postes: [{ engin: { id: 'canon-a-soufre' }, side: 'proue', servants: personnagesDeScene(PILOTE_AMI) }] });
     servir('canon-a-soufre');
     servir('canon-a-soufre');
     expect(vol()).toEqual([undefined, 0]);

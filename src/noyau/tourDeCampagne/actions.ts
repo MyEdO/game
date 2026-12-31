@@ -1,4 +1,5 @@
 import type { Get, Set } from '../flowTypes';
+import { lancerLaBandeDeLaRoute } from './assaillants';
 import type { Compagnie, Jeu } from '../etat';
 import type { FabriqueDuNoyau } from '../machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -233,6 +234,8 @@ export const TABLES = {
     [DEFIER]: (get, set, step, _hero, ctx) => jugerLeDefi(get, set, step, ctx.steps[ctx.index - 1], absorber(get, set)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    /** L'attaque d'une compagnie en marche, sa bande tirée (`lancerLaBandeDeLaRoute`). MyEdO/game#7134 */
+    lancerLesAssaillants: lancerLaBandeDeLaRoute,
     /** Le départ du tour (`lancerLeTour`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5325 */
     lancerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : lancerLeTour(get, set)),
     /** Les lieux du tour après leur défense (`denouerLesLieux`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5215 */

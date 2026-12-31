@@ -9,7 +9,7 @@
   /* en voyage : la carte reste en vue sous ce qui s'y joue, qui tient le bas de l'écran */
   [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(rgba(var(--gs-fond), 0) 34%, rgba(var(--gs-fond), .702) 72%); }
   [data-theme-du-kit] .en-scene:has(> .carte-du-tour:not([hidden])):has(> .vue:not(:empty)) .ecran-de-la-carte > .hud { visibility: hidden; }
-  [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(-16vh); }
+  [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(calc(-1 * clamp(0px, var(--pied-suivi, 50vh) - 34vh, 16vh))); }
   /* les écritures : les noms peints, la prose en romain, les rubriques en or */
   [data-theme-du-kit] .en-scene .nom-propre.grand { font: 500 30px/34px "Grenze Gotisch", serif !important; color: var(--encre-vive) !important; }
   [data-theme-du-kit] .en-scene .nom-propre:not(.grand) { font: 500 20px/24px "Grenze Gotisch", serif; }

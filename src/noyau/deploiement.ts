@@ -18,7 +18,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { placesDuCamp } from './monde/bordsDuPlateau';
 import { casesDuRect, occupied, tientDebout } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
-import { footprintN, footprintTiles } from './monde/footprint';
+import { coteEntier, footprintTiles } from './monde/footprint';
 import type { Pt } from './monde/path';
 import { placeCombatant } from './monde/spawn';
 import { controlsCombatant } from './netOwnership';
@@ -45,7 +45,7 @@ export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   const { battle, scene } = s;
   const c = inBattleId(battle, id);
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
-  const cat = catalogueDu(s), n = footprintN(c), z = c.pos.z ?? 0;
+  const cat = catalogueDu(s), n = coteEntier(c), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
   const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR);
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);

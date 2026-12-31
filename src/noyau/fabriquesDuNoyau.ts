@@ -85,7 +85,7 @@ import { creerActionsDesAccords } from './accords';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
-import { creerActionsDesPostesDeVoyage } from './travelPostes';
+import { creerActionsDesPostesDeVoyage } from './rolesDeMarche';
 import { creerActionsDuBillet } from './billetFlow';
 import { creerActionsDeLaPlongee } from './plongee';
 

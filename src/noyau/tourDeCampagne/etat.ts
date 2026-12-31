@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { reglageDuTourSchema } from '../../data/schemas/defs-scenes/reglages';
 import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeRoute } from '../designations';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
 import type { IssueDuCamp } from '../../engine/combat';
@@ -25,8 +26,8 @@ export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'tra
  *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; à travers champs quand elle contourne ses postes (`contourne`, `DevisDeTrajet.contourne`) ; le
  *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
  *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sur une piste (`piste`, `poursuivreLaPiste`) ou une sortie de plusieurs routes, celles qui la suivent encore et la minute où
- *  sa proie arrive ; la bande qu'un événement lance contre elle (`assaillants`, `poserLesAssaillants`) ; sa position reste `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; contourne?: true; piste?: PisteDuTrajet; assaillants?: Bande }
+ *  sa proie arrive ; la bande qu'un événement lance contre elle, et si elle la surprend (`assaillants`, `surpris`, `poserLesAssaillants`) et ce que sa défaite vaut à la compagnie (`victoire`, `suivreLIssue`) ; sa position reste `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number; contourne?: true; piste?: PisteDuTrajet; assaillants?: Bande; surpris?: true; victoire?: Flow }
 
 /** Ce qui reste d'une piste : ses routes, dans l'ordre, et la minute après laquelle la dernière arrive. MyEdO/game#7875 */
 export interface PisteDuTrajet { readonly routes: readonly IdDeRoute[]; readonly apres: number }
@@ -48,8 +49,10 @@ export type IssuesDuTour = readonly (IssueDuCamp | 'impasse')[];
  *  (MyEdO/game#7015, MyEdO/game#7201). Une rencontre jouée garde ceux qui l'ont fuie (`enfuis`, `finalizeBattle`), ce que
  *  chaque camp a lu de son scénario (`introductions`, `introductionsDesCamps`) et l'issue de chacun (`issues`) ; une rencontre que plusieurs camps se
  *  disputent encore, les camps déjà vaincus (`vaincus`, `suivreLIssue`), et si ceux qui restent se sont déjà battus entre eux (`auxPrises`). MyEdO/game#5210
- *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. MyEdO/game#7467 */
-export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number }) & {
+ *  `rixe` : née d'un bras de fer où nul n'a cédé, à coups retenus (`finirLaRixe`), LDB 18 l.30 ; MyEdO/game#7194. MyEdO/game#7467
+ *  `surpris` : sur sa route, le premier camp tombe dans l'embuscade de l'autre (op `embuscadeDeRoute`), LDB 13 l.53 ; MyEdO/game#7134. `victoire` : ce que joue la compagnie assaillie si elle l'emporte
+ *  (`TrajetDuTour.victoire`), DSLF 114 l.7-75 */
+export type RencontreDuTour = (({ lieu: RefDeLieu; rixe?: true; rase?: true } | { route: IdDeRoute; minute: number; surpris?: true; victoire?: { compagnie: IdDeCompagnie; flow: Flow } }) & {
   camps: CampsDuTour; fait: number; enfuis?: readonly string[]; introductions?: readonly string[]; issues?: IssuesDuTour; vaincus?: readonly IdDeCompagnie[][]; auxPrises?: boolean;
 })
   | { visite: IdDeCompagnie; lieu: RefDeLieu; minute: number; fait: number };

@@ -147,6 +147,7 @@
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
 #jet #critique .defile p{margin-top:3px}
+#jet #critique .defile p.en-deux{columns:320px 2;column-gap:24px}
 #jet #critique .defile p[data-texte="texte du critique"]{margin-top:5px}
 #critique .tete-c{display:flex;align-items:center;gap:18px}
 #critique .tete-c .tirage{min-width:0}

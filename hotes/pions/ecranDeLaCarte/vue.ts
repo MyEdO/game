@@ -1,5 +1,5 @@
 /** La vue sur la carte du monde : son dessin au cran, son glisser et son zoom. */
-import { piedsDesPions } from '../../../src/hote/pionsDeLaCarte';
+import { piedsDesPions, pointDeLaCompagnie } from '../../../src/hote/pionsDeLaCarte';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from '../carte';
 import { dessinerLesCompagnies } from '../compagnies';
 import { compagnieChoisie, poserLesCrans } from './hud';
@@ -48,6 +48,7 @@ export const poserLaCarte = (s: CarteOuverte, avecLeSol = false) => {
   else if (auCran !== s.lieux) ancienne.outerHTML = auCran;
   [s.sol, s.lieux] = [neuf, auCran];
   for (const c of couches(s)) c.setAttribute('viewBox', viewBox);
+  poserLeSuivi(s);
 };
 
 /** L'échelle (pixels par unité du cadre) et le décalage, en pixels, de la `viewBox` `b` dans le fond, qu'elle couvre
@@ -60,6 +61,15 @@ export const ecranDe = (s: CarteOuverte, b: number[]) => {
 
 /** La `viewBox` posée sur la carte. */
 export const boiteDeLaCarte = (s: CarteOuverte) => boite(svg(s).getAttribute('viewBox')!);
+
+/** La hauteur où la carte montre la compagnie suivie (`--pied-suivi`, `fenetresDeScene.css`) : une fenêtre ouverte en bas ne la pousse pas
+ *  hors de l'écran. */
+const poserLeSuivi = (s: CarteOuverte) => {
+  const suivie = s.m.monde.compagnies.find((c) => c.id === s.suivie);
+  if (!suivie || !s.fond.clientHeight) return s.fond.style.removeProperty('--pied-suivi');
+  const b = boiteDeLaCarte(s), { e, dy } = ecranDe(s, b);
+  return s.fond.style.setProperty('--pied-suivi', `${Math.round(dy + (pointDeLaCompagnie(s.m.monde, suivie).y * s.m.monde.cadre.h - b[1]) * e)}px`);
+};
 
 /** La transformation CSS qui montre la `viewBox` `a` avec le dessin de la `viewBox` `b` : le compositeur seul la
  *  joue, sans redessiner la carte. */
@@ -86,6 +96,7 @@ export const montrer = (s: CarteOuverte, v: VueDeLaCarte) => {
 export const fixer = (s: CarteOuverte) => {
   const v = viewBoxDeLaVue(s.m.monde, s.vue);
   for (const c of couches(s)) c.setAttribute('viewBox', v);
+  poserLeSuivi(s);
   transformer(s, '');
 };
 

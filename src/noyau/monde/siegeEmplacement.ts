@@ -6,8 +6,6 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 export interface SiegeEmplacementOpts {
-  /** Équipage du poste (ORDRE = chef de pièce en tête → `crewIds[0]`). Vide par défaut (assigné ensuite). */
-  crewIds?: string[];
   /** Arc de tir du créneau (relatif à l'orientation-monde du chef) ; absent = tir omni (pivot libre). */
   side?: FireArc;
   /** Orientation-monde de l'affût. */
@@ -28,7 +26,7 @@ export function siegeEmplacementEntity(
   const t = entreeDe('siegeEngines', trappingId, cat);
   if (!t) return null;
   // #222
-  const poste: AuthoredShipPoste = { engin: { id: trappingId }, crewIds: opts.crewIds ?? [], ...(opts.side ? { side: opts.side } : {}) };
+  const poste: AuthoredShipPoste = { engin: { id: trappingId }, ...(opts.side ? { side: opts.side } : {}) };
   const ent: SceneEntity = {
     id,
     kind: 'personnage', // seul kind enrôlable en rencontre → spawn en Combattant (affût servi)

@@ -705,8 +705,8 @@ const CIBLES_AU_COMBAT: readonly unknown[] = ['combattants', 'combattantAuHasard
 
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
  *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur, celle d'une
- *  table référencée étant d'un personnage (`tables.json`) ; `attaquesSubies` y est seule (#1508) et vise une
- *  cible unique. MDG 79 l.65 ; #5663 */
+ *  table référencée étant d'un personnage (`tables.json`) ; `aLaVictoireEnRoute` et `attaquesSubies` y sont seules (#1508), et
+ *  `attaquesSubies` vise une cible unique. MDG 79 l.65 ; #5663 */
 export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<{ on?: unknown; ops: readonly unknown[] }> => raffinementDeCatalogue((lire) => {
   const catalogue = lire.catalogueLu('jauge', 'table');
   return (feuille, ctx) => {
@@ -729,6 +729,7 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     if (regimes.opsDuNavire === 'admis')
       for (const chemin of differeesDeRangeeInertes(ops, feuille.on === 'navire'))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: '« delayed » d’une rangée ne se programme que dans une table du navire, sous une feuille « on: navire ».' });
+    if (ops.length > 1 && ops.some((o) => o.op === 'aLaVictoireEnRoute')) ctx.addIssue({ code: 'custom', path: ['ops'], message: '« aLaVictoireEnRoute » est seule dans sa feuille : la bande qu’elle attend s’écrit en Effet précédent.' });
     if (regimes.attaquesSubies !== 'admis') return;
     if (!CIBLES_AU_COMBAT.includes(feuille.on)) opsJoueesEnPlace(ops).forEach(({ o, chemin }) => {
       if (estNomDOpDuWalkerDeCombat(o.op)) ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'op'], message: `« ${o.op} » ne se joue que sur qui se bat : sa feuille vise « on: combattants » ou « on: combattantAuHasard ».` });

@@ -379,7 +379,7 @@
     "id": "profils-du-rat-cornu",
     "type": "reglesOptionnelles",
     "label": "Profils du Rat Cornu",
-    "citation": "ZI 44 l.55-67 ; LRCC 21 l.247-288 ; LRC 008 l.23-136",
+    "citation": "ZI 44 l.55-67 ; LRCC 21 l.247-288 ; LRCC 62 l.58-70 ; LRCC 93 l.27-34 ; LRC 008 l.23-136",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38
@@ -398,7 +398,7 @@
       "lrc": "Le Rat Cornu"
     },
     "reprojetteEquipement": true,
-    "hint": "Plusieurs livres impriment les armes et les créatures des skavens avec des valeurs différentes. Le livre choisi donne les siennes, tableau des Maladresses compris ; ce qu’il n’imprime pas garde le profil de sa fiche."
+    "hint": "Plusieurs livres impriment les armes et les créatures des skavens et de leurs voisins avec des valeurs différentes. Le livre choisi donne les siennes, tableau des Maladresses compris ; ce qu’il n’imprime pas garde le profil de sa fiche."
   },
   {
     "id": "incidents-de-tir-dpg",
@@ -2191,6 +2191,21 @@
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. Désactivée par défaut."
   },
   {
+    "id": "sorcellerie-de-village-ade3",
+    "type": "reglesOptionnelles",
+    "label": "Magie naturelle d’Archives III",
+    "citation": "ADE3 56 l.13, l.65-99",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 62
+    },
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Chevaucher l’Obscurité, Nepenthès et Panacée suivent le texte d’Archives III, et tout Apprenti Sorcier de village connaît les signes secrets et la langue des siens."
+  },
+  {
     "id": "sorts-du-chaos",
     "type": "reglesOptionnelles",
     "label": "Sorts du Chaos",
@@ -2218,7 +2233,7 @@
     "kind": "flag",
     "default": false,
     "coeur": "4e",
-    "hint": "Les règles d’incantation des Vents de Magie remplacent celles du Livre de base. Les Dégâts d’un Projectile magique valent ceux du Sort plus le Bonus de Force Mentale du lanceur, sans le DR du Test. Sur une Incantation Critique, « Puissance totale » ajoute le chiffre des dizaines du lancer au DR, pour obtenir une Surincantation. Les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie, et la Surincantation suit son propre tableau, par palier de DR. Près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure, ou Majeure si une Mineure était déjà due. La Focalisation amasse une réserve d’énergie d’un Vent : chaque DR y réduit de 1 le Niveau d’Incantation d’un Sort de ce Vent. Dépenser son Action à autre chose interrompt cette réserve. Le Sorcier du Chaos ignore les armures du Chaos qui repoussent les Vents. Désactivée par défaut."
+    "hint": "Les règles d’incantation des Vents de Magie remplacent celles du Livre de base. Les Dégâts d’un Projectile magique valent ceux du Sort plus le Bonus de Force Mentale du lanceur, sans le DR du Test. Sur une Incantation Critique, « Puissance totale » ajoute le chiffre des dizaines du lancer au DR, pour obtenir une Surincantation. Les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie, et la Surincantation suit son propre tableau, par palier de DR. Près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure, ou Majeure si une Mineure était déjà due. La Focalisation amasse une réserve d’énergie d’un Vent : chaque DR y réduit de 1 le Niveau d’Incantation d’un Sort de ce Vent. Dépenser son Action à autre chose interrompt cette réserve , comme un Round passé hors combat sans focaliser. Le Sorcier du Chaos ignore les armures du Chaos qui repoussent les Vents. Désactivée par défaut."
   },
   {
     "id": "magie-tt-petite-waaagh",
@@ -3136,6 +3151,21 @@
     "hint": "Chasser et pêcher avec un arc, une lance ou un matériel de pêche est plus facile d’un cran : Accessible au lieu d’Intermédiaire. Si l’option est désactivée, la Difficulté reste Intermédiaire."
   },
   {
+    "id": "activites-de-voyage-deft-steps",
+    "type": "reglesOptionnelles",
+    "label": "Activités de voyage de Deft Steps, Light Fingers",
+    "citation": "DSLF 118 l.5-21, l.55-57 ; DSLF 119 l.29-35, l.43-55",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 125
+    },
+    "group": "Voyage",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au fourrage, à la carte, au camp et au guet d’une Étape les règles du livre des criminels : une journée de nourriture par DR, une carte testée à chaque Étape, un camp qui protège de l’Exposition, un guet sans Test pour qui n’est pas Exténué."
+  },
+  {
     "id": "equipage-zero-dr-succes",
     "type": "reglesOptionnelles",
     "label": "Test d’équipage : 0 DR compte comme un succès",
@@ -4011,5 +4041,62 @@
     "kind": "flag",
     "default": false,
     "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils du livre de Cothique. Désactivée, garde ceux du Zoo impérial et de Lustria."
+  },
+  {
+    "id": "profils-de-lustria",
+    "type": "reglesOptionnelles",
+    "label": "Profils de Lustria",
+    "citation": "Lustria 52 l.37-49 ; Lustria 56 l.23-33 ; Lustria 58 l.17-27 ; Lustria 59 l.21-31 ; Lustria 61 l.35-45 ; Lustria 63 l.51-59 ; Lustria 73 l.11-69 ; Lustria 74 l.37-83 ; Lustria 75 l.31-41 ; Lustria 76 l.17-29 ; Lustria 77 l.33-45 ; Lustria 79 l.21-31",
+    "source": {
+      "book": "lustria",
+      "page": 123
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne aux hommes-lézards, à leurs bêtes et au Décomposoeil sanglante les valeurs du livre de Lustrie. Désactivée, ils gardent celles du Bestiaire non officiel et du Rat Cornu Compagnon."
+  },
+  {
+    "id": "profils-empire-en-ruine",
+    "type": "reglesOptionnelles",
+    "label": "Profils de l’Empire en ruine",
+    "citation": "EER 037 l.11-27 ; EER 079 l.287-301, l.307, l.349-357 ; EER 084 l.65-71 ; EER 093 l.65-71",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 66,
+      "note": "EER 037 l.11-27"
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Fantôme, au Gobelin de la nuit, au Snotling, au Mutant, à Beate Moser et au boulet des fanatiques gobelins les profils que cet épisode de la campagne imprime."
+  },
+  {
+    "id": "profils-du-pouvoir-derriere-le-trone",
+    "type": "reglesOptionnelles",
+    "label": "Profils du Pouvoir derrière le trône",
+    "citation": "PDTC 78 l.143-152",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 117
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Crâne volant le profil du Compagnon de cet épisode de la campagne."
+  },
+  {
+    "id": "profils-deft-steps",
+    "type": "reglesOptionnelles",
+    "label": "Profils de Deft Steps, Light Fingers",
+    "citation": "DSLF 044 l.3-17 ; DSLF 045 l.3-17 ; DSLF 049 l.3-17 ; DSLF 084 l.49-79",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 47
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Receleur, au Faussaire, au Charlatan, à l’Homme du guet et au Sergent du guet les profils du livre des criminels."
   }
 ]

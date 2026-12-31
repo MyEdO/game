@@ -82,7 +82,7 @@ function sceneALaBargeSeule(): Scene {
   return {
     ...scene,
     entities: scene.entities.filter((e) => !horsDuCombat.has(e.id))
-      .map(({ crewIds, ...e }) => (e.id === BARGE_ENNEMIE ? e : { ...e, ...(crewIds && { crewIds }) })),
+      .map(({ equipage: _equipage, ...e }) => e),
     encounters: scene.encounters.map(({ grappins: _grappins, members, ...enc }) =>
       ({ ...enc, ...(members && { members: members.filter((m) => !horsDuCombat.has(m.entityId.id)) }) })),
   };
