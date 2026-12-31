@@ -61,6 +61,8 @@ export const APPEL_DE_LECTURE = new RegExp(`\\bCONTRATS_DE_DERIVATION\\b|\\b(?:$
 const CHEMINS = new Set(['join', 'resolve'])
 /** Les receveurs d'un `join`/`resolve` de chemin : le module `node:path` et ses variantes. */
 const MODULES_DE_CHEMIN = new Set(['path', 'posix', 'win32'])
+/** Les modules qui jouent et jugent un test : aucun de leurs exports ne lit un chemin du dépôt. MyEdO/game#5686 */
+const MODULES_DE_TEST = new Set(['vitest', 'node:test', 'node:assert', 'node:assert/strict'])
 const ITERATEURS = new Set(['map', 'flatMap', 'forEach', 'filter', 'some', 'every', 'find'])
 /** La raison d'une VALEUR NULLE (`null`, l'identifiant global `undefined`) : elle ne désigne aucun chemin. */
 export const VALEUR_NULLE = 'valeur nulle'
@@ -1944,6 +1946,7 @@ function construireEvaluateur({ lecture: lectureDe, cible: cibleDe, peutLire: pe
             if (mode !== 'fichier' || site.lecture === 'fichier' || site.lecture === 'dossierPropre') sommet.oui = true
             continue
           }
+          if (site.cible.k === 'importe' && MODULES_DE_TEST.has(site.cible.spec)) continue
           const cibles = valeurs(site.cible, { f: sommet.fn.f, env: null })
           if ((mode === 'lecture' || mode === 'opaque') && site.cible.k !== 'param' && (!cibles.length || cibles.some((c) => !('fn' in c))))
             sommet.oui = true
@@ -2090,12 +2093,14 @@ function construireEvaluateur({ lecture: lectureDe, cible: cibleDe, peutLire: pe
       ? [portee.opaque] : []
     if (appelDeParametre && !cibles.some((c) => 'lambda' in c || (portee && 'fn' in c))) return opaques
     const relaisNomme = (fn) => estRelais(fn) || (portee && atteintLecture(fn, 'parametre'))
-    if (!cibles.some((c) => 'lambda' in c || 'relais' in c || ('fn' in c && relaisNomme(c.fn))) &&
-      !site.args.some((a) => ['lambda', 'param', 'paramLambda'].includes(a.k) || (portee && ['fn', 'importe'].includes(a.k)))) return opaques
-    const args = site.args.map((a) => argumentDe(a, ctx))
-    const callbackLecteur = args.flat().some((c) => 'lambda' in c
+    const lecteur = (c) => 'lambda' in c
       ? c.lambda.sites.some((s) => s.lecture || valeurs(s.cible, c.ctx).some((v) => 'fn' in v && atteintLecture(v.fn)))
-      : portee && 'fn' in c && atteintLecture(c.fn))
+      : portee && 'fn' in c && atteintLecture(c.fn)
+    // Sans relais appelé, seul un rappel lecteur ouvre l'appel : ses autres arguments ne s'évaluent pas. MyEdO/game#5686
+    if (!cibles.some((c) => 'lambda' in c || 'relais' in c || ('fn' in c && relaisNomme(c.fn))) &&
+      !site.args.some((a) => (['lambda', 'param', 'paramLambda'].includes(a.k) || (portee && ['fn', 'importe'].includes(a.k))) && argumentDe(a, ctx).some(lecteur))) return opaques
+    const args = site.args.map((a) => argumentDe(a, ctx))
+    const callbackLecteur = args.flat().some(lecteur)
     const lectures = cibles.flatMap((c) => 'fn' in c ? (relaisNomme(c.fn) || callbackLecteur ? finir(lecturesDe(c.fn, args)) : [])
       : 'lambda' in c ? finir(lecturesDeLambda(c, args)) : 'relais' in c ? [c] : [])
     return opaques.length ? [...opaques, ...lectures] : lectures
