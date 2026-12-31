@@ -131,10 +131,10 @@ describe('les relations et les troupes des huit bandes', () => {
 /** Les carrières que la campagne ajoute à la base. */
 const CARRIERES: ReadonlySet<string> = new Set(LIVRE['careers.json'].map((c) => c.id));
 
-/** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
- *  n'en ont aucune. MyEdO/game#5215 */
 /** Les carrières des mercenaires de Mordheim, que leurs deux bandes partagent. */
 const DE_RUE = { 'humains-reiklander': ['arquebusier-de-rue', 'capitaine-de-rue', 'champion-de-rue', 'coureur-de-ruines', 'homme-d-armes', 'recrue-de-rue', 'rodeur-des-toits'] };
+/** Les carrières de la campagne que la création offre à chaque espèce de chaque bande ; les bêtes, les zombies et le troll
+ *  n'en ont aucune. MyEdO/game#5215 */
 const A_LA_CREATION: Readonly<Record<Bande, Readonly<Record<string, readonly string[]>>>> = {
   'bande-de-mordheim': DE_RUE, 'mercenaires-de-marienburg': DE_RUE, 'soeurs-de-sigmar': { 'humains-reiklander': ['soeur-de-sigmar', 'soeur-superieure'] },
   repurgateurs: { 'humains-reiklander': ['fanatique-religieux'] },

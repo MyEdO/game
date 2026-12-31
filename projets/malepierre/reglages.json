@@ -2018,6 +2018,24 @@
     "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
    },
    {
+    "id": "besoins",
+    "quand": "ensuite",
+    "cible": "[data-besoins=\"tous\"][aria-pressed=\"false\"]",
+    "texte": "**Leurs besoins** : qui est prêt à passer de rang, ce qui manque aux autres, et où le trouver."
+   },
+   {
+    "id": "case",
+    "quand": "ensuite",
+    "cible": ".gs-voulu .gs-une-case, .gs-etape .gs-une-case",
+    "texte": "Ce **trait doré** marque ce qui le rapproche de son rang suivant. Pour l’équipement, il lui suffit de le posséder."
+   },
+   {
+    "id": "prime",
+    "quand": "ensuite",
+    "cible": "[data-jeu*=\"verserUnePrime\"]:enabled:not([aria-disabled=\"true\"])",
+    "texte": "Un homme de main s’achète tout seul ses affaires. S’il lui manque de quoi, **versez-lui une prime** : elle part dans cet objet."
+   },
+   {
     "id": "nommer",
     "cible": "[data-semaine-volet=\"nommer\"]",
     "texte": "Une place de **lieutenant** est libre. Qui porte l’étoile creuse peut la prendre."

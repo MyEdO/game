@@ -30,9 +30,9 @@ describe('les lanceurs des bandes', () => {
     for (const id of spells) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 
-  it('chez les skavens, seuls l’Assassin, le Sorcier Eshin, le Coureur d’Égouts, le mage à louer et Veskit en lancent, tous joués', () => {
+  it('chez les skavens, seuls l’Assassin, le Sorcier Eshin, le Coureur d’Égouts et Veskit en lancent, tous joués', () => {
     const lanceurs = new Map([...sortsDe('clan-eshin'), ...sortsDe('recrues-clan-eshin'), ...sortsDe('veskit')].filter(([, sorts]) => sorts.length));
-    expect([...lanceurs.keys()].sort()).toEqual(['assassin', 'coureur-d-egouts', 'mage-a-louer', 'sorcier-eshin', 'veskit']);
+    expect([...lanceurs.keys()].sort()).toEqual(['assassin', 'coureur-d-egouts', 'sorcier-eshin', 'veskit']);
     for (const id of [...lanceurs.values()].flat()) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 });
