@@ -12,6 +12,7 @@
  * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
+import { findArcanePhenomenonById } from '../../data/schemas/catalogue/arcanePhenomena';
 import type { RuleValue } from '../../engine/policy';
 import { jaugeDuCatalogue } from '../../engine/jauges';
 import { CONDITIONS_DE_REDDITION } from '../../engine/siegeDUnePlace';
@@ -636,7 +637,7 @@ const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().non
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un chantier dont la sorte ne se bâtit pas, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
+ *  annoncée, un chantier dont la sorte ne se bâtit pas, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une région corrompue absente de la carte ou d'une nature qui n'est pas une corruption, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -657,6 +658,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
     || refuse(data.marchandagesDesLieux, (e) => z.record(z.string(), z.strictObject({ jour: jourSchema.max(dayIndex(data.gameTime)), achat: z.number(), vente: z.number() })).safeParse(e).success)
+    || Object.entries(data.regionsCorrompues ?? {}).some(([region, nature]) => !data.worldMap?.regions?.some((r) => r.id === region) || findArcanePhenomenonById(nature, cat)?.kind !== 'corruption')
     || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }

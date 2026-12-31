@@ -209,7 +209,21 @@
       },
       "effectsMin": 0,
       "effectsMax": 0,
-      "corrupts": true,
+      "corruption": {
+        "astre": {
+          "id": "morrslieb"
+        },
+        "chance": 10,
+        "nature": {
+          "id": "corruption-chaotique"
+        },
+        "maison": "Le RAW laisse au MJ le choix de la nature, chaotique ou nécromantique (VDM 85 l.31). Une région dit la sienne ; à défaut elle est chaotique, Morrslieb étant la lune du Chaos.",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 191,
+          "note": "VDM 85 l.29"
+        }
+      },
       "source": {
         "book": "vents-de-la-magie",
         "page": 191
@@ -1169,6 +1183,19 @@
           "book": "vents-de-la-magie",
           "page": 198,
           "note": "VDM 87 l.57"
+        }
+      },
+      "devient": {
+        "id": "reserve-de-dhar",
+        "astre": {
+          "id": "morrslieb"
+        },
+        "ans": 1,
+        "maison": "Le livre ne dit ni quand finit la nuit de pleine lune, ni l'âge de la jonction. Elle redevient jonction au matin : « Si elle n'est pas éliminée dans l'année » (VDM 87 l.57) n'aurait pas d'objet si la première pleine lune la changeait pour de bon, et la phase décroissante, où l'influence de Morrslieb peut être expurgée (VDM 87 l.73), suit cette nuit. L'an se compte de la première minute du calendrier de la campagne.",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 198,
+          "note": "VDM 87 l.57, l.73, l.75"
         }
       }
     },

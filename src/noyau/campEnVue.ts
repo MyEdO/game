@@ -4,7 +4,7 @@
  */
 import type { ExposureLevel } from '../engine/corruption';
 import { evalCondition, refusDAcces, walkFlow, type ConditionCtx } from '../engine/flowCore';
-import { aidesDuLieu } from '../engine/magicEnvironment';
+import { aidesDuLieu, influenceDuLieu, magieALaMinute } from '../engine/magicEnvironment';
 import { nomDe } from '../engine/nom';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sortsConnus } from '../engine/sortsDuPnj';
@@ -102,12 +102,12 @@ export function ouverturesAuGroupe(s: Jeu & CatalogueDeLaPartie, lieu: string): 
 }
 
 /** La magie du lieu `lieu`, pour la bande `membres`. */
-function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatant[], cat: Catalogue): MagieDuQuartier {
-  const scene = sceneDuRegistre(id);
+function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatant[], minute: number, cat: Catalogue): MagieDuQuartier {
+  const scene = sceneDuRegistre(id), magie = magieALaMinute(scene?.magie ?? {}, minute, cat);
   const lance = membres.some((c) => sortsConnus(c, cat).some((x) => !isPrayerFamily(entreeDe('spells', x, cat)?.famille)));
   return {
-    aides: aidesDuLieu(scene?.magie ?? {}, cat),
-    rateGrave: lance && !!scene && politiqueDIncantation('influenceCorruptrice', cat).tableRelevee === true && expositionDesDecors(scene, null, cat) !== null,
+    aides: aidesDuLieu(magie, cat),
+    rateGrave: lance && !!scene && politiqueDIncantation('influenceCorruptrice', cat).tableRelevee === true && (expositionDesDecors(scene, null, cat) !== null || influenceDuLieu(magie, cat)),
   };
 }
 
@@ -143,7 +143,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
       const sien = conditionCtxDe({ ...s, tenants: { ...s.tenants, [p.id]: c.faction ? { faction: { id: c.faction } } : { compagnie: { id: c.id } } } }, c.id);
       const treve = enTreve(s, p.id), ferme = treve && !accueille(p, c);
       return {
-        id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), peril: perilDeLaFouille(s, p, c.id), magie: magieDuQuartier(p, membres, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
+        id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), peril: perilDeLaFouille(s, p, c.id), magie: magieDuQuartier(p, membres, s.gameTime, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
         mene: [...new Set(routesConnues(carte, p.id, ctx).map((r) => otherEnd(r, p.id)))].filter((l) => l !== camp),
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
         ...eclaireurAu(p.id),

@@ -33,7 +33,7 @@ import type {
   SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import { findTableEntry } from './tables';
-import { daysPerYear, MINUTES_PER_DAY } from './clock';
+import { daysPerYear, enPleineLune, MINUTES_PER_DAY } from './clock';
 import { t } from '../i18n';
 
 export type { PhenomenonTest };
@@ -54,11 +54,39 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   fluxSansMaitre?: true;
 };
 
+/** Les paliers de Saturation où une région monte et descend, du plus bas au plus haut. VDM 85 l.3-12 */
+const paliersSansCorruption = (cat: Catalogue): SaturationLevel[] => [...cat['arcane-phenomena.json'].saturationLevels].filter((p) => !p.corruption).sort((a, b) => a.ordre - b.ordre);
+
+/** Le palier corrompu, sa règle ouverte ; `undefined` sinon. VDM 85 l.29 */
+export function palierCorrompu(cat: Catalogue): (SaturationLevel & Required<Pick<SaturationLevel, 'corruption'>>) | undefined {
+  const palier = cat['arcane-phenomena.json']?.saturationLevels.find((p) => p.corruption && ouvertParSaRegle(p, cat));
+  return palier?.corruption && { ...palier, corruption: palier.corruption };
+}
+
+/** Le palier d'où une région se corrompt : le plus haut des autres. VDM 85 l.29 */
+export const peutSeCorrompre = (palier: string, cat: Catalogue): boolean => paliersSansCorruption(cat).pop()?.id === palier;
+
+/** L'état magique `env` à la minute `minute` : chacun de ses phénomènes ouvert, ou ce qu'il est devenu (`devient`), son occurrence gardée sans son
+ *  DR ; et, à un palier corrompu, le phénomène de sa corruption, `nature` ou celle du palier, si le lieu n'en déclare aucun. VDM 85 l.31, l.35, l.52 ; VDM 87 l.57, l.75 */
+export function magieALaMinute(env: MagicEnvironment, minute: number, cat: Catalogue, nature?: string): MagicEnvironment {
+  const phenomena = env.phenomena?.map((occ) => {
+    const phenomene = findArcanePhenomenonById(occ.id, cat);
+    const devient = phenomene?.devient && ouvertParSaRegle(phenomene, cat) ? phenomene.devient : undefined;
+    const devenu = devient && (minute >= devient.ans * daysPerYear(cat) * MINUTES_PER_DAY || enPleineLune(devient.astre.id, minute, cat));
+    const { dr: _dr, ...ailleurs } = occ;
+    return devenu ? { ...ailleurs, id: devient.id } : occ;
+  });
+  const palier = palierCorrompu(cat);
+  const corrompt = palier && env.saturationLevelId === palier.id && !phenomena?.some((o) => findArcanePhenomenonById(o.id, cat)?.kind === 'corruption');
+  if (!phenomena && !corrompt) return env;
+  return { ...env, phenomena: [...(phenomena ?? []), ...(corrompt ? [{ id: (nature ?? palier.corruption.nature.id) as ArcaneOccurrence['id'] }] : [])] };
+}
+
 /** Le palier de Saturation d'une région à la minute `minute`, déclarée `depart` à la minute 0 : un niveau de plus par an, puis l'effet de chacun
  *  de ses `phenomenes` ouverts que nul autre ne retient (`saufAvec`), entre le plus bas palier et le plus haut qui ne corrompt pas ; un
  *  palier corrompu demeure. VDM 85 l.3-12, l.37, l.101 ; VDM 86 l.22 ; VDM 87 l.9 */
 export function saturationDeLaRegion(depart: string, phenomenes: ReadonlySet<string>, minute: number, cat: Catalogue): string {
-  const paliers = [...cat['arcane-phenomena.json'].saturationLevels].filter((p) => !p.corrupts).sort((a, b) => a.ordre - b.ordre);
+  const paliers = paliersSansCorruption(cat);
   const rang = paliers.findIndex((p) => p.id === depart);
   if (rang < 0) return depart;
   const effets = [...phenomenes].flatMap((id) => {
@@ -215,6 +243,13 @@ export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogue
 export function environmentWidensCrit(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): boolean {
   return phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.critOnTens === true);
 }
+
+/** Le lieu est-il une Influence malfaisante, par l'un de ses phénomènes ouverts ? VDM 87 l.18, l.63, l.75 */
+export const influenceDuLieu = (env: MagicEnvironment, cat: Catalogue): boolean => phenomenesOuverts(env, cat).some(({ phenomene }) => phenomene.influenceMalveillante === true);
+
+/** Les phénomènes ouverts du lieu qui annulent un Trait, et ce Trait. VDM 87 l.75 */
+export const traitsAnnulesParLeLieu = (env: MagicEnvironment, cat: Catalogue): { phenomene: ArcanePhenomenon; trait: NonNullable<ArcanePhenomenon['cancelsTraitId']> }[] =>
+  phenomenesOuverts(env, cat).flatMap(({ phenomene }) => (phenomene.cancelsTraitId ? [{ phenomene, trait: phenomene.cancelsTraitId }] : []));
 
 /** La table du Flux magique de la Tempête qui souffle au lieu, et la Difficulté du Test par lequel qui y tient un appui arcanique le
  *  choisit ; `null` sans Tempête. VDM 85 l.84 ; HEPG 42 l.71 */

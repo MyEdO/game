@@ -121,6 +121,7 @@ import {
   suiviDeLaSuspension,
   suspendLeTemps,
   tempsSuspendu,
+  traitSuspendu,
 } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -2364,7 +2365,7 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
-    || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362
+    || (c.wounds?.current <= 0 && traitCapability(c.traits?.filter((t) => !traitSuspendu(c, t.id)), 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362 ; VDM 87 l.75
 }
 
 /** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */

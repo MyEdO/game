@@ -2493,6 +2493,7 @@ export const codex = {
   'codex.fiche.paliersDeSaturation': 'Paliers de Saturation',
   'codex.fiche.effetsDeSaturation': 'Effets de Saturation',
   'codex.fiche.peutSeCorrompre': 'Peut se corrompre',
+  'codex.fiche.chanceDeCorruption': '{v} % chaque nuit de pleine lune, {astre}',
   'codex.fiche.modificateursDeTest': 'Modificateurs de Test',
   'codex.fiche.effetsDeSaturationParVent': 'Effets de Saturation par Vent',
   'codex.fiche.surnoms': 'Surnoms',

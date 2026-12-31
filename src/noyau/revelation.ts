@@ -1,6 +1,7 @@
 /**
  * CE QU'UN SORT RÉVÈLE — l'op `reveler` : un fait vrai de l'état, dit au seul siège du lanceur, que rien d'autre ne change. #6255
  */
+import { magieALaMinute } from '../engine/magicEnvironment';
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -321,7 +322,7 @@ function lieuxAutour(s: EtatLu, metres: number, nature: NonNullable<RevelationAu
     }).slice(0, 1);
   }
   const scenes = [...(scene && !alentour.some((p) => p.scene.id === scene.id) ? [{ scene, lieu: undefined }] : []), ...alentour.map((p) => ({ scene: sceneDuLieu(scene, p), lieu: p.id }))];
-  return scenes.flatMap(({ scene: la, lieu }) => (la?.magie?.phenomena ?? [])
+  return scenes.flatMap(({ scene: la, lieu }) => (magieALaMinute(la?.magie ?? {}, s.gameTime, cat).phenomena ?? [])
     .filter(({ id }) => TELLURIQUES.has(garanti(findArcanePhenomenonById(id, cat), id, 'phénomène arcanique').kind)).map(({ id }) => ({ phenomene: id, ...pres(lieu) })));
 }
 

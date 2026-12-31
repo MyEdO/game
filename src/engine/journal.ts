@@ -1237,6 +1237,8 @@ export type EntreeDuJournal = HabitCommun & (
   /** L'allié `allie` de `nom` disparu. Lustria 83 l.116 */
   | { sorte: 'alliePerdu'; nom: PlayerText; allie: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
+  /** Une région que Morrslieb corrompt, de la nature `nature`, ou l'`effet` qu'elle en tire. VDM 85 l.29-35 */
+  | { sorte: 'corruptionDeRegion'; region: PlayerText; nature: PlayerText; effet?: PlayerText }
   /** Un enfant que conçoivent `mere` et `pere`, ou qui leur naît, de son `sexe`. LDB 43 l.50 */
   | { sorte: 'enfant'; mere: PlayerText; pere: PlayerText; sexe?: Sexe }
   /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `guetRenforce`, `jungle`) ; `n`, les Déforestations encore

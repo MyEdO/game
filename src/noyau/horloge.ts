@@ -61,6 +61,7 @@ import { t } from '../i18n';
 import { purgerLesZonesPosees } from './combatPlacement';
 import { purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
+import { eprouverLesRegions } from './corruptionDesRegions';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { FaitDeJauge } from '../engine/faits';
 import type { Jeu } from './etat';
@@ -83,6 +84,7 @@ export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees)
       vieillirAuNouvelAn(get, set, depuis);
       purgerLesInvocationsEnScene(get, set);
       vivreLesMaladiesDuPas(get, set, depuis);
+      eprouverLesRegions(get, set, depuis);
       purgerLesZonesPosees(get, set);
       const avant = comptePorteursDeSuite(get());
       fireScheduledEffects(get, set);

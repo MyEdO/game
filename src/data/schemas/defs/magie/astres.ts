@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
+import { refs } from '../../grammaire/ref';
 
 export const file = 'astres.json';
 export const famille = 'entite';
@@ -14,9 +15,12 @@ const doc = document(
   {
     /** Lu par `isNight` (`src/engine/clock.ts`). */
     deNuit: z.boolean(),
+    /** Lu par `nuitsDePleineLune` (`src/engine/clock.ts`). EDO 84 l.9 */
+    pleine: refs('jourIntercalaire', { min: 1 }).optional(),
   },
   {
     deNuit: { label: 'Visible la nuit', hint: 'Coché, l’astre se voit la nuit ; sinon, le jour' },
+    pleine: { label: 'Pleine la nuit de', hint: 'Les jours intercalaires dont la nuit voit cette lune pleine' },
   },
   {
     codex: { keys: ['astres'] },

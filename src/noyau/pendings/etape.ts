@@ -138,6 +138,7 @@ export interface CascadeStepMeta {
     | GameOp[]
     | GesteRetenu
     | import('../reparationEnRoute').GesteDeReparation
+    | import('../corruptionDesRegions').RegionEprouvee
     | IdentitesDuChoix
     | import('../combatManeuvers').IntimidationEngagee
     | IssueDeTest
@@ -193,6 +194,8 @@ export interface CascadeStepMeta {
   sortGaranti?: SortGaranti;
   /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
   sansAction?: true;
+  /** La région dont l'étape `corruptionDeRegion` tire la chance de se corrompre. VDM 85 l.29 */
+  regionEprouvee?: import('../corruptionDesRegions').RegionEprouvee;
   /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
   cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 74 l.13 ; SWC 03 l.410 */

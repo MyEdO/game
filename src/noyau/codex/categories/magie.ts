@@ -291,7 +291,7 @@ export const CATEGORIES_MAGIE = {
           group: tr('codex.fiche.paliersDeSaturation'),
           meta: facts(
             fact(tr('codex.fiche.effetsDeSaturation'), fourchette(l.effectsMin, l.effectsMax)),
-            fact(tr('codex.fiche.peutSeCorrompre'), l.corrupts ? 'oui (Geheimnisnacht/Hexensnacht)' : null),
+            fact(tr('codex.fiche.peutSeCorrompre'), l.corruption ? tr('codex.fiche.chanceDeCorruption', { v: l.corruption.chance, astre: refLabelAuCatalogue('astres', l.corruption.astre, undefined, cat) }) : null),
             l.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: l.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat) } } : null,
           ),
           sections: () => sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: (l.testMods ?? []).map((m) => testModRow(m, cat)) }),

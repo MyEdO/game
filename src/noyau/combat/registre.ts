@@ -36,7 +36,6 @@ import { resolveFormula } from '../../engine/formule';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
-import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
@@ -1207,11 +1206,10 @@ export const TABLES = {
       }]]);
     }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-      (cat['arcane-phenomena.json']?.phenomena ?? []).flatMap(({ fluxTableId }) => {
-        if (!fluxTableId) return [];
-        const table = findArcaneTableById(fluxTableId.id, cat), { id, label, entries } = table;
+      (cat['arcane-phenomena.json']?.tables ?? []).map((table) => {
+        const { id, label, entries } = table;
         const rows = entries.map(({ min, max, label: rangee }) => ({ min, max, id: `${id}-${min}`, label: rangee }));
-        return [[id, { label: dataLabel(label), die: deDeLaTableTiree(table), rows, lines: (de: number) => [findTableEntry(rows, de).label] }] as const];
+        return [id, { label: dataLabel(label), die: deDeLaTableTiree(table), rows, lines: (de: number) => [findTableEntry(rows, de).label] }] as const;
       }),
     )),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(

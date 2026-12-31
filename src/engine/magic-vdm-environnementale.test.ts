@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { environmentNIMods, environmentWidensCrit, lignesDuLieu, modDR, saturationDeLaRegion } from './magicEnvironment';
 import { daysPerYear, MINUTES_PER_DAY } from './clock';
 import {
-  findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
+  findArcanePhenomenonById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
@@ -65,7 +65,7 @@ const TEMOIN: ArcaneData = {
       mod(incantation, 2, { scope: { dominantWinds: true } }),
       mod(incantation, 1, { scope: { nonDominantWinds: true } }),
     ]),
-    niveau('corrompue', 5, [], { corrupts: true }),
+    niveau('corrompue', 5, [], { corruption: { astre: { id: 'morrslieb' }, chance: 10, nature: { id: 'corruption-chaotique' }, maison: 'fixture', source } }),
   ],
   phenomena: [
     phenomene('ligne-de-force-naturelle', 'ligne-de-force', [mod(incantation, 1)]),
@@ -348,7 +348,6 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
   it('Grand Vortex : aucun modificateur de Test — il agit sur la Saturation (−1 niveau/an)', () => {
     expect(environmentTestDR(spell('feu'), 'incantation', 'toujours', { phenomena: [{ id: 'grand-vortex' }] }, undefined, ON)).toBe(0);
     expect(findArcanePhenomenonById('grand-vortex', ON)?.saturation?.levelsPerYear).toBe(-1);
-    expect(findSaturationLevelById('corrompue', ON)?.corrupts).toBe(true);
   });
 
   it('un phénomène inconnu du registre n’apporte RIEN (jamais une exception en plein Test)', () => {

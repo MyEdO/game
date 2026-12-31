@@ -142,6 +142,8 @@ import { routeTriggeredTest, acheverLesEffetsSansEtat } from './triggeredTest';
 import { defaireLesCouples } from './desarconnement';
 import { lacherLesTraines } from './etrier';
 import { lacherPrise } from './paroi';
+import { influenceDuLieu } from '../../engine/magicEnvironment';
+import { magieDuLieu } from '../magieDuLieu';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut, resolveManeuver } from '../combatManeuvers';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
@@ -471,7 +473,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 
 /** `lanceur` est-il « à proximité d'une Influence corruptrice » (LDB 46 l.92 / page 182) ? Data-driven :
  *  soit le lieu est marqué corrompu (flag de scène/campagne `corruption`, posé par un Effet setFlag de
- *  l'éditeur — décision D1), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
+ *  l'éditeur — décision D1), soit l'un de ses phénomènes arcaniques en est une (`influenceDuLieu`, VDM 87 l.18, l.63, l.75), soit la scène porte un décor à Degré d'Exposition (`expositionDesDecors`, LDB 19 l.40),
  *  soit un combattant présent rayonne la Corruption (Trait `corruption`, réutilise
  *  `worstCorruptionExposure`), soit un combattant présent PORTE une malepierre (« Se trouver à proximité
  *  d'une malepierre », `data/trappings.json`, reconnue par sa DONNÉE via `malepierreItemOf` — jamais par
@@ -481,7 +483,7 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
  *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
 export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   const { flags, scene, battle, catalogue: cat } = get();
-  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat))) return true;
+  if (flags['corruption'] || (scene && expositionDesDecors(scene, null, cat)) || influenceDuLieu(magieDuLieu(get(), lanceur), cat)) return true;
   const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
   if (battle && worstCorruptionExposure(battle.combatants, horsDeCause ? lanceur : null, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;
