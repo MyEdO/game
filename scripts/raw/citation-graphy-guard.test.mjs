@@ -214,7 +214,7 @@ test('(l) réf coupée par un saut de ligne : relevée EXACTEMENT, citants et fi
 })
 
 // (m) #3129 : une réf nomme son livre par son sigle. Le contrat est la liste EXACTE des réfs relevées ; une continuation
-// `l.N`, un sigle interpolé, un champ entier et le titre d'un dossier de `Source/` hors registre restent silencieux.
+// `l.N`, un sigle interpolé, un champ entier et un titre VO déclaré au registre restent silencieux.
 const lignesSansSigle = (sigle) => [
   `Seule (${spec('', 17, '33').trim()})`,                                   // 1  relevé
   `Continuation (${spec(sigle, 2, '65')} ; ${spec('', 85, '299').trim()})`, // 2  relevé
@@ -223,7 +223,7 @@ const lignesSansSigle = (sigle) => [
   `Entière (${spec(sigle, 4, '91')}, l.95)`,                                // 5  silence
   `Interpolée (${spec('${livre}', 13, '6')})`,                              // 6  silence
   `{ ref: '${spec('', '029', '11').trim()}' }`,                              // 7  silence
-  `Livre hors registre (${spec('Enemy in Shadows Companion', '07', '3')})`, // 8  silence
+  `Titre VO déclaré au registre (${spec('Enemy in Shadows Companion', '07', '3')})`, // 8  silence
 ].join('\n') + '\n'
 
 test('(m) réf sans le sigle de son livre : relevée EXACTEMENT chez les citants', () => {
