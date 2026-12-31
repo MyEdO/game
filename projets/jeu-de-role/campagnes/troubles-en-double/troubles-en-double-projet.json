@@ -2063,7 +2063,7 @@
        "speakerId": {
         "id": "td-jurgen"
        },
-       "desc": "« Je ne saurais vous dire. » *Il réfléchit.* « Non, vraiment. Je ne *saurais* pas. Monsieur Lucius vient souvent s’asseoir ici, il écoute les cochers. Un soir, il est rentré, et il a dit vos noms avec beaucoup d’adjectifs. »",
+       "desc": "« Je ne saurais vous dire. » *Il réfléchit.* « Non, vraiment. Je ne *saurais* pas. Demandez-le à monsieur Lucius. Il a dit vos noms un soir, en rentrant, avec beaucoup d’adjectifs. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 33,
@@ -2091,7 +2091,7 @@
        "speakerId": {
         "id": "td-jurgen"
        },
-       "desc": "« La Colline. Le plus haut mur, c’est nous. Avant midi, s’il vous plaît. » *Il remet ses gants. Il hésite.* « Si l’on vous demande qui vous a invités, vous seriez bien aimables d’avoir oublié. »",
+       "desc": "« La Colline. Vous longerez un mur. Quand il finira, ce sera nous. Avant midi, s’il vous plaît. » *Il remet ses gants. Il hésite.* « Si l’on vous demande qui vous a invités, vous seriez bien aimables d’avoir oublié. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 33,
@@ -2289,7 +2289,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Les Karstadt-Stampf. La famille de marchands la plus riche d’Ubersreik, l’une des plus riches du Reikland. Le père est à Altdorf avec les aînés. Hellin, la mère, tient la maison, la caisse et la moitié du conseil. Lucius est le plus jeune. On ne dit rien de Lucius : cela doit être cela, l’essentiel.*",
+       "desc": "*Les Karstadt-Stampf. La famille de marchands la plus riche d’Ubersreik, l’une des plus riches du Reikland. Le père est à Altdorf avec les aînés. Hellin, la mère, tient la maison, la caisse et la moitié du conseil. Lucius est le plus jeune. De Lucius, on ne dit rien. C’est peut-être pour cela qu’il écrit.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 33,
@@ -13114,7 +13114,7 @@
        "speakerId": {
         "id": "td-jurgen-domaine"
        },
-       "desc": "*Un mur qui a commencé fort, et une grille qui en rajoute. Les gardes vous regardent, puis vos bottes, puis vos armes, et ils ouvrent, parce qu’on le leur a dit. Au bout de l’allée, un manoir qui s’étend : à droite, un vieux donjon à qui l’on a mis des rideaux. Jurgen arrive en marchant très vite, pour ne pas courir.* « Par ici. Par le *côté*. »",
+       "desc": "*Un mur de forteresse, et une grille qui en rajoute. Les gardes vous regardent, puis vos bottes, puis vos armes, et ils ouvrent, parce qu’on le leur a dit. Au bout de l’allée, un manoir qui s’étend : à droite, un vieux donjon à qui l’on a mis des rideaux. Jurgen arrive en marchant très vite, pour ne pas courir.* « Par ici. Par le *côté*. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 40,
@@ -13194,7 +13194,7 @@
        "speakerId": {
         "id": "td-jurgen-domaine"
        },
-       "desc": "« Elle est à Madame », *dit Jurgen. Il regarde les fenêtres, une par une, comme on compte les chiens.*",
+       "desc": "« Elle est à Madame », *dit Jurgen. Il regarde les fenêtres, une par une.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 40,
@@ -14115,7 +14115,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Quatre branches, une toile, un sac de couchage qui a pris la forme de personne. D’ici, on voit toutes les fenêtres du manoir, et aucune ne vous voit. Dans le sac, des vêtements sales : un gilet de valet, une chemise de palefrenier, et un tablier.*",
+       "desc": "*Quatre branches, une toile, un sac de couchage qui a pris la forme de personne. D’ici, on voit toutes les fenêtres du manoir, et aucune ne vous voit. Dans le sac, des vêtements sales, de trois tailles différentes.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 34,
@@ -14584,7 +14584,7 @@
       },
       {
        "id": "vide",
-       "desc": "*Les branches cassées ont été recouvertes de votre manteau. Personne ne vous l’a demandé.*",
+       "desc": "*Un manteau couvre les branches cassées. C’est l’un des vôtres. Personne ne l’avait demandé.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 34,
@@ -14631,7 +14631,7 @@
        "choix": [
         {
          "id": "encore",
-         "label": "Les avoir plus longs.",
+         "label": "S’enfoncer dans les épines.",
          "flow": {
           "kind": "effet",
           "effet": {
@@ -15144,7 +15144,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "« Vraiment », *dit Hellin. Elle coupe sa viande. La viande a l’air mieux renseignée que vous.*",
+       "desc": "« Vraiment », *dit Hellin. Elle coupe sa viande. La viande a droit à toute son attention.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -15458,7 +15458,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Hellin coupe sa viande en carrés. Les carrés sont égaux.*",
+       "desc": "*Hellin aligne ses haricots au bord de l’assiette. L’alignement est parfait.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -15525,7 +15525,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Au fromage, un homme en noir et or se penche à l’oreille de Hellin. Elle écoute, elle replie sa serviette.* « Les affaires », *dit-elle. Quelqu’un, quelque part, a peur pour son argent, à cause de l’agitation en ville, et veut le confier à un autre. Vous n’entendez que* « demain » *et* « trop tard ». *Josef Specht vous sourit en partant.*",
+       "desc": "*Au fromage, un homme en noir et or se penche à l’oreille de Hellin. Elle écoute, elle replie sa serviette.* « Les affaires », *dit-elle. Un marchand s’inquiète de l’agitation en ville, et songe à changer d’associée. Du reste, vous n’entendez que* « demain » *et* « trop tard ». *Josef Specht vous sourit en partant.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -15884,7 +15884,7 @@
        "speakerId": {
         "id": "td-faux"
        },
-       "desc": "« Personne ne monte. » *Il baisse la voix, et le reste baisse avec.* « Si vous réveillez Madame, vous aurez des ennuis. De très gros ennuis. » *Il cherche quelque chose de pire.* « Pas de petit-déjeuner. »",
+       "desc": "« Personne ne monte. » *Il baisse la voix, et il se penche.* « Si vous réveillez Madame, vous aurez des ennuis. De très gros ennuis. » *Il cherche quelque chose de pire.* « Pas de petit-déjeuner. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -15932,7 +15932,7 @@
        "speakerId": {
         "id": "td-faux"
        },
-       "desc": "*Il est bien, ce Dietgar. Le gilet, les gants, le nez. Il vous manque seulement l’impression d’être méprisé. Il attend que vous partiez, et en attendant, sans y penser, il glousse.*",
+       "desc": "*Il est bien, ce Dietgar. Le gilet, les gants, le nez. Il manque seulement le mépris. Il attend que vous partiez, et en attendant, sans y penser, il glousse.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 36,
@@ -22381,7 +22381,7 @@
        "speakerId": {
         "id": "td-dietgar"
        },
-       "desc": "« Je crois l’avoir vu », *dit Dietgar.* « Je n’en jurerais pas. » *Il ne jure jamais. On vous l’a pourtant montré sous un autre jour.*",
+       "desc": "« Je crois l’avoir vu », *dit Dietgar.* « Je n’en jurerais pas. » *Il a l’air de le regretter.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 44,
@@ -22654,7 +22654,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "« Où est-il ? » *Tout le monde regarde derrière les cerfs. Il n’est derrière aucun.* « Il vous a fait venir, et il n’est pas là pour le dire. C’est assez de lui », *dit Hellin.* « Ce n’est pas assez de vous. »",
+       "desc": "« Où est-il ? » *Tout le monde regarde derrière les cerfs. Il n’est derrière aucun.* « Il vous a fait venir, et il n’est pas là pour le dire. C’est bien de lui », *dit Hellin.* « Pour vous, cela ne prouve rien. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 45,
@@ -22771,7 +22771,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "*Noire et or. Avec un dé à coudre. Personne ne dit rien. Josef lui-même a reculé, et il a l’air sincèrement choqué : ce n’est pas du travail soigné.* « Etti », *dit une voix, près de la porte. Hellin se lève. Elle pose son châle dessus. Elle reste debout.*",
+       "desc": "*Noire et or. Avec un dé à coudre. Personne ne dit rien. Tout le monde a reculé d’un pas, Josef compris.* « Etti », *dit une voix, près de la porte. Hellin se lève. Elle pose son châle dessus. Elle reste debout.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 45,
@@ -22885,7 +22885,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "« Josef, rends-moi ce bonnet. » *Elle le plie en quatre.* « Il y a quelque chose dans ma maison. Vous l’avez vu avant moi, et je ne le vous pardonne qu’à moitié. Trouvez-le. » *Elle a dit* « le », *pas* « la ». *Elle vous fait donner une lanterne, la bonne, celle de l’argenterie.* *Elle sort, deux gardes derrière elle, la tête droite. Dietgar enfile son manteau.*",
+       "desc": "« Josef, rends-moi ce bonnet. » *Elle le plie en quatre.* « Il y a quelque chose dans ma maison. Vous l’avez vu avant moi, et je ne le vous pardonne qu’à moitié. Trouvez-le. » *Elle vous fait donner une lanterne, la bonne, celle de l’argenterie.* *Elle sort, deux gardes derrière elle, la tête droite. Dietgar enfile son manteau.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 45,
@@ -31130,7 +31130,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Deux nez, deux ombres de nez. Ils clignent des yeux ensemble. Celui de droite un peu plus, peut-être ; ou c’est la vôtre qui tremble.*",
+       "desc": "*Deux nez, deux ombres de nez. Ils clignent des yeux ensemble. Celui de droite un peu plus, peut-être ; ou c’est votre lumière qui tremble.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 46,
@@ -31648,7 +31648,7 @@
        "speakerId": {
         "id": "td-lucius"
        },
-       "desc": "« La princesse ! L’orage ! Il n’y avait pas d’orage, c’est moi qui l’ai mis ! Et l’homme qui demandait sa mère, celui-là je ne l’ai *pas* écrit ! » *Personne d’autre au monde n’inventerait cela. C’est lui.*",
+       "desc": "« La boue ! Le sang ! Les auberges ! Et l’orage ! Il n’y avait pas d’orage, c’est moi qui l’ai mis ! » *Personne d’autre au monde n’inventerait cela. C’est lui.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -31752,7 +31752,7 @@
        "speakerId": {
         "id": "td-faux"
        },
-       "desc": "*Hellin est dans l’allée, l’opale au cou, un couteau à la main. Le temps d’un battement, c’est Josef, puis une bonne, puis un garde. Puis c’est vous. Enfin, presque vous : le nez est au mauvais endroit, et il vous a fait un air que vous espérez n’avoir jamais.* « Restez *tranquilles* », *dit votre bouche.*",
+       "desc": "*Hellin est dans l’allée, l’opale au cou, un couteau à la main. Le temps d’un battement, c’est Josef, puis une bonne, puis un garde. Puis c’est l’un de vous. Enfin, presque : le nez est au mauvais endroit, et l’air n’appartient à personne.* « Restez *tranquilles* », *dit la bouche.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -31960,7 +31960,7 @@
        "speakerId": {
         "id": "td-brandt"
        },
-       "desc": "*Il vous regarde longtemps.* « Oui », *dit-il. Il a répondu un peu trop vite, ou un peu trop bien. Il apprend des visages depuis toujours.*",
+       "desc": "*Il vous regarde longtemps.* « Oui », *dit-il. Il a répondu un peu trop vite, ou un peu trop bien.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 48,
@@ -32048,7 +32048,7 @@
        "speakerId": {
         "id": "td-brandt"
        },
-       "desc": "*Il ne remercie pas ; il ne sait pas faire celui-là. Il recule dans la haie, et la haie se referme. Cet hiver, dans une autre ville, une vieille dame très seule recevra la visite d’un neveu qu’elle croyait mort. Il sera gentil. Il apprendra.*",
+       "desc": "*Il ne remercie pas ; c’est un visage qu’il n’a pas appris. Il recule dans la haie, et la haie se referme. Cet hiver, dans une autre ville, une vieille dame très seule recevra la visite d’un neveu qu’elle croyait mort. Il sera gentil. Il apprendra.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -32313,7 +32313,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "*Hellin écoute debout. À la fin, elle ôte ses lunettes, et l’on voit qu’elle a des yeux.* « Six mois », *dit-elle.* « Six mois, dans ma maison, et c’est un poète qui l’a vu. » *Elle compte vingt couronnes, elle ne se trompe pas.* « Cette ville va mal. Il me faudra des gens que l’on ne remarque pas, et qui remarquent. Vous me direz votre prix. Je le discuterai. »",
+       "desc": "*Hellin écoute debout. À la fin, elle ôte ses lunettes, et l’on voit qu’elle a des yeux.* « Six mois », *dit-elle.* « Six mois qu’il me tourne autour, et c’est un poète qui l’a vu. » *Elle compte vingt couronnes, elle ne se trompe pas.* « Cette ville va mal. Il me faudra des gens que l’on ne remarque pas, et qui remarquent. Vous me direz votre prix. Je le discuterai. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -32375,7 +32375,7 @@
        "speakerId": {
         "id": "td-hellin"
        },
-       "desc": "*Hellin ne remet pas ses lunettes.* « Il a mangé ma couturière », *dit-elle.* « Vous me l’apprenez poliment. » *Elle compte quand même vingt couronnes, et elle fait doubler les serrures. Elle vous regarde partir comme on regarde un reçu.*",
+       "desc": "*Hellin ne remet pas ses lunettes.* « Il a mangé trois de mes gens, et ma gouvernante », *dit-elle.* « Vous me l’apprenez poliment. » *Elle compte quand même vingt couronnes, et elle fait doubler les serrures. Elle vous regarde partir comme on regarde un reçu.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -32962,7 +32962,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*L’escalier des invités dont on n’a pas parlé.*",
+       "desc": "*L’escalier de l’aile ouest. On l’a balayé jusqu’à la sixième marche.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 35,
@@ -43231,7 +43231,7 @@
        "speakerId": {
         "id": "td-lucius-etage"
        },
-       "desc": "« Mère ? Eh bien, c’est ma mère, de toute évidence ! Oui. Euh. Enfin. » *Il baisse la voix.* « Elle a l’esprit vif. J’ai été élevé par les domestiques, si vous voulez tout savoir. Mais ces derniers temps, elle a des *moments*. Un sort, si vous voyez ce que je veux dire. Non, pas ce genre de sort ! Ce n’est pas une sorcière ! Enfin, je crois. »",
+       "desc": "« Mère ? Eh bien, c’est ma mère, de toute évidence ! Oui. Euh. Enfin. » *Il baisse la voix.* « Elle a l’esprit vif. J’ai été élevé par les domestiques, si vous voulez tout savoir. Mais ces derniers temps, elle a des *moments*. On la dirait ensorcelée. Enfin, non ! Ce n’est pas une sorcière ! Enfin, je crois. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 37,
@@ -43455,7 +43455,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Des portes. Derrière celle-ci, un lit fait pour cinq enfants partis à Altdorf. Derrière celle-là, un lit fait pour Madame. Entre les deux, une chambre de la taille d’un placard, avec un lit fait au carré : c’est Dietgar. On ne passe pas de l’une à l’autre sans qu’il l’entende.*",
+       "desc": "*Des portes. Derrière celle-ci, les lits des aînés, partis à Altdorf. Derrière celle-là, un lit fait pour Madame. Entre les deux, une chambre de la taille d’un placard, avec un lit fait au carré : c’est Dietgar. On ne passe pas de l’une à l’autre sans qu’il l’entende.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 33,
@@ -43619,7 +43619,7 @@
        "speakerId": {
         "id": "td-lucius-etage"
        },
-       "desc": "*Vous racontez le froid, l’attente, et l’homme qui demandait sa mère. Il a cessé d’écrire au bout d’une minute. Il ne rit plus.* « On ne peut pas mettre cela en vers », *dit-il.* « Non. Attendez. Si. »",
+       "desc": "*Vous racontez le froid, l’attente, et ce mourant qui demandait sa mère. Il a cessé d’écrire au bout d’une minute. Il ne rit plus.* « On ne peut pas mettre cela en vers », *dit-il.* « Non. Attendez. Si. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -43960,7 +43960,7 @@
        "speakerId": {
         "id": "td-brunhilde-etage"
        },
-       "desc": "*Une bougie, et derrière, le sourire de Brunhilde. Le sourire arrive le premier.* « On ne dort pas, mes petits canards ? » *Elle glousse. Elle s’arrête de glousser d’un coup, comme on ferme un tiroir.* « Vous faut-il quelque chose ? »",
+       "desc": "*Une bougie, et derrière, le sourire de Brunhilde. Le sourire arrive le premier.* « On ne dort pas, mes petits canards ? » *Elle glousse. Elle s’arrête d’un coup.* « Vous faut-il quelque chose ? »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -44180,7 +44180,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une heure sonne. Une planche craque, au-dessus de votre tête. Une autre, un peu plus loin. Quelqu’un marche au grenier, et ce quelqu’un sait où poser les pieds. Puis une seconde personne, qui ne le sait pas.*",
+       "desc": "*Une heure sonne. Une planche craque, au-dessus des lits. Une autre, un peu plus loin. Quelqu’un marche au grenier, et ce quelqu’un sait où poser les pieds. Puis une seconde personne, qui ne le sait pas.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -44349,7 +44349,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Vous rêvez que l’on déménage un piano. Vous vous retournez, et on finit de le déménager.*",
+       "desc": "*Vous rêvez que l’on déménage une armoire. Vous vous retournez, et on finit de la déménager.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 41,
@@ -44502,7 +44502,7 @@
        "speakerId": {
         "id": "td-lucius-etage"
        },
-       "desc": "*C’est Lucius qui en a, à votre surprise et à la sienne. Il est en chemise. Il ouvre.* « Brunnie ? » *Il entre, il ressort.* « Allez chercher Dietgar. » *Il a laissé la porte ouverte, et il ne regarde plus dans cette direction.*",
+       "desc": "*C’est Lucius qui a du courage, à votre surprise et à la sienne. Il est en chemise. Il ouvre.* « Brunnie ? » *Il entre, il ressort.* « Allez chercher Dietgar. » *Il a laissé la porte ouverte, et il ne regarde plus dans cette direction.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 42,
@@ -44698,7 +44698,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Le lit a été fait, et personne n’y a dormi. Dans l’armoire, la belle robe, la cape, le bonnet usé des jours de lessive. Elle n’est pas sortie, donc. Ou elle est sortie en cheveux, à soixante ans, la nuit.*",
+       "desc": "*Le lit a été fait, et personne n’y a dormi. Dans l’armoire, la belle robe, la cape, le bonnet usé des jours de lessive. Elle n’est pas sortie, donc. Ou elle est sortie tête nue, à soixante ans, la nuit.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 42,
@@ -44975,7 +44975,7 @@
        "speakerId": {
         "id": "td-dietgar-etage"
        },
-       "desc": "*Dietgar arrive en courant, ce que personne ne lui avait jamais vu faire. Trois mèches debout, le gilet boutonné de travers. Il regarde le lit, la fenêtre, les gens.* « Je préviens Madame. »",
+       "desc": "*Dietgar arrive au saut du lit. Trois mèches debout, le gilet boutonné de travers. Il regarde le lit, la fenêtre, les gens.* « Je préviens Madame. »",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 42,
@@ -45978,7 +45978,7 @@
        "speakerId": {
         "id": "td-faux-etage"
        },
-       "desc": "*Le bureau est renversé. Hellin est debout derrière, un coupe-papier à la main, et une grosse bague en moins. Dietgar tourne la tête. Il la tourne un peu trop loin.* « Ils sont là pour vous tuer, Madame », *dit-il, d’un ton respectueux.* « Vous vous répétez », *dit Hellin.*",
+       "desc": "*Le bureau est renversé. Hellin est debout derrière, un coupe-papier à la main, et elle ne tremble pas. Dietgar tourne la tête. Il la tourne un peu trop loin.* « Ils sont là pour vous tuer, Madame », *dit-il, d’un ton respectueux.* « Vous vous répétez », *dit Hellin.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -46013,7 +46013,7 @@
        "speakerId": {
         "id": "td-hellin-etage"
        },
-       "desc": "*À la troisième fois, la porte s’ouvre toute seule. Hellin Karstadt-Stampf est sur le seuil, sans une mèche de travers.* « Tout va bien », *dit-elle.* « Dietgar nous a quittés. J’ai besoin de repos. De *beaucoup* de repos. » *Elle a posé la lampe le plus loin possible, au bout du bureau. Il y a un tapis roulé, qui n’était pas roulé.*",
+       "desc": "*Au troisième coup d’épaule, la porte s’ouvre toute seule. Hellin Karstadt-Stampf est sur le seuil, sans une mèche de travers.* « Tout va bien », *dit-elle.* « Dietgar nous a quittés. J’ai besoin de repos. De *beaucoup* de repos. » *Elle a posé la lampe le plus loin possible, au bout du bureau. Il y a un tapis roulé, qui n’était pas roulé.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 47,
@@ -46022,7 +46022,7 @@
        "choix": [
         {
          "id": "savoir",
-         "label": "« Bonsoir, Brandt. »",
+         "label": "« Vous n’êtes pas Madame. »",
          "flow": {
           "kind": "test",
           "test": {
@@ -46164,7 +46164,7 @@
        "speakerId": {
         "id": "td-hellin-etage"
        },
-       "desc": "« Bien sûr que je suis moi », *dit Hellin.* « Qui voudriez-vous que je sois ? » *Les gardes vous raccompagnent. Il ne manque personne à la maison Karstadt, ce soir-là ; on a compté. Seulement, le lendemain, Madame mange avec les doigts.*",
+       "desc": "« Rentrez chez vous », *dit Hellin.* « Je suis moi, et je suis fatiguée. » *Les gardes vous raccompagnent. On ne cherche plus Brunhilde, ni Dietgar : Madame l’a défendu. Le lendemain, Madame mange avec les doigts.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 48,
@@ -51446,7 +51446,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Au bout du passage, un dégagement propre, juste au-dessus de votre lit. Deux caisses, une dalle de pierre qui n’est d’aucune carrière d’ici, et sur la dalle des visages, tordus, très anciens, dont aucun n’est humain. Vous posez la main dessus : elle est froide comme en janvier. On y a disposé des pouces. Treize. Bien alignés.*",
+       "desc": "*Au bout du passage, un dégagement propre, juste au-dessus de vos lits. Deux caisses, une dalle de pierre qui n’est d’aucune carrière d’ici, et sur la dalle des visages, tordus, très anciens, dont aucun n’est humain. Vous posez la main dessus : elle est froide comme en plein hiver. On y a disposé des pouces. Treize. Bien alignés.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 35,
@@ -51700,7 +51700,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Khaine. Le Seigneur du Meurtre, le frère que Morr n’invite pas. Son culte est interdit dans tout l’Empire, ce qui veut dire que personne n’en parle, et que personne ne le cherche dans un grenier de marchands. Les elfes le prient aussi, pour la guerre. Ils n’aiment pas que l’on s’en serve à la maison.*",
+       "desc": "*Khaine. Le Seigneur du Meurtre, le frère que Morr n’invite pas. Son culte est interdit dans tout l’Empire, ce qui veut dire que personne n’en parle, et que personne ne le cherche dans un grenier de marchands. Les elfes le prient aussi, pour la guerre. Ils trouvent que les humains le prient mal.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 35,
@@ -51746,7 +51746,7 @@
        "choix": [
         {
          "id": "fin",
-         "label": "Penser à quelqu’un qui compte.",
+         "label": "Recompter, pour être sûr.",
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -51816,7 +51816,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Une dague en forme de serpent. Sur le manche de bois noir, un scorpion, sculpté poil par poil. Vous la prenez, et votre main glisse : il est gluant. Vous regardez votre main. Elle est sèche. La dague, elle, vous regarde.*",
+       "desc": "*Une dague en forme de serpent. Sur le manche de bois noir, un scorpion, sculpté poil par poil. On la prend, et la main glisse : le manche est gluant. On regarde cette main. Elle est sèche. La dague, elle, vous regarde.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 35,
@@ -51879,7 +51879,7 @@
      "nodes": [
       {
        "id": "n",
-       "desc": "*Cela pèse le poids d’un âne. À la troisième poussée, la dalle bascule, et les visages crient. Ou bien c’est la pierre. Les bougies roulent, vous marchez dessus. En bas, dans la maison, quelqu’un que l’on ne remarque pas lève la tête de ses comptes, et il a mal.*",
+       "desc": "*Cela pèse le poids d’un âne. À la troisième poussée, la dalle bascule, et les visages crient. Ou bien c’est la pierre. Les bougies roulent, vous marchez dessus. En bas, dans la maison, quelqu’un pousse un cri, et l’étouffe aussitôt.*",
        "adapteDe": {
         "book": "aventures-a-ubersreik-2",
         "page": 48,
@@ -52625,7 +52625,7 @@
     "scene": {
      "id": "td-domaine"
     },
-    "prose": "Le plus haut mur de la Colline, et des canards tranquilles.",
+    "prose": "Un très long mur, une grille, et des canards tranquilles.",
     "adapteDe": {
      "book": "aventures-a-ubersreik-2",
      "page": 33,
