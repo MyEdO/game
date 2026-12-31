@@ -20859,12 +20859,9 @@
               "on": "heros",
               "ops": [
                {
-                "op": "wounds",
-                "amount": {
-                 "dice": {
-                  "n": 1,
-                  "sides": 10
-                 }
+                "op": "fall",
+                "hauteur": {
+                 "metres": 2
                 }
                }
               ]
@@ -21652,7 +21649,9 @@
                 },
                 1
                ]
-              }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
              }
             ]
            }

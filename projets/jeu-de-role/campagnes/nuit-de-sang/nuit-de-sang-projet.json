@@ -15286,6 +15286,8 @@
                    4
                   ]
                  },
+                 "ignoreTB": false,
+                 "ignoreAP": false,
                  "localisation": "jambeG"
                 }
                ]
@@ -15431,6 +15433,8 @@
                   4
                  ]
                 },
+                "ignoreTB": false,
+                "ignoreAP": false,
                 "localisation": "jambeG"
                }
               ]
