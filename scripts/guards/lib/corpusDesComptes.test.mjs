@@ -5,12 +5,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
+import { listerDossier } from './lister.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -134,10 +135,10 @@ test('#6282 une porte interrompue n’abandonne aucune mesure : les deux bornes,
     })
     const sortie = once(porte, 'close')
     porte.stdin.end('refs #6282\n')
-    await jusquA(() => readdirSync(pids).length === 2)
+    await jusquA(() => listerDossier(pids).length === 2)
     porte.kill('SIGTERM')
     const [statut] = await sortie
     assert.notEqual(statut, 0)
-    await jusquA(() => !readdirSync(pids).some((pid) => vivant(Number(pid))))
+    await jusquA(() => !listerDossier(pids).some((pid) => vivant(Number(pid))))
   } finally { for (const d of [racine, pids]) rmSync(d, { recursive: true, force: true }) }
 })
