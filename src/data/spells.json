@@ -10422,14 +10422,12 @@
     "damage": 12,
     "impactDiffere": {
       "rounds": 1,
-      "tests": [
-        {
-          "skill": {
-            "id": "perception"
-          },
-          "difficulty": "accessible"
-        }
-      ],
+      "test": {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "accessible"
+      },
       "metresParDR": {
         "bonusOf": "initiative"
       },
@@ -10504,19 +10502,19 @@
         "cn": 18,
         "impactDiffere": {
           "rounds": 1,
-          "tests": [
-            {
-              "characteristic": "capacite-de-tir",
-              "difficulty": "tresDifficile"
-            },
-            {
-              "skill": {
-                "id": "savoir",
-                "spec": "astronomie"
-              },
-              "difficulty": "accessible"
-            }
-          ],
+          "test": {
+            "characteristic": "capacite-de-tir",
+            "difficulty": "tresDifficile",
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "astronomie"
+                },
+                "difficulty": "accessible"
+              }
+            ]
+          },
           "metresParDR": {
             "bonusOf": "force-mentale"
           },
@@ -19018,7 +19016,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "sequence",
@@ -19172,21 +19170,6 @@
                               }
                             ]
                           }
-                        },
-                        {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "caster",
-                            "ops": [
-                              {
-                                "op": "leverLEffetDurable",
-                                "spell": {
-                                  "id": "destrier-d-ombre"
-                                }
-                              }
-                            ]
-                          }
                         }
                       ]
                     }
@@ -19253,7 +19236,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -19407,21 +19390,6 @@
                                   }
                                 ]
                               }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "caster",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "spell": {
-                                      "id": "destrier-d-ombre"
-                                    }
-                                  }
-                                ]
-                              }
                             }
                           ]
                         }
@@ -19478,7 +19446,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -19618,21 +19586,6 @@
                                           }
                                         ]
                                       }
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "caster",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "spell": {
-                                      "id": "destrier-d-ombre"
                                     }
                                   }
                                 ]
@@ -23467,7 +23420,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -23767,7 +23720,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "effet",
@@ -28390,7 +28343,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "sequence",
@@ -28524,7 +28477,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "sequence",
@@ -31132,14 +31085,12 @@
               },
               {
                 "op": "testDAgir",
-                "tests": [
-                  {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  }
-                ],
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
                 "echec": [
                   {
                     "op": "loseTurn",
@@ -44916,7 +44867,7 @@
                 "op": "effetsDeclenches",
                 "effects": [
                   {
-                    "trigger": "onCastResolved",
+                    "trigger": "onInvocation",
                     "on": "invocation",
                     "flow": {
                       "kind": "effet",
@@ -55067,7 +55018,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -56407,21 +56358,21 @@
                   },
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "athletisme"
-                        },
-                        "difficulty": "difficile"
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
                       },
-                      {
-                        "skill": {
-                          "id": "representation",
-                          "spec": "danser"
-                        },
-                        "difficulty": "intermediaire"
-                      }
-                    ],
+                      "difficulty": "difficile",
+                      "ou": [
+                        {
+                          "skill": {
+                            "id": "representation",
+                            "spec": "danser"
+                          },
+                          "difficulty": "intermediaire"
+                        }
+                      ]
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -56515,12 +56466,10 @@
                       "ops": [
                         {
                           "op": "testDAgir",
-                          "tests": [
-                            {
-                              "characteristic": "force-mentale",
-                              "difficulty": "intermediaire"
-                            }
-                          ],
+                          "test": {
+                            "characteristic": "force-mentale",
+                            "difficulty": "intermediaire"
+                          },
                           "echec": [
                             {
                               "op": "loseTurn",
@@ -57117,7 +57066,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -65995,30 +65944,49 @@
             ]
           },
           "alors": {
-            "kind": "test",
-            "test": {
-              "characteristic": "intelligence",
-              "difficulty": "intermediaire",
-              "jeteur": "auteur"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "corruptionExposure",
-                    "niveau": "moderee",
-                    "nature": "spirituelle"
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "malediction-decryptee",
+                      "objetVise": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "intelligence",
+                  "difficulty": "intermediaire",
+                  "jeteur": "auteur"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "moderee",
+                        "nature": "spirituelle"
+                      }
+                    ]
                   }
-                ]
+                }
               }
-            }
+            ]
           }
         }
       ]
@@ -67383,6 +67351,9 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -67398,8 +67369,42 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "qualities": [
+              {
+                "id": "maudit"
+              }
+            ]
+          },
+          {
+            "op": "poserDesQualites",
+            "auChoix": "bienfait"
+          },
+          {
+            "op": "poserDesQualites",
+            "auChoix": "mefait"
+          }
+        ]
+      }
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "objetPerdu",
+            "tirage": "vise"
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67424,7 +67429,27 @@
       "components": "Aucun, mais vous devez pouvoir accéder à l'objet à maudire.",
       "conditions": "Aucune.",
       "sacrifices": "Une malédiction est alimentée par la force vitale de son créateur. Il doit sacrifier un unique Point de Blessure, qui ne guérira jamais. De plus, ce processus équivaut à une Exposition Modérée à la Corruption (voir **WFJDR**, page 182).",
-      "consequences": "Le Rituel échoue et les composants sont détruits."
+      "consequences": "Le Rituel échoue et les composants sont détruits.",
+      "sacrifice": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "attrMod",
+              "attr": "wounds",
+              "mod": -1,
+              "auTotal": true
+            },
+            {
+              "op": "corruptionExposure",
+              "niveau": "moderee",
+              "nature": "spirituelle"
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -67453,7 +67478,294 @@
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-attraction"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 7,
+                  "remove": [
+                    "pierre-gardienne-attraction"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-amplification"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 4,
+                  "remove": [
+                    "pierre-gardienne-amplification"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-refraction"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "dansJours": 1,
+                  "remove": [
+                    "pierre-gardienne-refraction"
+                  ],
+                  "pose": {
+                    "id": "ligne-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-attenuation"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "remove": [
+                    "pierre-gardienne-attenuation"
+                  ],
+                  "pose": {
+                    "id": "pierre-gorgee-de-dhar"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "pierre-gardienne-isolation"
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Quelle corruption s’échappe de la pierre ?",
+            "options": [
+              {
+                "id": "chaotique",
+                "label": "Corruption chaotique",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "remove": [
+                          "pierre-gardienne-isolation"
+                        ],
+                        "pose": {
+                          "id": "corruption-chaotique"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "necromantique",
+                "label": "Corruption nécromantique",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "remove": [
+                          "pierre-gardienne-isolation"
+                        ],
+                        "pose": {
+                          "id": "corruption-necromantique"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "phenomene",
+            "est": [
+              "ligne-de-force-artificielle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "remove": [
+                    "ligne-de-force-artificielle"
+                  ]
+                },
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "amont"
+                  },
+                  "pose": {
+                    "id": "jonction-saturee"
+                  }
+                },
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "amont"
+                  },
+                  "dansJours": 400,
+                  "remove": [
+                    "jonction-saturee"
+                  ],
+                  "pose": {
+                    "id": "reserve-de-dhar"
+                  }
+                },
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "voisin": {
+                    "ligne": {
+                      "id": "ligne-de-force-artificielle"
+                    },
+                    "sens": "aval"
+                  },
+                  "pose": {
+                    "id": "pierre-gardienne-attraction"
+                  }
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      14,
+                      {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "chef-de-patrouille-d-asuryan"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    },
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "frere-d-asuryan"
+                      },
+                      "count": 3,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "pierre-gardienne-attraction",
+        "pierre-gardienne-refraction",
+        "pierre-gardienne-attenuation",
+        "pierre-gardienne-isolation",
+        "pierre-gardienne-amplification"
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67471,7 +67783,40 @@
       "components": "Aucun.",
       "conditions": "Aucune, hormis l'accès à une pierre gardienne.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "maison": "Valeur maison : la propriété corrompue cesse quand naît ce qui la remplace ; l’Atténuation et l’Isolation, que le livre ne date pas (VDM 87 l.24-25), se corrompent aussitôt, et le lanceur choisit la nature de la Corruption environnementale (VDM 85 l.31). Les sorciers de Saphery (VDM 12 l.68) envoient au responsable d’une ligne artificielle coupée un chef de patrouille et trois frères des Fils d’Asuryan, hauts elfes pisteurs du bestiaire, 14 + 2d10 jours plus tard. La magie coule vers l’ouest de la carte, vers le Grand Vortex (VDM 86 l.89) : la jonction se sature à la pierre saine la plus proche à l’est, sauf si elle porte l’Atténuation (l.52), et devient une réserve de Dhar après l’année de 400 jours (VDM 87 l.57) ; la plus proche à l’ouest devient la pierre de rassemblement et gagne l’Attraction (VDM 86 l.37). #6925",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
     }
   },
   {
@@ -67533,8 +67878,658 @@
       "components": "Une forme convenable que le Fabriqué peut occuper.",
       "conditions": "Il n'y a pas de condition nécessaire.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou perdre définitivement un point de Force ou d'Endurance.",
-      "consequences": "Le Rituel échoue."
-    }
+      "consequences": "Le Rituel échoue.",
+      "sortes": [
+        {
+          "id": "fabrique",
+          "label": "Fabriqué",
+          "composants": [
+            {
+              "objet": {
+                "id": "corps-de-fabrique"
+              },
+              "count": 1
+            }
+          ]
+        },
+        {
+          "id": "elementaire-mineur",
+          "label": "Élémentaire mineur",
+          "ni": {
+            "multiply": 2,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 28,
+              "note": "VDM 12 l.90"
+            }
+          },
+          "duration": {
+            "kind": "clock",
+            "value": {
+              "bonusOf": "force-mentale"
+            },
+            "unite": "days"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "elementaire-mineur"
+                      },
+                      "count": 1,
+                      "camp": "adverse",
+                      "dureeDouble": {
+                        "kind": "phenomene",
+                        "saturation": [
+                          "elevee",
+                          "extreme"
+                        ]
+                      }
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onInvocation",
+                          "on": "invocation",
+                          "flow": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "feu"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-d-aqshy"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "lumiere"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-de-hysh"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "mort"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-de-shyish"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "vie"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-de-ghyran"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "cieux"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-d-azyr"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "metal"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-de-chamon"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "ombres"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-d-ulgu"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "domaineDeLObjet",
+                                  "parmi": [
+                                    "bete"
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "grantTalent",
+                                        "talent": {
+                                          "id": "empreint-de-ghur"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "test",
+                                "test": {
+                                  "characteristic": "force",
+                                  "difficulty": "intermediaire",
+                                  "opposed": {
+                                    "attacker": "force-mentale"
+                                  }
+                                },
+                                "reussite": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "die": {
+                                          "n": 1,
+                                          "sides": 3
+                                        },
+                                        "entries": [
+                                          {
+                                            "min": 1,
+                                            "max": 1,
+                                            "ops": [
+                                              {
+                                                "op": "banish"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 2,
+                                            "max": 2,
+                                            "ops": [
+                                              {
+                                                "op": "tourImpose",
+                                                "geste": "attaquer",
+                                                "parmi": "tous"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 3,
+                                            "max": 3,
+                                            "ops": [
+                                              {
+                                                "op": "allegeance",
+                                                "conduite": "lanceur"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "allegeance",
+                                        "conduite": "lanceur"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "traits": [
+        {
+          "trait": {
+            "id": "brutal"
+          },
+          "ni": {
+            "delta": 5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.116"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "champion"
+          },
+          "ni": {
+            "delta": 10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.117"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "coriace"
+          },
+          "ni": {
+            "delta": 10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.118"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "cornes",
+            "value": {
+              "sum": [
+                {
+                  "bonusOf": "force"
+                },
+                3
+              ]
+            }
+          },
+          "ni": {
+            "delta": 5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.119"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "endurant"
+          },
+          "ni": {
+            "delta": 5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.120"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "foulee"
+          },
+          "ni": {
+            "delta": 20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.121"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "grand"
+          },
+          "ni": {
+            "delta": 10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.122"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "grimpant"
+          },
+          "ni": {
+            "delta": 20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.123"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "increvable"
+          },
+          "ni": {
+            "delta": 10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.124"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "rapide"
+          },
+          "ni": {
+            "delta": 20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.125"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "se-cabrer"
+          },
+          "ni": {
+            "delta": 5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.126"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "minuscule"
+          },
+          "ni": {
+            "delta": -20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.127"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "tresPetite"
+          },
+          "ni": {
+            "delta": -15,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.128"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "petite"
+          },
+          "ni": {
+            "delta": -10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.129"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "moyenne"
+          },
+          "ni": {
+            "delta": -5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.130"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          "ni": {
+            "delta": 60,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.131"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          "ni": {
+            "delta": 120,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.132"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "vol",
+            "value": 20
+          },
+          "ni": {
+            "delta": 30,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29,
+              "note": "VDM 12 l.133"
+            }
+          }
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "choix",
+          "invite": "Que perdez-vous à jamais ?",
+          "options": [
+            {
+              "id": "force",
+              "label": "1 point de Force",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "force",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "endurance",
+              "label": "1 point d’Endurance",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "endurance",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Un élémentaire mineur qui échappe à son invocateur s’évanouit, attaque ou lui obéit, une chance sur trois chacun : le livre laisse ces trois issues au MJ (VDM 12 l.96). Le premier à lui donner un ordre est son invocateur. Son NI double après les Traits et avant l’Activité. Valeurs maison révisables. #6925"
   },
   {
     "id": "creer-un-familier",
@@ -67613,148 +68608,12 @@
           },
           "sacrifices": 2
         },
-        "traits": [
-          {
-            "trait": {
-              "id": "amphibie"
-            },
-            "ni": {
-              "delta": 20,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.164"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "foulee"
-            },
-            "ni": {
-              "delta": 10,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.165"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "infravision"
-            },
-            "ni": {
-              "delta": 5,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.166"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "protection",
-              "value": 10
-            },
-            "ni": {
-              "delta": 30,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.167"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "sans-bras"
-            },
-            "ni": {
-              "delta": -10,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.168"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "sans-odorat"
-            },
-            "ni": {
-              "delta": -5,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.169"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "sans-parole"
-            },
-            "ni": {
-              "delta": -10,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.170"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "taille",
-              "arg": "minuscule"
-            },
-            "ni": {
-              "delta": -10,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.171"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "taille",
-              "arg": "tresPetite"
-            },
-            "ni": {
-              "delta": -5,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.172"
-              }
-            }
-          },
-          {
-            "trait": {
-              "id": "vol",
-              "value": 20
-            },
-            "ni": {
-              "delta": 20,
-              "source": {
-                "book": "vents-de-la-magie",
-                "page": 30,
-                "note": "VDM 12 l.173"
-              }
-            }
-          }
-        ],
         "idee": {
           "multiply": 2,
           "source": {
             "book": "vents-de-la-magie",
             "page": 29,
-            "note": "VDM 12 l.153"
+            "note": "VDM 12 l.141"
           },
           "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
         }
@@ -67819,7 +68678,143 @@
             }
           }
         ]
-      }
+      },
+      "traits": [
+        {
+          "trait": {
+            "id": "amphibie"
+          },
+          "ni": {
+            "delta": 20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.164"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "foulee"
+          },
+          "ni": {
+            "delta": 10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.165"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "infravision"
+          },
+          "ni": {
+            "delta": 5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.166"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "protection",
+            "value": 10
+          },
+          "ni": {
+            "delta": 30,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.167"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "sans-bras"
+          },
+          "ni": {
+            "delta": -10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.168"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "sans-odorat"
+          },
+          "ni": {
+            "delta": -5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.169"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "sans-parole"
+          },
+          "ni": {
+            "delta": -10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.170"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "minuscule"
+          },
+          "ni": {
+            "delta": -10,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.171"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "tresPetite"
+          },
+          "ni": {
+            "delta": -5,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.172"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "vol",
+            "value": 20
+          },
+          "ni": {
+            "delta": 20,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.173"
+            }
+          }
+        }
+      ]
     },
     "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 12 l.149)."
   },
@@ -67849,7 +68844,242 @@
     },
     "effects": {
       "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "cieux"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "saphir-veritable"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "mort"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "mortegemme"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "bete"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "ambrespectre"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "lumiere"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "luminante"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "feu"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "rubis-igne"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "metal"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "pierre-d-or"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "ombres"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "cristal-de-brume"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "vie"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "vitaellum"
+                  },
+                  "etat": {
+                    "id": "receptacle"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "echec": {
+      "kind": "sequence",
       "etapes": []
+    },
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "interlude"
+        },
+        {
+          "kind": "talent",
+          "id": "seconde-vue",
+          "count": 2,
+          "portee": "compagnie"
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67873,8 +69103,35 @@
       "components": "Aucun.",
       "conditions": "Au moins deux apprentis doivent aider à trianguler le Vent de Magie désiré pour le dépôt aethyrique. Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.",
       "sacrifices": "Le lanceur de sorts et ses apprentis doivent passer 1d10 heures à préparer ce Rituel avant de l'entamer.",
-      "consequences": "Aucune."
-    }
+      "consequences": "Aucune.",
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "jonction-tellurique",
+              "jonction-saturee",
+              "faille-du-warp",
+              "portail-magique"
+            ]
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 30,
+              "note": "VDM 12 l.181"
+            }
+          }
+        }
+      ],
+      "heuresDePreparation": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "maison": "Valeurs maison (#6925) : sont apprentis les autres membres valides de la compagnie qui ont le Talent Seconde vue, sans quoi nul ne perçoit le Vent à trianguler ; entre deux aventures, le Collège les prête et l’Activité comprend les heures de préparation."
   },
   {
     "id": "creer-une-propriete-de-pierre-gardienne",
@@ -67901,8 +69158,453 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "choix",
+      "invite": "Quelle propriété donner à la pierre gardienne ?",
+      "options": [
+        {
+          "id": "amplification",
+          "label": "Amplification",
+          "flow": {
+            "kind": "choix",
+            "invite": "Pour quelles couleurs de magie ?",
+            "options": [
+              {
+                "id": "toutes",
+                "label": "Toutes les couleurs",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "remove": [
+                          "pierre-gardienne-amplification"
+                        ],
+                        "pose": {
+                          "id": "pierre-gardienne-amplification"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "une",
+                "label": "Une seule couleur",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Quelle couleur ?",
+                  "options": [
+                    {
+                      "id": "couleur",
+                      "label": "Couleur",
+                      "parmi": {
+                        "de": "vents"
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "phenomene",
+                              "aDemeure": true,
+                              "remove": [
+                                "pierre-gardienne-amplification"
+                              ],
+                              "pose": {
+                                "id": "pierre-gardienne-amplification",
+                                "ventsDeMagie": [
+                                  "$arg"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deux",
+                "label": "Deux couleurs",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle première couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "remove": [
+                                    "pierre-gardienne-amplification"
+                                  ],
+                                  "pose": {
+                                    "id": "pierre-gardienne-amplification",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle seconde couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "pose": {
+                                    "id": "pierre-gardienne-amplification",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "isolation",
+          "label": "Isolation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-isolation"
+                  }
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      60,
+                      {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 5,
+                          "ops": []
+                        },
+                        {
+                          "min": 6,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "chef-de-patrouille-d-asuryan"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            },
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "frere-d-asuryan"
+                              },
+                              "count": 3,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "attenuation",
+          "label": "Atténuation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "remove": [
+                    "jonction-saturee"
+                  ],
+                  "pose": {
+                    "id": "pierre-gardienne-attenuation"
+                  }
+                },
+                {
+                  "op": "delayed",
+                  "afterDays": {
+                    "sum": [
+                      60,
+                      {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    ]
+                  },
+                  "ops": [
+                    {
+                      "op": "rollTable",
+                      "die": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "entries": [
+                        {
+                          "min": 1,
+                          "max": 5,
+                          "ops": []
+                        },
+                        {
+                          "min": 6,
+                          "max": 10,
+                          "ops": [
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "chef-de-patrouille-d-asuryan"
+                              },
+                              "count": 1,
+                              "camp": "adverse"
+                            },
+                            {
+                              "op": "summon",
+                              "creature": {
+                                "id": "frere-d-asuryan"
+                              },
+                              "count": 3,
+                              "camp": "adverse"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "refraction",
+          "label": "Réfraction",
+          "flow": {
+            "kind": "choix",
+            "invite": "Pour quelles couleurs de magie ?",
+            "options": [
+              {
+                "id": "toutes",
+                "label": "Toutes les couleurs",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "phenomene",
+                        "aDemeure": true,
+                        "remove": [
+                          "pierre-gardienne-refraction"
+                        ],
+                        "pose": {
+                          "id": "pierre-gardienne-refraction"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "une",
+                "label": "Une seule couleur",
+                "flow": {
+                  "kind": "choix",
+                  "invite": "Quelle couleur ?",
+                  "options": [
+                    {
+                      "id": "couleur",
+                      "label": "Couleur",
+                      "parmi": {
+                        "de": "vents"
+                      },
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "phenomene",
+                              "aDemeure": true,
+                              "remove": [
+                                "pierre-gardienne-refraction"
+                              ],
+                              "pose": {
+                                "id": "pierre-gardienne-refraction",
+                                "ventsDeMagie": [
+                                  "$arg"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "deux",
+                "label": "Deux couleurs",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle première couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "remove": [
+                                    "pierre-gardienne-refraction"
+                                  ],
+                                  "pose": {
+                                    "id": "pierre-gardienne-refraction",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "choix",
+                      "invite": "Quelle seconde couleur ?",
+                      "options": [
+                        {
+                          "id": "couleur",
+                          "label": "Couleur",
+                          "parmi": {
+                            "de": "vents"
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "phenomene",
+                                  "aDemeure": true,
+                                  "pose": {
+                                    "id": "pierre-gardienne-refraction",
+                                    "ventsDeMagie": [
+                                      "$arg"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67917,8 +69619,62 @@
       "components": "Aucun.",
       "conditions": "Vous devez avoir accès à une pierre gardienne active faisant partie d'une ligne de force artificielle.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
-    }
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "phenomene",
+          "est": [
+            "pierre-gardienne-attraction",
+            "pierre-gardienne-refraction",
+            "pierre-gardienne-attenuation",
+            "pierre-gardienne-isolation",
+            "pierre-gardienne-amplification"
+          ]
+        },
+        {
+          "kind": "phenomene",
+          "est": [
+            "ligne-de-force-artificielle"
+          ]
+        }
+      ]
+    },
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : « pourraient, en temps voulu » (VDM 12 l.203) se tire à 1d10, 60 + 3d10 jours après une Isolation ou une Atténuation. De 6 à 10, les sorciers de Saphery ont envoyé au responsable un chef de patrouille et trois frères des Fils d’Asuryan. #6925"
   },
   {
     "id": "les-faux-croisees",
@@ -67929,7 +69685,10 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "special",
+      "texte": "Permanente"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -67945,8 +69704,131 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "wall",
+            "longueurM": 2,
+            "who": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "fabrique"
+                    }
+                  }
+                }
+              ]
+            },
+            "barriere": {
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      },
+                      "jusquALAube": true,
+                      "malgreLImmunite": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "op": "zone",
+            "shape": "wall",
+            "longueurM": 2,
+            "who": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                },
+                {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "fabrique"
+                  }
+                }
+              ]
+            },
+            "barriere": {
+              "test": {
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "tresDifficile"
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -67962,12 +69844,84 @@
       "domains": [
         "mort"
       ],
-      "cnFrom": "Force Mentale de l'entité",
+      "cnFrom": {
+        "charOf": "force-mentale"
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "mort-vivant"
+        },
+        "presentes": true
+      },
       "xp": 400,
       "components": "Aucun, mais le lanceur a besoin d'outils pour créer la gravure.",
       "conditions": "Avant d'entamer le Rituel, le Sorcier doit graver un symbole de faux croisées pointant vers le bas au-dessus de l'entrée d'une tombe, d'une grotte, d'une guérite ou de tout autre portail. Cette action exige un Test étendu d'**Art (Gravure) Intermédiaire (+0)** totalisant 20 DR. Une créature morte-vivante qu'il cherche à anéantir doit se trouver au-delà du portail.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Calme Accessible (+20)** ou subir 1 Dégât qui ne peut pas être réduit par le Bonus d'Endurance ou les PA.",
-      "consequences": "Le Rituel échoue et l'entité prend conscience des efforts pour la réprimer."
+      "consequences": "Le Rituel échoue et l'entité prend conscience des efforts pour la réprimer.",
+      "prealables": [
+        {
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            },
+            "difficulty": "intermediaire"
+          },
+          "drCible": 20
+        }
+      ],
+      "portail": true,
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "hasItem",
+      "objet": {
+        "id": "outils-professionnels-graveur"
+      },
+      "portee": "compagnie"
+    },
+    "maison": "Valeurs maison (#6925). Le NI d’une créature sans Force Mentale est sa Force, comme l’entend le Trait Fabriqué (LDB 85 l.142). Une créature est au-delà d’un accès quand le plus court chemin qui mène à elle le passe. Le seuil gravé est la case d’où l’on entre. La nuit de repos qui rend les États Exténué finit à l’aube, même pour qui ne dort pas. L’entité qui prend conscience du Rituel manqué attaque le groupe.",
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          }
+        ]
+      }
     }
   },
   {
@@ -67995,8 +69949,73 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "choix",
+      "invite": "Quelle propriété donner à la pierre d’ogham ?",
+      "options": [
+        {
+          "id": "attraction",
+          "label": "Attraction",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-attraction"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "isolation",
+          "label": "Isolation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "pose": {
+                    "id": "pierre-gardienne-isolation"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "attenuation",
+          "label": "Atténuation",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "phenomene",
+                  "aDemeure": true,
+                  "remove": [
+                    "jonction-saturee"
+                  ],
+                  "pose": {
+                    "id": "pierre-gardienne-attenuation"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -68011,7 +70030,72 @@
       "components": "Aucun, bien que vous ayez besoin d'un large bloc de granite veiné de quartz. La pierre devrait faire environ un mètre quatre-vingts de hauteur et trente centimètres de largeur ou plus.",
       "conditions": "Avant de lancer le Rituel, vous devez marquer la pierre avec des symboles appropriés qui attirent ou repoussent les énergies magiques selon l'objectif recherché. Vous devez avoir le Talent *Lire/Écrire*, faire un Test de **Langue (Magick) Complexe (−10)** et un Test d'**Art (Gravure) Accessible (+20)**. Si vous réussissez ces deux Tests, le Rituel peut commencer.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "composants": [
+        {
+          "objet": {
+            "id": "bloc-de-granite"
+          },
+          "count": 1
+        }
+      ],
+      "prealables": [
+        {
+          "test": {
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "difficulty": "complexe"
+          }
+        },
+        {
+          "test": {
+            "skill": {
+              "id": "art",
+              "spec": "gravure"
+            },
+            "difficulty": "accessible"
+          }
+        }
+      ]
+    },
+    "maison": "Valeur maison : dans un cercle d’oghams, dont chaque pierre n’a qu’une propriété (VDM 86 l.72), la pierre neuve donne la sienne à tout le cercle, à la place de l’ancienne. #6925",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "conditionDeLancement": {
+      "kind": "talent",
+      "id": "lire-ecrire"
     }
   },
   {
@@ -68147,7 +70231,13 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unite": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -68164,7 +70254,234 @@
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "summon",
+                "creature": {
+                  "id": "$arg"
+                },
+                "count": 1,
+                "camp": "neutre",
+                "dansLaZone": {
+                  "id": "octogramme"
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "gesteOffert",
+                            "sansEcheance": true,
+                            "cout": "gratuit",
+                            "viseUnEtre": true,
+                            "parmi": {
+                              "kind": "all",
+                              "of": [
+                                {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "group",
+                                  "ref": {
+                                    "id": "demon"
+                                  }
+                                },
+                                {
+                                  "kind": "relation",
+                                  "who": "target",
+                                  "is": "neutre"
+                                }
+                              ]
+                            },
+                            "flow": {
+                              "kind": "choix",
+                              "invite": "Que lui offrez-vous pour qu’il vous serve ?",
+                              "options": [
+                                {
+                                  "id": "blessures",
+                                  "label": "1 point de Blessures, perdu de votre maximum",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "attrMod",
+                                              "attr": "wounds",
+                                              "mod": -1,
+                                              "auTotal": true
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "spell": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "force",
+                                  "label": "1 point de Force",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charDamage",
+                                              "characteristic": "force",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "spell": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "endurance",
+                                  "label": "1 point d’Endurance",
+                                  "flow": {
+                                    "kind": "sequence",
+                                    "etapes": [
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charDamage",
+                                              "characteristic": "endurance",
+                                              "amount": 1
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "allegeance",
+                                              "conduite": "lanceur"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "dissiper",
+                                              "spell": {
+                                                "id": "octogramme"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "id": "rien",
+                                  "label": "Rien"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -68180,12 +70497,384 @@
       "domains": [
         "demonologie"
       ],
-      "cnFrom": "Force Mentale du démon",
+      "cnFrom": {
+        "charOf": "force-mentale"
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "demon"
+        }
+      },
       "xp": 400,
       "components": "Les limites du bon goût freinent toute discussion sur les composants. Les démons ne prêtent généralement pas attention aux mortels, sauf si ceux-ci connaissent au moins l'un de leurs noms. Durant le Rituel, l'invocateur doit également provoquer un carnage, des souffrances ou des morts considérables.",
       "conditions": "L'invocateur doit lancer le Sort *Octogramme* (voir **WFJDR**, page 256) avant d'entamer le rituel.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou perdre définitivement 1 point de Force ou d'Endurance (déterminé aléatoirement).",
-      "consequences": "Le démon s'aperçoit qu'un mortel a essayé de l'invoquer. Sa réaction dépendra du démon en question, mais la plupart d'entre eux trouvent que de telles intrusions dans leur intimité constituent un sérieux affront."
+      "consequences": "Le démon s'aperçoit qu'un mortel a essayé de l'invoquer. Sa réaction dépendra du démon en question, mais la plupart d'entre eux trouvent que de telles intrusions dans leur intimité constituent un sérieux affront.",
+      "recherches": {
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "demonologie"
+          },
+          "difficulty": "intermediaire"
+        },
+        "drMax": 3,
+        "minutes": 60
+      },
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 2
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "force",
+                        "amount": 1
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "endurance",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "carnage": true
+    },
+    "maison": "Valeurs maison (#6925) : une recherche prend une heure et un Test de Savoir (Démonologie) Intermédiaire, dont les DR s’ajoutent jusqu’aux +3 du livre ; la semaine d’une Activité les donne tous. Le NI d’un démon sans Force Mentale est sa Force. Le carnage : des bêtes du lanceur, mises à mort au début, dont les Blessures valent ensemble le NI. Entre deux aventures, connaître *Octogramme* suffit ; l’Octogramme tient le temps des recherches, puis autant que le démon (LDB 50 l.55 dit des minutes, VDM 12 l.272 des jours). Le pacte : contre l’un des sacrifices que les Rituels impriment, il sert le lanceur jusqu’à son terme. L’affront : un Test opposé de Force Mentale, dont la perte fait surgir un démon mineur de son dieu.",
+    "echec": {
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "characteristic": "force-mentale"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "demons-de-khorne"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "sanguinaire-de-khorne"
+                  },
+                  "count": 1,
+                  "camp": "adverse"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "demons-de-nurgle"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "porte-peste-de-nurgle"
+                    },
+                    "count": 1,
+                    "camp": "adverse"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "demons-de-slaanesh"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "demonette-de-slaanesh"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "demons-de-tzeentch"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "horreur-rose-de-tzeentch"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "demons-mineurs-profil-generique"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "demons-de-khorne"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "summon",
+                  "creature": {
+                    "id": "sanguinaire-de-khorne"
+                  },
+                  "count": 1,
+                  "camp": "adverse"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "demons-de-nurgle"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "porte-peste-de-nurgle"
+                    },
+                    "count": 1,
+                    "camp": "adverse"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "demons-de-slaanesh"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "demonette-de-slaanesh"
+                      },
+                      "count": 1,
+                      "camp": "adverse"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "demons-de-tzeentch"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "horreur-rose-de-tzeentch"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "demons-mineurs-profil-generique"
+                        },
+                        "count": 1,
+                        "camp": "adverse"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
     }
   },
   {
@@ -68233,7 +70922,93 @@
                   "id": "elementaire-incarne-de-la-mort"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "spell": {
+                                            "id": "invocation-de-l-elementaire-incarne-de-la-mort"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -68258,8 +71033,96 @@
       "components": "Un sablier rempli de poudre d'os d'un monarque (ce Composant n'est pas consommé en tant que tel, mais il devient partie intégrante de l'élémentaire).",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Intermédiaire (+0)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent des Dégâts égaux à son Bonus de Force Mentale et un État *À Terre*. Il s'agit d'une attaque magique qui n'est pas réduite par le Bonus d'Endurance ou les PA."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent des Dégâts égaux à son Bonus de Force Mentale et un État *À Terre*. Il s'agit d'une attaque magique qui n'est pas réduite par le Bonus d'Endurance ou les PA.",
+      "composants": [
+        {
+          "objet": {
+            "id": "sablier-de-poudre-d-os"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                },
+                "ignoreTB": true,
+                "ignoreAP": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : le sablier entre dans l’élémentaire dès le début du Rituel, et se perd avec lui si le Rituel échoue. #6925"
   },
   {
     "id": "invocation-de-jack-des-cendres",
@@ -68306,7 +71169,93 @@
                   "id": "elementaire-incarne-du-feu"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "spell": {
+                                            "id": "invocation-de-jack-des-cendres"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -68331,8 +71280,89 @@
       "components": "Un énorme bûcher doit être érigé et alimenté pendant que le Rituel se déroule.",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, y compris lui, subissent 4 États *En flammes*."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, y compris lui, subissent 4 États *En flammes*.",
+      "composants": [
+        {
+          "objet": {
+            "id": "bois-de-bucher"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 4
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : le bois du bûcher, consommé dès le début du Rituel, suffit à l’alimenter jusqu’au bout. #6925"
   },
   {
     "id": "invocation-du-predateur-sanglant",
@@ -68376,10 +71406,96 @@
               {
                 "op": "summon",
                 "creature": {
-                  "id": "predateur-sanglant"
+                  "id": "elementaire-incarne-de-la-bete"
                 },
                 "count": 1,
-                "camp": "adverse"
+                "camp": "adverse",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire",
+                        "opposed": {
+                          "attacker": "force-mentale"
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "tous"
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "allegeance",
+                                  "conduite": "lanceur"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "gesteOffert",
+                                  "sansEcheance": true,
+                                  "cout": "gratuit",
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "dissiper",
+                                          "spell": {
+                                            "id": "invocation-du-predateur-sanglant"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -68404,8 +71520,90 @@
       "components": "Un totem érigé composé des os et de la peau de huit gros animaux (ou plus) fraîchement dépecés.",
       "conditions": "Une Saturation Extrême, un Appui arcanique ou une Tempête de Magie (voir **Chapitre 14**).",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore les armures faites de cuir ou de fourrure."
-    }
+      "consequences": "Les individus qui se trouvent dans un rayon de (Bonus de Force Mentale) mètres du lanceur de sorts, lui y compris, subissent une explosion glacée de *Ghur* pur. Il s'agit d'une attaque avec Dégâts 12 qui ignore les armures faites de cuir ou de fourrure.",
+      "composants": [
+        {
+          "objet": {
+            "id": "totem-sanglant"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "extreme"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "declenches": [
+      {
+        "trigger": "onRituelRompu",
+        "on": {
+          "near": "soi",
+          "radiusM": {
+            "bonusOf": "force-mentale"
+          },
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 12,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "bypassArmour": "nonMetal",
+                "localisationAuHasard": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "maison": "Valeur maison : les armures de cuir ou de fourrure que l’attaque ignore sont celles qui ne sont pas de métal ; elle touche une Localisation tirée au hasard. Le totem est consommé dès le début du Rituel. #6925"
   },
   {
     "id": "lever-une-malediction",
@@ -68417,6 +71615,10 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions",
+      "sousEffet": "malediction-decryptee"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -68432,6 +71634,34 @@
       ]
     },
     "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "poserDesQualites",
+            "remove": {
+              "malediction": true,
+              "qualities": [
+                "maudit"
+              ]
+            },
+            "qualities": [
+              {
+                "id": "magique"
+              }
+            ]
+          },
+          {
+            "op": "leverLEffetDurable",
+            "effet": "malediction-decryptee",
+            "objetVise": true
+          }
+        ]
+      }
+    },
+    "echec": {
       "kind": "sequence",
       "etapes": []
     },
@@ -68448,7 +71678,34 @@
       "components": "Aucun, mais vous avez besoin de l'objet maudit.",
       "conditions": "À la suite d'un Sort *Décrypter une malédiction* (voir page 26) réussi, l'objet doit s'avérer maudit.",
       "sacrifices": "À chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Calme Accessible (+20)** ou subir une Exposition Modérée à la Corruption (voir **WFJDR**, page 182).",
-      "consequences": "Le Rituel échoue."
+      "consequences": "Le Rituel échoue.",
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "moderee",
+                "nature": "spirituelle"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   {
@@ -68460,7 +71717,13 @@
     "cn": null,
     "range": null,
     "target": null,
-    "duration": null,
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "days"
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -68476,8 +71739,212 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": []
+      "kind": "si",
+      "condition": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "characteristic": "force-mentale"
+        },
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force-mentale",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi",
+                "contre": true
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "lanceur",
+                "service": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "blessee-au-service",
+                            "sansEcheance": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "blessee-au-service"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "soi",
+                          "contre": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "dissiper",
+                          "service": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "characteristic": "force",
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale"
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "soi",
+                "contre": true
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "allegeance",
+                "conduite": "lanceur",
+                "service": true
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onWoundLoss",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "blessee-au-service",
+                            "sansEcheance": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "blessee-au-service"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "soi",
+                          "contre": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "dissiper",
+                          "service": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -68493,13 +71960,76 @@
       "domains": [
         "bete"
       ],
-      "cnFrom": "égal aux Points de Blessure de la Bête",
+      "cnFrom": {
+        "blessuresMax": true
+      },
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "monstres"
+        },
+        "presentes": true,
+        "rangeM": {
+          "charOf": "force-mentale"
+        }
+      },
       "xp": 400,
       "components": "Le crâne ou la peau de la même espèce que la bête à lier.",
       "conditions": "L'antre habité d'une bête appropriée doit se trouver dans (Force Mentale) mètres du lanceur.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou recevoir un État *Exténué*.",
-      "consequences": "La bête devient immédiatement consciente que quelqu'un a essayé de l'asservir à sa volonté et se considère sérieusement menacée."
-    }
+      "consequences": "La bête devient immédiatement consciente que quelqu'un a essayé de l'asservir à sa volonté et se considère sérieusement menacée.",
+      "composants": [
+        {
+          "objet": {
+            "id": "pieces-de-creature"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          }
+        ]
+      }
+    },
+    "maison": "Valeurs maison (#6925) : la bête est l’une de celles que le lanceur a devant lui. Au terme, celle qu’on a blessée à votre service vous attaque, une autre s’en va. Le NI d’une bête sans Force Mentale reste celui de ses Blessures ; son Test opposé se fait sous sa Force."
   },
   {
     "id": "lier-un-esprit-a-une-pierre-de-pouvoir",
@@ -68511,6 +72041,12 @@
     "range": null,
     "target": null,
     "duration": null,
+    "cibleObjet": {
+      "dans": "possessions",
+      "enEtat": {
+        "id": "receptacle"
+      }
+    },
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "12",
@@ -68526,102 +72062,37 @@
       ]
     },
     "effects": {
-      "kind": "choix",
-      "invite": "Quel esprit lier, et à quel réceptacle ?",
-      "options": [
+      "kind": "sequence",
+      "etapes": [
         {
-          "id": "elementaire",
-          "label": "Élémentaire mineur",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "poserLEtatDeLObjet",
-                  "etat": {
-                    "id": "habite"
-                  },
-                  "esprit": {
-                    "id": "elementaire-petite"
-                  },
-                  "objet": "$arg"
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "poserLEtatDeLObjet",
+                "etat": {
+                  "id": "habite"
+                },
+                "esprit": {
+                  "id": "$arg"
                 }
-              ]
-            }
+              }
+            ]
           }
         },
         {
-          "id": "demon",
-          "label": "Démon mineur",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "poserLEtatDeLObjet",
-                  "etat": {
-                    "id": "habite"
-                  },
-                  "esprit": {
-                    "id": "demons-mineurs-profil-generique"
-                  },
-                  "objet": "$arg"
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "banish"
+              }
+            ]
           }
-        },
-        {
-          "id": "ame",
-          "label": "Âme",
-          "parmi": {
-            "de": "objetsDeLaCible",
-            "enEtat": {
-              "id": "receptacle"
-            },
-            "enc": 99
-          },
-          "flow": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "poserLEtatDeLObjet",
-                  "etat": {
-                    "id": "habite"
-                  },
-                  "esprit": {
-                    "id": "fantome"
-                  },
-                  "objet": "$arg"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "id": "aucun",
-          "label": "Aucun réceptacle"
         }
       ]
     },
@@ -68647,9 +72118,42 @@
       "components": "Aucun, mais une pierre de pouvoir et un élémentaire mineur (ou un esprit similaire) sont nécessaires.",
       "conditions": "Si le Rituel se déroule à une Jonction tellurique (page 197) ou à un Appui arcanique (page 198), le NI est réduit de moitié.",
       "sacrifices": "Aucun sacrifice n'est requis.",
-      "consequences": "Aucune."
+      "consequences": "Aucune.",
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "jonction-tellurique",
+              "jonction-saturee",
+              "faille-du-warp",
+              "portail-magique"
+            ]
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 33,
+              "note": "VDM 12 l.370"
+            }
+          }
+        }
+      ],
+      "creature": {
+        "de": "creatures",
+        "groupe": {
+          "id": "esprit-mineur"
+        },
+        "presentes": true
+      }
     },
-    "maison": "Le réceptacle est une plante enchantée du lanceur (HEPG 37 l.13) ; l’élémentaire mineur est le Petit élémentaire, le démon mineur le profil générique, l’âme un Fantôme. Valeurs maison révisables (#6255)."
+    "maison": "Le réceptacle est une pierre de pouvoir née du Rituel qui la crée, ou une plante enchantée du lanceur (HEPG 37 l.13) ; les esprits semblables à l’élémentaire mineur sont le Petit élémentaire, le démon mineur au profil générique et le Fantôme. Valeurs maison révisables (#6255, #6925).",
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    }
   },
   {
     "id": "materialiser-le-marais-vivant",
@@ -68696,7 +72200,51 @@
                   "id": "bete-des-marais"
                 },
                 "count": 1,
-                "camp": "lanceur"
+                "camp": "lanceur",
+                "dureeDouble": {
+                  "kind": "phenomene",
+                  "saturation": [
+                    "extreme"
+                  ]
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onInvocation",
+                    "on": "invocation",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "gesteOffert",
+                            "sansEcheance": true,
+                            "cout": "gratuit",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "dissiper",
+                                    "spell": {
+                                      "id": "materialiser-le-marais-vivant"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -68722,7 +72270,103 @@
       "components": "Aucun, mais vous aurez besoin d'un cœur-de-pierre (voir page 179) et de matière organique.",
       "conditions": "Saturation Élevée, Extrême ou Corrompue, un Appui arcanique ou une Tempête de Magie.",
       "sacrifices": "Lors de chaque Round de Focalisation, le lanceur de sorts doit effectuer un Test de **Résistance Accessible (+20)** ou perdre définitivement 1 point de Force ou d'Endurance (déterminé aléatoirement).",
-      "consequences": "Le Rituel échoue. Le cœur-de-pierre est conservé."
+      "consequences": "Le Rituel échoue. Le cœur-de-pierre est conservé.",
+      "composants": [
+        {
+          "objet": {
+            "id": "coeur-de-pierre"
+          },
+          "count": 1
+        },
+        {
+          "objet": {
+            "id": "matiere-organique"
+          },
+          "count": 1
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 2
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "force",
+                        "amount": 1
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 2,
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "endurance",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "saturation": [
+        "elevee",
+        "extreme",
+        "corrompue"
+      ],
+      "est": [
+        "jonction-saturee",
+        "faille-du-warp",
+        "portail-magique",
+        "tempete-de-magie"
+      ]
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "coeur-de-pierre"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -73939,14 +77583,12 @@
               },
               {
                 "op": "testDAgir",
-                "tests": [
-                  {
-                    "skill": {
-                      "id": "calme"
-                    },
-                    "difficulty": "intermediaire"
-                  }
-                ],
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "intermediaire"
+                },
                 "echec": [
                   {
                     "op": "loseTurn",
@@ -90320,14 +93962,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "athletisme"
-                        },
-                        "difficulty": "tresDifficile"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "difficulty": "tresDifficile"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -95973,7 +99613,113 @@
       "components": "None",
       "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
       "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
+      "consequences": "The ritual fails.",
+      "traits": [
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          "ni": {
+            "delta": 100,
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 86,
+              "note": "LSS 55 l.43"
+            }
+          }
+        },
+        {
+          "trait": {
+            "id": "taille",
+            "arg": "monstrueuse"
+          },
+          "ni": {
+            "delta": 300,
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 86,
+              "note": "LSS 55 l.43"
+            }
+          }
+        }
+      ],
+      "niMods": [
+        {
+          "when": {
+            "kind": "phenomene",
+            "est": [
+              "idole-de-gork",
+              "idole-de-mork"
+            ],
+            "enJeu": true
+          },
+          "modificateur": {
+            "divide": 2,
+            "round": "superieur",
+            "source": {
+              "book": "lords-of-stone-and-steel",
+              "page": 87,
+              "note": "LSS 55 l.56"
+            }
+          }
+        }
+      ],
+      "chaqueRound": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "choix",
+          "invite": "Que perdez-vous à jamais ?",
+          "options": [
+            {
+              "id": "force",
+              "label": "1 point de Force",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "force",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "endurance",
+              "label": "1 point d’Endurance",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "charDamage",
+                      "characteristic": "endurance",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     "cn": 100,
     "descRef": {
@@ -95997,101 +99743,68 @@
         "on": "caster",
         "ops": [
           {
-            "op": "summon",
-            "creature": {
-              "id": "idole-sauvage"
-            },
-            "count": 1
-          },
-          {
-            "op": "effetsDeclenches",
-            "effects": [
-              {
-                "trigger": "onDeath",
-                "on": "invocation",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "rollTable",
-                        "table": {
-                          "id": "reaction-de-l-idole"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
+            "op": "phenomene",
+            "aDemeure": true,
+            "remove": [
+              "idole-de-gork",
+              "idole-de-mork"
             ]
-          }
-        ]
-      }
-    },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
-  },
-  {
-    "id": "eveiller-l-idole-enorme",
-    "type": "spells",
-    "label": "Éveiller l’idole de Gork (ou Mork) (Énorme)",
-    "ecole": "Rituel",
-    "subType": null,
-    "range": null,
-    "target": null,
-    "duration": null,
-    "source": {
-      "book": "lords-of-stone-and-steel",
-      "page": 86,
-      "note": "LSS 55 l.29-47"
-    },
-    "famille": "arcane",
-    "isRitual": true,
-    "ritual": {
-      "type": "Waaagh! Magic",
-      "domains": [
-        "waaagh-mineure",
-        "waaagh-majeure"
-      ],
-      "xp": 0,
-      "components": "None",
-      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
-      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
-    },
-    "cn": 200,
-    "descRef": {
-      "book": "lords-of-stone-and-steel",
-      "ch": "55",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "ingredients-none",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "f8d3bbe69ed4f919"
-        }
-      ]
-    },
-    "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
+          },
           {
             "op": "summon",
             "creature": {
               "id": "idole-sauvage"
             },
             "count": 1,
-            "size": "enorme"
+            "camp": "lanceur",
+            "conduite": "soi"
           },
           {
             "op": "effetsDeclenches",
             "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "invocation",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "commandement"
+                    },
+                    "difficulty": "intermediaire",
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "allegeance",
+                          "conduite": "lanceur",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "humeur-de-l-idole"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
               {
                 "trigger": "onDeath",
                 "on": "invocation",
@@ -96116,93 +99829,19 @@
         ]
       }
     },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
-  },
-  {
-    "id": "eveiller-l-idole-monstrueuse",
-    "type": "spells",
-    "label": "Éveiller l’idole de Gork (ou Mork) (Monstrueuse)",
-    "ecole": "Rituel",
-    "subType": null,
-    "range": null,
-    "target": null,
-    "duration": null,
-    "source": {
-      "book": "lords-of-stone-and-steel",
-      "page": 86,
-      "note": "LSS 55 l.29-47"
-    },
-    "famille": "arcane",
-    "isRitual": true,
-    "ritual": {
-      "type": "Waaagh! Magic",
-      "domains": [
-        "waaagh-mineure",
-        "waaagh-majeure"
-      ],
-      "xp": 0,
-      "components": "None",
-      "conditions": "The spellcaster requires an inanimate idol of Gork (or Mork) of suitable size and mass.",
-      "sacrifices": "Each Round of Channelling, the spellcaster must make an **Average (+20) Endurance** Test or permanently lose a point of either *Strength* or *Toughness*.",
-      "consequences": "The ritual fails."
-    },
-    "cn": 400,
-    "descRef": {
-      "book": "lords-of-stone-and-steel",
-      "ch": "55",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "ingredients-none",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 5,
-          "sum": "f8d3bbe69ed4f919"
-        }
+    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole suit son humeur, qu’une table tire à chaque Round : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
+    "plusieursExemplaires": true,
+    "conditionDeLancement": {
+      "kind": "phenomene",
+      "est": [
+        "idole-de-gork",
+        "idole-de-mork"
       ]
     },
-    "effects": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "on": "caster",
-        "ops": [
-          {
-            "op": "summon",
-            "creature": {
-              "id": "idole-sauvage"
-            },
-            "count": 1,
-            "size": "monstrueuse"
-          },
-          {
-            "op": "effetsDeclenches",
-            "effects": [
-              {
-                "trigger": "onDeath",
-                "on": "invocation",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "rollTable",
-                        "table": {
-                          "id": "reaction-de-l-idole"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    }
   },
   {
     "id": "haletha-s-joy",
@@ -110293,7 +113932,7 @@
             "op": "effetsDeclenches",
             "effects": [
               {
-                "trigger": "onCastResolved",
+                "trigger": "onInvocation",
                 "on": "invocation",
                 "flow": {
                   "kind": "effet",
@@ -110396,7 +114035,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "effet",
@@ -110486,7 +114125,7 @@
                     "op": "effetsDeclenches",
                     "effects": [
                       {
-                        "trigger": "onCastResolved",
+                        "trigger": "onInvocation",
                         "on": "invocation",
                         "flow": {
                           "kind": "effet",
@@ -111999,14 +115638,12 @@
                 "ops": [
                   {
                     "op": "testDAgir",
-                    "tests": [
-                      {
-                        "skill": {
-                          "id": "calme"
-                        },
-                        "difficulty": "tresDifficile"
-                      }
-                    ],
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "tresDifficile"
+                    },
                     "echec": [
                       {
                         "op": "loseTurn"
@@ -113087,14 +116724,12 @@
             },
             {
               "op": "testDAgir",
-              "tests": [
-                {
-                  "skill": {
-                    "id": "calme"
-                  },
-                  "difficulty": "complexe"
-                }
-              ],
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "complexe"
+              },
               "contre": "lunLAutre"
             }
           ]

@@ -15,7 +15,7 @@ import { sansEsquive } from '../../engine/jambes';
 import { incantationArcane, knowsCastingSkill } from '../../engine/magic';
 import { maxBy } from '../../engine/pick';
 import { campOf } from '../../engine/relations';
-import { combatSubstitute } from '../../engine/skillCombatApps';
+import { caracteristiquesDeDefense, combatSubstitute } from '../../engine/skillCombatApps';
 import { testValue } from '../../engine/skills';
 import { regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -36,26 +36,29 @@ export function substitutDeLaStation(defender: Combatant, combatants: readonly C
 }
 
 /** La réaction de `defender` à une Melee Attack jouée contre `contre` : la meilleure de celles qu'il a (`meilleureDefense`),
- *  l'Esquive seule quand il ne pare pas (`esquiveSeule`), et avec `combatants` la Compétence de sa station
- *  (`substitutDeLaStation`). LDB 13 l.161-167 ; EDOC 047 l.5 */
+ *  l'Esquive seule quand il ne pare pas (`esquiveSeule`), avec `combatants` la Compétence de sa station
+ *  (`substitutDeLaStation`), et la Caractéristique qu'il oppose à l'attaquant (`caracteristiquesDeDefense`).
+ *  LDB 13 l.161-167 ; EDOC 047 l.5 ; VDM 67 l.19 */
 export function defenseChoisie(defender: Combatant, cat: Catalogue, contre: ContexteDeDefense, combatants: readonly Combatant[] = []): DefenseCandidate {
   const armees: ModeDeDefenseArmee[] = sansEsquive(defender) ? ['parade'] : esquiveSeule(defender, cat) ? ['esquive'] : ['parade', 'esquive'];
-  const sub = substitutDeLaStation(defender, combatants, cat);
-  return garanti(meilleureDefense<DefenseCandidate>(defender, [...armees.map((mode) => ({ mode })), ...(sub ? [{ mode: 'substituee' as const, sub }] : [])], contre, cat), defender.id, 'défense');
+  const station = substitutDeLaStation(defender, combatants, cat);
+  const opposees = contre.attaquant ? caracteristiquesDeDefense(defender, contre.attaquant, cat).map(({ characteristic }) => substitutionJetee(defender, { characteristic }, cat)) : [];
+  const substituees = [...(station ? [station] : []), ...opposees].map((sub) => ({ mode: 'substituee' as const, sub }));
+  return garanti(meilleureDefense<DefenseCandidate>(defender, [...armees.map((mode) => ({ mode })), ...substituees], contre, cat), defender.id, 'défense');
 }
 
 /** Le mode de `defenseChoisie`, Parade ou Esquive sans `combatants`. */
 export function bestDefenseMode(defender: Combatant, cat: Catalogue, contre: ContexteDeDefense): ModeDeDefenseArmee;
 export function bestDefenseMode(defender: Combatant, cat: Catalogue, contre: ContexteDeDefense, combatants: readonly Combatant[]): DefenseMode;
 export function bestDefenseMode(defender: Combatant, cat: Catalogue, contre: ContexteDeDefense, combatants?: readonly Combatant[]): DefenseMode {
-  return defenseChoisie(defender, cat, contre, combatants).mode;
+  return defenseChoisie(defender, cat, combatants ? contre : { ...contre, attaquant: undefined }, combatants).mode;
 }
 
 /** Ce contre quoi `defenseur` se défend du coup de mêlée ou de la manœuvre de `attaquant` : son arme de parade, l'arme
  *  `arme` qui le frappe, et ses lignes de contexte (`defenseEnv`). */
 export function contexteEnMelee(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant, arme: Weapon | undefined): ContexteDeDefense & { defenseEnv: LignesDeDefense } {
   const parryWeapon = defaultParryWeapon(defenseur, catalogueDu(s));
-  return { parryWeapon, vsWeapon: arme, defenseEnv: defenseEnv(s, defenseur, attaquant, parryWeapon) };
+  return { parryWeapon, vsWeapon: arme, defenseEnv: defenseEnv(s, defenseur, attaquant, parryWeapon), attaquant };
 }
 
 /** La défense de `cible` contre le tir de `arme` par `attaquant`, à `distance` cases (`bestRangedDefense`), `undefined`
@@ -90,7 +93,7 @@ export function competencesDeDefense(battle: Pick<BattleState, 'combatants'>, c:
     ...parantes.flatMap((w) => defenseTestOf(c, 'parade', w, undefined, cat).skill ?? []),
     ...(sansEsquive(c) ? [] : [ESQUIVE]),
     ...adversaires.flatMap((x) => combatSubstitute(c, x, 'defense', cat)).map(({ skillId }) => ({ id: skillId })),
-    ...(station ? [station] : []),
+    ...(station?.id ? [station] : []),
     ...(knowsCastingSkill(c, incantation, cat) ? [incantation] : []),
   ];
   return [...new Map(refs.map((r) => [refKey(r.id, r.spec), { id: r.id, ...(r.spec ? { spec: r.spec } : {}) }])).values()];

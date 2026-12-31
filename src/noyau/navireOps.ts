@@ -42,7 +42,8 @@ import { bateauDeLaCompagnie, coqueDuBateau, repareEnRoute, type BateauPossede }
 import { voyageursDuHeros } from './voyageursDuTrajet';
 import { detruireLaPossession } from './possessionsFlow';
 import type { IdDeCompagnie } from './designations';
-import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
+import { flowFromEffects, reecrireLesOps, type EffectOp } from '../engine/flowCore';
+import { tiragesDuFlow } from '../engine/tiragesDeFlow';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent, resolveFormula } from '../engine/formule';

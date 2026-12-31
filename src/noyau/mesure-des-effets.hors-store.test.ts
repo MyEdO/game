@@ -551,7 +551,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     expect(mal(coeur, [retire, ...inconscient])).toBeCloseTo(Math.max(mal(coeur, [retire]), mal(coeur, inconscient)));
     expect(mal(coeur, [chaqueRound])).toBeCloseTo(3 * mal(coeur, [perdre]));
     expect(mal(coeur, [perdre, chaqueRound])).toBeCloseTo(mal(coeur, [chaqueRound]));
-    expect(mal(coeur, [{ op: 'tourImpose', geste: 'errer' }, { op: 'testDAgir', tests: [{ skill: { id: 'calme' }, difficulty: 'intermediaire' }], echec: 'action' }] as GameOp[])).toBeCloseTo(mal(coeur, [retire]));
+    expect(mal(coeur, [{ op: 'tourImpose', geste: 'errer' }, { op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, echec: 'action' }] as GameOp[])).toBeCloseTo(mal(coeur, [retire]));
     expect(valeur(coeur, 'lumiere-de-stase')).toBeLessThanOrEqual(mal(coeur, [{ op: 'kill' }]));
     expect(valeur(coeur, 'lumiere-de-stase')).toBeGreaterThan(0);
   });
@@ -773,7 +773,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   });
 
   it('une créature invoquée vaut par le camp qu’elle sert, à la chance qu’un Test la rallie', () => {
-    const rallier = (dur: boolean): GameOp => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onCastResolved', on: 'invocation', flow: {
+    const rallier = (dur: boolean): GameOp => ({ op: 'effetsDeclenches', effects: [{ trigger: 'onInvocation', on: 'invocation', flow: {
       kind: 'test', test: { characteristic: 'force-mentale', difficulty: dur ? 'tresDifficile' : 'tresFacile' }, reussite: { kind: 'sequence', etapes: [] },
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'allegeance', conduite: 'lanceur' }] } },
     } }] }) as unknown as GameOp;

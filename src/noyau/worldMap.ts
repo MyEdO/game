@@ -267,6 +267,8 @@ export interface WorldMap {
    *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
+  /** Les kilomètres que vaut un centième de sa largeur, une unité du cadre (`CADRE`). MyEdO/game#5629 */
+  echelle?: number;
   /** La scène de l'enceinte qu'on bâtit à un lieu ouvert (`enceinteDuLieu`, `noyau/constructionsDuLieu.ts`). MyEdO/game#6075 */
   enceinteBatie?: z.output<typeof mapPlaceSchema>['assaut'];
 }
@@ -1067,12 +1069,6 @@ export function distancesDepuis<N extends string, A>(
 export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
   routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
 
-/** Les lieux de la carte `map` que ses routes relient à `depuis`, lui compris, du plus proche au plus lointain en
- *  kilomètres (`distancesDepuis`), à égalité par id. PUR. */
-export const lieuxParDistance = (map: WorldMap, depuis: IdDeLieu): IdDeLieu[] =>
-  [...distancesDepuis(depuis, (l) => arcsDesRoutes(routesFrom(map, l), l, (r) => r.km)).distance]
-    .sort(([a, x], [b, y]) => x - y || (a < b ? -1 : 1)).map(([l]) => l);
-
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */
 export const CADRE = { w: 100, h: 64 } as const;
@@ -1083,6 +1079,9 @@ export const UNITES_DU_PLAN_DE_CARTE = 100;
 
 /** Le point `p` en unités de la position d'un lieu, porté au cadre de la carte (`CADRE`), où les distances se mesurent. */
 export const auCadre = (p: { x: number; y: number }): { x: number; y: number } => ({ x: (p.x * CADRE.w) / UNITES_DU_PLAN_DE_CARTE, y: (p.y * CADRE.h) / UNITES_DU_PLAN_DE_CARTE });
+
+/** Le point `q` du cadre de la carte (`CADRE`), en unités de la position d'un lieu : l'inverse d'`auCadre`. */
+export const enPosition = (q: { x: number; y: number }): { x: number; y: number } => ({ x: (q.x * UNITES_DU_PLAN_DE_CARTE) / CADRE.w, y: (q.y * UNITES_DU_PLAN_DE_CARTE) / CADRE.h });
 
 /** La largeur du symbole d'un lieu (`PlanDeLaCarte.symbole`), en fraction de la largeur du plan. */
 export const LARGEUR_DU_SYMBOLE = 0.042;

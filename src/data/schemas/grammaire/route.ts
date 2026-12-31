@@ -16,6 +16,9 @@ import type { IdDeLieu, IdDeRegion } from '../../../lib/idDeLieu';
 export const LIEUX_DE_LA_CARTE: PorteeLocale<IdDeLieu> = { collection: 'places', catalogue: 'lieux de la carte' };
 /** Les lieux de la carte du projet, que désigne hors de la carte l'Effet `openPort` ; le projet l'ouvre (`projetSchema`). */
 export const LIEUX_DU_PROJET: PorteeLocale<IdDeLieu> = { collection: 'worldMap.places', catalogue: 'lieux de la carte' };
+/** Les régions et les routes de la carte du projet, que désigne le sujet d'une carte trouvée (`sujetDeCarteSchema`). EDOC 053 l.37 */
+export const REGIONS_DU_PROJET: PorteeLocale<IdDeRegion> = { collection: 'worldMap.regions', catalogue: 'régions de la carte' };
+export const ROUTES_DU_PROJET = { collection: 'worldMap.routes', catalogue: 'routes de la carte' } as const satisfies PorteeLocale;
 /** Les régions de la carte, que désignent la région d'un lieu, d'une route et le parent d'une région. MyEdO/game#5490 */
 export const REGIONS_DE_LA_CARTE: PorteeLocale<IdDeRegion> = { collection: 'regions', catalogue: 'régions de la carte' };
 /** Les routes de la carte, que désigne la suite d'un billet. */

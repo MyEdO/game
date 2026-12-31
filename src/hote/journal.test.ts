@@ -1038,7 +1038,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     const cat = catalogueDeTest({
       ...livre,
       'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], test: { skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }, resolver: 'mecenat', source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1359,9 +1359,15 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     partDeSortSeule: [[{ motif: 'partDeSortSeule' }, 'Cobaye : la part est lancée, celle de l’autre lanceur l’attend avant la fin du Round.']],
     sortRenonce: [[{ motif: 'sortRenonce' }, 'Cobaye : le lanceur y renonce, sans effet.']],
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
+    sortDetourne: [[{ motif: 'sortDetourne', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortDetourne', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPartage: [[{ motif: 'sortPartage', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortPartage', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortPerdu: [[{ motif: 'sortPerdu', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortPerdu', { spell: 'Cobaye', par: 'Ailred' })]],
+    sortDetourneSansCible: [[{ motif: 'sortDetourneSansCible', par: nomDe(combattantDeTest({ id: 'ailred', label: 'Ailred' })) }, t('cf.sortDetourneSansCible', { spell: 'Cobaye', par: 'Ailred' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
+    invocationDissipee: [[{ motif: 'invocationDissipee', invoque: 'Jack des Cendres' }, 'Cobaye : Jack des Cendres a disparu, son temps écoulé avant que le groupe ne se remette en route.']],
+    voixCouverte: [[{ motif: 'voixCouverte', orateur: fixtureText('Mage du banc') }, 'Cobaye n’entend pas Mage du banc dans le bruit.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     graveurPrevenu: [
@@ -1511,7 +1517,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     const source = { book: 'livre-de-base', page: 1 };
     const cat = catalogueDeTest({
       'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, resolver: 'mecenat', source }],
     });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
@@ -1548,7 +1554,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
     'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
       id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
-      tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+      test: { skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }, resolver: 'mecenat', source,
     })),
     'talents.json': [{ id: 'beni', type: 'talents', label: 'Béni', max: 1, source }],
     'cargoes.json': [{ id: 'cereales', type: 'cargoes', label: 'Céréales', icon: 'marchand/grain', voie: 'mer', price: { printemps: 2, ete: 1, automne: 0.5, hiver: 1 }, source }],

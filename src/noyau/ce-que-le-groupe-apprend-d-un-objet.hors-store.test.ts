@@ -44,9 +44,9 @@ const LIVRE = {
   'books.json': [{ id: 'livre-de-base', type: 'books', label: 'Livre de base (fixture)', abbr: 'LDB', langue: null, folder: null }],
   'activities.json': [
     { id: IDENTIFICATION, type: 'activities', label: 'Identification (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
-      tests: [{ skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }], resolver: 'identify' },
+      test: { skill: { id: 'savoir', spec: 'magie' }, difficulty: 'intermediaire' }, resolver: 'identify' },
     { id: RECHERCHE, type: 'activities', label: 'Recherche (fixture)', icon: 'navigation/identifier', contexts: ['interlude'], source,
-      tests: [{ skill: { id: 'recherche' }, difficulty: 'complexe' }], resolver: 'identifyByResearch',
+      test: { skill: { id: 'recherche' }, difficulty: 'complexe' }, resolver: 'identifyByResearch',
       issues: [reussite('stupefiant'), reussite('impressionnant'), reussite('normal'), reussite('minime')] },
   ],
   'qualities.json': [qualite(Q0, 'Q0 (fixture)'), qualite(Q1, 'Q1 (fixture)'), qualite(Q2, 'Q2 (fixture)'),

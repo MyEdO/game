@@ -28,6 +28,8 @@ export interface IssueDeTest {
   readonly sl: DR;
   /** Échec sur un double. LDB 12 l.127 ; CRB 024 l.43-46 */
   readonly maladresse: boolean;
+  /** Le jet est un double ; absent, il n'en est pas un ou n'en a pas. VDM 49 l.29 */
+  readonly double?: true;
   /** Le verdict que le double du jet rend Stupéfiant (`verdictStupefiantAuDouble`) ; absent d'un Test de groupe. LDB 12 l.127 */
   readonly stupefiant?: VerdictDuJet;
   /** Réussite, au dé comme au DR exigé, sur un double ; absent d'un jet forcé et d'un Test de groupe. CRB 024 l.43-45 */
@@ -49,16 +51,17 @@ type LectureDuTest =
   }
   | { readonly gagne: boolean; readonly net: number; readonly maladroit?: boolean };
 
-type DuDe = Pick<IssueDeTest, 'stupefiant' | 'critique'>;
+type DuDe = Pick<IssueDeTest, 'stupefiant' | 'critique' | 'double'>;
 
 // eslint-disable-next-line murs/marques -- #6204 : l'unique cast d'`IssueDeTest`, frappé par les deux fabriques de ce module.
-const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, duDe: DuDe = {}): IssueDeTest => ({ reussi, sl, maladresse, ...(duDe.stupefiant ? { stupefiant: duDe.stupefiant } : {}), ...(reussi && duDe.critique ? { critique: true } : {}) }) as IssueDeTest;
+const fabriquer = (reussi: Verdict, sl: DR, maladresse: boolean, duDe: DuDe = {}): IssueDeTest => ({ reussi, sl, maladresse, ...(duDe.stupefiant ? { stupefiant: duDe.stupefiant } : {}), ...(reussi && duDe.critique ? { critique: true } : {}), ...(duDe.double ? { double: true } : {}) }) as IssueDeTest;
 
 /** Ce que dit d'un Test le double de son `jet`. LDB 12 l.127 ; CRB 024 l.43-45 */
 function lectureDuDouble(jet: JetPose, cat: Catalogue): DuDe {
   const stupefiant = verdictStupefiantAuDouble(jet, cat);
-  const critique = !jet.forcee && isDoubleRoll(jet.roll) && verdictNaturel(jet, getTestPolicy(cat));
-  return { ...(stupefiant ? { stupefiant } : {}), ...(critique ? { critique } : {}) };
+  const double = isDoubleRoll(jet.roll);
+  const critique = !jet.forcee && double && verdictNaturel(jet, getTestPolicy(cat));
+  return { ...(stupefiant ? { stupefiant } : {}), ...(critique ? { critique } : {}), ...(double ? { double } : {}) };
 }
 
 /** L'issue du Test que `jet` résout, lue par `lecture`. Un Test sans jet échoue, sans Maladresse. LDB 12 l.92-94, l.127 */

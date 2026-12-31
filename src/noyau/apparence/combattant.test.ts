@@ -243,6 +243,16 @@ describe('porteeDuCombattant', () => {
     expect(apparences(cat).map((p) => p.cle.id)).toEqual([FORME, FORME]);
   });
 
+  it('l’arme rangée se dessine à l’emplacement que son porteur a choisi, à défaut à celui de son trapping (#3441)', () => {
+    const points = (rangement?: string) => {
+      const rangee = objet(ARME_RANGEE, { kind: 'melee', equipped: false, shape: { id: FORME }, ...(rangement ? { rangement } : {}) });
+      const tenue = buildWeapon({ label: 'Arme tenue', uid: ARME, trappingId: ARME, type: 'melee', hand: 'main', damage: { aucun: true }, shape: { id: FORME } });
+      const c = heros({ weapons: [tenue], items: [rangee], loadouts: [{ id: 'tenue', main: ARME }, { id: 'rangee', main: ARME_RANGEE }] });
+      return porteeDuCombattant(c, cat)!.portees.filter((p) => p.cle.champ === 'apparence').map((p) => p.point);
+    };
+    expect([points(), points(POINT_DU_COIFFANT)]).toEqual([['main', RANGEMENT], ['main', POINT_DU_COIFFANT]]);
+  });
+
   describe('l’arme générique d’un statbloc et les mains nues (#5409)', () => {
     const mainsNues = buildWeapon({ label: 'Mains nues', uid: 'mains-nues', unarmed: true, hand: 'main', damage: { aucun: true } });
     const generique = (uid: string, hand?: 'main' | 'secondaire') => buildWeapon({ label: 'Arme', uid, sizeless: true, ...(hand ? { hand } : {}), damage: { aucun: true }, shape: { id: FORME } });

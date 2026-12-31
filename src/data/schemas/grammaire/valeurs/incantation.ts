@@ -65,6 +65,15 @@ export const incantationLibreSchema = nommerChamps(z.strictObject({ niMax: z.num
 /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
 export const magieDuChaosSchema = z.boolean();
 
+/** Le calcul d'un modificateur de Niveau d'Incantation, le même quel que soit l'espace de ses Domaines (`castingNumberModDe`). */
+const calculDuNi = {
+  multiply: z.number().optional(),
+  divide: z.number().optional(),
+  round: z.enum(['inferieur', 'superieur']).optional(),
+  delta: z.number().optional(),
+  min: z.number().optional(),
+};
+
 /**
  * `CastingNumberMod` (`src/engine/castingNumber.ts`) — modificateur de NIVEAU D'INCANTATION porté
  * par un objet, un lieu, un support de lecture ou une Activité. Partagé par tous les datasets qui
@@ -72,11 +81,7 @@ export const magieDuChaosSchema = z.boolean();
  */
 export const castingNumberModDe = <D extends z.ZodType<string, string>>(domaine: D) => marquerProduit(nommerChamps(z
   .strictObject({
-    multiply: z.number().optional(),
-    divide: z.number().optional(),
-    round: z.enum(['inferieur', 'superieur']).optional(),
-    delta: z.number().optional(),
-    min: z.number().optional(),
+    ...calculDuNi,
     scope: marquerProduit(nommerChamps(z
       .strictObject({
         domains: z.array(domaine).min(1).optional(),

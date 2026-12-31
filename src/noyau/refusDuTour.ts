@@ -14,10 +14,13 @@ import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { detourneDe, isEngaged } from '../engine/engagement';
-import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
+import { conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
+import { attaqueImposee, toursImposes } from '../engine/tourImpose';
 import { isInanimate } from '../engine/structures';
-import { isFrenzied } from '../engine/psychology';
+import { estSaProie, isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
+import { casterTalents } from '../engine/grimoire';
+import { isPrayerFamily } from '../engine/combatFeatures/types';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
@@ -84,10 +87,10 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
   return source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee, source } : null;
 }
 
-/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
+/** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, sous `proiesDAbord` l'une de ses proies s'il en voit (`estSaProie`), à distance égale celle que son dieu ne
  *  protège pas (`enfreint`), puis la plus blessée,
  *  parmi ses adversaires, ses alliés, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 40 l.69 ; VDM 51 l.108 ; CRB 074 l.91 */
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 40 l.69 ; VDM 51 l.108 ; CRB 074 l.91 ; LSS 55 l.45 */
 export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
@@ -95,7 +98,8 @@ export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'b
   const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
     && (imposee.parmi === 'designee' ? e.id === imposee.designee : imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : imposee.parmi === 'allies' ? !isInanimate(e) && !couple.includes(e) && campOf(e) === campOf(c) : campOf(e) !== campOf(c)), cat)];
   const protegee = (e: Combatant): number => Number(enfreint(c, [agressionDe(e)], gameTime, cat));
-  return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
+  const autre = (e: Combatant): number => Number(!!imposee.proiesDAbord && !estSaProie(c, e, cat));
+  return enVue.sort((a, b) => autre(a) - autre(b) || distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || protegee(a) - protegee(b) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
 
 /** Le refus de tout autre geste que l'attaque de `cible` (`cibleImposee`) : il nomme l'effet qui l'impose, ou dit la Frénésie
@@ -105,10 +109,16 @@ export function refusHorsDeLaCibleImposee(c: Combatant, cible: Combatant, sousLa
   return source ? { motif: 'attaqueImposee', qui: nomDe(c), cible: nomDe(cible), source } : { motif: sousLaFrenesie, qui: nomDe(c), cible: nomDe(cible) };
 }
 
+/** Un sorcier tient-il `c` dans `battle` : l'un de son camp, hors Prière, debout ? Son camp n'en compte aucun : seul un invoqué est sans maître. LDB 85 l.140 */
+const unSorcierLeTient = ({ combatants }: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean => {
+  const sorciers = combatants.filter((x) => campOf(x) === campOf(c) && casterTalents(x, cat).some((t) => !isPrayerFamily(t.kind)));
+  return sorciers.length ? sorciers.some((x) => !isOutOfAction(x, cat)) : !c.summon;
+};
+
 /** Le déplacement que son tour impose à `c` : `errer`, ou `rejoindre` (`toursImposes`) ; aucun sous un État qui impose la
- *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 51 l.107 ; PDTC 27 l.192 */
+ *  fuite (`doitFuir`), ni celui que retient un sorcier debout dans son camp (`sansSorcier`). LDB 16 l.52 ; VDM 51 l.107 ; PDTC 27 l.192 ; LDB 85 l.140 */
 export const mouvementImpose = (battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): ReturnType<typeof toursImposes>[number] | undefined =>
-  (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer'));
+  (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer' && !(op.geste === 'errer' && op.sansSorcier && unSorcierLeTient(battle, c, cat))));
 
 /** Le Mouvement de `c` est à l'effet qui l'impose (`mouvementImpose`), que le refus nomme. */
 export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): RaisonDuRefus | null {

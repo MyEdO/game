@@ -66,6 +66,7 @@ import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Get, Set } from './flowTypes';
+import { entrepris } from './gardesDuTest';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -445,9 +446,9 @@ export const TABLES = {
       appliquerLaDeclarationDeChute(get, set, step);
       return {};
     },
-    [CHUTE_VOLONTAIRE_KIND]: (get, set, step) => {
+    [CHUTE_VOLONTAIRE_KIND]: entrepris((get, set, step) => {
       reglerLaChute(get, set, garanti(step.meta?.chute, step.id, 'chute jetée'), step.participants ?? []);
       return {};
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 };

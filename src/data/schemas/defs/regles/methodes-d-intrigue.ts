@@ -54,11 +54,11 @@ function issuesDUnSeulTenant(acte: Acte, chemin: (string | number)[], { complexi
 /** Les fautes d'une méthode que ses références ne voient pas. */
 function methodeJouable(methode: Methode, dire: Dire): void {
   const porteurs = new Map<string, string>();
-  methode.tactiques.forEach(({ id, tests }, i) => tests.forEach((sujet, j) => {
-    if (!sujet.skill && !sujet.characteristic) return dire(['tactiques', i, 'tests', j], 'un Test désigne sa Compétence ou sa Caractéristique');
+  methode.tactiques.forEach(({ id, test }, i) => [test, ...(test.ou ?? [])].forEach((sujet, j) => {
+    if (!sujet.skill && !sujet.characteristic) return;
     const cle = cleDuTeste(sujet as TestDesigne);
     const autre = porteurs.get(cle);
-    if (autre) dire(['tactiques', i, 'tests', j], `Test « ${cle} » déjà pris par la tactique « ${autre} » : le Test joué désigne sa tactique`);
+    if (autre) dire(['tactiques', i, 'test', ...(j ? ['ou', j - 1] : [])], `Test « ${cle} » déjà pris par la tactique « ${autre} » : le Test joué désigne sa tactique`);
     porteurs.set(cle, id);
   }));
   const surLeD100 = (table: string, rangees: readonly { id: string; min: number; max: number }[]): void => {

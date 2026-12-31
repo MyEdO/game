@@ -2491,6 +2491,20 @@
               }
             }
           ]
+        },
+        "combat": {
+          "concoction": {
+            "metiers": [
+              {
+                "id": "metier",
+                "spec": "apothicaire"
+              },
+              {
+                "id": "metier",
+                "spec": "alchimiste"
+              }
+            ]
+          }
         }
       },
       {
@@ -2537,7 +2551,8 @@
             "groupes": [
               "herbes-et-potions",
               "drogues-et-poisons"
-            ]
+            ],
+            "dureUnInterlude": true
           }
         }
       }
@@ -18265,14 +18280,12 @@
                           "ops": [
                             {
                               "op": "testDAgir",
-                              "tests": [
-                                {
-                                  "skill": {
-                                    "id": "calme"
-                                  },
-                                  "difficulty": "difficile"
-                                }
-                              ],
+                              "test": {
+                                "skill": {
+                                  "id": "calme"
+                                },
+                                "difficulty": "difficile"
+                              },
                               "contre": "auteur",
                               "echec": [
                                 {
@@ -20071,7 +20084,9 @@
                         "extenue"
                       ],
                       "skills": [
-                        "focalisation"
+                        {
+                          "id": "focalisation"
+                        }
                       ]
                     },
                     {
@@ -20167,7 +20182,9 @@
                               "extenue"
                             ],
                             "skills": [
-                              "focalisation"
+                              {
+                                "id": "focalisation"
+                              }
                             ]
                           },
                           {
@@ -20231,7 +20248,9 @@
                               "extenue"
                             ],
                             "skills": [
-                              "focalisation"
+                              {
+                                "id": "focalisation"
+                              }
                             ]
                           },
                           {

@@ -8,6 +8,7 @@ import {
   type CharKey,
   type Combatant,
   type ContexteDeTest,
+  type Difficulty,
   type EffectSource,
   type GravureDeRune,
   type LigneDeDR,
@@ -16,7 +17,7 @@ import {
   type Weapon,
   effectRef,
 } from '../types';
-import { opsDuPorteur, passifsAvecLesTraits, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
+import { opsDuPorteur, passifsAvecLesTraits, passifsDesEffets, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
 import { passifsDesJaugesDuPersonnage } from '../jauges';
 import { effetsAgissants, memeSource, passifsSousCondition } from '../suspension';
 import { t } from '../../i18n';
@@ -26,7 +27,7 @@ import { estLieAUnDomaine, sertLeDomaine } from '../items/gabarit';
 import { estMagique, passifsDeLaFiche } from '../qualities/dispatch';
 import { sertAuPorteur } from '../items/port';
 import { refKey } from '../careerSlots';
-import { type JetDeTest, contexteTenu } from '../tests';
+import { DIFFICULTY_LADDER, type JetDeTest, contexteTenu } from '../tests';
 import { type RefDesignee, refCouvre } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { trouveDans } from '../milieux';
@@ -41,9 +42,8 @@ import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursD
 import type { OpsCtx } from './contexte';
 import { isPrayerFamily } from '../combatFeatures/types';
 import { qualityInstance } from '../../data/schemas/catalogue/objets';
-import { attackHasKeyword } from '../mitigation';
+import { attackHasKeyword, bonusContreLesDegats, type SourceDeDegats } from '../mitigation';
 import { consumeActiveFlag, hasActiveFlag } from '../activeFlags';
-import { bonusDe } from '../characteristics';
 import { type Applique, entreeDeFait } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Duration } from '../duration';
@@ -54,11 +54,11 @@ import type { Duration } from '../duration';
 export const drDesEffetsDansLaCible = (cat: Catalogue): boolean => getTestPolicy(cat).verdict === 'dr';
 
 /** Les ops passives de `c` que lisent les DR par Compétence et par Caractéristique, hors Traits de `c.traits`, auras et
- *  objets possédés : ses séquelles, ses jauges et ce qu'un `tantQue` tenu lui sert, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
+ *  objets possédés : ses séquelles, ses jauges, ses effets actifs et ce qu'un `tantQue` tenu lui sert, et au cœur dont le DR juge la réussite ses autres passifs (`passiveMods` : maladies,
  *  mutations, Talents, Traits reçus). LDB 18 l.61, l.72 ; CRB 039 l.153-197 */
 function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
-  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat), ...passifsSousCondition(c)];
-  return passiveMods(c, cat).filter((m) => !c.passifsProjetes?.includes(m) && m.src?.category !== 'trappings' && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
+  if (!drDesEffetsDansLaCible(cat)) return [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat), ...passifsDesEffets(c), ...passifsSousCondition(c)];
+  return passiveMods(c, cat).filter((m) => !c.passifsProjetes?.includes(m) && (m.duration || m.src?.category !== 'trappings') && !(m.src?.category === 'traits' && c.traits?.some((t) => t.id === m.src?.id)));
 }
 
 /** Les DR que `drDe` lit sur les ops de `c`, chacun au nom de ce qui l'octroie : ses Traits propres, ses autres passifs
@@ -290,12 +290,23 @@ export function incomingTestLines(
 ): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
   const subis = [...passiveMods(cible, cat), ...(cible.passifsProjetes ?? []).filter((m) => !m.kind)];
   const auTest = (unite: 'dr' | undefined) => sousLesPools(subis.filter(({ op }) =>
-    op.op === 'incomingTestMod' && op.unite === unite && (!op.skills || op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill)))
-    && (!op.contexte || contexteTenu(op.contexte, sujet, cat)) && (!op.environments || (!!milieu && op.environments.includes(milieu)))), montantSubi, cat)
+    op.op === 'incomingTestMod' && op.amount !== undefined && op.unite === unite && subitLeTest(op, sujet, milieu, cat)), montantSubi, cat)
     .map((m) => ({ ...passivePartLine(m, montantSubi(m), cat), famille: 'circonstance' as const }));
   return { surLaCible: auTest(undefined), surLeDR: auTest('dr').map(({ value: dr, ...ligne }) => ({ ...ligne, dr })) };
 }
-const montantSubi = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'incomingTestMod' }>).amount;
+type TestSubi = Extract<GameOp, { op: 'incomingTestMod' }>;
+const montantSubi = (m: PassiveMod): number => (m.op as TestSubi).amount ?? 0;
+const subitLeTest = (op: TestSubi, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych' | 'sense'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue): boolean =>
+  (!op.skills || op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill))) && (!op.sense || op.sense === sujet.sense)
+  && (!op.contexte || contexteTenu(op.contexte, sujet, cat)) && (!op.environments || (!!milieu && op.environments.includes(milieu)));
+
+/** La Difficulté `declaree` d'un Test au `sujet` opposé à `cible`, relevée au minimum qu'elle lui impose (`incomingTestMod.auMoins`). VDM 43 l.28 */
+export function difficulteContre(
+  cible: Combatant, sujet: Parameters<typeof subitLeTest>[1], milieu: EnvironnementDeScene | undefined, declaree: Difficulty, cat: Catalogue = catalogueDuProcessus(),
+): Difficulty {
+  return [...passiveMods(cible, cat), ...(cible.passifsProjetes ?? []).filter((m) => !m.kind)].reduce((dure, { op }) =>
+    (op.op === 'incomingTestMod' && op.auMoins && subitLeTest(op, sujet, milieu, cat) && DIFFICULTY_LADDER.indexOf(op.auMoins) > DIFFICULTY_LADDER.indexOf(dure) ? op.auMoins : dure), declaree);
+}
 
 /** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
  *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 83 l.155, l.159, l.189-191 */
@@ -320,9 +331,9 @@ export const domaineDeLaSource = (source: EffectSource | undefined, cat: Catalog
 export const vientDeMagie = (cible: Combatant, ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon' | 'caster'>, cat: Catalogue): boolean =>
   sourceMagique(ctx, cat) || (!!ctx.caster && ctx.caster.id !== cible.id && attackHasKeyword(ctx.caster, 'magic', cat));
 
-/** Le Bonus d'Endurance que `c` compte une seconde fois contre le premier coup ; `undefined` sans amorti. LSS 42 l.65 */
-export const amortiDuPremierCoup = (c: Combatant, cat: Catalogue): number | undefined =>
-  hasActiveFlag(c, 'premierCoupAmorti') ? bonusDe(c, 'endurance', undefined, cat) : undefined;
+/** Le Bonus d'Endurance que `c` compte une seconde fois contre le premier coup, de `source` ; `undefined` sans amorti. LSS 42 l.65 */
+export const amortiDuPremierCoup = (c: Combatant, source: SourceDeDegats, cat: Catalogue): number | undefined =>
+  hasActiveFlag(c, 'premierCoupAmorti') ? bonusContreLesDegats(c, cat, source) : undefined;
 
 /** Consomme un amorti de `c`, et rend sa ligne ; aucune sans amorti. LSS 42 l.65 */
 export function consommerLAmorti(c: Combatant): Applique {

@@ -18,11 +18,11 @@ describe('issueDeTest', () => {
   });
 
   it('un 11 réussi au DR 0 sous un DR exigé de 1 échoue SANS Maladresse', () => {
-    expect(issueDeTest(jet(11, 15), { requis: 1 }, cat)).toEqual({ reussi: false, sl: 0, maladresse: false });
+    expect(issueDeTest(jet(11, 15), { requis: 1 }, cat)).toEqual({ reussi: false, sl: 0, maladresse: false, double: true });
   });
 
   it('un 66 raté est un échec et une Maladresse, un 65 raté non', () => {
-    expect(issueDeTest(jet(66, 40), { requis: 0 }, cat)).toEqual({ reussi: false, sl: -2, maladresse: true });
+    expect(issueDeTest(jet(66, 40), { requis: 0 }, cat)).toEqual({ reussi: false, sl: -2, maladresse: true, double: true });
     expect(issueDeTest(jet(65, 40), { requis: 0 }, cat)).toMatchObject({ reussi: false, maladresse: false });
   });
 
@@ -39,8 +39,8 @@ describe('issueDeTest', () => {
   });
 
   it('opposé : le verdict et le DR net de l’opposition, la Maladresse au dé du jeteur', () => {
-    expect(issueDeTest({ ...jet(22, 50), success: verdictFixe(false) }, { gagne: false, net: -2 }, cat)).toEqual({ reussi: false, sl: -2, maladresse: false });
-    expect(issueDeTest(jet(66, 40), { gagne: true, net: 3 }, cat)).toEqual({ reussi: true, sl: 3, maladresse: true });
+    expect(issueDeTest({ ...jet(22, 50), success: verdictFixe(false) }, { gagne: false, net: -2 }, cat)).toEqual({ reussi: false, sl: -2, maladresse: false, double: true });
+    expect(issueDeTest(jet(66, 40), { gagne: true, net: 3 }, cat)).toEqual({ reussi: true, sl: 3, maladresse: true, double: true });
   });
 
   it('opposé en 5e : le bonus de DR qui sauve le double raté lève la Maladresse', () => {
@@ -68,15 +68,15 @@ describe('issueDeTest', () => {
 
   it('combiné : une Maladresse rate toutes les lectures du dé', () => {
     const lue = (roll: number, ...cibles: number[]) => issueDeTest(jet(roll, Math.min(...cibles)), { requis: 0, lectures: cibles.map((c) => jet(roll, c)) }, cat);
-    expect(lue(55, 40, 60)).toEqual({ reussi: false, sl: -1, maladresse: false });
-    expect(lue(66, 40, 60)).toEqual({ reussi: false, sl: -2, maladresse: true });
+    expect(lue(55, 40, 60)).toEqual({ reussi: false, sl: -1, maladresse: false, double: true });
+    expect(lue(66, 40, 60)).toEqual({ reussi: false, sl: -2, maladresse: true, double: true });
     expect(lue(65, 40, 60)).toMatchObject({ maladresse: false });
   });
 
   it('la cible d’un Sort opposé : son verdict et sa Maladresse, la marge du lanceur', () => {
-    expect(issueDeLaCible(jet(66, 40), { resiste: false, marge: 5 }, cat)).toEqual({ reussi: false, sl: 5, maladresse: true });
+    expect(issueDeLaCible(jet(66, 40), { resiste: false, marge: 5 }, cat)).toEqual({ reussi: false, sl: 5, maladresse: true, double: true });
     expect(issueDeLaCible(jet(65, 40), { resiste: false, marge: 5 }, cat)).toEqual({ reussi: false, sl: 5, maladresse: false });
-    expect(issueDeLaCible({ ...jet(66, 40), success: verdictFixe(true), forcee: true }, { resiste: true, marge: 0 }, cat)).toEqual({ reussi: true, sl: 0, maladresse: false });
+    expect(issueDeLaCible({ ...jet(66, 40), success: verdictFixe(true), forcee: true }, { resiste: true, marge: 0 }, cat)).toEqual({ reussi: true, sl: 0, maladresse: false, double: true });
   });
 
   it('la marge d’une touche garde son DR, sans Maladresse', () => {

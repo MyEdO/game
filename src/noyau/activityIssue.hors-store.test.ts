@@ -23,7 +23,7 @@ it('le pré-jet, la bande et les pions de l’Activité lisent le catalogue de s
   });
   const activite: ActivityDef = {
     id: 'guet-du-catalogue', type: 'activities', label: 'Guet du catalogue', icon: 'navigation/activite', contexts: ['voyage'], source,
-    tests: [{ characteristic: 'initiative', difficulty: 'accessible' }],
+    test: { characteristic: 'initiative', difficulty: 'accessible' },
     issues: [
       { palier: 'impressionnant', ops: [{ op: 'condition', id: { id }, value: 1 }] },
       { palier: 'stupefiant', ops: [{ op: 'condition', id: { id }, value: 3 }] },
@@ -60,7 +60,7 @@ it.each(['4e', '5e'] as const)('au cœur %s, la bande `maladresse` d’une Activ
   const parDR = (id: typeof rate) => [{ op: 'condition' as const, id: { id }, value: 0, valueParDR: { every: 1, amount: 1, enCasDEchec: true as const } }];
   const activite: ActivityDef = {
     id: 'guet-maladroit', type: 'activities', label: 'Guet maladroit', icon: 'navigation/activite', contexts: ['voyage'], source,
-    tests: [{ characteristic: 'initiative', difficulty: 'intermediaire' }],
+    test: { characteristic: 'initiative', difficulty: 'intermediaire' },
     issues: [{ on: 'echec', ops: parDR(rate) }, { on: 'maladresse', ops: parDR(maladroit) }],
   };
   const jouer = (roll: number) => {

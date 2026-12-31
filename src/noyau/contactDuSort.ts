@@ -53,7 +53,7 @@ import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation'
 import { ecrireLaMaladresse } from './combat/passive';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
-import { combatConditionCtx } from './combat/flowEval';
+import { combatConditionCtx, projectileFrappe } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
@@ -213,7 +213,9 @@ export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
   const cibles = ciblesDeLIncantation(get(), pc, spell);
   if (ancreDeLaZdE(spell) === undefined) garanti(cibles[0], pc.targetId, 'cible du sort');
-  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
+  const jete = garanti(pc.result, pc.casterId, 'jet d’incantation');
+  const frappee = pc.garanti && pc.missile && jete.cast ? cibles.find((c) => projectileFrappe(lanceur, spell, c, get().gameTime, cat)) : undefined;
+  const lance = frappee ? evaluateMissile(lanceur, frappee, spell, jete, undefined, undefined, cat) : jete;
   const aboutit = castAfterCrit(sousLaResistance(lance, cibles, spell, cat).res, pc.critChoice);
   const opposition = battle && aboutit ? oppositionDue(get, pc, lanceur, cibles, spell, lance) : undefined;
   if (opposition) return pushBand(get, set, opposition);
@@ -245,6 +247,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
     objetsVises: pc.objetsVises,
     rituel: pc.rituel,
     libre: pc.libre,
+    garanti: pc.garanti,
     aidants: pc.soutien?.ids,
     drDeSurincantation: drDeSurincantation(lanceur, pc, spell, cat),
   }), true);

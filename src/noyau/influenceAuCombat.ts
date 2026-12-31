@@ -25,6 +25,7 @@ import { tenuParUnHumain } from './sieges';
 import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
+import { ceuxQuiEntendent } from './combat/voixDansLeBruit';
 import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
 import { membresDe } from './blocs';
@@ -305,7 +306,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       const cibles = sensiblesACharmer(get().battle, get().scene, voileDuLieu(get(), mover), mover, cat);
       if (!cibles.some((c) => c.id === cle)) return undefined;
       return etapeDIntimider(get, mover, {
-        action: 'charmer', cibles: cibles.map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
+        action: 'charmer', cibles: ceuxQuiEntendent(get, mover, cibles).map((c) => c.id), test: { skill: { id: 'charme' } }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: enjeuDeLaRegle('charmer', cat),
       }, { opposant: garanti(membreAuTest(cibles, CALME, 'moyen', cat), mover.id, 'cibles du Charme'), test: CALME });
     },
     plafond: auditoireGagne,

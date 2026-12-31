@@ -13,6 +13,7 @@ import { isOutOfAction, effectRef } from '../../engine/conditions';
 import { domainEnvironmentBonus } from '../../engine/domainAttributes';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../../geometry/grid';
@@ -70,7 +71,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
  * Domaine (Ghyran, LDB 48 l.686). Les Vents Tourbillonnants restent HORS de cette somme : leur
  * révélation (Seconde vue) décide de leur présence dans l'APERÇU, pas dans le jet.
  * `skipWard` : Zone non encore posée — aucune cible désignée, donc pas de protection individuelle ; `rituel` : celui du Test,
- * que module la période quand une Activité l'accomplit (`modsDeLaPeriode`). DSLF 060 l.35
+ * que module la période quand une Activité l'accomplit (`modsDeLaPeriode`), et qu'aident ses recherches, une ligne de DR. DSLF 060 l.35 ; VDM 12 l.276
  */
 export function castContextMods(
   s: Jeu, caster: Combatant, target: Combatant, spell: SpellLike,
@@ -96,5 +97,7 @@ export function castContextMods(
     ...(env ? [{ label: 'Environnement', value: env, famille: 'jet' as const, ref: dref }] : []),
     ...(opts?.rituel?.activite === undefined ? [] : modsDeLaPeriode(s, caster.id, opts.rituel.activite)),
   ];
-  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule };
+  const rituel = opts?.rituel;
+  const deRecherche = rituel?.recherches ? [{ label: t('incantation.dr.recherches'), dr: rituel.recherches, famille: 'circonstance' as const, ref: { category: 'spells', id: rituel.sort } }] : [];
+  return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche] } };
 }

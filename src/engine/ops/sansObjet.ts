@@ -21,7 +21,7 @@ import type { PerSL } from './formules';
 import { resolveFormula, slBonus } from '../formule';
 import { type ExposureKind, echecsDExpositionPoses } from '../exposure';
 import { type FaitDeDureeDeMaladie, type ObjetTenu, entreeDeFait } from '../faits';
-import type { PlayerText } from '../../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import { type MotifDeRefusDeRecuperation, maladieABenir, maladiesAGuerir } from '../rest';
 import type { Echelle } from '../../geometry/grid';
 import { activeLoadout } from '../items/lots';
@@ -264,6 +264,10 @@ export type RaisonSansObjet =
   | { motif: 'partDeSortSeule' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
+  /** Le Sort réussi que l'adversaire `par` prend à son lanceur, ou renvoie en miroir (`partage`), ou que nul ne lance. VDM 96 l.101-112 */
+  | { motif: 'sortDetourne' | 'sortPerdu' | 'sortPartage'; par: NomDeDonnee }
+  /** Le Sort détourné n'a aucune cible que son nouveau lanceur `par` puisse viser. VDM 96 l.108 */
+  | { motif: 'sortDetourneSansCible'; par: NomDeDonnee }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */
   | { motif: 'meteoConjuree'; volet: ExposureKind }
   /** La zone persistante n'a nulle part où se poser. */
@@ -274,6 +278,9 @@ export type RaisonSansObjet =
   | { motif: 'invocationHorsRencontre' }
   /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
   | { motif: 'invocationSansRenfort'; invoque: string }
+  | { motif: 'invocationDissipee'; invoque: string }
+  /** Celui qui n'entend pas la voix d'`orateur` dans le bruit. VDM 43 l.23 */
+  | { motif: 'voixCouverte'; orateur: PlayerText }
   /** Aucune personne à désigner. */
   | { motif: 'sansPersonneADesigner' }
   /** Personne n'est pris par surprise : l'objet `objet` a donné l'alerte. ADE II 21 l.498 */
@@ -411,7 +418,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
   if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
-    case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
+    case 'condition': return !o.perRound && !o.malgreLImmunite && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
     case 'removeCondition': {
       if (o.grapple) return c.grapplingWith?.length ? null : { op: 'removeCondition' };
       if (o.desSymptomes) return c.conditions.some((x) => x.pionsLies?.some((p) => estDesSymptomes(p, o.desSymptomes!))) ? null : { op: 'removeCondition' };
@@ -482,6 +489,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     case 'leverLEffetDurable':
+      if (o.effet && o.objetVise) return c.items?.some((i) => [ctx.objet ?? []].flat().includes(i.uid) && i.effetsDurables?.includes(o.effet)) ? null : { op: 'leverLEffetDurable', effet: o.effet };
       if ((c.activeEffects ?? []).some(effetVise(o, ctx, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, ctx, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : o.spell ? { op: 'leverLEffetDurable', sort: o.spell.id } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': {

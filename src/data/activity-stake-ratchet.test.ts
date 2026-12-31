@@ -77,19 +77,18 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
-    expect(activityRolls({ tests: [{ skill: { id: 'ragot' } }] })).toBe(true);
-    expect(activityRolls({ tests: [{ characteristic: 'intelligence' }] })).toBe(true);
+    expect(activityRolls({ test: { skill: { id: 'ragot' }, difficulty: 'intermediaire' } })).toBe(true);
+    expect(activityRolls({ test: { characteristic: 'intelligence', difficulty: 'intermediaire' } })).toBe(true);
     expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
     expect(activityRolls({ resolver: 'income', difficulty: 'accessible' })).toBe(true); // compétence dérivée du héros
     // Une compétence dérivée sans Difficulté déclarée ne lance pas : Raise Reputation (CRB 048 l.188).
     expect(activityRolls({ resolver: 'reputation' })).toBe(false);
     // Un résolveur QUELCONQUE ne suffit pas : seuls ceux qui DÉRIVENT la compétence comptent
-    // (`identify` lance par ses `tests` authorés, pas par son résolveur).
+    // (`identify` lance par son `test`, pas par son résolveur).
     expect(activityRolls({ resolver: 'identify' })).toBe(false);
-    // Le Rassemblement (ADE II 29 l.13) lance par ses `tests` en donnée : Résistance.
+    // Le Rassemblement (ADE II 29 l.13) lance par son `test` en donnée : Résistance.
     expect(activityRolls(ACTIVITIES.find((a) => a.id === 'rassemblement')!)).toBe(true);
     expect(activityRolls({})).toBe(false);
-    expect(activityRolls({ tests: [] })).toBe(false);
   });
 });
 

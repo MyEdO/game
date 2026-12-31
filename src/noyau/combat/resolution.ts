@@ -536,6 +536,6 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
 export function jeterLAttaqueEnAttente(get: Get, pa: AttaqueDue, attacker: Combatant, target: Combatant, weapon: Weapon, jeter: Jeteur): Pick<AttaqueJetee, 'result' | 'defenseEnv' | 'localisationAuPalier' | 'lieuDuCritique'> & { weapon: Weapon } | null {
   const s = get();
   const resoudre = () => resolveAttack(get, attacker, target, weapon, jeter, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, pa.sansOpposition, attaqueGratuite(s, attacker, pa), pa.emplacement);
-  const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, true)[0] ?? null : null), resoudre) : resoudre();
+  const r = pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, 'empoignade')[0] ?? null : null), resoudre) : resoudre();
   return r && { result: r.res, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined, lieuDuCritique: undefined };
 }

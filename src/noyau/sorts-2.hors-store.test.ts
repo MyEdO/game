@@ -445,7 +445,7 @@ describe('Shyish, le Domaine de la Mort', () => {
 
   it('Étreinte d’Iyrtu : l’Empoignade au plancher de +0 DR, elle seule (VDM 57 l.125)', () => {
     const { qui } = lancer(auCombat(), 'etreinte-d-iyrtu');
-    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne);
+    const issues = (empoigne: boolean) => issuesDuTest(qui('l'), { teste: { skill: { id: 'corps-a-corps', spec: 'bagarre' } } } as never, CAT, empoigne ? 'empoignade' : undefined);
     expect([issues(true).length, issues(false).length]).toEqual([1, 0]);
   });
 });

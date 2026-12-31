@@ -136,7 +136,7 @@ function enCombat({ zones, scene, objet, porteur, section, page, ouvrir }: Lue):
   const dits = [...scene.dits.armes, ...(enArmure(page('possessions')) ? scene.dits.armure : [])];
   const qualites = [...acquisEtOfferts(section('talents'))[0], ...acquisEtOfferts(section('traits'))[0].filter((p) => !dits.includes(p.id)), ...puces(section('mutations'))];
   const seules = qualites.filter((p, i) => qualites.findIndex((q) => q.libelle === p.libelle) === i);
-  const moment = puces(porteur.elements).filter((p) => /^(etat|sequelle|maladie|garde|aventure|jauge|effet)\//.test(p.id));
+  const moment = puces(porteur.elements).filter((p) => /^(etat|sequelle|maladie|garde|aventure|marque|jauge|effet)\//.test(p.id));
   const partie = (titre: string, dedans: string) => (dedans ? `<section>${h3(titre)}${dedans}</section>` : '');
   return {
     tete: tuiles(armes),

@@ -39,11 +39,11 @@ import { actorIn, surLeTerrain } from './monde/combatants';
 /** Le temps de rallumer ce que l'on porte sur soi, en minutes. MyEdO/game#6255 */
 const MINUTES_POUR_RALLUMER = 1;
 
-/** Éteint les flammes nues de `c` qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
+/** Éteint les flammes nues de `c`, et les `abritees`, qui portent à `max` mètres au plus : l'objet tenu ne l'est plus, l'armure reste portée, sa flamme
  *  éteinte (`etatsDObjet.sansFlamme`) le temps de la rallumer, l'effet perd sa lumière. Rend leur nombre. ISS 12 l.10-28 ; DPG 25 l.83 */
-function eteindreSesFlammes(get: Get, c: Combatant, max: number): number {
+function eteindreSesFlammes(get: Get, c: Combatant, max: number, abritees?: true): number {
   const { catalogue: cat, gameTime, forgerUnId } = get();
-  const { objets, effets } = flammesNuesDe(c, cat, max);
+  const { objets, effets } = flammesNuesDe(c, cat, max, abritees);
   for (const it of objets) {
     if (it.kind === 'armor') {
       const eteint = garanti(collectionDuCatalogue('etatsDObjet', cat).find((e) => e.sansFlamme), it.uid, 'état d’un objet éteint');
@@ -116,9 +116,10 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, battle, catalogue } = get();
       if (op.influence) return consumerLesInfluences(get, set, op.influence, ctx.casesDeZone ?? [caseDuRegard(get(), cible) ?? []].flat());
-      const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
-      if (!scene || !point || (!decorDeLaScene(scene, cible.id) && fermetureDe(scene, cible.id, catalogue))) return [];
-      const allume = op.geste === 'allumer', auContact = allume && !decorDeLaScene(scene, cible.id);
+      const auDecor = decorDeLaScene(scene, cible.id);
+      const point = ctx.centreDeZone ?? (auDecor ? cible.pos : caseDuRegard(get(), cible));
+      if (!scene || !point || (!auDecor && fermetureDe(scene, cible.id, catalogue))) return [];
+      const allume = op.geste === 'allumer', auContact = allume && !auDecor;
       const cases = ctx.casesDeZone ?? (auContact ? discTiles(point, 1, point.z, echelleDe(scene)) : [point]);
       const enJeu = zonesEnJeu({ battle, scene });
       if (allume && op.inextinguible) {
@@ -134,9 +135,8 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
       for (const c of battle?.combatants ?? []) if (c.zoneTenue && brulees.some((z) => z.id === c.id)) c.effondree = true;
       const restent = liberees.filter((z) => !brulees.includes(z));
       const lieu = battle || restent.length === enJeu.length ? scene : avecLesZonesPosees(scene, restent);
-      const eteints = !op.portes ? 0 : acteursSur(get, cases, scene)
-        .filter((c) => ctx.casesDeZone || decorDeLaScene(scene, cible.id) || c.id === cible.id)
-        .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity), 0);
+      const eteints = !op.portes ? 0 : (ctx.casesDeZone || auDecor ? acteursSur(get, cases, scene) : [cible])
+        .reduce((n, c) => n + eteindreSesFlammes(get, c, op.max ?? Infinity, op.abritees), 0);
       if (!feux.length && !eteints && !brulees.length) return [];
       set({ ...(feux.length || lieu !== scene ? { scene: poserLesFeux(lieu, feux.map((e) => e.id), allume) } : {}), ...(eteints ? touchActors(get()) : {}) });
       return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length + eteints + brulees.length }];

@@ -21,7 +21,8 @@ import { sansSesAcquis } from '../engine/suspension';
 import { composeRollLabel, stepPrecision, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe } from '../geometry/grid';
-import { porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId } from './monde/combatants';
+import { attaqueEnCours } from './combat/attaqueEnCours';
 import { armesDuCoup, attackWeaponOf, crowdEligible, tireSansEquipe, tourbillonOffert, paireDeLaDoubleFrappe, manoeuvreOfferte } from './combat/arme';
 import { victimeEnVue, refusDeLApercu, localisationAuPalierOuverte, critiqueALocaliser } from './combat/resolution';
 import { previewAttack, previewDefense } from './combat/apercu';
@@ -337,7 +338,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   // VDM 57 l.125
   const plancher = apercu && pa.grapple
-    ? issuesDuTest(attaquant, { ...jetDAttaque(attaquant, apercu.weapon, apercu.kind, cat), attaque: { contre: cible.id, mode: apercu.kind } }, cat, true) : [];
+    ? issuesDuTest(attaquant, { ...jetDAttaque(attaquant, apercu.weapon, apercu.kind, cat), attaque: { contre: cible.id, mode: apercu.kind } }, cat, 'empoignade') : [];
   const inversion = FLOWS.cascade.reverseAvailable(get, etape.id) ? { apercu: FLOWS.cascade.reversePreview(get, etape.id) } : null;
   const bloque = apercu && refusDeLApercu(apercu, cible);
   const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);
@@ -460,3 +461,15 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     annulation: refusDAnnulerLAttaque(s, pa),
   };
 }
+
+/** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 047 l.5 */
+export const lieuxDeLattaque = (s: Jeu & Partial<CatalogueDeLaPartie>) => {
+  const cat = catalogueDu(s);
+  const cible = inBattleId(s.battle, attaqueEnCours(s)?.targetId);
+  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
+  return lieux.map((l) => {
+    if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
+    const lieu = refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat);
+    return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
+  });
+};

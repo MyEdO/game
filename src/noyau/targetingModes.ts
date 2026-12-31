@@ -48,7 +48,7 @@ import {
 import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
 import { avertirLeDetourne, cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
-import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
+import { ciblesDePulsion, ciblesDeLAcharne, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
 import type { DispellableSpell } from '../engine/dispel';
@@ -498,10 +498,10 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 }
 
 /** `target` est-il une cible d'attaque de `active`, hors de combat compris : le camp ADVERSE (camp relatif ; soin et sort ont
- *  leurs modes), ou un combattant que vise sa pulsion d'attaque (`ciblesDePulsion`), que rien ne rend inattaquable et qu'il
- *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; #3045 */
+ *  leurs modes), ou un combattant que vise sa pulsion d'attaque (`ciblesDePulsion`) ou qui l'attaque sans trêve (`ciblesDeLAcharne`), que rien ne rend inattaquable et qu'il
+ *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; VDM 78 l.109 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
-  return (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id))
+  return (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id) || ciblesDeLAcharne(target, battle.combatants, cat).some((c) => c.id === active.id))
     && !inattaquable(target, active, cat) && apercoit(active, target, cat, 'adversaire');
 }
 

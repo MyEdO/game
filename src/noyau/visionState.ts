@@ -6,7 +6,8 @@
  * transition du jeu accumule (`transitionDuJeu.ts`, `exploreAvec`).
  */
 import type { Scene, SceneDeLaPartie } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { distanceEntre } from '../engine/grid';
 import { Pt } from './monde/path';
 import {
   computeVisible,
@@ -64,6 +65,18 @@ export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCam
  *  mécanique (`sceneLightField`) et le rendu (les lampes du monde volumique) lisent la MÊME liste, donc
  *  le même gate de port et les mêmes rayons. PUR. */
 export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue' | 'facing'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
+  const amplis = (s.battle ? s.battle.combatants : (s.party ?? []).map((p) => ({ ...p, pos: s.partyPos })))
+    .flatMap((c) => (c.pos && !c.dead ? opsDuPorteur(c, 'amplifieLesLumieres', cat).map((o) => ({ ...o, radiusM: (c.activeEffects?.some((e) => e.light) ? o.radiusEnLumiereM : undefined) ?? o.radiusM, pos: c.pos! })) : []));
+  if (!amplis.length) return sourcesPosees(s, cat);
+  const echelle = echelleDe(s.scene), mpt = sceneMetresPerTile(s.scene!);
+  return sourcesPosees(s, cat).map((l) => {
+    const plusM = Math.max(0, ...amplis.filter((a) => distanceEntre(echelle, a.pos, l.pos) * mpt <= a.radiusM).map((a) => a.plusM));
+    return plusM ? { ...l, radiusTiles: l.radiusTiles + rayonEnCases(plusM, mpt) } : l;
+  });
+}
+
+/** Les sources de `sceneLightSources`, avant ce qui les amplifie (`amplifieLesLumieres`). VDM 25 l.22 */
+function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'facing'>, cat: Catalogue): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   for (const { lumiere, vortex } of zonesEnJeu(s)) {
@@ -90,6 +103,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
+    passifsProjetes: party.flatMap((p) => p.passifsProjetes ?? []),
     mutations: party.flatMap((p) => p.mutations ?? []),
   }, mpt, cat));
   return sources;

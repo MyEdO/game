@@ -69,6 +69,10 @@ export function progresDeRecharge(
   return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent, isDouble: jet.isDouble }, indice, getTestPolicy(cat));
 }
 
+/** Le plus haut cumul de `participants` sur la dissipation du Sort `sort`. LDB 46 l.165 ; VDM 10 l.184 */
+export const cumulDeDissipation = (sort: { spellId: string; spellCasterId?: string }, participants: readonly Combatant[]): number =>
+  Math.max(0, ...participants.map((c) => (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId ? c.dispel.total : 0)));
+
 /** Progrès d'une dissipation du Sort `sort` après le jet `jet` de l'équipe `participants` (son jeteur en tête) : son DR,
  *  et +1 au jeteur qui dissipe son propre Sort, ajouté au plus haut cumul de ses participants sur ce Sort (maison :
  *  LDB 46 l.165, VDM 10 l.184). Lu par l'applier de la dissipation. LDB 46 l.163 ; VDM 10 l.182-186 ; LDB 12 l.170-185 */
@@ -76,9 +80,8 @@ export function progresDeDissipation(
   sort: { spellId: string; spellCasterId: string; ni: number }, participants: readonly Combatant[], jet: { success: boolean; sl: number; isDouble: boolean },
   cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
-  const cumuls = participants.map((c) => (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId ? c.dispel.total : 0));
   const sl = jet.sl + dispelOwnSpellDR(sort.spellCasterId === participants[0]?.id, cat);
-  return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
+  return extendedTestStep(cumulDeDissipation(sort, participants), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
 }
 
 /** Progrès du Test étendu d'une étape de cascade après son jet `jet`, depuis le cumul `avant`, vers `cible`.
@@ -96,12 +99,16 @@ export function progresDeLaSeance(
   return extendedTestStep(avant, { ...jet, isDouble }, cible, getTestPolicy(cat));
 }
 
+/** La réserve de `lanceur` qui sert le Sort `sort` (`focalisationPour`). LDB 46 l.133 */
+export const reserveDeFocalisation = (sort: SpellLike, lanceur: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
+  (lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0);
+
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
  *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut ; une réserve ajoutée au DR
  *  du Test (`parVentAuDr`) n'est pas un Test étendu, l'échec la laisse. Lu par l'applier de la Focalisation (`combat/`).
  *  LDB 46 l.133 ; VDM 10 l.131 ; LDB 12 l.170-185 ; CRB 070 l.59, l.63 */
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
-  const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
+  const prev = reserveDeFocalisation(sort, lanceur, cat);
   if (politiqueDIncantation('reserve', cat) === 'parVentAuDr') {
     const sl = res.success ? res.dr : 0;
     return { total: prev + sl, done: prev + sl >= ni, repart: false, echoue: false, sl };

@@ -34,6 +34,7 @@ import { applyActiveEffect } from '../effetsActifs';
 import { nextEntityId } from '../../lib/entityId';
 import type { FabriqueDId } from '../fabriqueDId';
 import type { TraitInstance } from '../statEntry';
+import { armeSuspendue } from '../suspension';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from '../creatureEquip';
 import { synchroniserLesTraitsConferes } from '../traitsConferes';
 import { conditionGating, finDEffet, removeActiveEffects } from '../conditions';
@@ -234,7 +235,7 @@ export function mainsNuesSiDesarme(c: Combatant, weapons: Weapon[], tenue: boole
 export const mainsNuesDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon => armesAlterees(c, [unarmedWeapon(undefined, cat)], cat)[0];
 
 /** Une de ces ops passives altère-t-elle les armes du porteur (`armesAlterees`) ? */
-const altereLesArmes = (ops: readonly OpPassive[] | undefined): boolean => !!ops?.some((o) => o.op === 'augmentWeapon');
+const altereLesArmes = (ops: readonly OpPassive[] | undefined): boolean => !!ops?.some((o) => o.op === 'augmentWeapon' || (o.op === 'suspendreLObjet' && !!o.enMain));
 
 /** Le Talent `talentId` altère-t-il les armes de qui le possède ? */
 export const talentAltereLesArmes = (talentId: string, cat: Catalogue): boolean => altereLesArmes(entreeDe('talents', talentId, cat)?.passive);
@@ -333,6 +334,7 @@ export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = cat
   const armesDeFiche = armesDeFicheDe(c);
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.261) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
+    if (armeSuspendue(c, it.uid)) return null;
     const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c, cat), cat);
     if (weaponHands(it, ctx, cat) === 2 && !deuxMainsUtilisables(c, cat)) return null;
     const t = armesDeFiche.get(it.uid);

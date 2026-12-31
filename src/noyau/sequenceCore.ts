@@ -32,6 +32,7 @@ import {
   type SequenceDef, type SequenceParams, type SequenceState, type MancheClose, type EtatDeSequence,
 } from './sequenceContract';
 import { runCascadeImmediate, stepReady } from './cascade';
+import { sansLesGardes } from './gardesDuTest';
 import { stepInteraction } from './interactionDEtape';
 import { estJete } from '../engine/tests';
 import { extendedTestStep } from '../engine/testEtendu';
@@ -435,7 +436,7 @@ export function openSequenceRound(get: Get, set: Set): void {
 }
 
 /**
- * CLÔT la manche jouée : passe les rangées closes au RÉDUCTEUR du domaine, applique son verdict
+ * CLÔT la manche jouée : passe les rangées closes, sans leurs gardes (`sansLesGardes`), au RÉDUCTEUR du domaine, applique son verdict
  * (cumuls/charge), puis ROUVRE ou DÉNOUE. La BORNE est tenue ICI, une fois pour tous les jeux : un
  * verdict « continue » à la borne devient une fin sur l'issue réservée `SEQUENCE_BORNE`.
  */
@@ -451,7 +452,8 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     def.denouer?.(get, set, { ...seq, manche: seq.manche - 1 }, seq.abandon);
     return;
   }
-  const verdict = def.clore({ get, seq, mancheClose });
+  const { steps: participants } = sansLesGardes({ steps: mancheClose.participants, index: -1 }, get().catalogue);
+  const verdict = def.clore({ get, seq, mancheClose: { ...mancheClose, participants } });
   const apres: SequenceState = {
     ...seq,
     ...(verdict.cumuls ? { cumuls: verdict.cumuls } : {}),

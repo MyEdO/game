@@ -22,7 +22,6 @@ import { faitsDuMouvement, payFromGroup, porteursDeLaCotisation, refusDesPorteur
 import { coqueTenue, ecrireLeRegistre, garderLaCoqueTenue, garderLeVehicule, perdreLeRafistolage, soignerLaCoque, vehiculeAPortee } from './coqueTenue';
 import { METIER, reparateurs, refusDuReparateur, repare } from './voyageEnMer/reparationDuGroupe';
 import { artisanDe, atelierDuGroupe, minutesDeLaReparation } from './voyageEnMer/reparationPermanente';
-import { passerLesTravaux } from './voyageEnMer/perils';
 import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { jaugeDuCatalogue } from '../engine/jauges';
@@ -43,6 +42,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { accueilDuMonde, pushStep } from './cascade';
+import { MAIN_RENDUE } from './effets/marche';
 import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set } from './flowTypes';
 import { fixerLUsureDuMateriel } from './incendieDeCoque';
@@ -64,6 +64,7 @@ import {
   type BandeAnnulable,
   buildBand,
   choiceStep,
+  coutureStep,
   dieStep,
   groupeDUnSeul,
   idDansLaSequence,
@@ -87,9 +88,10 @@ import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
 import { avariesDeLaCoque, etatsDesCritiques, pionsSansLigne, poserLesEtatsDesCritiques } from '../engine/shipCritical';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['choixDeReparation', 'reparationDeCoque', 'blessuresRafistolees', 'rechercheDeCritique', 'reparationDeCritique'] as const;
+export const GENRES_D_ETAPE = ['choixDeReparation', 'reparationDeCoque', 'blessuresRafistolees', 'rechercheDeCritique', 'reparationDeCritique', 'finDeLOuvrage'] as const;
 
 type EtatAReparer = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -304,7 +306,7 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
 }
 
 /** Le véhicule possédé que répare l'`etape` ; `undefined` : le navire de campagne. */
-const vehiculeDeLEtape = ({ meta }: CascadeStep): string | undefined => (typeof meta?.vesselUid === 'string' ? meta.vesselUid : undefined);
+const vehiculeDeLEtape = ({ meta }: Pick<CascadeStep, 'meta'>): string | undefined => (typeof meta?.vesselUid === 'string' ? meta.vesselUid : undefined);
 
 /** Le groupe répare son appareil là où il est posé, ou son véhicule `uid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export function reparerEnRoute(get: Get, set: Set, uid?: string): void {
@@ -337,12 +339,21 @@ function payerLArtisan(get: Get, set: Set, prix: Money): { fait: boolean; faits:
 /** L'artisan comme acteur d'un geste au journal. */
 const ARTISAN = () => ({ id: WORLD_STEP_OWNER, nom: t('chantier.artisan') });
 
-/** L'avarie que répare l'`etape` : le temps passe ; réussie, l'artisan se paie ou la pièce de rechange s'use, puis le Critique sort du
+/** L'avarie du geste `geste`, telle que le véhicule `uid` l'offre à réparer. */
+const avarieDuGeste = (get: Get, geste: GesteDAvarie, uid: string | undefined): OffreDAvarie =>
+  garanti(offresDAvaries(get(), uid).find((o) => cleDuGesteDeReparation(o) === cleDuGesteDeReparation(geste)), cleDuGesteDeReparation(geste), 'avarie en réparation');
+
+/** Ce que la fin d'un ouvrage lit de l'étape qui l'a ouvert, sans la suite qu'elle porte et rend elle-même. */
+function aFinir({ id, actorId, result, meta: { apresSuite: _rendue, ...meta } = {} }: CascadeStep): OuvrageAFinir['etape'] {
+  return { id, meta, ...(actorId === undefined ? {} : { actorId }), ...(result ? { result } : {}) };
+}
+
+/** L'avarie que répare l'`etape`, son temps passé : réussie, l'artisan se paie ou la pièce de rechange s'use, puis le Critique sort du
  *  registre, l'État rend un pion ou la réserve reprend un point. EDOC 044 l.72-105, EDOC 047 l.27-46 ; EW 17 l.24-36 ; EW 19 l.139 ; MDG 21 l.39 */
-function reparerLAvarie(get: Get, set: Set, step: CascadeStep, geste: GesteDAvarie, uid: string | undefined): Applique {
+function reparerLAvarie(get: Get, set: Set, step: OuvrageAFinir['etape'], geste: GesteDAvarie, uid: string | undefined): Applique {
   const cle = cleDuGesteDeReparation(geste);
-  const offre = garanti(offresDAvaries(get(), uid).find((o) => cleDuGesteDeReparation(o) === cle), cle, 'avarie en réparation');
-  const applique: Applique = [passerLesTravaux(get, minutesDeLaReparation(get(), { ...step, meta: { ...step.meta, ...artisanDe(step) } }, offre.test.minutes, get().catalogue))];
+  const offre = avarieDuGeste(get, geste, uid);
+  const applique: Applique = [];
   const tenue = coqueTenue(get(), uid);
   if (!step.result?.success || !tenue) return applique;
   const { catalogue } = get();
@@ -478,7 +489,7 @@ export function etapeDeLOuvrage(
   const { essai } = lignes[0];
   const commun = {
     id: idDansLaSequence(get, 'reparation-de-critique', carte.meta?.auRound ? 'upkeep' : undefined), kind: 'reparationDeCritique' as const, icon: 'voyage/reparer' as const, label: t('reparation.heures', { critique: nomDuCritique(cle, catalogue) }),
-    difficulty: garanti(essai.test.difficulty, cle, 'Difficulté de la réparation'), ...(essai.dr ? { extendedDrTarget: essai.dr } : {}), ...carte,
+    difficulty: garanti(essai.test.difficulty, cle, 'Difficulté de la réparation'), ...(essai.dr ? { extendedDrTarget: essai.dr, extendedDrDone: coque.reparationsEnCours?.[cle]?.dr ?? 0 } : {}), ...carte,
     stake: essai.dr ? stakeRef('voyage', 'ouvrage-de-critique', { values: { dr: essai.dr } }, catalogue) : stakeRef('voyage', 'ouvrage-simple-de-critique', undefined, catalogue),
     meta: { ...carte.meta, hullId: coque.id, reparation: { voie: 'heures' as const, critique: cle } },
   };
@@ -567,19 +578,59 @@ function etapeDuReperage(get: Get, coque: Combatant, cle: string, membres: reado
   }, catalogue);
 }
 
-/** Le Critique `cle` se répare en ses heures, que le trajet perd. MDG 70 l.41 */
-function reparerALHeure(get: Get, set: Set, cle: string): Applique {
+/** L'ouvrage que ses heures finissent : l'étape qui l'a ouvert, et qui y répare le Critique `critique` sans jet. */
+export interface OuvrageAFinir {
+  etape: Pick<CascadeStep, 'id' | 'actorId' | 'result' | 'meta'>;
+  alHeure?: { critique: string; qui: { id: string; nom: PlayerText } };
+}
+
+type FinDOuvrage = { applique: Applique; insert?: BuiltCascadeStep[] };
+
+/** Les `minutes` de l'`ouvrage` passent, puis il finit (`finirLOuvrage`) : à une étape de couture derrière ce que ce temps a ouvert, quand
+ *  il a ouvert quelque chose. #4987 */
+function passerLesHeures(get: Get, set: Set, minutes: number, ouvrage: OuvrageAFinir): FinDOuvrage {
+  const travaux = entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes });
+  if (ouvrage.etape.meta?.duJour) noteSeaLine(get, set, [travaux]);
+  if (get().avancerLeTemps(minutes) === MAIN_RENDUE) {
+    pushStep(set, coutureStep({ id: idDansLaSequence(get, 'fin-de-l-ouvrage'), kind: 'finDeLOuvrage', icon: 'voyage/reparer', label: t('step.reparation'), meta: { ouvrageAFinir: ouvrage } }), accueilDuMonde);
+    return { applique: [travaux] };
+  }
+  const { applique, ...suite } = finirLOuvrage(get, set, ouvrage);
+  return { applique: [travaux, ...applique], ...suite };
+}
+
+/** L'`ouvrage`, ses heures passées : ce que son Test ou elles réparent, puis le choix de réparer rouvert (`reprendre`). MDG 70 l.41 ; EER 014 l.115 ;
+ *  EDOC 044 l.72-105 */
+function finirLOuvrage(get: Get, set: Set, { etape, alHeure }: OuvrageAFinir): FinDOuvrage {
+  const duJour = etape.meta?.duJour;
+  if (alHeure) {
+    const coque = navireVise(get())?.coque;
+    const applique = coque?.critEntriesSuffered?.includes(alHeure.critique) ? reparerLeCritique(get, set, coque, alHeure.critique, alHeure.qui) : [];
+    if (duJour) noteSeaLine(get, set, applique);
+    return { applique, ...reprendre(get, set, duJour) };
+  }
+  const geste = garanti(etape.meta?.reparation, etape.id, 'réparation en cours');
+  const uid = vehiculeDeLEtape(etape);
+  const reussie = etape.result?.success === true;
+  const applique = geste.voie === 'avarie' ? reparerLAvarie(get, set, etape, geste, uid) : reussie ? reussir(get, set, etape, geste) : [];
+  if (geste.voie === 'avarie' || !reussie || geste.critique !== undefined) reprendre(get, set, false, uid);
+  return { applique };
+}
+
+/** Le Critique `cle` se répare en ses heures, que le trajet perd, à l'étape `etape`. MDG 70 l.41 */
+function reparerALHeure(get: Get, set: Set, etape: CascadeStep, cle: string): FinDOuvrage {
   const s = get();
   const coque = garanti(navireVise(s)?.coque, 'navire', 'coque réparée');
   const auteur = auteurDeLaReparation(s, coque, cle);
-  if ('motif' in auteur) return [entreeDeRefus(auteur)];
+  if ('motif' in auteur) {
+    const applique = [entreeDeRefus(auteur)];
+    if (etape.meta?.duJour) noteSeaLine(get, set, applique);
+    return { applique, ...reprendre(get, set, etape.meta?.duJour) };
+  }
   const minutes = heuresDeReparation(cle, s.catalogue) * 60;
   perdreLeTempsDuTrajet(get, set, minutes);
-  get().avancerLeTemps(minutes);
-  const coqueApres = navireVise(get())?.coque;
-  if (!coqueApres?.critEntriesSuffered?.includes(cle)) return [];
   const qui = 'membre' in auteur ? { id: auteur.membre.id, nom: nomDe(auteur.membre) } : { id: WORLD_STEP_OWNER, nom: t('crew.lEquipage') };
-  return [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }), ...reparerLeCritique(get, set, coqueApres, cle, qui)];
+  return passerLesHeures(get, set, minutes, { etape: aFinir(etape), alHeure: { critique: cle, qui } });
 }
 
 /** Le Critique `cle` de `coque` est réparé : levé, ou de fortune quand sa ligne le dit. MDG 70 l.41-112 */
@@ -601,7 +652,7 @@ function userLeMateriel(get: Get, set: Set, objet: string): number {
 
 /** Le Test réussi du geste `g` : le Critique sort du registre et use une pièce, ou y reste rafistolé ; le dé des Blessures va à
  *  la porte. EER 014 l.115 ; DPG 28 l.25 */
-function reussir(get: Get, set: Set, step: CascadeStep, g: Exclude<GesteDeReparation, GesteDAvarie>): Applique {
+function reussir(get: Get, set: Set, step: OuvrageAFinir['etape'], g: Exclude<GesteDeReparation, GesteDAvarie>): Applique {
   const { catalogue } = get();
   const uid = vehiculeDeLEtape(step);
   const { reparations: { critique, fortune } } = garanti(coqueAReparer(get(), uid), step.id, 'coque à réparer');
@@ -684,23 +735,19 @@ export const TABLES = {
         const reperage = etapeDuReperage(get, coque, cle, equipageApte(get().party), { meta: { ...(duJour ? { duJour } : {}), aLHeure: true } });
         return reperage ? { insert: [reperage] } : {};
       }
-      const applique = reparerALHeure(get, set, cle);
-      if (duJour) noteSeaLine(get, set, applique);
-      return { applique, ...reprendre(get, set, duJour) };
+      return reparerALHeure(get, set, step, cle);
     },
-    rechercheDeCritique: (get, set, step) => {
+    rechercheDeCritique: entrepris((get, set, step) => {
       if (!estJete(step.result)) return;
       const cle = garanti(step.meta?.reparation?.critique, step.id, 'Critique à repérer');
       const coque = coqueDeLOuvrage(get, step);
       noterLOuvrage(get, set, coque, cle, step.result.success ? { repere: true } : step.meta?.aLHeure ? { essaiLe: dayIndex(get().gameTime) } : {});
       const paye = get().battle ? payerLesActions(get, set, [garanti(step.actorId, step.id, 'guetteur de l’avarie'), ...participantsDuJet(step)], step.meta?.source) : [];
       if (!step.meta?.aLHeure) return { applique: paye, ...suiteDeLOuvrage(get, step) };
-      const applique = step.result.success ? reparerALHeure(get, set, cle) : [];
-      if (step.meta.duJour) noteSeaLine(get, set, applique);
-      return { applique, ...reprendre(get, set, step.meta.duJour) };
-    },
+      return step.result.success ? reparerALHeure(get, set, step, cle) : { applique: [], ...reprendre(get, set, step.meta.duJour) };
+    }),
     // MDG 70 l.41 ; LDB 12 l.170-174 ; CRB 076 l.113
-    reparationDeCritique: (get, set, step) => {
+    reparationDeCritique: entrepris((get, set, step) => {
       const { result } = step;
       if (!result) return;
       const cle = garanti(step.meta?.reparation?.critique, step.id, 'Critique à réparer');
@@ -717,23 +764,18 @@ export const TABLES = {
       const applique = done ? [...avance, ...reparerLeCritique(get, set, coque, cle, { id: chef.id, nom: nomDe(chef) })] : avance;
       if (get().battle) return { applique: [...applique, ...payerLesActions(get, set, auteurs, step.meta?.source)] };
       return { applique, ...suiteDeLOuvrage(get, step) };
-    },
-    reparationDeCoque: (get, set, step) => {
+    }),
+    reparationDeCoque: entrepris((get, set, step) => {
       const geste = garanti(step.meta?.reparation, step.id, 'réparation en cours');
       if (!estJete(step.result)) return;
       const uid = vehiculeDeLEtape(step);
       if (geste.voie === 'avarie') {
-        const applique = reparerLAvarie(get, set, step, geste, uid);
-        reprendre(get, set, false, uid);
-        return { applique };
+        return passerLesHeures(get, set, minutesDeLaReparation(get(), { ...step, meta: { ...step.meta, ...artisanDe(step) } }, avarieDuGeste(get, geste, uid).test.minutes, get().catalogue), { etape: aFinir(step) });
       }
       const { critique, fortune } = garanti(coqueAReparer(get(), uid), step.id, 'coque à réparer').reparations;
-      const { minutes } = garanti(geste.voie === 'critique' ? critique : fortune, step.id, 'réparation de la coque');
-      get().avancerLeTemps(minutes);
-      const applique = [entreeDeCompte({ flux: 'voyage', quoi: 'travaux', minutes }), ...(step.result.success ? reussir(get, set, step, geste) : [])];
-      if (!step.result.success || geste.critique !== undefined) reprendre(get, set, false, uid);
-      return { applique };
-    },
+      return passerLesHeures(get, set, garanti(geste.voie === 'critique' ? critique : fortune, step.id, 'réparation de la coque').minutes, { etape: aFinir(step) });
+    }),
+    finDeLOuvrage: (get, set, step) => finirLOuvrage(get, set, garanti(step.meta?.ouvrageAFinir, step.id, 'ouvrage à finir')),
     blessuresRafistolees: (get, set, step) => {
       const uid = vehiculeDeLEtape(step);
       const applique = rafistolerLaCoque(get, set, uid, garanti(step.de?.result, step.id, 'dé des Blessures rendues').total);

@@ -17,6 +17,7 @@ import {
   frozenDifficulty,
   hydrateAttackTR,
   rangedDefenseModes,
+  testeSubstitue,
 } from '../../engine/combat';
 import type { AttackResult, ContexteDeDefense, RollBreakdown, LignesDeDefense } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
@@ -40,7 +41,6 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -54,7 +54,7 @@ import { defenseSurfaced } from '../netOwnership';
 import { payeurHumain } from '../relanceImposee';
 import { tenuParUnHumain } from '../sieges';
 import { defenseDeMelee, feinteOfferte } from '../combatManeuvers';
-import { displayStep, idDansLaSequence, monoStep, openSequence, pushChoice } from '../rollSeam';
+import { displayStep, idDansLaSequence, libelleDuTeste, monoStep, openSequence, pushChoice } from '../rollSeam';
 import type { ChoiceSpec } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
@@ -153,7 +153,7 @@ export function refuserLeCoup(attacker: Combatant, target: Combatant): boolean {
 
 /** Le libellé du Test qu'une défense oppose : sa réaction, ou la Compétence substituée. LDB 13 l.123 ; LDB 09 l.207, l.287 */
 export const libelleDeLaDefense = (p: Pick<DefenseDue, 'mode' | 'competenceSubstituee' | 'defenderId'>, cat: Catalogue): string =>
-  (p.mode === 'substituee' ? refLabel('skills', garanti(p.competenceSubstituee, p.defenderId, 'Compétence substituée'), undefined, cat) : DEFENSE_LABEL[p.mode]);
+  (p.mode === 'substituee' ? libelleDuTeste(testeSubstitue(garanti(p.competenceSubstituee, p.defenderId, 'Compétence substituée')), cat) : DEFENSE_LABEL[p.mode]);
 
 /** L'étape qui joue la défense `due` : le Test de sa réaction, ou, sans dé à jeter (renoncement, coup que rien n'oppose), le
  *  coup à valider. Le journal dit le jet avec le coup (`jetAuCoup`). LDB 13 l.118, l.123 ; CRB 036 l.187 */

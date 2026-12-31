@@ -13,7 +13,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { francTireur } from '../engine/gages';
 import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { giveTrappingLabel } from '../engine/items/don';
-import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
+import { prisesDesObjets, retirerLesUnites } from '../engine/items/inventaire';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
 import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, ensureBourse } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
@@ -73,7 +73,7 @@ import {
 import { detenteursDuGrief } from './griefs';
 import { lieuxDits } from './rumeurs';
 import { valeurDeLaBande } from './valeurDuCombattant';
-import type { Id } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 import { paysDuLieu } from './paysDuLieu';
 import { forceDuCamp } from './blocs';
 import type { CampDeLaRencontre } from '../engine/relations';
@@ -217,8 +217,8 @@ export function payerLesGages(get: Get, set: Set, montant: Money, source: Source
 /** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
 const MOTIF_DU_PRIX = 'service' satisfies MotifDeDepense;
 
-/** Des objets d'un prix résolu : `nombre` unités du trapping `objet`. */
-export interface ObjetsDuPrix { objet: string; nombre: number }
+/** Des objets d'un prix résolu : `nombre` unités du trapping `objet`, de la spécialisation `spec` quand l'appelant la dit. */
+export interface ObjetsDuPrix { objet: string; spec?: string; nombre: number }
 
 /** Un prix résolu sur qui le paie : son montant, les objets qu'il prend, le fret qu'il prend au lieu du groupe, son payeur
  *  et la cotisation qui le débite. MyEdO/game#5468 ; MyEdO/game#5480 */
@@ -271,7 +271,7 @@ export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefu
   const porteurs = porteursDeLaCotisation(s, prix.cotisation, 'objets');
   const refus = porteurs.length ? refusDuMontant(s, prix.montant, prix.cotisation) : { motif: 'prixSansPayeur' as const };
   if (refus) return refus;
-  return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret, compagnieQuiPaie(s, prix.cotisation));
+  return prix.objets.map((o) => refusDesObjets(s, porteurs, o)).find((r) => r !== null) ?? refusDuFret(s, prix.fret, compagnieQuiPaie(s, prix.cotisation));
 }
 
 /** Paie le prix résolu, son montant, ses objets (le journal dit le fait d'argent et de possession de chaque payeur, sous
@@ -281,7 +281,7 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: Source
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
   if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
-  for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation, 'objets'), o.objet, o.nombre, source));
+  for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation, 'objets'), o, source));
   return prendreLeFret(get, set, prix.fret, compagnieQuiPaie(get(), prix.cotisation));
 }
 
@@ -576,27 +576,31 @@ export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: numb
  *  fait de possession de chaque payeur, sous `source`. */
 export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, cotisation?: Cotisation): EntreeDuJournal[] {
   const porteurs = porteursDeLaCotisation(get(), cotisation, 'objets');
-  const refus = refusDesObjets(get(), porteurs, objet, nombre);
-  return refus ? [entreeDeRefus(refus)] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
+  const refus = refusDesObjets(get(), porteurs, { objet, nombre });
+  return refus ? [entreeDeRefus(refus)] : prendreLesObjets(get, set, porteurs, { objet, nombre }, source);
 }
 
 /** L'objet `objet` nommé par la campagne (`objetDuNarratif`). */
-const nomDeLObjet = (s: EtatDesObjets, objet: string): string =>
-  giveTrappingLabel({ objet: { id: objet } }, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
+const nomDeLObjet = (s: EtatDesObjets, objet: string, spec: string | undefined): string =>
+  giveTrappingLabel({ objet: { id: objet, ...(spec === undefined ? {} : { spec }) } }, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s));
 
 /** Ce qu'un paiement en objets lit de l'état : les objets de la campagne et le catalogue de la partie. */
 type EtatDesObjets = Pick<Jeu, 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;
 
-/** Pourquoi les inventaires de `porteurs` ne paient pas `nombre` unités du trapping `objet` ; `null` s'ils les paient. */
-function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet: string, nombre: number): RaisonDuRefus | null {
-  const stock = unitesDuTrapping(porteurs, objet);
-  return stock < nombre ? { motif: 'paiementEnObjetsRefuse', objet: dataLabel(nomDeLObjet(s, objet)), n: nombre, stock } : null;
+/** Pourquoi les inventaires de `porteurs` ne paient pas les objets `prix` ; `null` s'ils les paient. */
+function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], prix: ObjetsDuPrix): RaisonDuRefus | null {
+  const { objet, spec, nombre } = prix;
+  const stock = Object.values(prisesDesObjets(porteurs, paie(prix), Infinity)).flatMap((p) => Object.values(p)).reduce((n, u) => n + u, 0);
+  return stock < nombre ? { motif: 'paiementEnObjetsRefuse', objet: dataLabel(nomDeLObjet(s, objet, spec)), n: nombre, stock } : null;
 }
 
-/** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
+/** L'exemplaire `i` paie-t-il l'objet du prix ? */
+const paie = ({ objet, spec }: ObjetsDuPrix) => (i: ItemInstance): boolean => refCouvre({ id: objet, spec }, { id: i.trappingId, spec: i.spec });
+
+/** Prend les objets `prix` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
-function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
-  const prises = prisesDesObjets(porteurs, (i) => i.trappingId === objet, nombre);
+function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], prix: ObjetsDuPrix, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const prises = prisesDesObjets(porteurs, paie(prix), prix.nombre);
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];
   const restes = Object.fromEntries(porteurs.filter((h) => prises[h.id]).map((h) => {

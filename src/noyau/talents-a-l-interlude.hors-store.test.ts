@@ -38,7 +38,8 @@ const [AFFILIE, AFFRANCHI, VOIE, RENTE, HATE, DOSE, MENDIANT, IDENTITE, LOCAL] =
 const [ORDINAIRE, AFFILIEE, MENDIANTE, COURTISANE] = ['ordinaire', 'affiliee', 'mendiante', 'courtisane'].map((n) => `carriere-${n}-de-test`);
 const [REMEDE, OUTIL] = ['remede-de-test', 'outil-de-test'];
 const APOTHICAIRE = { id: 'metier', spec: 'apothicaire' } as const;
-const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'] };
+const DOSES: NonNullable<NonNullable<Talent['combat']>['dosesEnPlus']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'], doses: 1 };
+const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: DOSES.metiers, groupes: DOSES.groupes, dureUnInterlude: true };
 const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, ...champs });
 const objet = (id: string, subType: string | null) => ({
   id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [],
@@ -51,7 +52,7 @@ const CAT = catalogueAvec({
     talent(VOIE, { combat: { revenus: { par: ['evaluation'], reussite: { facteur: 2 }, echec: { facteur: 0 } } } }),
     talent(RENTE, { combat: { revenus: { reussite: { couronnes: 1 }, echec: { couronnes: 1 } } } }),
     talent(HATE, { combat: { concoction: OUVRAGES } }),
-    talent(DOSE, { combat: { dosesEnPlus: { ...OUVRAGES, doses: 1 } } }),
+    talent(DOSE, { combat: { dosesEnPlus: DOSES } }),
     talent(MENDIANT, { test: { matches: [{ skill: { id: 'charme' }, contexte: 'mendicite', donne: 'avantage' }] } }),
     talent(IDENTITE, { identite: 'interlude', specsSource: 'careers' }),
     talent(LOCAL, { passive: [{ op: 'grantCareerSkill', skill: { id: 'savoir', choix: true }, duLieu: true }] }),

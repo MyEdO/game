@@ -2,7 +2,7 @@ import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { accueilDuGroupe } from '../accueil';
+import { accueilDuGroupe, refusDesEvites } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bonusDe } from '../../engine/characteristics';
@@ -27,12 +27,14 @@ export function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<Catalogue
 }
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
- *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
+ *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas, tous les membres évités compris (`refusDesEvites`, VDM 78 l.117). LDB 09 l.30 ;
  *  LDB 10 l.182 ; LDB 75 ; PUR. */
 export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: RaisonDuRefus } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id, accueilDuGroupe(s));
   if (!npc) return { refus: { motif: 'medecinAbsent', id: e.entityId.id || '(aucun)' } };
   const cat = catalogueDu(s);
+  const evites = refusDesEvites(s.party, nomDe(npc), cat);
+  if (evites) return { refus: evites };
   if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: { motif: 'sansCompetenceDeSoin', qui: nomDe(npc) } };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))

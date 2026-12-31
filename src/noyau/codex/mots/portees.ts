@@ -5,6 +5,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { type MsgKey, deElide, t } from '../../../i18n';
 import { humanizeFormula, humanizeQuantite, plural } from './nombres';
 import { type EnvironnementDeScene, contexteDeTestSchema, environnementDeSceneSchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { matiereDObjetSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { refLabel } from '../../../data/schemas/catalogue/libelles';
@@ -13,7 +14,7 @@ import { humanizeCondition } from './conditions';
 import { type EnversDuPassifDArme, cibleSelonLePorteurSchema, usageDeTestModSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { formatDiseaseTime } from '../../../engine/disease';
-import { sourceNommee } from './noms';
+import { sourceNommee, stateItal } from './noms';
 
 /** DURÉE PROPRE d'une op à trois échelles exclusives (`condition`, `charMod` — `durationFromOp`,
  *  engine/ops) : « 3 heures », « 1 minute », « 2 Rounds » ; `undefined` sans durée propre (celle du
@@ -99,6 +100,8 @@ export function porteeDeLAttenuation(contre: Extract<GameOp, { op: 'mitigateInco
     ...(contre.saufTypes ? [t('codex.op.attenuationSubie.sauf', { types: types(contre.saufTypes) })] : []),
     ...(contre.magique === undefined ? [] : [t(contre.magique ? 'codex.op.attenuationSubie.magiques' : 'codex.op.attenuationSubie.nonMagiques')]),
     ...(contre.provenance ? [t(`codex.op.attenuationSubie.${contre.provenance}`)] : []),
+    ...(contre.matiere ? [t('codex.op.attenuationSubie.matiere', { matiere: libelleDeValeur(matiereDObjetSchema, contre.matiere) })] : []),
+    ...(contre.etat ? [t('codex.op.etat', { etat: stateItal(contre.etat.id, cat) })] : []),
   ].join(' ; ') });
 }
 

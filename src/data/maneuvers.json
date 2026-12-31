@@ -1339,6 +1339,237 @@
     }
   },
   {
+    "id": "brouillard-d-amethyste",
+    "type": "maneuvers",
+    "label": "Brouillard d’Améthyste",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "magic": true,
+    "ouverte": {
+      "kind": "engaged"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "pourChaque",
+          "who": "engages",
+          "faire": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "difficile",
+              "menace": "magie",
+              "label": "Brouillard d’Améthyste"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": {
+                      "minimum": 0,
+                      "of": {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    },
+                    "malgreLImmunite": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 80 l.57"
+    },
+    "stake": "Test de Résistance Difficile (–20) pour quiconque est au corps à corps avec lui : raté, un État Empoisonné par DR négatif, même pour qui est immunisé au poison.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "sablier-de-shyish",
+    "type": "maneuvers",
+    "label": "Sablier de Shyish",
+    "kind": "souffle",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "magic": true,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "caster",
+            "what": "trait",
+            "ref": {
+              "id": "sablier-brise"
+            }
+          }
+        },
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "field": "woundsCurrent"
+          },
+          "op": "<=",
+          "value": {
+            "who": "caster",
+            "field": "woundsMax",
+            "facteur": 0.5
+          }
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "sablier-brise"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "pourChaque",
+              "who": {
+                "autourDe": "auteur",
+                "radiusM": 30
+              },
+              "faire": {
+                "kind": "si",
+                "condition": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "immunity",
+                    "ref": {
+                      "id": "shyish"
+                    }
+                  }
+                },
+                "alors": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "menace": "magie",
+                    "label": "Brouillard d’Améthyste"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empoisonne"
+                          },
+                          "value": {
+                            "minimum": 0,
+                            "of": {
+                              "times": {
+                                "of": {
+                                  "dr": true
+                                },
+                                "facteur": -1
+                              }
+                            }
+                          },
+                          "malgreLImmunite": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 6,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 175,
+      "note": "VDM 80 l.59-61"
+    },
+    "maison": "Le dépit ou le désespoir (VDM 80 l.59) lui vient à la moitié de ses Blessures ou moins. Le Brouillard, une énergie de Shyish (VDM 80 l.59), épargne qui est immunisé à Shyish, l’élémentaire compris (VDM 80 l.53).",
+    "stake": "Le Brouillard d’Améthyste s’étend à 30 mètres, amis et ennemis ; puis l’élémentaire subit 6d10 Blessures, son Bonus d’Endurance déduit. Une seule fois.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
     "id": "frisson-paralysant",
     "type": "maneuvers",
     "label": "Frisson paralysant",

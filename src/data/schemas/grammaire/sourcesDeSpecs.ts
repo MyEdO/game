@@ -113,6 +113,10 @@ export const competenceDeLaSource = (src: SpecsSource) => {
 export const sourceDeLieux = (src: unknown): boolean =>
   typeof src === 'string' && Object.prototype.hasOwnProperty.call(SOURCES_DE_SPECS, src) && 'lieuxDeLaCarte' in SOURCES_DE_SPECS[src as SpecsSource];
 
+/** La spécialisation d'une carte de la région de son porteur, que l'entrée en jeu change en cette région (`poserLesBiensDuHeros`).
+ *  ADE I 40 l.98 */
+export const REGION_DU_PORTEUR = 'regionDuPorteur';
+
 /** Les sources au catalogue et leur déclaration. */
 export const SOURCES_AU_CATALOGUE: readonly (readonly [SourceAuCatalogue, SourceDeCatalogue])[] = (Object.keys(SOURCES_DE_SPECS) as SpecsSource[])
   .filter(sourceAuCatalogue)

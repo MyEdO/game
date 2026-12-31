@@ -372,6 +372,14 @@ export function critTableRows(
   return rangeesOuvertes(cat).get(critiqueDoc(jeu, key, cat))!;
 }
 
+/** Les Blessures que fait perdre la rangée du dé `roll` à `location` ; une rangée mortelle, le plus haut nombre de sa table. VDM 67 l.19 */
+export function blessuresDeLaRangee(jeu: JeuDeCritique, location: HitLocation, roll: number, cat: Catalogue): number {
+  const rangees = critTableRows(jeu, critTableKeyFor(location), cat);
+  const perte = (e: CritEntry): number => (e.ops ?? []).reduce((n, o) => (o.op === 'wounds' && typeof o.amount === 'number' ? n + o.amount : n), 0);
+  const entry = findTableEntry(rangees, Math.max(1, roll));
+  return entry.lethal ? Math.max(...rangees.map(perte)) : perte(entry);
+}
+
 /**
  * Une Blessure critique est-elle TRIVIALE (« T », AA 46 l.13) — non comptée pour la mort par
  * accumulation ? DÉRIVÉE, jamais authorée : une rangée non létale qui ne fait perdre AUCUNE Blessure.

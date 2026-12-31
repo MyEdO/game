@@ -38,7 +38,7 @@ import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './tiragesDeFlow';
 import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
 import { d100 } from './dice';

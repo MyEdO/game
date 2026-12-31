@@ -93,9 +93,9 @@ export function gabaritDObjet(
 export const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number => (kindOf(t.categorie) === 'ammo' ? (t.packSize ?? 1) : 1);
 
 /** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
- *  de sa fiche. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 */
-export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue): TrappingData['price'] =>
-  sujetDeLObjet(t, i.spec, cat)?.price ?? t.price;
+ *  de sa fiche, sinon, des ingrédients d'une potion, celui qu'elle en dit. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 ; VDM 75 l.253 */
+export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'id' | 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
+  sujetDeLObjet(t, i.spec, cat)?.price ?? t.price ?? (t.specsSource === 'potions' ? entreeDe('trappings', i.spec, cat)?.fabrication?.brassage?.ingredients : undefined) ?? null;
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
 export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {

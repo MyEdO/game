@@ -12,6 +12,7 @@ import type { VoyageursDuTrajet } from './compagnies';
 import { betesHorsRencontre, possessionEnJeu } from './monde/combatants';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
+import { kmDeLaRoute } from './mesureDesRoutes';
 import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { trouveDans } from '../engine/milieux';
@@ -55,7 +56,7 @@ export function sitesAUneJournee(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLa
   const carte = s.worldMap;
   if (!ou || !carte || !('lieu' in ou)) return ou ? [ou] : [];
   const heures = new Map(carte.routes.filter((r) => r.modes.includes('pied'))
-    .map((r) => [r.id, r.km / devisDeTrajet(s, 'groupe', r, r.a.id, 'pied').kmh] as const)
+    .map((r) => [r.id, kmDeLaRoute(carte, r) / devisDeTrajet(s, 'groupe', r, r.a.id, 'pied').kmh] as const)
     .filter(([, h]) => Number.isFinite(h)));
   const marchables = carte.routes.filter((r) => heures.has(r.id));
   const depuis = (lieu: string): MapRoute[] => marchables.filter((r) => r.a.id === lieu || r.b.id === lieu);

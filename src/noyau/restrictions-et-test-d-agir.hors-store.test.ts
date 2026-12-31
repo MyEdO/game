@@ -58,10 +58,10 @@ const SORTS = [
   sort('irresolu', 5, interdire({ determination: 'interdite' })),
   sort('au-sol', 5, interdire({ vol: 'interdit' })),
   sort('sans-talent', 5, { op: 'suppressTalents', talents: 'tous' }),
-  sort('trouble', 5, { op: 'testDAgir', tests: [CALME], echec: SANS_ACTION }),
-  sort('hebetude', 5, { op: 'testDAgir', tests: [CALME], echec: [{ op: 'loseTurn' }] }),
-  sort('racine', 5, { op: 'testDAgir', tests: [CALME] }),
-  sort('deux-voies', 5, { op: 'testDAgir', tests: [CALME, FM], echec: SANS_ACTION }),
+  sort('trouble', 5, { op: 'testDAgir', test: CALME, echec: SANS_ACTION }),
+  sort('hebetude', 5, { op: 'testDAgir', test: CALME, echec: [{ op: 'loseTurn' }] }),
+  sort('racine', 5, { op: 'testDAgir', test: CALME }),
+  sort('deux-voies', 5, { op: 'testDAgir', test: { ...CALME, ou: [FM] }, echec: SANS_ACTION }),
 ];
 const CAT = catalogueAvec({ 'spells.json': SORTS });
 

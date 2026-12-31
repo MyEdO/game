@@ -63,7 +63,7 @@ import { influencesLocally } from '../netOwnership';
 import { depenserLaChance } from '../corruptionFlow';
 import { prendreLUsageDeSeance } from '../../engine/usagesDeSeance';
 import { journaliser } from '../combatLog';
-import { modificateurAuChoix } from '../../engine/conditions';
+import { bonusAuChoixDuJet } from '../../engine/lecture';
 import { faveurDuPacte } from '../../engine/corruption';
 import type { Applique } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
@@ -230,7 +230,7 @@ export const gestesAvantLeJet = <P extends PendingBase, Slot extends PendingBase
     const fermee = fermetureDuModificateur(spec, s, p, loc.slot, actor);
     if (fermee || !actor) { refuserFermeture(get, set, fermee ?? 'sansActeur'); return; }
     const jet = garanti(jetDuDe(spec, s, loc.slot, actor, p), actor.id, 'Test du bonus joué');
-    const { source } = garanti(modificateurAuChoix(actor, jet, s.catalogue), actor.id, 'bonus au choix du porteur');
+    const { source } = garanti(bonusAuChoixDuJet(actor, jet, !!s.battle, s.catalogue), actor.id, 'bonus au choix du porteur');
     loc.commit({ modificateurJoue: source } as Partial<Slot>, { touch: true });
   },
 });

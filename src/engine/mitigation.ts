@@ -6,6 +6,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bonusDe } from './characteristics';
 import { isPrayerFamily } from './combatFeatures/types';
 import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
@@ -47,8 +48,8 @@ export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue 
   return false;
 }
 
-/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, et qui frappe. */
-export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; attaquant?: Combatant }
+/** Ce que l'atténuation juge de ce qui blesse : les Types de ses Dégâts, s'il est magique, d'où il vient, la matière de l'arme, l'État qui blesse, et qui frappe. */
+export interface SourceDeDegats { types: readonly string[]; magique: boolean; provenance: Weapon['type'] | 'sort' | 'priere' | 'autre'; matiere?: Weapon['matiere']; etat?: string; attaquant?: Combatant }
 
 type Portee = NonNullable<Extract<OpDAttenuation, { mode: 'degats' }>['contre']>;
 
@@ -64,6 +65,8 @@ export function joueContre(contre: Portee | undefined, source: SourceDeDegats | 
   const magique = source.magique || (!!source.attaquant && attackHasKeyword(source.attaquant, 'magic', cat));
   return (!contre.types || contre.types.some((t) => source.types.includes(t)))
     && !contre.saufTypes?.some((t) => source.types.includes(t))
+    && (!contre.matiere || contre.matiere === source.matiere)
+    && (!contre.etat || contre.etat.id === source.etat)
     && (contre.magique === undefined || contre.magique === magique)
     && (!contre.provenance || PROVENANCES[contre.provenance].includes(source.provenance));
 }
@@ -94,11 +97,17 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
   return !!fiche && !isPrayerFamily(fiche.famille);
 };
 
+/** Le Bonus d'Endurance que `c` oppose aux Dégâts de `source` : le sien, et ce que ses effets y ajoutent ou en ôtent ; d'une source
+ *  inconnue, sans ceux qui en désignent une. VDM 75 l.176, l.487 ; VDM 61 l.25 */
+export const bonusContreLesDegats = (c: Combatant, cat: Catalogue, source?: SourceDeDegats): number =>
+  Math.max(0, attenuationsSubies(c, 'degats', cat).filter(({ op }) => op.surLeBonusDEndurance && joueContre(op.contre, source, cat))
+    .reduce((n, { op }) => n + resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), bonusDe(c, 'endurance', undefined, cat)));
+
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
  *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1039 ;
  *  ADE II 21 l.481 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
 export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
-  const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
+  const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && !op.surLeBonusDEndurance && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
   const reste = jouent.reduce((n, { op }) => n - resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
   return { degats: reste, sansBlessure: reste <= 0 && jouent.some(({ op }) => op.coupNulSansBlessure) };
 }

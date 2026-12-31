@@ -7,6 +7,7 @@ import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -41,10 +42,12 @@ const JEUNE = 'jeune';
 export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JEUNE : undefined);
 
 /** Les clés d'article sous lesquelles se vend l'objet de fiche `t` : une par spécialisation quand elle fixe son prix
- *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 72 l.19, VDM 73 l.11 */
-export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue): string[] {
+ *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), une par région de `regions` quand il décrit un lieu
+ *  de la carte (`sourceDeLieux`), sinon la sienne. CRB 097 l.15-17 ; VDM 72 l.19, VDM 73 l.11 ; EDOC 053 l.37 */
+export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue, regions: readonly string[] = []): string[] {
+  if (regions.length && sourceDeLieux(t.specsSource)) return regions.map((region) => refKey(t.id, region));
   const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
-  const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat)?.price);
+  const specs = poolDeSpecs(t, cat).filter((spec) => lie || t.specsSource === 'potions' || sujetDeLObjet(t, spec, cat)?.price);
   return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
 }
 
