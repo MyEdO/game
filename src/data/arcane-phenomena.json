@@ -607,7 +607,9 @@
       "saturation": {
         "levelsPerYear": 1,
         "saufEnPresenceDe": [
-          "pierre-gardienne-attenuation"
+          {
+            "id": "pierre-gardienne-attenuation"
+          }
         ],
         "source": {
           "book": "vents-de-la-magie",
@@ -905,7 +907,9 @@
       "saturation": {
         "levelsPerYear": 1,
         "saufEnPresenceDe": [
-          "ligne-de-force"
+          {
+            "kind": "ligne-de-force"
+          }
         ],
         "source": {
           "book": "vents-de-la-magie",
@@ -1202,7 +1206,9 @@
       "saturation": {
         "levelsPerMonth": 1,
         "saufEnPresenceDe": [
-          "pierre-gardienne-attenuation"
+          {
+            "id": "pierre-gardienne-attenuation"
+          }
         ],
         "source": {
           "book": "vents-de-la-magie",
@@ -1260,8 +1266,12 @@
       "saturation": {
         "levelsPerMonth": 1,
         "saufEnPresenceDe": [
-          "pierre-gardienne",
-          "ligne-de-force-artificielle"
+          {
+            "kind": "pierre-gardienne"
+          },
+          {
+            "id": "ligne-de-force-artificielle"
+          }
         ],
         "source": {
           "book": "vents-de-la-magie",
@@ -1320,8 +1330,12 @@
       "saturation": {
         "levelsPerMonth": 1,
         "saufEnPresenceDe": [
-          "pierre-gardienne",
-          "ligne-de-force-artificielle"
+          {
+            "kind": "pierre-gardienne"
+          },
+          {
+            "id": "ligne-de-force-artificielle"
+          }
         ],
         "source": {
           "book": "vents-de-la-magie",

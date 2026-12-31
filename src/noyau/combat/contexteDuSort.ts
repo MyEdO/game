@@ -98,7 +98,7 @@ export function castContextMods(
     ...(env ? [{ label: 'Environnement', value: env, famille: 'jet' as const, ref: dref }] : []),
     ...(opts?.rituel?.activite === undefined ? [] : modsDeLaPeriode(s, caster.id, opts.rituel.activite)),
   ];
-  const { recherches } = opts?.rituel ?? {};
-  const deRecherche = recherches ? [{ label: t('incantation.dr.recherches'), dr: recherches, famille: 'circonstance' as const }] : [];
+  const rituel = opts?.rituel;
+  const deRecherche = rituel?.recherches ? [{ label: t('incantation.dr.recherches'), dr: rituel.recherches, famille: 'circonstance' as const, ref: { category: 'spells', id: rituel.sort } }] : [];
   return { mods, total: mods.reduce((n, m) => n + m.value, 0), ward, domain, env, foule: { ...foule, dr: [...foule.dr, ...deRecherche] } };
 }

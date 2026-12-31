@@ -235,7 +235,7 @@ function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], phenomena: 
     s.viaGrandVortex ? tr('codex.fiche.viaLeGrandVortex') : undefined,
     s.blocksPropagation ? tr('codex.fiche.bloqueLaPropagation') : undefined,
     s.preventsJonctionSaturee ? tr('codex.fiche.empecheLaJonctionSaturee') : undefined,
-    s.saufEnPresenceDe ? tr('codex.fiche.saufEnPresenceDe', { phenomenes: s.saufEnPresenceDe.map((x) => phenomena.find((p) => p.id === x)?.label ?? libelleDeValeur(phenomenonKindSchema, x)).join(tr('codex.ou')) }) : undefined,
+    s.saufEnPresenceDe ? tr('codex.fiche.saufEnPresenceDe', { phenomenes: s.saufEnPresenceDe.map((x) => ('kind' in x ? libelleDeValeur(phenomenonKindSchema, x.kind) : phenomena.find((p) => p.id === x.id)?.label)).join(tr('codex.ou')) }) : undefined,
   ].filter(Boolean).join(' · ');
   return fact(tr('codex.fiche.saturationEnvironnementale'), value || null);
 }

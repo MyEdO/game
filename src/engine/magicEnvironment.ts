@@ -75,7 +75,7 @@ export const influenceMalveillanteDuLieu = (env: MagicEnvironment, cat: Catalogu
 export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<ArcaneOccurrence, 'des' | 'jusquA'>, minute: number): boolean => des <= minute && minute < jusquA;
 
 /** Le phénomène `p` est-il de ceux que nomme `liste` (`saufEnPresenceDe`), par son id ou son type ? */
-const estNomme = (p: ArcanePhenomenon, liste: NonNullable<ArcanePhenomenon['saturation']>['saufEnPresenceDe']): boolean => !!liste?.some((x) => x === p.id || x === p.kind);
+const estNomme = (p: ArcanePhenomenon, liste: NonNullable<ArcanePhenomenon['saturation']>['saufEnPresenceDe']): boolean => !!liste?.some((x) => ('kind' in x ? x.kind === p.kind : x.id === p.id));
 
 /** Le palier de Saturation du lieu `env` à la minute `minute` : le déclaré, sans effet à défaut, après les niveaux qu'y ont donnés les phénomènes que
  *  leur règle ouvre et que nul autre n'annule (`saufEnPresenceDe`), de leur naissance (`des`, le début de la partie à défaut) à leur fin, borné à chaque

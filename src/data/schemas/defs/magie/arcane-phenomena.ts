@@ -2,7 +2,7 @@ import { nommerChamps, metaDesChamps, variante } from '../../grammaire/meta';
 /** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
-import { idDe, ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { chiffresDuTestSchema } from '../../grammaire/sort';
@@ -112,8 +112,8 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   /** VDM 86 l.64, l.82, VDM 87 l.63 */
   saufEnPresenceDe: z.array(z.union([
-    variante('Tout phénomène de ce type', phenomenonKindSchema),
-    variante('Ce phénomène', idDe('phenomeneArcanique')),
+    variante('Tout phénomène de ce type', nommerChamps(z.strictObject({ kind: phenomenonKindSchema }), { kind: { label: 'type' } })),
+    variante('Ce phénomène', ref('phenomeneArcanique')),
   ])).min(1).optional(),
   source: sourceRefSchema,
 }), {

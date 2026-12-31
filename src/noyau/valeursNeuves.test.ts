@@ -41,6 +41,10 @@ const CAT = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
   ...AUX_ARMES_DE_TEST,
+  'arcane-phenomena.json': {
+    id: 'phenomenes-de-l-atelier', type: 'arcane-phenomena', label: 'Phénomènes de l’atelier', saturationLevels: [], windSaturationEffects: [], tables: [],
+    phenomena: [{ id: 'phenomene-de-l-atelier', label: 'Phénomène de l’atelier', kind: 'site', source }],
+  },
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
