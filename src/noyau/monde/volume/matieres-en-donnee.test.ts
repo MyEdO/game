@@ -132,6 +132,10 @@ const citeId = (id: string) => new RegExp(`(['"\`])${id}\\1`);
 const citeUneMatiere = (ligne: string) => CITE_UNE_MATIERE.test(ligne);
 const CITE_UNE_MATIERE = new RegExp(`(['"\`])(?:${materials.map((m) => m.id).join('|')})\\1`);
 
+/** Une ligne, ou un fichier, qui CITE en littéral l'id d'un terrain, en une seule expression compilée une fois. */
+const citeUnTerrain = (code: string) => CITE_UN_TERRAIN.test(code);
+const CITE_UN_TERRAIN = new RegExp(`(['"\`])(?:${terrains.map((m) => m.id).join('|')})\\1`);
+
 /** Les MEMBRES littéraux d'une UNION, déclarée (`type X = 'a' | 'b'`) comme écrite en place. */
 const membresDUnion = (union: string): string[] => [...union.matchAll(/(['"`])([^'"`\n]*)\1/g)].map((m) => m[2]);
 
@@ -300,7 +304,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
    */
   it('chaque NEUTRALISEUR est exercé par un site du périmètre (aucune exemption morte)', () => {
     for (const n of NEUTRALISEURS) {
-      const exerce = fichiers().some((f) => {
+      const exerce = fichiers().filter((f) => citeUneMatiere(f.code)).some((f) => {
         const avec = codeSeul(f.code).split('\n');
         return codeSeul(f.code, n.nom)
           .split('\n')
@@ -360,7 +364,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
     expect(ids.length, 'vocabulaire de terrains VIDE : la garde mesurerait le néant.').toBeGreaterThan(0);
     const fautes: string[] = [];
     const sources = sourcesDuVocabulaire();
-    for (const f of fichiers()) {
+    for (const f of fichiers().filter((x) => citeUnTerrain(x.code))) {
       codeHorsTerrain(f.code, undefined, { rel: f.rel, sources }).split('\n').forEach((l, i) => {
         for (const id of ids) if (citeId(id).test(l)) fautes.push(`${f.rel}:${i + 1} — « ${id} »`);
       });
@@ -383,17 +387,15 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
    * comptés est ce qu'il porte.
    */
   it('chaque neutraliseur du bras TERRAIN est exercé par un site du périmètre (aucune exemption morte)', () => {
-    const ids = terrains.map((t) => t.id);
-    const cite = (l: string) => ids.some((id) => citeId(id).test(l));
     const sources = sourcesDuVocabulaire();
+    const citants = fichiers().filter((f) => citeUnTerrain(f.code)).map((f) => {
+      const contexte = { rel: f.rel, sources };
+      return { code: f.code, contexte, avec: codeHorsTerrain(f.code, undefined, contexte).split('\n') };
+    });
     for (const n of NEUTRALISEURS_TERRAIN) {
-      const exerce = fichiers().some((f) => {
-        const contexte = { rel: f.rel, sources };
-        const avec = codeHorsTerrain(f.code, undefined, contexte).split('\n');
-        return codeHorsTerrain(f.code, n.nom, contexte)
-          .split('\n')
-          .some((l, i) => cite(l) && !cite(avec[i]));
-      });
+      const exerce = citants.some(({ code, contexte, avec }) => codeHorsTerrain(code, n.nom, contexte)
+        .split('\n')
+        .some((l, i) => citeUnTerrain(l) && !citeUnTerrain(avec[i])));
       expect(exerce, `neutraliseur mort : « ${n.nom} » ne blanchit plus aucun site du périmètre — re-trier l’exemption.`).toBe(true);
     }
   });
@@ -462,7 +464,7 @@ describe('couches émettrices du monde — aucune matière ni aucun terrain nomm
 
   it('aucun id de `materials.json` n’apparaît en littéral dans les couches émettrices', () => {
     const fautes: string[] = [];
-    for (const f of fichiers()) {
+    for (const f of fichiers().filter((x) => citeUneMatiere(x.code))) {
       const code = codeSeul(f.code);
       const lignes = code.split('\n');
       for (const m of materials) {

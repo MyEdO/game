@@ -12,6 +12,7 @@ import { engage } from './creation/engagement.testkit';
 import { CATALOGUE, ouvrirLeBancDuPlan } from './delegationDuPlan.testkit';
 import type { EtatDeJeu } from './etat';
 import { ecrireActeur } from './monde/combatants';
+import { secoursDu } from './secours';
 import { REGLAGE } from './tourDeCampagne.testkit';
 
 it('le mort laisse ses bandages et sa bourse aux siens, et n’a plus de part à un gain', () => {
@@ -26,4 +27,13 @@ it('le mort laisse ses bandages et sa bourse aux siens, et n’a plus de part à
   expect(partsDuGain(g(), bourse(10))).toEqual({ a1: expect.objectContaining({}) });
   g().releverLeGroupe();
   expect(['a1', 'a2'].map((id) => [toBrass(bourseOf(heros(id))), (heros(id).items ?? []).some((i) => i.uid === 'b')])).toEqual([[9, true], [0, false]]);
+});
+
+it('un mourant choisit son Destin avant qu’on vienne', () => {
+  const { banc: { getState: g, setState } } = ouvrirLeBancDuPlan(0, false, false, CATALOGUE);
+  const venir = { lieux: [], ailleurs: { kind: 'sequence', etapes: [] } };
+  setState({ reglageDuTour: { ...REGLAGE, secours: venir } as EtatDeJeu['reglageDuTour'], party: g().party.slice(0, 1).map((h) => ({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] })) } as never);
+  expect(secoursDu(g())).toEqual(venir.ailleurs);
+  setState((s) => ({ party: s.party.map((h) => ({ ...h, mortEnSuspens: { cause: { genre: 'effet' }, auteur: null } })) }) as never);
+  expect(secoursDu(g())).toBeNull();
 });

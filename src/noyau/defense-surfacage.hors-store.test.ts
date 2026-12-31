@@ -86,9 +86,10 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     expect(defenseEnCours(banc.getState())!.modes).toContain('esquive');
   });
 
-  it.each(['réactif', 'piloté'] as const)('Tir %s à 12 m : la défense reprend le jet figé et applique une seule fois −2 DR', (mode) => {
+  it.each(['réactif', 'piloté'] as const)('Tir %s à 12 m : la défense reprend le jet figé et compte une seule fois son brouillard et sa Peur', (mode) => {
     const arme = { ...bow, range: 150 };
     const { enemy, hero } = setup({ x: 6, y: 0 }, [arme], mode === 'piloté' ? { gmSeat: 0 } : undefined);
+    enemy.psychState = [{ type: 'peur', sourceId: hero.id, indice: 2, calmeDR: 0 }]; // LDB 21 l.27
     const g = banc.getState;
     const scene = g().scene!;
     banc.setState({
@@ -111,7 +112,8 @@ describe('#989 — surfaçage de la défense : le pilote de l’ATTAQUANT ne dé
     expect(p.atk.sl).toBe(evaluateTest(p.atk.roll, cibleDuTest(p.atk.target)).sl);
     g().jetLancer('cascade', idDeLaDefense(banc.getState()));
     const d = defenseEnCours(g())!.result!.attackerDetail!;
-    expect(d).toMatchObject({ roll: p.atk.roll, sl: p.atk.sl - 2, modsDR: p.atkCompo?.modsDR });
+    expect(d).toMatchObject({ roll: p.atk.roll, sl: p.atk.sl - 3 });
+    expect(d.modsDR?.map((l) => [l.label, l.dr])).toEqual([['Brouillard', -2], ['Peur', -1]]);
     if (mode === 'piloté') expect(d.sl).toBe(affiche);
   });
 

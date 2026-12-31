@@ -60,7 +60,7 @@ function jete(roll: number, success: boolean, sl: number) {
   poserLIssue(banc, { roll, success: verdictFixe(success), sl: drFixe(sl) });
 }
 
-describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)', () => {
+describe('Hémorragie et Bandage en régime CRB (CRB 038 l.23 et CRB 042 l.57, CRB 100 l.44)', () => {
   beforeEach(() => banc.recomposer(catalogueDuJeu5e()));
 
   it('le matériel du patient suffit en combat, le Bandage d’un tiers reste inaccessible', () => {

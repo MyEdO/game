@@ -127,7 +127,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
     finalizeHeroDeath(banc.getState, banc.setState, de('h2'), instantaneAvantLeCoup(de('h2')), [], de('e2'));
     defenseRatee(Array(60).fill(50));
     draineCascade(g);
-    expect([g().pendingFateSave?.heroId, g().battle!.tirsRapides], 'la boucle parquée').toEqual(['h2', ['e1']]);
+    expect([g().pendingFateSave?.heroId, g().battle!.tirsRapides], 'la boucle parquée').toEqual(['h2', [{ id: 'e2' }]]);
     expect(tirsDe('e2')).toBe(0);
     g().fenetreChoisir('destin', 'issue', 'survivre');
     expect([g().battle!.tirsRapides, tirsDe('e1'), tirsDe('e2')]).toEqual([undefined, 1, 1]);

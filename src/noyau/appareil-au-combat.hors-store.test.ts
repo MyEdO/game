@@ -467,7 +467,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
     expect(g().facing[soi.id]).toBe('O');
   });
 
-  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 57 l.37)', () => {
+  it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 57 l.40)', () => {
     const coque = (x: number, camp: AuthoredEnemy['camp']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp });
     const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis'), coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;

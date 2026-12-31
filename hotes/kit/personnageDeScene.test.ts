@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../../src/i18n/fixtureText';
-import { ligne } from '../../src/hote/elements';
+import { ligne, type Choix } from '../../src/hote/elements';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import type { DessinsDeLHote } from './elements';
 import { aLaSuite } from './ficheDeScene';
@@ -41,6 +41,17 @@ describe('les personnages en scène (MyEdO/game#7945)', () => {
     expect([fautif.querySelector('.gs-page')!.textContent, gestes(fautif, '.gs-fiche'), gestes(reglages, '.en-reglage')]).toEqual(['Sans carrière', ['modifier', 'garder'], ['onglet', 'nom', 'terminer']]);
     expect([reglages.querySelector<HTMLElement>('[data-qui]')!.dataset.qui, reglages.querySelector<HTMLElement>('.gs-saisie .gs-corps')!.dataset.cle, reglages.querySelector('.gs-page')]).toEqual(['garde', 'garde identite', null]);
   });
+});
+
+it('un choix se lit en segments, et en lignes, chacune sa raison, dès qu’une valeur se refuse (MyEdO/game#7026)', () => {
+  const valeur = (id: string, refus: string | null) => ({ type: 'bouton', id, ton: 'neutre', focus: false, libelle: id, detail: null, presse: id === 'ferme', refus, jeu: { type: 'fenetreChoisir', args: [id] } });
+  const lu = (refus: string | null) => {
+    const choix = { type: 'choix', id: 'batiment', ton: 'neutre', libelle: 'Structure à bâtir', focus: false, refus: null, valeurs: [valeur('ferme', null), valeur('port', refus)] } as unknown as Choix;
+    const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([choix]) });
+    return [page.querySelectorAll('.gs-modes > button').length, [...page.querySelectorAll<HTMLElement>('.gs-ligne')].map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.getAttribute('aria-disabled'), b.dataset.bulle])];
+  };
+  expect(lu(null)).toEqual([2, []]);
+  expect(lu('Il faut 150 Bois.')).toEqual([0, [['ferme', 'true', null, undefined], ['port', 'false', 'true', 'Il faut 150 Bois.']]]);
 });
 
 it('une ligne du livre garde sa table et ses paragraphes au dossier (MyEdO/game#7801)', () => {

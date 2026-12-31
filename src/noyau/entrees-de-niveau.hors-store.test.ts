@@ -12,6 +12,7 @@ import { alternatifDeTest, lignesDeTest, niveauxDeTest } from '../data/carriereD
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { niveauAcheve } from '../engine/advancement';
+import { effetDeLActivite } from '../engine/effetsDActivite';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
@@ -38,7 +39,7 @@ const CAT = catalogueAvec({
   'careerLevels.json': niveaux.map((n) => ({ ...n, ...CONTENU[n.id] })),
   'skills.json': COMPETENCES.map(({ id }) => ({ id, type: 'skills', label: id, characteristic: 'intelligence', acces: 'base', specs: [], source: SOURCE })),
   'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
-  'activities.json': (['passageDeNiveau', 'changementDeCarriere'] as const).map((resolver) => ({ id: `entree-${resolver}`, type: 'activities', label: resolver, desc: 'Activité de test.', resolver, contexts: ['interlude'], source: sourceDuCoeur('5e') })),
+  'activities.json': (['niveau', 'carriere'] as const).map((porte) => ({ id: `entree-${porte}`, type: 'activities', label: porte, desc: 'Activité de test.', temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'changerDeCarriere', porte } }, contexts: ['interlude'], source: sourceDuCoeur('5e') })),
 } as never);
 
 /** Un héros `species` aux Caractéristiques et Compétences à `augmentations`, qui tient chaque Talent. */
@@ -120,8 +121,8 @@ describe('un niveau alternatif', () => {
 
   it('joue à l’intermède l’Activité du passage de niveau, un autre rang celle du changement', () => {
     const h = heros(NAIN, etude, 2, 10, { progression: '5e' });
-    expect([2, 3, 1].map((n) => activiteDuChangement(h, etude, n, CAT)?.resolver)).toEqual(['passageDeNiveau', 'passageDeNiveau', 'changementDeCarriere']);
-    expect(activiteDuChangement(h, autre, 2, CAT)?.resolver).toBe('changementDeCarriere');
+    const porte = (career: string, niveau: number) => effetDeLActivite(activiteDuChangement(h, career, niveau, CAT)!, 'changerDeCarriere')?.porte;
+    expect([porte(etude, 2), porte(etude, 3), porte(etude, 1), porte(autre, 2)]).toEqual(['niveau', 'niveau', 'carriere', 'carriere']);
   });
 
   it('dote le héros de ses possessions, pas de celles du niveau qu’il remplace', () => {

@@ -3082,7 +3082,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 135,
-      "note": "LDB 10 l.304"
+      "note": "LDB 10 l.306"
     }
   },
   {
@@ -4654,6 +4654,40 @@
     }
   },
   {
+    "id": "corruption-de-region",
+    "type": "stakes",
+    "label": "Corruption d’une région",
+    "cascade": "flux",
+    "template": "Sous {chance} : Morrslieb corrompt la région, et la magie du Chaos ou la Magie noire y gagne.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 191,
+      "note": "VDM 85 l.29"
+    }
+  },
+  {
+    "id": "effet-de-la-corruption-de-region",
+    "type": "stakes",
+    "label": "Effet de la Corruption d’une région",
+    "cascade": "flux",
+    "template": "Un d100 : ce que la corruption change à la région.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 191,
+      "note": "VDM 85 l.35, l.52"
+    }
+  },
+  {
     "id": "flux-magique",
     "type": "stakes",
     "label": "Flux magique",
@@ -4814,7 +4848,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 57 l.146"
+      "note": "VDM 57 l.148"
     }
   },
   {
@@ -4917,6 +4951,23 @@
       "book": "lords-of-stone-and-steel",
       "page": 74,
       "note": "LSS 48 l.39-48"
+    }
+  },
+  {
+    "id": "interlude-colere-des-cites",
+    "type": "stakes",
+    "label": "Colère des cités",
+    "cascade": "combat",
+    "template": "Vous gardez un objet que les Hommes-Lézards réclament. De 1 à 10, ils condamnent votre colonie.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 213,
+      "note": "Lustria 87 l.15"
     }
   },
   {

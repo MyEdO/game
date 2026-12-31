@@ -402,7 +402,7 @@ export function armeLeModeDeTouche(c: Combatant, mode: ModeDeTouche, cat: Catalo
   return featuresOf(c, cat).some(({ def }) => def.armeLeModeDeTouche === mode);
 }
 
-/** Le combattant porte-t-il un Talent qui lui fait déclarer le Test opposé du Désarmer. LDB 10 l.304 */
+/** Le combattant porte-t-il un Talent qui lui fait déclarer le Test opposé du Désarmer. LDB 10 l.306 */
 export function hasDesarmer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.desarmer);
 }

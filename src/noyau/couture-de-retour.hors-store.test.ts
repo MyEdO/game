@@ -14,7 +14,7 @@ import { applyEffects } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
 import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { entrerEnCarriere } from './partyFlow';
+import { entrerDansLaCarriere, entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
 import { d10, d100 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
@@ -317,6 +317,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     jouerAchatDeProgression: (c) => banc.getState().acheterLeSort(c.id, learnableSpells(c).find((x) => x.cost > 0)!.spell.id),
     entrainerLaProthese: (c) => banc.getState().entrainerLaProthese(c.items!.find((i) => i.trappingId === 'fausse-jambe')!.uid),
     changerDeCarriere: (c) => banc.getState().changerDeCarriere(c.id, careers.find((x) => x.id !== c.career)!.id, 1),
+    entrerDansLaCarriere: (c) => entrerDansLaCarriere(banc.getState, banc.setState, c.id, careers.find((x) => x.id !== c.career)!.id, 1),
     entrerEnCarriere: (c) => { entrerEnCarriere(banc.getState, banc.setState, c.id, { op: 'entrerEnCarriere', carrieres: careers.flatMap((x) => (x.id === c.career ? [] : [x.id])), plusHaut: { niveau: 2, px: 100 } }, undefined); },
   };
 
@@ -385,7 +386,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     'src/noyau/succession.ts | heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,': 'creation',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
-    'src/noyau/interlude/resolution.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
+    'src/noyau/interlude/entrainement.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - xpCost) }), source);': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
     'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
   };

@@ -239,7 +239,7 @@ export const OPS_DE_L_ESPRIT = {
     }
     const declares = desDeclaresDe(o, target, ctx);
     const jet = declares.length ? lecteurDe(rang, declares)('degats') : null;
-    sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, ctx.now ?? 0, cat, perdre, 0, ctx.martyrDe?.(target)).log);
+    sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, garanti(ctx.now, o.op, 'heure de jeu'), cat, perdre, 0, ctx.martyrDe?.(target)).log);
   },
   suppressPsych: (o, { target, ctx, cat, appliquer, emettre, sur }) => {
     const duree = durationFromCtx(ctx);

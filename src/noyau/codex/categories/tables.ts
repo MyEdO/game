@@ -38,10 +38,12 @@ import {
 import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, outcomeOnSchema } from '../../../data/schemas/grammaire/issuesDActivite';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
+import { humanizeCondition } from '../mots/conditions';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
 import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
+import { valeurSansActeur } from '../../../engine/formule';
 import { avecSigne } from '../../../lib/avecSigne';
 import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -147,7 +149,6 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
     ].filter(Boolean).join(' · ');
     rows.push({ t: 'sub', label: head });
     if (b.note) rows.push({ t: 'text', text: b.note, porteur: { chemin: `issues[${i}].note` } });
-    if (b.payoutPct != null) rows.push({ t: 'kv', k: tr('codex.fiche.rendu'), v: `${b.payoutPct} %` });
     // Les ops de la bande se RENDENT (primitive `opRows` — chips codex-liées, phrase humanisée, et un
     // `rollTable` expansé en ses rangées), jamais un compte. Même projection que « Tables d'effets ».
     if (b.ops?.length) rows.push(...opRows(b.ops, undefined, cat));
@@ -377,7 +378,13 @@ export const CATEGORIES_TABLES = {
   },
   tablesDeSites: {
     label: 'codex.fiche.tablesDeSites', group: 'tables',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => {
+      const fiche = ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat);
+      return { ...fiche, sections: () => sections(...fiche.sections(), t.modificateurs && {
+        title: tr('codex.fiche.modificateurs'), layout: 'list',
+        rows: t.modificateurs.map((m) => ({ t: 'kv', k: m.label, v: `${avecSigne(valeurSansActeur(m.mod, cat))} (${humanizeCondition(m.when, ETATS_DU_CODEX, false, cat)})` }) as CodexRow),
+      }) };
+    }),
   },
   rangeesDeSite: {
     ordre: 'livre', label: 'codex.fiche.rangeesDeSite', group: 'tables',
@@ -489,7 +496,7 @@ export const CATEGORIES_TABLES = {
         fact(tr('codex.fiche.testsAuChoix'), voiesDeclarees(a).map((v) => epreuveDite(v.test, v.difficulty, cat)).join(' / ') || null),
         fact(tr('codex.fiche.testCombine'), combine ? epreuveDite(combine.test, combine.difficulty, cat) : null),
         fact(tr('codex.fiche.difficulte'), a.difficulty ? libelleDeDifficulte(a.difficulty, coeurDeLaPartie(cat)) : null),
-        fact(tr('codex.fiche.activitesRequises'), a.endeavours && a.endeavours > 1 ? String(a.endeavours) : null),
+        fact(tr('codex.fiche.activitesRequises'), typeof a.temps?.activites === 'number' && a.temps.activites > 1 ? String(a.temps.activites) : null),
         fact(tr('codex.fiche.testEtendu'), valeurDuTestEtendu(a, cat)),
         fact(tr('codex.fiche.testSiEtat'), a.testSiEtat ? refLabelAuCatalogue('etats', a.testSiEtat, undefined, cat) : null),
         fact(tr('codex.fiche.recuperationAuCamp'), a.recuperationAuCamp ? libelleDeDifficulte(a.recuperationAuCamp, coeurDeLaPartie(cat)) : null),

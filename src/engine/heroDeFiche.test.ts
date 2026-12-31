@@ -15,7 +15,7 @@ import { CHAR_KEYS, type Characteristics, type Combatant } from './types';
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
 /** Fiche N1 : halfling herboriste, Initiales et Talents d'après Harbull Piedvelu (EDOC 145 l.380-449), dont
- *  Imperturbable « +5 FM, déjà compté » (EDOC 145 l.452) ; Bon marcheur sur une spécialisation du catalogue. */
+ *  Imperturbable « +5 FM, déjà compté » (EDOC 145 l.449) ; Bon marcheur sur une spécialisation du catalogue. */
 const HALFLING_HERBORISTE: FicheDeHeros = {
   speciesId: 'halflings',
   parcours: { carrieres: { herboriste: 1 } },

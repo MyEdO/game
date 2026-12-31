@@ -22,7 +22,6 @@ import {
   tirerSansEffet,
   faireConnaitreUnLieu,
   activiteOuverte,
-  idDeLActivite,
 } from './interlude.testkit';
 import { applyEffects } from './effets/effets';
 import { ecrireActeur } from './monde/combatants';
@@ -70,10 +69,7 @@ describe('l’offre d’un mercenaire de scène', () => {
     expect(cout('b')).toBe(moitie);
     banc.setState((s) => ecrireActeur(s, 'b', (h) => withBourseMoney(h, fromBrass(moitie), idsDeTest)));
     pratiquer(banc.getState, 'b', 'reputation');
-    expect(activiteOuverte(banc.getState())).toMatchObject({ heroId: 'b', costBrass: moitie });
-    banc.actions.jetLancer('cascade', idDeLActivite(banc.getState()));
-    banc.actions.jetValider('cascade');
-    expect(bourse(banc, 'b')).toBe(0);
+    expect([activiteOuverte(banc.getState())?.heroId, bourse(banc, 'b')]).toEqual(['b', 0]);
   });
 });
 

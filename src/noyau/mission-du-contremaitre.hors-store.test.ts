@@ -39,7 +39,7 @@ function missionJouee(c: Composee, reussie: boolean, de: number) {
   return { banc, id, heros, entrees: get().journal.slice(j0), etapes: [...etapes.values()] };
 }
 
-describe('Remaniement du contremaître — l’objet à composer (AA 85 l.52)', () => {
+describe('Remaniement du contremaître — l’objet à composer (AA 85 l.54)', () => {
   it('l’objet se choisit au commerce, sous les seuls Atouts d’objet', () => {
     const { banc, id } = bancDeLInterlude('soldat');
     banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, id);

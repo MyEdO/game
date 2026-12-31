@@ -46,7 +46,7 @@ import { renvoiDeLObjet } from './items/connaissance';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
-/** Le personnage PORTE-t-il une protection contre les intempéries (Manteau/Cape, ch.65 l.44) ? Capacité
+/** Le personnage PORTE-t-il une protection contre les intempéries (Manteau/Cape, LDB 65 l.44) ? Capacité
  *  `weatherProtection` AGRÉGÉE et GATÉE sur le port (`engine/capabilities`) — une cape doit être PORTÉE
  *  pour protéger du froid ; lue PAR ID (≠ nom de l'objet). */
 export function hasCoat(c: Combatant): boolean {

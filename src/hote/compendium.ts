@@ -179,7 +179,7 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
 const livreDe = (s: SessionDuCompendium, categorie: string, id: string): string | undefined => codexLookupById(categorie, id, ...paireDuCompendium(s))?.source?.book;
 
 /** La fiche de l'entrée `item` de la catégorie `categorie`, instance `instance` : sa tête (genre, sous-titre, faits,
- *  statbloc, raison maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, hors de
+ *  statbloc, valeur maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, hors de
  *  ses renvois, sa prose et chaque renvoi offert qu'elle porte (`tokenizeLinks`, `entreeOfferte`), puis chaque section
  *  de renvois (`CodexSection.inverse`) en groupe : ce que son titre tait, chaque renvoi son rang et le livre d'un autre
  *  que celui de l'entrée. */
@@ -189,7 +189,7 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
     ...(item.sub ? [ligne('sub', item.sub)] : []),
     ...(item.meta ?? []).map((f, i) => (f.kref ? suivreLeCouple(s, `meta/${i}`, f.kref, f.label, f.value) : puce(`meta/${i}`, f.label, f.value))),
     ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
-    ...(item.maison ? [ligne('maison', t('ecran.compendium.maison', { raison: item.maison }))] : []),
+    ...(item.maison ? [ligne('maison', t('ecran.compendium.maison'))] : []),
     ...(item.source ? [ligne('source', item.source.page === undefined ? item.source.book : t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
   ]);
   const onglets = item.tabs ?? (item.sections ?? []).map((section) => ({ title: section.title, sections: [section] }));

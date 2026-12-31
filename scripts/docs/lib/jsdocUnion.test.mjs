@@ -18,7 +18,7 @@ import {
 } from './jsdocUnion.mjs'
 import { fileExports } from './engineExports.mjs'
 import { fileURLToPath } from 'node:url'
-import { API } from 'typescript/sync'
+import { Snapshot } from 'typescript/sync'
 import { espionner } from '../../guards/lib/apiTypeScript.testkit.mjs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
@@ -55,6 +55,17 @@ test('readZodUnionMembers suit à son import un membre que l’index ne porte pa
       { name: 'local', fieldGroups: [[]], role: null },
       { name: 'importe', fieldGroups: [['champ']], role: 'Rôle importé.' },
     ])
+  } finally { rmSync(dossier, { recursive: true, force: true }) }
+})
+
+test('readZodUnionMembers déplie une liste étalée dans l’union, locale ou importée', () => {
+  const dossier = dossierTemporaire('jsdoc-liste-')
+  try {
+    writeFileSync(join(dossier, 'membres.ts'), `import { z } from ${ZOD};\nexport const un = z.strictObject({ kind: z.literal('un'), champ: z.number() });\nexport const deux = z.strictObject({ kind: z.literal('deux') });\nexport const MEMBRES = [un, deux] as const;`)
+    const chemin = join(dossier, 'union.ts')
+    writeFileSync(chemin, `import { z } from ${ZOD};\nimport { MEMBRES } from './membres';\nexport const local = z.strictObject({ kind: z.literal('local') });\nexport const LOCAUX = [local];\nexport const union = z.discriminatedUnion('kind', [...LOCAUX, ...MEMBRES]);`)
+    const { rows, rawCount } = readZodUnionMembers(indexerConstantes([chemin]), 'union', 'kind', 'test')
+    assert.deepEqual([rows.map((r) => [r.name, r.fieldGroups[0]]), rawCount], [[['local', []], ['un', ['champ']], ['deux', []]], 3])
   } finally { rmSync(dossier, { recursive: true, force: true }) }
 })
 
@@ -96,7 +107,7 @@ test('composition : union finale refusée explicitement, homonyme et masque de p
   const dossier = dossierTemporaire('jsdoc-opaque-')
   const chemin = join(dossier, 'schemas.ts')
   const imports = `import {z} from ${ZOD}; import {proseNommee} from '@/data/schemas/grammaire/prose.ts';`
-  const fermetures = espionner(API.prototype, 'close')
+  const fermetures = espionner(Snapshot.prototype, 'dispose')
   try {
     writeFileSync(chemin, `${imports}\nexport const membre=proseNommee(z.strictObject({kind:z.literal('x')}),'journal.desc').or(z.strictObject({autre:z.number()}));`)
     assert.throws(() => indexerConstantes([chemin]), /sortie composée en union non représentable/)

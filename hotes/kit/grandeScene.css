@@ -177,7 +177,6 @@
 .gs-creation .gs-puces > button { min-height: 40px; }
 .gs-creation > .gs-panneau:not(:last-child) { align-self: start; max-height: 100%; }
 .gs-creation .gs-ligne > .gs-marques { align-self: center; }
-.gs-creation .gs-modes { flex-wrap: wrap; }
 .gs-creation .gs-modes > button { min-height: 40px; }
 .gs-heros { min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: auto; }
 .gs-heros > .gs-pied { flex: 1 1 0; min-height: 0; pointer-events: none; }
@@ -418,7 +417,6 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-comptes-du-lieu > div > em { float: right; margin-left: calc(10 * var(--u)); font: 700 max(16px, calc(24 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-or); }
 .gs-comptes-du-lieu small { display: block; }
 .gs-comptes-du-lieu .gs-mesure { margin-top: calc(6 * var(--u)); font-size: max(14px, calc(18 * var(--u))); }
-.gs-domaine .gs-modes { flex-wrap: wrap; }
 .gs-combien { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 calc(14 * var(--u)); padding: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-combien > .gs-curseur { display: contents; }
 .gs-combien > .gs-curseur > output { grid-area: 1 / 2; color: var(--gs-or); }

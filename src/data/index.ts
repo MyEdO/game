@@ -1250,7 +1250,7 @@ export const carrieresAleatoires = datasetDe<typeof tableDesCarrieresAleatoires>
 export function tableDeCarrieres(colonne: string | undefined, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
 }
-/** ADE I 40 l.9-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
+/** ADE I 40 l.9-23 ; MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
 export function substitutionsDe(tiree: string, sp: SpeciesData): string[] {
   return carrieresSousCatalogue.substitutionsDe(tiree, sp, catalogueDuProcessus());
 }

@@ -22,7 +22,7 @@ import { easeExposure, corruptionEaseSteps } from './corruption';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findSpellById } from '../data';
 import { durationClockMinutes } from './magic';
-import type { Combatant, ItemInstance } from './types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
@@ -111,9 +111,9 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 33)', () => {
 
   it('« −1 DR à tous les Tests pour attaquer avec elle » — passif d’arme conféré, lu par attackDRAdjust', () => {
     const c = wielder();
-    const before = attackDRAdjust(c.weapons[0], true);
+    const before = sommeDesModificateursDR(attackDRAdjust(c.weapons[0], true));
     applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, label: 'Défaut', defaultDurationRounds: 3 });
-    expect(attackDRAdjust(c.weapons[0], true)).toBe(before - 1);
+    expect(sommeDesModificateursDR(attackDRAdjust(c.weapons[0], true))).toBe(before - 1);
   });
 });
 

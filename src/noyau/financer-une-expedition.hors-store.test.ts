@@ -1,6 +1,6 @@
 /**
  * UNE EXPÉDITION FINANCÉE (Sponsoring an Expedition, MyEdO/game#5480 lot E-b) : la mise se choisit entre les bornes de
- * l'op, se paie de la bourse du héros, attend l'interlude suivant (`pendingOrders`, sauvegardé), puis s'y résout par
+ * l'op, se paie de la bourse du héros, attend la période suivante (`pendingOrders`, sauvegardé), puis s'y résout par
  * 1d100 + mise sur la table de l'op, le total au-delà de 100 lu sur la dernière rangée, la rangée payant ×2 ou ×10 la
  * mise. Lustria 88 l.70-87
  */
@@ -12,6 +12,7 @@ import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
+import { premierTour } from './tourDeCampagne/reglage';
 import { capterLesEntrees, type Banc } from './banc.testkit';
 import { faitDArgent, faitsDe } from '../engine/faits';
 
@@ -73,6 +74,13 @@ describe('Financer une expédition (Lustria 88 l.70-87)', () => {
       resoudre(finance(5), 95) - temoin,
       resoudre(finance(20), 90) - resoudre(finance(20), 1),
     ]).toEqual([0, 0, 5 * 480, 5 * 2400, 20 * 2400]);
+  });
+
+  it('au tour de campagne, se résout à l’ouverture de la période suivante, pas de la semaine suivante (Lustria 88 l.78)', () => {
+    const banc = finance(5);
+    banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 1) }));
+    const enAttente = [1, 2, 3].map(() => { resoudre(banc, 95); clore(banc); return banc.getState().pendingOrders.length; });
+    expect(enAttente).toEqual([1, 1, 0]);
   });
 
   it('l’expédition résolue ne reste pas en attente', () => {

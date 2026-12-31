@@ -9,7 +9,7 @@ from maille import Maille
 from mathutils import Matrix, Vector, noise
 
 BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT", "cheval": "CHEVAL", "cheval-de-selle": "CHEVAL_DE_SELLE",
-         "boeuf": "BOEUF", "cochon": "COCHON", "mouton": "MOUTON", "ours": "OURS", "poule": "POULE", "oie": "OIE"}
+         "boeuf": "BOEUF", "vache": "VACHE", "cochon": "COCHON", "mouton": "MOUTON", "ours": "OURS", "poule": "POULE", "oie": "OIE"}
 
 
 def lineaire(hexa):

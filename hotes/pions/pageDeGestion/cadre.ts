@@ -5,7 +5,7 @@ import { rondDuMenu } from '../../kit/ouverture';
 import type { EcranMonte } from '../../kit/gabarits';
 import { poserLEcran } from '../../kit/pose';
 import type { Gestion } from './tenue';
-import type { Consigne, Vue } from './vue';
+import type { Vue } from './vue';
 
 export interface Cadre {
   avis: string;
@@ -34,8 +34,6 @@ export function cadreDe(g: Gestion, v: Vue, suite?: () => void): Cadre {
     }),
   };
 }
-
-export const texteDeLaConsigne = ({ objectif, aide }: Consigne): string => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
 
 /** Une seule colonne : l'écran entier se défile. */
 export const surUneColonne = (): boolean => window.innerWidth < 900;

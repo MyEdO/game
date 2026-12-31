@@ -547,7 +547,7 @@ export function compterLaSurchauffe(c: Combatant, weapon: Weapon, round: number 
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
  *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
- *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266, l.294-296 ; ADE I 41 l.80 */
+ *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266, l.294-296 ; ADE I 41 l.82 */
 export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Weapon, log: EntreeDuJournal[], coup?: { cible: Combatant; res: Pick<AttackResult, 'hit' | 'munition'> }): DepenseDuTir {
   const { catalogue: cat, campaignNarratif, battle } = get();
   const resoudre = objetDuNarratif(campaignNarratif, cat);
@@ -559,7 +559,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   }
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = loadedAmmo(resoudre, tireur, weapon, cat);
-  // ADE I 41 l.80
+  // ADE I 41 l.82
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
   compterLaSurchauffe(tireur, weapon, battle?.round);

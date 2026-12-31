@@ -14,6 +14,7 @@ import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { runEnemyAI } from './combat/tourDeLIA';
+import { jouerPourLIA } from './cascade';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -254,6 +255,41 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'h')!) < 4 || st.battle!.turn !== 0);
     banc.abandonner();
     expect([banc.getState().pendingCascade, elanDe(vif('h')), vif('e').wounds.current]).toEqual([null, 0, 9]);
+  });
+});
+
+describe('se défendre d’une manœuvre opposée à l’Initiative (LDB 85 l.290 ; CRB 115 l.198)', () => {
+  const MAGICK = 'langue|magick';
+  /** L'ennemi `e` jette son regard sur `h`, aux Compétences `skills`. */
+  const regarder = (skills: Combatant['skills']) => {
+    bataille(porte(REGARD), 0);
+    vif('h').traits = [];
+    vif('h').skills = skills;
+    vif('e').traits = [porte(REGARD)];
+    poserLElan(vif('e'), 2);
+    banc.setState({ battle: { ...banc.getState().battle!, turn: 1 } });
+    deDeCombat(5);
+    jouerPourLIA(banc.getState, 'e', (a) => { a.armerLAttaque(REGARD.id); a.cliquerLaCase({ ...vif('h').pos! }, 'h', { confirm: true }); });
+    return garanti(etape('defenseDeManoeuvre'), 'h', 'défense');
+  };
+
+  it('un lanceur de sorts choisit entre l’Initiative et sa Langue (Magick)', () => {
+    const defense = regarder([{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }]);
+    expect([defense.voie, Object.keys(defense.voies ?? {}).length]).toEqual([MAGICK, 2]);
+    expect(defense.target).toBe(70);
+    const initiative = garanti(Object.keys(defense.voies!).find((v) => v !== MAGICK), 'h', 'voie');
+    banc.getState().jetRegler('cascade', 'voie', initiative, defense.id);
+    expect(etape('defenseDeManoeuvre')).toMatchObject({ voie: initiative, target: 1 });
+    banc.getState().jetRegler('cascade', 'voie', MAGICK, defense.id);
+    jeter(1);
+    expect(vif('h').wounds.current, 'la Langue (Magick) réussie l’emporte sur le regard').toBe(12);
+  });
+
+  it('qui ne lance pas de sorts n’a que l’Initiative', () => {
+    const defense = regarder([]);
+    expect([defense.voies, defense.target]).toEqual([undefined, 1]);
+    jeter(95);
+    expect(vif('h').wounds.current).toBe(9);
   });
 });
 

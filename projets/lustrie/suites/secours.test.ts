@@ -50,6 +50,7 @@ function finirLaConversation(j: JoueurDeSkeggi): number {
 describe('les secours de Skeggi', () => {
   it.each([
     ['pahuax', 'cast-away', 'willsen-reveil', false], ['ruines-de-la-rive', 'cast-away', 'willsen-reveil', true],
+    ['la-concession', 'swamp-town', 'anneliese-reveil', false], ['port-reaver', 'port-reaver', 'oda-reveil', true],
     ['quartier-des-marchands', 'taudis', 'asa-reveil', true],
   ])('un groupe à terre à %s se réveille à %s, dans la conversation %s, et en sort debout, guéri ; sans le sou : %s', (lieu, abri, dialogue, sansLeSou) => aTerre(lieu, sansLeSou, (j) => {
     const s = j.o.partie.etat;

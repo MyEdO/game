@@ -21,11 +21,11 @@ import { opsDuFlow } from './cibles';
 import type { CompositionDActivite } from './composition';
 import type { ChoixDuFlow } from './cibles';
 
-/** L'objet que compose l'Activité : son id, ses Atouts, un par prise, et son prix arrondi à la couronne d'or la plus proche. AA 85 l.52 */
+/** L'objet que compose l'Activité : son id, ses Atouts, un par prise, et son prix arrondi à la couronne d'or la plus proche. AA 85 l.54 */
 export interface ObjetCompose { id: string; atouts: ReturnType<typeof qualitesDArtisanat>['atouts']; prix: number }
 
 /** L'objet à composer que donne le Flow de `def` (op `giveTrapping`, `aComposer`) : la composition choisit l'objet et ses
- *  Atouts. AA 85 l.52 */
+ *  Atouts. AA 85 l.54 */
 export function objetAComposer(def: Pick<ActivityDef, 'flow'>): NonNullable<Extract<GameOp, { op: 'giveTrapping' }>['aComposer']> | undefined {
   return opsDuFlow(def).flatMap((o) => (o.op === 'giveTrapping' && o.aComposer ? [o.aComposer] : []))[0];
 }
@@ -36,7 +36,7 @@ export const objetsAuNoir = (aComposer: ReturnType<typeof objetAComposer>, cat: 
   (aComposer && 'foisSonPrix' in aComposer ? objetsIntrouvables(cat).map(({ id, label, priceBrass }) => ({ id, label, prix: priceBrass * aComposer.foisSonPrix })) : []);
 
 /** L'objet du commerce `ouvrage` à la Taille où il naît chez `h`, sous les `atouts` ; `undefined` hors du commerce.
- *  AA 85 l.52 ; LDB 60 l.11 ; ADE II 12 l.106 */
+ *  AA 85 l.54 ; LDB 60 l.11 ; ADE II 12 l.106 */
 export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdDeQualiteDArtisanat[], cat: Catalogue): ObjetCompose | undefined {
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);
@@ -48,7 +48,7 @@ export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdD
 const enCouronnes = (n: number): Money => ({ gold: n, silver: 0, brass: 0 });
 
 /** Refus de l'objet que compose `c` : objet à choisir (`conclue`), hors du commerce, plus cher que le plafond de
- *  l'Activité, ou que la bourse du preneur quand il se paie à sa remise. AA 85 l.52 ; DSLF 040 l.11 */
+ *  l'Activité, ou que la bourse du preneur quand il se paie à sa remise. AA 85 l.54 ; DSLF 040 l.11 */
 export function refusDeLObjetAComposer(h: Combatant, aComposer: NonNullable<ReturnType<typeof objetAComposer>>, c: CompositionDActivite, conclue: boolean, cat: Catalogue): RaisonDuRefus | null {
   if (c.ouvrage === undefined) return conclue ? { motif: 'choixAFaire', choix: 'ouvrage' } : null;
   if ('foisSonPrix' in aComposer) {

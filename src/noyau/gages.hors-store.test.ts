@@ -259,8 +259,9 @@ describe('la semaine des gages', () => {
     expect(avant - bourse(banc, 'b1')).toBe(promis);
     semaines(banc, 2);
     expect(avant - bourse(banc, 'b1')).toBe(3 * promis);
+    const duPot = () => bourse(banc, 'b1') + bourse(banc, 'm'), avantLeSecond = duPot();
     banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true, promis: 1 });
-    expect(avant - bourse(banc, 'b1')).toBe(3 * promis + hebdo(banc, 'n'));
+    expect(avantLeSecond - duPot()).toBe(hebdo(banc, 'n'));
   });
 
   it('`gages-taux-pct` à 50 : la moitié du barème', () => {

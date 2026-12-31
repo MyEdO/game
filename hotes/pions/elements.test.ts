@@ -228,10 +228,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(haut(() => page.afficher(lieu({ 'fenetre.titre': [{ ...titre, texte: 'Le port' }] }))), 'un autre lieu').toBe(0);
   });
 
-  it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
+  it('au lieu, les gestes de la page restent à l’écran (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { gestes: '<button data-page>Sortir</button>' } });
-    expect(racine.querySelector('.lieu-ouvert')!.textContent).toContain('Tenir la côte · Envoyez vos colons.');
+    page.afficher({ ...lieu(), auLieu: { gestes: '<button data-page>Sortir</button>' } });
     expect(racine.querySelector('.lieu-ouvert [data-page]')).not.toBeNull();
   });
 

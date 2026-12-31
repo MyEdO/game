@@ -148,8 +148,7 @@ export interface SceneEntity {
    *  s'ajoutent aux Traits du TYPE et modifient ce navire-ci (PA de coque, M, couvert…). Posées au spawn. */
   upgrades?: NavalTraitRef[];
   dialogueId?: { id: string };
-  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison
-   *  (ACE 93 l.60-62). */
+  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison (ACE 93 l.60-62). */
   amateur?: import('../../engine/types').Amateur;
   /** Apparence d'auteur (`EntityAppearance`). */
   appearance?: EntityAppearance;
@@ -206,6 +205,8 @@ export interface SceneEntity {
   usable?: { assise?: true; actions?: ActionAuthoree[] };
   /** DÉCOR : ses verrous d'auteur (`verrousDe`). LDB 09 l.166-176 */
   verrous?: Verrou[];
+  /** DÉCOR : l'établissement du lieu avec lequel il paraît et disparaît (`auxBatisDuLieu`). MyEdO/game#7026 */
+  batiAvec?: { id: IdDEtablissement };
   /** L'établissement du lieu que l'entité tient ou affiche (`PlaceService.id`) : sa porte quand il a une scène, ce qu'on y
    *  fait sinon (`consulter`). MyEdO/game#7827 */
   etablissement?: { id: IdDEtablissement };
@@ -380,8 +381,7 @@ export interface Scene {
   metresPerTile?: number;
   /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
   deplacement?: 'libre';
-  /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur'
-   *  (jour/nuit = horloge). Absent = extérieur. */
+  /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur' (jour/nuit = horloge). Absent = extérieur. */
   ambiance?: z.infer<typeof ambianceSchema>;
   /** Rectangle de cases où se joue la scène, contenu dans `dimensions` ; absent = toute la grille. La grille reste le
    *  monde bâti et rendu ; le jeu se borne à ce rectangle (`rectJouable`, `dansLaZoneJouable`). #4392 */

@@ -1,4 +1,5 @@
 /** Les côtés où tire un cavalier, au cap de sa monture, sous les deux cœurs. AA 67 l.25 */
+import { tirerEnPremier } from './tirRapide.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -181,9 +182,10 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     it('le joueur se voit refuser la cible hors des côtés permis', () => {
       attendre('groupe', ['S', 'N']);
       banc.setState({ pendingRoundStart: {} as never });
-      banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-S');
+      tirerEnPremier(banc.getState, cavalier.id, 'cible-S');
       expect(attaqueEnCours(banc.getState())).toBeNull();
       expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTirEnSelle' });
+      expect(banc.getState().preemptAiming, 'la visée reste armée').toBe(cavalier.id);
       banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-N');
       expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: 'cible-N', interrupt: true });
     });

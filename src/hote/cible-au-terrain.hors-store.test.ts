@@ -1,8 +1,13 @@
-/** La fenêtre dont le geste est de désigner une cible sur le terrain dit cette consigne et laisse jouer sur le plateau. MyEdO/game#7801 */
+/** La fenêtre dont le geste est de désigner une cible sur le terrain dit cette consigne et laisse jouer sur le plateau ; ses issues sans titre. MyEdO/game#7801 ; MyEdO/game#7026 */
 import { expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { MELEE, poser } from '../noyau/combatDeTest.testkit';
+import { runFlow } from '../noyau/effets/effets';
+import { t } from '../i18n';
+import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat, seJoueAuTerrain } from './fenetreDeCombat';
@@ -20,4 +25,15 @@ it('l’Enchaînement ne montre que sa consigne et le geste qui l’arrête', ()
   expect(vue['fenetre.corps'].map((e) => e.type === 'ligne' && e.texte)).toEqual([consigneDeLaCarte(s)]);
   expect(vue['fenetre.gestes'].map((g) => 'jeu' in g && 'type' in g.jeu && g.jeu.type)).toEqual([NOM_DE_VERBE.fenetreFermer]);
   expect(seJoueAuTerrain(s, zones)).toBe(true);
+});
+
+it('une issue sans titre ne se dit un échec que si elle en est un', () => {
+  const banc = ouvrirLeBanc({ etat: { party: groupeDeScenario(idsDeTest, 'soldat') } });
+  runFlow(banc.getState, banc.setState, { kind: 'test', test: { characteristic: 'force', difficulty: 'intermediaire', label: 'Force' }, reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'setFlag', flag: 'rate' } } });
+  const s = banc.getState(), p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre = fenetreADessiner(s)!;
+  const zones = zonesDeLEcran(s, p, fenetre, null, null, []);
+  const enjeux = (['regle', 'reussite', 'echec', 'echecCritique'] as const).map((genre) => ({ genre, titre: '', effet: genre }));
+  const aUnPoste = { ...zones, 'fenetre.corps': zones['fenetre.corps'].map((e) => (e.type === 'jet' ? { ...e, poste: { nom: 'Au bois', enjeux } } : e)) };
+  const enjeu = fenetreDuCombat(s, p, fenetre, aUnPoste)['fenetre.corps'].find((e) => e.id === 'enjeu');
+  expect(enjeu?.type === 'entite' && enjeu.elements.map((e) => e.type === 'puce' && e.libelle)).toEqual(['', t('ecran.jet.reussite'), t('ecran.jet.echec'), t('ecran.jet.echec')]);
 });

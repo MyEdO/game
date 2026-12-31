@@ -39,7 +39,7 @@ describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent 
   });
 });
 
-describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.149-168)', () => {
+describe('size — modèle de Taille (LDB 85 l.342-344 ; LDB 14 l.116-129)', () => {
   it('ordonne les 7 catégories 0..6', () => {
     expect(SIZE_ORDER.minuscule).toBe(0);
     expect(SIZE_ORDER.moyenne).toBe(3);

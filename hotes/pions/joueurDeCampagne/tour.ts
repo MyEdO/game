@@ -110,8 +110,8 @@ const suivreLaSemaine = (seance: Seance): boolean => {
   if (!seance.semaine && etat(seance).interlude && !seance.visite) ouvrirLaSemaine(seance);
   if (!seance.semaine?.page.lancee() || !seance.semaine.page.avancer((c) => poserLeCoup(seance, c), seance.panneau)) return false;
   seance.semaine = null;
-  // Une semaine de repos se lit avant les journées qui la suivent.
-  seance.bilanDu = !aLaSemaine(seance);
+  // Une semaine passée sur place se lit avant les jours qui la suivent.
+  seance.bilanDu = auJourLeJour(seance) || !aLaSemaine(seance);
   if (seance.bilanDu) return false;
   if (seance.tableEnLigne) ordonner(seance, seance.tableEnLigne);
   else if (etat(seance).reglageDuTour?.depuisLeCamp) calculer(seance, () => jouerLeTour(seance));
@@ -142,12 +142,13 @@ const suivreLeTour = (seance: Seance) => {
     else commencerLaSemaine(seance);
   } else seance.bilanDu ||= tourDeCampagne!.numero !== seance.tourVecu;
 };
-/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti. MyEdO/game#7967 ; MyEdO/game#8024 */
+/** Le groupe s'arrête à un lieu : le bilan des jours qu'il a passés dehors (`estUnVoyage`) attend d'être lu, sans route au lieu d'où il est parti ; une course plus brève n'en laisse aucune. MyEdO/game#7967 ; MyEdO/game#8024 */
 const cloreLaRoute = (seance: Seance) => {
   const { routeDepuis } = seance, lieu = seance.joueur.lieu();
   if (!routeDepuis || !lieu || etat(seance).travelPlan) return;
-  if (estUnVoyage(etat(seance), routeDepuis)) seance.bilanDu = true;
-  if (lieu === routeDepuis.lieu && !etat(seance).preparation) seance.routeDepuis = null;
+  const voyage = estUnVoyage(etat(seance), routeDepuis);
+  if (voyage) seance.bilanDu = true;
+  if ((!voyage || lieu === routeDepuis.lieu) && !etat(seance).preparation) seance.routeDepuis = null;
 };
 /** Joue la première affaire du tour en attente : une rencontre aux dés du monde ou, le groupe s'y battant, dans l'écran
  *  de combat, qui en rend l'issue au monde ; ou la visite de site que la page ouvre. MyEdO/game#7024 */

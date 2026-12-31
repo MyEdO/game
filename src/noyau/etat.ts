@@ -12,8 +12,9 @@ import type { PlayerText } from '../i18n/playerText';
 import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { TenueDeLaReserve } from '../engine/magic';
-import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
-import type { IssuesDesCamps } from '../engine/combat';
+import type { CauseDuDeces, Combatant, ItemInstance, Weapon } from '../engine/types';
+import type { AttackResult, IssuesDesCamps } from '../engine/combat';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -37,7 +38,7 @@ import type {
   PartDeZone,
   Teleportation,
 } from './monde/zones';
-import type { InterludeState, BankDeposit } from './interlude/etat';
+import type { InterludeState, BankDeposit, PeriodeEntreDeuxAventures } from './interlude/etat';
 import type { Favor } from '../engine/favor';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import type { VieDeChef } from '../engine/vieDeChef';
@@ -221,6 +222,13 @@ export interface ScenarioEnBataille {
   renforce?: CampDeLaRencontre;
 }
 
+/** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */
+export interface TirRetenu { arme: Weapon; res: AttackResult; victimeId: string; passe: LaissezPasser }
+
+/** Un participant au Tir rapide du Round : son rang venu (`auRang`), sa `cible`, puis son tir, `parti` tant qu'il se joue, ou
+ *  jeté et retenu. LDB 11 l.103 */
+export interface TireurRapide { id: string; auRang?: true; cible?: string; tir?: 'parti' | TirRetenu }
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -300,9 +308,9 @@ export interface BattleState {
    *  sa seule garde, `maybeRunEnemyTurn` son seul point de reprise (`combat/passageDuTour.ts`). Porté par `battle` : il naît
    *  et meurt avec le combat. */
   tourEnCours?: TourEnCours;
-  /** La boucle des Tirs rapides de l'IA en cours (`runPreemptShots`, repris par `reprendreLesTirsRapides`) : les tireurs déjà
-   *  passés, le dernier étant celui qui tire. LDB 11 l.97-103 ; LDB 17 l.29-32 */
-  tirsRapides?: string[];
+  /** Les participants au Tir rapide du Round, déclarés à la pause (`debutDuRound.viser`) et par l'IA au lancement, qui n'ont
+   *  pas fini leur tir (`runPreemptShots`, repris par `reprendreLesTirsRapides`). LDB 11 l.97-103 ; LDB 17 l.29-32 */
+  tirsRapides?: TireurRapide[];
   /** Les Actions de plus déjà prises ce Tour (`prendreLActionDePlus`). ADE II 21 l.236 */
   actionsDePlus?: number;
   /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 84 l.37 */
@@ -724,12 +732,12 @@ export interface Compagnie {
    *  (`EtatDeJeu.faitsDuTour`), et `visitee` une fois sa visite finie, posée à son départ (`revelerEtPartir`), marquée par la
    *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution ; le grief qui l'a levée
    *  (`grief`) : l'uid de l'objet (`objet`) et son foyer, le lieu de sa levée (`site`), posé par sa levée
-   *  (`leverLesReponses`), jamais retiré ; la minute de jeu depuis laquelle elle ne tient rien
+   *  (`leverLesReponses`), jamais retiré ; le lieu qu'elle vient prendre et son foyer (`pretention`), posés par sa levée (`leverLesPretendants`), jamais retirés ; la minute de jeu depuis laquelle elle ne tient rien
    *  (`libreDepuis`), posée à la clôture du tour qui la trouve sans tenue, retirée à celle qui la trouve tenant
    *  (`daterLesCompagniesLibres`) ; le repaire d'un héros dont elle est une équipe, et le poste d'où viennent ses hommes
    *  (`equipe`), posés par sa levée (`noyau/equipes.ts`), jamais retirés. MyEdO/game#7728, MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7022,
    *  MyEdO/game#7224 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string; site: IdDeLieu }; libreDepuis?: number; equipe?: RefDeLieu & { poste: string } };
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string; site: IdDeLieu }; pretention?: { lieu: IdDeLieu; site: IdDeLieu }; libreDepuis?: number; equipe?: RefDeLieu & { poste: string } };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par la paie (`payerLeTravail`) ; `depuis` : la
    *  première semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `quitterLeTravail`.
@@ -747,6 +755,12 @@ export interface Compagnie {
    *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
+  /** Absent : aucun lieu perdu. Les lieux qu'elle tenait en personne et qu'on lui a pris de force (`passerAuPreneur`), qu'elle peut reprendre en son nom
+   *  (`preneurDuLieu`) ; chacun en sort quand il change encore de tenant (`apresLeChangement`). MyEdO/game#7026 */
+  readonly lieuxPerdus?: readonly IdDeLieu[];
+  /** Absent : les travaux de son lieu n'ont rappelé personne. Les hommes qu'une garde a tirés de chaque travail (`mettreSurPied`), et qui y retournent
+   *  avec elle (`rendreLaGarde`). MyEdO/game#7026 */
+  readonly travaux?: Readonly<Record<string, EffectifDuLieu>>;
   /** Absent : la compagnie n'assiège pas la place de sa position. La minute où elle a mis le siège : posée à son entrée ou à la clôture du tour
    *  (`noyau/siege.ts`), retirée par `avecLaPosition` ou à la clôture qui ne la trouve plus devant une garde à combattre. AA 21 l.261 ; MyEdO/game#7708 */
   readonly assiege?: number;
@@ -1055,7 +1069,7 @@ export interface EtatDeJeu {
   exclusifsTenus: string[];
   /** Les personnages nommés du bestiaire (`nommesPlaces`) qu'aucun héros placé ne porte ici et qui ne s'offrent plus : ceux
    *  d'une autre bande du monde d'où vient cette partie (`partieDerivee`), et les morts d'une compagnie sortie de l'état
-   *  (`retirerLaCompagnie`). MyEdO/game#5325 */
+   *  (`retirerLaCompagnie`) ; et les personnages prêts de la campagne (`Combatant.personnage`) morts. MyEdO/game#5325 ; MyEdO/game#7026 */
   personnagesTenus: string[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
@@ -1240,8 +1254,8 @@ export interface EtatDeJeu {
   // (Psychologie de combat : cascade de Round, cf. openRoundStartPsych/openRoundEndCascade.)
   /** Modale d'ordre de Round en attente (Chance, 3e usage : pré-emption d'initiative). */
   pendingRoundStart: { round: number; readyBySeat?: Record<number, boolean> } | null;
-  /** Tir rapide (LDB 10) : id du héros dont la visée d'interruption est ARMÉE pendant la pause (badge de la
-   *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
+  /** Tir rapide (LDB 11 l.103) : le tireur dont le rang est venu et qui choisit sa cible, `pendingRoundStart` posé — le
+   *  prochain clic sur un adversaire (carte OU frise) la lui donne (`declencherLeTirPreventif`). `null` = aucune. */
   preemptAiming: string | null;
   /** Sauvetage par le Destin en attente, TÊTE de sa file (LDB 17 l.29-32) ; avant les Dégâts, la touche suspendue que sa
    *  reprise rejoue, coup ou Projectile magique (CRB 025 l.25 ; CRB 070 l.31). Posé par `ouvrirLaFenetreDuDestin`. */
@@ -1278,12 +1292,14 @@ export interface EtatDeJeu {
   }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
+  /** La période entre deux aventures en cours (`noyau/interlude/periode.ts`). MyEdO/game#7026 */
+  entreDeuxAventures: PeriodeEntreDeuxAventures | null;
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'article commandé (`articleACommander`, LDB 23 l.180 ; ADE3 69 l.13), l'expédition financée et sa mise en CO
-   *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 21 l.111), ou commandé, son
+   *  (Lustria 88 l.76-78), `suivi` : la compagnie qui la mène, sa bourse avant la mise en sous de cuivre et, rentrée, la valeur de ses trouvailles (MyEdO/game#7026), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 21 l.111), ou commandé, son
    *  produit fini encore à jeter (`commande`, ADE II 21 l.83, l.102) ; `aSolder` : les Activités qu'une commande passée au comptoir doit encore (MyEdO/game#7875) ; l'effet différé que porte le héros, sous le libellé
    *  de son lot, sauf si `cancelFlag` est posé (MyEdO/game#7489). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string; aSolder?: number } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage; aSolder?: number } | { genre: 'differe'; heroId: string; flow: Flow; label: string; cancelFlag?: string })[];
+  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string; aSolder?: number } | { genre: 'expedition'; heroId: string; table: string; mise: number; suivi?: { compagnie: { id: string; nom: string }; avant: number; trouvailles?: number } } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage; aSolder?: number } | { genre: 'differe'; heroId: string; flow: Flow; label: string; cancelFlag?: string })[];
   /** Système de Faveurs (LDB 23 l.137-149, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
@@ -1325,23 +1341,26 @@ export interface EtatDeJeu {
    *  prennent (`noyau/etatsDesLieux.ts`). Lustria 86 l.40 ; MyEdO/game#5480 */
   fretDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/cargo').CargoLot[]>;
   /** L'échange de ravitaillement des lieux de la carte, par id de lieu, signé : les imports (+) et les ventes (−) de
-   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de l'interlude
-   *  suivant (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
+   *  l'op `echangerDuRavitaillement`, que `ravitaillementDuLieu` additionne ; purgé à l'ouverture de la période
+   *  suivante (`purgeAdventureEffects`). Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
   ravitaillementEchange: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Les mécènes des colonies, par id de lieu : la Faveur due au mécène (op `faveurAcquise` à `mecene`), effacée quand elle
    *  est rompue (`breakFavor`). Lustria 86 l.38 ; MyEdO/game#5480 */
   mecenes: Record<import('../lib/idDeLieu').IdDeLieu, import('../engine/factions').MeceneDuLieu>;
   /** Les ruines annoncées des colonies, par id de lieu : posées par l'op `annoncerLaRuine`, elles tombent à l'ouverture
-   *  du prochain interlude (`tomberLesRuines`), où qu'il se tienne, à moins qu'un Effet `leverLaRuine` ne les lève.
+   *  de la période suivante (`tomberLesRuines`), où que se tienne son interlude, à moins qu'un Effet `leverLaRuine` ne les lève.
    *  Lustria 87 l.15 ; MyEdO/game#5480 */
   ruinesAnnoncees: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les blocus des ports, par id de lieu : posés par l'op `bloquerLePort`, ils refusent l'appareillage depuis ce lieu et
-   *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
+   *  la Condition `blocus` ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
-   *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
+   *  (`auTraitDuLieu`) ; purgés à l'ouverture de la période suivante (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les régions que Morrslieb a corrompues, par id de région : la nature de leur corruption, un phénomène arcanique
+   *  (`noyau/corruptionDesRegions.ts`). VDM 85 l.29-31 ; MyEdO/game#8084 */
+  regionsCorrompues: Partial<Record<import('../lib/idDeLieu').IdDeRegion, Id<'phenomeneArcanique'>>>;
   /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
    *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
@@ -1469,6 +1488,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     ruinesAnnoncees: {},
     blocus: {},
     guetRenforce: {},
+    regionsCorrompues: {},
     postesDesLieux: {},
     villes: {},
     tresors: {},
@@ -1562,6 +1582,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     critiquesSuspendus: [],
     campaignSceneId: null,
     interlude: null,
+    entreDeuxAventures: null,
     bank: [],
     favors: [],
     massBattle: null,

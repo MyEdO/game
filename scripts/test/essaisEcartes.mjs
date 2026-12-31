@@ -17,11 +17,10 @@ export const SUJETS = Object.freeze({
   'src/compendium-field-editability-guard.test.ts': [...FORMULAIRE, 'src/hote/compendium', 'src/compendiumJoue'],
   'src/scene-field-editability-guard.test.ts': [...EDITEUR, 'src/scene-field'],
   'src/eslint-ordre-total-et-purete.test.ts': ['scripts/guards/', 'oxlint', 'src/eslint-ordre'],
-  'src/hote/signalement.hors-store.test.ts': ['src/hote/signalement', 'scripts/recette/'],
+  'scripts/recette/signalement.test.ts': ['src/hote/signalement', 'scripts/recette/'],
   'hotes/godot/asset/element.hors-store.test.ts': ['hotes/godot/asset/', 'scripts/personnage-3d/'],
   'hotes/godot/asset/tenue.hors-store.test.ts': ['hotes/godot/asset/', 'src/data/presets-de-personnage', 'src/data/schemas/', 'scripts/personnage-3d/'],
   'hotes/texte/serveur.hors-store.test.ts': ['hotes/texte/', 'scripts/hote-texte'],
-  'scripts/personnage-3d/base/sources.test.ts': ['scripts/personnage-3d/', 'hotes/godot/asset/'],
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 
@@ -31,8 +30,7 @@ export const TEMOINS = Object.freeze([
   'projets/atelier-pnj/suites/rencontre.test.ts',
   'projets/chroniques/suites/page.test.ts',
   'projets/chroniques/suites/recette.test.ts',
-  'projets/lustrie/suites/accueil.test.ts',
-  'projets/lustrie/suites/cycle.test.ts',
+  'projets/lustrie/suites/skeggi-page.test.ts',
   'projets/malepierre/suites/page.test.ts',
   'projets/malepierre/suites/recette.test.ts',
   'projets/ubersreik/suites/recette.test.ts',

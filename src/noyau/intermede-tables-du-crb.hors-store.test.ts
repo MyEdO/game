@@ -34,7 +34,7 @@ import { applyEffects } from './effets/effets';
 import { depenserDesActivites } from './opsDIntermede';
 import { clore } from './interlude.testkit';
 import { tableDIntermede, evenementDuJet, modificateursDe } from './verdictsDInterlude/tirage';
-import { coutDeLActivite, offreDe } from './verdictsDInterlude/offre';
+import { coutDeLActivite, offreDe, activitesDeLEntree } from './verdictsDInterlude/offre';
 import { standingDesRevenus, revenusDeLaPeriode } from './verdictsDInterlude/revenus';
 import { modificateursDeLActivite } from './verdictsDInterlude/periode';
 import { pctDuTuteur } from './verdictsDInterlude/tuteur';
@@ -323,7 +323,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const o = opDe(r, 'coutDActivite')!;
     const def = activityById(o.activites![0])!;
     const { s } = unHeros5e(r);
-    expect(coutDeLActivite(s(), 'A', def)).toBe(Math.max(0, (def.endeavours ?? 1) + o.delta));
+    expect(coutDeLActivite(s(), 'A', def)).toBe(Math.max(0, activitesDeLEntree(def, s().party[0], s().catalogue) + o.delta));
   });
 
   it('Activité offerte : sans dépense d’Activité, l’offre consommée au premier usage (CRB 047 l.45)', () => {
@@ -336,7 +336,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     depenserDesActivites(banc.getState, banc.setState, 'A', def);
     expect(s().interlude!.perHero.A.left).toBe(left);
     expect(offreDe(s(), 'A', offerte)).toBe(-1);
-    expect(coutDeLActivite(s(), 'A', def)).toBe(def.endeavours ?? 1);
+    expect(coutDeLActivite(s(), 'A', def)).toBe(activitesDeLEntree(def, s().party[0], s().catalogue));
   });
 
   it('la suite d’un lot qu’un dé interrompt garde la rangée source de ses modificateurs (#2689)', () => {

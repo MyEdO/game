@@ -1,7 +1,7 @@
 /**
  * LA CONDITION D'ENTRÉE D'UN NIVEAU : un accès réservé (`careerLevels.when`) aux sorts connus (Condition `sorts`), jugé quand le
  * héros y monte ou y entre pour la première fois, dans sa carrière ou une autre, alternatif compris, par le geste, la vue et le plan. Carrières, sorts et héros DÉCLARÉS par la suite.
- * High Elf Player's Guide 35 l.15-19 ; #7492
+ * HEPG 35 l.15-19 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

@@ -24,8 +24,8 @@ import {
 import { hommesDeMain, pretsAuCombat } from './semaineDeScene';
 
 /** `route` : le bilan est celui d'une route, son titre, ses jours, le nom de la bourse à son départ et ce qu'il y a rencontré ; `mots` : comment se nomment, quand ce
- *  n'est pas la semaine d'une bande dans sa cité, le temps passé, la bourse à son début et les nouvelles des autres. */
-export interface VueDuBilan { bilan: BilanDeLaSemaine; route?: BilanDeLaRoute; mots?: Partial<Record<'titre' | 'lundi' | 'ailleurs', string>>; journal: OutilDeScene; suite: OutilDeScene; refus: string | null }
+ *  n'est pas la semaine d'une bande dans sa cité, le temps passé, la bourse à son début, ce que le groupe tient et les nouvelles des autres. */
+export interface VueDuBilan { bilan: BilanDeLaSemaine; route?: BilanDeLaRoute; mots?: Partial<Record<'titre' | 'lundi' | 'ailleurs' | 'quartiers', string>>; journal: OutilDeScene; suite: OutilDeScene; refus: string | null }
 
 const MOTS = {
   titre: 'La semaine a passé', route: 'En chemin', lieutenants: 'Vos lieutenants', bande: 'Votre bande', voyageurs: 'Comment vous arrivez', hommes: 'Vos hommes de main', betes: 'Vos bêtes', calme: 'Rien à signaler.', quartiers: 'Vos quartiers', comptes: 'Vos comptes', lundi: 'En bourse lundi', reste: 'Il vous reste', ailleurs: 'Ailleurs dans la cité', auLoin: 'Pendant ce temps', blessures: 'Blessures', depenser: 'Dépenser', px: 'PX',
@@ -56,7 +56,7 @@ export function bilanDeScene({ bilan, route, mots, journal, suite, refus }: VueD
       ...comptes.lignes.map(({ nom, montant, signe, depense }) => ({ nom, montant, signe, ton: depense ? 'depense' as const : 'recette' as const })),
       { nom: MOTS.reste, montant: comptes.reste, ton: 'reste' },
     ])}${
-      quartiers.length ? `<h3>${MOTS.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
+      quartiers.length ? `<h3>${dits.quartiers}</h3>${quartiers.map((q) => ligneDeScene({ nom: q.nom, precision: q.lignes.join(' · ') })).join('')}` : ''}${
       ailleurs.length ? `<h3>${route ? MOTS.auLoin : dits.ailleurs}</h3>${pastillesDeScene(ailleurs, d)}` : ''}` }, d)}
       <div class="gs-pret">${pretsAuCombat(prets, membres) ? `<p>${esc(pretsAuCombat(prets, membres))}</p>` : ''}${appelDeScene(suite)}</div></div>`,
   });

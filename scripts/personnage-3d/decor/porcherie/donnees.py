@@ -1,12 +1,12 @@
 """Données de la Fosse aux Cochons d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.119-126 : les déchets de la ville vendus aux porchers (`potence-a-seau`, `cuve-d-eaux-grasses`,
+D'après le BIU 12 l.75-82 : les déchets de la ville vendus aux porchers (`potence-a-seau`, `cuve-d-eaux-grasses`,
 `tas-d-epluchures`), la viande de porc de Fünke (`porcs-a-la-perche`). Ce que toute cour de bêtes partage : `auge`,
 `meule-de-foin`, `tas-foin`, `tas-de-fumier`."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.119-126",)
+REFERENCES = ("BIU 12 l.75-82",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

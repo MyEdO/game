@@ -82,7 +82,7 @@ export function resolveVolley(
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
   return piecesServies(firingShip, postes, crew, opts.merScale, cat).map((piece) => {
-    const gunDR = dr + attackDRAdjust(piece.weapon, success, cat) + sommeDesModificateursDR(lignesDuService(piece.weapon, cat).map(ligneAuDR)); // LDB 62 l.286, l.321
+    const gunDR = dr + sommeDesModificateursDR([...attackDRAdjust(piece.weapon, success, cat), ...lignesDuService(piece.weapon, cat).map(ligneAuDR)]); // LDB 62 l.286, l.321
     return { ...piece, issue: issueAgregee(gunDR, success), reload: piece.weapon.reload ?? 0 };
   });
 }

@@ -547,7 +547,7 @@ const meilleurCoup = (c: Combatant, foe: Combatant, cat: Catalogue, { sorte, nu 
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert la force que des ops donnent ou ôtent (`forceEnCombat`) et la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops` ; `lancer` : les DR que lisent ses échelles, l'auteur
- *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. */
+ *  et l'autre combattant, clonés eux aussi, les Rounds de l'effet, le lieu touché et les pions de l'État qui les joue. L'horloge de la copie part de 0. */
 export function cloneSousLesOps(
   c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   { auteur, victime, rounds, location = 'corps', ...drs }: DrsDesOps & { formeChoisie?: string; auteur?: Combatant; victime?: Combatant; rounds?: number; location?: HitLocation; sourceSpellId?: string; stacks?: number; objet?: string } = {},
@@ -557,7 +557,7 @@ export function cloneSousLesOps(
   const autre = (x: Combatant | undefined): Combatant | undefined => (x && x.id !== c.id ? structuredClone(x) : x && clone);
   const caster = autre(auteur) ?? clone;
   const des = new Map<string, number>();
-  const ctx = { idNeuf: fabriqueLocale('simulation'), caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
+  const ctx = { idNeuf: fabriqueLocale('simulation'), now: 0, caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
   for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }
@@ -585,11 +585,11 @@ function forceDeLIncantation(c: Combatant, juge: string | undefined, cat: Catalo
     const facile = faciles.get(sort.domain?.id);
     if (!facile || (sort.cn ?? 0) < (facile.cn ?? 0)) faciles.set(sort.domain?.id, sort);
   }
-  const chances = [...faciles.values()].map((sort) => {
+  const chances = [...faciles.values()].map((sort) => uneFoisParFiche(c, ['incantation', sort.id], cat, () => {
     const lance = castLandProbability(c, sort, { env: {} }, cat);
     const skill = sort.cn ? focalisationTestee(c, sort, cat) : null;
     return skill ? (lance + chanceDuTest({ skill }, c, c, 'intermediaire', cat)) / 2 : lance;
-  });
+  }));
   return chances.length ? FORCE_DUNE_INCANTATION_ACQUISE * chances.reduce((n, p) => n + p, 0) / chances.length : 0;
 }
 

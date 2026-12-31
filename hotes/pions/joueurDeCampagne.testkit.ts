@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { ouvrirAuDepartRetenu } from '../../src/hote/departsRetenus.testkit';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
@@ -37,6 +37,14 @@ export const SUITES: readonly string[] = [
   '.vue .gs-fenetre footer [data-jeu]:enabled', '[data-fouille-lue]', '.vue [data-jeu*="fenetreFermer"]:enabled',
 ];
 
+/** La vie d'une page de l'essai en cours, qui finit avec lui : ses écoutes au document retiendraient la page, et sa partie, d'un essai
+ *  au suivant. #8108 */
+export const vieDeLEssai = (): AbortSignal => {
+  const vie = new AbortController();
+  onTestFinished(() => vie.abort());
+  return vie.signal;
+};
+
 /** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
  *  composer. #7589 */
 export function recruterUnPretire(page: HTMLElement): void {
@@ -63,7 +71,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
     $(sel)!.click();
     expect($('.joueur-de-campagne :is(.refus, .gs-refus)')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage, () => 1);
+  demarrer(page, stockage, () => 1, undefined, vieDeLEssai());
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
@@ -174,7 +182,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      jeu.demarrer(page, stockageEnMemoire(), () => 1);
+      jeu.demarrer(page, stockageEnMemoire(), () => 1, undefined, vieDeLEssai());
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('.gs-fondation .gs-devise')?.textContent).toContain(depart);
@@ -240,7 +248,7 @@ export function pageDeLaFaction({ demarrer, jeu, partie }: PageDUnJeu & { jeu: J
   const racine = document.createElement('main');
   racine.dataset.theme = 'campagne';
   document.body.replaceChildren(racine);
-  demarrer(racine, stockage, graine);
+  demarrer(racine, stockage, graine, undefined, vieDeLEssai());
   quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(sel)];

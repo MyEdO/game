@@ -68,7 +68,7 @@ describe('Interlude — flux start/end', () => {
       expect(st.left).toBe(Math.max(0, 2 - perteDe(ev)));
       // Le journal désigne la rangée tirée pour le héros.
       const nom = nomDe(banc.getState().party.find((h) => h.id === heroId)!);
-      expect(banc.getState().journal).toContainEqual(entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom }));
+      expect(banc.getState().journal).toContainEqual(entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom, heros: heroId }));
     }
   });
 

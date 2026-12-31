@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pile-de-bois-d-oeuvre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "tasseau",
+      "palette": "accent",
+      "matiere": "prop--bois-chene"
+    }
+  ],
+  "glb": {
+    "sha256": "81006efce03b10245d400972d6822772bd0fe5e4b4b10f54c0efc2ba6c2255d2",
+    "octets": 77284
+  }
+}
