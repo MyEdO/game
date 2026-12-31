@@ -73,7 +73,7 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
 /** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesSortants`), et les retraités quand un
  *  compagnon resté est encore en action, ou quand tous partent. Joué au constat du groupe
  *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 ;
- *  LDB 05 l.800 */
+ *  LDB 06 l.482 */
 export function laisserPartirLesSortants(get: Get, set: Set): void {
   if (rencontreEngagee(get()) || get().pendingCascade) return;
   if ((horsDAction(get().party) && attendreUnAbsent(get)) || groupeNonViable(get)) return;
@@ -104,7 +104,7 @@ const enVisite = (s: Jeu): boolean => {
 };
 
 /** `h` est-il perdu pour le groupe quand le temps passe : mort, damné, ou évanoui à 0 Blessure que la privation empêche de se
- *  réveiller (`refusDeRecuperation`). LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743 */
+ *  réveiller (`refusDeRecuperation`). LDB 17 l.31 ; LDB 18 l.336 ; MyEdO/game#7743 */
 const perduSansReveil = (h: Combatant, cat: Catalogue): boolean =>
   !!h.dead || !!h.damned || (h.wounds.current <= 0 && isOutOfAction(h, cat) && refusDeRecuperation(h, cat) === 'prive');
 
@@ -114,16 +114,18 @@ const horsDAction = (heros: readonly Combatant[]): boolean => heros.every((h) =>
 /**
  * LE PILOTE IMMÉDIAT ALLÉ AU BOUT A-T-IL ÉTÉ INTERROMPU ? (`runCascadeImmediate`, `piloterDepuisLeCurseur`) — pendant de
  * `dispatchCascadeDone`, qui constate au slot déjà rendu. Vrai = la séquence n'a PAS de dénouement à enchaîner : un slot
- * actif a changé, ou le groupe est anéanti. Un combat ouvert en vol a déjà arrêté le pilote ; un combat ouvert À
- * L'ENTRÉE n'est pas une interruption : la séquence qu'il a pilotée en bataille se dénoue (#5647).
+ * actif a changé, ou le groupe s'est anéanti depuis l'entrée (`aneantiALEntree` : il l'était déjà, la levée d'une recrue
+ * de secours va au bout). Un combat ouvert en vol a déjà arrêté le pilote ; un combat ouvert À L'ENTRÉE n'est pas une
+ * interruption : la séquence qu'il a pilotée en bataille se dénoue (#5647).
  * Hors combat, le pilote à contexte parque sa séquence dès qu'un applier ouvre ou étend celle du slot.
  * La garde du slot reste pour le pilote sans contexte : la clôture de ce qui est au slot prend la suite.
  * Sous un slot vivant, la défaite se constate à sa clôture (`dispatchCascadeDone`) : une purge ici
  * laisserait sa réconciliation le ressusciter sous l'écran de défaite.
  */
-export function piloteInterrompu(get: Get, set: Set, slotALEntree: PendingCascade | null): boolean {
+export function piloteInterrompu(get: Get, set: Set, slotALEntree: PendingCascade | null, aneantiALEntree: boolean): boolean {
   const slot = get().pendingCascade;
   if (slot && slot !== slotALEntree) return true;
+  if (aneantiALEntree) return false;
   if (slot) return groupeNonViable(get);
   return checkPartyWiped(get, set);
 }

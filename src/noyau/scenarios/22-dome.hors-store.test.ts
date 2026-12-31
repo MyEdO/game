@@ -25,7 +25,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
- * DÔME (`LDB 47 l.410`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
+ * DÔME (`LDB 47 l.408`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
  * son Indice en donnée) pose l'aura, et c'est le vrai chemin de touche (`applyAttackResult`) qui décide.
  * Un TIR venu du dehors ouvre la sauvegarde ; le MÊME coup en MÊLÉE n'en ouvre aucune.
  */
@@ -48,7 +48,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   const b = banc.getState().battle!;
   const sorciere = b.combatants.find((c) => c.id === 'sorciere')!;
   const protegee = b.combatants.find((c) => c.id === 'protegee')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   // Le Dôme est lancé par le VRAI chemin (`applyCast`) : c'est lui qui résout la ZdE de la ligne
   // « Cible » et la confie aux ops. Rien n'est recopié ici, ni zone ni Indice.
   const dome = findSpellById('dome')!;
@@ -57,7 +57,7 @@ function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combat
   return { sorciere, protegee, archer: enemies[0], orc: enemies[1] };
 }
 
-describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.410)', () => {
+describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
   beforeEach(() => { seedBattleRng(1); });
 
   it('le sort pose une aura dont l’Indice vient de la DONNÉE, et sa ZdE est un DIAMÈTRE (LDB 47 l.28)', () => {

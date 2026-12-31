@@ -47,10 +47,10 @@ function setup() {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   // Éloigne tous les ennemis pour libérer la grille autour du héros (couloir y=10 libre).
   let i = 0;
-  for (const e of b.combatants.filter((c) => c.kind === 'ennemi')) e.pos = { x: 20 + i++, y: 20 };
+  for (const e of b.combatants.filter((c) => c.camp === 'ennemis')) e.pos = { x: 20 + i++, y: 20 };
   H.pos = { x: 6, y: 10 };
   const turn = b.order.indexOf(H.id);
   banc.setState({ battle: { ...b, turn, action: null, acted: false, movementUsed: 0, movedPreAction: false } });
@@ -95,7 +95,7 @@ describe('clic-sol implicite — tap 1 aperçu, tap 2 déplace', () => {
     const { H } = setup();
     const st0 = banc.getState();
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
-    const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = st0.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: h.pos!.x + 1, y: h.pos!.y };
     h.engagedWith = [e.id]; e.engagedWith = [h.id];
     const at = { ...h.pos! };
@@ -156,7 +156,7 @@ describe('Course implicite — zone au-delà de la Marche, jet au commit (LDB 15
     expect(st.pendingCascade).toBeNull();
   });
 
-  it('jet généreux : le reliquat de Course reste dépensable en segments après l’arrivée (l.80)', () => {
+  it('jet généreux : le reliquat de Course reste dépensable en segments après l’arrivée (LDB 15 l.41)', () => {
     const { H } = setup();
     const p = { ...banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos! };
     const M = effectiveMovement(H);
@@ -192,7 +192,7 @@ describe('clic-ennemi implicite', () => {
     const { H } = setup();
     const st0 = banc.getState();
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
-    const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = st0.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: h.pos!.x + 1, y: h.pos!.y };
     poserLElan(h, 0);
     cliquerSurLeCombattant(banc.getState, e.id);
@@ -209,7 +209,7 @@ describe('clic-ennemi implicite', () => {
     const { H } = setup();
     const st0 = banc.getState();
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
-    const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = st0.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: h.pos!.x + 2, y: h.pos!.y };
     poserLElan(h, 0);
     // Spec HUD § ARBITRAGE 2026-08-19 : hors d'Allonge, l'approche se DEMANDE (Charge armée) — son
@@ -246,7 +246,7 @@ describe('clic-ennemi implicite', () => {
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 1, movedPreAction: true } });
     const st0 = banc.getState();
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
-    const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = st0.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: h.pos!.x + 2, y: h.pos!.y };
     const pos0 = { ...h.pos! };
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true, intentionId: 'charge' });
@@ -262,7 +262,7 @@ describe('clic-ennemi implicite', () => {
     const { H } = setup();
     const st0 = banc.getState();
     const h = st0.battle!.combatants.find((c) => c.id === H.id)!;
-    const e = st0.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = st0.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     e.pos = { x: h.pos!.x + 12, y: h.pos!.y }; // M4 → 2M+1 = 9
     cliquerSurLeCombattant(banc.getState, e.id);
     const st = banc.getState();
@@ -274,7 +274,7 @@ describe('clic-ennemi implicite', () => {
   it('Action déjà prise (sans Frénésie) : le clic-ennemi est inerte', () => {
     const { H } = setup();
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
-    const e = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     cliquerSurLeCombattant(banc.getState, e.id);
     expect(attaqueEnCours(banc.getState())).toBeNull();
     void H;
@@ -292,7 +292,7 @@ describe('computeMoveReach / displayedReach — portée de Marche dérivée (mod
   it('vide si Engagé, si M-A-M scellé, ou si Mouvement épuisé', () => {
     const { H } = setup();
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    const e = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const e = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     setEngaged(h, e);
     expect(computeMoveReach(banc.getState).size).toBe(0);
     disengageFrom(h, e);

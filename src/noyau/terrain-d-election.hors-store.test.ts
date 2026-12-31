@@ -34,7 +34,7 @@ const CAT = catalogueAvec({
     passive: [{ op: 'testMod', skills: [{ id: 'athletisme' }, { id: 'discretion' }], amount: 1, unite: 'dr', terrain: { choix: true } }] }],
 } as never);
 
-const porteur = (id: string, arg: string | undefined = BOIS, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', traits: [{ id: MARCHEUR, ...(arg ? { arg } : {}) }] as never, ...over });
+const porteur = (id: string, arg: string | undefined = BOIS, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, camp: 'groupe', traits: [{ id: MARCHEUR, ...(arg ? { arg } : {}) }] as never, ...over });
 const scene = (champs: Partial<Scene> = {}, sol = false): Scene => {
   const s = emptyScene('clairiere', 4, 4);
   if (sol) s.layers[0].tiles[1] = SOL;

@@ -1,4 +1,4 @@
-/** Un coffre et un Effet de scène tirent un artefact sur la table racine, par la porte des dés. ADE II 04 l.23-41 */
+/** Un coffre et un Effet de scène tirent un artefact sur la table racine, par la porte des dés. ADE II 21 l.23-41 */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
@@ -23,7 +23,7 @@ function salle() {
   const scene = emptyScene('salle-du-coffre', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   scene.entities.push({ id: 'coffre', kind: 'prop', decor: { id: 'caisse' }, pos: { x: 1, y: 0 }, label: 'Coffre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([TIRER]) }] } });
-  banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', kind: 'heros', wounds: blessuresDeBase(12), items: [] })] });
+  banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', camp: 'groupe', wounds: blessuresDeBase(12), items: [] })] });
   return { banc, scene };
 }
 const embrasee = (objets: ItemInstance[] | undefined) => {
@@ -55,7 +55,7 @@ describe('un artefact au hasard dans une scène', () => {
   });
 });
 
-describe('la Flamme éternelle : enchantement temporaire (ADE II 04 l.289-297)', () => {
+describe('la Flamme éternelle : enchantement temporaire (ADE II 21 l.287-295)', () => {
   it('82 devient 41, la lame est robuste seize jours, et le journal n’en dit pas la durée', () => {
     const { banc, scene } = salle();
     const hache = itemFromTrappingById('arme-simple', idsDeTest)!;

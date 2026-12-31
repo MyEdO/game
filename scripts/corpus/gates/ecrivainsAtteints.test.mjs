@@ -581,6 +581,9 @@ const ATTENDU = {
     // `dureesVitest.mjs` écrit son rapport sous le `--outputFile.durees` que lui passe la CLI de `perimetre.mjs`
     // (`node_modules/.cache/perimetre/`) ; son banc n'en appelle que la fonction pure `dureesDesModules`.
     'scripts/test/dureesVitest.mjs',
+    // +1 le 2026-12-30 (#5041) : le banc de `forksRenouveles` pose ses quatre fichiers et le cache de Vitest sous un
+    // `mkdtempSync` d'os.tmpdir(), retiré en finally ; l'arbre n'est jamais écrit.
+    'scripts/test/ouvriers.test.mjs',
     'scripts/test/perimetre.mjs',
     'scripts/test/perimetre.test.mjs',
     // +1 le 2026-10-17 (#2586) : le banc de `perimetreDerivation.mjs` recopie la fermeture de l'extracteur dans un
@@ -687,6 +690,10 @@ const ATTENDU = {
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/construire-une-page.mjs',
     'scripts/web/construire-une-page.test.mjs',
+    // +2 le 2026-12-30 (#8044) : le banc du rangement des communs bâtit son mini-site sous un `mkdtempSync`
+    // d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
+    'scripts/web/communs.mjs',
+    'scripts/web/communs.test.mjs',
   ],
   typecheck: [],
   lint: [],
@@ -776,6 +783,8 @@ const ATTENDU = {
     // sur un livre FORGÉ en mémoire ; ses `writeFileSync`/`rmSync` vivent dans `main()`, sous sa porte
     // `import.meta.main` (`main` de recouper-source.mjs) — déclarés en `ecritFerme` de `test:raw` (ECRIT_LU).
     'scripts/raw/recouper-source.mjs',
+    // #5377 : le banc pose un livre vide sous un `mkdtempSync` de os.tmpdir(), `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/raw/recouper-source.test.mjs',
     // +3 le 2026-09-20 (#1825) : les deux bancs neufs posent leurs fixtures (fiche à intégrer,
     // fiche d'un autre cœur) sous `mkdtempSync` de os.tmpdir(), `rmSync` en finally ;
     // l'assembleur est ACQUIS parce que son banc l'importe. Mesure du 2026-09-21 (#1825 F1-0-C) :

@@ -10,7 +10,7 @@ import { tickDurations, pionsRetirables, releaseConditionLocks, stacks, echoirPi
 const cat = catalogueDesCritiquesHauts('5e');
 
 describe('Pions de critique (CRB 038 l.111-117+132)', () => {
-  const ctx = () => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+  const ctx = () => ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 });
   it('libère la main au retrait de son pion, entre deux autres saignements', () => {
     const c = combattantDeTest();
     const h = { op: 'condition', id: { id: 'hemorragique' }, value: 1 } as const;

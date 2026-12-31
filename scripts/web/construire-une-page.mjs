@@ -18,6 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { declarationsDeVille } from './declarationsDeVille.mjs';
 import { complements } from './complements.mjs';
+import { maisonsServies } from './maisons-servies.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { DOSSIER_DES_MODELES, LISTAGE, listage } from '../../hotes/godot/listage.mjs';
@@ -38,8 +39,8 @@ const pions = '../pions/pions.css';
 const menuDeLaPartie = ['ouverture.css', 'options.css'];
 const cadres = [page, 'ecran.css', 'signalement.css', pions, 'tour.css', ...menuDeLaPartie];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'compagnie.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
-const campagne = [...gestion, 'piecesDeScene.css', 'grandeScene.css', 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'pauseDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'fondation.css', 'carnet.css', 'sauvegardes.css', 'salon.css', 'chapitre.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const campagne = [...gestion, 'piecesDeScene.css', 'grandeScene.css', 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'guide.css', 'niveauDeScene.css', 'pauseDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
 const THEMES = {
   edition: [...campagne, ...edition],
   campagne,
@@ -161,7 +162,7 @@ export function deposerLesVillesDImmersion(sortie, villes = villesDImmersion()) 
   for (const { scenario, document, source, base, geometrie, label } of villes) {
     const destination = join(sortie, base);
     mkdirSync(destination, { recursive: true });
-    copyFileSync(geometrie, join(destination, 'ville.json'));
+    writeFileSync(join(destination, 'ville.json'), JSON.stringify(JSON.parse(readFileSync(geometrie, 'utf8'))));
     chemins[scenario] = { base, label, releve: !!source, document };
   }
   mkdirSync(join(sortie, 'vues'), { recursive: true });
@@ -301,7 +302,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   const [{ output }] = await build({
     ...optionsDeVite(racine),
     base: './',
-    plugins: [proseSource(), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), maisonsServies(racine), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
     // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
     worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {

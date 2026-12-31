@@ -14,7 +14,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Venin (LDB 85 l.425 ; LDB 16 l.70 ; AU1 04 l.24) : quand la créature inflige des Points de Blessure avec
+ * Venin (LDB 85 l.425 ; LDB 16 l.70 ; AU1 14 l.41) : quand la créature inflige des Points de Blessure avec
  * ses Attaques venimeuses, son adversaire subit un État Empoisonné, sans Test ; la Difficulté du Venin est
  * celle du Test qui retire l'État, Intermédiaire si aucune n'est indiquée. Immunité (Poison) : LDB 85 l.174.
  */
@@ -31,8 +31,8 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const serpent = enemies[0];
     const proie = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));

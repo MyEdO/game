@@ -5,16 +5,16 @@
  *
  * Contrats POSITIFS, mesurés sur les rangées RÉELLES de `critiques-de-coque.json`
  * (aucune fixture de `crewHit` écrite ici — une rangée qui change de cible doit rougir) :
- *  1. `bancs-fracasses` (MDG 13 l.754 « Si un Personnage se trouve aux avirons ») : le PNJ ET le héros
+ *  1. `bancs-fracasses` (MDG 70 l.102 « Si un Personnage se trouve aux avirons ») : le PNJ ET le héros
  *     ÉPINGLÉS aux avirons sont visés ; le cuisinier qui POSSÈDE la compétence Ramer mais se tient sur
  *     le pont ne l'est pas — le livre demande qui s'y TROUVE, pas qui sait y servir ;
- *  2. `gouvernail-fluvial` (MSRC 07 l.86 « les échardes infligent +5 Dégâts au timonier », SINGULIER) :
+ *  2. `gouvernail-fluvial` (MSRC 29 l.43 « les échardes infligent +5 Dégâts au timonier », SINGULIER) :
  *     seul le `shipRole` timonier ÉPINGLÉ encaisse ; trois marins à Voile 70 non épinglés ne sont
  *     personne — une affectation déduite des Compétences en ferait trois timoniers ;
- *  3. `superstructure-fluvial` (MSRC 07 l.94 « Si le bateau dispose d'une cale ») : sur une coque sans
+ *  3. `superstructure-fluvial` (MSRC 29 l.51 « Si le bateau dispose d'une cale ») : sur une coque sans
  *     le Trait naval `cale`, la station est FERMÉE et personne n'est touché ; sur la barge qui le
  *     porte, seuls les occupants de la cale le sont ;
- *  4. le REPLI sans exposé (MDG 13 l.582 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
+ *  4. le REPLI sans exposé (MDG 68 l.20 « le coup touche la Coque » ; MSRC 29 l.27) est AUTHORÉ par le jeu de
  *     tables ; `noyau/naval-critical.test.ts` le joue.
  */
 import { elanFixe } from './elan.testkit';
@@ -37,7 +37,7 @@ import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './comba
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind: 'pnj',
+    id, name: id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
     armour: { corps: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0), ...over,
@@ -53,9 +53,9 @@ const victimes = (hull: Combatant, crew: Combatant[], loc: string, min: number |
   applyCrewHit(hull, crew, rangee(table, loc, min).crewHit!, undefined);
 
 describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (#1657 B3-2b-a)', () => {
-  it('1. « Bancs fracassés » (MDG 13 l.754) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
+  it('1. « Bancs fracassés » (MDG 70 l.102) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
     const rameurPnj = marin('rameur-pnj', { station: 'avirons' });
-    const rameurHeros = marin('rameur-heros', { kind: 'heros', station: 'avirons' } as Partial<Combatant>);
+    const rameurHeros = marin('rameur-heros', { camp: 'groupe', station: 'avirons' } as Partial<Combatant>);
     // Le cuisinier POSSÈDE Ramer 70 (une inférence par compétence le désignerait) et se tient sur le pont.
     const cuisinier = marin('cuisinier', { station: 'pont', skills: [{ id: 'ramer', value: 70 }] } as unknown as Partial<Combatant>);
     const sansStation = marin('sans-station');
@@ -66,14 +66,14 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     expect(out.stationsFermees, 'les avirons n’exigent aucun Trait naval').toEqual([]);
   });
 
-  it('2. « Gouvernail » fluvial (MSRC 07 l.86) ne touche QUE le timonier ÉPINGLÉ', () => {
+  it('2. « Gouvernail » fluvial (MSRC 29 l.43) ne touche QUE le timonier ÉPINGLÉ', () => {
     const timonier = marin('timonier', { shipRole: 'timonier' });
-    // Trois marins à Voile 70 : une déduction par Compétence les ferait tous timoniers (MSRC 07 l.86 dit « au timonier »).
+    // Trois marins à Voile 70 : une déduction par Compétence les ferait tous timoniers (MSRC 29 l.43 dit « au timonier »).
     const voiliers = ['v1', 'v2', 'v3'].map((id) => marin(id, { skills: [{ id: 'voile', value: 70 }] } as unknown as Partial<Combatant>));
 
     const avec = victimes(coque('barge-fluviale'), [timonier, ...voiliers], 'gouvernail', null, 'navire-fluvial');
     expect(avec.victims).toEqual(['timonier']);
-    expect(avec.testFlow, 'MSRC 07 l.86 : aucun Test').toBeUndefined();
+    expect(avec.testFlow, 'MSRC 29 l.43 : aucun Test').toBeUndefined();
     expect(avec.ops, 'la conséquence est CERTAINE').toEqual(rangee('navire-fluvial', 'gouvernail', null).crewHit!.ops);
 
     const sans = victimes(coque('barge-fluviale'), voiliers, 'gouvernail', null, 'navire-fluvial');
@@ -81,11 +81,11 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     for (const v of voiliers) expect(v.wounds.current, `${v.id} touché par inférence`).toBe(20);
   });
 
-  it('3. « Superstructure » fluviale (MSRC 07 l.94) est GATÉE par le Trait naval « cale »', () => {
+  it('3. « Superstructure » fluviale (MSRC 29 l.51) est GATÉE par le Trait naval « cale »', () => {
     const enCale = () => [marin('soutier', { station: 'cale' }), marin('pontier', { station: 'pont' })];
 
     const sansCale = victimes(coque('barque-fluviale'), enCale(), 'superstructure', null, 'navire-fluvial');
-    expect(sansCale.victims, 'MSRC 07 l.70 : la barque est un « bateau ouvert »').toEqual([]);
+    expect(sansCale.victims, 'MSRC 29 l.27 : la barque est un « bateau ouvert »').toEqual([]);
     expect(sansCale.stationsFermees, 'la station fermée est NOMMÉE — l’appelant la journalise').toEqual(['cale']);
 
     const avecCale = victimes(coque('barge-fluviale'), enCale(), 'superstructure', null, 'navire-fluvial');
@@ -95,19 +95,19 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
   it('3bis. une station est ouverte à bord du véhicule qui la déclare, ou dont un Trait naval la donne', () => {
     const gatees = stations.filter((s) => s.requiresTrait).map((s) => `${s.id} ⇐ ${s.requiresTrait!.id}`);
-    expect(gatees, 'MSRC 07 l.94, MDG 12 l.299').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
+    expect(gatees, 'MSRC 29 l.51, MDG 56 l.103').toEqual(expect.arrayContaining(['nid-de-pie ⇐ nid-de-pie', 'cale ⇐ cale']));
     const ouvertes = (id: string) => stations.filter((s) => stationOuverte(id, hullNavalTraits(coque(id)), s.id)).map((s) => s.id);
     expect(ouvertes('barque-fluviale'), 'à rames, sans voile ni cale').toEqual(['pont', 'avirons']);
     expect(ouvertes('cogue'), 'à voile, sans rames').not.toContain('avirons');
     expect(ouvertes('barge-fluviale'), 'la barge commerciale porte le Trait « cale »').toEqual(['pont', 'greement', 'avirons', 'cale']);
-    expect(ouvertes('charrette'), 'celles que la charrette déclare, SWC 05 l.21, EDOC 07 l.190').toEqual(['conduite', 'attelage', 'passager']);
+    expect(ouvertes('charrette'), 'celles que la charrette déclare, SWC 05 l.21, EDOC 044 l.9').toEqual(['conduite', 'attelage', 'passager']);
     expect(() => stationOuverte('barge-fluviale', [], 'gaillard-d-arriere')).toThrow(/station inconnue/);
   });
 
   it('4. aucun marin exposé : chaque table authore la Localisation où le coup retombe', () => {
     const parDefaut = (table: string) => entreeDe('tablesDeCoque', table, catalogueDuProcessus())?.parDefaut?.id;
-    expect(parDefaut('navire'), 'MDG 13 l.582 : « le coup touche la Coque »').toBe('coque');
-    expect(parDefaut('navire-fluvial'), 'MSRC 07 l.70 arbitré en donnée (règle 7)').toBe('coque');
+    expect(parDefaut('navire'), 'MDG 68 l.20 : « le coup touche la Coque »').toBe('coque');
+    expect(parDefaut('navire-fluvial'), 'MSRC 29 l.27 arbitré en donnée (règle 7)').toBe('coque');
   });
 
   it('5. coque SANS `creatureId` : aucune station n’est ouverte, et elle est NOMMÉE (jamais un silence)', () => {
@@ -119,8 +119,8 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
   });
 
   it('6. cible MIXTE (ouverte + fermée) : la station ouverte touche, la fermée est NOMMÉE — jamais tout ou rien', () => {
-    // MDG 13 l.678 : une même épreuve vise le gréement ET le nid-de-pie. Sur une coque sans nid-de-pie
-    // (amélioration payante, MDG 12 l.299), la moitié fermée ne doit ni tout annuler ni se taire.
+    // MDG 70 l.29 : une même épreuve vise le gréement ET le nid-de-pie. Sur une coque sans nid-de-pie
+    // (amélioration payante, MDG 56 l.103), la moitié fermée ne doit ni tout annuler ni se taire.
     const enHaut = marin('vigie', { station: 'nid-de-pie' });
     const surLePont = marin('matelot', { station: 'pont' });
     const hit = { crewTarget: { stations: ['nid-de-pie', 'pont'] }, ops: [] } as unknown as Parameters<typeof applyCrewHit>[2];
@@ -129,7 +129,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
   });
 
-  it('7. une station visée que la coque n’a pas (MSRC 07 l.94) est portée par l’entrée du Critique', () => {
+  it('7. une station visée que la coque n’a pas (MSRC 29 l.51) est portée par l’entrée du Critique', () => {
     const tire = rangee('navire-fluvial', 'superstructure', null);
     const enCale = () => [marin('soutier', { station: 'cale' })];
     const sansCale = appliquerCritiqueDeNavire(coque('barque-fluviale'), enCale(), tire, idsDeTest, null);

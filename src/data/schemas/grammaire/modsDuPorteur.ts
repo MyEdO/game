@@ -24,7 +24,7 @@ const autresModsDAttribut = [
 /** Un modificateur EXÉCUTÉ peut valoir pour la prochaine aventure (`ActiveEffect` à `duration: { scale: 'adventure' }`,
  *  purgé à l'ouverture de l'intermède suivant) ; un passif dure ce que dure son porteur. `pendant` n'agit qu'en aventure,
  *  reporté à la clôture de l'intermède (`reporterALaProchaineAventure`) ; `jusquALaFin` agit dès sa pose.
- *  LDB 22 l.48 ; LDB 23 l.124 */
+ *  LDB 22 l.48 ; LDB 23 l.122 */
 export const champsDuModExecute = {
   pourLaProchaineAventure: enumNomme({ pendant: 'pendant la prochaine aventure', jusquALaFin: 'jusqu’à la fin de la prochaine aventure' }).optional(),
 };
@@ -43,7 +43,7 @@ const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
   { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } },
 ));
 /** Le premier État gagné, la première Blessure Critique subie, ou le premier Test de Psychologie, de la période : un de
- *  moins. CRB 021 l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.153 */
+ *  moins. CRB 021 l.624 ; ADE II 21 l.483, l.501 ; RM 48 l.153 */
 const champsDuPremierEvite = { op: z.literal('premierEvite'), periode: periodeDuPremierEviteSchema };
 const metaDuPremierEvite = { op: { label: 'opération' }, quoi: { label: 'ce qui est évité' }, periode: { label: 'période' } } as const;
 export const premierEviteSchema = z.discriminatedUnion('quoi', [
@@ -63,15 +63,15 @@ export const modDesActivitesSchema = variante('Activités', nommerChamps(z.stric
 export const modDAttributPassifSchema = z.discriminatedUnion('attr', [...autresModsDAttribut, modDesActivitesSchema, modDesBlessuresPassifSchema]);
 export const modDAttributExecuteSchema = z.discriminatedUnion('attr', [...autresModsDAttributExecutes, modDesBlessuresExecuteSchema]);
 
-/** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 16 l.88-97 ; LRCC 23 l.303 */
+/** Une perte de Caractéristique, définitive sauf `regain` (`Combatant.caracteristiquesPerdues`). MSRC 55 l.31-40 ; LRCC 23 l.303 */
 export const perteDeCaracteristiqueSchema = nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema, regain: regainDeCaracteristiqueSchema.optional() }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, regain: { label: 'ce qu’elle regagne' } });
 export const sorteDAcquisSchema = enumNomme({ talent: 'un Talent', skill: 'une Compétence' });
 export const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent, État ou d'effet posé : un nombre déjà résolu, qui n'abaisse pas le Mouvement sous
- *  `plancher`. DPG 21 l.109 */
-export const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number(), plancher: z.number().int().min(0).optional() }), { ...metaDuModDeMouvement, plancher: { label: 'Mouvement plancher' } });
+ *  `plancher`, et sous `sansHausse` le ferme à toute augmentation. DPG 21 l.109 ; EDOC 084 l.52 */
+export const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number(), plancher: z.number().int().min(0).optional(), sansHausse: z.literal(true).optional() }), { ...metaDuModDeMouvement, sansHausse: { label: 'ne peut être augmenté' }, plancher: { label: 'Mouvement plancher' } });
 
-/** Les environnements de Scène où l'op joue, tous sans eux. ADE II 04 l.504 */
+/** Les environnements de Scène où l'op joue, tous sans eux. ADE II 21 l.502 */
 export const champsDuMilieu = { environments: z.array(environnementDeSceneSchema).min(1).optional() };
 export const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
 

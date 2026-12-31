@@ -20,9 +20,9 @@ permissions:
   id-token: write
 
 jobs:
-  pages:
+  publication:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}

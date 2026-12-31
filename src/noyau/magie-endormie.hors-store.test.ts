@@ -1,5 +1,5 @@
 /** La magie d'un objet porté dort, s'éveille et s'éteint sur une partie : lieu, heure, porteur, échéance, entretien.
- *  ADE II 04 l.159-172, l.289-297 */
+ *  ADE II 21 l.159-172, l.287-295 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -88,7 +88,7 @@ const instance = (id: string, uid: string, qualities: QualityInstance[], champs:
   return { ...it, uid, qualities: [...it.qualities, ...qualities], ...champs };
 };
 function heros(items: ItemInstance[], champs: Partial<Combatant> = {}): Combatant {
-  const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', items, ...champs });
+  const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', items, ...champs });
   const lame = items.find((i) => i.kind === 'melee' || i.kind === 'distance');
   if (lame) { c.loadouts = [{ id: 'l', label: 'l', main: lame.uid, secondaire: null }] as never; c.activeLoadoutId = 'l'; }
   recomputeLoadout(c, cat);
@@ -110,7 +110,7 @@ const mordu = (id: string, uid = 'o', champs: Partial<ItemInstance> = {}): ItemI
 describe('ce qui dort n’agit plus, le reste agit', () => {
   it('arme : ses Dégâts et ce qu’elle blesse par sa seule magie', () => {
     const b = partie(heros([mordu('lame')]));
-    const spectre = combattantDeTest({ id: 's', kind: 'ennemi', traits: [{ id: 'spectral' }] });
+    const spectre = combattantDeTest({ id: 's', camp: 'ennemis', traits: [{ id: 'spectral' }] });
     const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, sourceDuCoup(c.weapons[0], c, cat), cat) }; };
     const jour = lu();
     b.setState({ gameTime: MINUIT });
@@ -332,7 +332,7 @@ it('`agit: sac` agit au sac, son absence attend que l’objet soit porté', () =
   expect([tire('pesante', false), tire('discrete', false), tire('discrete', true)]).toEqual([true, false, true]);
 });
 
-it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (l.159)', () => {
+it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (ADE II 21 l.159)', () => {
   const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'devote', arg: 'sigmar' }], { equipped: true })]));
   b.setState({ partyPos: { x: 1, y: 1 } });
   avancer(b, 40 * JOUR);

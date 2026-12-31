@@ -215,8 +215,8 @@ export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon' | 'etat
   return leve.speciesId;
 }
 
-/** Valeur courante d'une Caractéristique, Augmentations et effets compris. */
-export const carac = (c: Combatant, k: CharKey): number => ficheDuCombattant(c, () => undefined)!.caracteristiques.find((x) => x.cle === k)!.valeur;
+/** Valeur courante d'une Caractéristique, Augmentations et effets compris ; `null` sans elle. */
+export const carac = (c: Combatant, k: CharKey): number | null => ficheDuCombattant(c, () => undefined).caracteristiques.find((x) => x.cle === k)!.valeur;
 
 
 /** Libellé de la carrière d'un porteur (`careers.json`), à la forme de son sexe. */

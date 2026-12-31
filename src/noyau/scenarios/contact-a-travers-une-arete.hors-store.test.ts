@@ -40,7 +40,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(banc.getState().scene, A, B);
-const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
+const duel = (scenarioId: string, encId: string, tiers?: 'groupe' | 'ennemis') =>
   ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);
 const duelALaCour = () => ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
 
@@ -89,7 +89,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
   });
 
   it('l’entrée du soin refuse l’allié que la coque sépare du soigneur, et s’ouvre sur le même allié au contact', () => {
-    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
+    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
     H.skills = [...H.skills, { id: 'guerison', characteristic: 'intelligence', advances: 5 }];
     H.wounds = { ...H.wounds, current: 1 };
@@ -203,7 +203,7 @@ describe('#4105 — coins et arêtes que la vue traverse (courDeFerme)', () => {
 });
 
 /** #4105 lot 3 : décision de Clément du 2026-11-13 (commentaire 6861489526), « Non, pas de coup ». Herse posée sur
- *  l'arête libre de `courDeFerme`, entre `COUR.enHaut` et `COUR.enBas`. LDB 13 l.114 ; AA 10 l.42. */
+ *  l'arête libre de `courDeFerme`, entre `COUR.enHaut` et `COUR.enBas`. LDB 13 l.114 ; AA 76 l.33. */
 describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () => {
   const HAUT = COUR.enHaut, BAS = COUR.enBas;
   const ARC = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 48, reload: 0, qualities: [], uid: 'arc', loaded: true } as unknown as Weapon;

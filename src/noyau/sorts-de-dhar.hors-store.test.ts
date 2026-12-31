@@ -1,7 +1,7 @@
 /**
  * Les ops que les Sorts de magie noire demandent, jouées par des Sorts de fixture : le Test avant un acte hostile ou un tour, l'armure
  * détruite, le Vol de vie du maximum, les Traits psychologiques partagés, le Test aux deux bouts d'une téléportation, l'épreuve
- * d'option manquée et le Sort ouvert au choix. TOS 28 ; EDOC 13 l.416 ; #7492
+ * d'option manquée et le Sort ouvert au choix. TOS 28 ; EDOC 104 l.25 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
@@ -82,7 +82,7 @@ describe('Le Test avant un acte hostile (TOS 28 l.13, l.190)', () => {
   });
 
   it('contre l’auteur : son porteur seul se teste, contre lui seul', () => {
-    const { banc, acteur } = ouvrir({}, [combattantDeTest({ id: 'tiers', label: 'Tiers', kind: 'heros', pos: { x: 6, y: 9 } })]);
+    const { banc, acteur } = ouvrir({}, [combattantDeTest({ id: 'tiers', label: 'Tiers', camp: 'groupe', pos: { x: 6, y: 9 } })]);
     incanterEnCombat(banc, CHARME);
     const contre = (de: string, vers: string) => testAvantLHostilite(acteur(de), acteur(vers))?.tests[0].difficulty;
     expect([contre('cible', 'lanceur'), contre('cible', 'tiers'), contre('lanceur', 'cible')]).toEqual(['difficile', undefined, undefined]);
@@ -94,7 +94,7 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
   poserLesSorts(...SORTS);
   it('le Test raté prend l’Action et le Mouvement du tour qui s’ouvre', () => {
     const jouer = (de: number) => {
-      const { banc } = ouvrir({ kind: 'heros' }, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', pos: { x: 1, y: 1 } })]);
+      const { banc } = ouvrir({ camp: 'groupe' }, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', pos: { x: 1, y: 1 } })]);
       incanterEnCombat(banc, JOUG);
       const order = ['lanceur', 'cible'];
       banc.setState((e) => ({ battle: { ...e.battle!, order, baseOrder: order, turn: 0 } }));
@@ -108,8 +108,8 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
   });
 
   it('la zone ne tient, au Round qui s’ouvre, que les adversaires du lanceur qui s’y trouvent', () => {
-    const temoin = (id: string, kind: 'heros' | 'ennemi', x: number) => combattantDeTest({ id, label: id, kind, pos: { x, y: 7 } });
-    const { banc, acteur } = ouvrir({}, [temoin('loin', 'ennemi', 20), temoin('allie', 'heros', 9)]);
+    const temoin = (id: string, camp: 'groupe' | 'ennemis', x: number) => combattantDeTest({ id, label: id, camp, pos: { x, y: 7 } });
+    const { banc, acteur } = ouvrir({}, [temoin('loin', 'ennemis', 20), temoin('allie', 'groupe', 9)]);
     incanterEnCombat(banc, DOMAINE_DU_JOUG);
     const tenus = () => ['lanceur', 'cible', 'loin', 'allie'].filter((id) => acteur(id).activeEffects?.some((e) => e.testDAgir));
     const avant = tenus();
@@ -122,7 +122,7 @@ describe('Le tour sous le joug (TOS 28 l.89)', () => {
 
 describe('Ce que le Sort prend à sa cible', () => {
   poserLesSorts(...SORTS);
-  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.262)', () => {
+  it('l’armure sans magie est détruite, la magique et l’Incassable restent (TOS 28 l.57 ; LDB 62 l.260)', () => {
     const jouer = (...qualities: object[]) => {
       const { banc, acteur } = ouvrir({ items: [{ uid: 'plastron', label: 'Plastron', kind: 'armor', equipped: true, pa: 2, locs: ['corps'], enc: 0, qualities } as never] });
       incanterEnCombat(banc, RONGE);
@@ -152,7 +152,7 @@ describe('Ce que le Sort prend à sa cible', () => {
 describe('Le lanceur', () => {
   poserLesSorts(...SORTS);
   it('emporté, il éprouve qui se tient aux deux bouts, les grandes Tailles exceptées (TOS 28 l.206)', () => {
-    const temoin = (id: string, x: number, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 6 }, ...champs });
+    const temoin = (id: string, x: number, champs: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 6 }, ...champs });
     const { banc, acteur } = ouvrir({ pos: { x: 7, y: 6 } }, [temoin('geant', 5, { size: 'enorme' }), temoin('loin', 11), temoin('arrivee', 15)]);
     const jeu = banc.getState;
     incanterEnCombat(banc, VOL, { poser: (e) => (e.kind === 'testDeclenche' ? 99 : undefined) });
@@ -179,7 +179,7 @@ describe('Le lanceur', () => {
     expect([avant, focalise()]).toEqual([[3, 3], [6, 3]]);
   });
 
-  it('reçoit le Sort qu’il choisit, focalisable par Dhar (EDOC 13 l.416)', () => {
+  it('reçoit le Sort qu’il choisit, focalisable par Dhar (EDOC 104 l.25)', () => {
     const { banc, acteur } = ouvrir();
     incanterEnCombat(banc, DON, { choisir: (e) => (e.kind === 'choixDOp' ? TRAIT.id : undefined) });
     expect((acteur('lanceur').activeEffects ?? []).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []))).toEqual([{ spell: TRAIT.id, canal: 'dhar' }]);

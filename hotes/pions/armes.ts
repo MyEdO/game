@@ -97,7 +97,7 @@ function ferDeHache(d: Dessin, y: number, double = false): string {
     : p('M-2,-3.4L-4.8,-3V2.8L-2,3.2Z', sombre) + trait('M4.6,-2.4Q7.4,-3 8.6,-4.6M4.6,2Q7,2.4 8.2,4', clair, 0.6)}</g>`;
 }
 
-/** Le marteau du culte de Sigmar : une masse évasée cerclée d'or, la comète à deux queues en son milieu. LDB 53 l.71 */
+/** Le marteau du culte de Sigmar : une masse évasée cerclée d'or, la comète à deux queues en son milieu. LDB 53 l.69 */
 const marteauDeSigmar = (): string => hampe(12, -33) + liens(1.6, CUIR, 9.4, 6.4, 3.4) + p('M-2.8,-17.6H2.8L2.2,-14.8H-2.2Z', BRONZE)
   + p('M-11.4,-31.2L-4.6,-29.8H4.6L11.4,-31.2V-18.2L4.6,-19.6H-4.6L-11.4,-18.2Z', METAUX.ordinaire.clair) + dedans('M-11,-22.4L-4.6,-22.8H4.6L11,-22.4V-18.8L4.6,-20.2H-4.6L-11,-18.8Z', METAUX.ordinaire.sombre)
   + [-1, 1].map((k) => p(`M${k * 12.2},-31.6L${k * 9.8},-31.1V-18.3L${k * 12.2},-17.8Z`, BRONZE)).join('')

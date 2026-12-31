@@ -9,7 +9,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { garanti } from '../lib/garanti';
 import type { HitLocation, Main } from '../engine/types';
 
-// Désarmement sans bras désigné : la main tirée à la porte des jets. AA 07 l.144 ; #7583
+// Désarmement sans bras désigné : la main tirée à la porte des jets. AA 46 l.75 ; #7583
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -17,7 +17,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Un héros qui tient `droite` et, s'il y en a une, `gauche`. */
 function heros(droite: string, gauche?: string) {
   const objet = (id: string, uid: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest), id, 'arme du test'), uid, equipped: true });
-  const c = combattantDeTest({ id: 'h', label: 'Héros', kind: 'heros', items: [objet(droite, 'droite'), ...(gauche ? [objet(gauche, 'gauche')] : [])] });
+  const c = combattantDeTest({ id: 'h', label: 'Héros', camp: 'groupe', items: [objet(droite, 'droite'), ...(gauche ? [objet(gauche, 'gauche')] : [])] });
   c.loadouts = [{ id: 'l1', main: 'droite', ...(gauche ? { secondaire: 'gauche' } : {}) }];
   c.activeLoadoutId = 'l1';
   recomputeLoadout(c);

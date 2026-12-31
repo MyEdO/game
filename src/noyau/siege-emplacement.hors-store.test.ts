@@ -1,13 +1,15 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
+import { garanti } from '../lib/garanti';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { applyShipPostes, serveAtPoste } from './monde/shipPostes';
+import { applyShipPostes, leaveChef, rechargeDuTour, serveAtPoste } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
+import { tirInterdit } from '../engine/combat';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -30,7 +32,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * EMPLACEMENT DE SIÈGE AU SOL (AA / MDG 12) — une pièce d'artillerie d'équipe (`armes-de-siege`, qualité
+ * EMPLACEMENT DE SIÈGE AU SOL (AA / MDG 57) — une pièce d'artillerie d'équipe (`armes-de-siege`, qualité
  * `arme-d-equipe`) PORTÉE par une SceneEntity NON-navire et SERVIE par son équipage tire/recharge/fait de l'AoE
  * à l'échelle tactique au sol, en RÉUTILISANT la machinerie d'« arme d'équipe » navale SANS couplage navire
  * (pas de merScale, pas de footprint, pas de bordée). Kind-agnostique : héros / PNJ / ennemi peuvent servir.
@@ -42,27 +44,27 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = (CT = 75) =>
   ({ 'capacite-de-combat': 30, 'capacite-de-tir': CT, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 });
 
-const mkGunner = (id: string, kind: 'heros' | 'pnj' | 'ennemi', pos: { x: number; y: number }, CT = 75): Combatant =>
+const mkGunner = (id: string, camp: 'groupe' | 'neutre' | 'ennemis', pos: { x: number; y: number }, CT = 75): Combatant =>
   combattantDeTest({
-    id, label: id, kind, characteristics: CHARS(CT),
+    id, label: id, camp, characteristics: CHARS(CT),
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos,
   });
 
 const mkCrewman = (id: string, alive = true): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'pnj', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
+  combattantDeTest({ id, label: id, camp: 'neutre', conditions: [], weapons: [], skills: [], talents: [], characteristics: CHARS(30) as never,
     dead: !alive, wounds: blessuresDeBase(5, alive ? 5 : 0) });
 
 const mkEnemy = (id: string, x: number, y: number, E = 30, wounds = 40): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, conditions: [], weapons: [], skills: [], talents: [],
     characteristics: { ...CHARS(0), endurance: E }, wounds: blessuresDeBase(wounds), advantage: elanFixe(0),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
 
 /** Emplacement AU SOL : une SceneEntity NON-navire qui PORTE la pièce (`postes`) — SANS `crewIds` au niveau
  *  porteur (≠ coque) pour que `shipOfCrew(chef)` rate et que l'arc retombe sur l'orientation du chef. */
 const mkEmplacement = (poste: ShipPoste, pos = { x: 5, y: 7 }): Combatant =>
-  combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', kind: 'ennemi', pos, conditions: [], weapons: [],
-    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 10 l.175-193) : 0 Blessure, immune
+  combattantDeTest({ id: 'emplacement', label: 'Affût de baliste', camp: 'ennemis', pos, conditions: [], weapons: [],
+    inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] }); // affût RAW-pur (AA 78 l.41-59) : 0 Blessure, immune
 
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
@@ -88,7 +90,7 @@ describe('(A) Service — emplacement au sol : spawn lit les postes, le chef est
   it('`applyShipPostes` pose `mannedPoste` sur le chef (crewIds[0]) et octroie la baliste dérivée (omni)', () => {
     const poste = mkPoste('baliste', ['gunner', 's1']);
     const emplacement = mkEmplacement(poste);
-    const gunner = mkGunner('gunner', 'pnj', { x: 5, y: 6 });
+    const gunner = mkGunner('gunner', 'neutre', { x: 5, y: 6 });
     const s1 = mkCrewman('s1');
     const all = [emplacement, gunner, s1, mkEnemy('cible', 9, 5)];
     applyShipPostes(all);
@@ -107,10 +109,10 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
   it.each([
     { id: 'baliste', spec: 'arbalete', equipe: 'arme-d-equipe', effectif: 2, degats: 12, recharge: 3 },
     { id: 'baliste-ade2', spec: 'machine-de-guerre', equipe: 'equipe', effectif: 4, degats: 14, recharge: 2 },
-  ])('$id : le chef tire avec le profil et les munitions de son poste (AA 10 l.179 ; ADE II 08 l.238)', ({ id, spec, equipe, effectif, degats, recharge }) => {
+  ])('$id : le chef tire avec le profil et les munitions de son poste (AA 78 l.45 ; ADE II 29 l.129)', ({ id, spec, equipe, effectif, degats, recharge }) => {
     seedBattleRng(1);
     const artilleurs = Array.from({ length: effectif }, (_, i) => {
-      const c = mkGunner(`servant-${i}`, i === 0 ? 'heros' : 'pnj', { x: 5 + i, y: 5 }, 80);
+      const c = mkGunner(`servant-${i}`, i === 0 ? 'groupe' : 'neutre', { x: 5 + i, y: 5 }, 80);
       c.skills = [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 0 }];
       return c;
     });
@@ -148,13 +150,13 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
 // (C) SOUS-EFFECTIF — équipage < Indice de `arme-d-equipe` → pénalité (recharge ×2 + Imprécise) via
 //     `crewedFireWeapon` (réutilisé par `firedWeapon`), PAS de réimplémentation.
 describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique au sol (crewedFireWeapon)', () => {
-  // Équipage CONFORME au RAW (AA 10 l.230) : les servants comptés possèdent la Projectiles du Groupe (baliste =
+  // Équipage CONFORME au RAW (AA 79 l.5) : les servants comptés possèdent la Projectiles du Groupe (baliste =
   // Arbalète) — la seule variable testée ici est leur PRÉSENCE physique (vivant/à terre), pas la compétence.
   const arb = () => [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 0 }] as never;
 
   it('baliste (Indice 2) servie en sous-effectif → recharge ×2 + Arme d’équipe retirée (firedWeapon ⊃ crewedFireWeapon)', () => {
     const poste = mkPoste('baliste', ['chef', 's1']); // baliste : arme-d-equipe Indice 2, Recharge 3, Dégâts 12
-    const chef = mkGunner('chef', 'heros', { x: 5, y: 5 });
+    const chef = mkGunner('chef', 'groupe', { x: 5, y: 5 });
     chef.skills = arb();
     const all = [mkEmplacement(poste), chef, mkCrewman('s1', false), mkEnemy('cible', 12, 5)]; // s1 à terre → présent 1, déficit 1
     applyShipPostes(all);
@@ -165,7 +167,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
 
   it('effectif COMPLET (2/2) → arme nette : recharge normale, Arme d’équipe retirée (pas de double)', () => {
     const poste = mkPoste('baliste', ['chef', 's1']);
-    const chef = mkGunner('chef', 'heros', { x: 5, y: 5 });
+    const chef = mkGunner('chef', 'groupe', { x: 5, y: 5 });
     chef.skills = arb();
     const s1 = mkCrewman('s1');
     s1.skills = arb();
@@ -178,7 +180,7 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
   it('Indice 3 (mortier) servi par le chef SEUL → Imprécise ajoutée (escalade de crewedFireWeapon, déficit ≥ 2)', () => {
     // crewedFireWeapon est la SOURCE UNIQUE de la dégradation (réutilisée par firedWeapon) — éprouvée sur
     // l'arme dérivée du poste (le mortier n'a PAS le Défaut Imprécise de base → la pénalité l'AJOUTE).
-    const chef = mkGunner('chef', 'heros', { x: 5, y: 5 });
+    const chef = mkGunner('chef', 'groupe', { x: 5, y: 5 });
     const w0 = mannedPosteWeapon(chef, hydratePoste({ engin: { id: 'mortier' }, crewIds: ['chef'] }, idsDeTest('it')))!;
     const w = crewedFireWeapon(w0, 1); // présent 1, Indice 3 → déficit 2
     expect(w.reload).toBe(8); // Recharge 4 ×2
@@ -186,15 +188,15 @@ describe('(C) Sous-effectif — la pénalité d’Arme d’équipe s’applique 
   });
 });
 
-// (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.335 ;
-//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 12 l.464).
+// (D) RECHARGE — le chef d'une pièce AU SOL la recharge à SON Tour, de son Action, comme une arme portée (LDB 62 l.333 ;
+//     LDB 13 l.106, arbitrage #3595 du 2026-11-07), soutenu par un servant adjacent (MDG 58 l.27).
 describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au sol (rechargerLArme, étape `recharge`)', () => {
   const setup = (order = ['chef', 'emplacement', 's1']) => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, munitions: { 'carreau-de-baliste': 4 }, crewIds: [], loaded: false, reloadProgress: 2 }, idsDeTest('it'));
     const { item } = poste;
-    const chef = mkGunner('chef', 'heros', { x: 5, y: 6 }, 80);
+    const chef = mkGunner('chef', 'groupe', { x: 5, y: 6 }, 80);
     chef.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 20 }] as never;
-    const s1 = mkGunner('s1', 'pnj', { x: 6, y: 6 }, 40);
+    const s1 = mkGunner('s1', 'neutre', { x: 6, y: 6 }, 40);
     s1.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }] as never;
     const emplacement = mkEmplacement(poste);
     const all = [emplacement, chef, s1];
@@ -214,7 +216,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     expect(e.actorId).toBe('chef');
     expect(e.extendedDrTarget).toBe(3); // Recharge 3, équipage complet (chef + s1 ≥ Indice 2) → pas doublée
     banc.getState().jetRegler('cascade', 'participants', ['chef', 's1'], e.id);
-    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 12 l.464
+    expect(etapeDuGenre(banc.getState, 'recharge')!.support?.ids).toEqual(['s1']); // MDG 58 l.27
   });
 
   it('réussite suffisante → la PIÈCE est rechargée, et l’Action du chef est prise (LDB 13 l.106, arbitrage #3595)', () => {
@@ -240,7 +242,7 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
 describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche terre de resolveWeaponArea)', () => {
   it('toutes les cibles dans le rayon Indice subissent DR+Dégâts ; hors rayon = épargné', () => {
     seedBattleRng(7);
-    const chef = mkGunner('chef', 'heros', { x: 0, y: 0 });
+    const chef = mkGunner('chef', 'groupe', { x: 0, y: 0 });
     const mortier = mannedPosteWeapon(chef, hydratePoste({ engin: { id: 'mortier' }, crewIds: ['chef'] }, idsDeTest('it')))!;
     const bomb = itemFromTrappingById('bombe-de-mortier', idsDeTest)!; // Explosion Indice 5, Dégâts 12
     const w: Weapon = weaponWithAmmo(mortier, bomb); // arme effective : la qualité a-explosion est fusionnée
@@ -282,7 +284,7 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
       }],
       ...(side ? { side } : {}),
     };
-    const gunner = mkGunner('g', 'heros', { x: 5, y: 5 });
+    const gunner = mkGunner('g', 'groupe', { x: 5, y: 5 });
     gunner.skills = [{ id: 'projectiles', spec: 'catapulte', characteristic: 'capacite-de-tir', advances: 0 }];
     const east = mkEnemy('east', 9, 5);
     const west = mkEnemy('west', 1, 5);
@@ -308,5 +310,45 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
     const { get, gunner, uid, east, west } = groundGunner('tribord', 'S');
     expect(firedAttackBlock(get, gunner, east, uid)).toMatchObject({ motif: 'tirHorsArc' });
     expect(firedAttackBlock(get, gunner, west, uid)).toBeNull();
+  });
+});
+
+describe('chef d’une pièce : la Compétence du Groupe d’armes, la baliste exceptée (MDG 57 l.9-11 ; LDB 62 l.178, l.333)', () => {
+  const cat = catalogueDuProcessus();
+  const heros = (id: string, spec?: string): Combatant => Object.assign(mkGunner(id, 'groupe', { x: 5, y: 5 }),
+    { skills: spec ? [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 0 }] : [] });
+  const service = (engin: string, equipage: Combatant[]) => {
+    const affut = mkEmplacement({ ...mkPoste(engin, equipage.map((c) => c.id)), loaded: false });
+    applyShipPostes([affut, ...equipage], cat);
+    return { affut, poste: affut.postes![0], tous: [affut, ...equipage] };
+  };
+  const recharge = (c: Combatant, tous: Combatant[]) =>
+    rechargeDuTour(findTrappingById, c, { combatants: tous, order: tous.map((x) => x.id) }, groundScene(), c.mannedPoste?.item.uid, cat);
+
+  it.each([['pierrier', undefined, false], ['pierrier', 'arc', false], ['pierrier', 'poudre-noire', true], ['pierrier', 'ingenierie', true], ['baliste', undefined, true]] as const)(
+    '%s, Projectiles (%s) : se recharge %s', (engin, spec, permis) => {
+      const c = heros('servant', spec);
+      const { poste, tous } = service(engin, [c]);
+      const munition = garanti(findTrappingById(garanti(poste.item.defaultAmmo, engin, 'munition')), engin, 'munition au catalogue');
+      poste.ammo = [{ uid: 'projectile', trappingId: munition.id, label: munition.label, kind: 'ammo', subType: munition.subType?.id, qty: 4, qualities: [], enc: 0, equipped: false }];
+      expect(!!recharge(c, tous)).toBe(permis);
+      expect(tirInterdit(c, c.weapons[0], cat)).toBe(!permis);
+    });
+
+  it('le chef est le servant qui sait la servir ; à son départ, le suivant qui sait', () => {
+    const [ignorant, premier, autre, second] = [heros('ignorant'), heros('premier', 'poudre-noire'), heros('autre'), heros('second', 'ingenierie')];
+    const { poste, tous } = service('pierrier', [ignorant, premier, autre, second]);
+    expect(poste.crewIds).toEqual(['premier', 'ignorant', 'autre', 'second']);
+    leaveChef(premier, poste, tous, cat);
+    expect(poste.crewIds).toEqual(['second', 'ignorant', 'autre']);
+  });
+
+  it('qui sait la servir prend la tête à qui ne sait pas, jamais à qui sait', () => {
+    const [ignorant, premier, second] = [heros('ignorant'), heros('premier', 'poudre-noire'), heros('second', 'poudre-noire')];
+    const { poste, tous } = service('pierrier', [ignorant]);
+    tous.push(premier, second);
+    serveAtPoste(PASSE, premier, poste, tous, cat);
+    serveAtPoste(PASSE, second, poste, tous, cat);
+    expect([poste.crewIds, ...[ignorant, premier].map((c) => c.weapons.some((w) => w.uid === poste.item.uid))]).toEqual([['premier', 'ignorant', 'second'], false, true]);
   });
 });

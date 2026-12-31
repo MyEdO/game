@@ -2,6 +2,7 @@
  * Le banc du voyage en mer : un groupe à bord de la cogue de campagne, sur la carte `carteDeMer`, au calendrier de fixture, et
  * les lectures du journal et de l'étape ouverte que ses suites partagent.
  */
+import { garanti } from './lib/garanti';
 import { idsDeTest } from './engine/idsDeTest.testkit';
 import { beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './noyau/banc.testkit';
@@ -26,16 +27,16 @@ import { carteDeMer } from './noyau/carteDeMer.testkit';
 import { avecLaPosition } from './noyau/compagnies';
 import { moralDeTest } from './engine/moralDeTest.testkit';
 
-/** L'entrée d'une manche de Poursuite en mer (MDG 13 l.353-369). */
+/** L'entrée d'une manche de Poursuite en mer (MDG 65 l.3-19). */
 export const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
 export const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNames: { ...net.seatNames, 1: 'MJ' } }, 1);
 
-/** La Météo du jour en mer, au journal (MDG 13 l.164). */
+/** La Météo du jour en mer, au journal (MDG 63 l.5). */
 export const estLaMeteo = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.detail?.nature === 'meteoEnMer';
 
-/** Les repères d'Orientation que disent `entrees` (MDG 13 l.306-330). */
+/** Les repères d'Orientation que disent `entrees` (MDG 64 l.3-27). */
 export const reperesDe = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'reperes' ? [e.detail] : []));
 
 export let banc: Banc;
@@ -55,7 +56,7 @@ export const permettreLeSuccesDEquipageAZero = (): void => poserLaRegle('equipag
 
 export const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 13 l.471, l.483 */
+/** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 67 l.9, l.21 */
 export const etatDuPeril = (id: 'echoue' | 'empetre-navire', perilId: string) => poserSurLaCoqueDuTrajet(banc, id, perilId);
 
 export function enjeuDe(etape: CascadeStep['stake']) {
@@ -98,39 +99,44 @@ export function freshState() {
 
 export function cataloguesDuJour() {
   const origine = get().catalogue;
-  const meteo = origine['sea-weather.json'];
+  const meteo = garanti(origine['weather.json'], 'weather.json', 'document');
+  const navigation = garanti(origine['sea-navigation.json'], 'sea-navigation.json', 'document');
   const source = { book: 'livre-meteo-de-test', page: 1 };
-  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'];
-  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'];
+  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'] as const;
+  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'] as const;
   const composer = (version: 'A' | 'B') => {
     const a = version === 'A';
     const ordre = a ? ordreA : ordreB;
     const mod = a ? 0 : 1;
-    const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
+    const axe = <I extends string>(id: I, label: string) => ({ id, label: `${label} ${version}`, source });
     const cat = catalogueDeTest({
       ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', langue: 'VF', folder: null }],
-      'sea-weather.json': {
-        ...meteo, source,
-        table: { die: { n: 1, sides: 10 }, entries: [
-          { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' }, source },
-          { min: 7, max: 14, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' }, source },
-        ] },
-        seasonMod: { source, saisons: { ete: mod, automne: mod, hiver: mod, printemps: mod } },
+      'sea-navigation.json': { ...navigation, vent: {
+        ...navigation.vent, windTickThreshold: a ? 1 : 2, windTicksPerDay: a ? 1 : 2,
         roseDesVents: { die: { n: 1, sides: 10 }, entries: [
           { min: 1, max: 6, direction: a ? 'dominant' : 'est', source },
           { min: 7, max: 10, direction: a ? 'nord' : 'sud', source },
         ] },
-        windTickThreshold: a ? 1 : 2,
-        windTicksPerDay: a ? 1 : 2,
+      } },
+      'weather.json': {
+        ...meteo,
+        saisons: meteo.saisons.map((table) => (table.id !== 'mer-des-griffes' ? table : {
+          ...table, die: { n: 1, sides: 10 },
+          decalages: { saison: { ete: mod, automne: mod, hiver: mod, printemps: mod }, merChaude: {} },
+          entries: [
+            { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' } },
+            { min: 7, max: null, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' } },
+          ],
+        })),
+        temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')],
         precipitations: [axe('aucune', 'Aucune'), axe('legeres', 'Légères')],
         visibilites: [axe('degage', 'Dégagé'), axe('brume', 'Brume')],
         vents: ordre.map((id) => {
-          const vent = meteo.vents.find((v) => v.id === id)!;
+          const vent = garanti(meteo.vents.find((v) => v.id === id), id, 'force de vent');
           return { ...vent, ...axe(id, vent.label) };
         }),
       },
-      'weather.json': { ...origine['weather.json'], temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')] },
     });
     return { version, cat, ordre };
   };

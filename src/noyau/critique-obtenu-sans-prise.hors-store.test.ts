@@ -1,6 +1,6 @@
 /**
  * Le Critique OBTENU au jet reste un fait du jet ; l'effet nul passe par `sansPrise` (#1595 c.6229550544).
- * LDB 13 l.183 ; LDB 62 l.248 ; LDB 85 l.98 ; LDB 85 l.134 ; LDB 14 l.159.
+ * LDB 13 l.183 ; LDB 62 l.246 ; LDB 85 l.98 ; LDB 85 l.134 ; LDB 14 l.157.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -20,9 +20,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne', important: true,
@@ -64,8 +64,8 @@ beforeEach(() => {
 
 describe('Critique obtenu, touche sans prise', () => {
   it('Éthéré, arme non magique, double : Critique obtenu, sansPrise « ethere », aucun Critique compté', () => {
-    const h = mk('heros', 'h');
-    const spectre = mk('ennemi', 'spectre', { pos: { x: 1, y: 0 }, traits: [{ id: 'ethere' }] as never });
+    const h = mk('groupe', 'h');
+    const spectre = mk('ennemis', 'spectre', { pos: { x: 1, y: 0 }, traits: [{ id: 'ethere' }] as never });
     setBattle([h, spectre]);
     const res = doubleReussi(h, spectre);
     expect(res).toMatchObject({ hit: true, critical: true, sansPrise: 'ethere', woundsLost: 0 });
@@ -78,8 +78,8 @@ describe('Critique obtenu, touche sans prise', () => {
   });
 
   it('sauvegarde démoniaque réussie sur un double : Critique obtenu, sansPrise « sauvegarde », aucun Critique compté', () => {
-    const h = mk('heros', 'h');
-    const demon = mk('ennemi', 'demon', { pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }] as never });
+    const h = mk('groupe', 'h');
+    const demon = mk('ennemis', 'demon', { pos: { x: 1, y: 0 }, traits: [{ id: 'demoniaque', value: 8 }] as never });
     setBattle([h, demon]);
     const { finale, etapes } = frappe(h, demon, doubleReussi(h, demon));
     expect(etapes).toContain('sauvegarde');
@@ -91,8 +91,8 @@ describe('Critique obtenu, touche sans prise', () => {
   });
 
   it('Empoignade sur un double : le Critique du jet est conservé, sansPrise « empoignade », aucune Blessure', () => {
-    const h = mk('heros', 'h', { engagedWith: ['proie'] as never });
-    const proie = mk('ennemi', 'proie', { pos: { x: 1, y: 0 }, engagedWith: ['h'] as never });
+    const h = mk('groupe', 'h', { engagedWith: ['proie'] as never });
+    const proie = mk('ennemis', 'proie', { pos: { x: 1, y: 0 }, engagedWith: ['h'] as never });
     setBattle([h, proie]);
     const { finale, etapes } = frappe(h, proie, doubleReussi(h, proie), true);
     expect(finale).toMatchObject({ hit: true, critical: true, sansPrise: 'empoignade', woundsLost: 0 });
@@ -103,8 +103,8 @@ describe('Critique obtenu, touche sans prise', () => {
   });
 
   it('Empoignade déclarée contre une Structure : ignorée, le coup inflige ses Dégâts (#1595 c.6230022636)', () => {
-    const h = mk('heros', 'h');
-    const mur = mk('ennemi', 'mur', { pos: { x: 1, y: 0 }, bodyShape: 'structure', important: false });
+    const h = mk('groupe', 'h');
+    const mur = mk('ennemis', 'mur', { pos: { x: 1, y: 0 }, bodyShape: 'structure', important: false });
     setBattle([h, mur]);
     const res = rederivePassiveAttack(h, mur, epee, { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never, 'melee', {}, 'corps');
     const { finale } = frappe(h, mur, res, true);

@@ -90,19 +90,19 @@ describe('`jetsEnVue` annonce le verdict du résolveur', () => {
   });
 });
 
-describe('Magie : le Test d’Incantation figé du Contre-sort (LDB 46 l.156)', () => {
+describe('Magie : le Test d’Incantation figé du Contre-sort (LDB 46 l.159)', () => {
   it('97 contre 99 est un échec, 03 contre 1 une réussite', () => {
     expect(castTestOf({ roll: 97, target: 99, sl: drFixe(-1) }).success).toBe(false);
     expect(castTestOf({ roll: 3, target: 1, sl: drFixe(1) }).success).toBe(true);
   });
 });
 
-describe('Taverne : le lancer de volée relit le verdict du d100 (NADJ 16 l.70)', () => {
+describe('Taverne : le lancer de volée relit le verdict du d100 (NADJ 60 l.7)', () => {
   it('l’Arène, 97 contre une cible au-delà de 99 : échec, aucun point', () => {
     const a = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
     a.characteristics = { ...a.characteristics, 'capacite-de-tir': 95 };
     banc.setState({ battle: null, party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { nature: 'profil', id: 'humain' } });
     let pc = get().pendingCascade!;
     const vise = pc.participants[pc.cursor];
     get().jetRegler('cascade', 'choix', '0', vise.id); // le nez : Très facile (+60)

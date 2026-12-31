@@ -6,9 +6,7 @@
 
 **Short-term Ambition:** Find the traitor
 
-**Long-term Ambition:** Rise in the
-
-### ranks of Clan Morbidus
+**Long-term Ambition:** Rise in the ranks of Clan Morbidus
 
 Blistrox Blyte is a chieftain of Clan Morbidus. He is a typical Skaven, vicious, ruthless, paranoid, and ambitious. Whilst he is a loyal member of the clan, and has been personally invited by Arch-pontifex Sitch to select his choice of arms and armour from the scavenge pile, he has not been inducted into the mysteries of the plague monks, and does not trust them.
 

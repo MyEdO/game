@@ -109,7 +109,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
     icon: 'navigation/activite', source: { book: 'mer-des-griffes', page: 130 },
   };
   const catalogue = catalogueDeTest({ 'activities.json': [activite] });
-  const heros = combattantDeTest({ id: 'marin', kind: 'heros' });
+  const heros = combattantDeTest({ id: 'marin', camp: 'groupe' });
   const banc = ouvrirLeBanc();
   const jour = { kmFrom: 0, kmTo: 40, hours: 24, lines: [] };
   banc.setState({
@@ -117,7 +117,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     travelPlan: {
       routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
-      km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
+      km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, diseasesAtStart: [], interrupted: false,
     },
     pendingSeaActivities: {
       picks: { [heros.id]: { activityId: activite.id } },
@@ -171,7 +171,7 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
 });
 
 it('nomme le dépôt choisi même après le départ du héros d’un autre dépôt', () => {
-  const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', kind: 'heros' });
+  const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', camp: 'groupe' });
   const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'bank'> & CatalogueDeLaPartie = {
     battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe, detenus,
     bank: [
@@ -206,7 +206,7 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     activitiesDone: [], pool: [id], situationSize: 1, situation: [id], imposed: [], activeThreats: [],
     resolvedScenes: [], actedHeroes: [], assignment: {}, ralliedHeroes: [], sceneState: {},
   };
-  const heros = combattantDeTest({ id: 'heros-de-la-bataille', kind: 'heros' });
+  const heros = combattantDeTest({ id: 'heros-de-la-bataille', camp: 'groupe' });
   const banc = ouvrirLeBanc({ etat: { party: [heros], screen: 'massBattle', massBattle } });
   const etat = banc.getState();
   const a = { ...etat, catalogue: catalogueDeTest({ 'activities.json': [epreuve] }) };
@@ -255,7 +255,7 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
   const autre = { ...activite, label: 'Activité du second livre', endeavours: 2 };
   const a = catalogueDeTest({ 'activities.json': [activite], 'reglesOptionnelles.json': REGLES_DES_FLUX });
   const b = catalogueDeTest({ 'activities.json': [autre], 'reglesOptionnelles.json': REGLES_DES_FLUX });
-  const heros = combattantDeTest({ id: 'heros-de-l-interlude', kind: 'heros' });
+  const heros = combattantDeTest({ id: 'heros-de-l-interlude', camp: 'groupe' });
   const interlude: NonNullable<Jeu['interlude']> = {
     semaines: 2, phase: 'activities', perHero: { [heros.id]: { left: 2, granted: 2, revenueBrass: 0 } },
   };
@@ -306,7 +306,7 @@ it('classe la qualité choisie de l’ouvrage selon le catalogue de la partie', 
   const arme = { ...objet, id: 'qualite-arme-temoin', subType: 'arme' } as const;
   const a = catalogueDeTest({ 'qualities.json': [objet, arme] });
   const b = catalogueDeTest({ 'qualities.json': [{ ...objet, polarite: 'defaut' }, arme] });
-  const heros = combattantDeTest({ id: 'artisan-temoin', kind: 'heros' });
+  const heros = combattantDeTest({ id: 'artisan-temoin', camp: 'groupe' });
   const banc = ouvrirLeBanc();
   const { ajouterLaQualite } = choixDInterlude(banc.getState, banc.setState).interlude;
   const designation = DESIGNATIONS.IdDeQualiteDArtisanat;
@@ -332,7 +332,7 @@ it('nomme le Trait psychologique porté et son groupe sous le catalogue de la pa
   const type = 'haine';
   const cible = ciblePsy.groupe(groupe);
   const cle = identiteDeCiblage(type, cible);
-  const heros = combattantDeTest({ id: 'porteur-du-trait', kind: 'heros', psychTraits: [{ type, cible }] });
+  const heros = combattantDeTest({ id: 'porteur-du-trait', camp: 'groupe', psychTraits: [{ type, cible }] });
   const livre = (lettre: string) => catalogueDeTest({
     'groups.json': [{ id: groupe, type: 'groups', label: `Groupe ${lettre}` }],
     'psychology.json': [{

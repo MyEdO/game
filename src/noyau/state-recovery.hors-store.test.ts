@@ -46,7 +46,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros',
+    id: 'h1', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -56,7 +56,7 @@ function hero(p: Partial<Combatant>): Combatant {
 }
 
 function enemy(p: Partial<Combatant>): Combatant {
-  return { ...hero({ kind: 'ennemi', label: 'Bête', skills: [], ...p }) } as Combatant;
+  return { ...hero({ camp: 'ennemis', label: 'Bête', skills: [], ...p }) } as Combatant;
 }
 
 /** Le combat de `combatants` sur une scène où le groupe les voit, comme tout combat du jeu (`lancerLeCombat`). */
@@ -167,7 +167,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     expect(etape()!.meta?.opposed).toMatchObject({ attackerName: 'Liane', aT: { target: 30 } });
   });
 
-  it('Filet (ZI 02 l.176) : réussite du d100 SOUS le DR exigé → échec, entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
+  it('Filet (ZI 13 l.51) : réussite du d100 SOUS le DR exigé → échec, entangleOnFail AGGRAVE (+1 État Empêtré)', () => {
     const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, entangleOnFail: true } }] }], armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 } });
     setBattle([h], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
@@ -179,7 +179,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(2); // 1 → 2 (aggravation)
   });
 
-  it('Immobilisante GÉNÉRIQUE (fouet/lasso, LDB 62 l.256-258) : échec = rien (pas d’entangleOnFail en donnée)', () => {
+  it('Immobilisante GÉNÉRIQUE (fouet/lasso, LDB 62 l.254-256) : échec = rien (pas d’entangleOnFail en donnée)', () => {
     const h = hero({ id: 'h', conditions: [{ id: ENTRAVE, value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 47 } }] }] });
     setBattle([h], 'h');
     deDeCombat(5); // l’entrave : DR +4
@@ -188,7 +188,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)?.value).toBe(1); // inchangé
   });
 
-  it('Filet BARBELÉ (ZI 02 l.178) : Dégâts ignorant l’armure à CHAQUE tentative — RÉUSSIE', () => {
+  it('Filet BARBELÉ (ZI 13 l.53) : Dégâts ignorant l’armure à CHAQUE tentative — RÉUSSIE', () => {
     // Endurance quasi nulle (BE 0) : isole le seul comportement testé (ignore l'ARMURE, PAS l'Endurance).
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
@@ -201,7 +201,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     expect(porteur('h').conditions.find((c) => c.id === ENTRAVE)).toBeUndefined(); // libéré
   });
 
-  it('Filet BARBELÉ (ZI 02 l.178) : Dégâts ignorant l’armure à CHAQUE tentative — RATÉE', () => {
+  it('Filet BARBELÉ (ZI 13 l.53) : Dégâts ignorant l’armure à CHAQUE tentative — RATÉE', () => {
     const h = hero(blessuresSurLeProfil({ id: 'h', wounds: blessuresDeBase(12),
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 80, endurance: 1, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any,
       armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
@@ -313,8 +313,8 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
   it('recharge de l’invité : la cascade la roule sans fenêtre (`surfaceOf`, cadence globale #1264), son jet a une seule trace', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1, loaded: false }];
-    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false }];
+    H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'arbalete', reload: 1, loaded: false }];
+    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false }];
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

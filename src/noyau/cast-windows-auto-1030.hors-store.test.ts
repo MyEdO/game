@@ -38,8 +38,8 @@ function setup(spells: string[], n = 1, magick = true) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(n).forEach((e) => (e.dead = true));
   const cibles = enemies.slice(0, n);
   cibles.forEach((E, i) => {
@@ -84,7 +84,7 @@ describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence A
     expect(declarations, 'candidat tenu, pas témoin : sa déclaration a pris son défaut sans clic').toEqual([[cibles[0].id, 'solo']]);
     expect(incantationEnCours(s), 'l’incantation est appliquée, plus rien à cliquer').toBeNull();
     expect(s.pendingCascade, 'la situation d’incantation est refermée').toBeNull();
-    expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien contré (essai consommé, LDB 46 l.156)').toBe(true);
+    expect(cibles[0].dispelledThisRound, 'le contre-lanceur a bien contré (essai consommé, LDB 46 l.159)').toBe(true);
   });
 
   it('b — cadence MANUELLE : la déclaration du candidat attend le MJ', () => {

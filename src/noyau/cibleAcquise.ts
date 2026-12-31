@@ -1,7 +1,7 @@
 /**
- * LA CIBLE d'un Trait psy ACQUIS en cours de partie (ADE II 09 l.9, l.15) : le joueur qui tient le porteur la
+ * LA CIBLE d'un Trait psy ACQUIS en cours de partie (ADE II 31 l.5, ADE II 32 l.5) : le joueur qui tient le porteur la
  * choisit parmi les candidats à une étape `cibleAcquise` ; un porteur non surfacé prend celle par défaut. Les
- * Terreurs subies s'y mémorisent, le Trait d'un Trauma s'y choisit (ADE II 09 l.21), et le Trait s'y pose, à
+ * Terreurs subies s'y mémorisent, le Trait d'un Trauma s'y choisit (ADE II 33 l.7), et le Trait s'y pose, à
  * l'étape comme d'office. Le Test de Calme qu'une acquisition demande passe par la porte des jets. #1463 #3045 #4056 #1474
  */
 import type { Combatant, Difficulty } from '../engine/types';
@@ -75,7 +75,7 @@ export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcqu
 }
 
 /** Le Trauma psychologique de `c` : il choisit, à une étape `traitDeTraumatisme` ajoutée à la séquence d'accueil et
- *  sans choix par défaut autre que `parDefaut`, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 09 l.21 ;
+ *  sans choix par défaut autre que `parDefaut`, l'un des Traits `TRAITS_DE_TRAUMA`, dont il choisit ensuite la Cible. ADE II 33 l.7 ;
  *  LDB 21 l.93 ; #4056 */
 export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue, parDefaut?: TypeAcquis): void {
   pushStep(set, (i) => choiceStep({
@@ -91,7 +91,7 @@ export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue, parDefaut
  *  (`applique` : ce que l'application a fait) : mémorise sur `c`, s'il suit les règles de Personnage (`followsCharacterRules`), les États
  *  Brisé que l'application lui a posés et les Groupes perçus de sa `cause` (aucun sans cause), règle `psycho-acquisition-optionnelle`
  *  allumée, puis acquiert la Phobie du noir qu'offre la mémoire (`ciblesDePhobieDuNoir`), qui vide les Terreurs subies ;
- *  rend l'entrée d'une Phobie posée d'office. ADE II 09 l.5, l.9, l.11 ; #3045 */
+ *  rend l'entrée d'une Phobie posée d'office. ADE II 30 l.5, ADE II 31 l.5, l.7 ; #3045 */
 export function subirLaTerreur(get: Get, set: Set, c: Combatant, applique: Applique, cause: PorteurDeGroupes | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   const brise = faitsDe(applique).reduce((n, f) => (f.genre === 'etat' && f.id === COND.brise && f.cible === c.id && !f.porte && f.valeur > 0 ? n + f.valeur : n), 0);
@@ -107,7 +107,7 @@ const CALME_D_ANIMOSITE = 'calmeDAnimosite';
 const CALME_D_AMBITION = 'calmeDAmbition';
 
 /** Le Test de Calme `kind` de `c`, dont l'Échec lui fait acquérir un Trait psy ; aucun, règle `psycho-acquisition-optionnelle`
- *  éteinte. ADE II 09 l.15, l.21 */
+ *  éteinte. ADE II 32 l.5, ADE II 33 l.7 */
 function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, 'label' | 'meta'> & { difficulty: Difficulty; kind: typeof GENRES_D_ETAPE[number]; enjeu: string }): void {
   const { catalogue } = get();
   if (!acquisitionPsychoActive(catalogue)) return;
@@ -120,11 +120,11 @@ function testerLeCalme(get: Get, set: Set, c: Combatant, etape: Pick<MonoSpec, '
   if (step) jouerLaSequence(get, set, { title: spec.label, icon: step.icon, purpose, steps: [step] });
 }
 
-/** Le Calme de `c`, qui vient de sacrifier un Point de Destin contre la mort, face aux `cibles` de son Animosité. ADE II 09 l.15 */
+/** Le Calme de `c`, qui vient de sacrifier un Point de Destin contre la mort, face aux `cibles` de son Animosité. ADE II 32 l.5 */
 export const testerLAnimosite = (get: Get, set: Set, c: Combatant, cibles: CiblesAcquises): void =>
   testerLeCalme(get, set, c, { kind: CALME_D_ANIMOSITE, label: t('step.calmeDAnimosite'), difficulty: 'intermediaire', enjeu: 'acquisition-animosite-test', meta: { ciblesAcquises: cibles } });
 
-/** Le Calme de `c`, dont une Ambition vient d'être anéantie. ADE II 09 l.21 */
+/** Le Calme de `c`, dont une Ambition vient d'être anéantie. ADE II 33 l.7 */
 export const testerLeTrauma = (get: Get, set: Set, c: Combatant): void =>
   testerLeCalme(get, set, c, { kind: CALME_D_AMBITION, label: t('step.calmeDAmbition'), difficulty: 'accessible', enjeu: 'acquisition-trauma-test' });
 
@@ -134,7 +134,7 @@ export const GENRES_D_ETAPE = [CALME_D_ANIMOSITE, CALME_D_AMBITION] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** ADE II 09 l.15 */
+    /** ADE II 32 l.5 */
     [CALME_D_ANIMOSITE]: (get, set, step, porteur) => {
       const cibles = step.meta?.ciblesAcquises;
       if (!porteur || !cibles || !step.result || step.result.success) return;
@@ -142,7 +142,7 @@ export const TABLES = {
       set(touchActors(get()));
       return entree ? { applique: [entree] } : undefined;
     },
-    /** ADE II 09 l.21 */
+    /** ADE II 33 l.7 */
     [CALME_D_AMBITION]: (get, set, step, porteur) => {
       if (porteur && step.result && !step.result.success) ouvrirLeTrauma(set, porteur, get().catalogue);
     },

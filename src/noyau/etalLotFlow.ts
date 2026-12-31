@@ -57,7 +57,7 @@ export interface ContextesDeLot {
   achatAuPort: AchatAuPort;
   venteAuPort: { lotId: IdDeCargaison; sellEnc: number };
   offreDuLieu: IdentiteDeLaPrise;
-  dotations: object;
+  dotations: { heros: readonly string[] };
   marchandage: { contrepartie: ContrepartieDeMarchandage; opposant: OpposantDeMarchandage; negociateurs: string[] };
 }
 export type CibleDEtal = keyof ContextesDeLot;
@@ -137,7 +137,7 @@ export function ouvrirLeLot(get: Get, set: Set, lot: LotDuMarche, label: PlayerT
 export type EtalDuJour = { jour: number } & ({ cible: 'port'; etal: PortState } | { cible: 'land'; etal: LandMarketState });
 
 /** Ouvre l'étal du lieu `placeId` par son lot `lot`, titré `label` ; déjà vu ce jour-là (`rangerLEtal`), tel qu'il a été
- *  laissé, sans dé, à la compagnie du lot. MSRC 13 l.26 */
+ *  laissé, sans dé, à la compagnie du lot. MSRC 40 l.25 */
 export function ouvrirEtal(get: Get, set: Set, lot: Extract<LotDuMarche, { cible: EtalDuJour['cible'] }>, placeId: IdDeLieu, label: PlayerText): void {
   const range = etalsDuJour(get()).find((e) => estLEtal(e, lot.cible, placeId));
   if (range) return void set(range.cible === 'port' ? { port: range.etal } : { landMarket: { ...range.etal, ...(lot.cible === 'land' && { compagnie: lot.compagnie }) } });

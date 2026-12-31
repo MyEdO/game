@@ -13,7 +13,7 @@ import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
 const source = { book: 'livre-de-base', page: 292 } as const;
 const source5e = { book: 'core-rulebook-5e', page: 299 } as const;
 const LAID = 'objet-laid-penalise';
-/** Le type d'armure : sa pénalité en pourcentage au cœur 4e, en DR au cœur 5e (LDB 63 l.92 ; CRB 087 l.85). */
+/** Le type d'armure : sa pénalité en pourcentage au cœur 4e, en DR au cœur 5e (LDB 63 l.90 ; CRB 087 l.85). */
 const typeDArmure = (id: string, couche: number): NonNullable<LivreDeTest['weaponGroups.json']>[number] => ({
   id, type: 'weaponGroups', label: id, kind: 'armour', matiere: 'metal', couche, source,
   penalitesDePort: [{ skill: { id: 'discretion' }, value: -10 }],
@@ -26,7 +26,7 @@ const cat = catalogueDeTest({
     id: 'armure-moyenne', type: 'trappings', label: 'Armure moyenne', accord: 'feminin', categorie: 'armor', subType: { id: 'mailles' },
     availability: 'limitee', qualities: [], price: null, source, remplace: ['mailles'],
   }],
-  'reglesOptionnelles.json': [...REGLES_DES_FLUX, { id: LAID, type: 'reglesOptionnelles', label: 'Objets Laids', ref: 'LDB 60 l.54', group: 'Possessions', kind: 'flag', default: true, hint: 'Laid.' }],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, { id: LAID, type: 'reglesOptionnelles', label: 'Objets Laids', citation: 'LDB 60 l.54', group: 'Possessions', kind: 'flag', default: true, hint: 'Laid.' }],
   'qualities.json': [
     { id: 'pratique', type: 'qualities', label: 'Pratique', polarite: 'atout', subType: 'objet', source, capabilities: { penalitesDePort: 'reduitesDUnNiveau' } },
     { id: 'peu-fiable', type: 'qualities', label: 'Peu Fiable', polarite: 'defaut', subType: 'objet', source, capabilities: { penalitesDePort: 'doublees' } },
@@ -60,13 +60,13 @@ const piece = (penalitesDePort: Penalite[], qualities: QualityInstance[] = [], s
 
 function mkWearer(...items: ItemInstance[]): Combatant {
   return combattantDeTest({
-    id: 'h', label: 'A', kind: 'heros',
+    id: 'h', label: 'A', camp: 'groupe',
     characteristics: { initiative: 40, agilite: 40, sociabilite: 40 },
     items,
   });
 }
 
-describe('pénalités de port au cœur 4e (LDB 63 l.12, l.92 ; LDB 60 l.22, l.58)', () => {
+describe('pénalités de port au cœur 4e (LDB 63 l.12, l.90 ; LDB 60 l.22, l.58)', () => {
   it('somme la pénalité de la pièce à sa Compétence', () => {
     const c = mkWearer(piece([port('discretion', -10), port('perception', -20)]));
     expect([total(c, 'perception'), total(c, 'discretion')]).toEqual([-20, -10]);
@@ -83,7 +83,7 @@ describe('pénalités de port au cœur 4e (LDB 63 l.12, l.92 ; LDB 60 l.22, l.58
     expect(total(mkWearer(piece([port('perception', -20)], [q('pratique'), q('peu-fiable')])), 'perception')).toBe(-20);
     expect(total(mkWearer(piece([port('perception', -20)], [q('peu-fiable'), q('pratique')])), 'perception')).toBe(-20);
   });
-  it('chaque type porté compte sa pénalité une fois, en plus de celles des pièces (LDB 63 l.92)', () => {
+  it('chaque type porté compte sa pénalité une fois, en plus de celles des pièces (LDB 63 l.90)', () => {
     const c = mkWearer(piece([], [], 'mailles', 'a'), piece([], [], 'mailles', 'b'), piece([port('discretion', -10)], [], 'plate', 'c'));
     expect(total(c, 'discretion')).toBe(-30);
   });
@@ -91,7 +91,7 @@ describe('pénalités de port au cœur 4e (LDB 63 l.12, l.92 ; LDB 60 l.22, l.58
     const [pratique, commune] = [piece([], [q('pratique')], 'mailles', 'a'), piece([], [], 'mailles', 'b')];
     expect([mkWearer(pratique, commune), mkWearer(commune, pratique), mkWearer(pratique)].map((c) => total(c, 'discretion'))).toEqual([-10, -10, 0]);
   });
-  it('une armure d’une pièce dit sa pénalité entière, sans celle de son type (LDB 63 l.102)', () => {
+  it('une armure d’une pièce dit sa pénalité entière, sans celle de son type (LDB 63 l.100)', () => {
     const moyenne: ItemInstance = { ...piece([port('discretion', -10)], [], 'mailles'), trappingId: 'armure-moyenne' };
     expect(total(mkWearer(moyenne), 'discretion')).toBe(-10);
   });
@@ -122,12 +122,12 @@ describe('pénalités de port au cœur 5e (CRB 087 l.15, l.79, l.85)', () => {
 describe('testValue + port d’armure', () => {
   const coiffe: ItemInstance = { uid: 'a', label: 'Coiffe de mailles', kind: 'armor', qualities: [], penalitesDePort: [port('perception', -10)], enc: 2, equipped: true };
   it('testValue soustrait la pénalité de Perception d’une coiffe équipée', () => {
-    const c = combattantDeTest({ kind: 'heros', characteristics: { initiative: 40 }, items: [coiffe] });
+    const c = combattantDeTest({ camp: 'groupe', characteristics: { initiative: 40 }, items: [coiffe] });
     expect(testValue(c, { skill: { id: 'perception' } }, undefined, cat)).toBe(30);
   });
   it('la porte du Test de groupe propose le héros non armuré pour un Test de Perception', () => {
-    const armure = combattantDeTest({ id: 'arm', kind: 'heros', characteristics: { initiative: 45 }, items: [coiffe] });
-    const leste = combattantDeTest({ id: 'leste', kind: 'heros', characteristics: { initiative: 40 } });
+    const armure = combattantDeTest({ id: 'arm', camp: 'groupe', characteristics: { initiative: 45 }, items: [coiffe] });
+    const leste = combattantDeTest({ id: 'leste', camp: 'groupe', characteristics: { initiative: 40 } });
     expect(candidatsDuGroupe([armure, leste], { skill: { id: 'perception' } }, {}, cat)!.propose.actor.id).toBe('leste');
   });
 });

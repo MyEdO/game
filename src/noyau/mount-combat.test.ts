@@ -1,7 +1,7 @@
 /**
  * Le Combat monté aux deux cœurs, porteurs déclarés en fixture : les lignes d'attaque et d'Esquive du cavalier, la source
  * de la monture sans Dressé (Guerre) à la porte des jets, la Charge montée, l'ordre d'initiative de la monture Nerveuse,
- * et le Mouvement du cavalier. LDB 14 l.179-184 ; LDB 10 l.30 ; CRB 036 l.237-246 ; CRB 032 l.55 ; CRB 115 l.274, l.354 ;
+ * et le Mouvement du cavalier. LDB 14 l.177-182 ; LDB 10 l.30 ; CRB 036 l.237-246 ; CRB 032 l.55 ; CRB 115 l.274, l.354 ;
  * CRB 021 l.698-700
  */
 import { describe, it, expect } from 'vitest';
@@ -39,7 +39,7 @@ const CAT_4E: Catalogue = catalogueAvec(PORTEURS, { regles: {} });
 const CAT_5E: Catalogue = catalogueAvec(PORTEURS, JEU_DE_TEST_5E.composition);
 
 const mk = (id: string, size: SizeCategory, extra: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 const arme = (label: string, over: Partial<Weapon>): Weapon => ({ label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1, ...over }) as Weapon;
 const LANCE_DE_CAVALERIE = arme('Lance du banc', { subType: 'cavalerie', reach: 'Longue' });
@@ -56,7 +56,7 @@ const couple = (autres: Combatant[] = [], cheval: Partial<Combatant> = {}) => {
   return { monture, cavalier, b: battle([monture, cavalier, ...autres]) };
 };
 
-describe('cible plus petite que la monture (LDB 14 l.180 ; CRB 036 l.240)', () => {
+describe('cible plus petite que la monture (LDB 14 l.178 ; CRB 036 l.240)', () => {
   const lignes = (cat: Catalogue, w: Weapon, taille: SizeCategory = 'moyenne') => {
     const { cavalier, b } = couple();
     return montants(mountedAttackMods(b, cavalier, mk('cible', taille), w, cat).filter((l) => l.label === ligneDeRegle('combat-monte', 'cible-plus-petite', undefined, cat)?.label));
@@ -74,7 +74,7 @@ describe('cible plus petite que la monture (LDB 14 l.180 ; CRB 036 l.240)', () =
   });
 });
 
-describe('cibler le cavalier quand on est plus petit que sa monture (LDB 14 l.181 ; CRB 036 l.241)', () => {
+describe('cibler le cavalier quand on est plus petit que sa monture (LDB 14 l.179 ; CRB 036 l.241)', () => {
   const lignes = (cat: Catalogue, w: Weapon, taille: SizeCategory = 'petite') => {
     const assaillant = mk('assaillant', taille);
     const { cavalier, b } = couple([assaillant]);
@@ -96,7 +96,7 @@ describe('cibler le cavalier quand on est plus petit que sa monture (LDB 14 l.18
   });
 });
 
-describe('Esquive montée (LDB 14 l.184 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700)', () => {
+describe('Esquive montée (LDB 14 l.182 ; LDB 10 l.30 ; CRB 036 l.244 ; CRB 021 l.698-700)', () => {
   const acrobate = [{ talentId: TALENT_ACROBATE, times: 1 }] as Combatant['talents'];
   const esquive = (cat: Catalogue, extra: Partial<Combatant>) => montants(mountedDodgeMods([], mk('x', 'moyenne', extra), cat));
 
@@ -149,7 +149,7 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
     expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible, EPEE).monture).toEqual(sourcesDeMonture(combattants, cavalier));
   });
 
-  it('l’estimation compte aussi les lignes de l’attaque d’un cavalier et de qui le vise (LDB 14 l.180-181)', () => {
+  it('l’estimation compte aussi les lignes de l’attaque d’un cavalier et de qui le vise (LDB 14 l.178-179)', () => {
     const [cible, assaillant] = [mk('cible', 'moyenne'), mk('assaillant', 'petite')];
     const { cavalier, b } = couple([cible, assaillant]);
     const env = (attaquant: Combatant, vise: Combatant) => optionsDeLaFrappe({ combattants: b.combatants, scene: null, resolveTrapping: () => undefined }, attaquant, vise, EPEE, undefined, CAT_4E).env;
@@ -169,7 +169,7 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
   });
 });
 
-describe('Charge montée (LDB 14 l.183 ; CRB 036 l.243)', () => {
+describe('Charge montée (LDB 14 l.181 ; CRB 036 l.243)', () => {
   const charge = (cat: Catalogue, forceCavalier: number, forceMonture: number) => {
     const { monture, cavalier, b } = couple([], { characteristics: { force: forceMonture, endurance: 30 } as Combatant['characteristics'] });
     cavalier.characteristics = { ...cavalier.characteristics, force: forceCavalier };
@@ -190,7 +190,7 @@ describe('Charge montée (LDB 14 l.183 ; CRB 036 l.243)', () => {
   });
 });
 
-describe('ordre d’initiative de la monture Nerveuse chevauchée (LDB 14 l.182 ; CRB 115 l.274)', () => {
+describe('ordre d’initiative de la monture Nerveuse chevauchée (LDB 14 l.180 ; CRB 115 l.274)', () => {
   const ordre = (cat: Catalogue) => {
     const { monture, cavalier } = couple([], { traits: [{ id: TRAIT_OMBRAGEUX }] as Combatant['traits'], initiative: 30 });
     cavalier.initiative = 50;
@@ -202,7 +202,7 @@ describe('ordre d’initiative de la monture Nerveuse chevauchée (LDB 14 l.182 
   });
 });
 
-describe('Mouvement du cavalier (LDB 14 l.179)', () => {
+describe('Mouvement du cavalier (LDB 14 l.177)', () => {
   it('le cavalier se déplace avec le Mouvement de sa monture', () => {
     const { monture, cavalier, b } = couple();
     expect(mountMovement(b, cavalier, 2)).toBe(8);

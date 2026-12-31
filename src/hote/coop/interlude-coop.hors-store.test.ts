@@ -69,7 +69,7 @@ function table() {
 }
 
 const left = (banc: Banc, heroId: string) => banc.getState().interlude!.perHero[heroId].left;
-/** Les intentions qui composent l'Entraînement de l'Intelligence du héros `heroId`, puis le pratiquent (LDB 23 l.132). */
+/** Les intentions qui composent l'Entraînement de l'Intelligence du héros `heroId`, puis le pratiquent (LDB 23 l.130). */
 const entrainement = (heroId: string) => [
   ['interlude', 'activite', 'entrainement', heroId], ['interlude', 'entrainement', 'intelligence', heroId], ['interlude', 'pratiquer', true, heroId],
 ];
@@ -120,7 +120,7 @@ describe('Interlude en coop : le siège du monde ouvre la table de taverne, chaq
   it('l’ouverture est au siège du monde ; la partie, au siège du héros qui défie', () => {
     const [a, b] = [heros('Hôtelier', 1601), heros('Invitée', 1602)];
     const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }), etat: { party: [a, b], net: NET_DE_L_HOTE(b.id) } });
-    const partie = { gameId: 'dominos', opponent: { kind: 'heros', id: a.id } };
+    const partie = { gameId: 'dominos', opponent: { nature: 'heros', id: a.id } };
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [b.id, partie])), 'le héros de l’invité').toEqual([1]);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'jouerALaTaverne', [a.id, partie])), 'le héros de l’hôte').toEqual([0]);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'ouvrirLesJeux', []), 'l’invité n’est pas le siège du monde').toBe('refusee');

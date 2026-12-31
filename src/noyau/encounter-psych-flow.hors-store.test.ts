@@ -245,7 +245,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect(done.filter((e) => e.sorte === 'fait' && e.fait.genre === 'reserve')).toEqual([expect.objectContaining({ fait: expect.objectContaining({ cible: a.id, champ: 'resolve', valeur: -1 }), source: { entite: { kind: 'action', id: 'determination-psychologie' } } })]);
   });
 
-  // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 16 l.146-152
+  // Sonde du juge (L1) : une bande ne doit pas être SOURDE au seam `onOwnTestFailed` — MSRC 56 l.9-15
   // (Crampes abdominales) : « Lorsqu'un Test se solde par un échec normal ou pire, il se plie en deux de
   // douleur […] et gagne l'État *Sonné*. » Le trigger est dû au TEST, pas à la forme de la fenêtre.
   it('Crampes abdominales : une RANGÉE perdante de la bande émet onOwnTestFailed → État Sonné pour SON porteur', () => {
@@ -314,7 +314,7 @@ describe('encounterPsychFlow — Psychologie à la rencontre HORS COMBAT (bandes
     expect((rangee().result as { target?: number }).target, 'le jet affronte la cible annoncée').toBe(30);
   });
 
-  it('Sans Peur (Ennemi) : la rangée du porteur est Accessible et nommée, celle du voisin reste déclarée (LDB 10 l.1051)', () => {
+  it('Sans Peur (Ennemi) : la rangée du porteur est Accessible et nommée, celle du voisin reste déclarée (LDB 10 l.1047)', () => {
     const brave = timoreux('Brave');
     brave.psychTraits = [{ type: 'phobie', cible: ciblePsy.groupe('bete'), indice: 1 }];
     brave.talents = [{ talentId: 'sans-peur', spec: 'bete', times: 1 }];
@@ -460,7 +460,7 @@ describe('encounterPsychFlow — l’étiquette de la scène, source sans PNJ (#
     expect((banc.getState().party[0].psychState ?? []).filter((p) => p.type === 'haine').map((p) => [p.cible, p.active])).toEqual([[ciblePsy.groupe('richesse'), true]]);
   });
 
-  it('Effrayé (Feu) dans une scène qui porte le feu : la bande de Peur (Indice 0) de l’étiquette (LDB 21 l.87 ; EDOC 12 l.234)', () => {
+  it('Effrayé (Feu) dans une scène qui porte le feu : la bande de Peur (Indice 0) de l’étiquette (LDB 21 l.87 ; EDOC 084 l.183)', () => {
     const h = timoreux('H');
     h.psychTraits = parsePsychTraits([{ id: 'effraye', arg: 'feu' }], CAT).psychTraits;
     banc.setState({ party: [h] });
@@ -605,11 +605,11 @@ describe('Rencontre sous le catalogue de la partie', () => {
       const ouvertures = [a, b, a].map((cat) => {
         banc.recomposer(cat);
         const phobique = combattantDeTest({
-          id: 'phobique', kind: 'heros',
+          id: 'phobique', camp: 'groupe',
           psychTraits: [{ type: 'phobie', cible }],
           talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }],
         });
-        const hostile = combattantDeTest({ id: 'hostile', kind: 'heros', psychTraits: [{ type: 'animosite', cible }] });
+        const hostile = combattantDeTest({ id: 'hostile', camp: 'groupe', psychTraits: [{ type: 'animosite', cible }] });
         banc.setState({ party: [phobique, hostile] });
         banc.getState().lancerLaScene(scene([
           ent({ id: 'source-a', statblock: ELFE }),
@@ -642,7 +642,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
 
   it('une Terreur annoncée sous A applique la branche sous B après recomposition', () => {
     banc.recomposer(a);
-    const h = combattantDeTest({ id: 'effraye', kind: 'heros', characteristics: { 'force-mentale': 1 } });
+    const h = combattantDeTest({ id: 'effraye', camp: 'groupe', characteristics: { 'force-mentale': 1 } });
     banc.setState({ party: [h] });
     banc.getState().ensemencerLeTirage(2);
     brancherLeCatalogue(() => c);

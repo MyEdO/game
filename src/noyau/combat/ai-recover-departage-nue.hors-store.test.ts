@@ -29,10 +29,10 @@ const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 't
 const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
-    id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', ref: 'LDB 85 l.17',
+    id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', citation: 'LDB 85 l.17',
     group: 'Combat', kind: 'flag', default: true,
   }, {
-    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 02 l.5-7',
+    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', citation: 'VDM 10 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
   }],
   'regles.json': REGLES_DE_MAGIE,
@@ -59,7 +59,7 @@ const MELEE = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 
 
 function combatant(p: Partial<Combatant> & { id: string; force: number }): Combatant {
   return blessuresSurLeProfil({
-    label: p.label ?? p.id, kind: p.kind ?? 'heros',
+    label: p.label ?? p.id, camp: p.camp ?? 'groupe',
     characteristics: CHARS(p.force) as never,
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [MELEE], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -78,7 +78,7 @@ function setBattle(activeId: string) {
     conditions: [{ id: 'extenue', value: 1 }] as never,
   });
   const foe = combatant({
-    id: 'e', label: 'Ronce', kind: 'ennemi', force: 60, pos: { x: 5, y: 5 },
+    id: 'e', label: 'Ronce', camp: 'ennemis', force: 60, pos: { x: 5, y: 5 },
     conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   const order = ['e', 'h'];
@@ -99,7 +99,7 @@ const entrave = () => etape().meta!.opposed as OpposedFreeze;
 /** Ouvre la récupération d'Empêtré du combattant `e`, tenu par un joueur. */
 function ouvrirEnJoueur(): void {
   setBattle('e');
-  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.kind = 'heros';
+  banc.getState().battle!.combatants.find((c) => c.id === 'e')!.camp = 'groupe';
   banc.getState().seRemettre('e', 'empetre');
 }
 

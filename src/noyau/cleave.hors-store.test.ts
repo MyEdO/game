@@ -33,6 +33,7 @@ import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { pickActiveModalKey } from './modalArbiter';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -44,11 +45,11 @@ afterEach(() => {
 // Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
 // ---------------------------------------------------------------------------
 
-const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
+const at = (camp: 'groupe' | 'ennemis', id: string, x: number, y: number, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id,
     name: id,
-    kind,
+    camp,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
@@ -64,17 +65,17 @@ const at = (kind: 'heros' | 'ennemi', id: string, x: number, y: number, over: Pa
 
 describe('cleaveTargets — cibles de balayage adjacentes (pur)', () => {
   it('renvoie les adversaires vivants adjacents non déjà frappés ; exclut alliés, lointains, morts', () => {
-    const attacker = at('ennemi', 'OGRE', 5, 5, { size: 'enorme' });
-    const adj1 = at('heros', 'H1', 5, 6); // adjacent
-    const adj2 = at('heros', 'H2', 4, 4); // adjacent (diagonale)
-    const far = at('heros', 'H3', 5, 9); // hors de portée
-    const dead = at('heros', 'H4', 6, 5, { dead: true } as Partial<Combatant>); // adjacent mais hors de combat
-    const ally = at('ennemi', 'E2', 4, 5); // même camp que l'attaquant
+    const attacker = at('ennemis', 'OGRE', 5, 5, { size: 'enorme' });
+    const adj1 = at('groupe', 'H1', 5, 6); // adjacent
+    const adj2 = at('groupe', 'H2', 4, 4); // adjacent (diagonale)
+    const far = at('groupe', 'H3', 5, 9); // hors de portée
+    const dead = at('groupe', 'H4', 6, 5, { dead: true } as Partial<Combatant>); // adjacent mais hors de combat
+    const ally = at('ennemis', 'E2', 4, 5); // même camp que l'attaquant
     const battle = { combatants: [attacker, adj1, adj2, far, dead, ally] } as unknown as BattleState;
 
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, []).map((c) => c.id).sort()).toEqual(['H1', 'H2']);
     // une cible déjà frappée ce balayage est exclue
-    expect(cleaveTargets(findTrappingById, banc.getState().scene, battle, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
+    expect(cleaveTargets({ ...banc.getState(), battle }, attacker, ['H1']).map((c) => c.id)).toEqual(['H2']);
   });
 });
 
@@ -98,12 +99,12 @@ describe('Balayage en combat (store)', () => {
     { arme: 'arme-simple', distance: 2, aPortee: false, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: false },
     { arme: 'lance', distance: 2, aPortee: true, monte: true },
-  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; 62 l.163)', ({ arme, distance, aPortee, monte }) => {
+  ])('Frappe Mortelle, $arme à $distance case(s) de la case libérée, monté : $monte (LDB 14 l.9 ; 62 l.161)', ({ arme, distance, aPortee, monte }) => {
     const get = banc.getState;
     const battle = setupBattle(1);
     const [hero, primaire, suivante, horsAllonge] = [
-      battle.combatants.find((c) => c.kind === 'heros')!,
-      ...battle.combatants.filter((c) => c.kind === 'ennemi'),
+      battle.combatants.find((c) => c.camp === 'groupe')!,
+      ...battle.combatants.filter((c) => c.camp === 'ennemis'),
     ];
     reglerLaPartie('combat-frappe-mortelle', true);
     setDesFixes(true);
@@ -111,7 +112,7 @@ describe('Balayage en combat (store)', () => {
     hero.size = 'moyenne';
     const monture = monte ? spawnEnemy({ ref: 'cheval-de-monte' }, 'monture', hero.pos, sourceDeLaGraine) : undefined;
     if (monture) {
-      monture.kind = 'heros';
+      monture.camp = 'groupe';
       hero.mountId = monture.id;
       monture.riderId = hero.id;
       battle.combatants.push(monture);
@@ -172,15 +173,15 @@ describe('Balayage en combat (store)', () => {
     expect(reluDans(get, suivante).wounds.current).toBeLessThan(60);
     expect(reluDans(get, suivante).wounds.current).toBeGreaterThan(0);
     expect(isOutOfAction(reluDans(get, reserve!))).toBe(false);
-    expect(cleaveTargets(findTrappingById, get().scene, get().battle!, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
+    expect(cleaveTargets({ ...get(), battle: get().battle! }, reluDans(get, hero), [primaire.id, suivante.id]).map((c) => c.id)).toEqual([reserve!.id]);
     expect(get().pendingCleave).toBeNull();
   });
 
-  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; 62 l.163)', () => {
+  it('le maillon du cavalier IA donne sa défense au héros atteint par l’empreinte du cheval (LDB 14 l.9 ; 62 l.161)', () => {
     const get = banc.getState;
     const battle = setupBattle(2);
-    const [primaire, suivante] = battle.combatants.filter((c) => c.kind === 'heros');
-    const [cavalier, ...autres] = battle.combatants.filter((c) => c.kind === 'ennemi');
+    const [primaire, suivante] = battle.combatants.filter((c) => c.camp === 'groupe');
+    const [cavalier, ...autres] = battle.combatants.filter((c) => c.camp === 'ennemis');
     for (const c of autres) c.dead = true;
     reglerLaPartie('combat-frappe-mortelle', true);
     cavalier.pos = { x: 10, y: 10 };
@@ -193,7 +194,7 @@ describe('Balayage en combat (store)', () => {
     cavalier.mountId = monture.id;
     battle.combatants.push(monture);
     primaire.pos = { x: 9, y: 10 };
-    primaire.kind = 'pnj';
+    primaire.camp = 'neutre';
     primaire.porteurDeFiche = FICHE_DE_TEST;
     primaire.aiControlled = true;
     primaire.important = false;
@@ -216,8 +217,8 @@ describe('Balayage en combat (store)', () => {
   it('une Mort subite causée par un tir ne déclenche ni déplacement ni Frappe Mortelle (LDB 14 l.9)', () => {
     const get = banc.getState;
     const battle = setupBattle(1);
-    const hero = battle.combatants.find((c) => c.kind === 'heros')!;
-    const [primaire, voisine, autre] = battle.combatants.filter((c) => c.kind === 'ennemi');
+    const hero = battle.combatants.find((c) => c.camp === 'groupe')!;
+    const [primaire, voisine, autre] = battle.combatants.filter((c) => c.camp === 'ennemis');
     reglerLaPartie('combat-frappe-mortelle', true);
     setDesFixes(true);
     const depart = { x: 10, y: 10 };
@@ -254,8 +255,8 @@ describe('Balayage en combat (store)', () => {
   it('IA : un Énorme adjacent à deux héros enchaîne (Frappe Mortelle) sur le second', () => {
     banc.getState().ensemencerLeTirage(2);
     const b = setupBattle(2);
-    const heroes = b.combatants.filter((c) => c.kind === 'heros');
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const heroes = b.combatants.filter((c) => c.camp === 'groupe');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     // Un seul ennemi actif (Énorme, CC élevée pour des touches fiables) ; les autres écartés.
     enemies.slice(1).forEach((e) => (e.dead = true));
@@ -301,7 +302,7 @@ describe('Balayage en combat (store)', () => {
     banc.getState().ensemencerLeTirage(2);
     setDesFixes(true);
     const b = setupBattle(2);
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true));
     E.size = 'enorme';
@@ -309,7 +310,7 @@ describe('Balayage en combat (store)', () => {
     E.characteristics.force = 45;
     E.pos = { x: 10, y: 10 };
     E.weapons = [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], uid: 'gourdin' }];
-    const [H1, H2] = b.combatants.filter((c) => c.kind === 'heros');
+    const [H1, H2] = b.combatants.filter((c) => c.camp === 'groupe');
     H1.pos = { x: 9, y: 10 };
     H2.pos = { x: 11, y: 10 };
     projeterLesEtats(H1, defendu ? [] : [{ id: 'surpris', value: 1 }]);
@@ -321,7 +322,7 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...b } });
     const get = banc.getState;
 
-    openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, fixtureText('Attaque'), 'action/attaquer');
     if (defendu) {
       expect(defenseAuCurseur(), 'prémisse : la fenêtre de défense du primaire').toEqual(['jetDeDefense', H1.id]);
       get().jetLancer('cascade', idDeLaDefense(get()));
@@ -340,8 +341,8 @@ describe('Balayage en combat (store)', () => {
   it('Frappe Mortelle (option, hors Taille) : un attaquant de taille NORMALE qui TUE en un coup enchaîne — rien sans la règle', () => {
     banc.getState().ensemencerLeTirage(2);
     const b = setupBattle(2);
-    const heroes = b.combatants.filter((c) => c.kind === 'heros');
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const heroes = b.combatants.filter((c) => c.camp === 'groupe');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true));
     E.size = 'moyenne'; // PAS plus grand → balayage de Taille INACTIF (res.cleave = false)
@@ -373,8 +374,8 @@ describe('Balayage en combat (store)', () => {
   function balayageDuHerosOuvert() {
     banc.getState().ensemencerLeTirage(2);
     const b = setupBattle(1);
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const [E1, E2] = enemies;
     enemies.slice(2).forEach((e) => (e.dead = true));
     H.size = 'grande';
@@ -450,8 +451,8 @@ describe('Balayage en combat (store)', () => {
   it('Héros plus grand, manœuvre gratuite (Morsure) : pendingCleave s’ouvre après la touche, comme pour une attaque (LDB 14 l.9, LDB 85 l.362)', () => {
     banc.getState().ensemencerLeTirage(2);
     const b = setupBattle(1);
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const [E1, E2] = enemies;
     enemies.slice(2).forEach((e) => (e.dead = true));
     H.size = 'grande';
@@ -482,8 +483,8 @@ describe('Balayage en combat (store)', () => {
 
   it('borne BCC : frapperEnBalayage refusé une fois le quota d’enchaînements atteint ; sa sortie ferme', () => {
     const b = setupBattle(1);
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E1 = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E1 = b.combatants.find((c) => c.camp === 'ennemis')!;
     // Le héros peut avoir des talents charMod (+5 CC via guerrier-né…) : vider les talents pour
     // isoler ce test du quota et rendre BCC=2 déterministe (CC=25 brut, effectiveChar=25, BCC=2).
     H.talents = [];
@@ -508,8 +509,8 @@ describe('Balayage en combat (store)', () => {
   it('en se recalant sur la case d’un mort, un Énorme dégage les plus petits sous son empreinte (LDB 85 l.373-374)', () => {
     banc.getState().ensemencerLeTirage(7);
     const b = setupBattle(2);
-    const heroes = b.combatants.filter((c) => c.kind === 'heros');
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const heroes = b.combatants.filter((c) => c.camp === 'groupe');
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     const E = enemies[0];
     enemies.slice(1).forEach((e) => (e.dead = true)); // un seul ennemi actif
     E.size = 'enorme'; // empreinte 3×3

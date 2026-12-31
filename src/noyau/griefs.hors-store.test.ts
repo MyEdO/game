@@ -50,7 +50,7 @@ poserLeDataset('activities', (livre) => livre.map((a) => {
 }) as typeof livre);
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
-/** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un. */
+/** ADE II 27 l.14-20 : la force égale, et la supérieure à deux contre un. */
 const BATAILLE = {
   id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
   puissanceDeBase: 50, provenanceDeLaBase: { source },
@@ -438,14 +438,14 @@ describe('les griefs (MyEdO/game#6501)', () => {
     }
   }, 60_000);
 
-  it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse en route (MyEdO/game#7770)', () => {
+  it('le tour où un grief mûr doit sa réponse, la levée ordinaire de la faction lésée n’a pas lieu ; elle reprend, la réponse donnée (MyEdO/game#7770)', () => {
     const gardes: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
     const jeuDeLaLigue = {
       ...JEU, profilsDeCompagnie: { ...JEU.profilsDeCompagnie, gardes },
       reglageDuTour: { ...REGLAGE, levees: { [LIGUE]: { profil: 'gardes', label: 'Gardes', rythme: 1, plafond: 10 } } },
     } as JeuOuvert;
     const carte: WorldMap = { ...CARTE_AU_CAMP, places: CARTE_AU_CAMP.places.map((p) => (p.id === CAMP ? { ...p, tenant: { faction: { id: LIGUE } } } : p)) };
-    const o = lancer({}, carte, jeuDeLaLigue);
+    const o = lancer({ 'reponse-au-pillage-releves': 0 }, carte, jeuDeLaLigue);
     try {
       poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
       const parTour = [1, 2, 3].map(() => {

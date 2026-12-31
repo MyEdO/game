@@ -72,7 +72,7 @@ export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: 
 /**
  * Conséquence PROCÉDURALE du Test `interruption-de-focalisation` RATÉ (op `interruptFocus`, hook `focusInterrupt`) :
  * le focaliseur perd sa réserve et le composant qu'elle porte, et subit une Incantation Imparfaite Mineure
- * (`optionsDuContrecoup`). LDB 46 l.111, l.144 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
+ * (`optionsDuContrecoup`). LDB 46 l.114, l.147 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
  * `miscast` pour un héros / lignes pour un ennemi) : le Test est l'étape influençable visible,
  * l'Imparfaite est sa conséquence en aval. Les lignes partent dans la file
  * différée (`pendingLogQueue`), drainée par l'appelant qui réécrit `battle.log`. `sansContrecoup` : la réserve perdue seule
@@ -103,15 +103,15 @@ export function refusDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, 
   const detourne = refusDuDetourne(get, tireur, cible); // LDB 09 l.219
   if (detourne) return detourne;
   const resoudre = objetDuNarratif(campaignNarratif, cat);
-  const arme = firedWeapon(resoudre, scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
+  const arme = firedWeapon(resoudre, scene, tireur, cible, undefined, combatants, undefined, undefined, cat, false, voileDuLieu(get(), tireur));
   const separation = motifDeSeparation(combatants, tireur, cible, cat, arme.uid);
   if (separation) return { motif: separation };
   if (arme.type !== 'distance') return { motif: 'tirArmeDeMelee', arme: dataLabel(arme.label) };
   const piece = refusDeLaPiece(combatants, arme.uid, cat);
   if (piece) return piece;
-  if (!inFiringBand(resoudre, scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
+  if (!inFiringBand(resoudre, scene, tireur, cible, arme, cat, voileDuLieu(get(), tireur))) return { motif: 'cibleHorsDePortee' };
   if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, pointDeVueDe(tireur, tireur.pos), cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
-  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 09 l.40
+  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 67 l.25
 }
 
 /** La vue de `tireur` sur le lieu, mémoïsée. */
@@ -123,7 +123,7 @@ function cibleDuTirRapide(get: Get, tireur: Combatant): Combatant | undefined {
   const { battle, scene, gameTime, campaignNarratif, catalogue: cat } = get();
   const { combatants } = battle!;
   const voit = vueDe(get, tireur);
-  const arme = (cible: Combatant) => firedWeapon(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, undefined, combatants, undefined, undefined, cat);
+  const arme = (cible: Combatant) => firedWeapon(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, undefined, combatants, undefined, undefined, cat, false, voileDuLieu(get(), tireur));
   return combatants
     .filter((c) => peutPrendrePourCible(tireur, c, cat) && !!c.pos)
     .sort((a, b) => distanceDeCombat(scene, tireur, a, cat) - distanceDeCombat(scene, tireur, b, cat))

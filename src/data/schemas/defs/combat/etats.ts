@@ -17,7 +17,7 @@ import { document } from '../../grammaire/document';
 import { autreSortieSchema, exigenceDeSortieSchema, META_DE_L_EXIGENCE } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { executeesDe, mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
-import { jetSchema, refuserLesDes, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
+import { jetSchema, refuserHorsDUneSortie, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
@@ -36,18 +36,18 @@ const recoverSchema = nommerChamps(z.strictObject({
   form: stakeFormSchema,
   /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
   parDR: perSLSchema.optional(),
-  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.674 */
+  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 70 l.25 */
   aLaReussite: z.number().int().min(0).optional(),
-  /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.489 */
+  /** Le total de DR du Test étendu qui retire l'État entier. MDG 67 l.27 */
   ...cibleEtendueSchema.partial().shape,
-  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.674 */
+  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 70 l.25 */
   rounds: z.number().int().min(1).optional(),
-  /** MDG 12 l.331-350 ; MSRC 12 l.262-264 */
+  /** MDG 56 l.135-154 ; MSRC 39 l.255-257 */
   ensuite: executeesDe().optional(),
-  /** SWC 05 l.101 ; EDOC 07 l.284 ; EW 17 l.20 */
+  /** SWC 05 l.101 ; EDOC 044 l.103 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
   exige: exigenceDeSortieSchema.optional(),
-  /** L'autre Test qui retire l'État entier. EDOC 07 l.182 */
+  /** L'autre Test qui retire l'État entier. EDOC 043 l.47 */
   autrement: autreSortieSchema.optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
@@ -70,7 +70,7 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
-    /** MDG 13 l.586 ; MDG 13 l.698-754 */
+    /** MDG 68 l.24 ; MDG 70 l.49-102 */
     localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
@@ -90,10 +90,10 @@ const doc = document(
     resolveHeals: z.number().int().min(1).optional(),
     /** LDB 16 l.74 ; CRB 042 l.103 */
     bloqueLeSoinAZero: z.literal(true).optional(),
-    /** LDB 62 l.250 ; CRB 086 l.234 */
+    /** LDB 62 l.248 ; CRB 086 l.234 */
     blessureRetenueParPion: z.literal(true).optional(),
     retireParSoins: retireParSoinsSchema.optional(),
-    /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.250. */
+    /** LDB 16 l.56/70/84/92/107/117 ; LDB 62 l.248. */
     persistsAfterCombat: z.boolean().optional(),
     /** LDB 16 l.105 */
     aStabiliserAvantLeRepos: z.literal(true).optional(),
@@ -101,11 +101,11 @@ const doc = document(
     renduParLeRepos: z.literal(true).optional(),
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
-    /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
+    /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11. */
     aLaSortie: executeesDe().optional(),
-    /** MDG 13 l.725 */
+    /** MDG 70 l.74 */
     sansVirage: z.literal(true).optional(),
-    /** EDOC 07 l.280, l.284 */
+    /** EDOC 044 l.99, l.103 */
     aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
@@ -113,13 +113,13 @@ const doc = document(
     delitDeLeFrapper: z.literal(true).optional(),
     /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
-    /** EDOC 12 l.170-192 ; #3045 */
+    /** EDOC 084 l.119-141 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 85 l.174 ; VDM 10 l.152 */
+    /** LDB 85 l.174 ; VDM 61 l.25 */
     typeDeDegats: ref('damageType').optional(),
-    /** MDG 13 l.586 ; EER 014 l.68 */
+    /** MDG 68 l.24 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),
-    /** EDOC 07 l.255-280 ; EW 17 l.24-28 ; EW 19 l.139 */
+    /** EDOC 044 l.74-99 ; EW 17 l.24-28 ; EW 19 l.139 */
     reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
     rendu: ref('rendu').optional(),
@@ -156,7 +156,7 @@ const doc = document(
     aStabiliserAvantLeRepos: { label: 'À stabiliser avant le repos', hint: 'Son porteur ne tire rien d’une nuit de repos' },
     renduParLeRepos: { label: 'Rendu par le repos', hint: 'Une nuit de repos en retire tous les pions qu’aucune autre cause ne tient' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
+    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé ni créer d’objet' },
     aLEcheance: { label: 'À l’échéance', hint: 'Effets joués quand la durée en Rounds de l’État s’achève, et elle seule ; demande un État qui ne se cumule pas' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     delitDeLeFrapper: { label: 'Le frapper est un délit', hint: 'Attaquer un porteur de l’État est un délit de l’attaquant et de l’auteur de l’État' },
@@ -176,10 +176,10 @@ const doc = document(
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const e = v as { aLEcheance?: unknown; nonCumulable?: boolean; aLaSortie?: readonly unknown[]; variants?: readonly { aLaSortie?: readonly unknown[] | null; when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
-      refuserLesDes(e.aLaSortie, ctx, 'aLaSortie');
+      refuserHorsDUneSortie(e.aLaSortie, ctx, 'aLaSortie');
       if (e.aLEcheance && !e.nonCumulable) ctx.addIssue({ code: 'custom', path: ['aLEcheance'], message: 'Un État à échéance porte une seule durée : « nonCumulable » manque.' });
       (e.variants ?? []).forEach((variante, i) => {
-        refuserLesDes(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
+        refuserHorsDUneSortie(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
         const coeur = variante.when?.coeur;
         if (!coeur || POLITIQUES_DU_COEUR[coeur].echelle !== 'dr') return;
         (variante.passive ?? []).forEach((op, j) => {

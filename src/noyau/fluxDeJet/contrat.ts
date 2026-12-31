@@ -2,7 +2,7 @@
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { RollLineParts } from '../ligneDeJet';
-import type { Combatant, ContexteDeTest, Difficulty, LigneDeSource, ReverseQuery } from '../../engine/types';
+import type { Combatant, Difficulty, LigneDeSource, ReverseQuery } from '../../engine/types';
 import {
   type CadreDuTest,
   type CeQueTeste,
@@ -14,6 +14,7 @@ import {
   type TestResult,
   type VerdictDuJet,
   cibleDe,
+  type ContexteDuJet,
 } from '../../engine/tests';
 import type { SourceDUsage } from '../../engine/issueDeSeance';
 import type { MenaceId } from '../../engine/menace';
@@ -37,7 +38,7 @@ export type LigneRangee = Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'diffi
 /** Champs communs à tous les objets `pending*` gérés par la fabrique. */
 export interface PendingBase {
   rerolled?: boolean;
-  /** Le lanceur qui a payé la relance imposée au jet du slot, ou au jet figé qui lui fait face. LDB 48 l.197 */
+  /** Le lanceur qui a payé la relance imposée au jet du slot, ou au jet figé qui lui fait face. LDB 48 l.195 */
   relanceImposee?: string;
   /** Le jet posé vient d'une relance dont le résultat tient (op `relanceTenue`) : il ne se relance plus. TT 11 l.96 */
   relanceTenue?: true;
@@ -51,23 +52,23 @@ export interface PendingBase {
    *  porteur de ce Test, relances comprises, et meurt avec lui. PDTC 27 l.363 */
   modificateurJoue?: LigneDeSource;
   /** L'Avantage de la réserve du camp dépensé en Effort supplémentaire, réglé avant le jet et payé à son lancer (`payerLEffort`) : il vaut
-   *  pour chaque jet du porteur de ce Test, relances comprises, et meurt avec lui. AA 11 l.36 */
+   *  pour chaque jet du porteur de ce Test, relances comprises, et meurt avec lui. AA 84 l.35 */
   effort?: number;
   /** Dé qu'un objet du porteur impose à ce Test, décidé avant le jet : il vaut pour chaque jet du porteur, relances comprises
    *  (`avecLeDeImpose`). DPG 34 l.219, l.437 */
   deImpose?: number;
-  /** Le jet posé a pris le DR du Chef de guerre en vue (`chefDeGuerreRound`) : le jet qui le remplace le lui rend. LDB 10 l.1085 */
+  /** Le jet posé a pris le DR du Chef de guerre en vue (`chefDeGuerreRound`) : le jet qui le remplace le lui rend. LDB 10 l.1081 */
   chefDeGuerrePris?: true;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
   forcee?: true;
   /** Issue que le porteur a décidée (`deciderLIssue`), et la source de l'usage pris (`null` : aucun) : elle ferme toute influence.
-   *  LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+   *  LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
   decidee?: { issue: VerdictDuJet; de: SourceDUsage | null };
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
-   *  `deciderLIssue`. LDB 10 l.1016-1020 */
+   *  `deciderLIssue`. LDB 10 l.1012-1016 */
   menace?: MenaceId;
   /** Le jet qu'un pending porte à plat est pris d'office (`TestResult.sansDe`) : son `forcee` n'est pas une réussite
-   *  achetée, dont le joueur choisit le dé. LDB 10 l.1020 ; LDB 17 l.68 */
+   *  achetée, dont le joueur choisit le dé. LDB 10 l.1016 ; LDB 17 l.68 */
   sansDe?: true;
   /** DÉ FIXÉ à la main (option de confort « Dés fixés », `engine/fixedDie.ts`) — PROVENANCE, pas une
    *  règle : distingue le dé saisi par le joueur (aucun coût, jet évalué au naturel) du dé CHOISI de la
@@ -78,7 +79,7 @@ export interface PendingBase {
 /**
  * Résolution FORCÉE, 5ᵉ argument de `resolve` : `{}` pour `forcerLaReussite` (dé par défaut du flux), `{ roll: n }`
  * pour `imposerLeResultat` (dé choisi), `{ decidee }` pour `deciderLIssue` (issue et DR posés). Absent : jet normal (RNG).
- * LDB 17 l.68 ; CRB 025 l.32 ; LDB 10 l.1016-1020
+ * LDB 17 l.68 ; CRB 025 l.32 ; LDB 10 l.1012-1016
  */
 export interface ForcedResolve {
   roll?: number;
@@ -208,7 +209,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Chance « +1 DR » (absent → le flux ne l'offre pas). `guard` → cas interdits (ex. Test binaire). */
   bonus?: { guard?: (slot: Slot) => boolean; derive: (s: JeuLu, slot: Slot, actor: Combatant, p?: P) => Partial<Slot> | null };
   /**
-   * Inversion de Test (LDB 23 l.209/218, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
+   * Inversion de Test (LDB 23 l.207/216, jeton d'Activité ; LDB 10, Talents « vous pouvez inverser ») :
    * un CHOIX du joueur (jamais automatique, #558). Deux gates DISTINCTES (`engine/reverseToken.ts`,
    * #508 réfutation) : le Talent seulement sur un jet RATÉ qu'elle transformerait en réussite ; le
    * jeton d'Activité SANS restriction (réussi ou raté — le choix, et son issue possiblement dégradée,
@@ -260,12 +261,12 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     /** Ce que teste le dé du slot (#4848), le sujet qui calcule sa cible : le jet que la fabrique construit sur un dé
      *  choisi ou fixé le nomme. `undefined` : un dé qui n'est pas un Test (pourcentage, dé de table, dé d'étal). */
     teste: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
-    /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.173 */
+    /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.176 */
     composeSonDR?: true;
     /** Le genre du jet, hors d'une défense que dit `enDefense`, pour la relance que garde son porteur (`relanceTenueDe`). TT 11 l.96, l.104 */
     jetRelance?: JetRelance;
     /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
-    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte'>;
+    contexte?: (s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic' | 'enDefense' | 'relanceOfferte' | 'arme' | 'attaque'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: JeuLu, p: P) => boolean;
@@ -281,7 +282,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   caps?: {
     forcer?: boolean;
     /** Ce flux accepte une issue décidée d'office : son `resolve` (ou sa lentille) porte `forced.decidee`. Offerte
-     *  selon la menace et le contexte du slot (`issuesOffertes`). LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+     *  selon la menace et le contexte du slot (`issuesOffertes`). LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 */
     deciderLIssue?: boolean;
   };
   /**
@@ -301,7 +302,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   premierJet?: (get: Get, set: Set, p: P) => boolean;
   /** Patch de re-rendu après mutation en place de l'acteur. Défaut : `touchActors` (combat ⇄ groupe). */
   touch?: (s: Jeu) => PatchDeFlux;
-  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773 ; dé que l'étape vaut, SWC 05 l.125) : ni relance, ni Pacte, ni
+  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.763-769 ; dé que l'étape vaut, SWC 05 l.125) : ni relance, ni Pacte, ni
    *  inversion, ni annulation. Absent : aucun jet imposé. */
   jetImpose?: (slot: Slot) => boolean;
   /** Le jet du pending est FIGÉ par une réaction déjà jouée contre lui : ce qui le change (relance, +1 DR, Pacte,
@@ -324,7 +325,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   sansJet?: (p: P, s: JeuLu) => boolean;
   /** Le jet FIGÉ qui fait face au slot : son porteur, ce qui ferme déjà sa relance (`null` : rien), et le patch du slot, ce jet
    *  rejeté (`rejeter`), ou celui de la fenêtre quand ce jet fait face à tous ses slots, son `payeur` posé
-   *  (`rejeterPourTous`). `null` : aucun. Absent : le flux n'en porte pas. LDB 48 l.197 */
+   *  (`rejeterPourTous`). `null` : aucun. Absent : le flux n'en porte pas. LDB 48 l.195 */
   jetEnFace?: (s: JeuLu, slot: Slot, p: P, get: Get) => ({ porteur: string; fermeture: FermetureDuJet | null } & JetARejeter<P, Slot>) | null;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot, s: JeuLu) => boolean;
@@ -358,7 +359,7 @@ export interface RollFlowHandlers {
   prisesEnAttente: (get: Get<JeuLu>, pid?: string) => { porteur: string; sources: LigneDeSource[] } | null;
   relancer: (get: Get, set: Set, pid?: string) => void;
   /** Le lanceur d'un Sort paie de sa Chance la relance du jet que lui livre son porteur : celui qui fait face au slot
-   *  (`jetEnFace`), sinon celui du slot, sous `relanceDuTiers`. LDB 48 l.197 */
+   *  (`jetEnFace`), sinon celui du slot, sous `relanceDuTiers`. LDB 48 l.195 */
   imposerLaRelance: (get: Get, set: Set, pid?: string) => void;
   ajouterUnDR: (get: Get, set: Set, pid?: string) => void;
   /** Résilience (LDB 17 l.68). Avant le jet, `auJet` encadre le geste pré-jet (`creerVerbesDeJet`) : `forcer` se passe
@@ -366,7 +367,7 @@ export interface RollFlowHandlers {
   forcerLaReussite: (get: Get, set: Set, pid?: string, auJet?: (forcer: () => boolean) => void) => void;
   /** Choix du dé d'un Test forcé (no-op sans `caps.forced` ou avant `forcerLaReussite`). */
   imposerLeResultat: (get: Get, set: Set, roll: number, pid?: string) => void;
-  /** Décide l'issue `issue` du Test du slot, une fois par séance et par source (`issuesOffertes`). LDB 10 l.1016-1020 ;
+  /** Décide l'issue `issue` du Test du slot, une fois par séance et par source (`issuesOffertes`). LDB 10 l.1012-1016 ;
    *  CRB 021 l.514 ; HEPG 17 l.21 */
   deciderLIssue: (get: Get, set: Set, issue: VerdictDuJet, pid?: string) => void;
   /** Ce qui ferme la décision de `issue` sur le slot `pid` maintenant (`null` : ouverte). PUR. */
@@ -408,7 +409,7 @@ export interface RollFlowHandlers {
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
-   *  MSRC 16 l.146 ; LDB 17 l.81 ; HEPG 17 l.21 */
+   *  MSRC 56 l.9 ; LDB 17 l.81 ; HEPG 17 l.21 */
   issuesDesTests: (get: Get) => Cloture[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
@@ -450,7 +451,7 @@ export type Commit<P> = (patch: Partial<P>, opts?: { rerolled?: boolean; tenue?:
 
 /** État d'UN jet dans un groupe (mêmes drapeaux d'influence que le mono). Les flux concrets
  *  l'ÉTENDENT pour porter leur résultat. */
-export interface RollParticipant extends PendingBase {
+export interface RollParticipant extends PendingBase, Omit<ContexteDuJet, 'menace' | 'relanceOfferte' | 'attaque' | 'etendu'> {
   /** Combattant qui lance ce jet. */
   id: string;
   /** Libellé de rangée (sinon le nom du combattant). */
@@ -465,18 +466,8 @@ export interface RollParticipant extends PendingBase {
   cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test ÉTENDU : sa présence fait de ce jet un Test étendu. LDB 12 l.174 */
   extendedDrTarget?: number;
-  /** Cumul AVANT ce jet d'un Test étendu. EDOC 8 l.161 ; LDB 12 l.174 */
+  /** Cumul AVANT ce jet d'un Test étendu. EDOC 053 l.35 ; LDB 12 l.174 */
   extendedDrDone?: number;
-  /** Contexte du Test de CE jet (`rollStep`), lu par la porte des jets (`JetDeTest`). LDB 09 l.126 */
-  contexte?: ContexteDeTest;
-  /** Sous le contexte `psych`, le Trait Psychologique que CE jet résiste (`rollStep`). CRB 028 l.220 */
-  psych?: string;
-  /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
-  domaine?: string;
-  /** CE jet défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
-  enDefense?: true;
-  /** Ce Sort est d'un Domaine du Chaos (`JetDeTest.chaosMagic`). */
-  chaosMagic?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

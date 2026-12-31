@@ -27,7 +27,7 @@ import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 import { reveiller } from './reveil';
 
-/** Le crochet d'`applyOps` qui JOUE l'op `bruit` (`OpsCtx.onBruit`). LDB 48 l.219 */
+/** Le crochet d'`applyOps` qui JOUE l'op `bruit` (`OpsCtx.onBruit`). LDB 48 l.217 */
 export function crochetDuBruit(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onBruit'>> {
   return { onBruit: (emetteur) => {
     const entrees: EntreeDuJournal[] = [];
@@ -37,7 +37,7 @@ export function crochetDuBruit(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onB
 }
 
 /** Un bruit fort de `emetteur`, lu par ses propres effets (`onBruit`), effraie chaque combattant en état à qui il parvient (`sonParvient`) : son `onStartled`, cause `noise` ; il
- *  réveille les dormeurs (`reveiller`). LDB 85 l.249 ; CRB 115 l.274 ; LDB 47 l.277 */
+ *  réveille les dormeurs (`reveiller`). LDB 85 l.249 ; CRB 115 l.274 ; LDB 47 l.275 */
 export function effrayerDuBruit(get: Get, set: SetFn, emetteur: Parameters<typeof sonParvient>[0] | Combatant, sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
   if ('id' in emetteur) emitCombatEvent('onBruit', { get, set, battle, self: emetteur, sink: (entree) => sink(entree, emetteur.id) });

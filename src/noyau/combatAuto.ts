@@ -102,7 +102,7 @@ export function jouerLeJetDeLEtape(get: Get, id: string): void {
   if (courante()) get().jetValider('cascade');
 }
 
-/** Inverse le jet de l'étape `id` qu'aucun humain ne tient, quand l'inversion offerte lui rend une meilleure issue. LDB 23 l.209 ; DPG 34 l.103 */
+/** Inverse le jet de l'étape `id` qu'aucun humain ne tient, quand l'inversion offerte lui rend une meilleure issue. LDB 23 l.207 ; DPG 34 l.103 */
 function inverserAuMieux(get: Get, id: string): void {
   const issue = FLOWS.cascade.outcomeOf(get, id);
   const inverse = FLOWS.cascade.reverseAvailable(get, id) ? FLOWS.cascade.reversePreview(get, id) : null;
@@ -392,8 +392,10 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
     return;
   }
-  jouerPourLeSiege(get(), siege, () => get().jetLancer('cascade'));
-  programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve')); // gérer le bilan / l'étape suivante
+  const avant = get();
+  jouerPourLeSiege(avant, siege, () => get().jetLancer('cascade'));
+  // Le bilan ou l'étape suivante ; un jet qu'un autre siège doit encore se réveille à son écriture (`planifierLeTickAuto`).
+  if (get() !== avant) programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
 }
 
 /** Une étape de cascade sera-t-elle auto-résolue ? (sert à MASQUER la modale, cf. `willAutoResolve`). */
@@ -435,7 +437,7 @@ export function fenetreSansTemoin(s: Jeu, porteurId: string): boolean {
 
 /** Le geste de l'IA sur la main qu'un joueur parti a laissée (`mainReprise`), quand aucune politique de cadence ne le joue :
  *  la rangée due, le ciblage rendu à sa fenêtre, « Je te renie ! » refusé, l'enchaînement sur la première cible qu'il
- *  admet, à défaut la sortie de la fenêtre ; `null` : la politique de la fenêtre le joue. LDB 14 l.9 ; LDB 10 l.767-773 ; LDB 17 l.67 */
+ *  admet, à défaut la sortie de la fenêtre ; `null` : la politique de la fenêtre le joue. LDB 14 l.9 ; LDB 10 l.763-769 ; LDB 17 l.67 */
 function gesteDeReprise(s: Jeu): ((get: Get) => void) | null {
   if (!mainReprise(s)) return null;
   const rangee = rangeeReprise(s);

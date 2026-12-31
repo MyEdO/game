@@ -17,7 +17,7 @@ const HUIT_JOURS = 11520;
 /** `n` héros à `fortune` Points de Chance qui portent chacun de la malepierre brute depuis le même instant, huit jours passés. */
 function porteurs(n: number, fortune = 0) {
   banc.setState({ battle: null, pendingCascade: null, party: Array.from({ length: n }, (_, i) => combattantDeTest({
-    id: `h${i}`, kind: 'heros', fortune, items: [{ ...objetDeTest('malepierre-brute'), uid: `eclat-${i}` }],
+    id: `h${i}`, camp: 'groupe', fortune, items: [{ ...objetDeTest('malepierre-brute'), uid: `eclat-${i}` }],
   })) });
   banc.getState().avancerLHorloge(HUIT_JOURS);
 }

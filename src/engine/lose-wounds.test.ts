@@ -9,12 +9,12 @@ import type { Applique, FaitApplique } from './faits';
 const faitsDuPuits = (a: Applique): (FaitApplique | null)[] => a.map((e) => (e.sorte === 'fait' ? e.fait : null));
 
 /** « Gunther », héros à 8 PB sur 10 et 3 Avantages. */
-const gunther = (pb = 8, avantage = 3) => combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, pb), advantage: elanFixe(avantage)});
+const gunther = (pb = 8, avantage = 3) => combattantDeTest({ id: 'gunther', label: 'Gunther', camp: 'groupe', wounds: blessuresDeBase(10, pb), advantage: elanFixe(avantage)});
 /** « Ilyanwe saignée », 2 Hémorragique, au PB donné. */
-const ilyanwe = (pb: number) => combattantDeTest({ id: 'ilyanwe', label: 'Ilyanwe', kind: 'heros', wounds: blessuresDeBase(18, pb), conditions: [{ id: 'hemorragique', value: 2 }] });
+const ilyanwe = (pb: number) => combattantDeTest({ id: 'ilyanwe', label: 'Ilyanwe', camp: 'groupe', wounds: blessuresDeBase(18, pb), conditions: [{ id: 'hemorragique', value: 2 }] });
 const puits = (): Applique => ([]);
 
-describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15 ; LDB 14 l.219)', () => {
+describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15 ; LDB 14 l.217)', () => {
   afterEach(() => resetRule('combat-aa-avantage-groupe'));
 
   it('perdre des PB : le fait de Blessures, puis tout l’Avantage perdu', () => {
@@ -57,7 +57,7 @@ describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15
     expect(faitsDuPuits(a)).toEqual([{ genre: 'blessures', cible: 'gunther', camp: 'groupe', valeur: -2 }]);
   });
 
-  it('Avantage de groupe : l’Avantage du porteur ne bouge pas, aucun fait d’Avantage (AA 11 l.5)', () => {
+  it('Avantage de groupe : l’Avantage du porteur ne bouge pas, aucun fait d’Avantage (AA 84 l.5)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const c = gunther();
     const a = puits();
@@ -83,14 +83,14 @@ describe('loseWounds — les PB perdus, versés dans le puits (LDB 18 l.13, l.15
 
 describe('applyZeroWounds — la variation des pions, versée dans le puits (LDB 18 l.15 ; LDB 16 l.115)', () => {
   it('À Terre déjà porté : aucune entrée', () => {
-    const c = combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, 0), conditions: [{ id: 'a-terre', value: 1 }] });
+    const c = combattantDeTest({ id: 'gunther', label: 'Gunther', camp: 'groupe', wounds: blessuresDeBase(10, 0), conditions: [{ id: 'a-terre', value: 1 }] });
     const a = puits();
     applyZeroWounds(c, null, a);
     expect(a).toEqual([]);
   });
 
   it('porteur déjà Inconscient : l’État À Terre posé et dit (LDB 18 l.15)', () => {
-    const c = combattantDeTest({ id: 'gunther', label: 'Gunther', kind: 'heros', wounds: blessuresDeBase(10, 2), conditions: [{ id: 'inconscient', value: 1 }] });
+    const c = combattantDeTest({ id: 'gunther', label: 'Gunther', camp: 'groupe', wounds: blessuresDeBase(10, 2), conditions: [{ id: 'inconscient', value: 1 }] });
     const a = puits();
     loseWounds(c, 5, null, a, null);
     expect(faitsDuPuits(a)).toEqual([{ genre: 'blessures', cible: 'gunther', camp: 'groupe', valeur: -2 }, { genre: 'etat', cible: 'gunther', camp: 'groupe', id: 'a-terre', valeur: 1 }]);

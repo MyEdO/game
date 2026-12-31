@@ -126,6 +126,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
       case 'setFlag': case 'sessionEnd': return [];
       case 'setObjective': return [`l’affaire *${e.titre}* s’écrit au carnet`];
       case 'clearObjective': { const t = e.id && titresDesAffaires.get(e.id); return t ? [`l’affaire *${t}* est close`] : []; }
+      case 'revelerLesObjectifs': return ['les objectifs secrets se révèlent'];
       case 'giveTrapping': return [`on reçoit ${e.count && e.count > 1 ? `${e.count} × ` : ''}${'custom' in e && e.custom ? e.custom : refLabel('trappings', e.objet!, undefined, cat)}`];
       case 'startDialogue': return [`la suite se dit avec ${e.speakerId ? nomDe(e.speakerId.id) : chez ?? 'lui'}`];
       case 'startCombat': return ['**un combat**'];

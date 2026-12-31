@@ -1,6 +1,6 @@
 /**
  * `onCrit` à chaque Blessure critique non létale, avec son origine ; le filtre `coupCritique` réserve un
- * effet au Coup Critique (`estUnCoupCritique`). LDB 62 l.248-250 ; AA 08 l.87 ; #1595 C6.
+ * effet au Coup Critique (`estUnCoupCritique`). LDB 62 l.246-248 ; AA 49 l.11 ; #1595 C6.
  */
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -43,8 +43,8 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 14, y: 10 };
     E.important = true; // LDB 18 l.44 : hors Mort subite
@@ -71,7 +71,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
 
-  it('Blessure critique de DÉPASSEMENT : Taillade joue, la munition ne se loge pas (LDB 62 l.250 ; AA 08 l.87)', () => {
+  it('Blessure critique de DÉPASSEMENT : Taillade joue, la munition ne se loge pas (LDB 62 l.248 ; AA 49 l.11)', () => {
     const { H, E } = setup();
     E.wounds.current = 2;
     applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });
@@ -79,14 +79,14 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     expect(munitions(cible(E.id)), 'Empaleuse a logé sa munition hors Coup Critique').toBe(0);
   });
 
-  it('COUP CRITIQUE : Taillade joue et la munition se loge (LDB 62 l.248-250)', () => {
+  it('COUP CRITIQUE : Taillade joue et la munition se loge (LDB 62 l.246-248)', () => {
     const { H, E } = setup();
     applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ critical: true, critLocation: 'corps' }), { suite: { passe: PASSE } });
     expect(offreDeTaillade()).toBeDefined();
     expect(munitions(cible(E.id))).toBe(1);
   });
 
-  it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 12 l.908, l.914)', () => {
+  it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 78 l.125, l.129)', () => {
     const poings = () => weaponFromItem(itemFromTrappingById('poings-d-ignominie', idsDeTest)!);
     let { H, E } = setup(); E.pos = { x: 11, y: 10 }; E.wounds.current = 2;
     applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });

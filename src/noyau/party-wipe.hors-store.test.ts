@@ -21,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', label: 'Hilda', kind: 'heros',
+    id: 'h1', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12, 8), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -52,7 +52,7 @@ describe('checkPartyWiped — invariant global hors combat', () => {
     expect(banc.getState().partyWiped).toBe(true);
   });
 
-  it('au tour de campagne, l’évanoui qui se réveillera tient le groupe ; privé à 0 Blessure, mort ou damné, il est perdu (LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743)', () => {
+  it('au tour de campagne, l’évanoui qui se réveillera tient le groupe ; privé à 0 Blessure, mort ou damné, il est perdu (LDB 17 l.31 ; LDB 18 l.336 ; MyEdO/game#7743)', () => {
     const inconscient = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>;
     const zero = blessuresDeBase(12, 0);
     const affame = { hunger: { days: 1 } } as Partial<Combatant>;

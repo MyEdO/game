@@ -83,7 +83,7 @@ export const MOTS_DE_LA_FICHE = {
     const borne = 'max' in o ? plafond(o) : undefined;
     const mod = typeof o.mod !== 'number' ? t('codex.op.modificateurDeMouvement.gagne', { mod: humanizeFormula(o.mod, cat) })
       : t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: avecSigne(o.mod) });
-    return `${mod}${echelle}${borne ? `, ${borne}` : ''}`;
+    return `${mod}${echelle}${borne ? `, ${borne}` : ''}${'sansHausse' in o && o.sansHausse ? t('codex.op.modificateurDeMouvement.sansHausse') : ''}`;
   },
   attrMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.mod, cat);

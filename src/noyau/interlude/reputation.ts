@@ -3,7 +3,7 @@ import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { entreeDeFait, faitDArgent } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
-import { resoudreLeDressage } from '../dressageDInterlude';
+import { resoudreLeDressage } from '../dressage';
 import { depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import { fromBrass } from '../../engine/money';
 import { payWithAllocation, soloPayer } from '../bourseFlow';
@@ -21,11 +21,11 @@ import type { ResolverResult } from './revenus';
 import { ouverteSansCible } from './catalogue';
 
 /** Ce que gagne qui sème la dissension avec succès : la foule contre sa cible, et l'oreille d'une foule contre une autre.
- *  LDB 23 l.244, l.248 ; CRB 048 l.133, l.137 */
+ *  LDB 23 l.242, l.246 ; CRB 048 l.133, l.137 */
 export const FOULE_ACQUISE = ['foule-acquise', 'oreille-d-une-foule'] as const satisfies readonly EffetDurableId[];
 
 /** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
- *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.228-234 ; CRB 048 l.188 */
+ *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.226-232 ; CRB 048 l.188 */
 export function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number, source: SourceDuFait | undefined): ResolverResult {
   const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });

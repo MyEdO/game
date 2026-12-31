@@ -35,7 +35,7 @@ function cascadeDeTroisEtapes(): void {
   })!;
   const quantite = quantityStep({ id: 'quantite', kind, label: fixtureText('Combien ?'), actorId: h.id, min: 1, max: 9, value: 1 })!;
   const choix = choiceStep({ id: 'choix', kind, label: fixtureText('Lequel ?'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] })!;
-  startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [jet, quantite, choix] });
+  startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [jet, quantite, choix] });
 }
 
 const courante = (): CascadeStep => get().pendingCascade!.participants[get().pendingCascade!.cursor];

@@ -35,6 +35,7 @@ import { passifsDesJauges } from '../engine/jauges';
 import { memeVille, tenantDe } from '../engine/factions';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { conditionCtxDe } from './bourseFlow';
+import { tenuParUnHumain } from './sieges';
 import { refuserGeste } from './refusVisible';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
@@ -236,12 +237,20 @@ export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: Homme
 export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCompagnie[], cat: Catalogue): { homme: Combatant; nombre: number }[] =>
   ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
-/** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si aucun des deux camps ne passe
- *  `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête d'hommes en nombre, qui n'ont pas de place parmi ses héros ; un homme que le recrutement refuse y reste en nombre. */
+/** Le plateau tient-il chaque homme des camps `camps` : aucun ne passe `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête
+ *  d'hommes en nombre, qui n'ont pas de place parmi ses héros. PUR. */
+const tiennentAuPlateau = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
+  camps.every((camp) => camp.reduce((n, c) => n + nombreDHommes(c.effectif) + membresDebout(s, c.id).length, 0) <= HOMMES_AU_PLATEAU)
+  && !camps.flat().some((c) => c.id === s.compagnieDuGroupe && nombreDHommes(c.effectif) > 0);
+
+/** Les camps `camps` se battent-ils en fiches : aucun n'a d'hommes en nombre, ou un joueur en est (`tenuParUnHumain`) et le plateau les
+ *  tient tous (`tiennentAuPlateau`). PUR. MyEdO/game#5210 */
+export const seBattentEnFiches = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
+  camps.flat().every((c) => nombreDHommes(c.effectif) === 0) || (camps.flat().some((c) => tenuParUnHumain(s, c.id)) && tiennentAuPlateau(s, camps));
+
+/** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si le plateau les tient (`tiennentAuPlateau`) ; un homme que le recrutement refuse y reste en nombre. */
 export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly IdDeCompagnie[])[]): void {
-  if (camps.some((camp) => camp.reduce((n, id) => n + hommesDebout(get(), id), 0) > HOMMES_AU_PLATEAU)) return;
-  const groupe = get().compagnieDuGroupe;
-  if (camps.flat().includes(groupe) && nombreDHommes(compagnieParId(get(), groupe)?.effectif) > 0) return;
+  if (!tiennentAuPlateau(get(), camps.map((camp) => camp.flatMap((id) => compagnieParId(get(), id) ?? [])))) return;
   for (const id of camps.flat()) {
     for (const { nombre, ...homme } of troupesDe(compagnieParId(get(), id)?.effectif)) {
       for (let i = 0; i < nombre; i++) {
@@ -299,7 +308,7 @@ export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | und
 }
 
 /** Les soldats de `hommes`, de la faction `faction`, sont sans maître au lieu `lieu` : notés au tour (`TourDeCampagne.disperses`), ils se feront brigands à sa clôture si les siens
- *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 02 l.103 ; MyEdO/game#7713 */
+ *  désertent (`ReglageDuTour.deserteurs`), sans faction, ils le font aussi ; sinon, et la milice et le Guet, ils quittent le jeu. AA 09 l.11 ; MyEdO/game#7713 */
 export function disperser(get: Get, set: Set, faction: Id<'faction'> | undefined, lieu: IdDeLieu, hommes: EffectifDuLieu): void {
   const { tourDeCampagne: tour, reglageDuTour } = get();
   const soldats = auxPostes(hommes, ['garnison']);
@@ -314,7 +323,7 @@ export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdD
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
  *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`enceinteDuLieu`), ou sans refuge, se rend
  *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
- *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
+ *  (`compterLesMorts`), et les complices qu'on y avait partent avec elle. Rend la garnison chassée, s'il y en a une. ADE II 29 l.15 ; MyEdO/game#7707 */
 export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
   const garde = garanti(compagnieParId(get(), id), id, 'garde du lieu');
   const { lieu } = garanti(garde.position, id, 'lieu de la garde');
@@ -452,7 +461,7 @@ export interface Affectation {
 
 /** Ce qui refuse à la compagnie `c` l'affectation `a` où un bout est un rôle de l'équipage : le navire n'est pas avec elle ; un rôle
  *  dont ce n'est pas le métier (`CrewRoleData.profil`), ou, à l'embauche, sans solde ; un départ de lieu que le bord ne peut loger
- *  (`postesRecrutables`) ; `null` : le bord les prend et les rend. PUR. MDG 12 l.21 ; MDG 14 l.293-302 */
+ *  (`postesRecrutables`) ; `null` : le bord les prend et les rend. PUR. MDG 54 l.21 ; MDG 77 l.11-20 */
 function refusDuBord(s: Jeu & CatalogueDeLaPartie, c: Compagnie, a: Affectation): RaisonDuRefus | null {
   const roles = [a.de, a.vers].flatMap(({ role }) => (role === undefined ? [] : [garanti(entreeDe('crewRoles', role, s.catalogue), role, 'rôle d’équipage')]));
   if (!roles.length) return null;
@@ -489,7 +498,7 @@ function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu
  *  ville où elle se tient, ou dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef du poste (`commandeLePoste`) ; la milice menée hors de son lieu, ou
  *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un poste dont le chef la tient pour rivale (`estRival`) ; un poste qui refuse de servir (`postesRefuses`), sauf à
  *  quitter un travail ; un rôle que le bord refuse (`refusDuBord`), un travail impossible (`refusDuTravail`) ; plus d'hommes que le poste
- *  n'en a ; `null` : elle les affecte. PUR. MSRC 13 l.276-278 ; Middenheim 01 l.752 */
+ *  n'en a ; `null` : elle les affecte. PUR. MSRC 40 l.269-271 ; Middenheim 07 l.309 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
@@ -623,7 +632,7 @@ export function perdreDesHommes(get: Get, set: Set, ids: readonly IdDeCompagnie[
 
 /** Les hommes venus d'un lieu dans les compagnies `ids`, en nombre ou en fiche, qui sortent d'un combat contre `adverses` hommes : une part `aguerrissement-pct` de chaque
  *  troupe, arrondie au-dessus, monte d'un niveau (`montees`), au plus un homme par adversaire ; rend, par compagnie où il en monte, combien. Valeur maison.
- *  ADE II 08 l.41-42 ; MyEdO/game#7709 */
+ *  ADE II 27 l.27-28 ; MyEdO/game#7709 */
 export function aguerrirLesSurvivants(get: Get, set: Set, ids: readonly IdDeCompagnie[], adverses: number): { compagnie: IdDeCompagnie; hommes: number }[] {
   const cat = catalogueDu(get());
   const part = regle('aguerrissement-pct', cat);

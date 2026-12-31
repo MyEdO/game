@@ -41,40 +41,37 @@ function poserLId(document: unknown, r: RepereDeMesure, id: string): void {
   } else parent[cle] = id;
 }
 
-/** Ceux de `reperes` que `document` admet morts. Un seul parse les porte tous, chacun son id, les clés après les valeurs
- *  et de la plus profonde à la moins profonde ; celui dont aucune faute ne nomme la place se juge seul. */
+/** Ceux de `reperes` que `document` admet morts. Un parse les porte tous, chacun son id, les clés après les valeurs et de la
+ *  plus profonde à la moins profonde ; ceux dont aucune faute ne nomme la place repassent ensemble, tant qu'un parse en
+ *  nomme, puis chacun seul. */
 function admisMorts(schema: z.ZodType, document: unknown, reperes: readonly RepereDeMesure[], cat: ReturnType<typeof catalogueDuProcessus>): RepereDeMesure[] {
-  const morts = reperes.map((r, i) => ({ r, id: `${ID_MORT}-${i}` }));
-  const tousMorts = structuredClone(document);
-  const parProfondeur = [...morts].sort((a, b) => Number(a.r.parCle) - Number(b.r.parCle) || b.r.path.length - a.r.path.length);
-  for (const { r, id } of parProfondeur) poserLId(tousMorts, r, id);
-  const fautes = new Set(parserSousCatalogue(schema, tousMorts, cat).error?.issues.map(({ path }) => JSON.stringify(path)));
-  return morts.filter(({ r, id }) => {
-    if (fautes.has(JSON.stringify(r.parCle ? [...r.path.slice(0, -1), id] : r.path))) return false;
-    const seul = structuredClone(document);
-    poserLId(seul, r, id);
-    return parserSousCatalogue(schema, seul, cat).success;
-  }).map(({ r }) => r);
+  const parse = (morts: readonly { r: RepereDeMesure; id: string }[]) => {
+    const pose = structuredClone(document);
+    for (const { r, id } of morts) poserLId(pose, r, id);
+    return parserSousCatalogue(schema, pose, cat);
+  };
+  let restants = reperes.map((r, i) => ({ r, id: `${ID_MORT}-${i}` }))
+    .sort((a, b) => Number(a.r.parCle) - Number(b.r.parCle) || b.r.path.length - a.r.path.length);
+  for (let avant = Infinity; restants.length && restants.length < avant;) {
+    avant = restants.length;
+    const fautes = new Set(parse(restants).error?.issues.map(({ path }) => JSON.stringify(path)));
+    restants = restants.filter(({ r, id }) => !fautes.has(JSON.stringify(r.parCle ? [...r.path.slice(0, -1), id] : r.path)));
+  }
+  return restants.filter((mort) => parse([mort]).success).map(({ r }) => r);
 }
 
 /** La forme d'un repère, indices de liste effacés : un id mort par forme suffit à juger sa feuille. */
 const formeDu = (r: RepereDeMesure): string => `${String(r.type)}|${r.parCle}|${r.path.map((s) => (typeof s === 'number' ? '*' : String(s))).join('.')}`;
 
 describe('une référence morte — chaque forme de repère de chaque document', () => {
-  it('est refusée', { timeout: 60_000 }, () => {
-    const cat = catalogueDuProcessus();
-    const documents = [
-      ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, document: disqueDu(file) })),
-      { file: 'paquet-de-test.json', schema: projetSchema as z.ZodType, document: versDisque(paquetDeTest) },
-    ];
-    let cas = 0;
-    const ecarts = documents.flatMap(({ file, schema, document }) => {
-      const formes = new Map<string, RepereDeMesure>();
-      for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema, document))) if (!formes.has(formeDu(r))) formes.set(formeDu(r), r);
-      cas += formes.size;
-      return admisMorts(schema, document, [...formes.values()], cat).map((r) => `${file} ${formeDu(r)}`);
-    });
-    expect(ecarts, `${ecarts.length} forme(s) admise(s) sur ${cas}`).toEqual([]);
+  it.each([
+    ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, disque: () => disqueDu(file) })),
+    { file: 'paquet-de-test.json', schema: projetSchema as z.ZodType, disque: () => versDisque(paquetDeTest) },
+  ])('est refusée : $file', ({ schema, disque }) => {
+    const cat = catalogueDuProcessus(), document = disque();
+    const formes = new Map<string, RepereDeMesure>();
+    for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema, document))) if (!formes.has(formeDu(r))) formes.set(formeDu(r), r);
+    expect(admisMorts(schema, document, [...formes.values()], cat).map(formeDu), `forme(s) admise(s) sur ${formes.size}`).toEqual([]);
   });
 });
 

@@ -51,7 +51,7 @@ const VERBES = ['acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTal
 /** Les langues du maître, et une qu'il ignore. */
 const SUES = ['magick', 'saurien'];
 const IGNOREE = 'khazalid';
-/** La langue de l'Empire, que tout Personnage parle en 4e. LDB 09 l.312 ; CRB 020 l.155 */
+/** La langue de l'Empire, que tout Personnage parle en 4e. LDB 09 l.310 ; CRB 020 l.155 */
 const PARLEE = { '4e': ['reikspiel'], '5e': [] } as const;
 
 const langues = (...specs: string[]): SkillInstance[] => specs.map((spec) => ({ id: 'langue', spec, characteristic: 'intelligence', advances: 5 }));
@@ -179,7 +179,7 @@ describe('l’emplacement « langue connue du maître » (ADE3 72 l.35)', () => 
     expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE[coeur]].sort());
   });
 
-  it('la langue de l’Empire, que le maître a aussi augmentée, ne s’offre qu’une fois (LDB 09 l.312)', () => {
+  it('la langue de l’Empire, que le maître a aussi augmentée, ne s’offre qu’une fois (LDB 09 l.310)', () => {
     const j = banc({ careerLevel: 3 });
     j.b.setState({ party: j.g().party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, ...langues(...PARLEE['4e'])] })) });
     expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE['4e']].sort());
@@ -413,7 +413,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     donnerUnTourNeuf(b, UID, { combatants: g().battle!.combatants.map((c) => (c.id === UID ? { ...c, conditions: [] } : c)) });
     b.actions.jouerLeGesteOffert(UID, GESTE);
     expect([g().refus, g().battle!.acted]).toEqual([null, true]);
-    const adverse = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const adverse = g().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     expect(apercoit(adverse, combattant(g, UID), cat, 'adversaire')).toBe(false);
     expect(reperagesOuverts(adverse, combattant(g, UID), cat).flatMap((r) => r.tests)).toEqual([{ skill: { id: 'perception' }, difficulty: 'tresDifficile' }]);
   });
@@ -423,7 +423,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     j.devenir();
     engager(j);
     const { b, g, cat } = j;
-    const garde = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const garde = g().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     garde.talents = talent ? [{ talentId: TALENT, times: 1 }] : [];
     b.setState({ battle: { ...g().battle!, combatants: [combattant(g, UID), garde] } });
     imposerLesD100(99, 1, 99);
@@ -432,7 +432,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
   });
 });
 
-describe('le maître donne de ses PX à sa bête (ADE3 68 l.12 ; VDM 13 l.288)', () => {
+describe('le maître donne de ses PX à sa bête (ADE3 68 l.12 ; VDM 82 l.108)', () => {
   const solde = (j: Joueur) => [j.g().party[0].xp, (j.g().possessions[0] as Bete).corps?.xp];
 
   it('l’un perd ce que l’autre gagne, deux faits au journal ; tout son solde se donne ; relu de la sauvegarde', () => {

@@ -26,7 +26,7 @@ const DIT_DE_L_APPUI: Readonly<Record<FauteDAppui['faute'], (support: string) =>
 
 const cases = (tuiles: readonly { x: number; y: number }[]): string => tuiles.map((t) => `(${t.x},${t.y})`).join(' ');
 
-/** Une Cible psy désigne un personnage de sa scène. EDOC 11 l.646 ; #3045 */
+/** Une Cible psy désigne un personnage de sa scène. EDOC 078 l.31 ; #3045 */
 export function validerLesCibles({ p, s, refs, signaler }: SceneValidee): void {
   const absents = (de: Parameters<typeof individusNommes>[0]) => individusNommes(de, p.cat).filter((id) => !refs.entityIds.has(id));
   for (const e of s.entities) for (const id of absents(e))
@@ -74,19 +74,17 @@ export function validerLesEntites(v: SceneValidee): void {
   }
 }
 
-/** Les points d'entrée, à la convention de pose du noyau (`borneALaCarte`), les ancres de bataille et les assises écrites. */
+/** Les points d'entrée, à la convention de pose du noyau (`borneALaCarte`), et les assises écrites. */
 export function validerLesReperes({ p, s, signaler }: SceneValidee): void {
   for (const [id, pos] of Object.entries(s.entryPoints ?? {})) {
     const borne = borneALaCarte(s, pos, false);
     if (borne.x !== pos.x || borne.y !== pos.y) signaler('warn', 'scene', id, `Point d'entrée « ${id} » hors carte ou hors d'une case entière (${pos.x},${pos.y}) — le groupe y arriverait hors de la grille. Repose-le sur une case de la carte.`);
     else if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: id, fautif: { entree: id }, message: `Point d'entrée « ${id} » hors de la zone jouable (${pos.x},${pos.y}) — le groupe y arriverait là où rien ne se joue. Repose-le dans la zone.` });
   }
-  for (const [rang, { sceneId, pos }] of (s.stations ?? []).entries())
-    if (!dansLaZoneJouable(s, pos.x, pos.y)) p.avis.push({ level: 'error', sceneId: s.id, scope: 'scene', refId: sceneId, fautif: { station: rang }, message: `Ancre de bataille « ${sceneId} » hors de la zone jouable (${pos.x},${pos.y}) — repose-la dans la zone.` });
   for (const defaut of seatAssignmentDefects(s, p.cat)) signaler('error', 'entity', defaut.at, defaut.message);
 }
 
-/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint à pied depuis lui (`noyau/mapQC`). */
+/** Le départ du groupe se tient sur un sol praticable, et chaque pièce écrite se rejoint depuis lui (`noyau/mapQC`). */
 export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneValidee): void {
   const depart = startOf(s), entite = s.entities.find((e) => e.kind === 'heroStart');
   // Hors de la zone jouable, l'erreur de pose (`aUnRoleEnJeu`) est le seul défaut du départ.
@@ -97,5 +95,5 @@ export function validerLeDepart({ p, s, vue, echelleDuPas, signaler }: SceneVali
   // Les pièces des ponts d'un navire viennent de son plan, qui les relie par ses échelles (`vehicles.json › amenagement`).
   const ecrites = new Set((s.effectZones ?? []).map((zone) => zone.id));
   for (const zone of unreachableDescriptiveZones(vue, depart, p.cat))
-    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable à pied depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier ou une rampe.`);
+    if (ecrites.has(zone.id)) signaler('warn', 'scene', zone.id, `Pièce « ${zone.label ?? zone.id} » inatteignable, à pied comme en grimpant, depuis le départ du groupe (${depart.x},${depart.y}, étage ${depart.z ?? 0}) — perce une porte, ou relie-la par un escalier, une rampe ou une échelle.`);
 }

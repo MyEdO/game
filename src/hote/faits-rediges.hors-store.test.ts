@@ -27,7 +27,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 
-/** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.475 */
+/** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.473 */
 const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
@@ -64,29 +64,29 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'argent', ...sur, valeur: -30, pct: 10 }, 'La bourse de Cobaye perd 10 % (2 pistoles 6 sous).'],
   [{ genre: 'prix', ...sur, valeur: -10, sens: 'achat' }, 'Cobaye marchande le prix d’achat : −10 %.'],
   [{ genre: 'prix', ...sur, valeur: 20, sens: 'vente', prix: { de: { gold: 200, silver: 0, brass: 0 }, vers: { gold: 240, silver: 0, brass: 0 } } }, 'Cobaye marchande le prix de vente : 240 CO au lieu de 200 CO (+20 %).'],
-  // LDB 18 l.233-285
+  // LDB 18 l.231-283
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur: 1 }, 'Cobaye : Amputation (Bras droit).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }, { fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 2 }, 'Cobaye : Amputation et Main/bras amputé (Bras droit).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: 1 }, 'Cobaye : Déchirure musculaire (Mineure) (Bras gauche).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'langue-amputee', unites: 1 }, { fiche: 'dents-perdues', unites: 5 }], localisation: 'tete', valeur: 2 }, 'Cobaye : Langue amputée et 5 × Dents perdues (Tête).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'cecite', unites: 1 }], localisation: 'tete', valeur: 1, cumul: { nombre: 2, de: 'oeil-perdu' } }, 'Cobaye : Cécité — −30 en Esquive, Chevaucher, Perception (2 × Œil perdu).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'main-bras-ampute', unites: 1 }], localisation: 'brasD', valeur: 1, cumul: { nombre: 4, de: 'doigt-ampute' } }, 'Cobaye : Main/bras amputé (Bras droit) — plus d’arme à deux mains (4 × Doigts amputés).'],
-  // LDB 18 l.222 ; LDB 43 l.97
+  // LDB 18 l.220 ; LDB 43 l.97
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 }, 'Cobaye guérit de : Déchirure musculaire (Mineure) (Bras gauche).'],
   // LDB 18 l.120, l.179
   [{ genre: 'sequelle', ...sur, fiches: [{ marque: 'Genou démis' }], localisation: 'jambeD', valeur: -1 }, 'Cobaye guérit de : Genou démis (Jambe droite).'],
-  // LDB 18 l.204, l.222, l.231 ; CRB 038 l.240
+  // LDB 18 l.202, l.220, l.229 ; CRB 038 l.240
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'remission' } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) entre en rémission partielle (−10).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'remission', crb: true } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) entre en rémission partielle (−1 DR aux Tests sollicitant la zone).'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'fracture-bras-mineure', unites: 1 }], localisation: 'brasD', forme: 'quadrupede', valeur: 0, convalescence: { etape: 'reduite' } }, 'Cobaye : Fracture (Mineure) (Membre antérieur droit) est réduite et bandée, elle se ressoudera proprement.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 1, reste: 22 } }, 'Cobaye : la Guérison raccourcit de 1 jour la convalescence de Déchirure musculaire (Mineure) (Bras gauche), reste 22.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) demande encore 40 jours avant de pouvoir réutiliser ce membre.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } }, 'Cobaye : le traitement de Déchirure musculaire (Mineure) (Bras gauche) échoue, le mal suivra son cours.'],
-  // EDOC 08 l.104
+  // EDOC 052 l.57
   [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, gravite: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
-  // LDB 18 l.305-311 ; AA 07 l.125
+  // LDB 18 l.303-309 ; AA 46 l.57
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
-  // LDB 09 l.475
+  // LDB 09 l.473
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 4, malus: malusEgal(-30) }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, malus: malusEgal(-20), ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
@@ -94,15 +94,15 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec(s) à l’alcool, −20 aux CT, Dex et Int.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
-  // LDB 19 l.76 ; EDOC 13 l.276
+  // LDB 19 l.76 ; EDOC 103 l.15
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
-  // LDB 14 l.179 ; AA 09 l.124
+  // LDB 14 l.177 ; AA 69 l.19
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
-  // EDOC 08 l.122 ; LDB 20 l.200
+  // EDOC 052 l.75 ; LDB 20 l.194
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
-  // MSRC 04 l.186
+  // MSRC 10 l.91
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -2 }, 'Cobaye : la durée de « Rhume commun » est réduite de 2 jours.'],
   // LDB 41 l.84
   [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'Cobaye : la durée de « Rhume commun » ne peut pas être réduite.'],
@@ -127,7 +127,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     banc.setState({ party: [combattantDeTest({ id: 'h', label: 'Cobaye' }), combattantDeTest({ id: 'sans-gain', label: 'Autre' })] });
     const bien: FaitApplique = { genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 2 };
-    const journal = [fait({ genre: 'argent', ...sur, valeur: 250 }), fait(bien), fait({ genre: 'argent', ...sur, valeur: -30 }), fait({ ...bien, cible: 'etranger', camp: 'hostile' })]
+    const journal = [fait({ genre: 'argent', ...sur, valeur: 250 }), fait(bien), fait({ genre: 'argent', ...sur, valeur: -30 }), fait({ ...bien, cible: 'etranger', camp: 'ennemis' })]
       .map((entree) => ({ de: 'journal' as const, entree, heure: 0 }));
     const gains = gainsDuGroupe(banc.getState(), journal);
     expect(gains.map((e) => [e.id, e.nom, e.elements.map((x) => x.type)])).toEqual([['gains/h', 'Cobaye', ['puce', 'puce']]]);
@@ -146,7 +146,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     }));
     const catalogue = banc.getState().catalogue;
     const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
-    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
+    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
     expect(a.every((e) => e.sorte === 'fait')).toBe(true);
     expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc (Force) pendant 3 Rounds (Métamorphose du banc).');
   });
@@ -155,7 +155,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     expect(redigerLEntree(fait({ genre: 'localisation', ...sur, valeur: 'tete' }))).toBeNull();
   });
 
-  // LDB 63 l.19, l.21 ; LDB 62 l.280 ; LDB 60 l.30 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+  // LDB 63 l.19, l.21 ; LDB 62 l.278 ; LDB 60 l.30 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
   it('un fait d’objet se rédige par son changement, la pièce par sa Localisation, l’objet tenu par son nom de naissance ; intact ou imperdable, il le dit ; sauvé par son dé, aucune ligne ; ce que le héros apprend de l’objet, il le dit', () => {
     const banc = ouvrirLeBanc();
     const source = { book: 'livre-de-base', page: 1 } as const;
@@ -195,13 +195,13 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
   it('le ton d’un fait d’objet suit le camp qui le subit : l’hostile qui lâche est une réussite, le groupe qui s’use un échec, l’objet sans changement neutre', () => {
     const epee = { id: 'epee', nom: fixtureText('Épée') };
     expect([
-      tonDeLEntree(fait({ genre: 'objet', cible: 'o', camp: 'hostile', objet: epee, valeur: 0, issue: 'lachee' })),
+      tonDeLEntree(fait({ genre: 'objet', cible: 'o', camp: 'ennemis', objet: epee, valeur: 0, issue: 'lachee' })),
       tonDeLEntree(fait({ genre: 'objet', ...sur, objet: { armure: 'corps' }, valeur: -1, issue: 'usee' })),
       tonDeLEntree(fait({ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' })),
     ]).toEqual(['reussite', 'echec', 'neutre']);
   });
 
-  // AA 08 l.236
+  // AA 55 l.15
   it('la retenue du gantelet verrouillé se dit par son `effet`, qui nomme la main', () => {
     const retenue: FaitApplique = { genre: 'effet', ...sur, op: { op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 };
     expect(redigerLEntree(fait(retenue, 'Gantelet verrouillé'))).toBe('Cobaye subit −20 aux Tests de Capacité de Combat avec l’arme de sa main principale (Gantelet verrouillé).');
@@ -266,7 +266,7 @@ function pucesDesFaits(faitsDe: (lui: { cible: string; camp: 'groupe' }) => Fait
   const catalogue = catalogueDeLaPartie([]);
   const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
   try {
-    const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heros = partie.etat().battle!.combatants.find((c) => c.camp === 'groupe')!;
     const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits: faitsDe({ cible: heros.id, camp: 'groupe' }) });
     const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
     const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
@@ -303,13 +303,13 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'ajustee', valeur: 1, pa: 1 },
       { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, target: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
       { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
-      { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
-      { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
+      { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'athletisme' } } },
+      { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'flechette' } } },
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, horsCarriere: true },
-      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'competence', competence: { id: 'competence-du-banc' } } },
-      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'talent', talent: { id: 'talent-du-banc' } } },
-      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'sort', sort: { id: 'sort-du-banc' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'competence', competence: { id: 'athletisme' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'talent', talent: { id: 'beni' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'sort', sort: { id: 'flechette' } } },
       { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'main' } },
       { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 } },
       { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') } },
@@ -335,13 +335,13 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['Dague', 'ajusté', null, 'reussite'],
       [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
       ['Cauchemars', '+1', null, 'neutre'],
-      ['competence-du-banc', 'choix de carrière', null, 'neutre'],
-      ['Racine du banc', 'lié à sort-du-banc', null, 'neutre'],
+      ['Athlétisme', 'choix de carrière', null, 'neutre'],
+      ['Racine du banc', 'lié à Fléchette', null, 'neutre'],
       ['Personne désignée', 'Grogne', null, 'neutre'],
       ['Intelligence', '+1', null, 'reussite'],
-      ['competence-du-banc', '+1', null, 'reussite'],
-      ['talent-du-banc', '+1', null, 'reussite'],
-      ['sort-du-banc', '+1', null, 'reussite'],
+      ['Athlétisme', '+1', null, 'reussite'],
+      ['Béni', '+1', null, 'reussite'],
+      ['Fléchette', '+1', null, 'reussite'],
       ['Main secondaire', '+1', null, 'reussite'],
       ['Carrière du banc', 'Niveau 2', null, 'reussite'],
       ['Crochet du banc', 'Palier du banc', null, 'reussite'],
@@ -349,7 +349,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
   });
 });
 
-/** La puce de ce qu'un héros apprend d'un objet : son badge, son estimation ou ses soupçons en détail. ADE II 04 l.45-52 ;
+/** La puce de ce qu'un héros apprend d'un objet : son badge, son estimation ou ses soupçons en détail. ADE II 21 l.45-52 ;
  *  LDB 59 l.41 */
 describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
   /** MUTATION : détail `null` sur `evaluee` ou sur `meprise` (`ecran/`) — rouge. */
@@ -368,7 +368,7 @@ describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
   });
 });
 
-/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.311 */
+/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.309 */
 describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
   const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
   it('C11 : chaque fait, sa phrase et son ton', () => {
@@ -395,7 +395,7 @@ describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)
   });
 });
 
-/** La puce d'un ouvrage dit son étape, celle d'un dépôt son issue. CRB 048 l.163-169 ; LDB 23 l.76, l.164-172 */
+/** La puce d'un ouvrage dit son étape, celle d'un dépôt son issue. CRB 048 l.163-169 ; LDB 23 l.74, l.162-170 */
 describe('la puce d’un ouvrage, par son étape, et d’un dépôt, par son issue (#4574 ; #6846)', () => {
   it('plan achevé, plan manqué, ouvrage installé, puis dépôt posé, retiré et perdu : leur libellé, leur valeur, leur ton', () => {
     const ouvrage = refLabel('trappings', { id: 'ouvrage-du-banc' });
@@ -418,7 +418,7 @@ describe('la puce d’un ouvrage, par son étape, et d’un dépôt, par son iss
 });
 
 /** La puce d'un Niveau de carrière perdu dit sa raison, celle d'un Standing perdu aux devoirs du rang le Statut d'arrivée. */
-describe('la puce d’un Niveau de carrière perdu, par sa raison, et d’un Standing perdu aux devoirs du rang (#4574 ; LDB 23 l.33, l.141 ; CRB 048 l.19-25)', () => {
+describe('la puce d’un Niveau de carrière perdu, par sa raison, et d’un Standing perdu aux devoirs du rang (#4574 ; LDB 23 l.33, l.139 ; CRB 048 l.19-25)', () => {
   it('sans Revenus, devoirs du rang, parjure, puis le Standing : leur libellé, leur valeur, leur ton', () => {
     expect(pucesDesFaits((lui) => [
       { genre: 'niveauDeCarriere', ...lui, valeur: -1, niveau: 2, raison: 'sansRevenus' },

@@ -454,7 +454,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
   const idsSous = (e: Edition, prefixe: string) => e.vue.zones['editeur.inspecteur']
     .flatMap((el) => (el.type === 'choix' || el.type === 'liste' ? [el.id, ...el.valeurs.map((v) => v.id)] : [el.id])).filter((id) => id.startsWith(prefixe));
 
-  it('« Ajouter une rencontre » la crée sélectionnée, son inspecteur à son formulaire ; un personnage s’y enrôle à son inspecteur, et la liste des membres n’écrit que leur monture', () => {
+  it('« Ajouter une rencontre » la crée sélectionnée, son inspecteur à son formulaire ; un personnage s’y enrôle à son inspecteur, et la liste des membres n’écrit que leur monture et leurs effets à l’ouverture', () => {
     const { jouer, presser, e } = ouverte();
     const ajoutee = presser(boutonDe(e, 'logique/rencontre/ajouter'));
     const choisi = (ajoutee.vue.zones['editeur.logique'].find((el) => el.id === 'logique/rencontre/liste') as Choix).valeurs.filter((b) => b.presse);
@@ -470,7 +470,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
     const inspectee = presser(boutonDe(enrole, `logique/rencontre/${id}`));
     const membres = inspectee.vue.zones['editeur.inspecteur'].filter((el): el is Ligne => el.id.startsWith('rencontre/membre'));
     expect(membres.map((l) => l.texte)).toEqual(['Membres (1) — un personnage s’enrôle à son inspecteur', expect.stringMatching(/ — Ennemi$/)]);
-    expect(idsSous(inspectee, 'valeur/members')).toEqual(['valeur/members', 'valeur/members/0', 'valeur/members/0/mount', 'valeur/members/0/mount/false', 'valeur/members/0/mount/true', 'valeur/members/0/mount/aucune']);
+    expect(idsSous(inspectee, 'valeur/members')).toEqual(['valeur/members', 'valeur/members/0', 'valeur/members/0/mount', 'valeur/members/0/mount/false', 'valeur/members/0/mount/true', 'valeur/members/0/mount/aucune', 'valeur/members/0/ops/ajouter']);
   });
 
   it('une rencontre renommée l’est dans le « Démarrer un combat » du déclencheur qui la lance', () => {
@@ -517,7 +517,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
     const { presser, options, choisir, saisir, objectif, dansLInspecteur } = objectifOuvert();
     choisir('type', 'Atteindre une zone');
     for (let n = 0; n < 2; n++) presser(dansLInspecteur('arrivees/ajouter'));
-    choisir('arrivees/1/camp', 'ennemis');
+    choisir('arrivees/1/camp', 'les ennemis');
     saisir('arrivees/1/rect/x', 4);
     saisir('arrivees/1/count', 2);
     presser(options('arrivees/1/avecLObjet').find((b) => b.id.endsWith('/true'))!);
@@ -532,7 +532,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
     choisir('zones/ajouter', 'porche');
     choisir('zones/ajouter', 'puits');
     saisir('auRound', 6);
-    choisir('egalite', 'ennemis');
+    choisir('egalite', 'les ennemis');
     expect(objectif()).toEqual({ type: 'tenirLesZones', zones: ['porche', 'puits'], auRound: 6, egalite: 'ennemis' });
   });
 
@@ -961,8 +961,9 @@ describe('l’éditeur de carte au poste, la scène', () => {
     expect(texte(tourne, 'scene/nord')).toBe('Nord : 15° dans le sens horaire');
     expect(boutonDe(presser(boutonDe(tourne, 'scene/nord/defaut')), 'scene/nord/defaut').presse).toBe(true);
 
-    const meteo = valeursDeLInspecteur(tourne, 'scene/meteo').find((b) => !b.presse && b.id !== 'scene/meteo/aucune')!;
-    expect(boutonDe(presser(meteo), meteo.id).presse).toBe(true);
+    const degre = (e: Edition, axe: string) => valeursDeLInspecteur(e, `scene/meteo/${axe}`).find((b) => !b.presse)!;
+    const temps = degre(tourne, 'temps'), sousLeTemps = presser(temps), vent = degre(sousLeTemps, 'vent'), sousLeVent = presser(vent);
+    expect([temps, vent].map(({ id }) => boutonDe(sousLeVent, id).presse), 'chaque axe du ciel se pose sans défaire l’autre').toEqual([true, true]);
     const falaise = valeursDeLInspecteur(tourne, 'scene/relief/cliff').find((b) => !b.presse)!;
     expect(boutonDe(presser(falaise), falaise.id).presse).toBe(true);
     const pente = presser(boutonDe(tourne, 'scene/toiture/pente/plus'));
@@ -1101,7 +1102,11 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     const enrole = presser(boutonDe(pnj, 'rencontre/neuve'));
     const choixDeRencontre = enrole.vue.zones['editeur.inspecteur'].find((el) => el.type === 'choix' && el.id.startsWith('rencontre/') && el.valeurs.some((v) => v.id.endsWith('/enrole') && v.presse)) as Choix;
     const enc = choixDeRencontre.id;
-    const allie = presser(boutonDe(enrole, `${enc}/allie`));
+    const campsDe = (r: typeof enrole) => (r.vue.zones['editeur.inspecteur'].find((el) => el.id === enc) as Choix).valeurs.flatMap((v) => (v.id.endsWith('/enrole') ? [] : [[v.id.slice(enc.length + 1), v.presse]]));
+    expect(campsDe(enrole), 'le camp suivant s’offre').toEqual([['ennemis', true], ['groupe', false], ['camp-3', false]]);
+    const tiers = presser(boutonDe(enrole, `${enc}/camp-3`));
+    expect(campsDe(tiers), 'un troisième camp ouvre le quatrième (MyEdO/game#5210)').toEqual([['ennemis', false], ['groupe', false], ['camp-3', true], ['camp-4', false]]);
+    const allie = presser(boutonDe(tiers, `${enc}/groupe`));
     expect(boutonDe(presser(boutonDe(allie, `${enc}/ia`)), `${enc}/ia`).presse).toBe(true);
 
     const engins = presser(boutonDe(allie, 'outil/emplacement'));
@@ -1312,7 +1317,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect(annulee.surcouche.reperes.map((r) => r.id), 'un seul cran : l’annulation retire les quatre').toEqual(avant.map((r) => r.id));
   });
 
-  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.467 ; #773)', () => {
+  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.465 ; #773)', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const jouer = (edition: unknown) => editer({ edition });
     const presser = (b: Bouton) => editer(b.jeu);
@@ -1464,6 +1469,14 @@ describe('l’éditeur de carte au poste, l’inspecteur d’arête', () => {
     expect(inspecte('arete/allege')).toMatchObject({ texte: 'Hauteur d’allège : 0.2 m', ton: 'neutre' });
     e = presser(boutonDe(e, 'arete/suspendu/plus'));
     expect(inspecte('arete/suspendu')).toMatchObject({ texte: 'Chute si l’on se suspend d’abord : 0.5 m' });
+
+    e = presser(boutonDe(e, 'arete/structure/mur-en-bois'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 0 sur 15' });
+    expect(boutonDe(e, 'arete/blessures/moins').refus).toBe('Déjà au minimum');
+    e = presser(boutonDe(e, 'arete/blessures/plus'));
+    expect(inspecte('arete/blessures')).toMatchObject({ texte: 'Blessures perdues : 1 sur 15' });
+    e = presser(boutonDe(e, 'arete/structure/defaut'));
+    expect(inspecte('arete/blessures'), 'sans Structure, rien à perdre').toBeUndefined();
 
     e = presser(boutonDe(e, 'arete/supprimer'));
     expect(e.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => !id.startsWith('scene/') && !/^valeur\/(startMessage|magie|origineDuReleve|fleuve|quais|pontons|batiments|emprises|milieux|provenanceDesMilieux|courbesDeNiveau|terrasses|montees|sols)/.test(id) && !['nommer', 'identifier', 'decrire', 'drapeau'].includes(id)), 'l’arête supprimée, l’inspecteur de la scène').toEqual([]);
@@ -2111,7 +2124,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     expect(scene.triggers[0].flow).toEqual({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'transition', scene: { id: valeurDe(offertes[0]) } } }] });
   });
 
-  it('la musique, les ancres de bataille, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
+  it('la musique, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
     const { editer } = auPoste();
     let e = editer({ ouvrir: servi.id, projet: servi });
     const jouer = (edition: unknown) => (e = editer({ edition }));
@@ -2149,17 +2162,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     ecrireLeMessage(texte);
     expect(message()).toMatchObject({ valeur: texte });
 
-    expect(inspecteur().find((el) => el.id === 'scene/stations')).toMatchObject({ texte: 'Aucune ancre de bataille : les Scènes de Round s’étalent d’office.' });
-    choisir('scene/stations/ajouter');
-    choisir('scene/stations/ajouter', 1);
-    expect(boutonDe(e, 'scene/stations/0/pointee').refus, 'sans case pointée').toBe('Appuyez d’abord sur une case de la carte');
-    jouer({ geste: 'appui', point: point(1, 2) });
-    jouer({ geste: 'relache', point: point(1, 2) });
-    presser('scene/stations/1/pointee');
-    expect(inspecteur().find((el) => el.id === 'scene/stations/1/position')).toMatchObject({ texte: 'Ancre 2 : case (1, 2), couche 0' });
-    presser('scene/stations/0/retirer');
-    const ancre = liste('scene/stations/0').find((b) => b.presse)!;
-
     choisir('scene/groupes/ajouter');
     const groupe = (inspecteur().find((el) => el.id === 'scene/groupes/retirer') as Choix).valeurs[0].libelle;
 
@@ -2183,7 +2185,6 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     const neuve = (JSON.parse(enregistree.depot!.texte) as { scenes: Scene[] }).scenes.find((sc) => sc.architecture?.length && sc.startMessage)!;
     expect(neuve.music, 'retirée, la musique quitte la scène').toBeUndefined();
     expect(neuve.startMessage).toEqual({ texte });
-    expect(neuve.stations).toEqual([{ sceneId: ancre.id.split('/').pop(), pos: { x: 1, y: 2 } }]);
     expect(neuve.groupes).toEqual([groupe]);
     expect(neuve.architecture![0].facades[0].features![0].appearance).toBe(apparence.id.split('/').pop());
     e = rouvrir(boutonDe(rouverte, `scenes/${neuve.id}`).jeu);
@@ -2357,10 +2358,10 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
   it('un état change de forme par les boutons de son inspecteur, la courante pressée ; avec une identité, l’autre forme se refuse, dite', () => {
     const { editer, presser, narratif } = surLeNarratif();
     const etat = presser(boutonDe(narratif, 'logique/etats/ajouter'));
-    expect([boutonDe(etat, 'etat/forme/heros').presse, boutonDe(etat, 'etat/forme/enum').refus]).toEqual([true, null]);
+    expect([boutonDe(etat, 'etat/forme/membre').presse, boutonDe(etat, 'etat/forme/enum').refus]).toEqual([true, null]);
     const enumere = presser(boutonDe(etat, 'etat/forme/enum'));
     expect([boutonDe(enumere, 'etat/forme/enum').presse, inspecte(enumere, 'identifier/valeur/valeur-1')?.type]).toEqual([true, 'formulaire']);
-    const heros = presser(boutonDe(enumere, 'etat/forme/heros'));
+    const heros = presser(boutonDe(enumere, 'etat/forme/membre'));
     const ajout = inspecte(heros, 'valeur/forme/identite/ajouter') as Choix;
     const identite = presser(ajout.valeurs[0]);
     const refus = boutonDe(identite, 'etat/forme/enum').refus;

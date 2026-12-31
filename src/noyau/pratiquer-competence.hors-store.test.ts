@@ -1,9 +1,9 @@
 /**
- * Pratiquer une Compétence (EDOC 8 l.172 ; `activities.json › pratiquer-competence`) : le poste porte la
+ * Pratiquer une Compétence (EDOC 053 l.46 ; `activities.json › pratiquer-competence`) : le poste porte la
  * Compétence CHOISIE, de l'épinglage (`affecterAuRoleDeMarche`) au départ (`partirEnVoyage`, qui pose les postes
  * depuis les rôles) jusqu'à la rangée de l'Étape. Compétences offertes, dans la liste `freeSkill` de
  * l'Activité : LDB 09 l.30, l.36, l.44, l.46.
- * Sans Compétence choisie, le poste n'est pas tenu (EDOC 8 l.133).
+ * Sans Compétence choisie, le poste n'est pas tenu (EDOC 053 l.7).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -31,7 +31,7 @@ const catalogue = () => banc.getState().catalogue;
 
 const heros = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'Hilda', kind: 'heros',
+    id: 'h', label: 'Hilda', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 40, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -115,7 +115,7 @@ describe('Pratiquer une Compétence : les Compétences offertes', () => {
   });
 });
 
-describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendium (EDOC 8 l.172)', () => {
+describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendium (EDOC 053 l.46)', () => {
   it('une Compétence retirée de la liste n’est plus offerte, sur la fiche comme hors fiche', () => {
     const sansElles = pratiquer().freeSkill!.filter((r) => r.id !== 'orientation' && r.id !== 'escalade');
     const offertes = avecListe(sansElles, () => competencesAPratiquer(heros(), pratiquer()));

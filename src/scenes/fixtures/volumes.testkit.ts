@@ -100,7 +100,7 @@ export function relaisCouvert(cat: Catalogue): Scene {
   }, cat);
 }
 
-/** Une scène à l'échelle MER (`MDG 13 l.361`). */
+/** Une scène à l'échelle MER (`MDG 65 l.11`). */
 export function sceneMer(cat?: Catalogue): Scene {
   return { ...emptyScene('test-mer', 1, 1, cat), metresPerTile: 10 };
 }

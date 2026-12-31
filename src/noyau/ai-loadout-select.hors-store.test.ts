@@ -1,6 +1,6 @@
 /**
  * `panoplieDeLIA` (combat/pieces), que l'IA prend par `prendreLaPanoplie` en tête de `runEnemyAI`, de façon synchrone : on lit le
- * set actif juste après l'appel. LDB 18 l.263
+ * set actif juste après l'appel. LDB 18 l.261
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -56,13 +56,33 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     // colle un ennemi adjacent au Chasseur
     const b = banc.getState().battle!;
     const ael = b.combatants.find((c) => c.id === id)!;
-    const foe = b.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
+    const foe = b.combatants.find((c) => c.camp === 'ennemis' && !c.dead)!;
     foe.pos = { x: ael.pos!.x + 1, y: ael.pos!.y };
     banc.setState({ battle: { ...b } });
     runEnemyAI(banc.getState, banc.setState, id);
     const w = banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons!;
     expect(w.some((x) => x.type === 'melee')).toBe(true); // arme de mêlée disponible au contact
     expect(w.find((x) => x.type === 'distance')).toBeUndefined(); // pas la fronde au corps à corps
+  });
+
+  it('hors contact, son compagnon au corps à corps avec le seul adversaire → garde sa mêlée quand son tir risque surtout le compagnon, dégaine sinon (MyEdO/game#4906)', () => {
+    for (const [tir, attendue] of [[30, 'melee'], [95, 'distance']] as const) {
+      banc = ouvrirLeBanc();
+      const id = setup();
+      const b = banc.getState().battle!;
+      const ael = b.combatants.find((c) => c.id === id)!;
+      const [foe, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis' && !c.dead);
+      const compagnon = b.combatants.find((c) => c.camp === 'groupe' && c.id !== id)!;
+      autres.forEach((c) => { c.dead = true; });
+      ael.characteristics = { ...ael.characteristics, 'capacite-de-tir': tir };
+      foe.pos = { x: ael.pos!.x + 4, y: ael.pos!.y };
+      compagnon.pos = { x: foe.pos.x + 1, y: foe.pos.y };
+      compagnon.characteristics = { ...compagnon.characteristics, endurance: 5 };
+      foe.engagedWith = [compagnon.id];
+      compagnon.engagedWith = [foe.id];
+      runEnemyAI(banc.getState, banc.setState, id);
+      expect(weaponsOf(id), `à ${tir} de tir`).toContain(attendue);
+    }
   });
 
   it('set de tir à deux mains, main qui interdit les deux mains, hors contact → ne lève pas et garde la mêlée', () => {
@@ -86,7 +106,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     expect([weaponsOf(id).includes('distance'), banc.getState().battle!.combatants.find((c) => c.id === id)!.sinPoints ?? 0]).toEqual([prise, 0]);
   });
 
-  it('arme de tir refusée faute de Spécialisation → garde la mêlée ; déchargée → la dégaine pour la recharger (LDB 62 l.180, l.335)', () => {
+  it('arme de tir refusée faute de Spécialisation → garde la mêlée ; déchargée → la dégaine pour la recharger (LDB 62 l.178, l.333)', () => {
     const sansSpe = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === sansSpe)!;
     ael.skills = ael.skills.filter((s) => s.id !== 'projectiles');

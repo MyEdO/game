@@ -25,7 +25,7 @@ const catalogue = (active: boolean) => catalogueAvec(
   { ...catalogueDuProcessus().composition, regles: { 'tables-de-personnage': active } },
 );
 const CAT = catalogue(true);
-const heros = (id: string) => combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros' });
+const heros = (id: string) => combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe' });
 const banc = (cat = CAT, entrees: Pick<Parameters<typeof ouvrirLeBanc>[0] & object, 'persisterLeHeros'> = {}) => ouvrirLeBanc({ catalogue: cat, etat: { party: [heros('a'), heros('b')] }, ...entrees });
 const face = (n: number): PoseDe => () => n;
 const vues = (b: ReturnType<typeof banc>, id: string) => ficheDuPorteur(b.getState(), id)?.caractere?.rangees.map(({ etape, avec, rangee }) => [etape, avec, rangee.libelle]);

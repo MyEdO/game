@@ -1,4 +1,5 @@
 import {
+  casesDuRect,
   entiteDeLaSelection,
   sceneEditee,
   QUALITES_DE_REPOS,
@@ -33,11 +34,6 @@ export function ligneDeLaSelection(s: SessionDEdition): Ligne[] {
 
 /** Les lieux de repos qu'une scène ou une zone de repos offre. */
 export const LIEUX = ['auberge', 'maison', 'camp'] as const;
-
-
-/** Les cases du rectangle `r`, ligne à ligne. */
-export const casesDuRect = (r: RectDeCases): { x: number; y: number }[] =>
-  Array.from({ length: r.w * r.h }, (_, i) => ({ x: r.x + (i % r.w), y: r.y + Math.floor(i / r.w) }));
 
 /** Une zone de la scène telle que l'éditeur la lit : sa sélection, sa sorte, son nom (l'id d'un déclencheur, le
  *  libellé d'une zone d'effet), son rectangle, sa couche et ses cases (`sceneZoneTiles` d'une zone d'effet). */

@@ -1,7 +1,7 @@
 /**
  * L'ÉCRITURE d'un Sort sur un support vierge en cours de partie (`TrappingData.ecriture`) : son Test étendu, dont la réussite
  * emploie le support et donne l'écrit à achever (`ItemInstance.ebauche`), où le lancement du Sort l'inscrit (`applyCast`).
- * VDM 12 l.71-79
+ * VDM 74 l.19-27
  */
 import { ecritureSur, refusDEcrire } from '../engine/lecture';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
@@ -24,7 +24,7 @@ import { membreParId } from './compagnies';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 
-/** Ouvre le Test étendu par lequel le porteur du support vierge `uid` y écrit le Sort `spellId`. VDM 12 l.75-78 */
+/** Ouvre le Test étendu par lequel le porteur du support vierge `uid` y écrit le Sort `spellId`. VDM 74 l.23-26 */
 function ecrireLeParchemin(get: Get, set: Set, uid: string, spellId: string): void {
   if (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid))) return;
   const { catalogue: cat, ouvrirLeTestEtendu } = get();
@@ -45,7 +45,7 @@ export const ISSUES_DE_TEST_ETENDU = ['ecritureDeParchemin'] as const;
 
 export const TABLES = {
   issuesDeTestEtendu: {
-    /** Sans effet quand le support a quitté le héros pendant son Test. VDM 12 l.78 */
+    /** Sans effet quand le support a quitté le héros pendant son Test. VDM 74 l.26 */
     ecritureDeParchemin: (get, set, p, done) => {
       const cat = get().catalogue;
       const [heroId, uid, spec, ecrit] = (['heroId', 'uid', 'spellId', 'ecrit'] as const).map((k) => String(p.outcome?.meta?.[k]));

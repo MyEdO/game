@@ -34,11 +34,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneDe } from '../engine/modLine.testkit';
 import { rangeeDuRole, forcerLeRole } from './equipageEnCombat.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /**
@@ -56,7 +57,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros',
+    id: 'h1', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 30, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -82,7 +83,7 @@ const arbalete = {
 function setBattle(combatants: Combatant[], activeId: string) {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'),
+    mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe'),
     battle: {
       combatants, order, baseOrder: order, turn: order.indexOf(activeId), round: 1,
       action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false,
@@ -92,7 +93,7 @@ function setBattle(combatants: Combatant[], activeId: string) {
   } as never);
 }
 
-describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LDB 62 l.335 ; LDB 16 l.86-101)', () => {
+describe('Rechargement — Test de Projectiles de la porte du Test de groupe (LDB 62 l.333 ; LDB 16 l.86-101)', () => {
   it('cible = valeur du Test, États et effet char-qualifié compris ; l’écart base→cible intégralement nommé', () => {
     const tireur = hero({
       id: 'tir', label: 'Tireur', conditions: ETAT, activeEffects: effetCT,
@@ -121,7 +122,7 @@ describe('Main ensanglantée (`testerLaMain`) — cible montée sur la valeur de
     const dex = testValue(brute, { characteristic: 'dexterite' });
     expect(dex, 'l’État sépare la Dextérité nue de la valeur jetée').toBeLessThan(effectiveChar(brute, 'dexterite'));
 
-    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, 'Attaquer', 'action/attaquer');
+    openAttackCascade(get, set, { attackerId: 'br', targetId: 'br', location: null, result: null } as never, fixtureText('Attaquer'), 'action/attaquer');
     const e = garanti(etapeDuGenre(get, 'mainEnsanglantee'), 'mainEnsanglantee', 'étape');
     expect((e.base ?? 0) + (e.mods ?? []).reduce((n, m) => n + m.value, 0)).toBe(dex);
     expect(e.target).toBe(clampTarget(cibleDuTest(dex + modificateurDeDifficulte('accessible', '4e'))).target);
@@ -171,7 +172,7 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     const resVal = effectiveChar(patient, 'endurance') + 10;
     const diff: Difficulty = 'difficile';
 
-    openContractionCascade(get, set, patient, 'infection-mineure', diff, 'Infection');
+    openContractionCascade(get, set, patient, 'infection-mineure', diff, fixtureText('Infection'));
     // #1117 L4 : bande d'UN porteur — l'arithmétique du jet vit sur la RANGÉE.
     const row = get().pendingCascade!.participants[0].participants![0];
     expect(row.base).toBe(resVal);
@@ -182,11 +183,11 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
     expect(inexplique(row), 'aucune chip « autres »').toBe(0);
   });
 
-  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.64)', (disease) => {
+  it.each(['courante-galopante', 'flux-sanglant'])('Contraction de %s : Endurance Facile (LDB 20 l.41, l.62)', (disease) => {
     const patient = hero({ skills: [{ id: 'resistance', advances: 17, characteristic: 'endurance' }] as never });
     banc.setState({ party: [patient], battle: null, pendingCascade: null });
 
-    openContractionCascade(get, set, patient, disease, 'facile', 'Contraction');
+    openContractionCascade(get, set, patient, disease, 'facile', fixtureText('Contraction'));
 
     const [row] = get().pendingCascade!.participants[0].participants!;
     expect(row).toMatchObject({ base: 40, target: 80, label: 'Endurance', menace: 'maladie' });
@@ -197,11 +198,11 @@ describe('Fin de rencontre (combat/finDeCombat) — Contraction et Corruption', 
       id: 'sv', label: 'Survivant', conditions: ETAT, tookCriticalThisFight: true,
       skills: [{ id: 'resistance', advances: 10, characteristic: 'endurance' }] as never,
     } as never);
-    const bete = hero({ id: 'be', label: 'Bête', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
+    const bete = hero({ id: 'be', label: 'Bête', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, dead: true, traits: [{ id: 'corruption', arg: 'mineure' }] } as never);
     setBattle([survivant, bete], 'sv');
     survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
 
-    openCombatEndCascade(get, set, 'victoire');
+    openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     const steps = get().pendingCascade?.participants ?? [];
     const penalite = combatTestPenalty(survivant);
     expect(penalite, 'l’État doit peser sur les Tests de COMBAT — sinon la fixture ne prouve rien').toBeLessThan(0);
@@ -404,7 +405,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
   });
 
   /**
-   * MATRICE du mode plafonné (`LDB 14 l.91-96`) — les six régimes de la règle, jugés sur TROIS
+   * MATRICE du mode plafonné (`LDB 14 l.89-94`) — les six régimes de la règle, jugés sur TROIS
    * grandeurs : la cible que le combat applique, la DIFFICULTÉ que la ligne annonce, et l'écart
    * base→cible intégralement nommé. Les plafonds sont lus de la POLICY
    * (`combat-plafond-bonus-difficulte`/`-malus`, règles optionnelles), jamais écrits en dur : un jeu de
@@ -484,7 +485,7 @@ describe('SONDES PROMUES (#1153 L1b) — ce que le monteur NE fait PAS encore', 
     expect(inexplique({ ...l })).toBe(0);
   });
 
-  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.91-96)', () => {
+  it('l’étape porte la Difficulté que ses circonstances composent, sans la laisser en chip ni la perdre (LDB 14 l.89-94)', () => {
     for (const { mods } of MATRICE) {
       const spec: Parameters<typeof rollLine>[0] = { difficulty: 'intermediaire', valeur: 60, surLaCible: mods, plafond: 'difficultes' };
       const { difficulty, difficultyCombined, difficultyParts } = rollLine(spec);
@@ -688,7 +689,7 @@ describe('DIFFICULTÉ COMBINÉE — étanchéité du vocabulaire et du champ dé
 
 /**
  * INVARIANT DE SÉPARABILITÉ (#1153) — la partition des modificateurs en DEUX familles (entrées de la
- * table plafonnées / modificateurs du jeteur hors plafond) est un ARBITRAGE #1218 : `LDB 14 l.95`
+ * table plafonnées / modificateurs du jeteur hors plafond) est un ARBITRAGE #1218 : `LDB 14 l.93`
  * énonce la combinaison sans dire d'où vient chaque modificateur. C'est cet arbitrage qui autorise le
  * monteur à couper la ligne en deux (Difficulté composée d'un côté, chips du jeteur de l'autre), et
  * `combineMods` qui l'applique. Une combinaison qui mordrait AUSSI les mods du jeteur laisserait le

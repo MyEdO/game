@@ -1,5 +1,5 @@
 /**
- * Les dépenses de la réserve d'Avantage du camp (AA 11 l.30-40), par le joueur et par l'IA : Battre et Coup tordu, Tests opposés
+ * Les dépenses de la réserve d'Avantage du camp (AA 84 l.29-39), par le joueur et par l'IA : Battre et Coup tordu, Tests opposés
  * payés d'un Avantage ; l'Effort supplémentaire sur un Test ; l'Action supplémentaire. Sans l'option, aucune ne s'offre.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -47,7 +47,7 @@ function duel(allies: number, adversaires = 0): { H: Combatant; E: Combatant } {
 }
 const verser = (allies: number, adversaires: number): void => verserLesReserves(banc, allies, adversaires);
 
-describe('l’option et ses offres (AA 11 l.5, l.30)', () => {
+describe('l’option et ses offres (AA 84 l.5, l.29)', () => {
   it('sans l’option, aucune dépense n’a lieu d’être', () => {
     duel(6);
     retablirLaPartie(OPTION);
@@ -62,15 +62,15 @@ describe('l’option et ses offres (AA 11 l.5, l.30)', () => {
   });
 });
 
-describe('Battre (AA 11 l.34)', () => {
+describe('Battre (AA 84 l.33)', () => {
   it('gagné : l’adversaire est À Terre, son camp perd 1 Avantage, le vainqueur n’en gagne pas, l’Action est prise', () => {
     const { E } = duel(2, 3);
     expect(offre('battre')?.gate).toEqual({ ok: true });
     imposerLesD100(99, 1);
     g().tenterUnCoup('battre', E.id);
-    expect(reserves(), 'rien n’est payé avant le jet').toEqual({ allies: 2, adversaires: 3 });
+    expect(reserves(), 'rien n’est payé avant le jet').toEqual({ groupe: 2, ennemis: 3 });
     draineCascade(g, 5);
-    expect([reserves(), porte(E, 'a-terre'), g().battle!.acted]).toEqual([{ allies: 1, adversaires: 2 }, true, true]);
+    expect([reserves(), porte(E, 'a-terre'), g().battle!.acted]).toEqual([{ groupe: 1, ennemis: 2 }, true, true]);
   });
 
   it('perdu : l’adversaire gagne 1 Avantage et reste debout', () => {
@@ -78,11 +78,11 @@ describe('Battre (AA 11 l.34)', () => {
     imposerLesD100(1, 99);
     g().tenterUnCoup('battre', E.id);
     draineCascade(g, 5);
-    expect([reserves(), porte(E, 'a-terre'), g().battle!.acted]).toEqual([{ allies: 1, adversaires: 1 }, false, true]);
+    expect([reserves(), porte(E, 'a-terre'), g().battle!.acted]).toEqual([{ groupe: 1, ennemis: 1 }, false, true]);
   });
 });
 
-describe('Coup tordu (AA 11 l.35)', () => {
+describe('Coup tordu (AA 84 l.34)', () => {
   const jouer = (E: Combatant, cle?: string) => {
     imposerLesD100(99, 1);
     g().tenterUnCoup('coup-tordu', E.id);
@@ -96,7 +96,7 @@ describe('Coup tordu (AA 11 l.35)', () => {
     const { H, E } = duel(2);
     vif(H).items = [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!];
     expect(jouer(E, 'empetre')).toEqual(['aveugle', 'empetre', 'aucun']);
-    expect([reserves().allies, porte(E, 'empetre'), porte(E, 'aveugle')]).toEqual([2, true, false]);
+    expect([reserves().groupe, porte(E, 'empetre'), porte(E, 'aveugle')]).toEqual([2, true, false]);
   });
 
   it('le même État ne s’inflige pas deux fois au même adversaire', () => {
@@ -113,11 +113,11 @@ describe('Coup tordu (AA 11 l.35)', () => {
     imposerLesD100(1, 99);
     g().tenterUnCoup('coup-tordu', E.id);
     draineCascade(g, 5);
-    expect([reserves(), g().battle!.coupsTordus]).toEqual([{ allies: 0, adversaires: 1 }, undefined]);
+    expect([reserves(), g().battle!.coupsTordus]).toEqual([{ groupe: 0, ennemis: 1 }, undefined]);
   });
 });
 
-describe('l’Effort supplémentaire (AA 11 l.36)', () => {
+describe('l’Effort supplémentaire (AA 84 l.35)', () => {
   /** Ouvre la frappe de H sur E, l'étape de son Test courante. */
   const frapper = (E: Combatant) => {
     g().armerLAttaque('arme');
@@ -142,11 +142,11 @@ describe('l’Effort supplémentaire (AA 11 l.36)', () => {
       imposerLesD100(20, 99);
       const e = frapper(E);
       if (effort) g().jetRegler('cascade', 'effort', effort, e.id);
-      expect(reserves().allies, 'réglé, rien n’est payé').toBe(3);
+      expect(reserves().groupe, 'réglé, rien n’est payé').toBe(3);
       g().jetLancer('cascade', e.id);
       const lue = cibleDuJet();
       draineCascade(g, 8);
-      return { lue: lue!, reste: reserves().allies, depense: depenses() };
+      return { lue: lue!, reste: reserves().groupe, depense: depenses() };
     };
     const [sans, avec] = [cible(0), cible(3)];
     expect(avec.lue - sans.lue).toBe(20);
@@ -164,19 +164,19 @@ describe('l’Effort supplémentaire (AA 11 l.36)', () => {
   });
 });
 
-describe('l’Action supplémentaire (AA 11 l.38)', () => {
+describe('l’Action supplémentaire (AA 84 l.37)', () => {
   it('s’achète une fois par Tour, l’Action prise, et ne rapporte aucun Avantage de ce Tour', () => {
     const { H, E } = duel(9);
     expect(offre('action-supplementaire')?.gate).toMatchObject({ reason: { motif: 'actionIntacte' } });
     g().acheterUneAction();
-    expect(reserves().allies, 'l’Action du Tour d’abord').toBe(9);
+    expect(reserves().groupe, 'l’Action du Tour d’abord').toBe(9);
     banc.setState({ battle: { ...g().battle!, acted: true } });
     g().acheterUneAction();
-    expect([reserves().allies, g().battle!.acted]).toEqual([5, false]);
+    expect([reserves().groupe, g().battle!.acted]).toEqual([5, false]);
     imposerLesD100(99, 1);
     g().tenterUnCoup('coup-tordu', E.id);
     draineCascade(g, 6);
-    expect(reserves().allies, 'le Coup tordu gagné ne rend rien').toBe(4);
+    expect(reserves().groupe, 'le Coup tordu gagné ne rend rien').toBe(4);
     expect(offre('action-supplementaire')?.gate).toMatchObject({ reason: { motif: 'actionDejaAchetee' } });
     g().terminerLeTour();
     if (g().battle!.order[g().battle!.turn] === H.id) g().terminerLeTour();
@@ -184,7 +184,7 @@ describe('l’Action supplémentaire (AA 11 l.38)', () => {
   });
 });
 
-describe('gagner un Avantage (AA 11 l.17-26, l.92-94)', () => {
+describe('gagner un Avantage (AA 84 l.17-25, l.89-91)', () => {
   /** Joue le tour de H, la frappe de sa lame sur E, aux dés `des`, et rend la réserve des deux camps. */
   const frapper = (des: number[]) => {
     const { E } = duel(0);
@@ -196,9 +196,9 @@ describe('gagner un Avantage (AA 11 l.17-26, l.92-94)', () => {
   };
 
   it('le Test opposé gagné en rapporte à qui l’a déclenché, jamais au défenseur', () => {
-    expect(frapper([20, 99])).toEqual({ allies: 1, adversaires: 0 });
+    expect(frapper([20, 99])).toEqual({ groupe: 1, ennemis: 0 });
     vi.restoreAllMocks();
-    expect(frapper([98, 2])).toEqual({ allies: 0, adversaires: 0 });
+    expect(frapper([98, 2])).toEqual({ groupe: 0, ennemis: 0 });
   });
 
   it('une Compétence en rapporte 2, 3 avec 6 DR, sans plafond de réserve', () => {
@@ -209,7 +209,7 @@ describe('gagner un Avantage (AA 11 l.17-26, l.92-94)', () => {
       imposerLesD100(de);
       g().gagnerLAvantage('intuition');
       draineCascade(g, 5);
-      return reserves().allies - reserve;
+      return reserves().groupe! - reserve;
     };
     expect([observer(60, 0), observer(5, 0), observer(60, 8), observer(99, 0)]).toEqual([2, 3, 2, 0]);
   });
@@ -220,7 +220,7 @@ describe('gagner un Avantage (AA 11 l.17-26, l.92-94)', () => {
     const lignes = () => attackModifiers(vif(H), vif(E), arme, { kind: 'melee' }, g().catalogue).mods.filter((m) => m.ref?.id === 'charge-en-avantage-de-groupe').map((m) => m.value);
     expect(lignes()).toEqual([]);
     declarerLaCharge(banc.getState, banc.setState, vif(H), vif(E), 1);
-    expect([reserves().allies, lignes()]).toEqual([0, [10]]);
+    expect([reserves().groupe, lignes()]).toEqual([0, [10]]);
     imposerLesD100(20, 99);
     g().armerLAttaque('arme');
     g().cliquerLaCase({ ...vif(E).pos! }, E.id, { confirm: true });

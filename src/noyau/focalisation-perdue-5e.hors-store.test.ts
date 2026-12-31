@@ -80,7 +80,7 @@ beforeEach(() => {
 
 const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 } as never;
 const mage = (reserve: number): Combatant => combattantDeTest({
-  id: 'w', label: 'W', kind: 'heros', characteristics: { 'force-mentale': 40, intelligence: 50 },
+  id: 'w', label: 'W', camp: 'groupe', characteristics: { 'force-mentale': 40, intelligence: 50 },
   skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 } as never, langue],
   spells: [SORT_A.id, SORT_COMMUN.id], weapons: [MELEE], pos: { x: 10, y: 10 }, wounds: blessuresDeBase(300),
   ...(reserve ? { focus: { spell: SORT_A.id, dr: reserve } } : {}),
@@ -89,7 +89,7 @@ const mage = (reserve: number): Combatant => combattantDeTest({
 /** Le mage, sa réserve de `reserve` DR, à son tour face à un lanceur ennemi. */
 function auCombat(reserve: number): { W: Combatant; E: Combatant } {
   const W = mage(reserve);
-  const E = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 13, y: 10 }, weapons: [MELEE], skills: [langue], characteristics: { intelligence: 60 }, spells: [SORT_QUI_FRAPPE.id], wounds: blessuresDeBase(300) });
+  const E = combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 13, y: 10 }, weapons: [MELEE], skills: [langue], characteristics: { intelligence: 60 }, spells: [SORT_QUI_FRAPPE.id], wounds: blessuresDeBase(300) });
   const order = [W.id, E.id];
   const battle: BattleState = {
     combatants: [W, E], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -145,7 +145,7 @@ describe('la perte : 1d10 DR, au plus la réserve, et +10 au jet mineur par DR p
     expect(etapes().map((e) => e.kind)).toContain('perteDeFocalisation');
   });
 
-  it('sous le cœur 4e, l’interruption vide la réserve et la table n’a pas de modificateur (LDB 46 l.144)', () => {
+  it('sous le cœur 4e, l’interruption vide la réserve et la table n’a pas de modificateur (LDB 46 l.147)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     const { W } = auCombat(6);
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'Interruption' as never },
@@ -179,7 +179,7 @@ it('le dénouement d’une rangée joue sa poussée et son invocation (CRB 070 l
   imposerLesD100(3);
   draineCascade(banc.getState);
   expect(vivant('w').pos!.x).toBeGreaterThan(10);
-  expect(g().battle!.combatants.filter((c) => c.id !== 'w' && c.id !== 'e').map((c) => c.kind)).toEqual(['ennemi']);
+  expect(g().battle!.combatants.filter((c) => c.id !== 'w' && c.id !== 'e').map((c) => c.camp)).toEqual(['ennemis']);
 });
 
 describe('la garde : un Test d’Endurance à la fin d’un Tour sans Focalisation (CRB 070 l.59)', () => {
@@ -225,7 +225,7 @@ describe('l’interruption par un État, un seul Test par touche (CRB 070 l.65)'
     expect(testsDuMage(vues)).toHaveLength(1);
   });
 
-  it('sous le cœur 4e, l’État n’interrompt pas (LDB 46 l.144)', () => {
+  it('sous le cœur 4e, l’État n’interrompt pas (LDB 46 l.147)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     const { W } = auCombat(4);
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'État' as never },
@@ -302,7 +302,7 @@ describe('la réserve n’est pas un Test étendu (CRB 070 l.59, l.63)', () => {
     expect(focaliser(reserve, 99)).toBe(reste);
   });
 
-  it('sous le cœur 4e, l’échec retire ses DR (LDB 46 l.130)', () => {
+  it('sous le cœur 4e, l’échec retire ses DR (LDB 46 l.133)', () => {
     banc.recomposer(catalogue(fond, '4e'));
     expect(focaliser(5, 86)).toBeLessThan(5);
   });
@@ -340,7 +340,7 @@ describe('le Talent suspendu n’incante plus (CRB 070 l.193)', () => {
   });
 });
 
-describe('toute perte de Blessures éprouve la Focalisation, une fois par événement (LDB 46 l.144 ; CRB 070 l.65)', () => {
+describe('toute perte de Blessures éprouve la Focalisation, une fois par événement (LDB 46 l.147 ; CRB 070 l.65)', () => {
   const subir = (ops: GameOp[]) => {
     const W = vivant('w');
     runCombatFlow({ get: banc.getState, set: banc.setState, target: W, caster: W, label: 'Mal' as never }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });

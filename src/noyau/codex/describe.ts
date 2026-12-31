@@ -52,7 +52,7 @@ export function passiveSection(ops: GameOp[] | undefined, title: string = t('cod
   return { title, layout: 'list', rows: mods.flatMap((o): CodexRow[] => (o.op === 'grantReverseToken' ? [{ t: 'text', text: humanizeInversionPassive(o, cat) }] : opRows([o], undefined, cat))) };
 }
 
-/** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.467, l.745 */
+/** Références du Codex aux Compétences et Talents octroyés. LDB 10 l.465, l.741 */
 export function careerGrantSection(ops: GameOp[] | undefined, title: string = t('codex.describe.ajouteAVosCarrieres'), cat: Catalogue = catalogueDuProcessus()): CodexSection | null {
   const rows: CodexRow[] = (ops ?? []).flatMap((o): CodexRow[] => {
     if (o.op === 'grantCareerSkill') { const l = refLabel('skills', o.skill, undefined, cat); return [{ t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l }]; }
@@ -94,6 +94,10 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
   }
 }
 
+/** Le pli « Détail technique » : la forme d'atelier `tech`, quand elle dit autre chose que la phrase du joueur. */
+const detailTechnique = (human: string, tech: string): CodexRow[] =>
+  (tech && tech.toLocaleLowerCase('fr') !== human.toLocaleLowerCase('fr') ? [{ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech }] : []);
+
 /** Effets DÉCLENCHÉS (`TriggeredEffect[]`) → déclencheur + cible, PUIS la phrase JOUEUR (`humanize`) de ce
  *  que l'effet fait, avec la forme TECHNIQUE d'atelier (`flowSummary`) repliée dans « Détail technique ». */
 const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] =>
@@ -105,7 +109,7 @@ const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly Etat
       { t: 'sub', label: head },
       { t: 'text', text: human || t('codex.describe.aucunEffet') },
     ];
-    if (tech) rows.push({ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech });
+    rows.push(...detailTechnique(human, tech));
     return rows;
   });
 
@@ -172,7 +176,7 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   const tech = flowSummary(flow, etats, cat);
   const rows: CodexRow[] = [];
   if (human) rows.push({ t: 'text', text: human });
-  if (tech) rows.push({ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech });
+  rows.push(...detailTechnique(human, tech));
   if (flowHasRollTable(flow)) rows.push(...flowOpRows(flow, etats, cat));
   return rows.length ? { title, layout: 'list', rows } : null;
 }
@@ -193,6 +197,7 @@ export const effetDeLOption = ({ remplace, valeursDuSort: sort, ajoute, effects,
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
+  sort?.target && 'structures' in sort.target && sort.target.structures && t('codex.surincantation.structures', { v: humanizeFlow(sort.target.structures, etats, cat) }),
   sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration, cat) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   sort?.degatsContre && t('codex.surincantation.degats', { v: degatsContreDits(sort.degatsContre, etats, cat) }),

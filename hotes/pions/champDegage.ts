@@ -4,7 +4,14 @@
 import { TH, TW } from '../../src/geometry/iso';
 import { adoucie } from '../kit/peinture';
 import type { Point } from '../kit/effets';
-import { ouvertureDuPlateau, TETE } from './plateau';
+import type { zoomDuChamp } from '../kit/gestes';
+import {
+  ECHELLE_DES_FIGURINES,
+  ouvertureDuPlateau,
+  PLUS_PRES,
+  TETE,
+  type SolDuCombat,
+} from './plateau';
 
 /** La droite du champ `champ` que couvre la fenêtre d'un jet posée au bord de l'écran. */
 function droiteCouverte(champ: HTMLElement, scene: Element | null): number {
@@ -20,17 +27,17 @@ export function droitePrise(champ: HTMLElement, scene: Element | null): number {
 
 /** Le bas du champ `champ` que la main laisse voir, depuis son haut : au-dessus d'elle quand elle est au pied de l'écran,
  *  sinon de sa barre ou de sa fenêtre, tout entier quand celle-ci en tient la droite (`droiteCouverte`). */
-export function basDegage(champ: HTMLElement, scene: Element | null): number {
+function basDegage(champ: HTMLElement, scene: Element | null): number {
   if (droiteCouverte(champ, scene)) return champ.clientHeight;
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has(#barre, #jet)'), barre = rect(':is(.main, .attente-du-tour) :is(#barre, #jet, .gs-fenetre > .gs-panneau)');
+  const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
-export function gaucheCouverte(champ: HTMLElement, scene: Element | null): number {
-  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
+function gaucheCouverte(champ: HTMLElement, scene: Element | null): number {
+  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('.scene-fixe #ordre')?.getBoundingClientRect();
   return ordre && ordre.width && ordre.width < Math.min(ordre.height, cadre.width / 2) ? Math.max(0, ordre.right - cadre.left) : 0;
 }
 
@@ -88,4 +95,32 @@ export function glisserVers(champ: HTMLElement, la: { left: number; top: number 
     if (u < 1) requestAnimationFrame(image); else enRoute = null;
   };
   image();
+}
+
+/** Pose le haut du champ sous l'ordre des tours de la scène fixe quand il tient la largeur de l'écran, en haut de l'écran sous un
+ *  `recit`, sans bouger ce que le champ montre. */
+export function poserLeChampSousLOrdre(champ: HTMLElement, scene: Element | null, recit: boolean): void {
+  const cadre = champ.parentElement!.getBoundingClientRect();
+  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
+  const ordre = rect('.scene-fixe #ordre'), chrome = rect('.chrome-du-combat');
+  const haut = ordre && chrome && !recit && ordre.width > cadre.width / 2 ? Math.max(0, Math.round(Math.min(ordre.bottom, chrome.bottom) - cadre.top)) : 0;
+  const avant = champ.offsetTop;
+  if (haut === avant) return;
+  champ.style.top = `${haut}px`;
+  champ.scrollTop += haut - avant;
+}
+
+/** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
+ *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
+ *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
+export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>, scene: Element | null): void {
+  const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ, scene);
+  const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ, scene) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
+  const pieds = (pions: string) => [...cadrePlateau.querySelectorAll<HTMLElement>(`.pions > ${pions}`)].map((el): Point => [Number(el.dataset.px), Number(el.dataset.py)]);
+  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-groupe');
+  const k = zoom.cadrer(tous.k);
+  const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
+  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
+  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
+  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
 }

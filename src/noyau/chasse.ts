@@ -81,7 +81,7 @@ const TABLE_DE_LA_PISTE = 'piste-d-un-recherche';
 const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif, vise: { cible } }: Chasse) => {
   const rangee = findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
   const blesse = objectif.mandat.piste && cible.wounds.current < cible.wounds.max;
-  return { ...rangee, ...(rangee.consequence ? { consequence: reecrireFlow(rangee.consequence, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, autrePartie: cible.id, ...(blesse ? { contexte: 'pisteDeBlesse' as const } : {}) } } : n)) } : {}) }; // MDG 11 l.177
+  return { ...rangee, ...(rangee.consequence ? { consequence: reecrireFlow(rangee.consequence, (n) => (n.kind === 'test' ? { ...n, test: { ...n.test, autrePartie: cible.id, ...(blesse ? { contexte: 'pisteDeBlesse' as const } : {}) } } : n)) } : {}) }; // MDG 53 l.34
 };
 
 /** La chasse que la compagnie `chasseur` joue ce tour, la mieux payée : en lice (`enLice`) au lieu où elle se joue
@@ -100,7 +100,7 @@ const journaliser = (get: Get, { objectif, vise }: Chasse, chasseur: IdDeCompagn
 } });
 
 /** Le titre des séquences d'une chasse : le nom de sa règle. */
-const titreDeLaChasse = (s: Jeu & CatalogueDeLaPartie) => garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label;
+const titreDeLaChasse = (s: Jeu & CatalogueDeLaPartie) => dataLabel(garanti(entreeDe('regles', REGLE_DE_LA_CHASSE.id, catalogueDu(s)), REGLE_DE_LA_CHASSE.id, 'règle de la chasse').label);
 
 /** La paire d'étapes de l'acte `acte` de la chasse `c` : la compagnie qui chasse par le Test de groupe de ses membres debout,
  *  puis sa cible, seule ; `lances`, les poursuivants qui ont chacun leur occasion, la jouent l'un après l'autre.
@@ -174,7 +174,7 @@ export function avancerLaPiste(get: Get, set: SetFn, heroId: string): void {
   if (!chasse) return;
   const sienne = compagnieParId(s, chasse.vise.compagnie)!;
   if (!sienne.cachee || !sienne.position) return;
-  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 06 l.518
+  if (effectifDeLaCompagnie(s, sienne.id).some((h) => effetAgit(h, 'sans-trace'))) return journaliser(get, chasse, chasseur, { issue: 'sansTrace' }); // VDM 39 l.275
   const { objectif } = chasse;
   if (objectif.mandat.piste) {
     set({ compagnies: avecLaCompagnie(s.compagnies, sienne.id, ({ cachee: _cachee, ...c }) => c) });

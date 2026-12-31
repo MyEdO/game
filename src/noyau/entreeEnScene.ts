@@ -92,7 +92,7 @@ function accueillirEnScene(get: Get, set: Set): void {
   openEncounterPsych(get, set);
   signalerLesMatieres(get, set);
   const { scene } = get();
-  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
+  if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: dataLabel(scene.label), lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
 }
 
 /** Le groupe arrive dans sa scène : ses PNJ naissent (`ouvrirLesNaissances`), `EVT.ARRIVEE_EN_SCENE`, puis l'accueil, qu'une
@@ -137,7 +137,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
     // La bataille QUITTÉE tombe ci-dessous (`battle: null`) : ses séquences partent avec elle (`dropBattleSequences`), puis,
     // sans issue, elle se clôt (`cloreLeCombatQuitte`) — sa fin de rencontre ouvre sa propre séquence et le groupe en
-    // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
+    // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.86 ; #5612
     if (get().battle) dropBattleSequences(get, set);
     const close = cloreLeCombatQuitte(get, set);
     // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
@@ -186,6 +186,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       battle: null,
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
+      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira. MyEdO/game#6190
+      ...(s.travelPlan && s.scene?.id !== target.id ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
@@ -217,7 +219,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // suite des brouillons, la création en cours et la session coop.
     // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
     const {
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
     } = s;
     const groupe = premierJeuDuGroupe(s, s.party);
@@ -230,7 +232,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       ...neuf,
       enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
       ...groupe,
-      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, niveau, tourDeCampagne, faitsDuTour,
       compagnies, compagnieDuGroupe,
       dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
       lignesAuJournal: lignesAuJournal + journal.length,
@@ -253,7 +255,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
     // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
     // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
-    possessionsFlow.seedStartingPossessions(get, set);
+    possessionsFlow.seedStartingPossessions(get, set, get().party);
     bus.emit(EVT.SCENE_DIRTY);
     return accueillir;
   };

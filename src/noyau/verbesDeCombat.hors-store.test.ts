@@ -186,11 +186,11 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     expect(banc.getState().refus?.raison).toEqual({ motif: 'cannotMove' });
   });
 
-  it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.179) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
+  it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.177) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
       jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest, CAT), combatDirect: 'enc-entrainement' }));
-      for (let pas = 0; pas < 40 && !(activeCombatant(partie.etat().battle!)?.kind === 'heros'); pas++) {
+      for (let pas = 0; pas < 40 && !(activeCombatant(partie.etat().battle!)?.camp === 'groupe'); pas++) {
         const e = partie.etat();
         const intentions: Intention[] = defenseEnCours(e)
           ? [{ type: 'jetLancer', args: ['cascade', idDeLaDefense(e)] }, { type: 'jetValider', args: ['cascade'] }]

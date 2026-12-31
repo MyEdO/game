@@ -10,7 +10,7 @@
       "mode": "plus2",
       "descRef": {
         "book": "mer-des-griffes",
-        "ch": "13",
+        "ch": "61",
         "parts": [
           {
             "kind": "cellule",
@@ -25,7 +25,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
-        "note": "MDG 13 l.68-75, « Navigation maritime » — table PROGRESSION"
+        "note": "MDG 61 l.32-39, « Navigation maritime » — table PROGRESSION"
       }
     },
     {
@@ -35,7 +35,7 @@
       "mode": "plus1",
       "descRef": {
         "book": "mer-des-griffes",
-        "ch": "13",
+        "ch": "61",
         "parts": [
           {
             "kind": "cellule",
@@ -50,7 +50,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
-        "note": "MDG 13 l.68-75, « Navigation maritime » — table PROGRESSION"
+        "note": "MDG 61 l.32-39, « Navigation maritime » — table PROGRESSION"
       }
     },
     {
@@ -60,7 +60,7 @@
       "mode": "normal",
       "descRef": {
         "book": "mer-des-griffes",
-        "ch": "13",
+        "ch": "61",
         "parts": [
           {
             "kind": "cellule",
@@ -75,7 +75,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
-        "note": "MDG 13 l.68-75, « Navigation maritime » — table PROGRESSION"
+        "note": "MDG 61 l.32-39, « Navigation maritime » — table PROGRESSION"
       }
     },
     {
@@ -85,7 +85,7 @@
       "mode": "minus1",
       "descRef": {
         "book": "mer-des-griffes",
-        "ch": "13",
+        "ch": "61",
         "parts": [
           {
             "kind": "cellule",
@@ -100,7 +100,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
-        "note": "MDG 13 l.68-75, « Navigation maritime » — table PROGRESSION"
+        "note": "MDG 61 l.32-39, « Navigation maritime » — table PROGRESSION"
       }
     },
     {
@@ -110,7 +110,7 @@
       "mode": "half",
       "descRef": {
         "book": "mer-des-griffes",
-        "ch": "13",
+        "ch": "61",
         "parts": [
           {
             "kind": "cellule",
@@ -125,7 +125,7 @@
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
-        "note": "MDG 13 l.68-75, « Navigation maritime » — table PROGRESSION"
+        "note": "MDG 61 l.32-39, « Navigation maritime » — table PROGRESSION"
       }
     }
   ]

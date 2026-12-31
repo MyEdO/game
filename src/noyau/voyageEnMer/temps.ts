@@ -1,5 +1,6 @@
+import type { PlayerText } from '../../i18n/playerText';
 import { bandeDeLaMinuterie } from '../bandesDeJoueurs';
-import { preparerLEntretienQuotidien } from '../horloge';
+import { etapesDuBilan, preparerLEntretienQuotidien } from '../horloge';
 import { jouerLEntretienDesRoundsEcoules } from '../outOfCombatUpkeep';
 import type { GroupeExpose } from '../expositionAMaladie';
 import type { TravelPlan } from '../travelFlow';
@@ -27,14 +28,14 @@ import { JOURS_DU_MOIS, buildScurvySteps, joursSansFraisABord } from './vivres';
 import { patchSea, noteSeaLine } from './journal';
 import { millesDuJour } from './jour';
 
-/** LDB 20 l.12-13, l.206 ; MDG 14 l.208 */
+/** LDB 20 l.12-13, l.200 ; MDG 75 l.7 */
 export function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalogue): boolean {
   return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
     source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));
 }
 
 /** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
- *  frais (`buildScurvySteps`). MDG 14 l.230 */
+ *  frais (`buildScurvySteps`). MDG 75 l.29 */
 export function avantLeProchainMoisSansFrais(porteurs: ReturnType<typeof porteursABord>, debut: number): number {
   const jours = Math.min(...porteurs.map(({ porteur }) => JOURS_DU_MOIS - ((porteur.regimeDeBord?.joursSansVivreFrais ?? 0) % JOURS_DU_MOIS)));
   return (minutesUntilNext(debut, 0) || MINUTES_PER_DAY) + (jours - 1) * MINUTES_PER_DAY;
@@ -44,7 +45,7 @@ export function prochaineEcheance(s: Jeu, maximum: number): number {
   return s.scheduledEffects.filter((effet) => bandeDeLaMinuterie(s, effet)).reduce((borne, effet) => Math.min(borne, Math.max(0, effet.executeAt - s.gameTime)), maximum + 1);
 }
 
-/** LDB 20 l.12-13 ; EDOC 08 l.122 */
+/** LDB 20 l.12-13 ; EDOC 052 l.75 */
 export function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>, debut: number, maximum: number, catalogue: Catalogue): number {
   const equipage = porteurs.find(({ id }) => id === WORLD_STEP_OWNER)?.porteur;
   for (const maladie of equipage?.diseases ?? []) {
@@ -61,16 +62,18 @@ export function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteurs
   return maximum;
 }
 
+/** Joue les étapes d'une phase d'entretien du jour de mer : sous ordres, d'office, les rangées de ses bandes au compte rendu
+ *  du jour (`noterAuProcesVerbal`), au journal en traversée rapide, qui n'en a pas ; sinon par sa fenêtre (`openSequence`). #4172 */
 export function jouerLesBandesDeSanteEnMer(
   get: Get,
   set: Set,
   steps: BuiltCascadeStep[],
-  purpose: 'seaExposure' | 'seaHealth',
-  title: string,
+  purpose: 'seaScorbut' | 'seaExposure' | 'seaExhaustion' | 'seaHealth',
+  title: PlayerText,
 ): CascadeStep[] | undefined {
   const sequence = { title, purpose };
   return traverseeCommandee(get())
-    ? runCascadeImmediate(get, set, steps, sequence)
+    ? runCascadeImmediate(get, set, steps, { ...sequence, ...(get().travelPlan?.sea?.fast ? {} : { rowSurface: 'pv' as const }) })
     : openSequence(get, set, { ...sequence, icon: purpose === 'seaExposure' ? 'repos/froid' : 'medical/infection', steps });
 }
 
@@ -106,7 +109,7 @@ export function jouerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes:
 }
 
 /** Fin d'un pas d'horloge en mer : en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
- *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
+ *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 75 l.29 ; #4453 */
 function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
@@ -116,7 +119,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     const entretien = preparerLEntretienQuotidien(get, set, minutes);
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
     if (steps.length
-      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
+      && !jouerLesBandesDeSanteEnMer(get, set, [...etapesDuBilan(get, entretien.log), ...steps], 'seaHealth', t('sv.fastTitle'))) return false;
   } else if (plan && sea?.tempsEnMer && (finDuJour
     ? jourFranchi
     : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan))) {
@@ -125,7 +128,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     noteSeaLine(get, set, entretien.log);
     const steps = [...entretien.steps, ...buildScurvySteps(get, set, avant)];
     if (steps.length
-      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', 'Entretien quotidien')) return false;
+      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('upkeep.quotidien'))) return false;
   }
   return !checkPartyWiped(get, set);
 }

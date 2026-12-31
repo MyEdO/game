@@ -48,14 +48,14 @@ describe('transitionDuJeu — occupation des sièges', () => {
 });
 
 /**
- * Le maximum des Blessures suit ses porteurs (LDB 05 l.1000, LDB 48 l.23) à TOUTE écriture : chaque
+ * Le maximum des Blessures suit ses porteurs (LDB 06 l.682, LDB 48 l.23) à TOUTE écriture : chaque
  * combattant d'un champ remplacé est réconcilié, à chaque chemin dérivé du type `EtatDeJeu` ; le courant
  * suit le delta (LDB 48 l.27).
  */
 describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () => {
   const plus3 = () => [{ op: 'attrMod' as const, attr: 'wounds' as const, mod: 3 }];
   /** Profil à 30 partout : B = 12 ; blessé de 2. */
-  const blesse = (id = 'c'): Combatant => blesseDeTest(10, { id, kind: 'heros' });
+  const blesse = (id = 'c'): Combatant => blesseDeTest(10, { id, camp: 'groupe' });
 
   afterEach(() => resetData());
 

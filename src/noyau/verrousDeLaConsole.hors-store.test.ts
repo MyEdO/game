@@ -72,7 +72,7 @@ const contexte = (partie: Partie): ActionCtx => {
 };
 
 /** L'attendu par entrée : `true` = un gate de l'entrée se FERME sous l'État, avec la raison de l'État ; `false` = aucun
- *  gate de l'entrée ne bouge. Brisé : LDB 16 l.52. Sonné : LDB 16 l.125 ; Distraire coûte le Mouvement, LDB 10 l.364 ;
+ *  gate de l'entrée ne bouge. Brisé : LDB 16 l.52. Sonné : LDB 16 l.125 ; Distraire coûte le Mouvement, LDB 10 l.362 ;
  *  Course coûte l'Action, LDB 15 l.41, et Brisé court pour fuir, LDB 16 l.52 ; Désengagement : l'Esquive coûte l'Action,
  *  LDB 15 l.49, Brisé s'éloigne, LDB 16 l.52 (porteur sans Avantage ni départ libre, LDB 15 l.47, LDB 85 l.253, l.373-374) ;
  *  Action gratuite : LDB 13 l.106. */
@@ -89,6 +89,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'manoeuvre-sur-soi': { brise: true, sonne: true },
   'attaque-zone': { brise: true, sonne: true },
   incantation: { brise: true, sonne: true },
+  'sort-sans-test': { brise: true, sonne: true },
   'lecture-de-parchemin': { brise: true, sonne: true },
   'frappe-de-rune': { brise: true, sonne: true },
   'manoeuvre-du-navire': { brise: true, sonne: true },
@@ -142,7 +143,7 @@ describe('Matrice des verrous d’État : le registre ferme ce que la console gr
   };
   for (const etat of ['brise', 'sonne'] as const) {
     it(`${etat} : chaque entrée se ferme ou reste ouverte selon son attendu`, () => {
-      const partie = auTour('pastilles-entite', (c) => c.kind === 'heros');
+      const partie = auTour('pastilles-entite', (c) => c.camp === 'groupe');
       try {
         const ctx = contexte(partie);
         const ecarts: string[] = [];
@@ -165,7 +166,7 @@ describe('Matrice des verrous d’État : le registre ferme ce que la console gr
 
 describe('État qui verrouille l’Action (LDB 16 l.52) : la raison du verdict est celle du verbe', () => {
   it('Brisé : l’offre du Soin, refusée, porte la MÊME raison que le gate', () => {
-    const partie = auTour('pastilles-entite', (c) => c.kind === 'heros');
+    const partie = auTour('pastilles-entite', (c) => c.camp === 'groupe');
     try {
       const ctx = contexte(partie);
       poserLEtat(ctx.active, 'brise', 1, catalogueDuProcessus());
@@ -180,7 +181,7 @@ describe('État qui verrouille l’Action (LDB 16 l.52) : la raison du verdict e
 
 describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', () => {
   it('Recharger sans arme à recharger est fermé', () => {
-    const partie = auTour('pastilles-entite', (c) => c.kind === 'heros');
+    const partie = auTour('pastilles-entite', (c) => c.camp === 'groupe');
     try {
       const ctx = contexte(partie);
       expect(ctx.active.weapons.some((w) => aRecharger(ctx.active, w)), 'témoin : une arme est à recharger').toBe(false);
@@ -191,7 +192,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
   });
 
   it('Viser n’est plus offert au tireur déjà en joue (pertinence, LDB 14 l.61)', () => {
-    const tireur = (c: Combatant) => c.kind === 'heros' && !hasCondition(c, 'brise') && c.weapons.some((w) => w.type === 'distance');
+    const tireur = (c: Combatant) => c.camp === 'groupe' && !hasCondition(c, 'brise') && c.weapons.some((w) => w.type === 'distance');
     const partie = auTour('combat-naval', tireur);
     try {
       const id = activeCombatant(partie.etat().battle!)!.id;
@@ -208,7 +209,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
   });
 
   it('Coque : la Bordée se ferme quand aucune pièce n’est chargée (`postesPretsAFaireFeu`, lu par `ouvrirLaBordee`)', () => {
-    const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.kind === 'heros');
+    const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.camp === 'groupe');
     try {
       const ctx = contexte(partie);
       expect(actionGate('bordee', ctx), 'témoin : pièces chargées, la Bordée est ouverte').toEqual({ ok: true });
@@ -220,7 +221,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
   });
 
   it('Coque : chant sans chanteur et recharge sans pièce déchargée sont fermés', () => {
-    const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.kind === 'heros');
+    const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.camp === 'groupe');
     try {
       const ctx = contexte(partie);
       expect(actionGate('chanson-de-marin', { ...ctx, args: { shipId: ctx.active.id } }).reason).toEqual({ motif: 'noShantySinger' });

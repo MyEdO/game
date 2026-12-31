@@ -14,6 +14,8 @@ import { AVANT_LE_CHOC_MS, CHOC_DE_LA_CHARGE_MS, ELAN_DE_CHARGE_MS } from './fig
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
 export type Effet = Pas['effets'][number];
 export type DuCoup = Extract<Effet, { quoi: 'coup' }>;
+/** La case d'un effet. */
+export type CaseDEffet = NonNullable<Extract<Effet, { quoi: 'flottant' }>['case']>;
 export type DuGeste = Extract<Effet, { quoi: 'geste' }>;
 export type DuDeplacement = Extract<Effet, { quoi: 'deplacement' }>;
 /** Le visuel d'une phase, tel que le noyau le nomme (`rendus.json`) : le kit en peint chacun (`VISUELS`). */

@@ -22,7 +22,7 @@ import { testAvec, testOuvert } from './testDeScene.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// DÉCOUVRIR une porte secrète à l'APPROCHE (#700) — `EDO 08 l.404`, `EDO 07 l.263`, `LDB 09 l.399`,
+// DÉCOUVRIR une porte secrète à l'APPROCHE (#700) — `EDO 58 l.241`, `EDO 51 l.106`, `LDB 09 l.397`,
 // `LDB 12 l.189` : zone de la face découvrable, en vue du groupe, une tentative par porte, hors combat.
 
 /** 10×5 de plain-pied, cloison E de x=5 ; porte secrète E de (5,2), découvrable côté porteur (ouest). */
@@ -48,7 +48,7 @@ function plan(opts: { id?: string; face?: 'porteuse' | 'voisine' | 'les-deux'; l
 const seg = (): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === 5 && w.y === 2)!;
 /** LDB 12 l.195 */
 const heros = () => ['A', 'B'].map((label) => combattantDeTest({
-  id: label.toLowerCase(), label, kind: 'heros',
+  id: label.toLowerCase(), label, camp: 'groupe',
   skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
 }));
 
@@ -176,8 +176,8 @@ describe('porte secrète — combat : aucune découverte', () => {
     banc.abandonner();
     const sc = plan();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     H.engagedWith = [];
     placeCombatant(H, sc, { x: 3, y: 2 });
     banc.setState({

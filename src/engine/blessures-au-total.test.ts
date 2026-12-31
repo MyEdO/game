@@ -13,14 +13,14 @@ import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/cata
 const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
 const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...over });
 
-// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 04 l.38) : un `attrMod` de Blessures
+// Blessures de profil AU TOTAL (#3060 ; LDB 71 l.20, Middenheim 39 l.16) : un `attrMod` de Blessures
 // `auTotal` déplace les Blessures max d'exactement `mod`, quels que soient les `charMod` de sa liste et les
 // autres modificateurs de F/E/FM, et son retrait rend la valeur d'avant.
 
 /** F 38 (BF 3), E 35 (BE 3), FM 31 (BFM 3) : B = 3 + 2×3 + 3 = 12. +10 en F ou en E franchit une dizaine. */
 const heros = (): Combatant => {
   const sansBlessures = {
-    id: 'h', label: 'Héros', kind: 'heros',
+    id: 'h', label: 'Héros', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 38, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 31, sociabilite: 30 },
     movement: 4, advantage: elanFixe(0), conditions: [],
     skills: [], talents: [], weapons: [], traits: [],

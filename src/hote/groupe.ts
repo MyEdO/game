@@ -42,6 +42,7 @@ import {
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import {
@@ -166,7 +167,7 @@ const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
 /** Ce que vaut `h` avant qu'on le prenne (`ficheDuCombattant`) : ses Blessures et ses armes avec la valeur de leur Test
  *  (`faits`), son profil et ses Talents. */
 function valeursDuHeros(h: Combatant, cat: Catalogue) {
-  const f = garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre');
+  const f = ficheDuCombattant(h, () => undefined, cat);
   return {
     faits: suite([`${t('ecran.jauge.blessures')} ${f.blessures[1]}`, ...f.armes.map((a) => `${a.libelle} ${a.valeur}`)]),
     profil: f.caracteristiques,
@@ -182,7 +183,7 @@ export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number],
   return {
     nom: c.nom, nature: suite([c.espece, c.carriere].filter((x) => x !== null)), faits,
     lignes: [{ nom: t('ecran.groupe.engager'), valeur: contratEnMots(heros, cat).cout }],
-    texte: [suite(profil.map((x) => `${x.abrege} ${x.valeur}`)), talents].filter(Boolean).join('\n\n'),
+    texte: [suite(profil.map((x) => `${x.abrege} ${valeurOuTiret(x.valeur)}`)), talents].filter(Boolean).join('\n\n'),
   };
 }
 

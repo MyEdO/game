@@ -9,7 +9,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 /** Combatant minimal : Int 30 ≠ E 40 → la valeur de Test révèle quelle Caractéristique a servi. */
 function mk(opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [],
+    id: 'c', label: 'c', camp: 'ennemis', advantage: elanFixe(0), conditions: [],
     characteristics: { intelligence: 30, endurance: 40, sociabilite: 20, 'force-mentale': 25 } as never,
     psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never,
     skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts,
@@ -23,7 +23,7 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
     expect(castingValue(mk({ skills: [langue('intelligence')] }), incantationArcane())).toBe(30);
   });
 
-  it('carac alternative PORTÉE PAR LA DONNÉE : l’instance sur Endurance → Endurance (ex. lanceur ogre, ADE II 2 l.768)', () => {
+  it('carac alternative PORTÉE PAR LA DONNÉE : l’instance sur Endurance → Endurance (ex. lanceur ogre, ADE II 13 l.15)', () => {
     // Aucun sniff d'espèce, aucune règle en dur : le moteur lit SkillInstance.characteristic.
     expect(castingValue(mk({ skills: [langue('endurance')] }), incantationArcane())).toBe(40);
   });
@@ -38,7 +38,7 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
     expect(testValue(c, { skill: { id: 'langue', spec: 'magick' } })).toBe(40);
   });
 
-  it('lanceur ogre, hors du Domaine de la Gueule : Langue (Magick) sur Endurance (ADE II 2 l.768)', () => {
+  it('lanceur ogre, hors du Domaine de la Gueule : Langue (Magick) sur Endurance (ADE II 13 l.15)', () => {
     const ogre = mk({ skills: [langue('intelligence')], traits: [{ id: 'ogre' }], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(castingValue(ogre, incantationArcane())).toBe(40);
     expect(castingValue(mk({ skills: [langue('intelligence')], talents: [{ talentId: 'magie-des-arcanes', spec: 'gueule', times: 1 }] }), incantationArcane())).toBe(30);

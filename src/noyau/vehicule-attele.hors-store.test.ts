@@ -110,7 +110,7 @@ function lancer({ conducteur = 'heros', betes = BETES.map((id) => bete(id)), typ
   const siens = [voiture([conducteur === 'heros' ? h.id : 'cocher', ...betes.map((b) => b.id)], type, ameliorations), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...siens, homme('adversaire', 38, 22), ...autres],
-    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { side: 'allie' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
+    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { camp: 'groupe' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
     ...plus,
   } as never, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
@@ -335,10 +335,10 @@ describe('qui a un tour, qui tient son camp', () => {
     lancer({ conducteur: 'cocher', allies: false });
     expect(BETES.map((id) => g().battle!.order.includes(id))).toEqual([false, false, false, false]);
     for (const id of ['cocher', 'adversaire']) tomber(id);
-    expect(BETES.some((id) => tientSonCamp(g(), lu(id), 'hostile', cat()))).toBe(false);
+    expect(BETES.some((id) => tientSonCamp(g(), lu(id), 'ennemis', cat()))).toBe(false);
     checkBattleOver(banc.getState, banc.setState);
     draineCascade(g);
-    expect(g().battle?.over ?? 'victoire').toBe('victoire');
+    expect(g().battle?.over?.groupe ?? 'victoire').toBe('victoire');
   });
 
   it('un cheval dressé pour la guerre a son tour, sans descendre ni prendre une autre station', () => {
@@ -1199,7 +1199,7 @@ describe('un véhicule brisé en marche', () => {
 const posseder = (plus: object = {}): void =>
   banc.setState({ possessions: [{ uid: 'char', ownerId: hero(), nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [], ...plus }] as never });
 
-describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
+describe('après le combat, la voiture possédée (EDOC 047 l.34)', () => {
   it('garde le Critique qui l’arrête et ses Blessures', () => {
     rouler(4, FRAPPEE);
     formerLeConducteur();
@@ -1207,7 +1207,7 @@ describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
     frapper({ d100: 11, lieu: 'roues' });
     draineCascade(g);
     const { critEntriesSuffered, wounds } = lu('char');
-    for (const c of g().battle!.combatants) if (c.kind === 'ennemi' && c.id !== 'char') c.dead = true;
+    for (const c of g().battle!.combatants) if (c.camp === 'ennemis' && c.id !== 'char') c.dead = true;
     checkBattleOver(g, banc.setState);
     draineCascade(g);
     g().fenetreFermer('victoire');
@@ -1217,7 +1217,7 @@ describe('après le combat, la voiture possédée (EDOC 07 l.343)', () => {
   });
 });
 
-describe('un coup au chargement (EDOC 07 l.347)', () => {
+describe('un coup au chargement (EDOC 047 l.38)', () => {
   const LOT = { uid: 'lot', cargoId: 'charbon', enc: 20, basePriceGold: 1 };
   /** La voiture possédée, qui porte `plus`, frappée au chargement ; le dé de ce qui est touché tombe à `rang`, à sa dernière face au-delà.
    *  Rend les Dégâts du coup et les faces du dé. */
@@ -1469,7 +1469,7 @@ describe('un véhicule endommagé', () => {
     expect([horsDUsage(), allure(), avant.char - lu('char').wounds.current > 0]).toEqual([true, 0, true]);
     expect(avant[hero()] - lu(hero()).wounds.current, 'la Blessure de Cassé et la chute').toBeGreaterThan(1);
   });
-  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 07 l.276)', () => {
+  it('encore au trot à l’échéance, Cassé est un Accident (EDOC 044 l.95)', () => {
     forcer(8);
     franchirLeRound(banc, [hero()]);
     expect([subir(95), horsDUsage()]).toEqual([[], true]);

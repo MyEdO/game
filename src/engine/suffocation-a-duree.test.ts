@@ -6,12 +6,12 @@ import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 
-/** LDB 18 l.344-346 ; CRB 037 l.51 ; CRB 038 l.154 */
+/** LDB 18 l.342-344 ; CRB 037 l.51 ; CRB 038 l.154 */
 describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur) => {
   const catalogue = composer(LIVRE_D_EXPOSITION, { coeur, regles: {} });
   const contexte = { catalogue, idNeuf: idsDeTest, auteurId: null, label: 'Souffle' };
   it('un seul Round agit puis expire, même dans un contexte plus long', () => {
-    const h = blesseDeTest(3, { kind: 'heros', ...(coeur === '5e' ? { progression: coeur } : {}) });
+    const h = blesseDeTest(3, { camp: 'groupe', ...(coeur === '5e' ? { progression: coeur } : {}) });
     applyOps(h, [{ op: 'suffocate', durationRounds: 1 }], { ...contexte, defaultDurationRounds: 5 });
     expect(h.wounds.current).toBe(3);
     const fin = () => endOfRound(h, idsDeTest, undefined, catalogue);
@@ -22,7 +22,7 @@ describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur
   });
 
   it('les sources simultanées causent une seule perte par Round et zéro PB fait perdre connaissance', () => {
-    const h = blesseDeTest(2, { kind: 'heros', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
+    const h = blesseDeTest(2, { camp: 'groupe', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
     applyOps(h, [{ op: 'suffocate', durationRounds: 1 }, { op: 'suffocate' }], { ...contexte, defaultDurationRounds: 2 });
     const fin = () => endOfRound(h, idsDeTest, undefined, catalogue);
     fin();
@@ -35,8 +35,8 @@ describe.each(['4e', '5e'] as const)('Suffocation en Rounds au cœur %s', (coeur
     expect(h.suffocationCountdown).toBeUndefined();
   });
 
-  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 09 l.300)', () => {
-    const h = blesseDeTest(2, { kind: 'heros', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
+  it('posée après le décompte du Round, elle le joue, une fois, et se renouvelle sans se doubler (VDM 57 l.64)', () => {
+    const h = blesseDeTest(2, { camp: 'groupe', ...(coeur === '5e' ? { progression: coeur } : {}), characteristics: { endurance: 30 } });
     const pertes = [true, true, true, true, false].map((dedans) => {
       endOfRound(h, idsDeTest, undefined, catalogue);
       suffoquerDesLaPose([h], catalogue, () => { if (dedans) applyOps(h, [{ op: 'suffocate', durationRounds: 1 }], contexte); });

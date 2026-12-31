@@ -37,7 +37,7 @@ poserLeDataset('traits', (livre) => [...livre, {
 /** Projectile de fixture : Dégâts 8 + DR. */
 const PROJECTILE = sortDeTest('projectile-du-destin', { label: 'Projectile du destin', missile: true, damage: 8 }) as SpellData;
 
-/** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.340). */
+/** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.338). */
 const CHAINE = sortDeTest('chaine-du-destin', {
   label: 'Chaîne du destin', missile: true, damage: 8,
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 3 }] } }] },
@@ -59,12 +59,12 @@ const CORRUPTEUR = sortDeTest('corrupteur-du-destin', {
 const INCANTATION: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false };
 
 const heros = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 0 }, fate: 1, wounds: { max: 12, current: 12 } as Combatant['wounds'], ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 0 }, fate: 1, wounds: { max: 12, current: 12 } as Combatant['wounds'], ...over });
 
 /** Le banc au cœur `coeur`, le lanceur ennemi en (0,0) et `cibles` en jeu, le tour à la première cible. */
 function combat(coeur: Coeur, cibles: Combatant[]): { banc: Banc; mage: Combatant } {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuDestin(coeur) });
-  const mage = combattantDeTest({ id: 'mage', label: 'mage', kind: 'ennemi', pos: { x: 0, y: 0 }, fate: 0 });
+  const mage = combattantDeTest({ id: 'mage', label: 'mage', camp: 'ennemis', pos: { x: 0, y: 0 }, fate: 0 });
   const combatants = [...cibles, mage];
   const order = combatants.map((c) => c.id);
   const battle = {

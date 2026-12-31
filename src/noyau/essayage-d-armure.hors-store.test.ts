@@ -1,6 +1,6 @@
 /**
  * L'armure prise à autrui va, gêne ou ne va pas (#7468) : son essayage au premier port, sa table par matière, ses
- * mesures d'un porteur à l'autre. ADE3 22 l.11-33 ; ADE II 02 l.750
+ * mesures d'un porteur à l'autre. ADE3 22 l.11-33 ; ADE II 12 l.108
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
@@ -44,7 +44,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}, cat = CAT): ItemIns
 function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial<Combatant> } = {}) {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue });
   const heros = (id: string, porte: ItemInstance[] = [], plus: Partial<Combatant> = {}) => {
-    const h = combattantDeTest({ id, kind: 'heros', items: porte, ...plus });
+    const h = combattantDeTest({ id, camp: 'groupe', items: porte, ...plus });
     recomputeLoadout(h, catalogue);
     return h;
   };
@@ -66,7 +66,7 @@ function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial
 /** `a` reçoit le butin d'un vaincu de Taille `size` qui portait `piece`. */
 function duVaincu(piece: ItemInstance, { size = undefined as Combatant['size'], catalogue = CAT } = {}) {
   const g = groupe([], { catalogue });
-  const vaincu = combattantDeTest({ id: 'vaincu', kind: 'ennemi', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
+  const vaincu = combattantDeTest({ id: 'vaincu', camp: 'ennemis', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
   g.banc.setState({ battle: { ...batailleDeTest([...g.s().party, vaincu]), order: [...g.s().party.map((h) => h.id), 'vaincu'], turn: 0, log: [], butinDesVaincus: true } });
   expect(checkBattleOver(g.s, g.banc.setState)).toBe(true);
   g.s().fenetreFermer('victoire');
@@ -163,7 +163,7 @@ describe('l’armure d’un vaincu (ADE3 22 l.11-31)', () => {
     expect([g.refus(), g.chez('a', 'cotte-de-mailles')]).toMatchObject([{ motif: 'armureNeVaPas' }, { equipped: false, mesures: { essais: {} } }]);
   });
 
-  it('de naissance à la Taille d’un autre, elle joue sa pénalité, sans essayage (ADE II 02 l.750)', () => {
+  it('de naissance à la Taille d’un autre, elle joue sa pénalité, sans essayage (ADE II 12 l.108)', () => {
     const g = duVaincu(objet('cotte-de-mailles', { sizeFor: 'grande' }), { size: 'grande' });
     expect(g.porter('cotte-de-mailles')).toEqual([]);
     expect(g.chez('a', 'cotte-de-mailles')!.equipped).toBe(true);
@@ -311,7 +311,7 @@ describe('sans la règle, et sous le cœur 5e', () => {
   });
 });
 
-describe('la fonte des règles rapides (LDB 63 l.95-103)', () => {
+describe('la fonte des règles rapides (LDB 63 l.93-101)', () => {
   it('deux pièces ne fondent que sous les mêmes mesures, que garde l’armure d’une pièce', () => {
     const piece = (id: string, mesures?: ItemInstance['mesures']) => ({ ...objet(id), ...(mesures ? { mesures } : {}) });
     const mesures = { pour: { id: 'vaincu', taille: 'moyenne' as const }, essais: {} };

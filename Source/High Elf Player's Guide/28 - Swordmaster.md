@@ -2,7 +2,7 @@
 
 ## <span id="page-65-0" data-folio="66"></span>**SWORDMASTER**
 
-#### High Elf
+High Elf
 
 *owed to seek knowledge, you travel the world in search of enlightenment as an adept of the Order of Swordmasters.*
 

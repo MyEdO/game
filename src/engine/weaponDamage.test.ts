@@ -64,7 +64,7 @@ const trapping = (id: string) => entreeDe('trappings', id, cat);
 const sword = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], ...over });
 const bow = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range: 30, ...over });
 
-/** LDB 62 l.58 ; AA 08 l.212 */
+/** LDB 62 l.58 ; AA 53 l.23 */
 describe('profil hors Charge des armes nées au catalogue', () => {
   it.each(['lance-de-cavalerie', 'demi-lance-de-cavalerie'])('%s déclare sa capacité et la projette', (id) => {
     const item = itemFromTrappingById(id, idsDeTest, trapping, undefined, cat)!;
@@ -76,7 +76,7 @@ describe('profil hors Charge des armes nées au catalogue', () => {
   });
 });
 
-describe('effectiveWeaponDamage (LDB 62 l.135)', () => {
+describe('effectiveWeaponDamage (LDB 62 l.133)', () => {
   it('réduit les Dégâts de damageTaken', () => {
     expect(effectiveWeaponDamage(sword({ damageTaken: 2 }), { bf: 3, passif: 0 }, cat)).toBe(5); // BF3 + (4-2)
     expect(effectiveWeaponDamage(bow({ damageTaken: 3 }), { bf: 3, passif: 0 }, cat)).toBe(6);   // 9-3, pas de BF
@@ -136,7 +136,7 @@ describe('recomputeLoadout — Portée = SPEC COPIÉE (résolue à l’usage, pa
   });
 });
 
-describe('effectiveWeapon — bascule Arme improvisée à +0 (LDB 62 l.135)', () => {
+describe('effectiveWeapon — bascule Arme improvisée à +0 (LDB 62 l.133)', () => {
   it('arme usée à +0 → +BF+1, Inoffensive, sans Atout (Empaleuse/Perforante perdus)', () => {
     const w = effectiveWeapon(sword({ damageTaken: 4, qualities: [{ id: 'empaleuse' }, { id: 'perforante' }] }), undefined, cat);
     expect(damageString(w.damage)).toBe('+BF+1');
@@ -174,7 +174,7 @@ describe('damageWeapon', () => {
 
 function hero(items: Combatant['items']): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'T', kind: 'heros',
+    id: 'h', label: 'T', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -197,7 +197,7 @@ describe("recomputeLoadout — propagation des Dégâts d'arme", () => {
   });
 });
 
-describe('effectiveWeapon — Lance-harpon, corde séparée (ADE II 02 l.717, mode de tir choisi #476)', () => {
+describe('effectiveWeapon — Lance-harpon, corde séparée (ADE II 12 l.75, mode de tir choisi #476)', () => {
   const harpoon = (): Weapon => ({
     label: 'Lance-harpon', type: 'distance', damage: { plusBF: false, flat: 10 }, range: 20,
     qualities: [{ id: 'immobilisante' }, { id: 'recharge', value: 2 }],
@@ -247,10 +247,10 @@ describe('improvisedProfile — profil de l’Arme improvisée', () => {
 
   it('les 4 branches improvisées d’`effectiveWeapon` rendent TOUTES ce même profil de donnée', () => {
     const ref = improvisedProfile(sword(), undefined, cat);
-    const usure = effectiveWeapon(sword({ damageTaken: 9 }), undefined, cat);                                   // l.178
-    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest, trapping, undefined, cat)!, undefined, undefined, undefined, cat), { charged: false }, cat); // l.59
-    const contact = effectiveWeapon(sword({ reach: 'Longue' }), { auContact: true }, cat);            // l.176
-    const funnel = effectiveWeapon(sword(), { improvised: true }, cat);                               // ADE II 8 l.249
+    const usure = effectiveWeapon(sword({ damageTaken: 9 }), undefined, cat);                                   // LDB 62 l.133
+    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest, trapping, undefined, cat)!, undefined, undefined, undefined, cat), { charged: false }, cat); // l.58
+    const contact = effectiveWeapon(sword({ reach: 'Longue' }), { auContact: true }, cat);            // l.174
+    const funnel = effectiveWeapon(sword(), { improvised: true }, cat);                               // ADE II 29 l.140
     for (const eff of [usure, lance, contact, funnel]) {
       expect({ damage: eff.damage, qualities: eff.qualities, reach: eff.reach, noFamilyQualities: eff.noFamilyQualities })
         .toEqual({ damage: ref.damage, qualities: ref.qualities, reach: ref.reach, noFamilyQualities: true });

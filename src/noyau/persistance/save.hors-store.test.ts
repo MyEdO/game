@@ -55,7 +55,7 @@ const CAT = catalogueDuBanc();
 const etatDUnHote = (): EtatDeJeu & Record<string, unknown> => ({ ...etatInitialDuJeu(), camRot: 2, zoom: 1.8, reveler: true, sheetId: 'h', keyOverrides: { a: 'KeyA' } });
 
 /** Un héros minimal, porteur d'États. */
-const heros = (id: string, ...etats: string[]) => ({ id, label: id, kind: 'heros', conditions: etats.map((e) => ({ id: e, value: 1 })) });
+const heros = (id: string, ...etats: string[]) => ({ id, label: id, camp: 'groupe', conditions: etats.map((e) => ({ id: e, value: 1 })) });
 
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {} };
 
@@ -84,7 +84,7 @@ describe('lireSave — format courant', () => {
   });
 
   it('relit l’usure d’un Trait Armure temporisé et la perte d’une arme de Trait dans une rencontre', () => {
-    const fiche = combattantDeTest({ id: 'heros-usure', kind: 'heros' });
+    const fiche = combattantDeTest({ id: 'heros-usure', camp: 'groupe' });
     const banc = ouvrirLeBanc({ etat: { party: [fiche] } });
     const decor = testScene();
     const scene = avecRencontres(decor, [{
@@ -131,7 +131,7 @@ describe('lireSave — format courant', () => {
 
   it('refuse le format qui incluait les PA du Trait dans l’instantané d’armure', () => {
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-21T06:30:00.000Z');
-    const fiche = combattantDeTest({ kind: 'heros', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
+    const fiche = combattantDeTest({ camp: 'groupe', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
     const ancienPorteur = { ...fiche, armour: emptyArmour(2) };
     const ancienne = { ...save, version: '53cdffa19bea1f90', data: { ...save.data, party: [ancienPorteur] } };
     expect(lireSave(exporterLaSauvegarde(ancienne), null)).toBe('autreFormat');
@@ -153,7 +153,7 @@ describe('lireSave — format courant', () => {
     const arme = itemFromTrappingById(profil.id, idsDeTest, (id) => id === profil.id ? profil : undefined)!;
     expect(arme).toMatchObject({ trappingId: profil.id, shape: profil.shape, qualities: profil.qualities });
     const porteur = combattantDeTest({
-      kind: 'heros',
+      camp: 'groupe',
       items: [arme],
       details: { age: 24, yeux: [{ id: 'bleu', colonne: 'humain' }], cheveux: { label: 'Brun clair' } },
     });
@@ -174,12 +174,12 @@ describe('lireSave — reprise ou refus', () => {
   it('resérialise deux couleurs d’yeux dans leur ordre et garde une rangée répétée', () => {
     const hautElfe = combattantDeTest({
       id: 'haut-elfe',
-      kind: 'heros',
+      camp: 'groupe',
       details: { yeux: [{ id: 'bleu', colonne: 'haut-elfe' }, { id: 'noir', colonne: 'haut-elfe' }] },
     });
     const elfeSylvain = combattantDeTest({
       id: 'elfe-sylvain',
-      kind: 'heros',
+      camp: 'groupe',
       details: { yeux: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
     });
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }), '2026-11-21T06:30:00.000Z');
@@ -202,7 +202,7 @@ describe('lireSave — reprise ou refus', () => {
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
-      hoursPerDay: 6, interrupted: false, vehicle,
+      hoursPerDay: 6, diseasesAtStart: [], interrupted: false, vehicle,
     };
     const courante = snapshotSave(sousLeBanc({ ...base, vessel, travelPlan }), 'x');
     const relue = lireSave(exporterLaSauvegarde(courante), null);
@@ -323,15 +323,37 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const connu = conditionIds()[0];
     const animosite = { type: 'animosite', cible: ciblePsy.groupe('skaven') };
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
-    const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'trauma' }] };
+    const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'frenesie' }] };
     save.data = { ...save.data, party: [h] as unknown as SaveGame['data']['party'] };
     const { etat, retraits } = chargerLaSave(save);
-    expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
+    expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'frenesie' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
     expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], entrees: {}, profils: [] });
     const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();
+  });
+
+  it('retire de chaque liste du héros et de ses objets ce qui nomme une entrée hors du catalogue, le nomme, garde le reste (#3065)', () => {
+    const cat = catalogueDuProcessus();
+    const arme = (id: string) => ({ label: 'Arme', qualities: [{ id: 'devastatrice' }, { id }] });
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
+    save.data = {
+      ...save.data,
+      party: [{
+        ...heros('h'), skills: [{ id: 'calme' }, { id: 'competence-disparue' }], talents: [{ talentId: 'beni' }, { talentId: 'talent-disparu' }], spells: ['sort-disparu'],
+        diseases: [{ id: 'maladie-disparue' }], mutations: [{ id: 'mutation-disparue' }], traits: [{ id: 'trait-disparu' }], liveTraits: [{ id: 'trait-disparu' }],
+        psychTraits: [{ type: 'psychologie-disparue' }], weapons: [arme('qualite-de-l-arme')], items: [arme('qualite-de-l-objet')],
+      }] as unknown as SaveGame['data']['party'],
+    };
+    const { etat, retraits } = chargerLaSave(save, cat);
+    const [h] = etat.party;
+    expect([h.skills.map((x) => x.id), h.talents.map((x) => x.talentId), h.spells, h.diseases, h.mutations, h.traits, h.liveTraits, h.psychTraits]).toEqual([['calme'], ['beni'], [], [], [], [], [], []]);
+    expect([h.weapons[0].qualities, h.items![0].qualities]).toEqual([[{ id: 'devastatrice' }], [{ id: 'devastatrice' }]]);
+    expect(retraits?.entrees).toEqual({
+      skills: ['competence-disparue'], talents: ['talent-disparu'], spells: ['sort-disparu'], maladies: ['maladie-disparue'], mutations: ['mutation-disparue'],
+      traits: ['trait-disparu'], psychologies: ['psychologie-disparue'], qualities: ['qualite-de-l-arme', 'qualite-de-l-objet'],
+    });
   });
 
   it('retire le plan de carrière hors du catalogue de la partie et le nomme, garde un plan connu', () => {
@@ -344,7 +366,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { plansDeCarriere: ['plan-hors-catalogue'] }, profils: [] });
   });
 
-  it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {
+  it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 31 l.5)', () => {
     const terreursSubies = [{ brise: 2, groupes: ['skaven'] }, { brise: 1, groupes: [] }];
     const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [{ ...heros('h'), terreursSubies }] as unknown as EtatDeJeu['party'] }), 'x');
     const lue = lireSave(exporterLaSauvegarde(save), null);
@@ -400,7 +422,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
   });
 });
 
-it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 57 l.45-59)', () => {
   const lue = (trappingId: string, munition: object = {}) => {
     const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
     const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, munitions: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');

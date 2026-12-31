@@ -72,7 +72,7 @@ export const epreuvesAuxDes = (c: Combatant, rng: RNG, defer: UpkeepDeferTest, c
 export const enJours = (n: number): DiseaseTime => ({ dice: { n: 0, sides: 0, plus: n }, unite: 'days' });
 
 /** La `persistance` d'un symptôme de fixture : l'Échec contracte `echec`, l'Échec Stupéfiant `stupefiant`, instantanées ;
- *  l'Échec Minime prolonge d'1d10 jours. LDB 20 l.200 */
+ *  l'Échec Minime prolonge d'1d10 jours. LDB 20 l.194 */
 export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'>) {
   const jouer = <const O>(op: O) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [op] } });
   const auDR = (value: number) => ({ kind: 'slThreshold' as const, op: '<=' as const, value });
@@ -89,7 +89,7 @@ export function persistanceDeTest(echec: Id<'maladie'>, stupefiant: Id<'maladie'
 export function maladieAuxDes(id: string, rng: RNG, opts: Parameters<typeof contractDisease>[1] = undefined, cat: Catalogue = catalogueDuProcessus()): Disease | null {
   const dz = contractDisease(id, opts, cat);
   if (!dz?.tempsDus) return dz;
-  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', kind: 'heros', diseases: [dz] };
+  const porteur: PorteurDeMaladies = { id: 'porteur', label: 'Porteur', camp: 'groupe', diseases: [dz] };
   auxDes(rng, cat)(porteur, id, dz.tempsDus[0]);
   return dz;
 }

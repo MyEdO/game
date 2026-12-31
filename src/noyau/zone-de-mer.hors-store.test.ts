@@ -28,7 +28,7 @@ function appareiller({ plus = {}, retour = false, fast = false, port = 'tor-koru
       ...plus,
       skills: [{ id: 'orientation', characteristic: 'intelligence', advances: 40 }, ...(plus.skills ?? [])],
     }],
-    worldMap: { ...carteDeMer, places: [a, { ...b, port: { ...b.port!, ref: port } }], routes: [{ ...carteDeMer.routes[0], km: MILLES }] },
+    worldMap: { ...carteDeMer, places: [a, { ...b, port: { ...b.port!, navalPort: { id: port } } }], routes: [{ ...carteDeMer.routes[0], km: MILLES }] },
     ...avecLaPosition(get(), { lieu: retour ? b.id : a.id }),
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: {}, crew: [{ role: 'mousse', count: 15 }], meteosImposees: [BRISE] },

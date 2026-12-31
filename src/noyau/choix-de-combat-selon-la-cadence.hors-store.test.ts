@@ -1,7 +1,7 @@
 /**
  * LES CHOIX DE COMBAT SELON LA CADENCE (#7854) : en Rapide, chaque choix d'un porteur tenu par un siège attend le joueur ; en
- * Auto, aucun ne l'attend. LDB 10 l.251-255 ; LDB 14 l.161 ; LDB 47 l.311 ; LDB 71 l.35 ; LDB 85 l.213 ; VDM 06 l.427 ;
- * VDM 10 l.326 ; HEPG 30 ; SWC 05
+ * Auto, aucun ne l'attend. LDB 10 l.249-253 ; LDB 14 l.159 ; LDB 47 l.309 ; LDB 71 l.35 ; LDB 85 l.213 ; VDM 39 l.186 ;
+ * VDM 63 l.78 ; HEPG 30 ; SWC 05
  */
 import { describe, expect, it } from 'vitest';
 import type { ManeuverDef } from '../data';
@@ -49,7 +49,7 @@ const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de f
 
 const CAS: readonly Cas[] = [
   { nom: 'la Cible d’un Trait acquis', kind: 'cibleAcquise',
-    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('orque'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
+    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('peau-verte'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
   { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', who: { auChoix: { count: 1 } }, faire: blesse(1) }) },
   { nom: 'l’option d’un effet', kind: 'choixDeclenche',
     jouer: (c) => jouerLeFlow(c, { kind: 'choix', invite: 'Frapper ?', options: [{ id: 'oui', label: 'Oui', flow: blesse(1) }, { id: 'non', label: 'Non' }] }) },
@@ -70,12 +70,12 @@ const CAS: readonly Cas[] = [
 /** `h`, tenu par le siège local, au contact de `a` et `b`, sous la `cadence`. */
 function champ(cadence: Cadence, heros: Partial<Combatant> = {}): Champ {
   const banc = ouvrirLeBanc({ cadence });
-  const de = (id: string, kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): Combatant => {
-    const c = combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, characteristics: { 'capacite-de-combat': 60, force: 60, endurance: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(60), ...over });
+  const de = (id: string, camp: 'groupe' | 'ennemis', x: number, over: Partial<Combatant> = {}): Combatant => {
+    const c = combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, characteristics: { 'capacite-de-combat': 60, force: 60, endurance: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(60), ...over });
     c.weapons = [{ ...MELEE, uid: `epee-${id}`, hand: 'main' }];
     return c;
   };
-  const combatants = [de('h', 'heros', 5, structuredClone(heros)), de('a', 'ennemi', 4), de('b', 'ennemi', 6)];
+  const combatants = [de('h', 'groupe', 5, structuredClone(heros)), de('a', 'ennemis', 4), de('b', 'ennemis', 6)];
   const order = combatants.map((c) => c.id);
   const battle: BattleState = { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null };
   banc.setState({ mode: 'battle', scene: { ...emptyScene('champ', 12, 12), metresPerTile: 2 }, battle, party: [combatants[0]], pendingCascade: null });

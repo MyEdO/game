@@ -42,13 +42,14 @@ const ID = 'heros';
 const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');
 
 /** Un héros au modèle 5e, au niveau 1 de la carrière de fixture `CARRIERE`, à `xp` PX. */
-const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
+const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', camp: 'groupe', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
 
 /** Un sorcier tiré, ses deux premiers sorts connus, à 60 PX. */
 function sorcier(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' } });
   h.spells = ['flechette', 'choc'];
   h.characteristics['force-mentale'] = 25;
+  h.talents = h.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
   return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
 }
 
@@ -248,7 +249,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
     } finally { o.partie.fermer(); }
   });
 
-  it('la main principale perdue s’y rachète par rang de 100 PX, au malus que la fiche dit, jusqu’à le lever (LDB 18 l.263)', () => {
+  it('la main principale perdue s’y rachète par rang de 100 PX, au malus que la fiche dit, jusqu’à le lever (LDB 18 l.261)', () => {
     const o = partie({ ...sorcier(), xp: 500, traumas: avecSequelles([], permanentAmputations(['main-bras-ampute'], 'brasD')) });
     try {
       const bouton = () => boutonDe(volet(o.partie.etat(), 'carriere').elements, 'main-secondaire');
@@ -301,7 +302,7 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
 });
 
 describe('ce que le héros sait déjà : le composant d’un sort, l’emplacement à choix qu’il peut tenir', () => {
-  it('un sort de Domaine connu vend son composant au bout de sa ligne et au volet, au refus du geste (LDB 46 l.107-113)', () => {
+  it('un sort de Domaine connu vend son composant au bout de sa ligne et au volet, au refus du geste (LDB 46 l.110-116)', () => {
     const o = partie({ ...sorcier(), spells: ['choc', 'mur-de-feu'] });
     try {
       const etat = o.partie.etat();

@@ -1,6 +1,6 @@
 /**
  * #4821 — porte d'entrée : en Auto-combat, un Sorcier de Collège qui connaît un Sort mineur offensif focalise un sort
- * de sa voie face à une cible robuste, puis le lance au NI 0. LDB 46 l.128-132
+ * de sa voie face à une cible robuste, puis le lance au NI 0. LDB 46 l.131-135
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { it, expect } from 'vitest';
@@ -30,12 +30,12 @@ it('Auto-combat : Fléchette connue, le Sorcier focalise Grands feux d’U’Zhu
   clearAiTurnLog();
   banc.getState().lancerLaScene(testScene());
   banc.getState().lancerLeCombat('enc-mutants');
-  // Une seule cible, robuste et qui ne s'approche pas : rien ne perturbe la Focalisation (LDB 46 l.144).
+  // Une seule cible, robuste et qui ne s'approche pas : rien ne perturbe la Focalisation (LDB 46 l.147).
   const cible = 'enemy-enc-mutants-0';
   const b = banc.getState().battle!;
   banc.setState({ battle: {
     ...b,
-    combatants: b.combatants.filter((c) => c.kind === 'heros' || c.id === cible)
+    combatants: b.combatants.filter((c) => c.camp === 'groupe' || c.id === cible)
       .map((c) => (c.id === cible ? { ...c, movement: 0, wounds: blessuresDeBase(40, 40, c) } : c)),
     order: b.order.filter((id) => id === w.id || id === cible),
   } });

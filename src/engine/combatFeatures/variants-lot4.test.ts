@@ -39,7 +39,7 @@ const w = (over: Partial<Weapon> = {}): Weapon =>
 
 function mk(names: string[], over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'H', kind: 'heros',
+    id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -108,7 +108,7 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’en
     expect(lanceDeuxFois(c, 'critique')).toBe(true);
   });
 
-  it('Fuite ! : LDB = +1 Mouvement en Fuite seule ; mode groupe = aussi +1 comme Cible d’une Poursuite (AA 13 l.68)', () => {
+  it('Fuite ! : LDB = +1 Mouvement en Fuite seule ; mode groupe = aussi +1 comme Cible d’une Poursuite (AA 86 l.65)', () => {
     const c = mk(['Fuite !']);
     expect(fleeMovementBonus(c)).toBe(1);
     const commeCible = () => apportsDePoursuite(c, { role: 'fleeing', mouvementPar: 'athletisme', surTerrain: () => false }, catalogueDuProcessus()).mouvement;
@@ -121,7 +121,7 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’en
 
 const VARIANT_TALENTS: Id<'talent'>[] = ['artilleur', 'battement', 'cavalier-emerite', 'coude-a-coude', 'distraire', 'frappe-blessante', 'fuite', 'impitoyable', 'porte-bouclier', 'rechargement-rapide', 'renversement'];
 
-describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564, AA 13 l.64-68)', () => {
+describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564, AA 86 l.63-65)', () => {
   const eff = () => talentEffectif('fuite');
 
   it('`test`, `desc`, `source` et `combat` basculent tous sur la forme AA', () => {
@@ -129,7 +129,7 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
     expect(eff().source.book).toBe('livre-de-base');
     setRule('combat-aa-avantage-groupe', true);
     expect(eff().test?.raw).toBe("Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite");
-    expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, manual: true }]);
+    expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, contexte: 'fuite' }]);
     expect(eff().source).toEqual({ book: 'aux-armes', page: 141 });
     expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } });
   });
@@ -146,7 +146,7 @@ describe('provenance 3 — câblage combat/ (Frappe blessante variante AA → la
   });
 });
 
-/** Le Distraire du LDB, que la variante d'Aux Armes garde. LDB 10 l.364 ; AA 13 l.51 */
+/** Le Distraire du LDB, que la variante d'Aux Armes garde. LDB 10 l.362 ; AA 86 l.51 */
 const DISTRAIRE_DU_LDB: CombatFeature['distraire'] = { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } };
 
 /**
@@ -208,7 +208,7 @@ const mkById = (id: string): Combatant => ({ ...mk([]), talents: [{ talentId: id
 const expectedMax = (c: Combatant, max: unknown): number | null =>
   max == null ? null : typeof max === 'number' ? max : bonus(c.characteristics[(max as { bonusOf: CharKey }).bonusOf]);
 
-describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 13 l.54-59, l.70-74)', () => {
+describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 86 l.54-59, l.67-71)', () => {
   const carriers = carriersDeclaring('max');
 
   it('au moins un talent du catalogue voit son Maxi republié par une variante réglée', () => {

@@ -1,6 +1,6 @@
 /**
  * Le Surnombre pondéré par la Taille (#6163) : chaque camp compte ses unités par leur Taille au cœur `5e`, une au `4e`.
- * CRB 115 l.246-256 ; CRB 115 l.308 ; CRB 021 l.137 ; CRB 036 l.191, l.246 ; LDB 14 l.110 ; LDB 10 l.765 ; arbitrage #4202.
+ * CRB 115 l.246-256 ; CRB 115 l.308 ; CRB 021 l.137 ; CRB 036 l.191, l.246 ; LDB 14 l.108 ; LDB 10 l.761 ; arbitrage #4202.
  */
 import { describe, it, expect } from 'vitest';
 import { surnombreDeLAttaque, surnombreSubi } from './surnombre';
@@ -29,11 +29,11 @@ const maitrise = (times: number) => [{ talentId: ID_MAITRISE, times }];
 const MAITRISE = maitrise(1);
 
 let numero = 0;
-const etre = (kind: Combatant['kind'], size: SizeCategory, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: `${kind}-${size}-${numero++}`, kind, size, ...over });
-const heros = (size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) => etre('heros', size, over);
+const etre = (camp: Combatant['camp'], size: SizeCategory, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id: `${camp}-${size}-${numero++}`, camp, size, ...over });
+const heros = (size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) => etre('groupe', size, over);
 const ennemis = (n: number, size: SizeCategory = 'moyenne', over: Partial<Combatant> = {}) =>
-  Array.from({ length: n }, () => etre('ennemi', size, over));
+  Array.from({ length: n }, () => etre('ennemis', size, over));
 
 /** `cible` Engagée avec chacun de ses `adversaires`. */
 function melee(cible: Combatant, adversaires: readonly Combatant[]): Combatant[] {
@@ -93,7 +93,7 @@ describe('au cœur 5e, chaque camp compte ses unités par leur Taille (CRB 115 l
     const cible = ennemis(1)[0];
     setEngaged(maitre, cible);
     expect(surnombreDeLAttaque(null, [maitre, cible], maitre, cible, CAT_5E)).toEqual(ligne(CAT_5E, 'deux-contre-un'));
-    expect(surnombreDeLAttaque(null, [maitre, cible], maitre, cible, CAT_4E), 'au 4e, seulement dépassé (LDB 10 l.765)').toBeNull();
+    expect(surnombreDeLAttaque(null, [maitre, cible], maitre, cible, CAT_4E), 'au 4e, seulement dépassé (LDB 10 l.761)').toBeNull();
   });
 
   it('un Ogre maître du combat compte pour sa Taille plus un en défense', () => {
@@ -112,7 +112,7 @@ describe('au cœur 5e, chaque camp compte ses unités par leur Taille (CRB 115 l
   });
 });
 
-describe('au cœur 4e, toute Taille compte pour une (LDB 14 l.110)', () => {
+describe('au cœur 4e, toute Taille compte pour une (LDB 14 l.108)', () => {
   it('deux humains surpassent un Ogre, quatre Grandes une Monstrueuse à 4 contre 1', () => {
     const ogre = heros('grande');
     expect(surnombreSubi(melee(ogre, ennemis(2)), ogre, CAT_4E)).toEqual({ attaquants: 2, defenseurs: 1, mod: ligne(CAT_4E, 'deux-contre-un') });
@@ -120,7 +120,7 @@ describe('au cœur 4e, toute Taille compte pour une (LDB 14 l.110)', () => {
     expect(surnombreSubi(melee(monstre, ennemis(4, 'grande')), monstre, CAT_4E)).toEqual({ attaquants: 4, defenseurs: 1, mod: ligne(CAT_4E, 'trois-contre-un') });
   });
 
-  it('la Maîtrise du combat prise trois fois compte trois personnes de plus (LDB 10 l.765)', () => {
+  it('la Maîtrise du combat prise trois fois compte trois personnes de plus (LDB 10 l.761)', () => {
     const maitre = heros('moyenne', { talents: maitrise(3) });
     expect(surnombreSubi(melee(maitre, ennemis(7)), maitre, CAT_4E)).toBeNull();
     const autre = heros('moyenne', { talents: maitrise(3) });

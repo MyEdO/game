@@ -10,12 +10,17 @@
  * Ordre du plan : par niveau croissant, les Talents, puis les sorts, puis les Compétences, puis les Caractéristiques,
  * chacun dans l'ordre de sa liste. Un niveau vise au moins un Talent, une Compétence ou une Caractéristique. Un niveau absent d'un record n'y vise rien.
  *
+ * `titre` nomme qui s'est engagé sous le plan, à la place de sa carrière tant qu'il la suit (`planTitre`). `aLEngagement` : ce que
+ * reçoit qui s'engage sous lui (`herosDuBrouillon`, `noyau/creation/engagement.ts`). `sansProtection` : ni armure ni bouclier tant qu'il porte ce titre
+ * (`voieSansProtection`, `engine/advancement.ts`). MyEdO/game#5215
+ *
  * Chaque élément de `equipement` est UN objet du catalogue (`trappings.json`) ; le même id deux fois vaut deux objets.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { affinerAvecCatalogues, ref, refOuSpec } from '../../grammaire/ref';
 import { levelsForCareer } from '../../catalogue/porteurs';
+import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { nommerNoeud } from '../../grammaire/meta';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 
@@ -35,6 +40,9 @@ const doc = document(
     skills: parNiveau(refOuSpec('skill')),
     characteristics: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
+    titre: z.string().min(1).optional(),
+    aLEngagement: executeesDe().optional(),
+    sansProtection: z.literal(true).optional(),
   },
   {
     carriere: { label: 'Carrière', hint: 'Carrière que suit le plan' },
@@ -43,6 +51,9 @@ const doc = document(
     skills: { label: 'Compétences', hint: 'Par niveau, +5 Augmentations par occurrence ; sans spécialisation : toute spécialisation offerte' },
     characteristics: { label: 'Caractéristiques', hint: 'Par niveau, +5 Augmentations par occurrence' },
     equipement: { label: 'Équipement', hint: 'Par niveau, dans l’ordre d’achat, un objet du catalogue par occurrence' },
+    titre: { label: 'Titre', hint: 'Le nom de qui s’engage sous ce plan ; absent : celui de sa carrière' },
+    aLEngagement: { label: 'À l’engagement', hint: 'Ce que reçoit qui s’engage sous ce plan' },
+    sansProtection: { label: 'Ni armure ni bouclier', hint: 'Qui porte ce titre n’en porte pas' },
   },
   {
     codex: { keys: ['plansDeCarriere'] },
@@ -65,7 +76,7 @@ const doc = document(
       }).refine(
         (v) => ['talents', 'skills', 'characteristics'].some((k) => Object.keys(v[k] as object).length > 0),
         { message: 'plans-de-carriere.json : un plan vise au moins un pas (Talent, Compétence ou Caractéristique).' },
-      ),
+      ).refine((v) => !v.sansProtection || !!v.titre, { path: ['sansProtection'], message: 'Une interdiction d’armure suit un titre : écrire « titre ».' }),
   },
 );
 

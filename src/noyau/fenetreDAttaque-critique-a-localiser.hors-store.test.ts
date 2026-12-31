@@ -31,13 +31,13 @@ function attaqueForcee(current: number) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   H.pos = { x: 10, y: 10 };
   H.resilience = 1;
   E.pos = { x: 11, y: 10 };
   E.wounds = blessuresDeBase(30, current, E);
-  E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67 : hors Mort subite
+  E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45 : hors Mort subite
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
   cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
   seedBattleRng(3);

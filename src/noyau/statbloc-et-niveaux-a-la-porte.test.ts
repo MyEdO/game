@@ -75,7 +75,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     profil('bete-de-la-fixture', traitsImprimes, 14, QUADRUPEDE)]);
   /** La fiche du personnage, hors de ce qui nomme sa créature du Bestiaire. */
   const fiche = (ent: SceneEntity) => {
-    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined, sourceDeLaGraine)!, () => undefined)!;
+    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined, sourceDeLaGraine)!, () => undefined);
     return reste;
   };
   const personnage = (creature: string): SceneEntity => ({ kind: 'personnage', id: `pnj-${creature}`, pos: { x: 1, y: 1 }, creature: { id: creature } });
@@ -87,10 +87,10 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     expect(fiche({ ...ent, statblock: copie })).toEqual(fiche(ent));
   });
 
-  it('la fiche du profil garde son imprimé : « – » vaut 0, le Trait imprimé ne s’y ajoute pas, la mutation si ; son arme est l’objet de sa dotation', () => {
+  it('la fiche du profil garde son imprimé : « – » le reste, le Trait imprimé ne s’y ajoute pas, la mutation si ; son arme est l’objet de sa dotation', () => {
     const { caracteristiques, mouvement, blessures, competences, armes, armure } = fiche(personnage('bete-de-la-fixture'));
     const valeur = (cle: string) => caracteristiques.find((c) => c.cle === cle)?.valeur;
-    expect([valeur('capacite-de-tir'), valeur('force'), valeur('endurance'), mouvement, blessures[1]]).toEqual([0, 45, 35, 3, 14]);
+    expect([valeur('capacite-de-tir'), valeur('force'), valeur('endurance'), mouvement, blessures[1]]).toEqual([null, 45, 35, 3, 14]);
     expect(competences.map((c) => [c.id, c.valeur])).toEqual([['competence-de-force-de-la-fixture', 60], ['competence-a-specialites-de-la-fixture', 50]]);
     expect(competences[1].spec).toMatch(/^specialite-[abc]$/);
     expect(armes.map((a) => [a.renvoi, a.profil.degats?.total])).toEqual([[{ categorie: 'trappings', id: ARME }, 8]]);

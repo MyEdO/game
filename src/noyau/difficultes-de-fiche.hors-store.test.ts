@@ -70,8 +70,8 @@ function auCombat(): { H: Combatant; E: Combatant } {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 15, y: 10 };
   H.engagedWith = [];
@@ -128,7 +128,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     expect(etapeDeCourse()!.result!.target).toBe(cible(H, 'course', 'courir'));
   });
 
-  it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.179), Difficulté de la fiche', () => {
+  it('Course d’un cavalier : le clic de case au-delà de la Marche, Course armée, ouvre le Test de `course` sur Chevaucher (LDB 14 l.177), Difficulté de la fiche', () => {
     const { R } = enSelle();
     const cible = caseDeCourse();
     g().cliquerLaCase(cible, undefined, { intentionId: 'course' });
@@ -264,7 +264,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
   it('Exposition de fin de combat : la rangée porte le Test de `influences-corruptrices`', () => {
     const { H, E } = auCombat();
     E.traits = [...(E.traits ?? []), { id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const bande = g().pendingCascade!.participants.find((s) => s.kind === 'expositionALaCorruption')!;
     const rangee = bande.participants!.find((p) => p.id === H.id)!;
     const { skill, difficulty } = testDeFiche('influences-corruptrices', 'physique');

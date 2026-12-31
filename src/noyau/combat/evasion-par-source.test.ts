@@ -1,5 +1,5 @@
 /**
- * Se libérer d'Empêtré s'oppose aux seules sources qui tiennent encore. LDB 16 l.66 ; CRB 042 l.77 ; ZI 02 l.176-178 ; #7629
+ * Se libérer d'Empêtré s'oppose aux seules sources qui tiennent encore. LDB 16 l.66 ; CRB 042 l.77 ; ZI 13 l.51-53 ; #7629
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -29,7 +29,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
   const fort = (id: string, force: number, hors = false): Combatant => {
-    const c = combattantDeTest({ id, label: id, kind: 'ennemi', dead: hors });
+    const c = combattantDeTest({ id, label: id, camp: 'ennemis', dead: hors });
     c.characteristics = { ...c.characteristics, force };
     return c;
   };

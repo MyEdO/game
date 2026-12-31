@@ -12,7 +12,7 @@ import { ENCRE } from './trace';
 
 type Apparence = Parameters<typeof figurine>[0];
 const corps = new WeakMap<Apparence, Corps>();
-const deFace = (apparence: Apparence): string => figurine({ ...apparence, deFace: true }, 'heros');
+const deFace = (apparence: Apparence): string => figurine({ ...apparence, deFace: true }, 'groupe');
 const lu = (svg: string): Corps => corpsDe(piecesDuDessin(svg, DEGRADES_DES_FIGURINES));
 /** Le corps de la figurine de `apparence`, campée de face, à l'échelle de sa figure ; qui a deux bras se tourne de trois quarts
  *  la première fois qu'on le demande. */

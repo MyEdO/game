@@ -8,7 +8,7 @@ import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
 import { argentEnMots, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
-import { CHAR_LABELS } from '../../engine/types';
+import { CHAR_LABELS, locationLabel } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -45,7 +45,7 @@ export type MotifRedige = Exclude<keyof RefusParMotif, MotifEnClair>;
 /** Les motifs `M` laissés sans `case`, tous les motifs en clair et eux seuls. */
 type SansCase<M extends MotifEnClair> = [MotifEnClair] extends [M] ? M : 'un motif en clair a un case';
 
-/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.623 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',
@@ -115,6 +115,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
 function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
   switch (r.motif) {
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat), ...(r.source && { source: r.source }) };
+    case 'armureInterditeLa': return { qui: r.qui, lieux: r.lieux.map((l) => locationLabel(l)).join(', '), source: r.source };
     case 'attaqueInterdite': return { qui: r.qui, portee: libelleDeValeur(porteeDAssautSchema, r.portee), source: r.source };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
@@ -177,8 +178,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'preparationPerimee': return { objet: r.objet, preparation: libelleDeValeur(preparationSchema, r.preparation) };
     case 'preparationSansCompetence': return { objet: r.objet, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'talentOutOfCareer': case 'talentNonApprenable': case 'talentManquant': case 'ouvrageHorsDuTalent': return { qui: r.qui, talent: refLabel('talents', r.talent, undefined, cat) };
-    case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereAbsent': case 'talentCarriereSansSpec':
-    case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
+    case 'maxiAtteint': case 'utilisationDuTalent': case 'utilisationDuTalentTire': case 'talentCarriereSansSpec':
+    case 'talentCarriereAbsent': case 'talentCarriereNonCouvert': return { talent: refLabel('talents', r.talent, undefined, cat) };
     case 'budgetInvalide': return { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass };
     case 'editionHorsCoeur': return { edition: r.edition, coeur: r.coeur };
     case 'niveauHorsCarriere': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau };
@@ -217,7 +218,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: libelleDeLaCible(r.raison, cat) }) };
-    case 'enCombat': return { effet: libelleEffet(r.effet) };
+    case 'enCombat': case 'horsCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': case 'factionDejaPrise': case 'factionSansDepart': case 'factionSansEspece':
@@ -262,7 +263,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'coequipierSansProfil': return { jeu: refLabel('tavernGames', r.jeu, undefined, cat), profil: refLabel('creatures', r.profil, undefined, cat) };
     case 'carrierePrealable': return { carrieres: ouListe(r.carrieres.map((id) => refLabel('careers', { id }, undefined, cat))) };
     case 'parcoursSansTalent': return { talent: refLabel('talents', r.talent, undefined, cat) };
-    case 'protectionInterdite': return { qui: r.qui, carriere: refLabel('careers', r.carriere, undefined, cat) };
+    case 'protectionInterdite': return { qui: r.qui, par: libelleDeLaCible(r.par, cat) };
     case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
     case 'incompatible': return { avec: refLabel(DATASET_DU_TENU[r.avec.type], r.avec, undefined, cat) };
     case 'conditionsManquantes': return { texte: r.texte, manque: r.manque.map((c) => humanizeCondition(c, [], true, cat)).join(t('refus.conditionsManquantes.puis')) };
@@ -271,7 +272,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
-    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
+    case 'rencontreInconnue': case 'rencontreEnLice': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
     case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
     case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
@@ -283,7 +284,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return r;
     case 'parcoursNiveauInconnu': case 'parcoursCarriereAProlonger': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
     case 'parcoursTalentNonOffert': case 'parcoursCompetenceSansEmplacement': case 'parcoursDotationSansEmplacement':
-    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheOptionNonOfferte': case 'ficheTalentAuDelaDuMaxi': case 'ficheTalentInterditALEspece': case 'ficheTalentIncompatible':
+    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheOptionNonOfferte': case 'ficheCaracteristiqueInexistante': case 'ficheTalentAuDelaDuMaxi': case 'ficheTalentInterditALEspece': case 'ficheTalentIncompatible':
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };

@@ -117,11 +117,11 @@
         }
       }
     },
-    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 10 l.466). Valeur maison révisable (#6255).",
+    "maison": "La digestion difficile vaut 1 État Exténué pour un jour, que le livre ne chiffre pas (VDM 63 l.216). Valeur maison révisable (#6255).",
     "source": {
       "book": "vents-de-la-magie",
       "page": 136,
-      "note": "VDM 10 l.464"
+      "note": "VDM 63 l.214"
     }
   },
   {
@@ -177,7 +177,7 @@
       {
         "book": "vents-de-la-magie",
         "page": 33,
-        "note": "VDM 02 l.746"
+        "note": "VDM 12 l.376"
       }
     ]
   },
@@ -224,6 +224,63 @@
       "book": "deft-steps-light-fingers",
       "page": 88,
       "note": "DSLF 079 l.25"
+    }
+  },
+  {
+    "id": "putrefie",
+    "type": "etats-d-objet",
+    "label": "Putréfié",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "courante-galopante"
+            }
+          }
+        ]
+      }
+    },
+    "neNourritPas": true,
+    "empeche": [
+      "sain",
+      "gate",
+      "epice",
+      "conserve",
+      "nourrissant"
+    ],
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.375"
+    }
+  },
+  {
+    "id": "infecte-par-la-peste-noire",
+    "type": "etats-d-objet",
+    "label": "Infecté par la Peste noire",
+    "repas": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "exposeDisease",
+            "disease": {
+              "id": "peste-noire"
+            }
+          }
+        ]
+      }
+    },
+    "passager": true,
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.399"
     }
   }
 ]

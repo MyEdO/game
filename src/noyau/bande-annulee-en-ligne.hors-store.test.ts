@@ -1,6 +1,6 @@
 /**
  * UNE BANDE ANNULABLE EN LIGNE (`CascadeStep.annulable`) : ses porteurs sont à plusieurs sièges, son annulation et ses réglages à
- * celui qui l'a déclarée. MDG 14 l.13 ; CRB 024 l.146
+ * celui qui l'a déclarée. MDG 72 l.9 ; CRB 024 l.146
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -14,7 +14,7 @@ const CARACS = {
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', characteristics: CARACS, wounds: blessuresDeBase(10), pos: { x: 5, y: 5 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', characteristics: CARACS, wounds: blessuresDeBase(10), pos: { x: 5, y: 5 }, ...over });
 
 /** Trois sièges : le 0 tient le déclarant, le 1 un autre porteur, le 2 personne. */
 const troisSieges = (ownership: Record<string, number>) =>
@@ -28,7 +28,7 @@ describe('la bande annulable, à plusieurs sièges', () => {
   it('la manœuvre de deux marins ne s’annule qu’au siège qui l’a déclarée', () => {
     const banc = ouvrirLeBanc();
     const marin = (id: string, shipRole: Combatant['shipRole'], skills: Combatant['skills']) => heros(id, { shipRole, skills });
-    const coque = combattantDeTest({ id: 'ship', label: 'Barge', kind: 'heros', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['m1', 'm2'], pos: { x: 5, y: 5 } });
+    const coque = combattantDeTest({ id: 'ship', label: 'Barge', camp: 'groupe', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['m1', 'm2'], pos: { x: 5, y: 5 } });
     banc.setState({
       party: [], facing: { ship: 'N' }, net: troisSieges({ ship: 0, m1: 0, m2: 1 }),
       battle: {

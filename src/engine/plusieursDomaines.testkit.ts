@@ -1,7 +1,7 @@
 /**
  * PLUSIEURS DOMAINES DE FIXTURE : aux deux Vents de `ventsDeTest.testkit.ts` s'ajoutent un Domaine qui ignore l'armure de
  * métal, un Domaine sans Vent que canalise celui d'un autre, un Sort à deux Vents, des objets liés à un Domaine et une immunité
- * à un Domaine. HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13 ; VDM 12 l.7-50 ; VDM 13 l.24 ; LDB 50 l.43
+ * à un Domaine. HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13 ; VDM 72 l.3-33, VDM 73 l.3-13 ; VDM 80 l.16 ; LDB 50 l.43
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -55,7 +55,7 @@ export const focalisation = (spec: string, advances: number): Combatant['skills'
 
 /** Un mage haut elfe `w` des Domaines A (Focalisation à 60) et B (à 50), Langue (Magick) à 80. */
 export const mageDeDeuxDomaines = (champs: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'w', label: 'W', kind: 'heros', species: 'hauts-elfes', characteristics: { 'force-mentale': 40, intelligence: 40 },
+  id: 'w', label: 'W', camp: 'groupe', species: 'hauts-elfes', characteristics: { 'force-mentale': 40, intelligence: 40 },
   talents: arcanes(DOMAINE_A.id, DOMAINE_B.id),
   skills: [focalisation(DOMAINE_A.id, 20), focalisation(DOMAINE_B.id, 10), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }],
   spells: [], ...champs,

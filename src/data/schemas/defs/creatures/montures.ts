@@ -1,4 +1,4 @@
-/** EDOC 7 l.25. */
+/** EDOC 041 l.21. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { refs } from '../../grammaire/ref';
@@ -12,11 +12,11 @@ const champs = {
   creatureIds: refs('creature'),
   /** Mouvement (M). */
   m: z.number(),
-  /** EDOC 07 l.229. */
+  /** EDOC 044 l.48. */
   e: z.number(),
-  /** EDOC 7. */
+  /** EDOC 040-047. */
   trot: z.boolean(),
-  /** EDOC 07 l.97-110. */
+  /** EDOC 041 l.93-106. */
   encPortee: z.number(),
 };
 
@@ -35,7 +35,7 @@ const doc = document(
     codex: { keys: ['montures'] },
     edit: { dataset: 'montures' },
   },
-  // EDOC 07 l.12-93 ; `mountProfileForCreature` (`src/engine/mountTravel.ts`) lit le profil d'une créature.
+  // EDOC 041 l.8-89 ; `mountProfileForCreature` (`src/engine/mountTravel.ts`) lit le profil d'une créature.
   {
     affinerDataset: (dataset) =>
       dataset.superRefine((v, ctx) => {

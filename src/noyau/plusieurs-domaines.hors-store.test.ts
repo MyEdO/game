@@ -1,6 +1,6 @@
 /**
  * Le Domaine d'un lancement, joué par les verbes du jeu : achat, réglage d'Incantation et de Focalisation, IA, fiche,
- * article lié à un Vent. LDB 46 l.20, l.130 ; HEPG 35 l.23-29 ; HEPG 37 l.5-11 ; VDM 12 l.23, l.48 ; VDM 13 l.24 ;
+ * article lié à un Vent. LDB 46 l.20, l.133 ; HEPG 35 l.23-29 ; HEPG 37 l.5-11 ; VDM 72 l.19, VDM 73 l.11 ; VDM 80 l.16 ;
  * LDB 50 l.43 ; #7492 ; #7503
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -64,7 +64,7 @@ describe('acheter un Sort commun sous chacun de ses Domaines (HEPG 35 l.27)', ()
 });
 
 /** Un combat entre le mage `w` des Domaines A et B et `cible`, au contact. */
-function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0] = {}, cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 3 }, porteurDeFiche: FICHE_DE_TEST })) {
+function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0] = {}, cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 3 }, porteurDeFiche: FICHE_DE_TEST })) {
   poser(banc, [mageDeDeuxDomaines({ pos: { x: 3, y: 3 }, spells: sorts, ...champs }), cible], 'w');
   return g().battle!.combatants.find((c) => c.id === 'cible')!;
 }
@@ -91,10 +91,10 @@ describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)
     expect([domaineLance(), fermetureDuReglage(g, 'cascade', 'domaine', idDeLIncantation(g()))]).toEqual([A, 'nonOffert']);
   });
 
-  it('le moteur retient le premier Domaine auquel sa cible n’est pas immunisée (VDM 13 l.24)', () => {
+  it('le moteur retient le premier Domaine auquel sa cible n’est pas immunisée (VDM 80 l.16)', () => {
     const lancer = (traits: { id: string }[]) => {
       const heros = mageDeDeuxDomaines({ id: 'cible', traits, pos: { x: 4, y: 3 } });
-      const mage = mageDeDeuxDomaines({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
+      const mage = mageDeDeuxDomaines({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
       poser(banc, [mage, heros], 'w');
       banc.setState({ pendingCascade: null });
       castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, SORT_COMMUN.id, null);
@@ -104,7 +104,7 @@ describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)
   });
 });
 
-describe('le réglage `domaine` de la Focalisation (LDB 46 l.130 ; HEPG 35 l.29)', () => {
+describe('le réglage `domaine` de la Focalisation (LDB 46 l.133 ; HEPG 35 l.29)', () => {
   const etape = () => g().pendingCascade!.participants[g().pendingCascade!.cursor];
   it('l’étape change de Compétence avec le Domaine, et la réserve garde le Domaine focalisé', () => {
     combat([SORT_COMMUN.id]);
@@ -137,7 +137,7 @@ describe('le réglage `domaine` de la Focalisation (LDB 46 l.130 ; HEPG 35 l.29)
   });
 });
 
-describe('un objet lié à un Domaine se vend et se commande par Domaine (VDM 12 l.23, l.48)', () => {
+describe('un objet lié à un Domaine se vend et se commande par Domaine (VDM 72 l.19, VDM 73 l.11)', () => {
   it('une clé par Vent, jamais l’objet nu', () => {
     const cat = g().catalogue;
     const cles = clesDeLObjet(entreeDe('trappings', ROBE.id, cat)!, cat);

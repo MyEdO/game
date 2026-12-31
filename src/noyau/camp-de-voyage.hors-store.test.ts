@@ -44,11 +44,11 @@ function preparerVoyage(options: {
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
-    id: 'campeur', label: 'Campeur', kind: 'heros', aiControlled: options.campeurIA,
+    id: 'campeur', label: 'Campeur', camp: 'groupe', aiControlled: options.campeurIA,
     skills: [{ id: options.competence, characteristic: 'intelligence', advances: 20 }],
   });
   const marcheur = combattantDeTest({
-    id: 'marcheur', label: 'Marcheur', kind: 'heros', characteristics: { intelligence: 40 },
+    id: 'marcheur', label: 'Marcheur', camp: 'groupe', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }],
   });
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
@@ -57,7 +57,7 @@ function preparerVoyage(options: {
     contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), { incubation: 'instant' }, catalogue);
     syncDerivedConditions(marcheur, catalogue);
   }
-  const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;
+  const profilDuBlesse = { id: 'blesse', label: 'Blessé', camp: 'groupe' } as const;
   const blesse = options.blessures ? blesseDeTest(3, profilDuBlesse) : combattantDeTest(profilDuBlesse);
   if (options.plaies) {
     marcheur.plaieOuverte = true;
@@ -80,8 +80,8 @@ function optionDeCamp(etat: Jeu) {
   return etape?.kind === 'etapePosteCamp' ? reglageDuChoix(gesteDuReglage('cascade', 'choix'))(etape) : undefined;
 }
 
-describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
-  it('grise, par sa raison, le soin de celui que la seule magie soigne ; l’Exténué se retire toujours (VDM 13 l.548, EDOC 08 l.176)', () => {
+describe('Monter un camp sur la route (EDOC 053 l.54, LDB 09 l.260)', () => {
+  it('grise, par sa raison, le soin de celui que la seule magie soigne ; l’Exténué se retire toujours (VDM 83 l.189, EDOC 053 l.50)', () => {
     const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison' });
     get().fixerLeGroupe(get().party.map((h) => ({ ...h, traits: [{ id: 'familier-cree' }] })));
     setDesFixes(true);
@@ -92,7 +92,7 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
     expect(optionDeCamp(get())).toMatchObject({ valeurs: [{ libelle: 'Retirer un Exténué à Marcheur' }, { refus: { motif: 'soinMagiqueSeul' } }, { libelle: 'Renoncer aux DR restants' }] });
   });
 
-  // LDB 09 l.521 ; VDM 13 l.548 ; #7465
+  // LDB 09 l.519 ; VDM 83 l.189 ; #7465
   it('propose les bêtes blessées des voyageurs : le cheval se soigne, le familier créé dit sa raison, la bête intacte ne s’offre pas', () => {
     const bete = (uid: string, id: string, plus: Partial<Possession>): Possession =>
       ({ uid, nature: 'bete', ownerId: 'marcheur', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id }, ...plus }) as Possession;
@@ -113,7 +113,7 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
     expect(pb('roncin')).toBeGreaterThan(avant);
   });
 
-  // EDOC 08 l.180, CRB 038 l.31
+  // EDOC 053 l.54, CRB 038 l.31
   it('le soin de camp panse la plaie du blessé tandis que le retrait d’Exténué laisse celle du marcheur ouverte', () => {
     const get = preparerVoyage({ fatigue: true, blessures: true, competence: 'guerison', plaies: true });
     setDesFixes(true);
@@ -155,7 +155,7 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
       const avantLeSoin = get().journal.length;
       expect(avanceEtapeCascade(get, undefined, () => 'extenue:marcheur')).toBe('etapePosteCamp');
       expect([etats(), pbs()]).toEqual([1, 3]);
-      expect(get().journal.slice(avantLeSoin).filter((e) => e.sorte === 'fait'), 'le soin du camp : exactement son fait, à la source du camp (EDOC 08 l.176)')
+      expect(get().journal.slice(avantLeSoin).filter((e) => e.sorte === 'fait'), 'le soin du camp : exactement son fait, à la source du camp (EDOC 053 l.50)')
         .toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: 'marcheur', id: 'extenue', valeur: -1 }, source: { libelle: t('step.campement') } }]);
       expect(optionDeCamp(get())).toMatchObject({
         valeurs: [{ libelle: 'Rendre 4 PB à Blessé' }, { libelle: 'Renoncer aux DR restants' }],

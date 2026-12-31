@@ -18,7 +18,7 @@ import { identitesDEmprunt } from '../engine/social';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { PlayerText } from '../i18n/playerText';
 import { ccDuTesteur, conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { entiteInterlocutrice } from './dialogue';
+import { entiteInterlocutrice, sceneDeLInterlocuteur } from './dialogue';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { accueilDuVisiteur, estDesGensDuLieu, tableDAccueil, type AccueilDuGroupe } from './monde/accueil';
@@ -28,7 +28,7 @@ import { etablissementDeLaScene, regionsDe, type PlaceService } from './worldMap
 
 /** L'accueil du groupe dans l'établissement de la scène lue : chaque héros vivant qu'on n'y connaît pas
  *  (`PlaceService.habitue`, jugée sur lui seul). `null` quand la scène n'est pas celle du groupe, ou d'un établissement à
- *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.570 */
+ *  Échelon. PUR. GMB 33 l.23-25, l.35 ; LDB 10 l.568 */
 export function accueilDuGroupe(s: EtatDesConditions): AccueilDuGroupe | null {
   const lieu = etablissementDeLaScene(s.worldMap, s.scene?.id);
   if (!lieu?.echelon) return null;
@@ -90,6 +90,12 @@ export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, 
     return psychologie === undefined ? [] : [{ heros, psychologie }];
   });
 
+/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
+export function sansLesHais(s: Parameters<typeof haisDuPnj>[0], pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
+  const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
+  return heros.filter((h) => !hais.has(h.id));
+}
+
 /** Pourquoi le personnage `entityId` ne parle ni ne commerce : il refuse d'interagir avec chaque héros présent
  *  (`haisDuPnj`) ; `null` : un héros au moins peut l'aborder. PUR. LDB 21 l.39 */
 export function refusDInteragir(s: EtatDesRapports & { scene: Jeu['scene'] }, entityId: string): RaisonDuRefus | null {
@@ -99,10 +105,16 @@ export function refusDInteragir(s: EtatDesRapports & { scene: Jeu['scene'] }, en
     ? { motif: 'refuseDInteragir', qui: nomDe(pnj), psychologie: { id: hais[0].psychologie } } : null;
 }
 
+/** La fiche de l'interlocuteur du dialogue (`entiteInterlocutrice`), lue dans la scène d'où il parle (`sceneDeLInterlocuteur`),
+ *  en vue ou non du groupe ; `undefined` hors d'un dialogue ou d'un personnage. */
+export function ficheDeLInterlocuteur(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Combatant | undefined {
+  const entite = entiteInterlocutrice(s);
+  return entite && ficheDuPnjDeScene({ ...s, scene: sceneDeLInterlocuteur(s) ?? null }, entite.id, accueilDuGroupe(s));
+}
+
 /** Les ids des héros que l'interlocuteur du dialogue refuse (`haisDuPnj`) : ils n'y jettent ni n'y soutiennent aucun Test ;
  *  aucun hors d'un dialogue. PUR. LDB 21 l.39 */
 export function haisDeLInterlocuteur(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ReadonlySet<string> {
-  const entite = entiteInterlocutrice(s);
-  const pnj = entite && ficheDuPnjDeScene(s, entite.id, accueilDuGroupe(s));
+  const pnj = ficheDeLInterlocuteur(s);
   return new Set(pnj ? haisDuPnj(s, pnj).map(({ heros }) => heros.id) : []);
 }

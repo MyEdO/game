@@ -1,7 +1,7 @@
 /**
  * LE VÉHICULE DU TRAJET AU COMBAT : il y entre avec ses bêtes à l'attelage, son conducteur et ses passagers, à une place où tout
  * tient ; ce qu'il subit, ce que ses bêtes subissent et ses Critiques reviennent au registre, à la relecture et en coop. Joué sur
- * un véhicule attelé et un véhicule à moteur de fixture. EDOC 07 l.231-249 ; SWC 05 l.63-65, l.99-111, l.157-165 ; EW 17 ; #7491
+ * un véhicule attelé et un véhicule à moteur de fixture. EDOC 044 l.50-68 ; SWC 05 l.63-65, l.99-111, l.157-165 ; EW 17 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -62,7 +62,7 @@ beforeEach(() => {
 const CONDUITE = { id: 'conduite-d-attelage' as const, characteristic: 'agilite' as const, advances: 20 };
 const INGENIEUR = { id: 'metier' as const, spec: 'ingenieur' as const, characteristic: 'dexterite' as const, advances: 20 };
 const hero = (id: string, skills: Combatant['skills'] = []): Combatant => blessuresSurLeProfil({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 40, dexterite: 40, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills, talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4,

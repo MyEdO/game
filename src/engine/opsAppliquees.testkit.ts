@@ -36,7 +36,7 @@ const SOURCE = { kind: 'sort', id: 'sort-de-test' } as const;
 
 /** Le porteur de la matrice : FM 40 (Bonus 4), le reste à 30. */
 export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'cobaye', label: 'Aldric', kind: 'heros', ...over, characteristics: { 'force-mentale': 40, ...over.characteristics } });
+  combattantDeTest({ id: 'cobaye', label: 'Aldric', camp: 'groupe', ...over, characteristics: { 'force-mentale': 40, ...over.characteristics } });
 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
@@ -49,7 +49,7 @@ export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Appl
 
 const unique = (op: OpAppliquee, duree?: DureeDuFait, arme?: ObjetTenu): EffetAttendu[] => [{ op, ...(duree ? { duree } : {}), ...(arme ? { arme } : {}) }];
 const PENDANT_3_ROUNDS = { defaultDurationRounds: 3 } as const;
-const PRETRESSE_BENIE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] });
+const PRETRESSE_BENIE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', camp: 'groupe', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] });
 const GARDE: GameOp = { op: 'gardeDesCommandements', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } };
 
 /** L'épée que le porteur de la matrice tient en main, dans son set actif. */
@@ -64,7 +64,7 @@ const RAPIERE_DE_LA_MATRICE = 'Rapière de la matrice';
 const ARME_EN_RAPIERE = `${ARME_DE_LA_MATRICE} (${RAPIERE_DE_LA_MATRICE})`;
 const RAPIERE = { id: FORME.weapon, label: RAPIERE_DE_LA_MATRICE, reach: 'Longue', hands: 1 } as never;
 /** Le lanceur que la matrice tient à part de la cible. */
-export const LANCEUR_DE_LA_MATRICE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros' });
+export const LANCEUR_DE_LA_MATRICE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', camp: 'groupe' });
 /** La Zone d'Effet d'un Sort de garde. LDB 47 l.28 */
 const ZONE = { sourceSpell: { zde: { diametreM: 8, rayonM: 4 } } as never } as const;
 
@@ -136,6 +136,9 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'conditionWard', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'conditionWard', etats: ['en-flammes'] }], attendus: () => unique({ op: 'conditionWard', etats: ['en-flammes'] }, { rounds: 3 }) },
   { nom: 'ranimer', porteur: { dead: true, deces: { genre: 'agonie' } }, ops: [{ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }], attendus: () => unique({ op: 'ranimer', depuis: { minutes: 1 }, blessures: 2 }) },
   { nom: 'assiseFerme', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'assiseFerme' }], attendus: () => unique({ op: 'assiseFerme' }, { rounds: 3 }) },
+  { nom: 'sequelleRefusee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sequelleRefusee', traumas: ['cicatrice-spectaculaire'] }], attendus: () => unique({ op: 'sequelleRefusee', traumas: ['cicatrice-spectaculaire'] }, { rounds: 3 }) },
+  { nom: 'caracteristiqueNulle', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'caracteristiqueNulle', characteristic: 'dexterite' }], attendus: () => unique({ op: 'caracteristiqueNulle', characteristic: 'dexterite' }, { rounds: 3 }) },
+  { nom: 'coupsDetournes', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'coupsDetournes', de: 'corps', vers: 'tete' }], attendus: () => unique({ op: 'coupsDetournes', de: 'corps', vers: 'tete' }, { rounds: 3 }) },
   { nom: 'localisationAbsente', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'localisationAbsente', localisations: ['tete'] }], attendus: () => unique({ op: 'localisationAbsente', localisations: ['tete'] }, { rounds: 3 }) },
   { nom: 'sbBonus', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'sbBonus', amount: 1 }], attendus: () => unique({ op: 'sbBonus', amount: 1 }, { rounds: 3 }) },
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },

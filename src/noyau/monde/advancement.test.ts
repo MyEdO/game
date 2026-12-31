@@ -25,7 +25,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     species: 'humains-reiklander',
     career: 'agitateur',
     careerLevel: 1,
@@ -118,7 +118,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(next!.ok).toBe(false); // niveau 1 non complété
   });
 
-  it('niveau 2 : Compétences cumulatives (l.78), Talents du niveau courant seul (l.100)', () => {
+  it('niveau 2 : Compétences cumulatives (l.78), Talents du niveau courant seul (LDB 07 l.103)', () => {
     const v = buildAdvancementView(ETAT, hero({ careerLevel: 2 }));
     // « Charme » (Niveau 1) reste in-carrière au Niveau 2.
     expect(v.skills.find((s) => s.skill.id === 'charme')!.inCareer).toBe(true);
@@ -141,7 +141,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(open!.options.length).toBeGreaterThan(0);
   });
 
-  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1370 ; CRB 018 l.3189 ; CRB 045 l.25', () => {
+  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1400 ; CRB 018 l.3189 ; CRB 045 l.25', () => {
     const etat = HORS_COMBAT;
     const perception = (career: string, careerLevel: number, progression?: '5e') =>
       buildAdvancementView(etat, hero({ career, careerLevel, progression, skills: [] }))
@@ -213,7 +213,7 @@ describe('autresCarrieres — le changement de carrière offre les carrières du
   });
 });
 
-describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.548 ; LDB 07 l.105)', () => {
+describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.546 ; LDB 07 l.105)', () => {
   // Patrouilleur routier Niveau 3 : « Haine (Au choix) » ; FM 30 → Maxi 3.
   const haineAuChoix = (times: number) =>
     buildAdvancementView(ETAT, hero({ career: 'patrouilleur-routier', careerLevel: 3, talents: [{ talentId: 'haine', spec: 'peau-verte', times }] }))
@@ -282,7 +282,7 @@ describe('remise « 5 PX de moins par Augmentation » sur une Compétence ajout�
   });
 });
 
-// #516 : câblage bout-en-bout du Trait « Marque de Khorne » (MDG 07 l.250-252) par le chemin
+// #516 : câblage bout-en-bout du Trait « Marque de Khorne » (MDG 34 l.56-58) par le chemin
 // AVANCEMENT réel — `careerTalentAdditions` (Trait) → `buildAdvancementView` (état projeté), pas
 // seulement le canal unitaire (cf. `engine/traits/marque-de-khorne.test.ts`).
 describe('buildAdvancementView — Marque de Khorne : 10 Talents achetables hors-carrière (#516)', () => {
@@ -298,7 +298,7 @@ describe('buildAdvancementView — Marque de Khorne : 10 Talents achetables hors
   });
 });
 
-// EDOC 13 l.524 : « Magie des Arcanes (n'importe laquelle) » — l'emplacement `choix` de la Marque de
+// EDOC 104 l.133 : « Magie des Arcanes (n'importe laquelle) » — l'emplacement `choix` de la Marque de
 // Tzeentch se déplie à l'avancement sur le pool du Talent, comme le joker d'emplacement de carrière.
 describe('buildAdvancementView — Marque de Tzeentch : Magie des Arcanes au choix du Domaine', () => {
   it('chaque Domaine du pool de Magie des Arcanes est une option projetée, désignée par sa spec', () => {

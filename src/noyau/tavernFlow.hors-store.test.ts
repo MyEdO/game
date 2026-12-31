@@ -1,5 +1,5 @@
 /**
- * Jeux de taverne (NADJ 16) — câblage du noyau : une partie est une SÉQUENCE (socle `sequenceCore`,
+ * Jeux de taverne (NADJ 54) — câblage du noyau : une partie est une SÉQUENCE (socle `sequenceCore`,
  * #1279) dont chaque manche s'ouvre en fenêtre ; elle se joue de bout en bout via `drain()` (patron
  * `port-sell-cargo.hors-store.test.ts`). Une manche est une BANDE, une rangée par camp : chaque
  * siège joue son jet, celui de la SALLE tombe seul à l'ouverture (#579) ; la ré-opposition sous influence
@@ -75,7 +75,7 @@ describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
     applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'al-zahr', stakeBrass: 24 } }]);
     const offerts = () => taverneEnVue(get(), get().catalogue)!.tables.map((table) => [table.id, table.joueurs[0].mise]);
     expect(offerts()).toEqual([['al-zahr', 24]]);
-    const defier = (gameId: 'al-zahr' | 'dominos') => ({ gameId, opponent: { kind: 'heros', id: b.id }, stakeBrass: 24 } as const);
+    const defier = (gameId: 'al-zahr' | 'dominos') => ({ gameId, opponent: { nature: 'heros', id: b.id }, stakeBrass: 24 } as const);
     get().jouerALaTaverne(a.id, defier('dominos'));
     expect([get().refus?.raison, get().sequence]).toEqual([expect.objectContaining({ motif: 'offreAbsente' }), null]);
     get().jouerALaTaverne(a.id, defier('al-zahr'));
@@ -90,7 +90,7 @@ describe('jouerALaTaverne', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
     get().ouvrirLesJeux();
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'heros', id: b.id }, stakeBrass: 20 });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'heros', id: b.id }, stakeBrass: 20 });
     expect(get().tavernGames?.result).toBeNull();
     expect(get().pendingCascade).not.toBeNull();
     const step = get().pendingCascade!.participants[0];
@@ -109,7 +109,7 @@ describe('jouerALaTaverne', () => {
     creditBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
     const purseBefore = toBrass(partyMoneyTotal(get));
     get().ouvrirLesJeux();
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'heros', id: b.id }, stakeBrass: 20 });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'heros', id: b.id }, stakeBrass: 20 });
     await drain();
     const res = get().tavernGames?.result;
     expect(res).toBeTruthy();
@@ -121,7 +121,7 @@ describe('jouerALaTaverne', () => {
   it('bras de fer (Test étendu) : plusieurs manches, premier à 10 DR cumulés', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     await drain();
     const res = get().tavernGames!.result!;
     expect(res.resultat.rounds).toBeGreaterThanOrEqual(1);
@@ -131,7 +131,7 @@ describe('jouerALaTaverne', () => {
   it('Test opposé RÉEL (#579) : contre la SALLE, le jet adverse est tombé AVANT que le joueur ne lance', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     expect(rangeeDe(a.id).result, 'le joueur n’a pas encore lancé SON jet').toBeNull();
     expect(rangeeDe(HABITUE)).toMatchObject({ interactive: false, label: 'Elfe (haut et sylvain)', result: { roll: expect.any(Number) } });
   });
@@ -139,7 +139,7 @@ describe('jouerALaTaverne', () => {
   it('habitué au profil standard : jet tombé porté par sa fiche, sous son nom', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'humain' } });
     expect(rangeeDe(HABITUE)).toMatchObject({ interactive: false, label: 'Humain', result: { roll: expect.any(Number) } });
   });
 
@@ -147,7 +147,7 @@ describe('jouerALaTaverne', () => {
     const [a] = twoHeroes();
     const valeurAuProfil = (profil: string) => {
       banc.setState({ party: [a], sequence: null, pendingCascade: null });
-      get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: profil } });
+      get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: profil } });
       return activeSequence<{ opponentValue: number }>(get)!.chargeUtile.opponentValue;
     };
     expect(valeurAuProfil('nain')).toBe(30);
@@ -158,19 +158,19 @@ describe('jouerALaTaverne', () => {
     const [a] = twoHeroes();
     banc.recomposer(catalogueDeTaverne());
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { nature: 'profil', id: 'humain' } });
     expect(get().sequence, 'aucune partie sans profil de coéquipier').toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'equipeSansCoequipier', jeu: { id: TORCHON_DE_FIXTURE.id } });
-    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
+    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
     const p = activeSequence<{ opponentValue: number; allyValue: number }>(get)!.chargeUtile;
-    expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.45)').toEqual([30, 40]);
+    expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.43)').toEqual([30, 40]);
   });
 
   it('Chance « +1 DR » RÉ-OPPOSE le jet du joueur contre le jet tombé de l’adversaire — jamais un second tirage', () => {
     const [a] = twoHeroes();
     a.fortune = 3;
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     get().jetLancer('cascadeEnBande', a.id);
     const before = rangeeDe(a.id);
     const aT = jete(rangeeDe(HABITUE).result);
@@ -188,7 +188,7 @@ describe('jouerALaTaverne', () => {
    * plus élevée qui l'emporte. » Les DEUX camps doivent donc opposer une COMPÉTENCE : depuis #1279 S1
    * les deux rangées de la BANDE la portent, chacune posée par le monteur canonique (`step.base` =
    * `skillBaseValue`). L'État (−10 d'Empoisonné, LDB 16) est un modificateur : il vit dans la CIBLE.
-   * Au régime RAPIDE (NADJ 16 l.11) : les Dominos y jouent sans leur clause d'égalité (l.105), qui
+   * Au régime RAPIDE (NADJ 54 l.11) : les Dominos y jouent sans leur clause d'égalité (NADJ 63 l.7), qui
    * remplace sinon le départage général.
    */
   it('DR égal : les DEUX rangées opposent leur Compétence NUE — l’État ne vole pas la manche (LDB 12 l.160)', () => {
@@ -210,7 +210,7 @@ describe('jouerALaTaverne', () => {
     expect(nue(faible), 'les deux nues diffèrent, sinon rien ne trancherait').toBeLessThan(nue(fort));
     expect(tavernGameValue(faible, game, cat), 'l’État n’entre pas dans la NUE').toBe(nue(faible) - 10);
     expect(tavernGameValue(fort, game, cat)).toBe(nue(fort) - 10);
-    get().jouerALaTaverne(faible.id, { gameId: 'dominos', opponent: { kind: 'heros', id: fort.id } });
+    get().jouerALaTaverne(faible.id, { gameId: 'dominos', opponent: { nature: 'heros', id: fort.id } });
     const pc = get().pendingCascade!;
     const band = pc.participants[0];
     const rb = band.participants!.find((r) => r.id === faible.id)!;
@@ -226,7 +226,7 @@ describe('jouerALaTaverne', () => {
     expect(get().tavernGames!.result!.resultat.winner, 'la nue la plus haute l’emporte').toBe('adversaire');
   }
 
-  /** Au régime RAPIDE (NADJ 16 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
+  /** Au régime RAPIDE (NADJ 54 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
   it('zéro divergence de maths avec `resolveTavernRound` : le verdict final recompose EXACTEMENT depuis le jet adverse', async () => {
     reglerLaPartie(TAVERN_FAST_RULE, true);
     await recomposeDepuisLeJetAdverse();
@@ -234,7 +234,7 @@ describe('jouerALaTaverne', () => {
   async function recomposeDepuisLeJetAdverse(): Promise<void> {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const { roll, target, sl, success } = jete(rangeeDe(HABITUE).result);
     const aT = { roll, target, sl, success, isDouble: false };
     await drain();
@@ -249,7 +249,7 @@ describe('jouerALaTaverne', () => {
 });
 
 /**
- * LE BRAS DE FER, mécanique par mécanique (NADJ 16 l.34, verbatim) : « faites un Test opposé
+ * LE BRAS DE FER, mécanique par mécanique (NADJ 57 l.7, verbatim) : « faites un Test opposé
  * étendu de Force Intermédiaire (+0) ; à chaque tour, ajoutez votre Bonus de Force au nombre de DR que
  * vous avez obtenus. Le gagnant de chaque tour gagne +1 Avantage […]. Le premier Personnage qui
  * atteint au moins 10 DR est le vainqueur. Pour chaque Bonus d'Endurance tours qui passent sans que
@@ -257,7 +257,7 @@ describe('jouerALaTaverne', () => {
  *
  * Les manches sont POSÉES (aucun dé) : ce qui est mesuré est l'arithmétique de la partie, pas le RNG.
  */
-describe('Bras de fer (NADJ 16 l.34)', () => {
+describe('Bras de fer (NADJ 57 l.7)', () => {
   /** Pose le DR de chaque rangée de la manche ouverte, puis la clôt. */
   function poseManche(sl: Record<string, number>): void {
     const pc = get().pendingCascade!;
@@ -275,13 +275,13 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('le DR d’une manche PERDUE se RETIRE du cumul (LDB 12 l.174) — le plancher PAR MANCHE est mort', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     const bfA = bonus(a.characteristics.force);
     const bfB = bonus(b.characteristics.force);
 
     poseManche({ [a.id]: 3, [b.id]: 1 });
     const apres1 = cum().joueur;
-    expect(apres1, 'DR de la manche + Bonus de Force (l.34)').toBe(3 + bfA);
+    expect(apres1, 'DR de la manche + Bonus de Force (NADJ 57 l.7)').toBe(3 + bfA);
     expect(cum().adversaire).toBe(1 + bfB);
 
     // Manche PERDUE, DR NÉGATIF : « les DR obtenus à chaque Round sont additionnés » (LDB 12 l.174) —
@@ -294,7 +294,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('la manche contre un héros, une bande, se projette en Test étendu (LDB 12 l.174)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
     avanceEtapeCascade(get, () => 50);
     expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
@@ -303,39 +303,39 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('la manche contre un habitué se projette en Test étendu (LDB 12 l.174)', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
     expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });
 
-  it('une manche sans valeur cible reste un Test opposé (NADJ 16)', () => {
+  it('une manche sans valeur cible reste un Test opposé (NADJ 54-69)', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'oppose' }]);
   });
 
   it('le cumul est planché à 0 sur le TOTAL, jamais en dessous (LDB 12 l.174)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     poseManche({ [a.id]: -20, [b.id]: 1 });
     expect(cum().joueur).toBe(0);
   });
 
-  it('+1 Avantage au GAGNANT de chaque tour (l.34), et à lui seul', () => {
+  it('+1 Avantage au GAGNANT de chaque tour (NADJ 57 l.7), et à lui seul', () => {
     const [a, b] = twoHeroes();
     poserLElan(a, 0); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     poseManche({ [a.id]: 4, [b.id]: 1 });
     expect(get().party.find((h) => h.id === a.id)!.advantage).toBe(1);
     expect(get().party.find((h) => h.id === b.id)!.advantage ?? 0).toBe(0);
   });
 
-  it('+1 État Exténué tous les (Bonus d’Endurance) tours sans vainqueur (l.34)', () => {
+  it('+1 État Exténué tous les (Bonus d’Endurance) tours sans vainqueur (NADJ 57 l.7)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     const beA = bonus(a.characteristics.endurance);
     expect(beA, 'le harnais n’a de sens qu’avec un intervalle réel').toBeGreaterThan(1);
     // Manches SANS personne à 10 DR : l'État tombe à la manche dont le rang est un multiple du BE.
@@ -349,13 +349,13 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
 
   /**
    * L'AUTRE moitié de la même phrase, mesurée sur le jeu réel : « Pour chaque Bonus d'Endurance tours
-   * qui PASSENT **sans que personne n'ait gagné** » (l.34). Le tour où quelqu'un GAGNE la partie n'est
+   * qui PASSENT **sans que personne n'ait gagné** » (NADJ 57 l.7). Le tour où quelqu'un GAGNE la partie n'est
    * pas un tour qui passe — même si son rang tombe pile sur l'intervalle d'Endurance.
    */
-  it('la manche qui EMPORTE la partie n’inflige pas l’Exténué, même au rang du Bonus d’Endurance (l.34)', () => {
+  it('la manche qui EMPORTE la partie n’inflige pas l’Exténué, même au rang du Bonus d’Endurance (NADJ 57 l.7)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     const beA = bonus(a.characteristics.endurance);
     expect(beA).toBeGreaterThan(1);
     // Manches muettes jusqu'à l'avant-dernière, puis la manche du RANG D'INTERVALLE emporte les 10 DR.
@@ -368,10 +368,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(hasCondition(get().party.find((h) => h.id === b.id)!, COND.extenue), 'ni le perdant : ce tour ne « passe » pas').toBe(false);
   });
 
-  it('premier à 10 DR cumulés : la partie s’achève sur SON nom (l.34)', () => {
+  it('premier à 10 DR cumulés : la partie s’achève sur SON nom (NADJ 57 l.7)', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     poseManche({ [a.id]: 5, [b.id]: 0 });
     expect(get().sequence, 'la partie continue sous la cible').not.toBeNull();
     poseManche({ [a.id]: 6, [b.id]: 0 });
@@ -387,17 +387,17 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('une partie emportée en UNE manche le dit au singulier', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     poseManche({ [a.id]: 10, [b.id]: 0 });
     const res = get().tavernGames!.result!;
     expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, gagné : ${res.resultat.dr.joueur} DR cumulés contre ${res.resultat.dr.adversaire} en 1 manche`);
   });
 
   /**
-   * L'AVANTAGE DU BRAS DE FER (NADJ 16 l.34 : « Le gagnant de chaque tour gagne +1 Avantage, pouvant
+   * L'AVANTAGE DU BRAS DE FER (NADJ 57 l.7 : « Le gagnant de chaque tour gagne +1 Avantage, pouvant
    * être utilisé dans le cadre de cette partie de bras de fer, en suivant les règles normales ») : un
-   * stock qui S'ADDITIONNE (LDB 14 l.204-209), plafonné (l.195-198), +10 par pion sur la cible du Test
-   * (l.215), perdu en entier au tour perdu (l.219) et à la fin de la partie (l.219).
+   * stock qui S'ADDITIONNE (LDB 14 l.202-207), plafonné (l.193-196), +10 par pion sur la cible du Test
+   * (l.213), perdu en entier au tour perdu (l.217) et à la fin de la partie (l.217).
    */
   const adv = (id: string): number => elanDe(get().party.find((h) => h.id === id)!);
   const rangee = (id: string) => get().pendingCascade!.participants[0].participants!.find((r) => r.id === id)!;
@@ -413,31 +413,31 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     poseManche({ [x.id]: -bonus(x.characteristics.force), [y.id]: -bonus(y.characteristics.force) - 2 });
   }
 
-  it('+1 Avantage par tour gagné, CUMULÉ : trois tours gagnés d’affilée = 3 (LDB 14 l.204-209)', () => {
+  it('+1 Avantage par tour gagné, CUMULÉ : trois tours gagnés d’affilée = 3 (LDB 14 l.202-207)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     for (let i = 0; i < 3; i++) gagne(a, b);
     expect(get().sequence, 'la partie court encore').not.toBeNull();
     expect(adv(a.id)).toBe(3);
     expect(adv(b.id)).toBe(0);
   });
 
-  it('le gain s’arrête au plafond d’Avantage (LDB 14 l.195-198)', () => {
+  it('le gain s’arrête au plafond d’Avantage (LDB 14 l.193-196)', () => {
     const [a, b] = endurants();
     const plafond = plafondDElan(a);
     poserLElan(a, plafond - 1); poserLElan(b, 0);
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     gagne(a, b);
     gagne(a, b);
     expect(adv(a.id)).toBe(plafond);
   });
 
-  it('l’Avantage entre dans la CIBLE du Test de Force, +10 par pion, ligne nommée (LDB 14 l.215)', () => {
+  it('l’Avantage entre dans la CIBLE du Test de Force, +10 par pion, ligne nommée (LDB 14 l.213)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     const cibleA = rangee(a.id).target!;
     const cibleB = rangee(b.id).target!;
     gagne(a, b);
@@ -447,14 +447,14 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(rangee(b.id).target, 'le perdant n’a aucun pion').toBe(cibleB);
   });
 
-  it('le tour PERDU fait perdre TOUS ses Avantages ; le tour sans gain en fait perdre 1 (LDB 14 l.219)', () => {
-    // NADJ 16 l.34 « en suivant les règles normales » : la perte est la règle du socle, que le Test de
+  it('le tour PERDU fait perdre TOUS ses Avantages ; le tour sans gain en fait perdre 1 (LDB 14 l.217)', () => {
+    // NADJ 57 l.7 « en suivant les règles normales » : la perte est la règle du socle, que le Test de
     // Force admet en déclarant l'Avantage.
     expect(tavernParams(findTavernGameById('bras-de-fer')!).avantage).toBe(true);
     const [a, b] = endurants();
     b.characteristics.force = a.characteristics.force; // départage par la valeur nue (LDB 12 l.160) : égal
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     gagne(a, b);
     gagne(a, b);
     expect(adv(a.id)).toBe(2);
@@ -469,10 +469,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(adv(b.id)).toBe(1);
   });
 
-  it('l’Avantage de la partie revient à 0 à son dénouement (LDB 14 l.219, NADJ 16 l.34)', () => {
+  it('l’Avantage de la partie revient à 0 à son dénouement (LDB 14 l.217, NADJ 57 l.7)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     gagne(a, b);
     expect(adv(a.id)).toBe(1);
     poseManche({ [a.id]: 10, [b.id]: -3 });
@@ -485,7 +485,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
     get().ouvrirLesJeux();
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     gagne(a, b);
     expect(adv(a.id)).toBe(1);
     expect(sequenceAbandonOf(get)?.title, 'sans mise : la partie, rien d’autre').toBe('Renoncer à la partie : elle est perdue.');
@@ -498,10 +498,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(adv(a.id)).toBe(0);
   });
 
-  it('ABANDON : le résultat dit le cumul du tableau de marque, plancher 0, et les manches JOUÉES (LDB 12 l.174)', () => {
+  it('ABANDON : le résultat dit le cumul de la séquence, plancher 0, et les manches JOUÉES (LDB 12 l.174)', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     poseManche({ [a.id]: 1, [b.id]: 0 });
     poseManche({ [a.id]: -10, [b.id]: -9 });
     const cum = get().sequence!.cumuls as Record<string, number>;
@@ -515,7 +515,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('ABANDON avant toute manche jouée : le détail se réduit à l’abandon, et le journal dit le MÊME texte et l’issue', () => {
     const [a, b] = endurants();
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     get().jetRegler('cascade', 'abandon', true);
     const res = get().tavernGames!.result!;
     expect(get().journal[get().journal.length - 1]).toEqual(entreeDeJalon(res));
@@ -526,10 +526,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     const [a, b] = twoHeroes();
     for (const h of [a, b]) { h.characteristics.endurance = 15; poserLElan(h, 0); }
     banc.setState({ party: [a, b] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
     gagne(a, b);
     const heros = get().party.find((h) => h.id === a.id)!;
-    expect(hasCondition(heros, COND.extenue), 'Bonus d’Endurance 1 : Exténué à chaque tour sans vainqueur (NADJ 16 l.34)').toBe(true);
+    expect(hasCondition(heros, COND.extenue), 'Bonus d’Endurance 1 : Exténué à chaque tour sans vainqueur (NADJ 57 l.7)').toBe(true);
     expect(adv(a.id)).toBe(0);
     expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'avantage' && l.fait.cible === a.id && l.fait.total === 0 && l.fait.valeur < 0)).toBe(true);
   });
@@ -537,7 +537,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
   it('contre un HABITUÉ (sans fiche suivie) : son Avantage de camp entre dans SON jet, tenu par la même règle', () => {
     const [a] = endurants();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
     const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
     const adverse = () => jete(rangeeDe(HABITUE).result);
     expect(adverse().target, 'aucun Avantage au premier tour').toBe(valeur);
@@ -553,10 +553,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(rangeeDe(a.id).target, 'le pion du héros entre dans SA cible').toBe(cibleA + 10);
   });
 
-  it('contre un HABITUÉ : son gain est le montant DÉCLARÉ par les ops `winner`, comme celui du héros (NADJ 16 l.34)', () => {
+  it('contre un HABITUÉ : son gain est le montant DÉCLARÉ par les ops `winner`, comme celui du héros (NADJ 57 l.7)', () => {
     const [a] = endurants();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
     const seq = get().sequence!;
     const declare = { ...seq.parametres.rounds, winner: [{ op: 'gainAdvantage' as const, amount: 2 }] };
     banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, rounds: declare } } });
@@ -568,12 +568,12 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(adv(a.id), 'le héros suit la même donnée').toBe(2);
   });
 
-  it('contre un HABITUÉ, en Avantage de GROUPE : son gain de manche tombe, sa perte non (AA 11 l.12, l.42-44)', () => {
+  it('contre un HABITUÉ, en Avantage de GROUPE : son gain de manche tombe, sa perte non (AA 84 l.12, l.41-43)', () => {
     setRule('combat-aa-avantage-groupe', true);
     try {
       const [a] = endurants();
       banc.setState({ party: [a] });
-      get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
+      get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'profil', id: 'humain' } });
       const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
       const adverse = () => jete(rangeeDe(HABITUE).result);
       const camp = () => (get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire;
@@ -611,10 +611,10 @@ describe('#1279 S4 — une partie de taverne ne peut pas en écraser une autre',
   it('une seconde partie ouverte en pleine partie est REFUSÉE — la première survit intacte', () => {
     const g = banc.getState;
     const [a, b] = g().party;
-    g().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'heros', id: b.id } });
+    g().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'heros', id: b.id } });
     expect(activeSequence<{ gameId: string }>(g)?.chargeUtile.gameId, 'la première partie doit être ouverte').toBe('flechettes');
 
-    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
+    g().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { nature: 'heros', id: b.id } });
 
     expect(activeSequence<{ gameId: string }>(g)?.chargeUtile.gameId, 'la partie en cours ne doit PAS être écrasée').toBe('flechettes');
   });
@@ -622,10 +622,10 @@ describe('#1279 S4 — une partie de taverne ne peut pas en écraser une autre',
   it('une partie DÉNOUÉE rouvre la porte — le refus tient à la partie en cours, pas à un verrou', () => {
     const g = banc.getState;
     const [a, b] = g().party;
-    g().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'heros', id: b.id } });
+    g().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'heros', id: b.id } });
     banc.setState({ sequence: null, pendingCascade: null }); // dénouement : le socle vide le slot
 
-    g().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'heros', id: b.id } });
+    g().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'heros', id: b.id } });
     expect(activeSequence<{ gameId: string }>(g)?.chargeUtile.gameId).toBe('dominos');
   });
 });
@@ -656,7 +656,7 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
       const g = banc.getState;
       const [a, b] = g().party;
       creditBourse(g, banc.setState, a.id, { gold: 0, silver: 5, brass: 0 });
-      g().jouerALaTaverne(a.id, { gameId: jeu, opponent: { kind: 'heros', id: b.id }, stakeBrass: 24, tablePlayers: 2 });
+      g().jouerALaTaverne(a.id, { gameId: jeu, opponent: { nature: 'heros', id: b.id }, stakeBrass: 24, tablePlayers: 2 });
       if (!activeSequence(g)) return; // partie dénouée dans le tick : plus rien à masquer
       survivantes.push(jeu);
       expect(tavernPartieEnCours(g()), `${jeu} : le bouton « Jouer » doit disparaître`).toBe(true);
@@ -669,12 +669,12 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
 });
 
 /**
- * LA MISE DE TOUTE PARTIE (TAV 24 l.7) et L'ÉGALITÉ QUI SE REMISE (NADJ 16 l.137) : la mise va du perdant au gagnant, la
+ * LA MISE DE TOUTE PARTIE (TAV 24 l.7) et L'ÉGALITÉ QUI SE REMISE (NADJ 68 l.7) : la mise va du perdant au gagnant, la
  * salle n'ayant pas de bourse ; à l'Impératrice écarlate, l'égalité appelle une autre mise ou l'abandon.
  */
 describe('la mise d’une partie', () => {
   const MISE = 20;
-  const CONTRE_LA_SALLE = { kind: 'profil', id: 'humain' } as const;
+  const CONTRE_LA_SALLE = { nature: 'profil', id: 'humain' } as const;
   const bourse = (id: string) => toBrass(bourseOf(get().party.find((h) => h.id === id)!));
   const courante = () => { const pc = get().pendingCascade; return pc?.participants[pc.cursor]; };
   const miseDite = (etape: CascadeStep | undefined) => (etape?.stake && 'values' in etape.stake ? etape.stake.values?.mise : undefined);
@@ -724,14 +724,14 @@ describe('la mise d’une partie', () => {
   /** MUTATION : ne verser que le mouvement du challenger (`tavernNetBrass`). */
   it.each([[1, 'joueur', 100 + MISE, 100 - MISE], [-1, 'adversaire', 100 - MISE, 100 + MISE]] as const)('contre un compagnon, écart de %i DR : %s, le perdant paie le gagnant', (ecart, issue, sienne, autre) => {
     const [a, b] = attables([100, 100]);
-    defier(a, 'dominos', { kind: 'heros', id: b.id });
+    defier(a, 'dominos', { nature: 'heros', id: b.id });
     manche(ecart);
     expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual([issue, sienne, autre]);
   });
 
   it('l’abandon perd la mise engagée, au profit du compagnon', () => {
     const [a, b] = attables([100, 100]);
-    defier(a, 'dominos', { kind: 'heros', id: b.id });
+    defier(a, 'dominos', { nature: 'heros', id: b.id });
     get().jetRegler('cascade', 'abandon', true);
     expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual(['adversaire', 100 - MISE, 100 + MISE]);
   });
@@ -739,7 +739,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : exiger une mise de tout jeu (`miseMinimale`). */
   it('à mise nulle, la partie se joue pour le plaisir', () => {
     const [a, b] = attables([100, 100]);
-    defier(a, 'dominos', { kind: 'heros', id: b.id }, 0);
+    defier(a, 'dominos', { nature: 'heros', id: b.id }, 0);
     expect(enjeu()).toBe('aucune');
     manche(1);
     expect([vainqueur(), bourse(a.id), bourse(b.id)]).toEqual(['joueur', 100, 100]);
@@ -748,7 +748,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : plafonner à la seule bourse du challenger (`preparerLaPartie`). */
   it('la mise est plafonnée à la bourse du challenger, et à celle du compagnon', () => {
     const [a, b] = attables([100, 7]);
-    defier(a, 'dominos', { kind: 'heros', id: b.id }, 50);
+    defier(a, 'dominos', { nature: 'heros', id: b.id }, 50);
     expect(enjeu()).toBe(argent(7));
     banc.setState({ sequence: null, pendingCascade: null });
     defier(b, 'dominos', CONTRE_LA_SALLE, 50);
@@ -769,7 +769,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : rendre `'egalite'` du départage `remise` (`sequenceCore.ts`), ou ne pas compter la mise remise (`egaliteRemisee`). */
   it('Impératrice écarlate : l’égalité se remise, puis le gagnant empoche tout ce qui est engagé', () => {
     const [a, b] = attables([100, 100]);
-    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     manche(0);
     expect(courante()!.options!.map((o) => o.label)).toEqual([`Remettre ${argent(MISE)}`, 'Abandonner la manche']);
     pli(a, 'remise');
@@ -783,7 +783,7 @@ describe('la mise d’une partie', () => {
   /** MUTATION : lire le pli sans son joueur (`egaliteRemisee`, `actorId`). */
   it.each([['abandon', 'remise', 'adversaire', -MISE], ['remise', 'abandon', 'joueur', MISE], ['abandon', 'abandon', 'egalite', 0]] as const)('Impératrice écarlate, à l’égalité : le challenger choisit %s, son compagnon %s — %s', (mien, sien, issue, gain) => {
     const [a, b] = attables([100, 100]);
-    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     manche(0);
     pli(a, mien);
     pli(b, sien);
@@ -803,7 +803,7 @@ describe('la mise d’une partie', () => {
     const [a, b] = attables([100, 0]);
     defier(a, 'imperatrice-ecarlate', CONTRE_LA_SALLE, 0);
     expect([get().refus?.raison, get().sequence]).toEqual([{ motif: 'potSansMise', qui: nomDe(a) }, null]);
-    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     expect([get().refus?.raison, get().sequence]).toEqual([{ motif: 'potSansMise', qui: nomDe(b) }, null]);
   });
 
@@ -819,10 +819,10 @@ describe('la mise d’une partie', () => {
   });
 
   /** MUTATION : ôter `specials` de l'entrée (`tavernGames.json`). */
-  it('Impératrice écarlate : le Talent Tour des souvenirs rend le Test Facile pour son seul porteur (NADJ 16 l.139)', () => {
+  it('Impératrice écarlate : le Talent Tour des souvenirs rend le Test Facile pour son seul porteur (NADJ 68 l.9)', () => {
     const [a, b] = attables([100, 100]);
     banc.setState({ party: [{ ...a, talents: [...(a.talents ?? []), { talentId: 'tour-des-souvenirs', times: 1 }] }, b] });
-    defier(a, 'imperatrice-ecarlate', { kind: 'heros', id: b.id });
+    defier(a, 'imperatrice-ecarlate', { nature: 'heros', id: b.id });
     expect(courante()!.participants!.map((r) => r.difficulty)).toEqual(['facile', 'accessible']);
   });
 

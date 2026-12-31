@@ -2,6 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { fateSaveOptions, survivreParLeDestin } from './fortune';
+import { varierLIndice } from './talentEffects';
 import { evaluateTest, cibleDuTest } from './tests';
 import { rederivePassiveAttack } from './combat';
 import { rederiveCastSL, type SortNomme } from './magic';
@@ -27,9 +28,9 @@ const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [
     ...LIVRE_D_INCANTATION['reglesOptionnelles.json'],
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
 });
 
@@ -105,7 +106,7 @@ describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
 
 describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutation en fait (LDB 17 l.31 ; LDB 16 l.105 ; #4574)', () => {
   const heros = (restantes: number, conditions: Combatant['conditions']) =>
-    combattantDeTest({ id: 'h', kind: 'heros', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
+    combattantDeTest({ id: 'h', camp: 'groupe', fate: 2, wounds: blessuresDeBase(10, restantes), conditions });
   const survivre = (c: Combatant, enRencontre: boolean) => {
     const a: Applique = [];
     expect(survivreParLeDestin(c, { genre: 'agonie' }, null, enRencontre, a)).toBe(true);
@@ -140,5 +141,30 @@ describe('survivreParLeDestin — « Meurs un autre jour » émet chaque mutatio
   it('Inconscient déjà porté : aucun Inconscient de plus', () => {
     const c = heros(0, [{ id: COND.hemorragique, value: 1 }, { id: COND.inconscient, value: 1 }]);
     expect(survivre(c, true)).toEqual([sacrifice, sortieDHemorragie, extenue, blessureRendue, retrait]);
+  });
+});
+
+describe('varierLIndice : un Indice réduit réduit la taille de sa réserve (LDB 17 l.7 ; CRB 116 l.35)', () => {
+  const heros = (plus: Partial<Combatant> = {}) => combattantDeTest({ id: 'h', label: 'Cobaye', camp: 'groupe', items: [], fate: 3, fortune: 3, resilience: 2, resolve: 2, ...plus });
+  const reserves = (h: Combatant) => [h.fate, h.fortune, h.resilience, h.resolve];
+
+  it.each([
+    ['la Résilience emporte la Détermination pleine', 'perteDeResilience', {}, [3, 3, 1, 1], ['resilience', 'resolve']],
+    ['le Destin emporte la Chance pleine', 'fate', {}, [2, 2, 2, 2], ['fate', 'fortune']],
+    ['une réserve entamée tient dans la nouvelle taille', 'perteDeResilience', { resolve: 1 }, [3, 3, 1, 1], ['resilience']],
+    ['un Point de Chance accordé pour un temps reste', 'fate', { fortune: 4, activeEffects: [{ label: 'Don', bonus: 0, duration: { scale: 'permanent' }, grantedFortune: 1 }] }, [2, 3, 2, 2], ['fate', 'fortune']],
+    ['sans Indice à réduire, rien ne varie', 'perteDeResilience', { resilience: 0, resolve: 1 }, [3, 3, 0, 1], []],
+  ] as const)('%s', (_, indice, plus, attendu, champs) => {
+    const h = heros(plus as unknown as Partial<Combatant>);
+    const faits = varierLIndice(h, indice, -1);
+    expect(reserves(h)).toEqual(attendu);
+    expect(faits.map((f) => [f.champ, f.valeur])).toEqual(champs.map((c) => [c, -1]));
+  });
+
+  it('en 5e, le Point de Résilience retiré ôte un Point de Chance maximale, le Destin aucun', () => {
+    const h = heros({ progression: '5e', fortuneDeBase: 3 });
+    expect(varierLIndice(h, 'fate', -1).map((f) => f.champ)).toEqual(['fate']);
+    expect(varierLIndice(h, 'perteDeResilience', -1).map((f) => f.champ)).toEqual(['fortuneDeBase', 'fortune']);
+    expect([h.fate, h.fortuneDeBase, h.fortune]).toEqual([2, 2, 2]);
   });
 });

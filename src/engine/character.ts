@@ -104,13 +104,13 @@ export function augmenterLaCompetence(skills: SkillInstance[], { id, spec }: Ref
   else skills.push({ id, spec, characteristic: skillCharacteristicById(id, cat, espece), advances: adv });
 }
 
-/** « Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ » (LDB 05 l.535). */
+/** « Répartissez 40 Points d'Augmentations entre vos huit Compétences de départ » (LDB 06 l.219). */
 export const CAREER_SKILL_ADVANCES = 40;
-/** « sans dépasser plus de 10 Points alloués à une seule Compétence à ce stade » (LDB 05 l.535). */
+/** « sans dépasser plus de 10 Points alloués à une seule Compétence à ce stade » (LDB 06 l.219). */
 export const MAX_ADV_PER_SKILL = 10;
-/** « Vous pouvez sélectionner 3 Compétences auxquelles ajouter 5 Augmentations à chacune » (LDB 05 l.484). */
+/** « Vous pouvez sélectionner 3 Compétences auxquelles ajouter 5 Augmentations à chacune » (LDB 06 l.168). */
 export const SPECIES_SKILLS_PLUS5 = 3;
-/** « …et 3 Compétences auxquelles ajouter 3 Augmentations à chacune » (LDB 05 l.484). */
+/** « …et 3 Compétences auxquelles ajouter 3 Augmentations à chacune » (LDB 06 l.168). */
 export const SPECIES_SKILLS_PLUS3 = 3;
 
 /** Étapes aléatoires de la création, chacune son flux (`fluxDeCreation`). */
@@ -129,7 +129,7 @@ export function cleDOption(option: AdvancementRef): string {
 }
 
 /** L'option de chaque emplacement des Talents d'espèce, à son rang dans l'espèce : l'entrée elle-même, ou l'option
- *  choisie d'une entrée « A ou B » ; `undefined` tant qu'aucune option de `of` n'est choisie. LDB 05 l.484 */
+ *  choisie d'une entrée « A ou B » ; `undefined` tant qu'aucune option de `of` n'est choisie. LDB 06 l.168 */
 export function optionsDesTalentsDEspece(sp: SpeciesData, choix: ChoixDeCreation['speciesTalentChoices']): (AdvancementRef | undefined)[] {
   return sp.talents.map((ref, i) => {
     if (!('of' in ref)) return ref;
@@ -138,7 +138,7 @@ export function optionsDesTalentsDEspece(sp: SpeciesData, choix: ChoixDeCreation
   });
 }
 
-/** L'option d'une entrée « A ou B » `of` des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 05 l.484 */
+/** L'option d'une entrée « A ou B » `of` des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 06 l.168 */
 function optionTiree(of: readonly AdvancementRef[], adresse: AdresseDeCreation, seed: number): AdvancementRef {
   return tirerUn(of, fluxDeCreation(seed, 'talents', adresse))!;
 }
@@ -150,7 +150,7 @@ function optionTiree(of: readonly AdvancementRef[], adresse: AdresseDeCreation, 
 export interface ChoixDeCreation {
   /** Graine RACINE de la création : chaque étape aléatoire en dérive son flux (`fluxDeCreation`). */
   seed: number;
-  /** Talent de carrière ; peut être un talent d'espèce déjà possédé (LDB 05 l.535, LDB 10 l.9). Absent : tiré au dé
+  /** Talent de carrière ; peut être un talent d'espèce déjà possédé (LDB 06 l.219, LDB 10 l.9). Absent : tiré au dé
    *  parmi ceux du Niveau 1 dont le Maxi n'est pas atteint (`talentTire`), aucun pour `heroDesChoix`. */
   careerTalent?: RefDesignee;
   /** Spécialisation choisie (id) par ADRESSE d'emplacement (`adresseDeCreation`). */
@@ -160,15 +160,15 @@ export interface ChoixDeCreation {
   speciesTalentChoices?: Record<AdresseDeCreation, AdvancementRef>;
   /** Spécialisation (id) d'un Talent aléatoire tiré, par adresse de tirage (`adresseDeCreation.especeTirage`). */
   randomSpecPicks?: Record<AdresseDeCreation, string>;
-  /** Répartition des 40 Augmentations de carrière (LDB 05 l.535), par Compétence : `refKey(id, spec)`
+  /** Répartition des 40 Augmentations de carrière (LDB 06 l.219), par Compétence : `refKey(id, spec)`
    *  (`cleDeCompetence`). Défaut : `repartitionDeCarriere`. */
   skillAdvances?: Record<string, number>;
-  /** Compétences d'espèce recevant +5/+3 (LDB 05 l.484). Défaut : 3 premières / 3 suivantes. */
+  /** Compétences d'espèce recevant +5/+3 (LDB 06 l.168). Défaut : 3 premières / 3 suivantes. */
   speciesSkillAdvances?: { plus5: RefDesignee[]; plus3: RefDesignee[] };
   /** Choix des emplacements de dotation par adresse (`emplacementsDeDotation`). */
   trappingChoices?: ChoixDeDotation;
   /** Sorts et Prières que ses Talents lui donnent au choix (ids de `spells.json`), sous le quota de chaque liste
-   *  (`choixDeSorts`). LDB 10 l.715 ; ADE3 53 l.13 */
+   *  (`choixDeSorts`). LDB 10 l.711 ; ADE3 53 l.13 */
   sortsChoisis?: string[];
 }
 
@@ -189,7 +189,7 @@ function offerteALaCreation(pose: TraitPose, cat: Catalogue): boolean {
 /** Les Facultatifs de l'espèce `sp` sous son modèle (`EspeceDuModele.facultatifs`) posables sur ses Traits d'espèce
  *  (`facultatifsOfferts`) qui s'offrent à la création (`offerteALaCreation`) ; aucun quand l'espèce n'offre pas ses
  *  variantes (`offreSesVariantes`) ou que la règle `facultatifs-a-la-creation` n'est pas active. LDB 76 l.45 ;
- *  LDB 77 l.111 ; CRB 102 l.13 ; #6003 */
+ *  LDB 77 l.109 ; CRB 102 l.13 ; #6003 */
 export function variantesDeLEspece(sp: EspeceDuModele, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
   if (!sp.offreSesVariantes || !regle('facultatifs-a-la-creation', cat)) return [];
   return facultatifsOfferts(sp.facultatifs, sp.traits ?? []).filter((p) => offerteALaCreation(p, cat));
@@ -253,14 +253,14 @@ export interface CompetenceDeCarriere {
   designee: RefDesignee | null;
   /** `cleDeCompetence` de la désignée (id seul pour un joker non désigné). */
   cle: string;
-  /** Ajout d'un Talent (`grantCareerSkill`) — hors des 40 Augmentations (LDB 05 l.535). */
+  /** Ajout d'un Talent (`grantCareerSkill`) — hors des 40 Augmentations (LDB 06 l.219). */
   ajout: boolean;
   /** Spécialisation que les AUTRES emplacements du Niveau ne tiennent pas (`prisParLesAutres`). */
   libre: (spec: string) => boolean;
 }
 
-/** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1 ouverte à l'espèce de `hero` (`interditALEspece`), puis les
- *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.206) qu'aucune entrée ne tient déjà (`cle`). */
+/** Les Compétences de carrière de départ (LDB 06 l.219) : un emplacement par entrée du Niveau 1 ouverte à l'espèce de `hero` (`interditALEspece`), puis les
+ *  ajouts des Talents (LDB 10 l.70, l.741, l.887 ; LDB 11 l.206) qu'aucune entrée ne tient déjà (`cle`). */
 export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
   const refs = level?.skills ?? [];
@@ -286,7 +286,7 @@ export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero:
   return out;
 }
 
-/** Spécialisation libre pour le joker `ref` de la liste d'espèce (LDB 05 l.484) : ni une entrée fixe de
+/** Spécialisation libre pour le joker `ref` de la liste d'espèce (LDB 06 l.168) : ni une entrée fixe de
  *  la liste, ni interdite à l'espèce (`interditALEspece`), ni l'une des `autres` Compétences retenues (celle du joker lui-même exclue par l'appelant). */
 export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: RefDesignee[] = [], cat: Catalogue = catalogueDuProcessus()): (spec: string) => boolean {
   const pris = new Set(sp.skills.flatMap((a) => ('id' in a && a.choix == null ? [refKey(a.id, a.spec)] : [])));
@@ -295,12 +295,12 @@ export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: R
 }
 
 /** Barème des Augmentations de carrière de la création : points à répartir, plafond par Compétence, pas d'une
- *  Augmentation. LDB 05 l.535 ; CRB 015 l.12, l.29 */
+ *  Augmentation. LDB 06 l.219 ; CRB 015 l.12, l.29 */
 export interface BaremeDeCarriere { quota: number; plafond: number; pas: number }
-/** LDB 05 l.535 */
+/** LDB 06 l.219 */
 export const BAREME_DE_CARRIERE_LDB: BaremeDeCarriere = { quota: CAREER_SKILL_ADVANCES, plafond: MAX_ADV_PER_SKILL, pas: 1 };
 
-/** Répartition par défaut des Augmentations de carrière (LDB 05 l.535 ; AA 02 l.134 ; VDM 03 l.37) : le `quota` du
+/** Répartition par défaut des Augmentations de carrière (LDB 06 l.219 ; AA 10 l.30 ; VDM 14 l.37) : le `quota` du
  *  barème également réparti, par `pas`, sur les `CAREER_SKILLS_ADVANCED` premiers emplacements du Niveau, le reste aux
  *  premiers, `plafond` au plus. Clé : `cle`. */
 export function repartitionDeCarriere(entrees: readonly CompetenceDeCarriere[], { quota, plafond, pas }: BaremeDeCarriere = BAREME_DE_CARRIERE_LDB): Record<string, number> {
@@ -317,12 +317,12 @@ export function repartitionDeCarriere(entrees: readonly CompetenceDeCarriere[], 
   }));
 }
 
-/** Nombre de Compétences d'espèce retenues à +5 et à +3. LDB 05 l.484 ; CRB 008 l.59 */
+/** Nombre de Compétences d'espèce retenues à +5 et à +3. LDB 06 l.168 ; CRB 008 l.59 */
 export interface QuotasDEspece { plus5: number; plus3: number }
-/** LDB 05 l.484 */
+/** LDB 06 l.168 */
 export const QUOTAS_D_ESPECE_LDB: QuotasDEspece = { plus5: SPECIES_SKILLS_PLUS5, plus3: SPECIES_SKILLS_PLUS3 };
 
-/** Compétences d'espèce retenues à +5/+3 (LDB 05 l.484) : six de la liste et leurs spécialisations, que `prendre`
+/** Compétences d'espèce retenues à +5/+3 (LDB 06 l.168) : six de la liste et leurs spécialisations, que `prendre`
  *  retient ; par défaut les 3 premières / 3 suivantes, que le créateur propose au joueur. */
 export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposition, quotas: QuotasDEspece = QUOTAS_D_ESPECE_LDB, cat: Catalogue = catalogueDuProcessus()): { plus5: RefDesignee[]; plus3: RefDesignee[] } {
   const reste = sp.skills.filter((a): a is Extract<typeof a, { id: string }> => 'id' in a);
@@ -335,7 +335,7 @@ export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposi
 }
 
 /** Un Talent d'espèce résolu. `acquis` : son utilisation est choisie, ou il n'en a aucune à choisir ; sinon `ref` va sans
- *  spécialisation. `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse (`adresseDeCreation.especeTirage`), sa table et
+ *  spécialisation. `tirage` pour un Talent tiré (LDB 06 l.168) : son adresse (`adresseDeCreation.especeTirage`), sa table et
  *  son dé, son rang de relance effectif et le jet qui l'a tiré, `doublon` si sa rangée est déjà possédée par les Talents
  *  résolus avant lui (à la spécialisation que la table fixe, CRB 021 l.13, l.514 ; sinon toutes utilisations confondues,
  *  LDB 10 l.17), et les utilisations au choix (vide quand la table fixe la spécialisation, CRB 006 l.35, l.39). */
@@ -358,7 +358,7 @@ interface SourceDesTalentsDEspece {
 }
 
 /**
- * SEUL parcours des Talents d'espèce (LDB 05 l.484), sans dé : une entrée « A ou B » (`pick`) → l'option retenue
+ * SEUL parcours des Talents d'espèce (LDB 06 l.168), sans dé : une entrée « A ou B » (`pick`) → l'option retenue
  * (`speciesTalentChoices`, par adresse ; absente : aucun Talent ; hors de ses options : refusée) ; un Talent fixe tel
  * quel ; `{pick, table}` → tirages sur la table désignée, y compris comme option d'un choix, chacun au jet tombé de
  * `source`. Le rang `r` d'un tirage ne compte que si le rang `r - 1` est un doublon ; une relance imposée ne l'est que si
@@ -400,7 +400,7 @@ export function resolveSpeciesTalentsDetail(
   optionsDesTalentsDEspece(sp, choix.speciesTalentChoices).forEach((option, i) => {
     const adresse = adresseDeCreation.especeTalent(i);
     const demandee = choix.speciesTalentChoices?.[adresse];
-    if (demandee != null && option == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 05 l.484).`);
+    if (demandee != null && option == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 06 l.168).`);
     if (option == null) return;
     if ('table' in option) for (let j = 0; j < option.pick; j++) auTirage(option.table, adresseDeCreation.especeTirage(i, j));
     else if ('id' in option) talents.push(option.choix == null ? { ref: designer('talent', option, undefined, undefined, undefined, cat), acquis: true } : aLUtilisation(option.id, adresse, poolDuJoker('talent', option, cat), choix.specChoices?.[adresse]));
@@ -422,7 +422,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
    *  appliqué aux attributs de départ via appliquerLesOpsDeNaissance. Absent = pas de signe. */
   starId?: string;
   /** Les 5 Augmentations gratuites réparties sur les 3 Caractéristiques de carrière
-   * (LDB 05 l.459). Défaut : 2/2/1 sur les 3 Caractéristiques du Niveau 1. */
+   * (LDB 06 l.143). Défaut : 2/2/1 sur les 3 Caractéristiques du Niveau 1. */
   charAdvancesAlloc?: Partial<Record<CharKey, number>>;
   /** Répartition des points supplémentaires Destin/Résilience. */
   fateSplit?: { fate: number; resilience: number };
@@ -439,7 +439,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
    *  se pose au héros assemblé (`appliquerLesOptions`). */
   options?: readonly PriseDOption[];
   /** Les points donnés à une Compétence désignée : ceux des Carrières vécues avant celle du héros, ceux d'un Talent tiré abandonné.
-   *  HEPG 20 l.9 ; VDM 03 l.598 */
+   *  HEPG 20 l.9 ; VDM 20 l.18 */
   augmentationsDonnees?: readonly { ref: RefDesignee; n: number }[];
   /** Dotations du Niveau suivant acquises à la création, par rang dans la liste du Niveau, chacune cochée. CRB 013 l.11-15 */
   dotationsDuNiveauSuivant?: readonly number[];
@@ -457,28 +457,28 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   idNeuf: FabriqueDId;
 }
 
-/** Base de la colonne Humain du Tableau des Attributs. LDB 05 l.351-369 */
+/** Base de la colonne Humain du Tableau des Attributs. LDB 06 l.35-53 */
 export const BASE_HUMAINE = 20;
 
 /** Base d'espèce d'une Caractéristique : sa colonne du Tableau des Attributs, ou la part fixe de la variation que
- *  l'espèce imprime ; `null` : l'espèce n'a pas cette Caractéristique. LDB 05 l.351-369 ; LDB 77 l.109 ; ADE3 68 l.14-31 */
+ *  l'espèce imprime ; `null` : l'espèce n'a pas cette Caractéristique. LDB 06 l.35-53 ; LDB 77 l.107 ; ADE3 68 l.14-31 */
 export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): number | null {
   const base = sp.baseChar[k];
   return typeof base === 'object' && base !== null ? base.fixe : base;
 }
 
-/** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.109 */
+/** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.107 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
 /** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : celle du profil que la base
- *  retranche de 10 (`variationAleatoire`). Une variation que l'espèce imprime vaut pour toute édition. LDB 05 l.337 ;
- *  LDB 77 l.109, l.111 ; CRB 014 l.5 ; CRB 102 l.19 ; ADE3 68 l.14-31 */
+ *  retranche de 10 (`variationAleatoire`). Une variation que l'espèce imprime vaut pour toute édition. LDB 06 l.21 ;
+ *  LDB 77 l.107, l.109 ; CRB 014 l.5 ; CRB 102 l.19 ; ADE3 68 l.14-31 */
 export function variationDEspece(base: number | VariationDeCaracteristique, edition: CleDeProgression): VariationDeCaracteristique {
   return typeof base === 'object' ? base : variationAleatoire(base + 10, edition);
 }
 
 /** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`), `lancer`
- *  rendant le total du dé de chacune ; une Caractéristique inexistante vaut 0, sans jet. LDB 05 l.337 ; LDB 77 l.109 */
+ *  rendant le total du dé de chacune ; une Caractéristique inexistante vaut 0, sans jet. LDB 06 l.21 ; LDB 77 l.107 */
 export function rollCharacteristics(sp: SpeciesData, lancer: (de: DiceSpec, k: CharKey) => number, edition: CleDeProgression): Characteristics {
   const chars = {} as Characteristics;
   for (const k of CHAR_KEYS) {
@@ -503,7 +503,7 @@ function completerCompetenceDEspece(sp: SpeciesData, r: RefDesignee, autres: Ref
 const fluxDuNiveau = (seed: number, niveau: number, quoi: string): RNG => fluxDeCreation(seed, 'niveaux', niveau, quoi);
 
 /** Désigne l'emplacement du Niveau `niveau` que tient le Talent de carrière `ref` de `hero`, ou refuse un Talent qu'aucun
- *  emplacement libre du Niveau ne couvre. LDB 05 l.535 ; LDB 10 l.17 */
+ *  emplacement libre du Niveau ne couvre. LDB 06 l.219 ; LDB 10 l.17 */
 function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: readonly NiveauDeCarriere[], niveau: number, { id: talentId, spec }: RefDesignee, cat: Catalogue): void {
   const tSlots = talentSlots(levels, niveau, cat);
   const all = [...skillSlots(levels, niveau, cat), ...tSlots];
@@ -512,7 +512,7 @@ function designerLeTalentDeCarriere(hero: Combatant, careerId: string, levels: r
   switch (statutOuRefus(tSlots, designations, talentId, spec, all, cat)) {
     case 'free': designateSlot(hero, careerId, freeSlotFor(tSlots, designations, talentId, spec, all, cat)!, talentId, spec, all, cat); break;
     case 'explicit': case 'designated': break;
-    case 'absent': throw refus(`absent du Niveau ${niveau} de « ${careerId} » (LDB 05 l.535).`);
+    case 'absent': throw refus(`absent du Niveau ${niveau} de « ${careerId} » (LDB 06 l.219).`);
     case 'sansSpec': throw refus(`l'emplacement « (Au choix) » du Niveau ${niveau} de « ${careerId} » exige une spécialisation (LDB 10 l.17).`);
     case 'nonCouvert': throw refus(`aucun emplacement libre du Niveau ${niveau} de « ${careerId} » ne couvre cette spécialisation.`);
   }
@@ -595,7 +595,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   if (!espece) throw new Error(`Espèce inconnue : ${speciesId}`);
   const levels = ligneDuHeros({ species: speciesId }, opts.careerId, cat);
 
-  // Tirées sous l'édition du héros (rang 0 : sans relance, LDB 05 l.341), ou saisies.
+  // Tirées sous l'édition du héros (rang 0 : sans relance, LDB 06 l.25), ou saisies.
   const fluxDesCaracteristiques = fluxDeCreation(opts.seed, 'caracteristiques', 0);
   const characteristics = rollCharacteristics(espece, (de) => rollDice(de, fluxDesCaracteristiques), cleDeProgression(opts));
   if (manualChars) for (const k of CHAR_KEYS) if (manualChars[k] != null) characteristics[k] = manualChars[k]!;
@@ -605,7 +605,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     const adresse = adresseDeCreation.especeTalent(i);
     if ('of' in ref) speciesTalentChoices[adresse] ??= optionTiree(ref.of, adresse, opts.seed);
   });
-  // Un tirage gardé, sans relance : son jet, puis son utilisation, au flux de son adresse. LDB 05 l.484
+  // Un tirage gardé, sans relance : son jet, puis son utilisation, au flux de son adresse. LDB 06 l.168
   const fluxDuTirage = new Map<AdresseDeCreation, RNG>();
   const { talents: speciesTalents } = resolveSpeciesTalentsDetail(espece, { ...opts, speciesTalentChoices }, {
     jetTombe: (adresse, rang, de) => {
@@ -645,7 +645,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
 }
 
 /** Les octrois de naissance d'un héros : son signe astral `starId`, puis la rangée choisie de chaque option prise, chacun ses
- *  ops et l'adresse de leurs emplacements. ADE II 03 l.38 ; HEPG 19 l.23 */
+ *  ops et l'adresse de leurs emplacements. ADE II 18 l.11 ; HEPG 19 l.23 */
 export const octroisDeNaissance = (starId: string | undefined, options: readonly PriseDOption[], cat: Catalogue): { ops: readonly GameOp[]; adresse: (k: number) => AdresseDeCreation }[] => [
   { ops: entreeDe('stars', starId, cat)?.ops ?? [], adresse: adresseDeCreation.signe },
   ...options.map(({ option, rangee }) => ({ ops: rangee.ops ?? [], adresse: (k: number) => adresseDeCreation.option(option.id, k) })),
@@ -668,19 +668,19 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   for (const n of [1, niveau]) if (!levels.some((l) => l.niveau === n)) throw new Error(`Niveau ${n} absent de la carrière « ${opts.careerId} » (LDB 07 l.137).`);
   const chars = { ...opts.characteristics };
 
-  // 3b) 5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459).
+  // 3b) 5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 06 l.143).
   const caracs = caracteristiquesDeLEspece(sp);
   const careerCharKeys: CharKey[] = (level?.characteristics ?? []).filter((k) => caracs.includes(k));
   const alloc: Partial<Record<CharKey, number>> = opts.charAdvancesAlloc ?? autoCharAlloc(careerCharKeys);
   const charAdvances: Partial<Record<CharKey, number>> = {};
   for (const [k, n] of Object.entries(alloc) as [CharKey, number][]) {
     if (!n) continue;
-    if (!caracs.includes(k)) throw new Error(`Augmentation de « ${k} » : l'espèce « ${sp.id} » n'a pas cette Caractéristique (LDB 77 l.109).`);
+    if (!caracs.includes(k)) throw new Error(`Augmentation de « ${k} » : l'espèce « ${sp.id} » n'a pas cette Caractéristique (LDB 77 l.107).`);
     charAdvances[k] = n;
-    chars[k] += n; // l'Augmentation s'ajoute à la valeur initiale (LDB 05 l.463)
+    chars[k] += n; // l'Augmentation s'ajoute à la valeur initiale (LDB 06 l.147)
   }
 
-  // 4a) Talents : Talents d'espèce + 1 Talent de carrière (LDB 05 l.535, LDB 10 l.9, Maxi respecté).
+  // 4a) Talents : Talents d'espèce + 1 Talent de carrière (LDB 06 l.219, LDB 10 l.9, Maxi respecté).
   const acquis: PorteurDeTalents = { characteristics: chars, species: sp.id, talents: [] };
   const addTalentRef = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
@@ -690,19 +690,19 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   const chosenTalent = opts.careerTalent ?? source?.talentDeCarriere(acquis);
   if (chosenTalent) addTalentRef(chosenTalent);
 
-  // Signe astral (ADE II 3), options de création (HEPG 19, HEPG 20) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
+  // Signe astral (ADE II 18), options de création (HEPG 19, HEPG 20) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
   // AVANT heroSoFar (careerSkillAdditions voit un « Maître artisan » du signe) et avant les effets
   // d'acquisition des Talents.
   for (const { ops, adresse: adresseDe } of octroisDeNaissance(opts.starId, opts.options ?? [], cat)) appliquerLesOpsDeNaissance(ops, chars, caracs, (ref, k) => {
     const adresse = adresseDe(k);
-    if (!source && ref.choix != null && !specChoices[adresse]) return; // ADE II 03 l.53 ; LDB 09 l.40 ; LDB 10 l.17
+    if (!source && ref.choix != null && !specChoices[adresse]) return; // ADE II 18 l.26 ; LDB 09 l.40 ; LDB 10 l.17
     addTalentRef(designer('talent', ref, specChoices[adresse], undefined, source?.prendre('specialisations', adresse), cat));
   });
 
   const talents: TalentInstance[] = acquis.talents ?? [];
 
   // 4b) Compétences de carrière : 40 Augmentations (`repartitionDeCarriere` par défaut), UNE part par
-  // Compétence (LDB 05 l.535) ; un ajout de Talent est acquis sans Augmentation.
+  // Compétence (LDB 06 l.219) ; un ajout de Talent est acquis sans Augmentation.
   const skills: SkillInstance[] = [];
   const heroSoFar: Combatant = { characteristics: chars, charAdvances, species: sp.id, talents, skills } as Combatant;
   const addSkill = (ref: RefDesignee, adv: number) => augmenterLaCompetence(skills, ref, adv, cat, sp.id);
@@ -719,7 +719,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     if (adv > 0) allouees.push({ adresse: c.adresse, designee });
   }
 
-  // 4c) Compétences d'espèce (LDB 05 l.484) : 3 à +5, 3 à +3 ; cumul si même (id, spec) qu'une
+  // 4c) Compétences d'espèce (LDB 06 l.168) : 3 à +5, 3 à +3 ; cumul si même (id, spec) qu'une
   // Compétence de carrière, Compétence séparée sinon.
   const espece = opts.speciesSkillAdvances ?? (source ? speciesSkillDefaults(sp, source.prendre('competences-espece'), undefined, cat) : { plus5: [], plus3: [] });
   const retenues = [...espece.plus5, ...espece.plus3];
@@ -729,7 +729,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     if (!designee) return;
     retenues[i] = designee;
     const cle = refKey(designee.id, designee.spec);
-    if (tenues.has(cle)) throw new Error(`Compétence d'espèce « ${cle} » : déjà retenue par un autre emplacement de la liste de « ${sp.id} » (LDB 05 l.484).`);
+    if (tenues.has(cle)) throw new Error(`Compétence d'espèce « ${cle} » : déjà retenue par un autre emplacement de la liste de « ${sp.id} » (LDB 06 l.168).`);
     tenues.add(cle);
     addSkill(designee, i < espece.plus5.length ? 5 : 3);
   });
@@ -751,19 +751,19 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     const slot = slotsDuNiveau[i];
     if (!slot?.needsChoice) continue;
     const designation = designateSlot(heroSoFar, opts.careerId, slot, designee.id, designee.spec, sSlots, cat);
-    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason.motif} (LDB 05 l.535).`);
+    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason.motif} (LDB 06 l.219).`);
   }
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent, cat);
 
   source?.franchir(heroSoFar);
 
-  // LDB 10 l.715 ; ADE3 53 l.13 ; LRCC 23 l.37
+  // LDB 10 l.711 ; ADE3 53 l.13 ; LRCC 23 l.37
   const sortsChoisis = opts.sortsChoisis ?? [];
   const ouverts = choixDeSorts(heroSoFar, [], cat).flatMap((l) => l.offerts);
   const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
-  if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.715 ; LRCC 23 l.37).`);
+  if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.711 ; LRCC 23 l.37).`);
 
-  // 5) Possessions de Classe et de carrière (LDB 05 l.552, l.572), nées à la Taille du héros (ADE II 02 l.748 ; #4091).
+  // 5) Possessions de Classe et de carrière (LDB 06 l.236, l.256), nées à la Taille du héros (ADE II 12 l.106 ; #4091).
   const porteur = { species: sp.id, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], opts.variante, cat), talents: heroSoFar.talents };
   const { items, mentions } = doterLePorteur(opts.dotations, opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
   for (const item of items) {
@@ -789,7 +789,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     choixDeDotation: opts.choixDeDotation,
     reserves,
     spells: sortsRetenus(heroSoFar, sortsChoisis, cat),
-    // Les 5 Augmentations gratuites de la création (LDB 05 l.459) sont comptées dans charAdvances ; les PX
+    // Les 5 Augmentations gratuites de la création (LDB 06 l.143) sont comptées dans charAdvances ; les PX
     // bonus des choix aléatoires (LDB 04/05) restent à dépenser.
     xp: opts.xpBonus ?? 0,
     details: opts.details,
@@ -801,7 +801,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   return hero;
 }
 
-/** Les réserves de départ d'un héros, par champ du héros. LDB 05 l.426 ; CRB 006 l.27 */
+/** Les réserves de départ d'un héros, par champ du héros. LDB 06 l.110 ; CRB 006 l.27 */
 export interface ReservesDeDepart { fate: number; resilience?: number; fortuneDeBase?: number }
 
 /** Un héros aux valeurs DÉJÀ résolues — ni tirage ni choix par adresse : l'entrée d'`assemblerLeHeros`. */
@@ -814,7 +814,7 @@ export interface HerosResolu {
   careerHistory: Record<string, number>;
   id: string;
   label: string;
-  /** Valeurs stockées : Augmentations comprises, sans les `charMod` des Talents (passifs). LDB 05 l.463 */
+  /** Valeurs stockées : Augmentations comprises, sans les `charMod` des Talents (passifs). LDB 06 l.147 */
   characteristics: Characteristics;
   charAdvances: Partial<Record<CharKey, number>>;
   talents: TalentInstance[];
@@ -849,7 +849,7 @@ export function tailleDuHeros(talents: readonly { talentId: string }[], variante
  *  de mutation à tirer est refusée. #6127 */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
-  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.748) : résolu et posé sur `Combatant.traits` (MÊME résolution
+  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 12 l.106) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const refusDuDe = (): never => { throw new Error(`Héros « ${r.id} » : une fourchette ou une Cible de mutation resterait à tirer.`); };
@@ -870,7 +870,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: r.id,
     label: r.label,
-    kind: 'heros',
+    camp: 'groupe',
     species: sp.id,
     career: r.career,
     groups: groupsFor({ speciesId: sp.id }, cat), // Groupes déclarés par l'espèce ; carrière, classe, culte et Traits lus en direct (`groupesDe`). LDB 21
@@ -904,7 +904,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };
 
-  // Blessures du profil (LDB 05 l.1000), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
+  // Blessures du profil (LDB 06 l.682), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
   // Chance et Détermination.
   const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
   appliquerAcquisitions(hero, cat);

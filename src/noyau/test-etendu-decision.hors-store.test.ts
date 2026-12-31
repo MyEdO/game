@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
 
 const get = () => banc.getState();
 const heros = (numero: number, crocheteur = false) => combattantDeTest({
-  id: `h-${numero}`, label: `H${numero}`, kind: 'heros', characteristics: { force: 30 + 5 * numero },
+  id: `h-${numero}`, label: `H${numero}`, camp: 'groupe', characteristics: { force: 30 + 5 * numero },
   skills: crocheteur ? [{ id: 'crochetage', characteristic: 'dexterite', advances: 5 }] : [],
 });
 const etendu = (over: Partial<TestEtendu> = {}): TestEtendu =>

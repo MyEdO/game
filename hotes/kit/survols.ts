@@ -199,7 +199,10 @@ export function installerLesSurvols({ table, vie }: { table?: LecteurDeTable; vi
   let doigt = false;
   for (const type of ['pointerdown', 'pointermove'] as const) document.addEventListener(type, (ev) => { doigt = ev.pointerType === 'touch'; }, { capture: true, signal: vie });
   document.addEventListener('mouseover', (ev) => { if (!doigt) montrer(survols, ev.target); }, { signal: vie });
-  document.addEventListener('focusin', (ev) => montrer(survols, ev.target), { signal: vie });
+  let parcourt = false;
+  document.addEventListener('keydown', (ev) => { parcourt = ev.key === 'Tab' || ev.key.startsWith('Arrow'); }, { capture: true, signal: vie });
+  document.addEventListener('pointerdown', () => { parcourt = false; }, { capture: true, signal: vie });
+  document.addEventListener('focusin', (ev) => { if (parcourt) montrer(survols, ev.target); }, { signal: vie });
   document.addEventListener('scroll', () => {
     const { porteur, ou } = survols.montre ?? {}, la = porteur?.getBoundingClientRect();
     if (la?.x !== ou?.x || la?.y !== ou?.y) cacherLesSurvols();

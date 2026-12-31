@@ -34,7 +34,7 @@ const actor = (o: { id: string; camp: Camp; talents?: { id: string; spec?: strin
 /** Le lanceur : héros, donc camp `party` (`campOf`, `src/engine/relations.ts`). */
 const CASTER = actor({ id: 'lanceur', camp: 'groupe' });
 const ALLY = actor({ id: 'allie', camp: 'groupe' });
-const FOE = actor({ id: 'ennemi', camp: 'hostile' });
+const FOE = actor({ id: 'ennemi', camp: 'ennemis' });
 const NEUTRAL = actor({ id: 'neutre', camp: 'neutre' });
 
 /** Le candidat entre-t-il en zone ? — MÊME appel que `castCommitZone` : `target` = le candidat. */
@@ -51,13 +51,13 @@ const verdict = (affects: Condition | undefined) => ({
 
 /** ZdE dont la source réserve le ciblage aux ALLIÉS du lanceur, lanceur EXCLU (`soi` ≠ `allie`). */
 const ALLIES_SEULS = [
-  'prouesses-martiales', // AA 06 l.541-543
-  'obstination-du-boeuf', // VDM 11 l.386
-  'regiment-monstrueux-de-merciw', // VDM 11 l.418
-  'coeurs-ardents', // LDB 48 l.229
-  'en-bon-ordre', // AA 06 l.501-507
-  'en-terrain-dangereux', // AA 06 l.513-519
-  'distorsion-temporelle', // VDM 04 l.349
+  'prouesses-martiales', // AA 40 l.79
+  'obstination-du-boeuf', // VDM 69 l.148
+  'regiment-monstrueux-de-merciw', // VDM 69 l.180
+  'coeurs-ardents', // LDB 48 l.227
+  'en-bon-ordre', // AA 40 l.39-45
+  'en-terrain-dangereux', // AA 40 l.51-57
+  'distorsion-temporelle', // VDM 27 l.98
   'courage-du-loup', // PDTC 35 l.19
 ];
 
@@ -69,9 +69,9 @@ const ADVERSAIRES_SEULS = [
 
 /** ZdE dont la source réserve le ciblage au lanceur ET à ses alliés. */
 const SOI_ET_ALLIES = [
-  'les-lunes-du-chasseur', // VDM 11 l.351
+  'les-lunes-du-chasseur', // VDM 69 l.113
   'fantasmagorie', // PDTC 27 l.220
-  'festin-des-damnes', // ADE II 02 l.805
+  'festin-des-damnes', // ADE II 13 l.52
 ];
 
 describe("`affects` — ZdE réservées aux ALLIÉS du lanceur", () => {
@@ -120,7 +120,7 @@ describe("`affects` — les formes que le verbatim rend PARTICULIÈRES", () => {
   it("waaagh : « all Orcs, Goblins, and Related Creatures within range — not just allies » (TT 11 l.438)", () => {
     const area = areaOf('waaagh');
     const orc = (camp: Camp): ActorView => ({ ...actor({ id: 'orc', camp }), groups: ['orcs'] });
-    expect([retient(area.affects, orc('groupe')), retient(area.affects, orc('hostile')), retient(area.affects, ALLY)]).toEqual([true, true, false]);
+    expect([retient(area.affects, orc('groupe')), retient(area.affects, orc('ennemis')), retient(area.affects, ALLY)]).toEqual([true, true, false]);
   });
 
   it("regiment-monstrueux-de-merciw : « Ce Sort ne vous affecte pas » garde son `excludesCaster`", () => {

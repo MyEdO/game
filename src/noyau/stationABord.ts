@@ -22,7 +22,8 @@ import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
-import { pointeurDeplace, type BattleState, type Jeu } from './etat';
+import type { BattleState, Jeu } from './etat';
+import { rentrerDansLOrdre } from './combat/tour';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
@@ -35,7 +36,7 @@ import {
   poserLAltitude,
 } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
+import { mountMovement, nearestFreeFoot, sansTourPropre, sautVers } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -77,12 +78,12 @@ export function stationsAPrendre(battle: Pick<BattleState, 'combatants'>, scene:
 /** Le Test qu'exige une place, sa règle, et la hauteur en mètres dont tombe qui le manque ; à 0, il reste où il était. */
 interface Saut { regle: RegleATest; test: TestNomme; chute: number }
 
-/** Le saut `cle` vers un véhicule en marche ou hors de lui. EDOC 07 l.326-330 */
+/** Le saut `cle` vers un véhicule en marche ou hors de lui. EDOC 047 l.17-21 */
 export const sautEnMarche = (cle: TestDe<'sauter-en-marche'>, cat: Catalogue): Saut =>
   ({ regle: 'sauter-en-marche', test: testDeRegle('sauter-en-marche', cle, cat), chute: garanti(entreeDe('regles', 'sauter-en-marche', cat)?.chuteDuSautManque, 'sauter-en-marche', 'chute du saut manqué') });
 
 /** Le Test que `c` passe pour gagner le bord de `vehicule`, aucun depuis ce bord : grimper sur l'engin d'un adversaire, en marche au
- *  Round où il avance (`maison`) ; sauter sur un véhicule attelé en marche (`sautVers`). EDOC 07 l.328-330 ; EW 19 l.13, l.116 */
+ *  Round où il avance (`maison`) ; sauter sur un véhicule attelé en marche (`sautVers`). EDOC 047 l.19-21 ; EW 19 l.13, l.116 */
 function sautVersLeBord(battle: BattleState, c: Combatant, vehicule: Combatant, cat: Catalogue): Saut | undefined {
   if (vehicule.crewIds?.includes(c.id)) return undefined;
   if (ficheDeLaCoque(vehicule, cat)?.marche && effectivelyHostile(vehicule, c))
@@ -170,12 +171,7 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
   poserLAltitude(combatants, c, 0);
-  if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) {
-    const actif = battle.order[battle.turn];
-    if (battle.baseOrder) battle.baseOrder = insertByInitiative(battle.baseOrder, combatants, c.id);
-    battle.order = insertByInitiative(battle.order, combatants, c.id);
-    if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
-  }
+  if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) rentrerDansLOrdre(battle, c.id, ctx.catalogue);
   return accorderLaStation(combatants, c, ctx);
 }
 
@@ -246,7 +242,7 @@ export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant,
   return a;
 }
 
-/** Tout véhicule sans ponts hors de combat fait descendre ses occupants. LDB 14 l.182 ; #7491 */
+/** Tout véhicule sans ponts hors de combat fait descendre ses occupants. LDB 14 l.180 ; #7491 */
 export function evacuerLesVehicules(battle: BattleState, scene: Scene, ctx: CtxDeStation): Applique {
   return battle.combatants.flatMap((c) => {
     const vehicule = vehiculeDeBord(battle.combatants, c, ctx.catalogue);

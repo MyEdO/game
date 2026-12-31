@@ -1,5 +1,5 @@
-/** Une Compétence prise à la création à la place d'un Talent tiré, par les gestes de la page des Talents. VDM 03 l.522,
- *  l.600-611 ; #7842 */
+/** Une Compétence prise à la création à la place d'un Talent tiré, par les gestes de la page des Talents. VDM 19 l.59,
+ *  VDM 20 l.20-31 ; #7842 */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { t } from '../../i18n';
@@ -99,7 +99,7 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     expect(avecLeJetDuTalent(cede, autre, 1).talentsAbandonnes).toEqual({ [DON]: { adresse: cedee, rang: 0 } });
   });
 
-  it('des points d’Augure ferment l’échange, et un échange tenu refuse les points d’Augure (VDM 03 l.522)', () => {
+  it('des points d’Augure ferment l’échange, et un échange tenu refuse les points d’Augure (VDM 19 l.59)', () => {
     const augure = (d: CreatorDraft): CreatorDraft => ({ ...d, speciesPlus5: [{ id: 'augure' }, ...d.speciesPlus5.slice(1)] });
     const d = brouillonAuxJets(tire(cat), 'presentation', cat);
     const incompatible = { motif: 'incompatible', avec: { type: 'skill', id: 'augure' } };
@@ -110,7 +110,7 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
   });
 });
 
-describe('les tirages voisins d’un Talent cédé, création 4e (LDB 05 l.484)', () => {
+describe('les tirages voisins d’un Talent cédé, création 4e (LDB 06 l.168)', () => {
   const cat = CAT_4E;
   it('le double d’un Talent cédé n’est plus déjà possédé et n’offre plus sa relance ; il reste acquis', () => {
     const d = tire(cat, { rangs: [0, 0, 1, 2, 3] });
@@ -165,7 +165,7 @@ describe('les tirages voisins d’un Talent cédé, création 4e (LDB 05 l.484)'
     expect([heros.talents.some((x) => x.talentId === dansLOption.id), heros.skills.some((x) => x.id === DON)]).toEqual([true, false]);
   });
 
-  it('un Talent tiré deux fois au-delà de son Maxi ne se cède pas, ni le double ni l’original ; un autre se cède (LDB 10 l.18 ; VDM 03 l.598)', () => {
+  it('un Talent tiré deux fois au-delà de son Maxi ne se cède pas, ni le double ni l’original ; un autre se cède (LDB 10 l.18 ; VDM 20 l.18)', () => {
     let d = withCareer(withSpecies(newDraft(3, cat), HUMAIN), 'erudit');
     const [e] = speciesTalentChoiceEntries(d, cat);
     d = { ...d, speciesTalentChoices: { [e.adresse]: e.options[0] } };

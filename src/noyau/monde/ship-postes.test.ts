@@ -5,7 +5,7 @@ import { isUnarmed } from '../../engine/items/arme';
 import type { Combatant } from '../../engine/types';
 
 /**
- * PLACEMENT DES PIÈCES D'ARTILLERIE (MDG 12 l.430-437 / VO « Boats and Boatbuilding » l.312-319).
+ * PLACEMENT DES PIÈCES D'ARTILLERIE (MDG 57 l.63-70 / VO « Boats and Boatbuilding » l.312-319).
  * Pas de slots fixes : placement LIBRE, limité par le POIDS (Enc) des pièces sur un bord vs la Contenance.
  * >25 % de la Contenance sur un bord → −1 M/Man et −1 DR aux Tests de Navigation ; >50 % → −2. La VO précise
  * « one facing » (et non « côté ») → on teste les QUATRE facings (proue/poupe/bâbord/tribord). Seuil STRICT,
@@ -47,9 +47,9 @@ describe('placementPenalty — déséquilibre du poids des pièces par bord vs C
 
 describe('servingCrewPresent — servants APTES tenant le poste du chef (sous-effectif d’une Arme d’équipe)', () => {
   const sailor = (id: string, alive = true): Combatant =>
-    ({ id, name: id, kind: 'pnj', conditions: [], weapons: [], dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
+    ({ id, name: id, camp: 'neutre', conditions: [], weapons: [], dead: !alive, wounds: { current: alive ? 5 : 0, max: 5 } }) as unknown as Combatant;
   const chef = (crewIds: string[]): Combatant =>
-    ({ id: 'chef', name: 'Chef', kind: 'heros', conditions: [], weapons: [], wounds: { current: 5, max: 5 },
+    ({ id: 'chef', name: 'Chef', camp: 'groupe', conditions: [], weapons: [], wounds: { current: 5, max: 5 },
       mannedPoste: { item: {}, side: 'tribord', crewIds } }) as unknown as Combatant;
 
   it('compte le chef + les servants vivants/conscients', () => {
@@ -71,7 +71,7 @@ describe('servingCrewPresent — servants APTES tenant le poste du chef (sous-ef
 // « Quitter la pièce » : l'arme du poste quitte les mains (`engine/items.lacherLArme`) ; repli `LDB 62 l.28`.
 describe('leaveChef — le chef de statbloc qui ne tenait que la pièce', () => {
   it('ne tient plus la pièce, et tient les Mains nues', () => {
-    const chef = { id: 'chef', label: 'Chef', kind: 'ennemi', conditions: [], weapons: [], items: [], wounds: { current: 5, max: 5 } } as unknown as Combatant;
+    const chef = { id: 'chef', label: 'Chef', camp: 'ennemis', conditions: [], weapons: [], items: [], wounds: { current: 5, max: 5 } } as unknown as Combatant;
     const poste = hydratePoste({ engin: { id: 'canon-a-repetition' } } as never, 'poste-de-test');
     poste.crewIds = ['chef'];
     serveChef(chef, poste);

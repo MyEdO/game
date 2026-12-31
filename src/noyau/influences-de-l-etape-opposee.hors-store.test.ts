@@ -2,7 +2,7 @@
  * Les influences ouvertes après le dé d'une étape OPPOSÉE de la cascade (Au contact, Distraire), aux cœurs 4e et 5e :
  * au 4e, la Chance suit le jet propre, la Résilience la perte de l'opposition (`RollInfluenceView`) ; au 5e, la seule
  * relance de Fortune. LDB 12 l.13, l.160 ; LDB 17 l.23, l.24, l.68 ; LDB 19 l.17 ; CRB 024 l.83 ; CRB 025 l.7-11,
- * l.32 ; LDB 62 l.176 ; LDB 10 l.364
+ * l.32 ; LDB 62 l.174 ; LDB 10 l.362
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -33,7 +33,7 @@ function duel(coeur: '4e' | '5e'): void {
   const composition = { regles: { 'combat-longueur-arme': true }, ...(coeur === '5e' ? { coeur: JEU_DE_TEST_5E.composition.coeur } : {}) };
   banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'talents.json': [DISTRAIRE] } as never, composition) });
   const profil = { 'capacite-de-combat': 40, agilite: 40, 'force-mentale': 40, initiative: 40 };
-  const H = combattantDeTest({ id: 'h', kind: 'heros', characteristics: profil, pos: { x: 2, y: 2 }, weapons: [LONGUE], skills: [...COMPETENCES], talents: [{ talentId: TALENT, times: 1 }] as never, fortune: 2, resilience: 2 });
+  const H = combattantDeTest({ id: 'h', camp: 'groupe', characteristics: profil, pos: { x: 2, y: 2 }, weapons: [LONGUE], skills: [...COMPETENCES], talents: [{ talentId: TALENT, times: 1 }] as never, fortune: 2, resilience: 2 });
   const E = combattantDeTest({ id: 'e', characteristics: profil, pos: { x: 3, y: 2 }, weapons: [MOYENNE], skills: [...COMPETENCES] });
   engage(H, E);
   banc.setState({

@@ -50,6 +50,7 @@ export interface Candidate {
 const TIER = {
   incantationDeZone: 0, // LDB 47 l.28
   focalisation: 1, // Focalisation d'un sort infaisable d'un jet (LDB 46)
+  prier: 1, // tenir la prière commencée (LDB 43 l.97)
   manoeuvreSurSoi: 2, // capacité SUR SOI (forme de combat lycanthrope) — self-buff, prioritaire comme une incantation
   gesteOffert: 2, // geste qu'un effet offre
   attaqueDeZone: 2, // attaque immédiate autour de soi ou sur son trajet
@@ -67,8 +68,8 @@ const TIER = {
 /** Jusqu'à combien de cases d'un adversaire l'IA cherche où finir son survol. */
 export const CASES_AU_DELA_DU_SURVOL = 3;
 /** Les candidats qu’une Action dépensée ne ferme pas : le Mouvement (LDB 13 l.14), servir une pièce (LDB 13 l.106), un geste
- *  offert, dont l’offre a déjà jugé le coût. */
-export const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'servirLePoste', 'gesteOffert', 'tenir']);
+ *  offert, dont l’offre a déjà jugé le coût, et la prière commencée (LDB 43 l.97). */
+export const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'servirLePoste', 'gesteOffert', 'tenir', 'prier']);
 /** Les candidats qui prennent le Mouvement du tour. LDB 13 l.14 */
 export const DU_MOUVEMENT: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'poussee']);
 /** Les candidats qui quittent la case courante. */

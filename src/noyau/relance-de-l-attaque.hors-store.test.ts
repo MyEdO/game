@@ -1,6 +1,6 @@
 /**
  * L'attaque re-dérivée (relance, forçage, inversion) reste l'échange visé, dont se lit qui elle frappe ; la lire ne tire
- * aucun dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.106, l.116 ; LDB 23 l.209 ; #4883, #7853
+ * aucun dé. LDB 17 l.23, l.68 ; LDB 12 l.40 ; LDB 14 l.104, l.114 ; LDB 23 l.207 ; #4883, #7853
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -31,6 +31,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, uid: 'arme', qualities: [] };
 const EPEE: Weapon = { ...MELEE, uid: 'arme' };
@@ -60,16 +61,16 @@ const ENDURANT = { ...combattantDeTest({}).characteristics, endurance: 60 };
  *  siens sont les ennemis du héros `B`, aucune attaque ouverte. */
 function attaqueOuverte(arme: Weapon, cases: number, defenseur: Partial<Combatant> = {}, { aTrois, dansLeTas, siege, machine, catalogue, tireur }: { tireur?: Partial<Combatant>; aTrois?: boolean; dansLeTas?: boolean; siege?: boolean; machine?: boolean; catalogue?: Catalogue } = {}) {
   const banc = ouvrirLeBanc(catalogue && { catalogue });
-  const [siens, autre] = machine ? ['ennemi', 'heros'] as const : ['heros', 'ennemi'] as const;
-  const mk = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>) =>
-    combattantDeTest({ id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
+  const [siens, autre] = machine ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
+  const mk = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>) =>
+    combattantDeTest({ id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
   const A = mk('A', siens, 0, { weapons: [arme], fortune: 3, resilience: 1, skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }], ...tireur });
   const B = mk('B', autre, cases, { engagedWith: aTrois ? ['C', 'D'] : ['C'], ...defenseur });
   const C = mk('C', siens, cases + 1, { engagedWith: ['B'], characteristics: ENDURANT });
   const D = mk('D', siens, cases, { engagedWith: ['B'], pos: { x: cases, y: 1 } });
   poser(banc, aTrois ? [A, B, C, D] : [A, B, C], A.id);
   if (machine) return banc;
-  openAttackCascade(banc.getState, banc.setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: arme.uid, tirImmobile: true, ...(dansLeTas ? { dansLeTas } : {}), ...(siege ? { siege } : {}) }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: A.id, targetId: B.id, location: null, result: null, weaponUid: arme.uid, tirImmobile: true, ...(dansLeTas ? { dansLeTas } : {}), ...(siege ? { siege } : {}) }, fixtureText('Attaque'), 'action/attaquer');
   return banc;
 }
 
@@ -330,7 +331,7 @@ describe('la victime d’un tir', () => {
   });
 });
 
-/** Le tir de `A` contre `B`, dont le siège joue la défense. LDB 14 l.40, l.116 ; CRB 036 l.187, l.203 ; #7853 */
+/** Le tir de `A` contre `B`, dont le siège joue la défense. LDB 14 l.40, l.114 ; CRB 036 l.187, l.203 ; #7853 */
 describe.each([['du siège', false], ['de la machine', true]] as const)('un tir %s contre une défense jouée à sa fenêtre', (_nom, machine) => {
   afterEach(() => { vi.restoreAllMocks(); });
   /** Le tir au dé `de` jusqu'à la fenêtre de défense de `B` ; `clore`, sa clôture et les Blessures perdues de chacun. */
@@ -444,12 +445,12 @@ describe.each([['du siège', false], ['de la machine', true]] as const)('un tir 
     expect(elan(60, 29, undefined, { weapons: [{ ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] }] }, 6), 'cœur 4e, dévié').toEqual([true, 0, 0]);
   });
 
-  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 13 l.84)', () => {
+  it('la poussée déclarée au bouclier de la parade part après le tir dévié, payée par la cible visée (AA 86 l.79)', () => {
     const bouclier: Weapon = { ...MELEE, uid: 'bouclier', trappingId: 'bouclier', shield: true, qualities: [{ id: 'protectrice', value: 2 }] };
     const { banc, lu, clore } = defendre(60, { weapons: [bouclier], talents: [{ talentId: 'porte-bouclier', times: 1 }] }, undefined, 6);
     reglerLaPartie('combat-aa-avantage-groupe', true);
-    const camp = machine ? 'allies' : 'adversaires';
-    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { allies: 0, adversaires: 0, [camp]: 3 } } }));
+    const camp = machine ? 'groupe' : 'ennemis';
+    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 0, ennemis: 0, [camp]: 3 } } }));
     banc.getState().jetRegler('cascade', 'porteBouclier', 'repousser', idDeLaDefense(banc.getState()));
     expect(jetee(banc, 29), 'prémisse').toMatchObject({ hit: false, parryWeapon: { uid: 'bouclier' } });
     lu('A').pos = { x: 2, y: 0 };
@@ -472,7 +473,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     return banc;
   };
 
-  it('dans le tas, manqué : l’issue est dite, aucune fenêtre ne s’ouvre (LDB 14 l.106)', () => {
+  it('dans le tas, manqué : l’issue est dite, aucune fenêtre ne s’ouvre (LDB 14 l.104)', () => {
     const g = jeter(100, { dansLeTas: true }).getState;
     expect(attaqueEnCours(g())!.result!.hit, 'prémisse').toBe(false);
     expect(fenetreDAttaque(g())!.defenseAttendue).toBe(false);
@@ -480,7 +481,7 @@ describe('un tir du siège qui n’ouvre aucune défense, contre un défenseur j
     expect(defenseEnCours(g())).toBeNull();
   });
 
-  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 10 l.169)', () => {
+  it('en pilonnage, manqué de la seule pénalité : l’engagé est touché sans attendre (AA 78 l.35)', () => {
     expect(frappe(jeter(80, { siege: true }))).toMatchObject({ victimes: ['C'], touche: { hit: true } });
   });
 });
@@ -569,7 +570,7 @@ describe('le tir dévié d’un échange défendu d’office', () => {
     expect(auJournal(banc, '"nature":"maladresse"')).toBe(1);
   });
 
-  it('la volée du tir jette son nombre une seule fois (ADE II 04 l.287)', () => {
+  it('la volée du tir jette son nombre une seule fois (ADE II 21 l.285)', () => {
     const { banc } = tirer(19, 25, {}, CAT_5E, { weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }] });
     expect(frappe(banc).victimes, 'prémisse').toEqual(['C']);
     banc.getState().jetValider('cascade');
@@ -600,7 +601,7 @@ describe('le tir dévié d’un échange défendu d’office', () => {
   });
 });
 
-describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () => {
+describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.104)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
   it.each([['par la différence des dizaines', false], ['au DR rapide', true]] as const)('%s ; la Chance ajoute le sien', (_n, rapide) => {
     const banc = attaqueOuverte(ARC, 6, {}, { aTrois: true, dansLeTas: true });
@@ -619,22 +620,22 @@ describe('dans le tas, réussi par le seul bonus, à 0 DR (LDB 14 l.106)', () =>
   });
 });
 
-describe('la défense d’un coup se joue une fois, jamais au coup suivant qui dévie (LDB 14 l.116 ; CRB 036 l.72)', () => {
+describe('la défense d’un coup se joue une fois, jamais au coup suivant qui dévie (LDB 14 l.114 ; CRB 036 l.72)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  const mk = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>) =>
-    combattantDeTest({ id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, characteristics: ENDURANT, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
+  const mk = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>) =>
+    combattantDeTest({ id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), pos: { x, y: 0 }, characteristics: ENDURANT, weapons: [{ ...MELEE, uid: `epee-${id}` }], ...over });
   const comptes = (banc: ReturnType<typeof attaqueOuverte>) => [auJournal(banc, '"circonstance":"enDefense"'), auJournal(banc, 'tirDevieDansLaMelee')];
 
   it('au 4e, la seconde frappe de la machine', () => {
     const banc = ouvrirLeBanc();
     const pistolet: Weapon = { label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 6 }, range: 20, uid: 'pistolet', hand: 'secondaire', hands: 1, qualities: [{ id: 'pistolet' }] };
     poser(banc, [
-      mk('A', 'heros', 0, { aiControlled: true, engagedWith: ['B'], characteristics: { ...ENDURANT, 'capacite-de-combat': 95, 'capacite-de-tir': 95 }, weapons: [{ ...MELEE, uid: 'arme', hand: 'main', hands: 1 }, pistolet] }),
-      mk('B', 'ennemi', 1, { engagedWith: ['A'], characteristics: { ...ENDURANT, endurance: 95 } }),
-      mk('E', 'ennemi', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
+      mk('A', 'groupe', 0, { aiControlled: true, engagedWith: ['B'], characteristics: { ...ENDURANT, 'capacite-de-combat': 95, 'capacite-de-tir': 95 }, weapons: [{ ...MELEE, uid: 'arme', hand: 'main', hands: 1 }, pistolet] }),
+      mk('B', 'ennemis', 1, { engagedWith: ['A'], characteristics: { ...ENDURANT, endurance: 95 } }),
+      mk('E', 'ennemis', 6, { engagedWith: ['D'], characteristics: { ...ENDURANT, endurance: 5 } }), mk('D', 'groupe', 7, { engagedWith: ['E'] }),
     ], 'A');
     imposerLesD100(17, 11);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', dualMode: true }, fixtureText('Attaque'), 'action/attaquer');
     derouler(banc);
     expect(comptes(banc)).toEqual([1, 1]);
   });
@@ -642,11 +643,11 @@ describe('la défense d’un coup se joue une fois, jamais au coup suivant qui d
   it('au 5e, le second projectile de la volée', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     poser(banc, [
-      mk('A', 'heros', 0, { engagedWith: ['B'], weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }] }),
-      mk('B', 'ennemi', 1, { engagedWith: ['A'], weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 70, agilite: 10 } }),
-      mk('E', 'ennemi', 6, { engagedWith: ['D'] }), mk('D', 'heros', 7, { engagedWith: ['E'] }),
+      mk('A', 'groupe', 0, { engagedWith: ['B'], weapons: [{ ...ARC, qualities: [{ id: VOLEE }] }], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 25 }] }),
+      mk('B', 'ennemis', 1, { engagedWith: ['A'], weapons: [bouclierDeFixture(2)], characteristics: { ...ENDURANT, 'capacite-de-combat': 70, agilite: 10 } }),
+      mk('E', 'ennemis', 6, { engagedWith: ['D'] }), mk('D', 'groupe', 7, { engagedWith: ['E'] }),
     ], 'A');
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', tirImmobile: true }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'A', targetId: 'B', location: null, result: null, weaponUid: 'arme', tirImmobile: true }, fixtureText('Attaque'), 'action/attaquer');
     imposerLesD100(98, 11);
     lancerLAttaque(banc.getState());
     banc.getState().jetValider('cascade');
@@ -691,7 +692,7 @@ describe('le siège du défenseur, repris entre le jet et la validation, ne chan
   });
 });
 
-describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l.19, l.116 ; CRB 036 l.72, l.78)', () => {
+describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l.19, l.114 ; CRB 036 l.72, l.78)', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
   it.each([['sans défense', 66, 6, []], ['contre une défense', 88, 2, [20]]] as const)('manqué par la seule pénalité, %s : l’engagé est touché sans Critique, le tireur fait sa Maladresse', (_n, de, cases, defense) => {
@@ -718,7 +719,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     ['manqué par la seule pénalité : un Test raté', 60, 6, undefined, 'echec:autre'],
     ['réussi, paré par la seule pénalité : un Test réussi, au DR du Test joué', 70, 2, undefined, 'reussite:nul'],
     ['dans le tas, réussi par le seul bonus : un Test réussi, à 0 DR', 88, 6, { aTrois: true, dansLeTas: true }, 'reussite:nul'],
-  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.106, l.116 ; MSRC 16 l.146)', (_n, de, cases, geste, attendue) => {
+  ] as const)('l’issue du Test du tireur, %s (LDB 17 l.81 ; LDB 14 l.104, l.114 ; MSRC 56 l.9)', (_n, de, cases, geste, attendue) => {
     const banc = attaqueOuverte(ARC, cases, {}, { ...geste, catalogue: CAT_ISSUES, tireur: { talents: [{ talentId: ISSUES, times: 1 }] } as Partial<Combatant> });
     imposerLesD100(de, 20);
     lancerLAttaque(banc.getState());
@@ -780,7 +781,7 @@ describe('le double d’un tir se lit sur le Test joué (LDB 13 l.183 ; LDB 14 l
     expect(derouler(banc).filter((e) => e.startsWith('jetDeMaladresse'))).toEqual([]);
   });
 
-  it('au 5e, aucun double ne dévie ; le 9 du Test joué fait la Maladresse d’une arme Dangereuse (LDB 62 l.315)', () => {
+  it('au 5e, aucun double ne dévie ; le 9 du Test joué fait la Maladresse d’une arme Dangereuse (LDB 62 l.313)', () => {
     const tirer = (de: number, cases: number, qualities: Weapon['qualities'] = []) => {
       const banc = attaqueOuverte({ ...ARC, qualities }, cases, {}, { catalogue: CAT_5E });
       imposerLesD100(de, 50);

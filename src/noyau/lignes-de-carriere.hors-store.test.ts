@@ -1,5 +1,5 @@
 /** Les lignes de carrière d'un héros : cinq niveaux, une carrière qui en prolonge une autre, un niveau alternatif. LDB 07 l.111-148 ;
- *  LDB 23 l.33 ; EDO 11 l.19 ; #7492 */
+ *  LDB 23 l.33 ; EDO 79 l.15 ; #7492 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contexteDeChangement } from './depenseDePx';
@@ -248,7 +248,7 @@ describe('statut et rétrogradation', () => {
 
   it('sans Revenus, les deux derniers niveaux déclarés redescendent d’un, jamais sous le premier', () => {
     const redescendus = (career: string, rangs: number[]) => rangs.map((careerLevel) => {
-      const banc = ouvrirLeBanc({ graine: 7, catalogue: CAT, etat: { party: [combattantDeTest({ id: 'h', kind: 'heros', species: HUMAIN, career, careerLevel })] } });
+      const banc = ouvrirLeBanc({ graine: 7, catalogue: CAT, etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe', species: HUMAIN, career, careerLevel })] } });
       banc.actions.ouvrirLInterlude(2);
       return joue(banc);
     });

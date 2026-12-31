@@ -1,4 +1,4 @@
-/** La recharge d'un pouvoir d'objet : tant d'usages par période glissante, comptés sur l'exemplaire. ADE II 04 l.465-468 */
+/** La recharge d'un pouvoir d'objet : tant d'usages par période glissante, comptés sur l'exemplaire. ADE II 21 l.463-466 */
 import { describe, expect, it } from 'vitest';
 import { decharger, estCharge, rechargeA, rechargerPourLAventure, type PouvoirRechargeable } from './recharge';
 import type { ItemInstance } from './types';

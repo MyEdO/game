@@ -6,12 +6,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveRoundBoundary } from './combat/passageDuTour';
-import { applyCriticalToTarget, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { applyCriticalToTarget } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { weaponContextOf } from './combat/arme';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { isOutOfAction, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';
-import { rederivePassiveAttack } from '../engine/combat';
+import { coupSansJet, rederivePassiveAttack } from '../engine/combat';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { setRule } from '../engine/policy';
 import type { TestResult } from '../engine/tests';
@@ -51,7 +52,7 @@ function regimeDesBlessures(mode: 'ldb' | 'aa'): void {
 }
 
 /**
- * Structures destructibles JOUABLES en combat (AA 10 l.94-127) : enrôlement depuis les arêtes de mur,
+ * Structures destructibles JOUABLES en combat (AA 77 l.3-35) : enrôlement depuis les arêtes de mur,
  * Dégâts par le CHEMIN combat (`applyAttackResult`), BRÈCHE à 0 Blessure et Critique de Structure.
  * Déterministe (RNG seedé, dé posé pour les Critiques) — on dépose un `WallSeg.structure` dans la
  * scène de fixture puis on `lancerLeCombat`, et la structure devient un Combattant inerte ciblable.
@@ -85,11 +86,11 @@ function start(structId: string, opts?: { down?: boolean; seed?: number }) {
   banc.abandonner();
   const b = banc.getState().battle!;
   const S = b.combatants.find((c) => c.bodyShape === 'structure');
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   return { S, H, b };
 }
 
-/** Jet de toucher réussi SANS double (AA 10 l.114 : le double est l'autre déclencheur). */
+/** Jet de toucher réussi SANS double (AA 77 l.22 : le double est l'autre déclencheur). */
 const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDouble: false };
 
 /** La structure `id` telle que l'état du jeu la porte (absente = retirée du combat). */
@@ -100,8 +101,10 @@ const blessuresDe = (entrees: readonly EntreeDuJournal[], id: string): number[] 
   entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === id ? [e.fait.valeur] : []));
 
 /** Les Blessures que la rangée `id` de la table des Critiques de Structure retire. */
-const blessuresDeLaRangee = (id: string): number =>
-  tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.blessures ?? 0;
+const blessuresDeLaRangee = (id: string): number => {
+  const blessures = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.blessures;
+  return typeof blessures === 'number' ? blessures : 0;
+};
 
 /** Étapes de Critique de Structure empilées dans la cascade courante. */
 const etapesDeCritique = (): number =>
@@ -117,13 +120,13 @@ function hitRes(weapon: Weapon, target: Combatant, totalDamage: number, over: Pa
   };
 }
 
-describe('Structures de siège — enrôlement au combat (AA 10 l.94-127)', () => {
+describe('Structures de siège — enrôlement au combat (AA 77 l.3-35)', () => {
   it('une arête `structure` INTACTE devient un Combattant bodyShape=structure (pos=arête, structureEdge renseigné)', () => {
     const { S } = start('porte-de-ville');
     expect(S).toBeTruthy();
     expect(S!.id).toBe('structure-2-2-E-0');
     expect(S!.bodyShape).toBe('structure');
-    expect(S!.kind).toBe('pnj');
+    expect(S!.camp).toBe('neutre');
     expect(S!.pos).toEqual({ x: 2, y: 2 });
     expect(S!.structureEdge).toEqual({ x: 2, y: 2, side: 'E', z: 0 });
   });
@@ -150,7 +153,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
     expect(s.wounds.current).toBe(12);
   });
 
-  it('Canon qui entame le Mur : le coup ne se clôt pas sur des PB de Personnage — ni Premier sang ni État (AA 10 l.127 ; #1595 C7)', () => {
+  it('Canon qui entame le Mur : le coup ne se clôt pas sur des PB de Personnage — ni Premier sang ni État (AA 77 l.35 ; #1595 C7)', () => {
     const { S, H } = start('mur-en-pierre');
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     applyAttackResult(banc.getState, banc.setState, H, S!, canon, hitRes(canon, S!, 60), { suite: { passe: PASSE } });
@@ -168,7 +171,7 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
     expect(s.wounds.current).toBe(40); // intacte
   });
 
-  it('Bélier sur Porte : ×2 (cible légitime) ; hors-porte le funnel pose ctx.improvised (ADE II 8 l.249)', () => {
+  it('Bélier sur Porte : ×2 (cible légitime) ; hors-porte le funnel pose ctx.improvised (ADE II 29 l.140)', () => {
     // Porte B 8 / BE 2 ; 3 × 2 = 6 − 2 = 4 retirés → 8 − 4 = 4 restants (pas de brèche).
     const door = start('porte');
     applyAttackResult(banc.getState, banc.setState, door.H, door.S!, belier, hitRes(belier, door.S!, 3), { suite: { passe: PASSE } });
@@ -180,10 +183,10 @@ describe('Structures de siège — Dégâts par le chemin combat', () => {
   });
 });
 
-describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 10 l.114)', () => {
+describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 77 l.22)', () => {
   it('amener une Porte à 0 Blessure (sans double) → elle reste en jeu, l\'arête bloque, aucun Critique', () => {
     const { S, H } = start('porte'); // B 8, Résistant (mêlée passe)
-    // Hache (mêlée) 20 Dégâts − BE 2 = 18 ≥ 8 → 0 Blessure ; pas de Critique au dépassement (AA 10 l.114).
+    // Hache (mêlée) 20 Dégâts − BE 2 = 18 ≥ 8 → 0 Blessure ; pas de Critique au dépassement (AA 77 l.22).
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20), { suite: { passe: PASSE } });
     const s = live(S!.id);
     expect(s, 'la Structure à 0 reste au combat').toBeTruthy();
@@ -201,7 +204,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
       const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
       expect(usesSuddenDeath(S!)).toBe(false);
       expect(usesSuddenDeath(nav)).toBe(false);
-      const pnj = b.combatants.find((c) => c.kind === 'ennemi' && !c.important);
+      const pnj = b.combatants.find((c) => c.camp === 'ennemis' && !c.important);
       expect(pnj, 'un PNJ non important').toBeTruthy();
       expect(usesSuddenDeath(pnj!), 'contrôle').toBe(true);
     });
@@ -232,8 +235,8 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
   });
 });
 
-describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () => {
-  it("Effondrement (dé 98) → `destroyed`, Blessures restantes CONSERVÉES (AA 10 l.127), puis BRÈCHE", () => {
+describe('Structures de siège — Critique de Structure (AA 77 l.20-35)', () => {
+  it("Effondrement (dé 98) → `destroyed`, Blessures restantes CONSERVÉES (AA 77 l.35), puis BRÈCHE", () => {
     const { S, H } = start('mur-en-pierre');
     const before = S!.wounds.current;
     expect(subirLeCritiqueDeStructure(banc, S!, 98, { auteurId: H.id }).critique.effondree).toBe(true);
@@ -251,7 +254,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     expect(S!.criticalWounds).toBe(1);
   });
 
-  it("Blessure Triviale (dé 10, Ébréchée) → 0 Blessure retirée, hors du cumul (AA 07 l.79)", () => {
+  it("Blessure Triviale (dé 10, Ébréchée) → 0 Blessure retirée, hors du cumul (AA 46 l.13)", () => {
     const { S, H } = start('mur-en-pierre');
     const before = S!.wounds.current;
     subirLeCritiqueDeStructure(banc, S!, 10, { auteurId: H.id });
@@ -307,7 +310,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
   });
 });
 
-describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.127 ; LDB 18 l.34 ; AA 07 l.73)', () => {
+describe('Structures de siège — à 0, seul le 96+ effondre (AA 77 l.22, l.35 ; LDB 18 l.34 ; AA 46 l.7)', () => {
   const seg = { x: 2, y: 2, side: 'E' as const, structure: 'porte' };
   /** Porte (BE 2) amenée à 0 par la Hache, puis `critiques` Critiques Secouée (dé 40) et `rounds`
    *  franchissements de Round (`tick-death` puis `resolveRoundBoundary`, comme `advanceTurn`). */
@@ -347,7 +350,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
   }
 });
 
-describe('Structures de siège — le jet du Critique prend le modificateur du mode (AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17)', () => {
+describe('Structures de siège — le jet du Critique prend le modificateur du mode (AA 77 l.22 ; AA 45 l.15 ; LDB 18 l.17)', () => {
   /** La déclaration du Critique de Structure que la cascade attend. */
   const derniereEtape = () => {
     const st = (banc.getState().pendingCascade?.participants ?? []).filter((p) => p.table?.tableId === STRUCTURE_CRIT_TABLE).slice(-1)[0];
@@ -385,7 +388,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 0;
-    applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, origine: 'a-zero', ctx: { attackerId: H.id, attackerKind: 'heros' } });
+    applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, origine: 'a-zero', ctx: { attackerId: H.id, attackerKind: 'groupe' } });
     expect(derniereEtape().mod).toBe(30);
   });
 
@@ -402,7 +405,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   });
 
   for (const overkill of [2, 3]) {
-    it(`'ldb' : Structure de BE 2 à 0, un coup de ${overkill} Blessures → aucun −20, dé 98 → Effondrement (LDB 18 l.17 ; AA 10 l.127)`, () => {
+    it(`'ldb' : Structure de BE 2 à 0, un coup de ${overkill} Blessures → aucun −20, dé 98 → Effondrement (LDB 18 l.17 ; AA 77 l.35)`, () => {
       regimeDesBlessures('ldb');
       const { S, H } = start('porte');
       S!.wounds.current = 0;
@@ -422,7 +425,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   }
 });
 
-describe('Structures de siège — retrait à UNE couture, filet compris (AA 10 l.127)', () => {
+describe('Structures de siège — retrait à UNE couture, filet compris (AA 77 l.35)', () => {
   const seg = { x: 2, y: 2, side: 'E' as const, structure: 'porte' };
 
   it.each([
@@ -437,7 +440,7 @@ describe('Structures de siège — retrait à UNE couture, filet compris (AA 10 
   });
 });
 
-describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17 ; AA 07 l.36)', () => {
+describe('Structures de siège — Projectile magique (AA 77 l.22 ; LDB 18 l.17 ; AA 45 l.15)', () => {
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
   const critiquesAuJournal = (): number => critiquesDeStructureDe((banc.getState().battle?.log ?? []).map((e) => e.entree)).length;
   /** Lance la Fléchette sur `S`, son Critique de Structure posé à 40 (une rangée à Blessures). */
@@ -446,6 +449,16 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
     applyCast(banc.getState, banc.setState, PASSE, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);
     draineCascade(banc.getState, 200, (e) => (e.kind === 'critiqueDeStructure' ? 40 : undefined));
   };
+
+  it('un coup sur une Structure ne nomme aucune Localisation, Projectile comme arme ; contrôle sur un corps (AA 77 l.13)', () => {
+    const { S, H } = start('porte');
+    lancer(H, S!, 2);
+    const cat = banc.getState().catalogue;
+    const deLArme = (cible: Combatant) => coupSansJet(canon, H, cible, 'corps', 12, { roll: 44, critical: false }, cat).entree;
+    const coups = [...(banc.getState().battle?.log ?? []).flatMap((l) => (l.entree.sorte === 'coup' ? [l.entree] : [])), deLArme(S!)];
+    expect(coups.map((c) => ('chiffres' in c ? c.chiffres.lieu ?? 'sans lieu' : c.issue.genre))).toEqual(['sans lieu', 'sans lieu']);
+    expect(deLArme(H)).toMatchObject({ chiffres: { lieu: 'corps' } });
+  });
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`'${mode}' : un Projectile qui dépasse les Blessures d'une Structure au-dessus de 0, sans double → aucun Critique ; à 0 → Critique`, () => {
@@ -461,7 +474,7 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
     });
   }
 
-  it('à 0 Blessure, le Critique d’une rangée à Blessures n’en dit aucune au journal (AA 10 l.114)', () => {
+  it('à 0 Blessure, le Critique d’une rangée à Blessures n’en dit aucune au journal (AA 77 l.22)', () => {
     const { S, H } = start('porte');
     lancer(H, S!, S!.wounds.current + 5);
     const n0 = banc.getState().battle!.log.length;
@@ -474,20 +487,20 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
   });
 });
 
-describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, rattachées à sa ligne (AA 10 l.114 ; LDB 18 l.53 ; AA 07 l.40 ; #4574)', () => {
+describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, rattachées à sa ligne (AA 77 l.22 ; LDB 18 l.53 ; AA 45 l.19 ; #4574)', () => {
   /** Le Critique d'une Structure à `restantes` Blessures, sur une rangée qui en retire au moins `auMoins`. */
   function critiqueDuneRangee(restantes: number, auMoins: number) {
     const { S, H } = start('porte');
     S!.wounds.current = restantes;
-    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => (r.blessures ?? 0) >= auMoins)!;
-    return { S: S!, rangee, ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
+    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => typeof r.blessures === 'number' && r.blessures >= auMoins)!;
+    return { S: S!, rangee, blessures: Number(rangee.blessures), ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
   }
 
   it('à 5 Blessures, le fait vaut les Blessures de la rangée', () => {
-    const { S, entrees, rangee } = critiqueDuneRangee(5, 1);
-    expect(rangee.blessures, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
-    expect(blessuresDe(entrees, S.id)).toEqual([-rangee.blessures!]);
-    expect(S.wounds.current).toBe(5 - rangee.blessures!);
+    const { S, entrees, blessures } = critiqueDuneRangee(5, 1);
+    expect(blessures, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
+    expect(blessuresDe(entrees, S.id)).toEqual([-blessures]);
+    expect(S.wounds.current).toBe(5 - blessures);
   });
 
   it('à 1 Blessure, une rangée qui en retire davantage n’en dit qu’une', () => {
@@ -526,7 +539,7 @@ describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête →
       const s = live(S!.id);
       if (s && s.wounds.current <= 0) aZeroEnJeu = true;
     }
-    expect(aZeroEnJeu, 'la porte a été martelée à 0 sans tomber (AA 10 l.114)').toBe(true);
+    expect(aZeroEnJeu, 'la porte a été martelée à 0 sans tomber (AA 77 l.22)').toBe(true);
     const after = banc.getState();
     expect(structureIsDown(after.scene!, seg)).toBe(true);                    // porte abattue par le clic
     expect(after.battle!.combatants.some((c) => c.id === S!.id)).toBe(false); // retirée du combat
@@ -534,7 +547,7 @@ describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête →
   });
 });
 
-describe('weaponContextOf — maniement hors de la Spécialisation du Groupe (LDB 62 l.184/192, #472)', () => {
+describe('weaponContextOf — maniement hors de la Spécialisation du Groupe (LDB 62 l.182/190, #472)', () => {
   const attacker = (spec: string) => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     hero.skills = [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 5 }];
@@ -550,7 +563,7 @@ describe('weaponContextOf — maniement hors de la Spécialisation du Groupe (LD
     expect(resolveQualities(eff).map((q) => q.id)).toEqual(['imprecise']); // Atout Siège perdu, Défaut Imprécise gardé
   });
 
-  it('Poudre noire maniée en Ingénierie → aucun retrait (LDB 62 l.192)', () => {
+  it('Poudre noire maniée en Ingénierie → aucun retrait (LDB 62 l.190)', () => {
     const h = attacker('ingenierie');
     const pistolet = mkWeapon({ label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 10 }, qualities: [{ id: 'siege' }, { id: 'imprecise' }] });
     const ctx = weaponContextOf(h, pistolet);

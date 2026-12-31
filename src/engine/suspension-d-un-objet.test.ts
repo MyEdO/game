@@ -1,6 +1,6 @@
 /**
  * LA SUSPENSION D'UN OBJET (op `suspendreLObjet`) : tout ce que ses effets donnent se tait puis revient, chiffre, capacité et
- * Blessures, sans toucher un autre effet ni l'effet qui porte la suspension. MSRC 04 l.211
+ * Blessures, sans toucher un autre effet ni l'effet qui porte la suspension. MSRC 10 l.113
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -22,11 +22,11 @@ const releve = (c: Combatant) => ({
   pa: effectiveArmourAt(c, 'corps'), dr: sommeDesModificateursDR(charDRBonusOf(c, 'force-mentale', catalogueDuProcessus())), tests: testStatePenalty(c), max: c.wounds.max,
 });
 
-describe('op suspendreLObjet (MSRC 04 l.211)', () => {
+describe('op suspendreLObjet (MSRC 10 l.113)', () => {
   let c: Combatant;
   let nu: ReturnType<typeof releve>;
   beforeEach(() => {
-    c = combattantDeTest({ id: 'c', label: 'C', kind: 'heros' });
+    c = combattantDeTest({ id: 'c', label: 'C', camp: 'groupe' });
     applyOps(c, [], { idNeuf: idsDeTest, auteurId: null });
     nu = releve(c);
     poser(c, [

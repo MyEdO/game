@@ -24,7 +24,7 @@ import { PASSE } from './laissezPasser.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// « Écailles épineuses » (EDO App.2 l.196 : « Ce PA ne peut pas être utilisé pour la Déviation Critique »)
+// « Écailles épineuses » (EDO 82 l.27 : « Ce PA ne peut pas être utilisé pour la Déviation Critique »)
 // — la DONNÉE réelle de mutations.json, pour que ce test casse si le drapeau `noDeviation` disparaît.
 // Posée par `attacherLaMutation`, la couture du jeu (#2097), qui ajoute son PA à l'armure plate.
 const avecEcailles = (c: Combatant): Combatant => {
@@ -36,7 +36,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', kind: 'heros', characteristics: CHARS,
+    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -45,7 +45,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'e1', name: 'Brute', kind: 'ennemi', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
+    id: 'e1', name: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
@@ -79,8 +79,8 @@ const wornPiece = (pa: number): ItemInstance =>
   ({ uid: 'arm1', name: 'Plastron', kind: 'armor', equipped: true, pa, locs: ['corps'], qualities: [] } as unknown as ItemInstance);
 
 // ── PA déviatable (LDB 63 l.30) : pur, sans flux ──────────────────────────────
-describe('deviatableArmourAt / nonDeviatableMutationAP — PA sacrifiable (LDB 63 l.30 + EDO App.2 l.196)', () => {
-  it('Écailles épineuses (EDO App.2 l.196) : son PA est marqué hors-Déviation', () => {
+describe('deviatableArmourAt / nonDeviatableMutationAP — PA sacrifiable (LDB 63 l.30 + EDO 82 l.27)', () => {
+  it('Écailles épineuses (EDO 82 l.27) : son PA est marqué hors-Déviation', () => {
     const c = avecEcailles(hero({}));
     expect(nonDeviatableMutationAP(c, 'corps')).toBe(1);
   });
@@ -101,7 +101,7 @@ describe('deviatableArmourAt / nonDeviatableMutationAP — PA sacrifiable (LDB 6
     expect(deviatableArmourAt(c, 'corps')).toBe(true);
   });
 
-  it('Écailles seule (PA = 1, noDeviation) → PA déviatable NUL (EDO App.2 l.196)', () => {
+  it('Écailles seule (PA = 1, noDeviation) → PA déviatable NUL (EDO 82 l.27)', () => {
     const c = avecEcailles(hero({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } }));
     expect(deviatableArmourAt(c, 'corps')).toBe(false);
   });
@@ -136,7 +136,7 @@ function comptesDes(acte: () => void): number {
   return n;
 }
 
-describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () => {
+describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO 82 l.27)', () => {
   beforeEach(() => { seedBattleRng(424242); });
 
   it('héros SANS armure à la localisation → l’étape ne porte QUE le tirage de sévérité (aucune voie), et le Critique est subi', () => {
@@ -228,7 +228,7 @@ describe('Déviation Critique — flux (LDB 63 l.30-32 + EDO App.2 l.196)', () =
     expect(ee.criticalWounds ?? 0, 'le Critique refusé doit s’appliquer').toBe(1);
   });
 
-  it('PA uniquement issu d’Écailles (noDeviation) → PAS de Déviation, le Critique s’applique (EDO App.2 l.196)', () => {
+  it('PA uniquement issu d’Écailles (noDeviation) → PAS de Déviation, le Critique s’applique (EDO 82 l.27)', () => {
     const h = hero({});
     const e = avecEcailles(enemy({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, criticalWounds: 0 }));
     setBattle([h, e]);

@@ -10,6 +10,8 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { sourceDeLaGraine } from '../rollSeam';
+import { lieuxVisables } from '../fenetreDAttaque';
+import { combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 
 const SERPENTINE = 'espece-serpentine-de-fixture' as Id<'planDeBestiaire'>;
 const JOUABLE = 'espece-jouable-de-fixture';
@@ -40,5 +42,14 @@ describe('la table de Localisation de l’espèce (#5414)', () => {
 
   it('une espèce sans plan ne naît pas', () => {
     expect(() => ne('espece-sans-plan-de-fixture')).toThrow(/espece-sans-plan-de-fixture/);
+  });
+
+  it.each([
+    ['serpent', ['tete', 'corps']],
+    ['bipede', ['tete', 'corps', 'jambeD', 'jambeG']],
+    ['tentacules', ['tete', 'corps', 'brasD']],
+    ['apode', ['tete', 'corps', 'brasD', 'brasG']],
+  ] as const)('un coup ne vise sur %s que les Localisations de sa table (#6450)', (bodyShape, lieux) => {
+    expect(lieuxVisables({ ...combattantDeTest({ id: 'cible', label: 'Cible', porteurDeFiche: FICHE_DE_TEST }), bodyShape }, cat).map((l) => l.location)).toEqual(lieux);
   });
 });

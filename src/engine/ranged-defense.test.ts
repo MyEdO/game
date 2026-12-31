@@ -17,12 +17,12 @@ const shield = (indice: number): Weapon =>
 // Un combattant réel porte Caractéristiques + Compétences (CC/Parade, Ag/Esquive) : le stub est COMPLET pour
 // que la sélection de mode (`bestRangedDefense`) puisse scorer chaque mode — un défenseur creux n'existe pas.
 const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 35, force: 35, endurance: 35, initiative: 30, agilite: 45, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const combatant = (id: string, kind: 'heros' | 'ennemi', over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
+const combatant = (id: string, camp: 'groupe' | 'ennemis', over: Partial<Combatant>): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [], advantage: elanFixe(0), size: 'moyenne', wounds: blessuresDeBase(20),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
-const atk = (over: Partial<Combatant> = {}): Combatant => combatant('a', 'heros', over);
-const def = (over: Partial<Combatant> = {}): Combatant => combatant('d', 'ennemi', over);
+const atk = (over: Partial<Combatant> = {}): Combatant => combatant('a', 'groupe', over);
+const def = (over: Partial<Combatant> = {}): Combatant => combatant('d', 'ennemis', over);
 
 describe('rangedDefenseModes — RAW défense contre les attaques à distance', () => {
   const w = bow();
@@ -31,7 +31,7 @@ describe('rangedDefenseModes — RAW défense contre les attaques à distance', 
     expect(rangedDefenseModes(findTrappingById, atk(), def(), w, 5, true, 2)).toEqual([]);
   });
 
-  it('bouclier Protectrice 2+ en Ligne de Vue → Parade (LDB 62 l.296)', () => {
+  it('bouclier Protectrice 2+ en Ligne de Vue → Parade (LDB 62 l.294)', () => {
     expect(rangedDefenseModes(findTrappingById, atk(), def({ weapons: [shield(2)] }), w, 5, true, 2)).toEqual(['parade']);
   });
 
@@ -83,18 +83,18 @@ describe('bestRangedDefense — meilleure défense AUTO contre un tir', () => {
 
 describe('resolveRanged — tir DÉFENDU = Test OPPOSÉ (cœur combineOpposed partagé avec la mêlée)', () => {
   const chars = { 'capacite-de-combat': 35, 'capacite-de-tir': 55, force: 35, endurance: 35, initiative: 30, agilite: 45, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-  const base = (id: string, kind: 'heros' | 'ennemi', over: Partial<Combatant> = {}): Combatant =>
-    (blessuresSurLeProfil({ id, name: id, kind, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
+  const base = (id: string, camp: 'groupe' | 'ennemis', over: Partial<Combatant> = {}): Combatant =>
+    (blessuresSurLeProfil({ id, name: id, camp, characteristics: chars, conditions: [], engagedWith: [], skills: [], talents: [],
        weapons: [], advantage: elanFixe(0), size: 'moyenne', wounds: blessuresDeBase(20),
        armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
   const bw: Weapon = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 60, qualities: [] } as unknown as Weapon;
 
   it('sans défense → résolution NON opposée (aucun defenderDetail)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
+    const r = resolveRanged(findTrappingById, base('a', 'groupe'), base('d', 'ennemis'), bw, desDe(makeRNG(3)), 10, undefined, undefined, undefined, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeUndefined();
   });
   it('avec défense (esquive) → Test OPPOSÉ (defenderDetail présent)', () => {
-    const r = resolveRanged(findTrappingById, base('a', 'heros'), base('d', 'ennemi'), bw, desDe(makeRNG(3)), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, { deFace: false });
+    const r = resolveRanged(findTrappingById, base('a', 'groupe'), base('d', 'ennemis'), bw, desDe(makeRNG(3)), 10, undefined, [], { mode: 'esquive' }, 2, undefined, undefined, { deFace: false });
     expect(r.defenderDetail).toBeDefined();
   });
 });

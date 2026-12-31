@@ -9,7 +9,7 @@ const DATA_DIR = __dirname;
 
 /**
  * Garde-fou « la note d'une Blessure critique de `criticals.json` cite la LIGNE qui porte l'entrée »
- * (#1898), pour les documents-tables du Livre de base (LDB 18), d’Aux Armes (AA 07) et du CRB 038.
+ * (#1898), pour les documents-tables du Livre de base (LDB 18), d’Aux Armes (AA 46) et du CRB 038.
  *
  * Chaque rangée et chaque document-table cite SA ligne en `source.note` (réf nue
  * `<ABRÉV> <chapitre> l.<n>`). Que le folio déclaré soit celui qui gouverne cette ligne, c'est la
@@ -27,7 +27,7 @@ const TITRE: Record<CritTableKey, string> = { tete: 'À LA TÊTE', bras: 'AU BRA
 /** Où chaque jeu imprime ses tables : id de livre (`books.json`), sigle et chapitre. */
 const OU: Record<JeuDeCritique, { book: string; abbr: string; chapitre: number }> = {
   ldb: { book: 'livre-de-base', abbr: 'LDB', chapitre: 18 },
-  aa: { book: 'aux-armes', abbr: 'AA', chapitre: 7 },
+  aa: { book: 'aux-armes', abbr: 'AA', chapitre: 46 },
   crb: { book: 'core-rulebook-5e', abbr: 'CRB', chapitre: 38 },
 };
 const JEUX: JeuDeCritique[] = ['ldb', 'aa', 'crb'];

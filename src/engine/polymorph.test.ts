@@ -48,7 +48,7 @@ const ctx = (label: string, defaultDurationRounds: number): OpsCtx =>
 /** Mage F30 E30 FM40 (formule Moyenne 3 + 6 + 4 = 13), né à B 14 imprimé : écart 1 (`blessuresPosees`). */
 const dummy = (p: SurchargeDeCombattant = {}): Combatant => {
   const mage = combattantDeTest({
-    id: 'x', label: 'Mage', kind: 'heros',
+    id: 'x', label: 'Mage', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, initiative: 35, agilite: 40, dexterite: 45, intelligence: 40, 'force-mentale': 40 },
     ...p,
   });
@@ -128,7 +128,7 @@ describe('polymorphOps — Portée des Traits transférés (LDB 85 l.209)', () =
   });
 });
 
-describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 11 l.466 ; CRB 071 l.27', () => {
+describe('forme au choix et Traits facultatifs : LDB 48 l.23 ; VDM 69 l.228 ; CRB 071 l.27', () => {
   const trait = (id: string) => idDeFixtureSousCatalogue('trait', id, undefined, cat);
   const formes = ['bete-grande', 'bete-petite'] as const;
   it('la forme choisie parmi celles de l’op, la première sans choix ou hors de l’offre', () => {

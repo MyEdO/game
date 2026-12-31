@@ -1,5 +1,5 @@
 /**
- * Le navire posé par ses ponts se déplace sur l'eau et emporte son bord (#6523) : MDG 13 l.49-75, l.113-119, l.454-455.
+ * Le navire posé par ses ponts se déplace sur l'eau et emporte son bord (#6523) : MDG 61 l.13-39, MDG 62 l.3-9, MDG 66 l.35-36.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { buildScene } from './mapSpec';
@@ -121,7 +121,7 @@ describe('le combat manœuvre le navire posé et son bord le suit (#6523)', () =
     auteur.encounters = [{ id: 'enc', members: [{ entityId: { id: 'n' } }, { entityId: { id: 'm' } }] }];
     banc.getState().lancerLaScene(auteur);
     banc.getState().lancerLeCombat('enc', undefined, { noSurprise: true });
-    return { auteur, heros: () => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!, coque: (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
+    return { auteur, heros: () => banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!, coque: (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)! };
   };
   const cleDe = (p: { x: number; y: number; z?: number }) => `${p.x},${p.y},${p.z ?? 0}`;
 

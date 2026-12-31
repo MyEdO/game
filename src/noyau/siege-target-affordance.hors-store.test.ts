@@ -13,7 +13,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * AFFORDANCE de ciblage joueur — une STRUCTURE de siège (mur Impénétrable, ADE II 8) n'est PAS une
+ * AFFORDANCE de ciblage joueur — une STRUCTURE de siège (mur Impénétrable, ADE II 29) n'est PAS une
  * cible d'attaque pour une arme SANS l'Atout Siège : « attaquer un rempart à l'épée » n'a pas de sens
  * (même gate que l'IA). Le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un
  * « hors de portée » fantôme. Une arme à Atout Siège, elle, la rend ciblable.
@@ -38,7 +38,7 @@ function start(structId: string, seed = 1) {
   banc.abandonner();
   const b = banc.getState().battle!;
   const S = b.combatants.find((c) => c.bodyShape === 'structure')!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   // Mode neutre garanti + héros actif : l'affordance d'attaque ne vit qu'en mode neutre (action null).
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), action: null, acted: false } });
   return { S, H };

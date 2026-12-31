@@ -41,8 +41,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, weapons: Weapon[]): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons, advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(40),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
@@ -50,8 +50,8 @@ const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: 
 /** Ennemi PORTEUR d'une gratuite de mêlée (Morsure, LDB 85 l.237) au contact d'un héros SURFACÉ. */
 function setup() {
   seedBattleRng(7);
-  const enemy = mk('e', 'ennemi', { x: 1, y: 0 }, [sword]);
-  const hero = mk('h', 'heros', { x: 0, y: 0 }, [sword]);
+  const enemy = mk('e', 'ennemis', { x: 1, y: 0 }, [sword]);
+  const hero = mk('h', 'groupe', { x: 0, y: 0 }, [sword]);
   enemy.traits = [{ id: 'morsure', value: 14 }];
   poserLElan(enemy, 3);
   const battle: BattleState = {
@@ -134,9 +134,9 @@ describe('#1852 — une gratuite de créature après une défense : deux fenêtr
  *  le coup principal, l'enchaînement de balayage et la gratuite se suivent — chacun SA fenêtre. */
 function setupTaille() {
   seedBattleRng(7);
-  const enemy = mk('e', 'ennemi', { x: 1, y: 0 }, [sword]);
-  const h1 = mk('h1', 'heros', { x: 0, y: 0 }, [sword]);
-  const h2 = mk('h2', 'heros', { x: 2, y: 0 }, [sword]);
+  const enemy = mk('e', 'ennemis', { x: 1, y: 0 }, [sword]);
+  const h1 = mk('h1', 'groupe', { x: 0, y: 0 }, [sword]);
+  const h2 = mk('h2', 'groupe', { x: 2, y: 0 }, [sword]);
   enemy.traits = [{ id: 'morsure', value: 14 }];
   enemy.size = 'enorme'; // Taille supérieure → `res.cleave` (LDB 85 l.362)
   enemy.characteristics['capacite-de-combat'] = 80;
@@ -156,13 +156,13 @@ function setupTaille() {
 }
 
 /** Le CHARGEUR est un héros conduit par l'Auto-combat (`aiDriven`, donc `runEnemyAI` joue son tour) et
- *  le chargé RIPOSTE (Frappe réactive, LDB 10 l.496-500). Un héros est un porteur SURFACÉ
+ *  le chargé RIPOSTE (Frappe réactive, LDB 10 l.494-498). Un héros est un porteur SURFACÉ
  *  (`jetSurfaced` : `!aiControlled`, cadence-agnostique) : la riposte ouvre donc une fenêtre de
  *  défense sur le chargeur PENDANT le télégraphe de sa charge. */
 function setupRiposte() {
   seedBattleRng(3);
-  const hero = mk('h', 'heros', { x: 4, y: 0 }, [sword]); // hors contact : il approche PUIS charge
-  const enemy = mk('e', 'ennemi', { x: 0, y: 0 }, [sword]);
+  const hero = mk('h', 'groupe', { x: 4, y: 0 }, [sword]); // hors contact : il approche PUIS charge
+  const enemy = mk('e', 'ennemis', { x: 0, y: 0 }, [sword]);
   enemy.talents = [{ talentId: 'frappe-reactive', times: 1 }] as never;
   enemy.characteristics.initiative = 99; // Test d'Initiative de la riposte quasi-garanti
   const battle: BattleState = {
@@ -228,7 +228,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
   // l.237 puis Piétinement l.387) : le scénario même de #1852, passé par le 4ᵉ appelant (`autoCleave`
   // depuis `jetValider('cascade')`). Ce qui est MESURÉ ici est l'INVARIANT DE FENÊTRAGE — chaque fenêtre a SON
   // étape, aucun id ne collisionne, la séquence se clôt, le tour avance. La SUITE EXACTE des coups (qui
-  // enchaîne sur qui, combien de fois — Frappe Mortelle, ADE II 02 l.623 : « il ne peut pas attaquer la
+  // enchaîne sur qui, combien de fois — Frappe Mortelle, ADE II 11 l.44 : « il ne peut pas attaquer la
   // même créature plus d'une fois ») est le périmètre de #1858, pas celui-ci.
   const verifierLaFile = (armes: string[], doublons: string[]) => {
     expect(doublons, 'aucune collision d’id dans la séquence').toEqual([]);
@@ -258,7 +258,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
   });
 
   // La PORTE garde un slot, elle n'interdit pas un chemin de jeu : une riposte `onCharged`
-  // (Frappe réactive, LDB 10 l.498) se résout ENTIÈREMENT — fenêtre du chargeur comprise — avant
+  // (Frappe réactive, LDB 10 l.496) se résout ENTIÈREMENT — fenêtre du chargeur comprise — avant
   // la frappe du chargeur. La frappe échue sur la fenêtre est le cas A-parquée de
   // `charge-suite-de-tour.hors-store.test.ts` (#3058).
   it('riposte `onCharged` à laquelle le joueur répond AVANT l’échéance du télégraphe : UNE frappe, UNE décision (#1765, #3058)', () => {
@@ -327,7 +327,7 @@ describe('#1852 — étape ORPHELINE : le curseur ne s’y pose jamais', () => {
       pendingCascade: cascadeDeTest([
         { id: 'affichage', kind: cleDeFixture('display'), actorId: 'h', label: fixtureText('X') },
         { id: 'attaque-jet-1', kind: 'jetDAttaque', actorId: 'h' }, // ORPHELINE : ni coup, ni enchaînement
-      ], { title: 'Défense', purpose: 'combat' }),
+      ], { title: fixtureText('Défense'), purpose: 'combat' }),
     });
     expect(() => banc.getState().jetValider('cascade')).toThrow(/orphelin/);
   });
@@ -345,19 +345,19 @@ describe('#1852 — garde d’unicité d’id d’étape (portes `startCascade` 
   const affichage = (id: string): CascadeStep => ({ id, kind: cleDeFixture('display'), actorId: 'h' });
 
   it('deux étapes du MÊME id dans une séquence : refus bruyant', () => {
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a'), affichage('a')] }))
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a'), affichage('a')] }))
       .toThrow(/même id/);
   });
 
   it('un APPEND qui rejoue l’id d’une étape déjà dans la séquence : même refus', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage('a')] }))
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a')] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage('a')] }))
       .toThrow(/même id/);
   });
 
   it('un id DÉRIVÉ du compteur de la séquence ne collisionne pas (`idDansLaSequence`)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
-    expect(() => startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] });
+    expect(() => startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [affichage(idDansLaSequence(banc.getState, 'x-jet', 'combat'))] }))
       .not.toThrow();
     expect(banc.getState().pendingCascade!.participants.map((s) => s.id)).toEqual(['x-jet-0', 'x-jet-1']);
   });

@@ -5,8 +5,8 @@
  */
 import type { LotEnScene, PreneurEnScene, RecitEnScene } from '../../src/hote/recit';
 import { gesteDuBouton, joue, type DessinsDeLHote } from './elements';
-import { esc, picto } from './kit';
-import { appelDeScene, gainsDeScene, gravureDeScene, panneauDeScene, pucesDeScene, rondDeScene } from './piecesDeScene';
+import { esc } from './kit';
+import { appelDeScene, gainsDeScene, gravureDeScene, panneauDeScene, peinture, pucesDeScene, rondDeScene } from './piecesDeScene';
 
 export interface VueDuRecit { recit: RecitEnScene; refus: string | null }
 
@@ -36,7 +36,7 @@ const sort = ({ preneurs, laisses, nombre }: LotEnScene): string => [
 
 const lot = (l: LotEnScene, d: DessinsDeLHote): string => {
   const seul = l.preneurs.filter((p) => p.nombre > 0).length === 1 && !l.laisses;
-  return `<article class="gs-lot${l.precieux ? ' precieux' : ''}" data-lot="${esc(l.id)}"><i>${picto(d.icone(l.icone))}</i>
+  return `<article class="gs-lot${l.precieux ? ' precieux' : ''}" data-lot="${esc(l.id)}"><i>${peinture(l.icone, d)}</i>
     <div><b>${esc(l.nom)}${l.nombre > 1 ? ` <em>×${l.nombre}</em>` : ''}</b>${sort(l)}</div>
     <div class="gs-preneurs">${l.preneurs.map((p) => preneur(p, seul, d)).join('')}</div>
     ${l.partager ? pucesDeScene([{ nom: MOTS.partager, attrs: joue(l.partager) }]) : ''}</article>`;

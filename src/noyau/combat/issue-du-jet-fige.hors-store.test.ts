@@ -1,6 +1,6 @@
 /**
  * Le jet figé de l'adversaire est un Test comme un autre : son issue se joue une fois, à la clôture de l'opposition, et au
- * Désengagement son dé tombe au choix de l'Esquive. LDB 12 l.160 ; LDB 14 l.161 ; LDB 15 l.49 ; LDB 62 l.176 ; #1474
+ * Désengagement son dé tombe au choix de l'Esquive. LDB 12 l.160 ; LDB 14 l.159 ; LDB 15 l.49 ; LDB 62 l.174 ; #1474
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
@@ -32,11 +32,11 @@ const g = () => banc.getState();
 
 /** Le héros `h`, à son tour, Engagé avec l'ennemi `e`, qui porte la fixture. */
 function duel(plus: Partial<Combatant> = {}): { h: Combatant; e: Combatant } {
-  const de = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant>): Combatant => combattantDeTest({
-    id, label: id, kind, pos: { x, y: 2 }, weapons: [MELEE], wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 40, force: 40, agilite: 40 }, ...over,
+  const de = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant>): Combatant => combattantDeTest({
+    id, label: id, camp, pos: { x, y: 2 }, weapons: [MELEE], wounds: blessuresDeBase(20), characteristics: { 'capacite-de-combat': 40, force: 40, agilite: 40 }, ...over,
   });
-  const h = de('h', 'heros', 2, { ...plus });
-  const e = de('e', 'ennemi', 3, { talents: [{ talentId: idDeFixture('talent', ELAN), times: 1 }], ...plus });
+  const h = de('h', 'groupe', 2, { ...plus });
+  const e = de('e', 'ennemis', 3, { talents: [{ talentId: idDeFixture('talent', ELAN), times: 1 }], ...plus });
   engage(h, e);
   const order = ['h', 'e'];
   banc.setState({

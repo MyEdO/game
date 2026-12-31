@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const rangedOf = (c: Combatant): Weapon => c.weapons.find((w) => w.type === 'distance')!;
 
 /**
- * #126 — Recharge (Indice) (LDB 62 l.333-335) ne distingue pas héros/ennemi : « Une arme déchargée
+ * #126 — Recharge (Indice) (LDB 62 l.331-333) ne distingue pas héros/ennemi : « Une arme déchargée
  * possédant ce défaut nécessite un Test étendu de Projectiles […] pour être rechargée. » Un tireur ENNEMI
  * suit donc le MÊME cycle `loaded`/rechargement que le héros (spawn chargé → tir → déchargé → Test étendu),
  * sans état ni chemin parallèle. Ces tests figent la parité de bout en bout.
@@ -36,7 +36,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 60, force: 35, endu
 
 function enemyWith(over: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'e1', label: 'Arbalétrier', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(10),
+    id: 'e1', label: 'Arbalétrier', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     size: 'moyenne', weapons: [CROSSBOW], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -45,7 +45,7 @@ function enemyWith(over: Partial<Combatant>): Combatant {
 }
 function heroAt(x: number, y: number): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Héros', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(12),
+    id: 'h1', label: 'Héros', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(12),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: [],
     pos: { x, y }, size: 'moyenne',
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
@@ -58,7 +58,7 @@ const hitResult: AttackResult = {
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
-describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)', () => {
+describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.331-333)', () => {
   it('(a) un ennemi fraîchement spawné avec une arme à Recharge démarre CHARGÉ (peut tirer au tour 1, pas de softlock)', () => {
     // L'armement de créature est en Traits (« À distance (Arbalète) +9 (60) », arg = id `arbalete` du
     // catalogue `trappings`) : l'Indice de Recharge est résolu par la Qualité du trapping au spawn.
@@ -136,10 +136,10 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
       seedBattleRng(7);
       const enemy = enemyWith({
         pos: { x: 5, y: 5 },
-        weapons: [{ ...CROSSBOW, uid: 'w-arb', subType: 'Arbalète', loaded: false, reloadProgress: 0, ammoUid: 'am2' }],
+        weapons: [{ ...CROSSBOW, uid: 'w-arb', subType: 'arbalete', loaded: false, reloadProgress: 0, ammoUid: 'am2' }],
         items: [
-          { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'Arbalète', qty: 2, qualities: [], enc: 0, equipped: false },
-          { uid: 'am2', label: 'Carreau perçant', kind: 'ammo', subType: 'Arbalète', qty: 3, qualities: [], enc: 0, equipped: false },
+          { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 2, qualities: [], enc: 0, equipped: false },
+          { uid: 'am2', label: 'Carreau perçant', kind: 'ammo', subType: 'arbalete', qty: 3, qualities: [], enc: 0, equipped: false },
         ] as never,
       });
       auTourDeLArbaletrier(enemy);

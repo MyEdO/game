@@ -16,9 +16,9 @@ La majorité des outils sont considérés comme des armes Improvisées quand ils
 
 | Objet              | Coût    |          | Disponibilité      |
 |--------------------|---------|----------|--------------------|
-| Aiguille           | 1/–     | Enc<br>0 |                    |
+| Aiguille           | 1/–     | Enc 0    |                    |
 | Balai              | 10sc    | 2        |                    |
-| Béquille           | 3/–     | 2        | Commune<br>Commune |
+| Béquille           | 3/–     | 2        | Commune Commune    |
 | Bésicles           | 3CO     | 0        | Rare               |
 | Binette            | 4/–     | 2        | Commune            |
 | Boulier            | 3/4     | 0        | Limitée            |

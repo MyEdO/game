@@ -20,7 +20,7 @@ const duCatalogue = (id: string): Weapon => weaponFromItem(itemFromTrappingById(
 const runique = (): Weapon => ({ ...duCatalogue('arme-simple'), qualities: [{ id: 'rune-de-tuegobelin' }] });
 
 const porteurDe = (arme: Weapon) => combattantDeTest({
-  id: 'porteur', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [arme],
+  id: 'porteur', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arme],
   skills: ['base', 'deux-mains'].map((spec) => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat' as const, advances: 60 })),
 });
 const cible = (id: string) => creatureToCombatant(findCreatureById(id)!, 'cible', sourceDeLaGraine, { x: 1, y: 0 });

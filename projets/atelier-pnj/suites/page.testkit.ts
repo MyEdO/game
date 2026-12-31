@@ -5,11 +5,12 @@ import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { tableTotale } from '../../../src/lib/tableTotale';
+import { valeurOuTiret } from '../../../src/lib/valeurOuTiret';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
-import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type Equipe } from '../atelier';
-import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
+import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee } from '../atelier';
+import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee, type CampDeLAtelier } from '../mesPnj';
 import { demarrer } from '../page';
 
 /** Le catalogue de l'atelier, celui que lit sa page. */
@@ -150,19 +151,19 @@ export const rencontresGardees = (): RencontreGardee[] => JSON.parse(stockage().
 /** La rencontre neuve `nom` (`rencontreNeuve`) composée par la porte de l'édition (`jouerDansLEdition`) : chacune des
  *  `poses` collée sur sa case de l'arène, les ennemis sur la rangée du nord, les alliés sur la rangée du sud,
  *  et enrôlée à son camp (`membre`). MyEdO/game#6549 */
-export function rencontreComposee(nom: string, poses: readonly (readonly [SceneEntity, Equipe])[]): RencontreGardee {
+export function rencontreComposee(nom: string, poses: readonly (readonly [SceneEntity, CampDeLAtelier])[]): RencontreGardee {
   const r = rencontreNeuve(nom);
   let s = editionDeLaRencontre(nom, r.scene);
   const jouer = (edition: object) => { s = jouerDansLEdition(s, { edition }); };
-  const rangs: Record<Equipe, number> = { ennemi: 0, allie: 0 };
+  const rangs: Record<CampDeLAtelier, number> = { ennemis: 0, groupe: 0 };
   poses.forEach(([entite, camp]) => {
-    const c = { x: rangs[camp]++, y: camp === 'ennemi' ? 0 : r.scene.dimensions.h - 1 };
+    const c = { x: rangs[camp]++, y: camp === 'ennemis' ? 0 : r.scene.dimensions.h - 1 };
     const point = { case: c, f: c };
     jouer({ geste: 'appui', point });
     jouer({ geste: 'relache', point });
     jouer({ geste: 'coller', entite });
     jouer({ geste: 'membre', patch: { rencontre: r.combat, enrole: true } });
-    if (camp === 'allie') jouer({ geste: 'membre', patch: { rencontre: r.combat, camp: 'allie' } });
+    if (camp === 'groupe') jouer({ geste: 'membre', patch: { rencontre: r.combat, camp: 'groupe' } });
   });
   return { ...r, scene: sceneEditee(s) };
 }
@@ -181,7 +182,7 @@ export function ecrite(racine: HTMLElement): SceneEntity {
 export function ficheDuNoyau(ent: SceneEntity): FicheDuPorteur {
   const c = ficheEditee(ent, emptyNarratif(), catalogue());
   expect(c, `fiche de ${JSON.stringify(ent)} : ${JSON.stringify(fautesDeLEntite(ent, catalogue()))}`).toBeDefined();
-  return ficheDuCombattant(c!, () => undefined)!;
+  return ficheDuCombattant(c!, () => undefined);
 }
 
 /** `ent` au nom que le noyau lui donne (`nomDEntite`), que la page fixe en le gardant. MyEdO/game#5815 */
@@ -224,7 +225,7 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const noms = (liste: readonly { libelle: string }[]) => liste.map((x) => sansInsecables(x.libelle));
   expect([nomMontre(racine), racine.querySelector('.gs-personnages .fautes')]).toEqual([f.nom, null]);
   const scores = de(combat, '.gs-scores > *').map(seul), reserves = scores.splice(1 + f.caracteristiques.length);
-  expect(scores).toEqual([f.mouvement, ...f.caracteristiques.map((x) => x.valeur)].map(String));
+  expect(scores).toEqual([String(f.mouvement), ...f.caracteristiques.map((x) => valeurOuTiret(x.valeur))]);
   expect(reserves.every((x) => x === '0') && reserves.length, 'des réserves de Points toutes vides').toBeFalsy();
   expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} sur ${f.blessures[1]}`);
   expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.children[1])]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));

@@ -1,6 +1,6 @@
 /**
- * Sort Souffle et Vomi bileux : LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101 ; LDB 85 l.302, l.320-329, l.445 ;
- * LDB 10 l.1026 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
+ * Sort Souffle et Vomi bileux : LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104 ; LDB 85 l.302, l.320-329, l.445 ;
+ * LDB 10 l.1022 ; TT 10 l.169 ; EERC 024 l.33-37. La Maleflamme est l'entrée du registre ; les autres Types, sorts, manœuvres et Traits du livre sont des fixtures de même forme,
  * posées au catalogue du banc.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -40,7 +40,7 @@ const INFECTION = {
   condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: { who: 'target', characteristic: 'endurance', bonus: true } },
   alors: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: ops([{ op: 'contractDisease', disease: { id: 'infection-du-sang' } }]) },
 };
-/** ZI 03 l.27, à la forme de sa donnée. */
+/** ZI 14 l.27, à la forme de sa donnée. */
 const ENDORT = {
   kind: 'si',
   condition: { kind: 'compare', subject: { who: 'target', field: 'blessuresRecues' }, op: '>', value: 0 },
@@ -86,7 +86,7 @@ const LIVRE = {
   'traits.json': [...(livre['traits.json'] ?? []), ...TRAITS] as never,
 };
 const CAT = catalogueDeTest(LIVRE);
-/** VDM 02 l.198 */
+/** VDM 10 l.198 */
 const CAT_VDM = catalogueDeTest({ ...LIVRE, regles: { ...LIVRE.regles, 'magie-vdm-incantation': true } });
 
 const SCENE = { id: 's', label: 'Plaine', dimensions: { w: 12, h: 3 }, layers: [{ z: 0, tiles: Array(36).fill('sol') }], entities: [], dialogues: [], triggers: [] } as unknown as Scene;
@@ -99,18 +99,18 @@ const relu = (id: string): Combatant => get().battle!.combatants.find((c) => c.i
 const SANS_ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
 /** Une victime : E `endurance` (BE 3 par défaut), F 30 (Souffle de 2 cases), Ag 1 sans Esquive, 40 Blessures. */
-const victime = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}, endurance = 30): Combatant =>
-  combattantDeTest({ id, kind, label: id, pos: { x, y: 1 }, characteristics: { endurance, force: 30, agilite: 1 }, wounds: blessuresDeBase(40), armour: SANS_ARMURE, ...over });
+const victime = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}, endurance = 30): Combatant =>
+  combattantDeTest({ id, camp, label: id, pos: { x, y: 1 }, characteristics: { endurance, force: 30, agilite: 1 }, wounds: blessuresDeBase(40), armour: SANS_ARMURE, ...over });
 
 /** Le lanceur `kind` (E 60, FM 40, CT 100) en (0, 1) et ses victimes, en combat. */
-function combat(kind: Combatant['kind'], victimes: Combatant[], over: Partial<Combatant> = {}): Combatant {
+function combat(camp: Combatant['camp'], victimes: Combatant[], over: Partial<Combatant> = {}): Combatant {
   const lanceur = combattantDeTest({
-    id: 'l', kind, label: 'Lanceur', pos: { x: 0, y: 1 }, wounds: blessuresDeBase(30), armour: SANS_ARMURE,
+    id: 'l', camp, label: 'Lanceur', pos: { x: 0, y: 1 }, wounds: blessuresDeBase(30), armour: SANS_ARMURE,
     characteristics: { endurance: 60, 'force-mentale': 40, 'capacite-de-tir': 100 }, ...over,
   });
   const tous = [lanceur, ...victimes];
   banc.setState({
-    scene: SCENE, party: tous.filter((c) => c.kind === 'heros'), pendingLogQueue: [],
+    scene: SCENE, party: tous.filter((c) => c.camp === 'groupe'), pendingLogQueue: [],
     battle: { combatants: tous, order: tous.map((c) => c.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: true } as never,
   });
   banc.getState().ensemencerLeTirage(3);
@@ -141,45 +141,45 @@ const sousLeNi = (): EntreeDuJournal[] => [...entrees, ...get().battle!.log.map(
   .filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi');
 const infecte = (id: string) => (relu(id).diseases ?? []).some((d) => d.id === 'infection-du-sang');
 
-describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101)', () => {
+describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.505 ; LDB 51 l.17 ; LDB 46 l.104)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('chaque victime subit BE + DR tel qu’elle le subit + BFM, PA ignorés, Empoisonné (LDB 85 l.302)', () => {
-    const t1 = victime('t1', 'ennemi', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90);
-    const t2 = victime('t2', 'ennemi', 6, { traits: [{ id: 'resistance-magique-de-test' }] }, 90);
-    incanter(combat('heros', [t1, t2]), 'flot-de-test', relu('t1'), 4);
+    const t1 = victime('t1', 'ennemis', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90);
+    const t2 = victime('t2', 'ennemis', 6, { traits: [{ id: 'resistance-magique-de-test' }] }, 90);
+    incanter(combat('groupe', [t1, t2]), 'flot-de-test', relu('t1'), 4);
     expect(perdues('t1')).toBe(6 + 4 + 4 - 9);
     expect(perdues('t2')).toBe(6 + 2 + 4 - 9);
     expect(relu('t1').conditions.some((c) => c.id === 'empoisonne')).toBe(true);
   });
 
   it('Sort Souffle au Type du Domaine : les Dégâts du Projectile aussi', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'souffle-de-test', relu('t1'), 3);
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
   });
 
   /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/combatManeuvers.ts`) — rouge. */
   it.each([[4, 3], [3, 0]])('%i DR contre un NI de 1 : l’attribut du Domaine lit la marge de l’Incantation, +%i Blessures (TOS 28 l.5)', (dr, enPlus) => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
     expect(perdues('t1')).toBe(6 + dr + 4 - 3 + enPlus);
   });
 
   it.each([[0, 0], [2, 2], [4, 4]])('%i DR alloués à l’option : +%i Dégâts à la touche (LDB 51 l.17)', (dr, degats) => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, 10, dr);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'flot-a-option', relu('t1'), 4, undefined, 0, 10, dr);
     expect(perdues('t1')).toBe(6 + 4 + 4 - 3 + degats);
   });
 
   it('le Test de CT du lanceur, joué à l’étape, décide de la touche (LDB 85 l.318)', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 1);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 1);
     expect(perdues('t1')).toBeGreaterThan(0);
-    const agile = victime('t1', 'ennemi', 5);
+    const agile = victime('t1', 'ennemis', 5);
     agile.characteristics.agilite = 95;
-    incanter(combat('heros', [agile]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 99);
+    incanter(combat('groupe', [agile]), 'souffle-de-test', relu('t1'), 3, undefined, 0, 99);
     expect(perdues('t1')).toBe(0);
   });
 
   it('castSpell : le Projectile d’un Sort Souffle ne touche pas par l’Incantation', () => {
-    const lanceur = combat('heros', [victime('t1', 'ennemi', 5)], {
+    const lanceur = combat('groupe', [victime('t1', 'ennemis', 5)], {
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }],
       talents: [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }],
       spells: ['flot-de-test'],
@@ -189,38 +189,38 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
   });
 });
 
-describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80)', () => {
+describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.74-76)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('le Sort du catalogue : Souffle opposé au Bonus d’Endurance et au DR, PA ignorés, Poison (LDB 51 l.17)', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90), victime('hors', 'ennemi', 11)]), 'flot-de-corruption', relu('t1'), 4);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5, { armour: { ...SANS_ARMURE, corps: 5 } }, 90), victime('hors', 'ennemis', 11)]), 'flot-de-corruption', relu('t1'), 4);
     expect([perdues('t1'), (relu('t1').conditions ?? []).some((e) => e.id === 'empoisonne')]).toEqual([6 + 4 + 4 - 9, true]);
   });
 
   it.each(['flot-de-test', 'flot-de-corruption'])('%s, Blessures reçues au-delà du BE : un Test de Résistance, l’Infection sur son échec seul', (id) => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5)]), id, relu('t1'), 4);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), id, relu('t1'), 4);
     const tests = testsDeResistance();
     expect(tests).toHaveLength(1);
     expect(infecte('t1')).toBe(!tests[0]);
   });
 
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
     expect(testsDeResistance('souffle')).toHaveLength(1);
     draineCascade(get);
   });
 
   it('Blessures reçues au plus le BE effectif : aucun Test', () => {
-    incanter(combat('heros', [victime('t1', 'ennemi', 5, { liveTraits: [{ id: 'robuste-de-test' }] })]), 'flot-de-test', relu('t1'), 4);
+    incanter(combat('groupe', [victime('t1', 'ennemis', 5, { liveTraits: [{ id: 'robuste-de-test' }] })]), 'flot-de-test', relu('t1'), 4);
     expect(perdues('t1')).toBe(14 - 9);
     expect(testsDeResistance()).toEqual([]);
   });
 });
 
-describe('Projectile d’un Sort Souffle sur un héros — étape de défense (LDB 85 l.320 ; LDB 46 l.101)', () => {
+describe('Projectile d’un Sort Souffle sur un héros — étape de défense (LDB 85 l.320 ; LDB 46 l.104)', () => {
   it('le héros touché subit les Dégâts du Projectile au DR qu’il en subit, comme une victime silencieuse', () => {
-    const h = victime('h', 'heros', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
-    incanter(combat('ennemi', [h]), 'poison-de-test', relu('h'), 4);
+    const h = victime('h', 'groupe', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
+    incanter(combat('ennemis', [h]), 'poison-de-test', relu('h'), 4);
     expect(get().pendingCascade?.participants.map((p) => p.kind)).toEqual(['souffleDeSort', 'defenseDeManoeuvre']);
     draineCascade(get);
     expect(perdues('h')).toBe(6 + 2 + 4 - 3);
@@ -233,7 +233,7 @@ describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17
   const jet: TestResult = { roll: 10, target: 70, success: verdictFixe(true), sl: drFixe(6), isDouble: false };
 
   it('3 Avantages, Test à Difficulté Intermédiaire, Dégâts BE + BFM sans DR, Infection au Type', () => {
-    const troll = combat('ennemi', [victime('h', 'heros', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
+    const troll = combat('ennemis', [victime('h', 'groupe', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     expect(a.avantage).toBe(3);
     expect(a.def.difficulty, 'à défaut, Intermédiaire').toBeUndefined();
@@ -252,7 +252,7 @@ describe('la défense d’une victime silencieuse se dit par l’opposition, qu�
 
   /** Le Vomi d'un héros sur l'ennemi `t1` qui esquive au d100 1, au jet d'attaquant `atk` : le journal du combat. */
   function vomir(atk: TestResult) {
-    const troll = combat('heros', [victime('t1', 'ennemi', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
+    const troll = combat('groupe', [victime('t1', 'ennemis', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     poserBattleRng(deDeLaPartie(desEnSuite([1], { ensuite: 50 })));
     resolveManeuver(get, banc.setState, PASSE, troll, a.def, a.indice, atk, 0, relu('t1'));
@@ -282,9 +282,9 @@ describe('Projectile d’un Sort Souffle sous son NI (LDB 46 l.24 ; LDB 85 l.302
   beforeEach(() => setCadence('rapide'));
 
   it('une victime dont la Résistance à la magie porte le DR sous le NI n’est pas affectée, les autres le sont', () => {
-    const t1 = victime('t1', 'ennemi', 5, {}, 90);
-    const t2 = victime('t2', 'ennemi', 6, { traits: [{ id: 'resistance-magique-de-test' }] }, 90);
-    incanter(combat('heros', [t1, t2]), 'flot-ni6', relu('t1'), 6, 6);
+    const t1 = victime('t1', 'ennemis', 5, {}, 90);
+    const t2 = victime('t2', 'ennemis', 6, { traits: [{ id: 'resistance-magique-de-test' }] }, 90);
+    incanter(combat('groupe', [t1, t2]), 'flot-ni6', relu('t1'), 6, 6);
     expect(perdues('t1')).toBe(6 + 6 + 4 - 9);
     expect(perdues('t2')).toBe(0);
     expect(relu('t2').conditions.some((c) => c.id === 'empoisonne')).toBe(false);
@@ -292,15 +292,15 @@ describe('Projectile d’un Sort Souffle sous son NI (LDB 46 l.24 ; LDB 85 l.302
   });
 
   it('un héros hors du NI ne défend pas : aucune étape de défense, aucune Blessure', () => {
-    const h = victime('h', 'heros', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
-    incanter(combat('ennemi', [h]), 'flot-ni6', relu('h'), 6, 6);
+    const h = victime('h', 'groupe', 5, { traits: [{ id: 'resistance-magique-de-test' }] });
+    incanter(combat('ennemis', [h]), 'flot-ni6', relu('h'), 6, 6);
     expect(get().pendingCascade).toBeFalsy();
     expect(perdues('h')).toBe(0);
     expect(sousLeNi()).toEqual([entreeDeSansObjet(nomDe(relu('h')), { motif: 'sortSousLeNi', sort: 'flot-ni6', dr: 4, ni: 6 })]);
   });
 });
 
-describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 02 l.198 ; VDM 02 l.68)', () => {
+describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 10 l.198 ; VDM 10 l.68)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('la Surincantation ouvre l’axe Dégâts au Sort Souffle', () => {
@@ -308,19 +308,19 @@ describe('Projectile d’un Sort Souffle sous `magie-vdm-incantation` (VDM 02 l.
   });
 
   it('les pas alloués aux Dégâts s’ajoutent aux Dégâts de chaque victime', () => {
-    const lanceur = combat('heros', [victime('t1', 'ennemi', 5)]);
+    const lanceur = combat('groupe', [victime('t1', 'ennemis', 5)]);
     banc.setState({ catalogue: CAT_VDM } as never);
     incanter(lanceur, 'souffle-de-test', relu('t1'), 4, undefined, 3);
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
   });
 });
 
-describe('Type de Souffle à effet sur toute cible blessée (ZI 03 l.27)', () => {
+describe('Type de Souffle à effet sur toute cible blessée (ZI 14 l.27)', () => {
   beforeEach(() => setCadence('rapide'));
 
   it('une cible sans Blessures restantes que le Souffle blesse teste', () => {
-    const h = victime('h', 'heros', 5, { wounds: blessuresDeBase(40, 0), conditions: [{ id: 'surpris', value: 1 }] });
-    incanter(combat('ennemi', [h]), 'endort-de-test', relu('h'), 4);
+    const h = victime('h', 'groupe', 5, { wounds: blessuresDeBase(40, 0), conditions: [{ id: 'surpris', value: 1 }] });
+    incanter(combat('ennemis', [h]), 'endort-de-test', relu('h'), 4);
     draineCascade(get);
     expect(testsDeForceMentale()).toBe(1);
   });
@@ -347,7 +347,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
     function surUnEnnemi(reussi: boolean): void {
       for (let graine = 1; graine <= 50; graine++) {
         entrees.length = 0;
-        const lanceur = combat('heros', [victime('v', 'ennemi', 5, { followsCharacterRules: true })], SOUFFLEUR);
+        const lanceur = combat('groupe', [victime('v', 'ennemis', 5, { followsCharacterRules: true })], SOUFFLEUR);
         get().ensemencerLeTirage(graine);
         souffler(lanceur, 'v');
         draineCascade(get);
@@ -371,7 +371,7 @@ describe('Maleflamme : le Test de Résistance décide des Dégâts (EERC 024 l.3
 
     it.each([true, false])('héros tenu par un humain, Test réussi = %s : l’issue, puis la fenêtre d’exposition Modérée', (reussi) => {
       setCadence('manuel');
-      souffler(combat('ennemi', [victime('v', 'heros', 5)], SOUFFLEUR), 'v');
+      souffler(combat('ennemis', [victime('v', 'groupe', 5)], SOUFFLEUR), 'v');
       draineJusquALaCorruption(get, (e) => (e.kind === 'testDeclenche' ? (reussi ? 1 : 99) : undefined));
       issue(reussi);
       expect(corruptionDue(get())).toMatchObject({ heroId: 'v', niveau: 'moderee' });

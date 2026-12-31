@@ -1,4 +1,4 @@
-/** Ce qu'un corps aperçoit d'un autre (`apercoit`, `reperagesOuverts`). LDB 48 l.625-637 ; VDM 04 l.434 ; VDM 08 l.259-272 ; VDM 12 l.554 */
+/** Ce qu'un corps aperçoit d'un autre (`apercoit`, `reperagesOuverts`). LDB 48 l.623-635 ; VDM 27 l.183 ; VDM 51 l.21-34 ; VDM 75 l.447 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -14,8 +14,8 @@ const sous = (c: Combatant, ...ops: GameOp[]): Combatant => {
   applyOps(c, ops, { idNeuf: idsDeTest, auteurId: null, label: 'effet de fixture', source: { kind: 'sort', id: 'alerte' }, defaultDurationRounds: 5, drDIncantation: 2 });
   return c;
 };
-const heros = (id = 'h') => combattantDeTest({ id, kind: 'heros' });
-const ennemi = (id = 'e', champs: Partial<Combatant> = {}) => combattantDeTest({ id, kind: 'ennemi', ...champs });
+const heros = (id = 'h') => combattantDeTest({ id, camp: 'groupe' });
+const ennemi = (id = 'e', champs: Partial<Combatant> = {}) => combattantDeTest({ id, camp: 'ennemis', ...champs });
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
 const REPERAGE = { characteristic: 'intelligence', difficulty: 'complexe' } as const;

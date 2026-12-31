@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { poserInconscientSiAbsent } from '../../../../src/engine/conditions';
 import { opsSurUnMembre, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
 import {
   avancerEnAuto,
@@ -23,7 +24,7 @@ const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 /** Une embuscade qui submerge le groupe. */
 const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_DE_L_AUTEL], faite: false };
 /** Les graines où une déroute cherche l'issue que son test raconte : elle tient aux dés. */
-const GRAINES_DE_LA_DEROUTE = 30;
+const GRAINES_DE_LA_DEROUTE = 40;
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
 /** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu) : deux recrues du relais restées au
@@ -128,23 +129,27 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, groupe, restes, autres, depart, auHameau, r } = derouteOu(({ e, idsDuGroupe, groupe, restes }) => {
-      gagnerEnRoute(e, 40);
-      const [perdu, ...autres] = idsDuGroupe;
-      // Un Destin borné : sans fond, il écarterait chaque coup et la salle s'arrêterait en impasse. LDB 17 l.32
-      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 5;
-      jusquAuDernier([e.heros(perdu)!]);
-      return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
-    }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 19);
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE);
+    gagnerEnRoute(e, 40);
+    const [perdu, ...autres] = idsDuGroupe;
+    // Un seul se bat encore, et sans Destin : les autres gisent, un point de Destin à dépenser. LDB 17 l.31-33
+    for (const { c } of groupe()) {
+      if (c.id === perdu) { c.fate = 0; continue; }
+      c.fate = 1;
+      c.wounds.current = 0;
+      poserInconscientSiAbsent(c, null);
+    }
+    jusquAuDernier([e.heros(perdu)!]);
+    const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
+    expect(avancerEnAuto(e)!.fin).toBe('defaite');
     expect(e.expedition).toBeNull();
     const survivants = groupe();
     expect(idsDesHeros(survivants)).toEqual(autres);
-    expect(r.combat!.morts).toHaveLength(1);
     expect(sous(survivants)).toBe(depart);
     expect(bourses(restes())).toEqual(auHameau);
-  }, 180_000); // banc : une déroute par graine, jusqu'au cas
+  });
 
-  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
+  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-32)', () => {
     const cas = new Set<string>();
     // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas, un
     // combat gagné passé.

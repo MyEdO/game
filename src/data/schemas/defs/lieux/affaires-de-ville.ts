@@ -1,7 +1,7 @@
 /**
  * Schéma de `affaires-de-ville.json` — les AFFAIRES d'une ville (MyEdO/game#7769) : ce qui en fait naître une, le temps qu'a son
  * gouvernement pour la trancher, ses issues, et celle qui vaut sans décision. Toute ville gouvernée y puise
- * (`noyau/affairesDeVille.ts`). EERC 102 ; EERC 108 l.5-39 ; EDOC 05 l.238-240
+ * (`noyau/affairesDeVille.ts`). EERC 102 ; EERC 108 l.5-39 ; EDOC 027 l.5-7
  */
 import { z } from 'zod';
 import { ISSUES_DE_L_AFFAIRE, issuesDAffaireSchema, naissanceDAffaireSchema } from '../../grammaire/affaire-de-ville';

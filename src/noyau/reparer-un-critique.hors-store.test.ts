@@ -1,6 +1,6 @@
 /**
  * Un Critique de navire se répare par la ligne de sa rangée, en route, à la halte et en bataille, et joue ce qu'il décrit : la barre
- * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 13 l.650-764 ; MDG 14 l.110-122 ; MSRC 07 l.70-117
+ * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 70 l.3-112 ; MDG 73 l.55-67 ; MSRC 29 l.27-61, MSRC 30 l.3-13
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -84,7 +84,7 @@ const scene = (vehicule: string, crewIds: string[]): Scene => ({
     { id: 'gabier', kind: 'personnage', pos: { x: 22, y: 2 }, statblock: { type: 'statblock', label: 'Gabier', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, agilite: 30, B: 12, M: 4 } } },
   ],
   dialogues: [], triggers: [], flags: {},
-  encounters: [{ id: 'enc', members: [{ entityId: { id: 'coque-adverse' }, side: 'ennemi' }, { entityId: { id: 'gabier' }, side: 'ennemi' }, { entityId: { id: COQUE }, side: 'allie', navireDeCampagne: true }] }],
+  encounters: [{ id: 'enc', members: [{ entityId: { id: 'coque-adverse' }, camp: 'ennemis' }, { entityId: { id: 'gabier' }, camp: 'ennemis' }, { entityId: { id: COQUE }, camp: 'groupe', navireDeCampagne: true }] }],
 });
 
 let banc: Banc;
@@ -115,7 +115,7 @@ const refus = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e
 const jouer = (poser?: PoseDe, choisir?: ChoisitCle) => { const e = get().pendingCascade?.participants[get().pendingCascade!.cursor]; avanceEtapeCascade(get, poser, choisir); return e?.kind; };
 const relire = (catalogue: Catalogue = CAT) => { const save = sauverLeBanc(banc); banc.setState({ vessel: null, travelPlan: null, pendingCascade: null }); chargerSurLeBanc(banc, save); banc.recomposer(catalogue); };
 
-describe('chaque rangée de navire répare ce que le livre écrit (MDG 13 l.690-764)', () => {
+describe('chaque rangée de navire répare ce que le livre écrit (MDG 70 l.41-112)', () => {
   const DIFFICULTES: Record<string, string> = { '+40': 'facile', '+20': 'accessible', '+0': 'intermediaire', '–10': 'complexe', '–20': 'difficile', '–30': 'tresDifficile' };
   const RANGEES = rangeesDeCritiqueDeCoque(CAT).filter(({ rangee: { note } }) => /Réparation : /.test(note ?? ''));
   const nom = (test: { skill?: { id: string; spec?: string }; characteristic?: string; crewTestType?: { id: string } }) => {
@@ -145,7 +145,7 @@ describe('chaque rangée de navire répare ce que le livre écrit (MDG 13 l.690-
   });
 });
 
-describe('réparer à l’heure (MDG 13 l.690 ; MDG 14 l.116)', () => {
+describe('réparer à l’heure (MDG 70 l.41 ; MDG 73 l.61)', () => {
   const heures = (rangee: string) => rangeesDeCritiqueDeCoque(CAT).find((r) => r.rangee.id === rangee)!.rangee.min!;
   /** Répare à la halte le Critique `cle` ; rend les minutes passées. */
   const reparer = (cle: string) => {
@@ -218,7 +218,7 @@ describe('réparer à l’heure (MDG 13 l.690 ; MDG 14 l.116)', () => {
   });
 });
 
-describe('réparer quand le temps presse (MDG 13 l.668-690 ; MDG 14 l.116-120)', () => {
+describe('réparer quand le temps presse (MDG 70 l.19-41 ; MDG 73 l.61-65)', () => {
   /** Un jet de l'ouvrage `cle`, par `heros`, au d100 `de`. */
   const travailler = (cle: string, heros: string, de: number) => {
     const marin = garanti(get().battle!.combatants.find((c) => c.id === heros), heros, 'marin');
@@ -274,7 +274,7 @@ describe('réparer quand le temps presse (MDG 13 l.668-690 ; MDG 14 l.116-120)',
     expect([get().vessel!.criticals, coque().critEntriesSuffered, coque().reparationsEnCours]).toEqual([['coque-abimee'], ['coque-abimee'], entame]);
   });
 
-  it('un marin sans le Métier le remplace par son rôle d’Entretien, deux DR de moins (MDG 14 l.120)', () => {
+  it('un marin sans le Métier le remplace par son rôle d’Entretien, deux DR de moins (MDG 73 l.65)', () => {
     ouvrir('bataille', { }, CHARPENTIERS);
     frapper('coque', 1);
     const marin = get().battle!.combatants.find((c) => c.id === HEROS[1].id)!;
@@ -292,7 +292,7 @@ describe('réparer quand le temps presse (MDG 13 l.668-690 ; MDG 14 l.116-120)',
   });
 });
 
-describe('un navire percé en mer (MDG 13 l.668-674)', () => {
+describe('un navire percé en mer (MDG 70 l.19-25)', () => {
   /** Le navire percé vit `rounds` Rounds ; rend son Inondation, et s'il flotte. */
   const vivre = (rounds: number, party: Combatant[], navire: Navire = {}) => {
     ouvrir('route', navire, party);
@@ -333,7 +333,7 @@ describe('un navire percé en mer (MDG 13 l.668-674)', () => {
   });
 });
 
-describe('ce que la rangée dit et joue (MDG 13 l.696-764)', () => {
+describe('ce que la rangée dit et joue (MDG 70 l.47-112)', () => {
   it('la barre abîmée se brise au Test de Manœuvre manqué de trois DR, pas de deux, et ne se brise qu’une fois', () => {
     ouvrir('route');
     frapper('coque', 2);
@@ -401,7 +401,7 @@ describe('ce que la rangée dit et joue (MDG 13 l.696-764)', () => {
     expect([get().vessel!.conditions ?? [], mDeCroisiere(get().vessel!, 'maritime', CAT) > 0]).toEqual([[], true]);
   });
 
-  it('le ballot passé par-dessus bord quitte la cale, au dé (MDG 13 l.696)', () => {
+  it('le ballot passé par-dessus bord quitte la cale, au dé (MDG 70 l.47)', () => {
     const cargo = [{ uid: 'lot', cargoId: collectionDuCatalogue('cargoes', CAT)[0].id, enc: 80, basePriceGold: 1 }];
     ouvrir('route', { cargo });
     frapper('cargaison', 1, 30);
@@ -418,7 +418,7 @@ describe('ce que la rangée dit et joue (MDG 13 l.696-764)', () => {
   });
 });
 
-describe('le mât fissuré en bataille, le canon perdu en route (MDG 13 l.714, l.763)', () => {
+describe('le mât fissuré en bataille, le canon perdu en route (MDG 70 l.64, l.111)', () => {
   it.each<[string, number, string[]]>([['tient', 1, ['mat-fissure']], ['cède', 100, ['mat-brise']]])('à la fin du Round, le mât fissuré %s', (_cas, de, attendus) => {
     ouvrir('bataille');
     frapper('greement', 8);
@@ -443,7 +443,7 @@ describe('le mât fissuré en bataille, le canon perdu en route (MDG 13 l.714, l
   });
 });
 
-describe('les commandes d’un bateau de rivière (MSRC 07 l.78-86)', () => {
+describe('les commandes d’un bateau de rivière (MSRC 29 l.35-43)', () => {
   it('les rames brisées se rendent à la godille, une demi-vitesse, et la réparation ne se refait pas', () => {
     const cles = apresLaReparation(['rames-fluvial'], 'rames-fluvial', CAT);
     expect([cles, passifsDesCritiques(cles, CAT).map((p) => p.op), reparationDuCritique(cles[0], CAT)]).toEqual([[reparerDeFortune('rames-fluvial')], [{ op: 'moveScale', num: 1, den: 2 }], undefined]);

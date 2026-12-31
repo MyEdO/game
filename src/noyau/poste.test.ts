@@ -52,14 +52,14 @@ describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
 });
 
 /** Deux héros nus : `postesOccupes` ne lit qu'un id de poste, jamais une caractéristique. */
-const h = (id: string, label: string): Combatant => ({ id, label, kind: 'heros' } as Combatant);
+const h = (id: string, label: string): Combatant => ({ id, label, camp: 'groupe' } as Combatant);
 
 describe('reposAsPoste — « Repos » est une LIGNE ÉPINGLABLE du roster', () => {
   it('son id EST la constante de résolution (source unique de la valeur)', () => {
     expect(reposAsPoste().id).toBe(BENCHED);
   });
 
-  it('il reste HORS du catalogue MDG 14 : aucun rôle du livre ne porte son id', () => {
+  it('il reste HORS du catalogue MDG 71-77 : aucun rôle du livre ne porte son id', () => {
     expect(crewRoles.map((r) => r.id), 'le dataset d’un livre ne reçoit pas d’entrée maison').not.toContain(BENCHED);
   });
 
@@ -88,7 +88,7 @@ describe('postesOccupes — INVERSION héros→poste (PURE, sans DOM)', () => {
     expect(sansPoste.map((c) => c.id)).toEqual(['a']);
   });
 
-  it('PLUSIEURS héros sur la même ligne (MDG 14 l.9 « plusieurs Personnages peuvent contribuer »)', () => {
+  it('PLUSIEURS héros sur la même ligne (MDG 72 l.5 « plusieurs Personnages peuvent contribuer »)', () => {
     const { parPoste } = postesOccupes([h('a', 'A'), h('b', 'B')], postes, () => 'pont');
     expect(parPoste.get('pont')!.map((c) => c.id)).toEqual(['a', 'b']);
   });

@@ -1,12 +1,12 @@
 /**
  * LA CONSCIENCE PROFESSIONNELLE (MyEdO/game#7472) : la rangée qu'un employé tire à son embauche, sous sa règle optionnelle,
  * et ce qu'il en garde (`Combatant.conscience`) ou l'établissement qui l'emploie (`MarquePosee.conscience`,
- * `noyau/personnel.ts`). Ce qu'elle change est en donnée (`conscienceDe`, `engine/gages.ts`). AA 09 l.450-471
+ * `noyau/personnel.ts`). Ce qu'elle change est en donnée (`conscienceDe`, `engine/gages.ts`). AA 74 l.186-206
  */
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from '../engine/catalogueDu';
-import { CONSCIENCE_PROFESSIONNELLE, conscienceDe, francTireur } from '../engine/gages';
+import { CONSCIENCE_PROFESSIONNELLE, conscienceDe } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { findTableEntry } from '../engine/tables';
 import { t } from '../i18n';
@@ -18,6 +18,7 @@ import { applyEffects } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Get, Set } from './flowTypes';
+import { sansCommandement } from './lieutenants';
 import { ecrireActeur } from './monde/combatants';
 import { laisserPartirLeSalarie } from './partyFlow';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
@@ -30,24 +31,24 @@ export function conscienceTiree(cat: ReturnType<typeof catalogueDu>, jet: number
   return { rangee, dite: { ...entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'conscienceTiree', jet, nom }), auMJ: true } };
 }
 
-/** Le dé d'une Conscience professionnelle tombé en silence ; `undefined` quand le MJ le tire (`deEnSilence`). AA 09 l.454 */
+/** Le dé d'une Conscience professionnelle tombé en silence ; `undefined` quand le MJ le tire (`deEnSilence`). AA 74 l.190 */
 export const conscienceEnSilence = (get: Get): number | undefined => deEnSilence(get, effectTableDie(CONSCIENCE_PROFESSIONNELLE, catalogueDu(get())));
 
 /** Le héros `employeur` congédie l'employé `nom` à la Conscience professionnelle `rangee` : ce qu'elle y attache (`conge`) se
- *  joue sur lui. AA 09 l.462 */
+ *  joue sur lui. AA 74 l.198 */
 export function subirUnConge(get: Get, set: Set, employeur: string, rangee: string | undefined, nom: PlayerText): void {
   const conge = conscienceDe(rangee, catalogueDu(get()))?.conge;
   if (conge) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: employeur, ops: conge, label: t('gages.renvoi', { name: nom }) }], undefined, undefined, { heroId: employeur }));
 }
 
 /** Tire la Conscience professionnelle du membre `h` : en silence, ou par le dé du monde que le MJ jette au nom de la compagnie
- *  qui l'emploie (`conscienceEnSilence`) ; rien règle éteinte, déjà tirée, pour un détaché, ou pour un franc-tireur, dont la
- *  fiche dit le contrat (`contratDe`). AA 09 l.450-471 */
+ *  qui l'emploie (`conscienceEnSilence`) ; rien règle éteinte, déjà tirée, pour un détaché, ou pour qui ne commande personne
+ *  (`sansCommandement`) : bête, sans-esprit, franc-tireur au contrat de sa fiche (`contratDe`). AA 74 l.186-206 */
 export function tirerLaConscienceDuMembre(get: Get, set: Set, h: Combatant): void {
   const s = get();
   const cat = catalogueDu(s);
   const place = placeDuHeros(s, h.id);
-  if (!place || h.conscience !== undefined || h.gages?.detacheDe !== undefined || francTireur(h, cat) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return;
+  if (!place || h.conscience !== undefined || h.gages?.detacheDe !== undefined || sansCommandement(h, cat) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return;
   const enSilence = conscienceEnSilence(get);
   if (enSilence !== undefined) return void get().ecrireAuJournal(engagerLaConscience(get, set, h, enSilence), compagnieDeLaPlace(s, place));
   const label = t('gages.conscience.de', { name: nomDe(h) });
@@ -59,7 +60,7 @@ export function tirerLaConscienceDuMembre(get: Get, set: Set, h: Combatant): voi
 }
 
 /** La Conscience professionnelle tirée au dé `jet` écrite à la fiche du membre `h`, ou son départ ; rend les entrées du
- *  journal. AA 09 l.450-471 */
+ *  journal. AA 74 l.186-206 */
 function engagerLaConscience(get: Get, set: Set, h: Combatant, jet: number): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const { rangee, dite } = conscienceTiree(cat, jet, nomDe(h));

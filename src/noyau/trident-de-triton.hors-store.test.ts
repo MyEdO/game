@@ -24,8 +24,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 16 l.329 ;
- * arbitrage du 2026-11-15, #4202 ; MDG 13 l.582.
+ * Naufrageuse du Trident de Triton par la chaîne d'attaque réelle (`applyAttackResult`) : MDG 91 l.50 ;
+ * arbitrage du 2026-11-15, #4202 ; MDG 68 l.20.
  */
 const triton = (): Combatant => {
   const t = spawnEnemy({ ref: 'triton' }, 'tri', { x: 5, y: 5 }, sourceDeLaGraine);
@@ -41,13 +41,13 @@ const cogue = (): Combatant => {
 };
 const humain = (id: string, label: string): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: 2 });
-  h.id = id; h.kind = 'ennemi'; h.pos = { x: 6, y: 6 };
+  h.id = id; h.camp = 'ennemis'; h.pos = { x: 6, y: 6 };
   return h;
 };
 const poser = (combatants: Combatant[]): void => {
   banc.setState({
     battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [] } as never,
-    party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
+    party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
     journal: [], pendingCascade: null, suspendedCascades: [], pendingFateSave: null,
   } as never);
 };
@@ -55,7 +55,7 @@ const poser = (combatants: Combatant[]): void => {
 const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const });
 /** Les Tests d'Endurance de la cogue y échouent tous. */
 const SEED = 5;
-/** Les d100 de Localisation du Critique de navire. MDG 13 l.571-580 */
+/** Les d100 de Localisation du Critique de navire. MDG 68 l.9-18 */
 const COQUE = 50;
 const EQUIPAGE = 5;
 
@@ -78,7 +78,7 @@ const frapper = (cible: Combatant, roll: number, localisation: number, autres: C
 const testsDEndurance = (): string[] => banc.getState().battle!.log.flatMap(({ entree: e }) =>
   (jetDe({ characteristic: 'endurance' }).asymmetricMatch(e) && e.sorte === 'jet' && 'teste' in e.camp.sujet ? [e.camp.sujet.difficulte] : []));
 
-describe('Naufrageuse (MDG 16 l.329) — coque ennemie, jets résolus', () => {
+describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
   it('touche avec Dégâts : un Test Complexe, échec → Voie d’eau 1', () => {
     const nav = frapper(cogue(), 43, COQUE);
     expect(testsDEndurance()).toEqual(['complexe']);
@@ -93,7 +93,7 @@ describe('Naufrageuse (MDG 16 l.329) — coque ennemie, jets résolus', () => {
     expect(stacks(nav, 'voie-d-eau')).toBe(4);
   });
 
-  it('Critique encaissé par un marin (MDG 13 l.582) : le seul Test Complexe', () => {
+  it('Critique encaissé par un marin (MDG 68 l.20) : le seul Test Complexe', () => {
     const marin = humain('mar', 'Marin');
     const coque = cogue();
     coque.crewIds = [marin.id];
@@ -117,7 +117,7 @@ describe('Naufrageuse (MDG 16 l.329) — coque ennemie, jets résolus', () => {
 describe('Naufrageuse — coque du groupe, cadence manuelle', () => {
   it('chaque Test est une étape `testDeclenche` de la coque, à sa difficulté', () => {
     const coque = cogue();
-    coque.kind = 'heros';
+    coque.camp = 'groupe';
     frapper(coque, 44, COQUE);
     const etapes = banc.getState().pendingCascade!.participants.filter((p) => p.kind === 'testDeclenche');
     expect(etapes.map((p) => [p.actorId, p.difficulty])).toEqual([['nav', 'difficile'], ['nav', 'complexe']]);
@@ -135,7 +135,7 @@ describe('Condition `navire` (#4202)', () => {
   });
 });
 
-describe('Encombrement du trident (MDG 16 l.327 ; LDB 61 l.35-40 ; #7836)', () => {
+describe('Encombrement du trident (MDG 91 l.48 ; LDB 61 l.35-40 ; #7836)', () => {
   it('Triton se déplace de son Mouvement imprimé ; un autre qui le ramasse ne bouge plus, un autre objet aussi lourd arrête Triton', () => {
     const t = triton();
     const arme = t.items!.find((i) => i.trappingId === 'trident-de-triton')!;

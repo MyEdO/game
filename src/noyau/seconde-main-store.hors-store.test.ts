@@ -1,6 +1,6 @@
 /**
  * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (validation de l'attaque → `jouerLaSuiteDuCoup`).
- * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.654, l.722 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
+ * LDB 10 l.769 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 70 l.5, l.72 ; AA 77 l.22 ; #1595 c.6229354257, c.6229550544.
  */
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -31,9 +31,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const ARM = (pa: number) => ({ tete: pa, brasG: pa, brasD: pa, corps: pa, jambeG: pa, jambeD: pa });
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, important: true, characteristics: { ...CHARS },
+    id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne', armour: ARM(0),
@@ -65,10 +65,10 @@ interface Frappe {
 
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
-  const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
+  const heros = mk('groupe', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.763-769
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
-  const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
-  const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
+  const cible = mk('ennemis', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
+  const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
   if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
   const battle = {
     combatants: [heros, cible, voisin], order: ['bretteur', 'cible', 'voisin'], baseOrder: ['bretteur', 'cible', 'voisin'],
@@ -113,7 +113,7 @@ const jetAuBesoin = (): number | null | undefined => {
 };
 beforeEach(() => banc.setState({ gameTime: 0 }));
 
-describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamais le jet inversé (LDB 10 l.773 ; LDB 18 l.53)', () => {
+describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamais le jet inversé (LDB 10 l.769 ; LDB 18 l.53)', () => {
   it('automate qui dévie (PA 2), double 33 : aucune table lancée, le d100 tombe à la porte', () => {
     const res = premiereFrappe({ roll: 33, cible: { armour: ARM(2) } });
     expect(res.critical).toBe(true);
@@ -130,7 +130,7 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     expect(jet()).toBe(56);
   });
 
-  it('Impénétrable, double impair 33 : la Blessure est ignorée, le d100 tombe à la porte (LDB 63 l.78)', () => {
+  it('Impénétrable, double impair 33 : la Blessure est ignorée, le d100 tombe à la porte (LDB 63 l.76)', () => {
     const res = premiereFrappe({ roll: 33, pieces: [piece(['impenetrable'], 1)] });
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds ?? 0).toBe(0);
@@ -175,7 +175,7 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     });
   });
 
-  it('Empaleuse sur 30 : Coup Critique sans double, la 2ᵉ frappe vaut le d100 de la table (LDB 62 l.248)', () => {
+  it('Empaleuse sur 30 : Coup Critique sans double, la 2ᵉ frappe vaut le d100 de la table (LDB 62 l.246)', () => {
     const res = premiereFrappe({ roll: 30, arme: rapiere });
     expect(res.critical).toBe(true);
     for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
@@ -191,7 +191,7 @@ const D10_DE_COQUE = 6;
 const D100_SAUVAGERIE_RETENU = 61;
 
 describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvagerie (#1595 c.6229550544)', () => {
-  it('Navire, double 33 : un d100 nu pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 13 l.654, l.722)', () => {
+  it('Navire, double 33 : un d100 nu pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 70 l.5, l.72)', () => {
     const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'vehicule', creatureId: 'coracle', wounds: { current: 60, max: 60 } } as never });
     jusquALaSeconde();
     expect(res.critical).toBe(true);
@@ -201,7 +201,7 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
-  it('Structure, Coup Critique au double 33 : un d100 nu pour la 2ᵉ frappe, jamais celui de la table AA (AA 10 l.114)', () => {
+  it('Structure, Coup Critique au double 33 : un d100 nu pour la 2ᵉ frappe, jamais celui de la table AA (AA 77 l.22)', () => {
     const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'structure', important: false, wounds: { current: 10, max: 30 } } as never, tenu: true });
     expect(res.critical).toBe(true);
     expect(etapeCourante()?.kind, 'le Critique de Structure tombe d’abord').toBe('critiqueDeStructure');

@@ -235,7 +235,7 @@ Table : especesCrb/humains-reiklander
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 5e -->
 
 Table : carrieresAleatoires/cotiers-humain <!-- 5e -->
 
@@ -338,7 +338,7 @@ Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 5e -->
 
 Table : carrieresAleatoires/cotiers-nain <!-- 5e -->
 
@@ -446,7 +446,7 @@ Table : especesCrb/halflings
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 5e -->
 
 Table : carrieresAleatoires/cotiers-halfling <!-- 5e -->
 
@@ -534,7 +534,7 @@ Table : especesCrb/hauts-elfes
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 5e -->
 
 Table : carrieresAleatoires/cotiers-haut-elfe <!-- 5e -->
 
@@ -608,7 +608,7 @@ Table : especesCrb/elfes-sylvains
 
 (CRB 013 l.23-56, CRB 013 l.67-100)
 
-Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 09 l.9) <!-- 5e -->
+Avant de lancer, tu peux choisir de remplacer les Riverains par les Côtiers : (MDG 39 l.9) <!-- 5e -->
 
 Table : carrieresAleatoires/cotiers-elfe-sylvain <!-- 5e -->
 
@@ -1083,7 +1083,7 @@ L'argent achète d'autres *Trappings* ou s'épargne ; prix et valeur des pièces
 
 ### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
 
-Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint (`CRB 016 l.15-21` ; prétirés de niveau 2, `ZI 14 l.57-62`, voir les prétirés officiels de l'Atlas 4e) ; ses possessions sont celles de la création au niveau 1 seulement, dont les dotations du niveau 2 que la création accorde (`CRB 013 l.11-13`), aucune dotation des niveaux suivants (« You will have to acquire the Trappings of higher Career Levels by yourself. » — `CRB 018 l.77`). Précision du 2026-12-02, verbatim au ticket #5601 : « Pour niveau N, sa corresponds aussi avec l'équipement attendu par son plan » : entré au-delà du niveau 1, une fois ses PX dépensés et le niveau atteint, le héros reçoit et porte l'équipement que le plan de carrière de son archétype attend à ce niveau et qu'il ne possède pas (`equiperDuPlan`), ses dotations d'initialisation remises d'abord ; entré au niveau 1, il ne reçoit que les objets de sa création (`CRB 018 l.77`) ; les dotations des niveaux suivants restent hors de ses possessions de création. Code : `porterAuNiveau`, `equiperDuPlan` et `planDuNiveau`, guidé par le plan de carrière de l'archétype (`planDe`, `src/data/plans-de-carriere.json`, valeur maison, #5600) (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
+Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint (`CRB 016 l.15-21` ; prétirés de niveau 2, `ZI 52 l.5-9`, voir les prétirés officiels de l'Atlas 4e) ; ses possessions sont celles de la création au niveau 1 seulement, dont les dotations du niveau 2 que la création accorde (`CRB 013 l.11-13`), aucune dotation des niveaux suivants (« You will have to acquire the Trappings of higher Career Levels by yourself. » — `CRB 018 l.77`). Précision du 2026-12-02, verbatim au ticket #5601 : « Pour niveau N, sa corresponds aussi avec l'équipement attendu par son plan » : entré au-delà du niveau 1, une fois ses PX dépensés et le niveau atteint, le héros reçoit et porte l'équipement que le plan de carrière de son archétype attend à ce niveau et qu'il ne possède pas (`equiperDuPlan`), ses dotations d'initialisation remises d'abord ; entré au niveau 1, il ne reçoit que les objets de sa création (`CRB 018 l.77`) ; les dotations des niveaux suivants restent hors de ses possessions de création. Code : `porterAuNiveau`, `equiperDuPlan` et `planDuNiveau`, guidé par le plan de carrière de l'archétype (`planDe`, `src/data/plans-de-carriere.json`, valeur maison, #5600) (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
 
 ## Blessures (Wounds)
 

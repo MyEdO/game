@@ -1,11 +1,10 @@
 /**
  * Le Charme en combat, en Action, au cœur `4e` et à son témoin `5e`. LDB 09 l.91-93, l.101-108 ; LDB 12 l.160 ;
- * LDB 14 l.208, l.219
+ * LDB 14 l.206, l.217
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testScene } from '../scenes/test-fixture';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { emptyPools } from '../engine/advantagePool';
 import { elanDe, poserLElan } from '../engine/elan';
 import { detourneDe } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
@@ -156,15 +155,15 @@ describe('le Charme en combat', () => {
       expect(raison(A), 'l’autre orateur garde la sienne').toBeUndefined();
     });
 
-    it('4e : gagné, l’opposant perd ses Avantages ; sous l’Avantage de groupe, la réserve reste (LDB 14 l.219 ; AA 11 l.44)', () => {
+    it('4e : gagné, l’opposant perd ses Avantages ; sous l’Avantage de groupe, la réserve reste (LDB 14 l.217 ; AA 84 l.43)', () => {
       const { H, E: [E] } = combat(1);
       poserLElan(vif(E), 2);
       charmer(96, 1);
       expect([elanDe(vif(H)), elanDe(vif(E))]).toEqual([1, 0]);
       combat(1, { cat: catalogueDuDuel({ regles: { 'combat-aa-avantage-groupe': true } }) });
-      banc.setState({ battle: { ...bataille(), advantagePools: { ...emptyPools(), adversaires: 2 } } });
+      banc.setState({ battle: { ...bataille(), advantagePools: { groupe: 0, ennemis: 2 } } });
       charmer(96, 1);
-      expect(bataille().advantagePools).toMatchObject({ allies: 1, adversaires: 2 });
+      expect(bataille().advantagePools).toMatchObject({ groupe: 1, ennemis: 2 });
     });
 
     it('4e : égalité parfaite, ni effet, ni levée, ni Avantage pris ou perdu (LDB 12 l.160)', () => {

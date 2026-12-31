@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { buildActorView } from '../engine/actorView';
-import { advantageCampOf } from '../engine/advantagePool';
+import { reserveOuVerse } from '../engine/advantagePool';
 import type { Flow } from '../engine/flowCore';
 import { evalCondition } from '../engine/flowCore';
 import { poserLEtat } from '../engine/conditions';
@@ -11,7 +11,7 @@ import { dissipateSpell } from '../engine/dispel';
 import { engage } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { campDeNature, campOf } from '../engine/relations';
+import { campOf } from '../engine/relations';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -68,12 +68,12 @@ const adversaires = (a: string, b: string) =>
 
 describe('le camp', () => {
   it('est celui du lanceur tant que dure l’effet, la Condition `relation` et la réserve d’Avantage le suivent', () => {
-    expect([campOf(lu(e1)), adversaires('h1', e1), adversaires(e2, e1)]).toEqual(['hostile', true, false]);
+    expect([campOf(lu(e1)), adversaires('h1', e1), adversaires(e2, e1)]).toEqual(['ennemis', true, false]);
     lancer('emprise', 'h1', e1);
-    expect([campOf(lu(e1)), campDeNature(lu(e1)), adversaires('h1', e1), adversaires(e2, e1), advantageCampOf(lu(e1))])
-      .toEqual(['groupe', 'hostile', false, true, 'allies']);
+    expect([campOf(lu(e1)), lu(e1).camp, adversaires('h1', e1), adversaires(e2, e1), reserveOuVerse({ groupe: 0, ennemis: 0 }, lu(e1))])
+      .toEqual(['groupe', 'ennemis', false, true, 'groupe']);
     for (const { porteur, echus } of dissipateSpell(s().battle!.combatants, 'emprise', 'h1', [], CAT)) jouerLesFinsDEffet(banc.getState, banc.setState, porteur, echus);
-    expect([campOf(lu(e1)), adversaires('h1', e1), advantageCampOf(lu(e1))]).toEqual(['hostile', true, 'adversaires']);
+    expect([campOf(lu(e1)), adversaires('h1', e1), reserveOuVerse({ groupe: 0, ennemis: 0 }, lu(e1))]).toEqual(['ennemis', true, 'ennemis']);
   });
 
   it('est rendu à l’expiration', () => {
@@ -84,13 +84,13 @@ describe('le camp', () => {
       if (s().pendingRoundStart) s().fenetreValider('debutDuRound');
       banc.abandonner();
     }
-    expect([campOf(lu(e1)), lu(e1).activeEffects?.some((e) => e.allegeance) ?? false]).toEqual(['hostile', false]);
+    expect([campOf(lu(e1)), lu(e1).activeEffects?.some((e) => e.allegeance) ?? false]).toEqual(['ennemis', false]);
   });
 
   it('la dernière allégeance posée l’emporte, la première reprend quand elle finit', () => {
     lancer('emprise', 'h1', e1);
     lancer('emprise', e2, e1);
-    expect(campOf(lu(e1))).toBe('hostile');
+    expect(campOf(lu(e1))).toBe('ennemis');
     dissipateSpell(s().battle!.combatants, 'emprise', e2, [], CAT);
     expect(campOf(lu(e1))).toBe('groupe');
   });
@@ -106,7 +106,7 @@ describe('le camp', () => {
   });
 });
 
-it('un allié au contact est un combattant du camp courant (ZI 13 l.193)', () => {
+it('un allié au contact est un combattant du camp courant (ZI 44 l.55)', () => {
   const allies = () => alliesAuContactParmi(s().scene, s().battle!.combatants, lu('h1'), CAT).map((c) => c.id);
   lu(e2).pos = { x: 11, y: 10 };
   lu(e1).pos = { x: 9, y: 10 };
@@ -138,7 +138,7 @@ describe('la conduite', () => {
   });
 
   it('l’IA joue le tour d’un PNJ neutre et passe la main', () => {
-    lu(e1).kind = 'pnj';
+    lu(e1).camp = 'neutre';
     donnerUnTourNeuf(banc, e1);
     maybeRunEnemyTurn(banc.getState, banc.setState);
     banc.jusquA((etat) => etat.battle!.order[etat.battle!.turn] !== e1, 60);
@@ -212,7 +212,7 @@ describe('la fin du combat', () => {
     checkBattleOver(banc.getState, banc.setState);
     expect(s().pendingCascade?.participants.map((e) => e.kind), 'sa bande défaite ne lui demande ni Test ni fuite').not.toContain('deroute');
     draineCascade(banc.getState);
-    expect([s().battle?.over, lu(e1).exitReason]).toEqual(['victoire', undefined]);
+    expect([s().battle?.over?.groupe, lu(e1).exitReason]).toEqual(['victoire', undefined]);
   });
 
   it('le seul héros debout retourné n’est pas une défaite', () => {
@@ -224,7 +224,7 @@ describe('la fin du combat', () => {
 
   it('le butin et les pertes lisent le camp de nature', () => {
     lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
-    const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, 'hostile', new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
+    const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, ['ennemis'], new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;
     const avant = [butin(), pertes()];
@@ -232,7 +232,7 @@ describe('la fin du combat', () => {
     lu(e1).dead = false;
     lancer('emprise', 'h1', e1);
     lancer('emprise', e2, 'h2');
-    expect([campOf(lu(e1)), campOf(lu('h2'))]).toEqual(['groupe', 'hostile']);
+    expect([campOf(lu(e1)), campOf(lu('h2'))]).toEqual(['groupe', 'ennemis']);
     lu(e1).dead = true;
     expect([butin(), pertes()]).toEqual(avant);
   });

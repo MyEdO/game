@@ -1,6 +1,6 @@
 /**
  * Schéma de `etats-d-objet.json` — l'ÉTAT d'un vivre ou d'un objet (`ItemInstance.etat`), que pose l'op `poserLEtatDeLObjet` : ce qu'il
- * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 10 l.464 ; ADE3 64 l.11 ; DPG 25 l.83
+ * ajoute au repas, ce dont il garde l'objet, et s'il passe avec sa cause. LDB 47 l.97 ; ISS 14 l.19 ; RM 48 l.119, l.179 ; VDM 63 l.214 ; ADE3 64 l.11 ; DPG 25 l.83
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -16,6 +16,8 @@ const doc = document(
   {
     repas: flowDeConsommableSchema.optional(),
     sansMaladie: z.literal(true).optional(),
+    /** LRCC 23 l.375 */
+    neNourritPas: z.literal(true).optional(),
     passager: z.literal(true).optional(),
     aLAbri: z.literal(true).optional(),
     sansFlamme: z.literal(true).optional(),
@@ -24,6 +26,7 @@ const doc = document(
   {
     repas: { label: 'Au repas', hint: 'Ce que le vivre fait de plus à qui le mange ; une ration ainsi altérée quitte la réserve' },
     sansMaladie: { label: 'Sans maladie', hint: 'Le vivre ne rend plus malade' },
+    neNourritPas: { label: 'Ne nourrit plus', hint: 'Qui mange ce vivre a encore faim' },
     passager: { label: 'Passe avec sa cause', hint: 'Vide : il reste' },
     aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
     sansFlamme: { label: 'Flamme éteinte', hint: 'L’objet porté n’éclaire plus ni ne brûle' },

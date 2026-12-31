@@ -1,7 +1,7 @@
 /**
  * Chantier naval jugé par le NOYAU (#3059, lot port) : les gestes `reparerLeNavire` et `carenerLeNavire`
- * débitent le devis `devisDeChantier` et en disent le refus. MDG 13 l.641 ; MDG 13 l.150-159 ;
- * MDG 12 l.197-366 ; MDG 15 l.318 ; MDG 12 l.232.
+ * débitent le devis `devisDeChantier` et en disent le refus. MDG 69 l.7 ; MDG 62 l.40-49 ;
+ * MDG 56 l.3-170 ; MDG 81 l.13 ; MDG 56 l.37.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
@@ -24,7 +24,9 @@ import { voyageShip } from './voyageEnMer/coque';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
 import { plafondDePlanque } from './seaActivities';
-import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
+import { installCost, piecesDeLaReparation, prixDesCritiquesAuChantier } from '../engine/shipBuild';
+import { aRemplacer, heuresDeReparation } from '../engine/critiquesAuRegistre';
+import { rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { type CargoLot } from '../engine/cargo';
@@ -77,9 +79,9 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
   };
 }
 
-/** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.ref`). */
+/** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.navalPort`). */
 const auPort = (ref: string): Partial<EtatDeJeu> => ({
-  worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref }) }], routes: [] },
+  worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ navalPort: { id: ref } }) }], routes: [] },
   ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
 });
 
@@ -95,7 +97,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
     const devis = devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue);
     expect(devis.refusReparation).toBeNull();
     expect(devis.missing).toBe(4);
-    expect(devis.reparationGold, '1 CO par Blessure restaurée, coque non lissée (MDG 13 l.641)').toBe(4);
+    expect(devis.reparationGold, '1 CO par Blessure restaurée, coque non lissée (MDG 69 l.7)').toBe(4);
     const avant = toBrass(partyMoneyTotal(get));
     get().reparerLeNavire();
     draineCascade(get);
@@ -108,7 +110,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
     const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { niveau: 2, lastTestDay: 0 } }), vide);
     try {
       const devis = devisDeChantier(partie.etat().vessel!, null, partie.etat().party, partie.etat().party, partie.etat().catalogue);
-      // MDG 13 l.641 : 1 CO par Blessure → 4 CO. MDG 13 l.152-159 : Salissures niveau 2 → 10 % du coût de base
+      // MDG 69 l.7 : 1 CO par Blessure → 4 CO. MDG 62 l.42-49 : Salissures niveau 2 → 10 % du coût de base
       // de la cogue (300 CO) → 30 CO.
       expect(devis.refusReparation).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 4 }) });
       expect(devis.refusCarenage).toEqual({ motif: 'bourseInsuffisante', cout: toMoney({ gold: 30 }) });
@@ -139,7 +141,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
     }
   });
 
-  // MSRC 12 l.62-64 ; MSRC 07 l.174, l.178
+  // MSRC 39 l.61-63 ; MSRC 32 l.23, l.27
   it.each([
     ['barque-fluviale', 8, 5],
     ['bateau-de-patrouille', 60, 55],
@@ -247,7 +249,7 @@ describe('#3059 — siège invité : vente, bradage et Conseil disent le refus d
   });
 });
 
-describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pour le lot (MDG 15 l.398)', () => {
+describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pour le lot (MDG 81 l.92)', () => {
   it('siège local, port sans « commerce » ni Demande : le geste dit le refus, la cale et la bourse restent', () => {
     const lot = { uid: 'lot-3', cargoId: 'bois-mer', enc: 10, basePriceGold: 10 };
     const port = { taille: 4, richesse: 4, production: [] as string[] } as never;
@@ -290,7 +292,7 @@ describe('#3059 — escale : embauche et débarquement jugés au noyau', () => {
   });
 });
 
-describe('#3059 — Activités en mer : valider la semaine est une décision du siège du monde (MDG 15 l.265-305)', () => {
+describe('#3059 — Activités en mer : valider la semaine est une décision du siège du monde (MDG 80 l.3-43)', () => {
   it('siège invité : `fenetreValider(\'seaActivities\')` refusé en tête, aucune cascade ouverte, bourses intactes', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest));
     const partie = creerPartie({
@@ -322,7 +324,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
   });
 });
 
-describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 l.232 ; MDG 12 l.293)', () => {
+describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 56 l.37 ; MDG 56 l.97)', () => {
   afterEach(() => vi.restoreAllMocks());
   const riche = { gold: 100000, silver: 0, brass: 0 };
 
@@ -355,7 +357,7 @@ describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 
   });
 });
 
-describe('#4052 — le Blindage ne s’installe que sur un chantier naval spécialisé (MDG 12 l.232)', () => {
+describe('#4052 — le Blindage ne s’installe que sur un chantier naval spécialisé (MDG 56 l.37)', () => {
   const riche = { gold: 100000, silver: 0, brass: 0 };
   const SANS = PORT_SANS_CHANTIER, AVEC = PORT_A_CHANTIER;
   const auChantier = (portRef: string, traitId: string) => ameliorationsAuChantier(navire(), [withBourseMoney(tousLesHerosDeScenario(idsDeTest)[0], riche, idsDeTest)], null, portRef, catalogueDuBanc()).find((d) => d.traitId === traitId);
@@ -393,12 +395,12 @@ describe('#4052 — le Blindage ne s’installe que sur un chantier naval spéci
 
 describe('#4214 — un geste à quai porte sur le navire à quai au lieu du groupe (`refusAQuai`)', () => {
   const riche = { gold: 100000, silver: 0, brass: 0 };
-  /** Le groupe à Dietershafen (`D`, chantier naval spécialisé, MDG 03 l.195), le navire à quai à `escale`. */
+  /** Le groupe à Dietershafen (`D`, chantier naval spécialisé, MDG 16 l.53), le navire à quai à `escale`. */
   const groupeADietershafen = (escale: string, vessel: Partial<CampaignVessel> = {}) => aQuai(navire({ escale: lieuDeTest(escale), ...vessel }), riche, 'local', {
     worldMap: {
       id: 'm', label: 'Mer', routes: [], places: [
-        { id: lieuDeTest('S'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ ref: 'salzenmund' }) },
-        { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref: 'dietershafen' }) },
+        { id: lieuDeTest('S'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ navalPort: { id: 'salzenmund' } }) },
+        { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ navalPort: { id: 'dietershafen' } }) },
       ],
     },
     ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('D') }),
@@ -439,7 +441,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
   });
 });
 
-describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.295)', () => {
+describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5-7 ; MDG 80 l.43, MDG 81 l.110 ; MDG 56 l.99)', () => {
   const bourse = { gold: 0, silver: 0, brass: 0 };
   const CONSTRUCTEUR = 'constructeur-de-navires';
   const CHARPENTIER = 'charpentier';
@@ -488,7 +490,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(refus(get)).toBeNull();
     get().reparerParLeGroupe();
     expect(etape(get).teste?.skill?.spec).toBe(spec);
-    expect(puces(get).map((m) => m.value), 'MDG 13 l.639 : –10 sur tous les jets').toEqual(spec === CHARPENTIER ? [reparationMaritime(get().catalogue).charpentierMalus] : []);
+    expect(puces(get).map((m) => m.value), 'MDG 69 l.5 : –10 sur tous les jets').toEqual(spec === CHARPENTIER ? [reparationMaritime(get().catalogue).charpentierMalus] : []);
   });
 
   it('le malus du Charpentier entre UNE fois dans la cible, et l’étape l’explique', () => {
@@ -496,7 +498,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const { getState: get } = bancDe(party);
     const valeur = testValue(party[0], { skill: { id: 'metier', spec: CHARPENTIER } }, undefined, get().catalogue);
     get().reparerParLeGroupe();
-    expect(etape(get).target, 'MDG 13 l.639').toBe(valeur + reparationMaritime(get().catalogue).charpentierMalus);
+    expect(etape(get).target, 'MDG 69 l.5').toBe(valeur + reparationMaritime(get().catalogue).charpentierMalus);
     expect(inexplique(etape(get))).toBe(0);
   });
 
@@ -509,7 +511,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(soutienDe(etape(get))).toBeGreaterThan(0);
   });
 
-  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.195 ; MDG 13 l.639)', () => {
+  it('retenir la voie du Charpentier là où le Constructeur est proposé : le Charpentier, seul à la tenter, jette son Test, son malus et sa cible (LDB 12 l.195 ; MDG 69 l.5)', () => {
     const constructeur = reparateur({ [CONSTRUCTEUR]: 30 }, 10, 0), charpentier = reparateur({ [CHARPENTIER]: 20 }, 0, 1);
     const { getState: get } = bancDe([constructeur, charpentier]);
     get().reparerParLeGroupe();
@@ -555,9 +557,24 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   });
 
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
-    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], [], catalogueDuBanc());
+    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], [withBourseMoney(reparateur({}, 0), toMoney({ gold: 1000 }), idsDeTest)], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
     expect(d.refusReparationParLeGroupe).toEqual({ motif: 'aucuneBlessureARestaurer' });
+  });
+
+  it('le constructeur répare un Critique en ses heures et à ses matériaux, et laisse ce qui se remplace (MDG 70 l.41, l.110 ; MDG 80 l.43)', () => {
+    const cat = catalogueDuBanc();
+    const emporte = garanti(rangeesDeCritiqueDeCoque(cat).find(({ rangee }) => aRemplacer(rangee.id, cat)), 'remplacer', 'Critique qui se remplace').rangee.id;
+    const long = garanti(rangeesDeCritiqueDeCoque(cat).find(({ rangee }) => !aRemplacer(rangee.id, cat) && heuresDeReparation(rangee.id, cat) > 1), 'long', 'Critique de plusieurs heures').rangee.id;
+    const { getState: get } = bancDe([withBourseMoney(reparateur({}, 0), toMoney({ gold: 1000 }), idsDeTest)], navire({ wounds: { current: B, max: B }, criticals: [long, emporte] }));
+    const devis = devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue);
+    expect([devis.critiques, devis.reparationGold]).toEqual([[long], prixDesCritiquesAuChantier(1, COGUE.ship!.longueurM, cat)]);
+    const [avant, bourse] = [get().gameTime, toBrass(partyMoneyTotal(get))];
+    get().reparerLeNavire();
+    expect(get().vessel!.criticals).toEqual([emporte]);
+    expect(get().gameTime - avant).toBe(60 * heuresDeReparation(long, cat));
+    expect(bourse - toBrass(partyMoneyTotal(get))).toBe(toBrass(toMoney({ gold: devis.reparationGold })));
+    expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).refusReparation).toEqual({ motif: 'hullIntact' });
   });
 
   it('sans pièces détachées, ni en cale ni sur les héros : refus nommé, aucun jet', () => {
@@ -591,7 +608,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(piecesDe(get), '6 Blessures = 2 tranches = 4 Enc').toBe(10 - 4);
   });
 
-  it('coque pleine sous le seul marqueur temporaire : la réussite lève « Réparation temporaire » (−1), sans dé de Blessures ni pièce dépensée (MDG 13 l.649)', () => {
+  it('coque pleine sous le seul marqueur temporaire : la réussite lève « Réparation temporaire » (−1), sans dé de Blessures ni pièce dépensée (MDG 69 l.15)', () => {
     const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, conditions: [{ id: 'reparation-temporaire', value: 1 }] }));
     const { getState: get } = banc;
     const journal = capterLesEntrees(banc);
@@ -618,7 +635,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(piecesDe(get)).toBe(10 - 2);
   });
 
-  it('coque lissée : +50 % de pièces (MDG 12 l.295), Lissage conservé', () => {
+  it('coque lissée : +50 % de pièces (MDG 56 l.99), Lissage conservé', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], navire({ wounds: { current: B - 8, max: B }, upgrades: [{ id: 'lissage' } as never] }));
     expect(devisDeChantier(get().vessel!, null, get().party, get().party, get().catalogue).lissage).toBe(true);
     jouer(get, 1, 6, 3);
@@ -634,7 +651,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(piecesDe(get)).toBe(0);
   });
 
-  it('pièces en cale seule (MDG 15 l.417) : le geste passe et la cale paie', () => {
+  it('pièces en cale seule (MDG 81 l.110) : le geste passe et la cale paie', () => {
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], { ...ENDOMMAGE, cargo: [lot(PIECES, 20)] });
     expect(refus(get)).toBeNull();
     jouer(get, 1, 6, 3);
@@ -660,7 +677,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(get().party.map((h) => encDeLaCapacite([h], 'shipParts'))).toEqual([0, 1]);
   });
 
-  it('cale vide, pièces portées : le journal dit le fait de possession du porteur, puis les Blessures rendues à la coque (MDG 15 l.305)', () => {
+  it('cale vide, pièces portées : le journal dit le fait de possession du porteur, puis les Blessures rendues à la coque (MDG 80 l.43)', () => {
     const banc = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 2)], navire({ wounds: { current: B - 3, max: B } }));
     const piece = garanti(banc.getState().party[0].items?.find((i) => i.trappingId === PIECES), PIECES, 'pièce portée');
     const journal = capterLesEntrees(banc);

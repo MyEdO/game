@@ -16,7 +16,7 @@ import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
 import { checkPartyWiped } from './partyWipe';
 import { termeDUneBande } from './chapitreRecap';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/combat';
 import { garanti } from '../lib/garanti';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -52,7 +52,7 @@ export function choixDuButin(get: Get, set: Set) {
 
 /** Quitte le combat que le groupe n'a pas gagné : le sort du convoi (#327), l'exploration, et le lieu du groupe, sa scène
  *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
-function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
+function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuCamp, 'victoire'>): void {
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
   if (issue === 'fuite') semerAuCombat(get, set);
   if (get().scene) set({ mode: 'exploration', battle: null });
@@ -74,7 +74,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
   return {
     /** Ferme l'écran de victoire, au quorum (`sortie: 'quorum'`), et revient à l'exploration. */
     victoire: () => {
-      const over = get().battle?.over;
+      const over = get().battle?.over?.groupe;
       if (over && over !== 'victoire') { // l'adversaire l'emporte, un joueur : son butin, puis le groupe quitte le terrain (MyEdO/game#6358)
         const { gear = [], destinataires } = garanti(get().pendingVictory, over, 'victoire de l’adversaire');
         set({ pendingVictory: null });
@@ -85,7 +85,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const pv = get().pendingVictory;
       const gear = pv?.gear ?? []; // chaque ligne à son destinataire, sinon au 1er héros (`livrerLeButin`)
       const cont = pv?.onContinue;
-      // Scène de COMBAT d'une bataille de masse (ADE II 08) : la victoire tactique nourrit la réduction
+      // Scène de COMBAT d'une bataille de masse (ADE II 26-29) : la victoire tactique nourrit la réduction
       // de Puissance ennemie (l.139 : ennemis neutralisés), puis on reprend la vue de bataille.
       const kills = (pv?.defeated ?? []).reduce((n, d) => n + d.count, 0);
       const inMassBattleCombat = !!get().massBattle?.combatScene;
@@ -109,12 +109,12 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       get().denouerLeVol('defaite'); // le convoi est pillé (vol-terrestre-defaite-pct, #327)
       set({ partyWiped: false, battle: null, screen: 'menu' });
     },
-    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 08), ni la défaite tactique ni la
+    /** Ferme l'écran du REPLI : dans une Scène de COMBAT de bataille de masse (ADE II 26-29), ni la défaite tactique ni la
      *  fuite ne mettent fin à la partie : les héros sont repoussés, soignés à la défaite (le combat de scène est une
      *  abstraction), tels qu'ils en sortent à la fuite (MyEdO/game#7448), l'issue
      *  `combatLost` alimente le camp allié (Duel l.223 : −20 ; Percée l.175 : Charge), et la bataille CONTINUE. */
     repli: () => {
-      const issue = get().battle?.over === 'fuite' ? 'fuite' : 'defaite';
+      const issue = get().battle?.over?.groupe === 'fuite' ? 'fuite' : 'defaite';
       get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct, #327)
       const cat = get().catalogue;
       const retraits: Applique = [];

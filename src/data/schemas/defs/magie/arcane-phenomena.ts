@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** VDM 14 ; EER 040 l.15 ; EER 084 l.7-423. */
+/** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
@@ -14,7 +14,7 @@ import { enumNomme } from '../../grammaire/valeurs/enums';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { plageSchema } from '../../grammaire/valeurs/plages';
-import { castingNumberModSchema } from '../../grammaire/valeurs/incantation';
+import { castingNumberModSchema, magieDuChaosSchema } from '../../grammaire/valeurs/incantation';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
@@ -22,7 +22,7 @@ export const famille = 'config';
 /** Le texte d'un phénomène, d'un palier de Saturation ou d'une table : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'arcane-phenomena', exigeProse: true };
 
-/** VDM 14. */
+/** VDM 84-93. */
 export const phenomenonTestSchema = enumNomme({
   incantation: 'Incantation',
   focalisation: 'Focalisation',
@@ -34,10 +34,9 @@ const scope = nommerChamps(z.strictObject({
   domains: refs('domain', { min: 1 }).optional(),
 
   domainsExcept: refs('domain', { min: 1 }).optional(),
-  /** Les Vents dont le Test est celui de leur Focalisation. EDOC 13 l.215 */
+  /** Les Vents dont le Test est celui de leur Focalisation. EDOC 098 l.46 */
   focalisation: refs('domain', { min: 1 }).optional(),
-  /** Magie du Chaos, du sort ou de son lanceur (`estMagieDuChaos`, `src/engine/combatFeatures/dispatch.ts`). */
-  chaosMagic: z.boolean().optional(),
+  chaosMagic: magieDuChaosSchema.optional(),
 
   dominantWinds: z.boolean().optional(),
 
@@ -64,7 +63,7 @@ const testMod = nommerChamps(z.strictObject({
     perRound: { label: 'par Round' },
   }).optional(),
   scope: scope.optional(),
-  /** VDM 14. */
+  /** VDM 84-93. */
   windRestricted: z.boolean().optional(),
   /** Ne compte que sur un Test réussi. EER 084 l.7 */
   surReussite: z.literal(true).optional(),
@@ -119,7 +118,7 @@ export const saturationTierSchema = enumNomme({
   extreme: 'Signe extrême',
 });
 
-/** VDM 14. */
+/** VDM 84-93. */
 export const phenomenonKindSchema = enumNomme({
   'ligne-de-force': 'Ligne de force',
   'pierre-gardienne': 'Pierre gardienne',
@@ -143,7 +142,7 @@ const tableArcanique = tableTiree(
 
     domains: refs('domain', { min: 1 }).optional(),
 
-    chaosMagic: z.boolean().optional(),
+    chaosMagic: magieDuChaosSchema.optional(),
 
     maison: maisonSchema.optional(),
   }), {
@@ -226,9 +225,9 @@ const doc = document(
       /** Mètres autour de la case où il se dresse. TT 11 l.444 */
       radiusM: formuleSansTirageSchema.optional(),
       testMods: z.array(testMod).optional(),
-      /** VDM 14 l.353. */
+      /** VDM 89 l.29. */
       niMods: z.array(castingNumberModSchema).optional(),
-      /** EDOC 13 l.258 */
+      /** EDOC 101 l.13 */
       chiffres: chiffresDuTestSchema.optional(),
       saturation: saturationEffect.optional(),
       /** LDB 19 l.25-31. */
@@ -294,7 +293,7 @@ const doc = document(
       controlFlux: { label: 'contrôle du flux' },
       overcastPerSpell: { label: 'surincantation par sort' },
       acces: { label: 'accès', hint: 'Ses modificateurs de Test ne jouent que pour qui la remplit' },
-      offres: { label: 'offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
+      offres: { label: 'Offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },

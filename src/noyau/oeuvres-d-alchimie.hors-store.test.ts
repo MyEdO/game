@@ -1,6 +1,6 @@
 /**
  * Ce que font en jeu les œuvres de l'alchimiste (MyEdO/game#7701) : la poudre noire améliorée évite l'Incident de tir, celle de
- * Leonardo porte 2 Dégâts de plus, l'Al-kahest dissout une porte, le prisme de pouvoir tourne un Vent du lieu. VDM 03 l.714-787
+ * Leonardo porte 2 Dégâts de plus, l'Al-kahest dissout une porte, le prisme de pouvoir tourne un Vent du lieu. VDM 21 l.93-166
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -33,13 +33,13 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); setDesFixes(true); });
 afterEach(() => setDesFixes(false));
 
-describe('les poudres (VDM 03 l.714-717, l.755-757)', () => {
+describe('les poudres (VDM 21 l.93-96, l.134-136)', () => {
   const INCIDENT: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
   const pistolet = (): Weapon => ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
   /** Le tireur dont le pistolet, chargé de `munition`, connaît l'Incident de tir `INCIDENT`. */
   function incident(munition: string): { arme: Weapon; lui: () => Combatant } {
     const arme = weaponWithAmmo(pistolet(), neuf(munition));
-    const c = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'heros', wounds: blessuresDeBase(30), weapons: [arme], characteristics: { 'capacite-de-tir': 40, endurance: 40 } as Combatant['characteristics'],
+    const c = combattantDeTest({ id: 'tireur', label: 'Tireur', camp: 'groupe', wounds: blessuresDeBase(30), weapons: [arme], characteristics: { 'capacite-de-tir': 40, endurance: 40 } as Combatant['characteristics'],
       skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 20 } as SkillInstance] });
     banc.setState({ battle: { combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState, mode: 'battle', scene: emptyScene('s'), party: [c] });
     const lui = () => banc.getState().battle!.combatants[0];
@@ -66,10 +66,10 @@ describe('les poudres (VDM 03 l.714-717, l.755-757)', () => {
   });
 });
 
-describe('l’Al-kahest (VDM 03 l.748-750)', () => {
+describe('l’Al-kahest (VDM 21 l.127-129)', () => {
   it('une fiole ouvre la porte la plus solide, et s’y use', () => {
     const fioles = neuf('al-kahest', 2);
-    const h = combattantDeTest({ id: 'h', label: 'Gerhardt', kind: 'heros', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
+    const h = combattantDeTest({ id: 'h', label: 'Gerhardt', camp: 'groupe', wounds: blessuresDeBase(12), weapons: [unarmedWeapon()], items: [fioles], characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'] });
     banc.setState({ party: [h], flags: {} });
     banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 12, doorB: 60, heroIds: [h.id] });
     banc.getState().jetRegler('cascadeEnBande', 'arme', fioles.uid, h.id);
@@ -81,11 +81,11 @@ describe('l’Al-kahest (VDM 03 l.748-750)', () => {
   });
 });
 
-describe('le prisme de pouvoir (VDM 03 l.769-787)', () => {
+describe('le prisme de pouvoir (VDM 21 l.148-166)', () => {
   function sorcier(spec?: string, dominant: string | null = 'dhar'): { uid: string } {
     const prisme = neuf('prisme-de-pouvoir');
     banc.setState({
-      party: [combattantDeTest({ id: 's', label: 'S', kind: 'heros', items: [prisme], talents: spec ? [{ talentId: 'magie-des-arcanes', spec, times: 1 }] : [], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 60 } as SkillInstance] })],
+      party: [combattantDeTest({ id: 's', label: 'S', camp: 'groupe', items: [prisme], talents: spec ? [{ talentId: 'magie-des-arcanes', spec, times: 1 }] : [], skills: [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 60 } as SkillInstance] })],
     });
     banc.getState().chargerLeProjet({ scenes: [{ ...emptyScene('lieu', 10, 10), ...(dominant && { magie: { saturationLevelId: 'elevee', dominantWinds: [dominant] } }) }], entryId: 'lieu', projet: null } as never);
     return { uid: prisme.uid };
@@ -126,7 +126,7 @@ describe('le prisme de pouvoir (VDM 03 l.769-787)', () => {
     expect([focalise({}), focalise(env)]).toEqual([[-1, 3], [0, 6]]);
   });
 
-  it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 04 l.50)', () => {
+  it('en un lieu qui ne favorise aucun Vent, la Lumière n’y gagne rien : son -1 DR est le sien (VDM 23 l.27)', () => {
     const { uid } = sorcier('lumiere', null);
     expect(poses(uid).every((c) => c.refus)).toBe(true);
     const lumiere = { domain: { id: 'lumiere' } } as SpellLike;
@@ -141,8 +141,8 @@ describe('le prisme de pouvoir (VDM 03 l.769-787)', () => {
   });
 });
 
-describe('les instruments (VDM 03 l.720, l.730, l.761-765)', () => {
-  const porteur = (id: string) => combattantDeTest({ id: 'p', label: 'P', kind: 'heros', items: [{ ...neuf(id), equipped: true }] });
+describe('les instruments (VDM 21 l.99, l.109, l.140-144)', () => {
+  const porteur = (id: string) => combattantDeTest({ id: 'p', label: 'P', camp: 'groupe', items: [{ ...neuf(id), equipped: true }] });
   const drDesPassifsDe = (id: string, skill: string, contexte?: 'lieuxMagiques') => apportsDeLaFiche(porteur(id), { teste: { skill: { id: skill } }, contexte }, cibleDuTest(40), catalogueDuProcessus()).dr;
 
   it('la boussole aimantée donne 2 DR d’Orientation', () => {

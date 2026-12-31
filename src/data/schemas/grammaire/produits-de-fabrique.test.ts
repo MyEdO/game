@@ -11,7 +11,8 @@ import * as ts from 'typescript/ast';
 import { ast } from '../../../../scripts/guards/lib/dialecte.mjs';
 import { readCorpus, type CorpusFile } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { z } from 'zod';
-import { classeDeProduit, empreinteDeNoeud } from './produits';
+import { empreinte } from './interne/produits';
+import { classeDeProduit } from './produits';
 import { ref, refOuSpec, refTypee, pick } from './ref';
 import { descRefSchemaDe } from './valeurs/prose';
 import { idDIconeSchema } from './valeurs/enums';
@@ -177,7 +178,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
   };
   const lu = (noeud: unknown): string | undefined => lus(noeud)[0];
   /** L'icône d'un `choice` est le vocabulaire des ids d'icône du registre (`idDIconeSchema`). */
-  const ICONE = `optional<:${empreinteDeNoeud(idDIconeSchema)}>`;
+  const ICONE = `optional<:${empreinte(idDIconeSchema)}>`;
   const OPTIONS = 'array<[]:produit(arbreDeFlow:flow.choix.option)>';
   const entree = nommerChamps(z.strictObject({ a: z.number().optional(), b: z.array(z.string()) }), { a: { label: 'a' }, b: { label: 'b' } });
   const fiche = document('talent', 'entite', { max: z.number() }, { max: { label: 'Maximum' } }, EXPOSITION);
@@ -248,7 +249,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
   });
 
   it('l’empreinte d’un nœud lit un produit par sa classe, sans descendre dans ses enfants', () => {
-    expect(empreinteDeNoeud(z.strictObject({ r: ref('skill') }))).toBe('object<r:produit(objetDeRef:ref),.*:never>');
+    expect(empreinte(z.strictObject({ r: ref('skill') }))).toBe('object<r:produit(objetDeRef:ref),.*:never>');
   });
 
   it('l’empreinte distingue ce que le type de surface confond', () => {
@@ -276,7 +277,7 @@ describe('lecture — `classeDeProduit` nomme la fabrique, le rôle et les clés
 describe('`variantWhenSchema` — la garde d’une variante nomme un cœur, une règle, ou les deux (#1816)', () => {
   const REGLE = 'regle-de-la-garde-de-test';
   const cat = catalogueDeTest({ 'reglesOptionnelles.json': [
-    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la garde de test', ref: 'LDB 12 l.127', group: 'Test', kind: 'flag', default: false },
+    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la garde de test', citation: 'LDB 12 l.127', group: 'Test', kind: 'flag', default: false },
   ] });
   const accepte = (when: unknown): boolean => jugerSousCatalogue(cat, () => variantWhenSchema.safeParse(when).success);
 

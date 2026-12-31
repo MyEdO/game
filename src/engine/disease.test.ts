@@ -194,7 +194,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
-  it('durée en HEURES (MDG 14 l.220, « par heure ») : le Test de fin que déclare la maladie part DANS la journée', () => {
+  it('durée en HEURES (MDG 75 l.19, « par heure ») : le Test de fin que déclare la maladie part DANS la journée', () => {
     const dz = contracter('mal-de-mer-temporaire', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
     expect(dz.phase).toBe('active');
     expect(dz.minutesLeft).toBe(60);
@@ -208,12 +208,12 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'mal-de-mer-temporaire', issue: 'guerie', valeur: -1 }]);
   });
 
-  it('Test de fin déclaré par la maladie, raté même d’un échec Stupéfiant : une Durée de plus, rien de Persistant (MDG 14 l.220)', () => {
+  it('Test de fin déclaré par la maladie, raté même d’un échec Stupéfiant : une Durée de plus, rien de Persistant (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 60, seq([]), defer);
     const log = consequence(c, specs[0], { success: false, sl: -10 }, seq([5]));
-    expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'ni aggravation, ni contraction, ni durée tirée (LDB 20 l.200)').toEqual([]);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'ni aggravation, ni contraction, ni durée tirée (LDB 20 l.194)').toEqual([]);
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer-temporaire', 60, undefined]]);
   });
 
@@ -246,7 +246,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(contractionSansObjet(c, 'brume-du-banc', catalogue)).toMatchObject({ cause: 'immunise' });
   });
 
-  it('accoutumance : un Test réussi immunise, une guérison sans Test non ; l’immunité fait l’inverse (Lustria 79 l.126 ; LDB 20 l.127)', () => {
+  it('accoutumance : un Test réussi immunise, une guérison sans Test non ; l’immunité fait l’inverse (Lustria 79 l.126 ; LDB 20 l.123)', () => {
     const suite = (id: string, faire: (c: Combatant) => void) => {
       const c = sick({});
       faire(c);
@@ -264,7 +264,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(issues).toEqual([['brume-du-banc', true, false], ['mal-de-mer', true, false], ['verole-du-banc', false, true]]);
   });
 
-  it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 14 l.220)', () => {
+  it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
@@ -274,7 +274,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer', MINUTES_PER_DAY, undefined]]);
   });
 
-  it('trois jours d’un bloc, succès au deuxième Test : guérie et immunisée (MDG 14 l.220)', () => {
+  it('trois jours d’un bloc, succès au deuxième Test : guérie et immunisée (MDG 75 l.19)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
@@ -283,7 +283,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.maladiesSurvecues).toEqual(['mal-de-mer']);
   });
 
-  it('forme d’une heure sur un jour : les Tests s’enchaînent jusqu’au succès (MDG 14 l.220, « par heure »)', () => {
+  it('forme d’une heure sur un jour : les Tests s’enchaînent jusqu’au succès (MDG 75 l.19, « par heure »)', () => {
     const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -295,7 +295,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   it.each([
     ['mal-de-mer-temporaire', 24, 60],
     ['mal-de-mer', 1, MINUTES_PER_DAY],
-  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 14 l.220)', (id, tests, reste) => {
+  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 75 l.19)', (id, tests, reste) => {
     const c = sick({ diseases: [contracter(id, seq([]))!] });
     const { specs, defer } = porteEntretien();
     avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -304,7 +304,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   });
 
   it('incubation → active : les symptômes se déclarent, puis comptent', () => {
-    // L'État *Exténué* du Malaise (LDB 20 l.188) est un op `condition` du canal PASSIF du symptôme :
+    // L'État *Exténué* du Malaise (LDB 20 l.182) est un op `condition` du canal PASSIF du symptôme :
     // il n'est émis que lorsque la maladie est ACTIVE. C'est ce que le collecteur montre ici ; sa
     // matérialisation sur le porteur est le socle `syncDerivedConditions` (voir `rest.hors-store.test.ts`).
     const extenuePorte = (x: Combatant) => diseasePassiveOps(x, catalogue).filter((m) => m.op.op === 'condition' && m.op.id.id === 'extenue').length;
@@ -340,7 +340,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     consequence(c, tick, { success: false }, seq([5]));
     consequence(c, persist, { success: false, sl: -3 }, seq([5]));
     expect(c.diseases!.map((d) => d.id)).toEqual(['blessure-purulente']);
-    expect(c.diseases![0].phase).toBe('active'); // contractée « instantanément » (l.32)
+    expect(c.diseases![0].phase).toBe('active'); // contractée « instantanément » (LDB 20 l.27)
   });
 
   it('tickDisease(defer) : DIFFÈRE les Tests (cycle Blessé + persistant), n’en roule AUCUN, résolus par les applicateurs', () => {
@@ -426,7 +426,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(diseasePsychTraits(sick({ diseases: [dz] }), stock)).toEqual([]); // dérivation gatée par phase==='active'
   });
 
-  it('diseasePassiveOps : fièvre = −10 aux TESTS Physiques/Sociaux, rien au Mental (LDB 20 l.170)', () => {
+  it('diseasePassiveOps : fièvre = −10 aux TESTS Physiques/Sociaux, rien au Mental (LDB 20 l.164)', () => {
     const c = sick({ diseases: [contracter('blessure-purulente', seq([]), { incubation: 'instant', duration: enJours(5) })!] });
     const ops = diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod');
     const modOf = (char: string) => ops.filter((o) => o.characteristic === char).map((o) => o.amount);
@@ -436,7 +436,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(modOf('force-mentale')).toEqual([]);
   });
 
-  describe('Toxine (LDB 20 l.211-215) — Test de Résistance quotidien indexé sur la sévérité, mort à l’échec', () => {
+  describe('Toxine (LDB 20 l.205-209) — Test de Résistance quotidien indexé sur la sévérité, mort à l’échec', () => {
     it('difficulté par défaut Très Facile (+60), onFail = kill', () => {
       const tick = symptomOnTick({ symptom: 'toxine' }, catalogue)!;
       expect(tick.difficulty).toBe('tresFacile');
@@ -464,14 +464,14 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
       return { c, tick };
     };
 
-    it('le Test de la Toxine passe par la PORTE, en nommant ce qu’il teste (LDB 20 l.212 : Résistance)', () => {
+    it('le Test de la Toxine passe par la PORTE, en nommant ce qu’il teste (LDB 20 l.206 : Résistance)', () => {
       const { tick } = toxine({ fate: 0 });
       expect(tick.test).toEqual({ skill: { id: 'resistance' } });
       expect(tick.difficulty).toBe('tresFacile');
       expect(tick.base, 'aucune valeur maison : la porte la calcule').toBeUndefined();
     });
 
-    it('Test RATÉ (issue injectée) → la cible MEURT (LDB 20 l.215 : « ou vous mourrez »)', () => {
+    it('Test RATÉ (issue injectée) → la cible MEURT (LDB 20 l.209 : « ou vous mourrez »)', () => {
       const { c, tick } = toxine({ fate: 0 });
       const log = consequence(c, tick, { success: false }, desDuTest);
       expect(c.dead).toBe(true);
@@ -538,12 +538,12 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
   });
 });
 
-// ── Maladies transmises par l'eau (MSRC 16, Mort sur le Reik Compagnon) ──────────────────────────
+// ── Maladies transmises par l'eau (MSRC 53-56, Mort sur le Reik Compagnon) ──────────────────────────
 import { COND, testStatePenalty, combatTestPenalty } from './conditions';
 import { passiveMods } from './trauma';
 
 const fullSick = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'p', label: 'Cobaye', kind: 'heros',
+  id: 'p', label: 'Cobaye', camp: 'groupe',
   characteristics: { endurance: 40, agilite: 40, sociabilite: 35 },
   wounds: blessuresDeBase(12), items: [], diseases: [],
   ...over,
@@ -554,7 +554,7 @@ const activeDisease = (symptomId: string, extra: Partial<import('./disease').Dis
   minutesLeft: 40 * MINUTES_PER_DAY, durationMinutes: 40 * MINUTES_PER_DAY, ...extra,
 });
 
-describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod, pas charMod)', () => {
+describe('MSRC 53-56 — Crampes abdominales : pénalité GLOBALE de Test (testMod, pas charMod)', () => {
   it('−20 à TOUS les Tests via testMod global (sans fausser les stats dérivées)', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
     // Le passif est un testMod global : consommé par testStatePenalty/combatTestPenalty, JAMAIS un charMod.
@@ -567,19 +567,19 @@ describe('MSRC 16 — Crampes abdominales : pénalité GLOBALE de Test (testMod,
   });
 });
 
-describe('Corpus MSRC 16 — passage du symptôme vers les Tests de combat', () => {
+describe('Corpus MSRC 53-56 — passage du symptôme vers les Tests de combat', () => {
   it('le modificateur global des Crampes abdominales atteint le combat', () => {
     const c = fullSick({ diseases: [activeDisease('crampes-abdominales')] });
     expect(combatTestPenalty(c)).toBe(-20);
   });
 });
 
-describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
+describe('MSRC 55 — Vers de carie : phase active PERSISTANTE (dégénérescence quotidienne jusqu’à la Mort, l.90-103)', () => {
   it('la durée du corpus vaut une semaine et le cycle continue à dégénérer à partir de J+8', () => {
     const ficheDuCorpus = maladieAuxDes('vers-de-carie', seq([]), { incubation: 'instant' }, catalogueDu({}));
     expect(ficheDuCorpus?.durationMinutes).toBe(8 * MINUTES_PER_DAY);
     const c = fullSick({ diseases: [contracter('vers-de-carie', seq([]), { incubation: 'instant' })!] });
-    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 16 l.82
+    expect(c.diseases![0].durationMinutes).toBe(8 * MINUTES_PER_DAY); // MSRC 55 l.25
     const steps: { kind: string }[] = [];
     const defer = (s: { kind: string }) => steps.push(s);
     for (let d = 0; d < 7; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
@@ -604,7 +604,7 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
   });
 });
 
-describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
+describe('MSRC 55 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
   it('la Localisation de la cloque part à la porte au premier jour actif, sans un dé du moteur', () => {
     const { specs, defer } = porteEntretien();
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: enJours(1) })!] });
@@ -635,7 +635,7 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
     expect(c.conditions.find((x) => x.id === 'sonne')?.value).toBe(1);
   });
 
-  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 16 l.136 ; LDB 18 l.15)', () => {
+  it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 55 l.76 ; LDB 18 l.15)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 'instant' })!] });
     for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
     c.wounds.current = 1;
@@ -648,26 +648,26 @@ describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
   });
 });
 
-// ── Corrections coordinateur : permanence des Traits de table (l.103) + rampe d'incubation (l.138) ──
+// ── Corrections coordinateur : permanence des Traits de table (MSRC 55 l.40) + rampe d'incubation (MSRC 55 l.64) ──
 import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
-describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
+describe('MSRC 55 — Vers de carie : Traits de table PERMANENTS (MSRC 55 l.40)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
-    expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)
+    expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (MSRC 55 l.40)
     c.diseases = []; // la maladie se termine…
     dropExpiredGrantedTraits(c, []); // …aucun effet EXPIRÉ → le Trait demeure
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
   });
 });
 
-describe('MSRC 16 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + décroissance −1/j après la fin (l.138)', () => {
+describe('MSRC 55 — Vers du Reik : rampe −5/30j sur TOUTE l’infection + décroissance −1/j après la fin (MSRC 55 l.72)', () => {
   it('rampe pendant l’incubation (0 → −5 à 30 j → −10 à 60 j)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: enJours(200), duration: enJours(7) })!] });
     expect(c.diseases![0].phase).toBe('incubation');
@@ -717,7 +717,7 @@ describe('survivant et protection datée (CRB 039 l.29, l.201 ; LDB 09 l.265)', 
   });
 });
 
-describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', () => {
+describe('fin d’un symptôme à Test de fin (LDB 20 l.157 ; CRB 039 l.197)', () => {
   it('la guérison naturelle diffère, le même jour, le Test de fin du seul symptôme qui le déclare', () => {
     const c = sick({ diseases: [contracter('pustules-du-banc', desDuTest, { incubation: 'instant', duration: enJours(1) })!] });
     const { specs, defer } = porteEntretien();

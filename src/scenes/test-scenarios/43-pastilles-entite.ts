@@ -20,7 +20,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *    PAS offert : le Soldat sert déjà l'unique pièce du banc (`servablePostes` écarte son propre poste).
  *
  * Le Soldat est CHEF du bélier (`crewIds[0]`) : c'est lui l'actif qui voit les quatre gestes. Les 5
- * servants PNJ (IA) complètent l'Équipe de 6 (ADE II 8 l.233) — sans eux, « Pousser » serait offert
+ * servants PNJ (IA) complètent l'Équipe de 6 (ADE II 29 l.124) — sans eux, « Pousser » serait offert
  * mais REFUSÉ (gate `equipage-suffisant`), ce qui est l'autre moitié de la recette.
  */
 const RAM_POS = { x: 6, y: 6 };
@@ -72,15 +72,15 @@ function construireScene(cat: Catalogue): Scene {
         enemies: [
           // L'EMPLACEMENT du bélier — affût inerte 2×2, servi par l'Équipe `RAM_CREW` (le Soldat en tête).
           {
-            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, side: 'allie',
+            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, camp: 'groupe',
             postes: [{ engin: { id: 'belier-ade2' }, crewIds: [...RAM_CREW] }],
           },
-          { creature: { id: 'cheval-de-monte' }, pos: { x: 4, y: 4 }, mount: true, side: 'allie', label: 'Cheval de manœuvre' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'cheval-de-monte' }, pos: { x: 4, y: 4 }, mount: true, camp: 'groupe', label: 'Cheval de manœuvre' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
         ],
       },
     ],

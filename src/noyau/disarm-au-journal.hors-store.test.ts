@@ -22,6 +22,7 @@ import { donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { codexLookupById } from './codex/registry';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +35,7 @@ const proseDe = (crit: ReturnType<typeof resolveCritique>) => codexLookupById(cr
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 't', label: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], advantage: ELAN_NUL, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+  (blessuresSurLeProfil({ id: 't', label: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], traits: [], activeEffects: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], advantage: ELAN_NUL, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
 
 // LDB 18 l.107
 describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalToTarget)', () => {
@@ -46,14 +47,14 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(gobelin, 'brasD', 0, log, banc.setState, { prerolled: crit, get: banc.getState });
     expect(log.filter((l) => l.rattache).map(donneeDe), 'le fait nomme l’arme à sa naissance, que le statbloc n’a plus').toContainEqual(
-      { genre: 'objet', cible: 'g', camp: 'hostile', objet: { id: 's1', nom: 'Hachoir' }, valeur: 0, issue: 'lachee' });
+      { genre: 'objet', cible: 'g', camp: 'ennemis', objet: { id: 's1', nom: 'Hachoir' }, valeur: 0, issue: 'lachee' });
     expect(log.filter((l) => l.rattache).map(texteRedige)).toContain('  ↳ Gobelin lâche Hachoir.');
     expect(gobelin.weapons.some((w) => w.uid === 's1')).toBe(false);
   });
 
   it('héros : la fenêtre porte l’arme lâchée en puce, nommée, et le journal la dit une fois', () => {
     seedBattleRng(1);
-    const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
+    const heros = mk({ id: 'h', label: 'Héros', camp: 'groupe', items: [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'w1', equipped: true }], loadouts: [{ id: 'l1', main: 'w1' }] as never, activeLoadoutId: 'l1', pos: { x: 0, y: 0 } });
     banc.setState({ scene: emptyScene('scene-test'), party: [heros] });
     recomputeLoadout(heros);
     const crit = resolveCritique('ldb', heros, 'brasD', { forcedRoll: lancerDuTableau('ldb', 'brasD', seq(5)), overkill: 0 });
@@ -74,7 +75,7 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
 
   // LDB 18 l.74
   it('État à valeur TIRÉE (Commotion cérébrale, Sonné 1d10) : chaque fenêtre porte ses faits, le Sonné à la valeur de son dé', () => {
-    const heros = mk({ id: 'h', label: 'Héros', kind: 'heros', wounds: blessuresDeBase(12) });
+    const heros = mk({ id: 'h', label: 'Héros', camp: 'groupe', wounds: blessuresDeBase(12) });
     banc.setState({ party: [heros] });
     const crit = resolveCritique('ldb', heros, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', seq(78)), overkill: 0 });
     expect(crit.critique.rangee.id).toBe('commotion-cerebrale');
@@ -89,15 +90,15 @@ describe('op disarm d’un Critique : ses lignes vont au journal (applyCriticalT
   });
 });
 
-// AA 07 l.117
+// AA 46 l.49
 describe('Main ensanglantée : l’arme qui glisse est nommée au journal', () => {
   it('Échec du Test de Dextérité : la ligne de disarm suit la ligne du Test, en conséquence', () => {
     const orque = mk({ id: 'o', label: 'Orque', pos: { x: 2, y: 1 }, characteristics: { ...CHARS, dexterite: 0 }, handGates: ['main'], weapons: [{ uid: 's1', label: 'Hachoir', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never });
     // Le groupe voit l'Orque, comme dans tout combat du jeu (`lancerLeCombat`) : le journal le nomme (#4017).
-    const temoin = mk({ id: 'h', label: 'Témoin', kind: 'heros', pos: { x: 1, y: 1 } });
+    const temoin = mk({ id: 'h', label: 'Témoin', camp: 'groupe', pos: { x: 1, y: 1 } });
     banc.setState({ scene: emptyScene('scene-test'), battle: { combatants: [orque, temoin], log: [] } as never });
     deDeCombat(99);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'o', targetId: 'h', location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'o', targetId: 'h', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const log = banc.getState().battle!.log;
     expect(log.map((e) => e.entree.sorte), 'le Test, puis sa conséquence').toEqual(['jet', 'fait']);
     expect(log[log.length - 1], 'le fait de l’arme lâchée est une conséquence du Test (#4911)').toMatchObject({ kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'objet', objet: { id: 's1', nom: 'Hachoir' }, issue: 'lachee' } } });

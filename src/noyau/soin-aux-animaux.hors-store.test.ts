@@ -1,6 +1,6 @@
 /**
- * Soin aux animaux (#4804, lot C3) : le Test qui soigne un animal (Groupe `animaux-a-soigner`, #6147). LDB 09 l.521-528 ;
- * LDB 09 l.535
+ * Soin aux animaux (#4804, lot C3) : le Test qui soigne un animal (Groupe `animaux-a-soigner`, #6147). LDB 09 l.519-526 ;
+ * LDB 09 l.533
  */
 import { lancerLeSoin, poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -32,7 +32,7 @@ const animal = () => projeterLaBete({
 }, undefined);
 const homme = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'P', seed: 4 });
 
-describe('Soin aux animaux (LDB 09 l.521-528)', () => {
+describe('Soin aux animaux (LDB 09 l.519-526)', () => {
   it('une créature sans raison (Trait Bestial) en est un ; une créature douée de raison n’en est pas un, sauf dressée (#6147)', () => {
     const porteur = (...traits: string[]) => estUnAnimal(combattantDeTest({ groups: ['bete'], traits: traits.map((id) => ({ id })) }));
     expect([porteur('bestial'), porteur(), porteur('dresse-monture'), estUnAnimal(combattantDeTest())]).toEqual([true, false, true, false]);
@@ -92,7 +92,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     return c;
   };
   function combat(allies: Combatant[]) {
-    const gob = { ...homme(), id: 'gob', kind: 'ennemi', pos: { x: 9, y: 9 } } as Combatant;
+    const gob = { ...homme(), id: 'gob', camp: 'ennemis', pos: { x: 9, y: 9 } } as Combatant;
     const combatants = [...allies, gob];
     const order = combatants.map((c) => c.id);
     banc.setState({ mode: 'battle', battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never });

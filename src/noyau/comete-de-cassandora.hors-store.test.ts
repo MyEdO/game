@@ -1,4 +1,4 @@
-/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 07 l.270-285 */
+/** La Comète de Cassandora, du lancer à sa chute. LDB 48 l.147 ; VDM 45 l.35-50 */
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -27,15 +27,15 @@ const COMETE = 'comete-de-cassandora';
 poserLeDataset('spells', (livre) => livre.map((s) => (s.id === COMETE ? { ...s, cn: 2 } : s)));
 
 /** Initiative 40 : une Zone d'Effet de 4 m de diamètre, un rayon d'une case à 2 m, et 4 m par DR ; Perception Accessible à 60. */
-const magicien = (id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y }, characteristics: { intelligence: 50, 'force-mentale': 40, initiative: 40, endurance: 20 },
+const magicien = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y }, characteristics: { intelligence: 50, 'force-mentale': 40, initiative: 40, endurance: 20 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: [COMETE],
 });
 const ennemi = (id: string, x: number, y: number): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, characteristics: { endurance: 20 }, wounds: blessuresDeBase(60) });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, characteristics: { endurance: 20 }, wounds: blessuresDeBase(60) });
 
 function ouvrirLeCombat(...autres: Combatant[]) {
-  const participants = [magicien('lanceur', 'heros', 4, 10), ...autres];
+  const participants = [magicien('lanceur', 'groupe', 4, 10), ...autres];
   const order = participants.map((c) => c.id);
   const battle: BattleState = {
     combatants: participants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -134,10 +134,10 @@ describe('Comète de Cassandora : l’attente', () => {
     expect(perdu(autre, 'vise')).toBeGreaterThan(10);
   });
 
-  it('dissipée avant sa chute, elle ne tombe pas (LDB 46 l.160)', () => {
-    const banc = ouvrirLeCombat({ ...magicien('rival', 'ennemi', 6, 10), skills: [], spells: [] }, ennemi('vise', 12, 10));
+  it('dissipée avant sa chute, elle ne tombe pas (LDB 46 l.163)', () => {
+    const banc = ouvrirLeCombat({ ...magicien('rival', 'ennemis', 6, 10), skills: [], spells: [] }, ennemi('vise', 12, 10));
     lancer(banc);
-    const { skills, spells } = magicien('rival', 'ennemi', 6, 10);
+    const { skills, spells } = magicien('rival', 'ennemis', 6, 10);
     Object.assign(lu(banc, 'rival'), { skills, spells });
     const [cible] = sortsDissipables(banc.getState());
     expect(cible).toMatchObject({ spellId: COMETE, casterId: 'lanceur', carriers: ['lanceur'] });
@@ -182,7 +182,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
     expect(perdu(banc, 'nord')).toBe(0);
   });
 
-  it('DR négatif : une direction tirée l’emporte, à la même distance par DR (LDB 14 l.144)', () => {
+  it('DR négatif : une direction tirée l’emporte, à la même distance par DR (LDB 14 l.142)', () => {
     const banc = auTest(-1, ennemi('est', 14, 10), ennemi('ouest', 9, 10));
     expect(avanceEtapeCascade(banc.getState, des(0, 5))).toBe('dispersionDe'); // la cinquième direction du diagramme : +x
     expect(perdu(banc, 'est')).toBeGreaterThan(10);
@@ -190,7 +190,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
   });
 
   it.each(['dead', 'outOfRencontre'] as const)('lanceur hors de combat (%s) : elle tombe au point choisi, sans Test', (champ) => {
-    const banc = ouvrirLeCombat(magicien('second', 'heros', 1, 1), ennemi('vise', 12, 10), ennemi('autre', 20, 20));
+    const banc = ouvrirLeCombat(magicien('second', 'groupe', 1, 1), ennemi('vise', 12, 10), ennemi('autre', 20, 20));
     lancer(banc);
     expect(perdu(banc, 'vise')).toBe(0);
     lu(banc, 'lanceur')[champ] = true;
@@ -234,7 +234,7 @@ describe('Comète de Cassandora : le point se déplace', () => {
     expect([perdu(banc, 'vise'), perdu(banc, 'au-dela')]).toEqual([0, 0]);
   });
 
-  it('sur une scène sans cases, un DR négatif l’emporte de la distance exacte (LDB 15 l.12 ; LDB 14 l.144)', () => {
+  it('sur une scène sans cases, un DR négatif l’emporte de la distance exacte (LDB 15 l.12 ; LDB 14 l.142)', () => {
     const banc = sansCases(-1, ennemi('vise', 12, 10), ennemi('est', 14, 10));
     avanceEtapeCascade(banc.getState, des(0, 5));
     expect(zones(banc)).toHaveLength(0);
@@ -243,8 +243,8 @@ describe('Comète de Cassandora : le point se déplace', () => {
   });
 
   it.each([undefined, 'libre' as const])('sans siège, le lanceur porte le point là où il prend le plus d’ennemis et le moins des siens (déplacement : %s)', (deplacement) => {
-    const banc = ouvrirLeCombat(magicien('second', 'heros', 12, 14), magicien('troisieme', 'heros', 13, 14), ennemi('sorcier', 20, 10), ennemi('allie', 12, 10));
-    Object.assign(lu(banc, 'sorcier'), { characteristics: magicien('m', 'ennemi', 0, 0).characteristics, spells: [COMETE] });
+    const banc = ouvrirLeCombat(magicien('second', 'groupe', 12, 14), magicien('troisieme', 'groupe', 13, 14), ennemi('sorcier', 20, 10), ennemi('allie', 12, 10));
+    Object.assign(lu(banc, 'sorcier'), { characteristics: magicien('m', 'ennemis', 0, 0).characteristics, spells: [COMETE] });
     banc.setState({ scene: { ...banc.getState().scene!, ...(deplacement && { deplacement }) }, net: { ...banc.getState().net, gmSeat: undefined } });
     const sort = entreeDe('spells', COMETE, banc.getState().catalogue)!;
     applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, true, undefined,

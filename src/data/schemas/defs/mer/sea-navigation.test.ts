@@ -1,6 +1,7 @@
-/** MDG 13 l.125, l.140, l.315, l.319, l.325, l.342, l.344, l.379, l.393. */
+/** MDG 62 l.15, l.30, MDG 64 l.12, l.16, l.22, l.39, l.41, MDG 65 l.29, l.43. */
+import { navigationDeTest } from '../../catalogue/navigationDeTest.testkit';
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { schema } from './sea-navigation';
 
@@ -14,7 +15,11 @@ const vivres = {
   subType: null, availability: null, qualities: [], price: null, source,
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
 const tonneau = { ...vivres, id: 'tonneau-de-cale-de-test', label: 'Tonneau de cale de test' };
-const cat = catalogueDeTest({ 'books.json': [livre], 'trappings.json': [vivres, tonneau] });
+const cat = catalogueDeTest({
+  ...NAVIGATION_DE_TEST, 'books.json': [livre], 'trappings.json': [vivres, tonneau],
+  'localisations-de-coque.json': [{ id: 'greement', type: 'localisations-de-coque', label: 'Gréement de test', source }],
+  'naval-traits.json': [{ id: 'embarcation-de-bord', type: 'naval-traits', label: 'Embarcation de test', kind: 'amelioration', source }],
+});
 
 const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   id: 'navigation-maritime-de-test', type: 'sea-navigation', label: 'Navigation maritime de test', source,
@@ -31,9 +36,9 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   orientation: {
     testsPerDay: 1, bonusDeDeriveMajeure: 2, coteDeLaDerive: { tribordMax: 1 }, source,
     reperes: [
-      { min: null, max: -1, issue: 'derive', desc: 'Dérive', source },
-      { min: 0, max: 1, issue: 'correct', desc: 'Route correcte', source },
-      { min: 2, max: null, issue: 'exact', desc: 'Route exacte', source },
+      { min: null, max: -1, tenueDuCap: 'derive', desc: 'Dérive', source },
+      { min: 0, max: 1, tenueDuCap: 'correct', desc: 'Route correcte', source },
+      { min: 2, max: null, tenueDuCap: 'exact', desc: 'Route exacte', source },
     ],
     changementDeCap: {
       die: { n: 1, sides: 10 },
@@ -45,6 +50,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     },
   },
   zones: [],
+  vent: navigationDeTest(source).vent,
   phares: {
     perilSpotBonus: 0, clocher: { orientationDR: 0, distanceDiviseur: 1, source }, source,
     voirLaLumiere: [
@@ -54,7 +60,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     ],
   },
   longsVoyages: {
-    millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, progressionPctParDR: 1, source, maison: 'Configuration de test',
+    millesParJourParM: 1, sansVoguerDeNuitDiviseur: 1, bordeesDeNuit: 1, progressionPctParDR: 1, source, maison: 'Configuration de test',
     vivresDeCale: [{ id: idDeFixtureSousCatalogue('trapping', vivres.id, undefined, cat) }],
     tonneauDeCale: { id: idDeFixtureSousCatalogue('trapping', tonneau.id, undefined, cat) },
   },
@@ -101,7 +107,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('refuse une table Ça va lâcher qui commence à M+4 (MDG 13 l.125)', () => {
+  it('refuse une table Ça va lâcher qui commence à M+4 (MDG 62 l.15)', () => {
     const decalee = clone();
     decalee.vitesseMax.table[0].min = 4;
     expect(parserSousCatalogue(schema, decalee, cat).error?.issues).toEqual([
@@ -112,7 +118,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('« 5 milles ou moins » (MDG 13 l.342) : la première bande de Voir la lumière reste ouverte en bas', () => {
+  it('« 5 milles ou moins » (MDG 64 l.39) : la première bande de Voir la lumière reste ouverte en bas', () => {
     const refermee = clone();
     refermee.phares.voirLaLumiere[0].min = 0;
     expect(parserSousCatalogue(schema, refermee, cat).error?.issues).toEqual([
@@ -123,7 +129,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('refuse un trou dans Voir la lumière, bornée à 15 milles (MDG 13 l.344)', () => {
+  it('refuse un trou dans Voir la lumière, bornée à 15 milles (MDG 64 l.41)', () => {
     const trouee = clone();
     trouee.phares.voirLaLumiere[1].min = 7;
     expect(parserSousCatalogue(schema, trouee, cat).error?.issues).toEqual([
@@ -142,7 +148,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('refuse un Changement de cap qui ne couvre pas son dé + 2 (MDG 13 l.319, l.325)', () => {
+  it('refuse un Changement de cap qui ne couvre pas son dé + 2 (MDG 64 l.16, l.22)', () => {
     const courte = clone();
     const cap = courte.orientation.changementDeCap.entries;
     cap[cap.length - 1].max = 11;
@@ -154,7 +160,7 @@ describe('sea-navigation.json — chaque table couvre son domaine d’un seul te
     ]);
   });
 
-  it('la couverture du Changement de cap suit le dé de sa table (MDG 13 l.325)', () => {
+  it('la couverture du Changement de cap suit le dé de sa table (MDG 64 l.22)', () => {
     const autre = clone();
     autre.orientation.changementDeCap.die = { n: 1, sides: 8 };
     expect(parserSousCatalogue(schema, autre, cat).error?.issues).toEqual([

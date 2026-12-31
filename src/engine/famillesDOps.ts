@@ -12,7 +12,7 @@ export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
 /** L'op de MÉTÉO : sur la cible `navire` d'une feuille de scène, le temps qu'il fait au navire (`noyau/navireOps.ts`) ; ailleurs,
- *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.152 ; TOS 28 l.164 */
+ *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 79 l.73 ; TOS 28 l.164 */
 export const estNomDeMeteo = (op: string): op is 'meteoImposee' => op === 'meteoImposee';
 /** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, la météo, et l'op `jauge` d'une
  *  jauge que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
@@ -39,7 +39,7 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
 
 /** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
- *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.164, l.256 ; #5663 #5676 */
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 79 l.85, l.176 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
   o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
@@ -75,7 +75,7 @@ export const estOpDePeriodeDeLEntreprise = (o: GameOp): boolean => (OPS_DE_PERIO
 
 /** Les ops de la BÊTE : jouées sur la bête liée de la liste qui les porte (`ContexteDuMonde.bete`) ou, sans elle, sur
  *  les bêtes de chaque héros visé (`noyau/incidentsDeBetes.ts`), inertes dans `applyOps`. LDB 22 l.24, l.103 ;
- *  EDOC 07 l.167 */
+ *  EDOC 043 l.32 */
 const OPS_DE_LA_BETE = ['incidentDeBete', 'sequelleDeMonte'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaBete = Extract<GameOp, { op: (typeof OPS_DE_LA_BETE)[number] }>;
 export const estOpDeLaBete = (o: GameOp): o is OpDeLaBete => (OPS_DE_LA_BETE as readonly string[]).includes(o.op);
@@ -122,7 +122,7 @@ export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPo
  *  CRB 046 l.9 */
 export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
 /** Les ops de la TENUE : jouées sur la carte, les attitudes et la faction de la compagnie du groupe de l'état
- *  (`noyau/tenueFlow.ts`), inertes dans `applyOps`. MSRC 13 l.185 ; #5473 ; #5474 */
+ *  (`noyau/tenueFlow.ts`), inertes dans `applyOps`. MSRC 40 l.180 ; #5473 ; #5474 */
 const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude', 'changerDeFaction'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number] }>;
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
@@ -150,16 +150,18 @@ export const estOpDePiste = (o: GameOp): o is Extract<GameOp, { op: 'pister' }> 
 export const estOpDeLAlliePerdu = (o: GameOp): o is Extract<GameOp, { op: 'alliePerdu' }> => o.op === 'alliePerdu';
 /** L'op de la LEVÉE : des compagnies d'une faction, levées par le tour de campagne (`noyau/tourDeCampagne/levees.ts`) ; inerte dans `applyOps`. */
 export const estOpDeLevee = (o: GameOp): o is Extract<GameOp, { op: 'leverDesCompagnies' }> => o.op === 'leverDesCompagnies';
+/** L'op de la JAUGE DE CAMPAGNE : celle que tient une compagnie (`noyau/jaugesDeCampagne.ts`) ; inerte dans `applyOps`. */
+export const estOpDeJaugeDeCampagne = (o: GameOp): o is Extract<GameOp, { op: 'jaugeDeCampagne' }> => o.op === 'jaugeDeCampagne';
 /** Les ops des CONTACTS : jouées sur les Contacts de chaque héros visé (`noyau/contacts.ts`), inertes dans `applyOps`.
  *  DSLF 050 ; DSLF 052 ; DSLF 053 */
 const OPS_DES_CONTACTS = ['etablirUnContact', 'contactEvolue'] as const satisfies readonly GameOp['op'][];
 export type OpDesContacts = Extract<GameOp, { op: (typeof OPS_DES_CONTACTS)[number] }>;
 export const estOpDesContacts = (o: GameOp): o is OpDesContacts => (OPS_DES_CONTACTS as readonly string[]).includes(o.op);
 /** L'op de l'EXPERT : la personne que chaque héros visé connaît (`noyau/opsDuMonde.ts`) ; inerte dans `applyOps`.
- *  LDB 23 l.126 ; CRB 048 l.88 */
+ *  LDB 23 l.124 ; CRB 048 l.88 */
 export const estOpDeLExpert = (o: GameOp): o is Extract<GameOp, { op: 'expertTrouve' }> => o.op === 'expertTrouve';
 /** Les ops de l'ENSEIGNEMENT et de l'OBSERVATION : ce qu'un héros apprend d'une cible (`noyau/cibleDesignee.ts`), le rang de
- *  Talent qu'il prête (`noyau/pretDeTalent.ts`) ; inertes dans `applyOps`. LDB 23 l.218 ; AA 12 l.41 */
+ *  Talent qu'il prête (`noyau/pretDeTalent.ts`) ; inertes dans `applyOps`. LDB 23 l.216 ; AA 85 l.40 */
 export const estOpDeRenseignement = (o: GameOp): o is Extract<GameOp, { op: 'renseignerSurLaCible' }> => o.op === 'renseignerSurLaCible';
 export const estOpDePretDeTalent = (o: GameOp): o is Extract<GameOp, { op: 'preterUnTalent' }> => o.op === 'preterUnTalent';
 /** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/effets/`),
@@ -167,21 +169,23 @@ export const estOpDePretDeTalent = (o: GameOp): o is Extract<GameOp, { op: 'pret
 const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition', 'abandonnerLAmbition'] as const satisfies readonly GameOp['op'][];
 export type OpDesAmbitions = Extract<GameOp, { op: (typeof OPS_DES_AMBITIONS)[number] }>;
 export const estOpDesAmbitions = (o: GameOp): o is OpDesAmbitions => (OPS_DES_AMBITIONS as readonly string[]).includes(o.op);
+/** L'op de la RUMEUR : le héros visé en rapporte une à sa compagnie ; inerte dans `applyOps`. EDOC 054 l.14 */
+export const estOpDeRumeur = (o: GameOp): o is Extract<GameOp, { op: 'rumeur' }> => o.op === 'rumeur';
 /** L'op de la RANGÉE LUE : une rangée de table lue par une valeur, jouée pour chaque héros visé ; inerte dans `applyOps`. */
 export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'rangeeDeTable' }> => o.op === 'rangeeDeTable';
-/** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
+/** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 054 l.54 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition', 'noyade'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, de l'entrée en Carrière et du Niveau reconnu, du trajet, de l'Entreprise, de la justice, de la piste, de l'allié disparu, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière et du Niveau reconnu, du trajet, de l'Entreprise, de la justice, de la piste, de l'allié disparu, des Contacts, de l'expert, des Ambitions, de la rangée lue et de la rumeur. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', 'ouvrirLePassage', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', 'alliePerdu', ...OPS_DES_CONTACTS, 'expertTrouve', 'renseignerSurLaCible', 'preterUnTalent', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', 'ouvrirLePassage', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', 'alliePerdu', ...OPS_DES_CONTACTS, 'expertTrouve', 'renseignerSurLaCible', 'preterUnTalent', ...OPS_DES_AMBITIONS, 'rangeeDeTable', 'rumeur'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
 /** Les ops du TRAJET en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes, les vivres gâtés,
  *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard, la bête malade, le Test étendu de chacun et la monture en fuite, retrouvée ou
- *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 */
+ *  perdue. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51, l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 */
 const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'testEtenduDeChacun', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
@@ -194,10 +198,10 @@ export type OpDuTrajet = Extract<GameOp, { op: NomDOpDuTrajet }>;
 export const estOpDuTrajet = (o: GameOp): o is OpDuTrajet => (OPS_DU_TRAJET as readonly string[]).includes(o.op);
 /** Les ops du MONDE jouées une fois pour le groupe (`money` à `groupe` mis à part, champ réservé du payload) : la tenue,
  *  le déplacement, la levée, le marché, le paiement en objets, l’apport de fret, l’échange de ravitaillement et les ops des lieux au
- *  lieu du groupe, le sort de ses lots illicites, le dieu tiré, le tirage commun, la dépense
+ *  lieu du groupe, le sort de ses lots illicites, la jauge de campagne, le dieu tiré, le tirage commun, la dépense
  *  d’Activités du groupe et celles du trajet ;
  *  rejouées par héros, elles le seraient N fois : régime `opsDuGroupe`. #5676 */
-const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', 'lotsIllicites', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'leverDesCompagnies', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
+const OPS_DU_GROUPE = [...OPS_DE_LA_TENUE, 'payerEnObjets', 'apporterDuFret', 'echangerDuRavitaillement', 'lotsIllicites', ...OPS_DES_LIEUX, 'marcheDuPort', 'tirageDeDivinite', 'parChance', 'tirageCommun', 'deplacerCompagnie', 'leverDesCompagnies', 'jaugeDeCampagne', 'activitesDuGroupe', ...OPS_DU_TRAJET_DU_GROUPE] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuGroupe = (typeof OPS_DU_GROUPE)[number];
 export const estNomDOpDuGroupe = (op: string): boolean => (OPS_DU_GROUPE as readonly string[]).includes(op);
 /** Les ops du MONDE nommées : jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), inertes dans `applyOps`. #5650 */
@@ -206,6 +210,9 @@ export const estNomDOpDuMonde = (op: string): boolean => (OPS_DU_MONDE as readon
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, de la bête, des PX, du
  *  dieu tiré, de la tenue, du déplacement ou du trajet. */
 export const estOpDuMonde = (o: GameOp): boolean => estNomDOpDuMonde(o.op) || estOpDeLaBourseDuGroupe(o);
+/** Les ops qui forgent un objet ou une arme d'uid neuf (`OpsCtx.idNeuf`), ou en détachent un de son lot. #5101 */
+const OPS_QUI_FORGENT = ['augmentWeapon', 'confisquer', 'dette', 'disarm', 'ecouler', 'giveTrapping', 'grantTrait', 'grantWeapon', 'money', 'objetPerdu', 'piecesMaintenues', 'poserDesQualites', 'poserLEtatDeLObjet', 'prendreEnMain', 'transformerLObjet'] as const satisfies readonly GameOp['op'][];
+export const estOpQuiForge = (o: { readonly op?: unknown }): boolean => (OPS_QUI_FORGENT as readonly unknown[]).includes(o.op);
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille de scène `ops` qui la porte ; `applyOps`
  *  la laisse inerte ; seule une famille mécanique au régime `attaquesSubies` l'admet. #5663 */
 export const estNomDAttaquesSubies = (op: string): boolean => op === 'attaquesSubies';
@@ -232,7 +239,7 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
 /** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/effets/ops.ts`) :
  *  - `summon` : `onInvocation` (`crochetsDInvocation`) ;
  *  - `scheduleRespawn` : programmée par `onReconstitution` (`crochetsDInvocation`) ;
- *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 02 l.326 ;
+ *  - `interruptFocus` : `applyFocusInterruption`, sur la feuille que joue `runCombatFlow` ; VDM 11 l.63 ;
  *  - `incantationImparfaite` : `onImparfaite` (`crochetDImparfaite`) ;
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
  *  - `aLAutreEnSelle`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
@@ -246,7 +253,7 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `deplacerLaZone` : `onZoneDeplacee` (`crochetDeZoneDeplacee`), sur les zones du Sort qui l'offre ;
  *  - `retirerDuJeu` : `onRetraitDuJeu` (`crochetDuRetraitDuJeu`), sur celui qu'elle retire de la rencontre ;
- *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. ADE II 04 l.162 ;
+ *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. ADE II 21 l.162 ;
  *  - `avancerLaCoque`, `conduire` : jouées par `runCombatFlow` (`noyau/conduiteDeCoque.ts`). #5698 #7465 #7491 */
 const OPS_DU_WALKER_DE_COMBAT = ['summon', 'donnerUnOrdre', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'aLAutreEnSelle', 'desarconner', 'reveler', 'poserLEtatDuLieu', 'concevoir', 'bruit', 'feuDuDecor', 'agrandirLeDecor', 'porteDuDecor', 'deplacerLaZone', 'retirerDuJeu', 'avancerLaCoque', 'conduire', 'subirUnProbleme'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];

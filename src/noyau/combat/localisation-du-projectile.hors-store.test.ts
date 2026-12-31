@@ -22,9 +22,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: ELAN_NUL, conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -65,16 +65,16 @@ function lancer(mage: Combatant, cible: Combatant, lieu: HitLocation, spell = pr
 
 describe('ISS 15 l.39 — la Condition `location` du Flow de cible lit la Localisation de la touche', () => {
   it('touche au bras gauche : la branche joue', () => {
-    const mage = mk('heros', 'mage');
-    const cible = mk('ennemi', 'cible');
+    const mage = mk('groupe', 'mage');
+    const cible = mk('ennemis', 'cible');
     setBattle([mage, cible]);
     lancer(mage, cible, 'brasG');
     expect(hasCondition(cible, 'sonne')).toBe(true);
   });
 
   it('touche à la jambe droite : la branche ne joue pas', () => {
-    const mage = mk('heros', 'mage');
-    const cible = mk('ennemi', 'cible');
+    const mage = mk('groupe', 'mage');
+    const cible = mk('ennemis', 'cible');
     setBattle([mage, cible]);
     lancer(mage, cible, 'jambeD');
     expect(cible.wounds.current, 'la touche porte').toBeLessThan(30);
@@ -84,8 +84,8 @@ describe('ISS 15 l.39 — la Condition `location` du Flow de cible lit la Locali
 
 describe('Salzenmund 56 l.71 — la Condition `woundsDealt` du Flow de cible lit les Blessures de la touche', () => {
   it.each([['sans armure', 0, true], ['sous une armure qui la réduit à une Blessure', 40, false]] as const)('%s', (_, pa, tombe) => {
-    const mage = mk('heros', 'mage');
-    const cible = mk('ennemi', 'cible', { traits: [{ id: 'armure', value: pa }] as Combatant['traits'], armour: { tete: pa, brasG: pa, brasD: pa, corps: pa, jambeG: pa, jambeD: pa } });
+    const mage = mk('groupe', 'mage');
+    const cible = mk('ennemis', 'cible', { traits: [{ id: 'armure', value: pa }] as Combatant['traits'], armour: { tete: pa, brasG: pa, brasD: pa, corps: pa, jambeG: pa, jambeD: pa } });
     setBattle([mage, cible]);
     lancer(mage, cible, 'corps', projectileQuiBlesse());
     expect(hasCondition(cible, 'a-terre')).toBe(tombe);
@@ -94,9 +94,9 @@ describe('Salzenmund 56 l.71 — la Condition `woundsDealt` du Flow de cible lit
 
 describe('LDB 43 l.107 — Dégâts transférés par Martyr : la touche reste non ignorée, son Flow de cible joue', () => {
   it('le prêtre subit les Dégâts, la cible reçoit l’effet de la touche', () => {
-    const mage = mk('heros', 'mage');
-    const pretre = mk('ennemi', 'pretre', { pos: { x: 2, y: 0 } });
-    const cible = mk('ennemi', 'cible', {
+    const mage = mk('groupe', 'mage');
+    const pretre = mk('ennemis', 'pretre', { pos: { x: 2, y: 0 } });
+    const cible = mk('ennemis', 'cible', {
       pos: { x: 1, y: 0 },
       activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as unknown as Combatant['activeEffects']),
     });

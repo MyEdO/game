@@ -2,6 +2,7 @@
  * LES FAITS DU LIEU où se tient un corps, que lisent les Conditions du lieu et de l'arène (`FaitsDuLieu`,
  * `src/engine/flowCore.ts`) : chacun calculé à la première Condition qui le demande, sur l'état du moment.
  */
+import type { EtatDuVent } from './shipCrew';
 import type { FaitsDuLieu, ConditionCtx } from '../engine/flowCore';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -17,7 +18,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
+import { aupresDe, compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu, EtatObserve } from './etat';
 import {
   magieDuLieu,
@@ -59,7 +60,7 @@ export const caseDuCorps = (s: EtatDuLieu, c: Combatant): Pt | undefined => {
   return (placee?.ou ?? 'groupe') === 'groupe' ? caseDuRegard(s, c) : undefined;
 };
 
-/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 15 l.85 */
+/** `c` est-il à bord du navire de campagne : de l'équipage de sa coque ou sur elle quand elle combat, du groupe sinon. MDG 79 l.7 */
 function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
   const combattants = s.battle?.combatants ?? [];
   const sienne = shipOfCrew(combattants, c.id) ?? combattants.find((h) => h.bodyShape === 'vehicule' && !!h.pos && !!c.pos && distanceDeCombat(s.scene, h, c, catalogueDu(s)) === 0);
@@ -68,9 +69,9 @@ function aBordDuNavire(s: EtatDuLieu, c: Combatant): boolean {
 
 /** Le monde (`conditionCtxDe`) et le lieu de chaque corps, lus sur l'état que rend `get`. L'éclairage est celui de la
  *  case, quel que soit le regard ; les milieux, ceux du site où se tient la compagnie du corps, et ceux de toute route sur un chemin tracé. LDB 16 l.54-56 ;
- *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 04 l.367 ; VDM 12 l.147
+ *  LDB 21 l.35 ; LDB 10 l.19 ; ADE II 21 l.365 ; VDM 75 l.40
  *  `visee` : le lanceur et le point du sort en jeu, que lit `regarde`. */
-export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'travelPlan' | 'vessel' | 'battle' | 'scene' | 'facing' | 'catalogue'> } {
+export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionCtx['monde']; readonly entreesDuMonde: (lanceur: Combatant | undefined) => EntreesDuMonde; readonly duCorps: (c: Combatant, visee?: { lanceur?: Combatant; point?: Pt }) => FaitsDuLieu; readonly voyage: Pick<EtatDuLieu, 'vessel'> & Omit<EtatDuVent, 'catalogue'> } {
   const adversaires = (s: EtatDuLieu, c: Combatant): Combatant[] =>
     (s.battle && c.pos ? s.battle.combatants.filter((e) => campOf(e) !== campOf(c) && !isOutOfAction(e, catalogueDu(s)) && e.pos) : []);
   const lieu: ReturnType<typeof faitsDuLieu> = {
@@ -109,6 +110,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get seul() {
+        const s = get(), cat = catalogueDu(s);
+        const autres = s.battle ? s.battle.combatants.filter((a) => campOf(a) === campOf(c) && !isOutOfAction(a, cat)) : aupresDe(s, c.id).filter((h) => !h.dead);
+        return !autres.some((a) => a.id !== c.id);
+      },
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
@@ -144,7 +150,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui, decors }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
@@ -154,6 +160,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
           const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
           return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
         }
+        if (decors) return scene.entities.some((e) => e.kind === 'prop' && !!e.decor && decors.some((id) => id === e.decor!.id) && casesDuDecor(scene, e, cat).some((p) => (p.z ?? 0) === (de.z ?? 0) && distanceEntre(echelleDe(scene), de, p) <= 1));
         if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);

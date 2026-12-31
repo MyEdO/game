@@ -12,7 +12,7 @@ import { blessuresPosees, blessuresReconciliees } from './characteristics';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
- * Le maximum des Blessures suit ses porteurs (LDB 05 l.1000, LDB 48 l.23) aux coutures du moteur : fin
+ * Le maximum des Blessures suit ses porteurs (LDB 06 l.682, LDB 48 l.23) aux coutures du moteur : fin
  * d'`applyOps`, `applyActiveEffect`, `removeActiveEffects`, toutes par `reconcilierLesBlessures` ; les
  * Points perdus demeurent, plancher 0 (LDB 48 l.27).
  */
@@ -42,7 +42,7 @@ const cat = catalogueDeTest({
 const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...over });
 
 /** Profil à 30 partout : B = 3 + 2×3 + 3 = 12 ; blessé de 2. */
-const blesse = (): Combatant => blesseDeTest(10, { kind: 'heros' });
+const blesse = (): Combatant => blesseDeTest(10, { camp: 'groupe' });
 
 const effet = (over: Partial<ActiveEffect>): ActiveEffect => ({ label: 'Effet de test', bonus: 0, duration: { scale: 'permanent' }, ...over });
 
@@ -101,9 +101,9 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
   });
 });
 
-describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (LDB 05 l.1000, LDB 85)', () => {
+describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (LDB 06 l.682, LDB 85)', () => {
   /** E 35 (BE 3) : B = 3 + 2×3 + 3 = 12, à 12/12. */
-  const heros = (): Combatant => combattantDeTest({ kind: 'heros', characteristics: { endurance: 35 } });
+  const heros = (): Combatant => combattantDeTest({ camp: 'groupe', characteristics: { endurance: 35 } });
 
   it('Talent acquis par une op (`grantTalent` +5 E, E 35 → 40) : 12 → 14, le courant suit', () => {
     const c = heros();
@@ -142,7 +142,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
   };
 
   it('transformation −6 : 0/6, soigné à 2, frappé à 0, sa fin rend 6/12 et non 1/12', () => {
-    const c = blesseDeTest(1, { kind: 'heros' });
+    const c = blesseDeTest(1, { camp: 'groupe' });
     applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), [], cat);
     expect(c.wounds).toEqual({ current: 0, max: 6, ecart: 0, perduesSousZero: 5 });
     soigneEtFrappe(c);
@@ -151,7 +151,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
   });
 
   it('effet E −20 (BE 1) sur 3/12 : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
-    const c = blesseDeTest(3, { kind: 'heros' });
+    const c = blesseDeTest(3, { camp: 'groupe' });
     const a: Applique = [];
     applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20 }), a, cat);
     expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 1 });
@@ -162,7 +162,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
   });
 
   it('effet E −20 (BE 1) : 0/8, soigné à 2, frappé à 0, son expiration en fin de Round rend 4/12', () => {
-    const c = blesseDeTest(1, { kind: 'heros' });
+    const c = blesseDeTest(1, { camp: 'groupe' });
     applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20, duration: { scale: 'rounds', left: 1 } }), [], cat);
     expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 3 });
     soigneEtFrappe(c);

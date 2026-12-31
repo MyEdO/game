@@ -17,7 +17,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #190 — Réouverture (LDB 18 / AA 07) : tant qu'une plaie critique n'est pas recousue par Chirurgie,
+ * #190 — Réouverture (LDB 18 / AA 42-46) : tant qu'une plaie critique n'est pas recousue par Chirurgie,
  * chaque nouveau Dégât à la MÊME Localisation octroie ses États Hémorragique. Le déclencheur vit au point
  * d'application des Dégâts localisés d'une attaque (`applyAttackResult`) : ici on POSE la plaie
  * (`bleedOnReinjury`) puis on frappe la localisation pour observer les États ajoutés (le coup fondateur
@@ -36,8 +36,8 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.wounds = blessuresDeBase(20, 20, H); // grande réserve : pas de mort ni Critique d'overkill
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     H.traumas = [gate];

@@ -23,7 +23,7 @@ const sommeil = (sursaute: boolean): Partial<Combatant> => ({
  * quand on l'attaque (pas de coup de grâce) si son sommeil le dit, la seconde reste un Inconscient achevable (LDB 16 l.113).
  */
 const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 's', name: 'Dormeur', kind: 'heros', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
+  id: 's', name: 'Dormeur', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1, roundsLeft: 3 }],
   wounds: blessuresDeBase(12), traits: [], weapons: [], armour: { corps: 0 }, advantage: elanFixe(0),
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [], talents: [], ...sommeil(true),
   ...over,
@@ -45,6 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('isMagicallyAsleep — dormeur ≠ KO', () => {
   it('Inconscient À DURÉE + PB > 0 = endormi magiquement', () => {
     expect(isMagicallyAsleep(mk())).toBe(true);
+    expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1, minutesADater: 180 }] })), 'durée posée sans l’heure').toBe(true);
   });
   it('Inconscient SANS durée (KO au combat) = PAS endormi', () => {
     expect(isMagicallyAsleep(mk({ conditions: [{ id: 'inconscient', value: 1 }] as never }))).toBe(false);
@@ -55,7 +56,7 @@ describe('isMagicallyAsleep — dormeur ≠ KO', () => {
 });
 
 describe('wake-sleeper (modifier de touche)', () => {
-  const foe = (traits: { id: string }[] = []): Combatant => ({ id: 'a', name: 'Brute', kind: 'ennemi', traits } as unknown as Combatant);
+  const foe = (traits: { id: string }[] = []): Combatant => ({ id: 'a', name: 'Brute', camp: 'ennemis', traits } as unknown as Combatant);
 
   it('une attaque NORMALE réveille le dormeur et ANNULE le coup de grâce (il encaisse, ne meurt pas)', () => {
     const target = mk();
@@ -70,7 +71,7 @@ describe('wake-sleeper (modifier de touche)', () => {
     expect([target.conditions.some((c) => c.id === 'inconscient'), res.autoKill, res.incidents]).toEqual([true, true, undefined]);
   });
 
-  it('le réveil dit l’Inconscient retiré, puis À Terre et Exténué qu’il cause (LDB 47 l.277 ; LDB 16 l.119)', () => {
+  it('le réveil dit l’Inconscient retiré, puis À Terre et Exténué qu’il cause (LDB 47 l.275 ; LDB 16 l.119)', () => {
     const { applique } = ecrit(foe(), mk());
     expect(faitsDe(applique).flatMap((f) => (f.genre === 'etat' ? [[f.id, f.valeur]] : []))).toEqual([['inconscient', -1], ['a-terre', 1], ['extenue', 1]]);
   });
@@ -89,7 +90,7 @@ describe('wake-sleeper (modifier de touche)', () => {
   });
 });
 
-describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.277)', () => {
+describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.275)', () => {
   const dort = (c: Combatant): boolean => c.conditions.some((x) => x.id === 'inconscient');
   const apres = (over: Partial<Combatant>, cause: CauseDeReveil): boolean => {
     const c = mk(over);
@@ -97,7 +98,7 @@ describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.277)', () => {
     reveiller(banc.getState, banc.setState, c, cause);
     return dort(c);
   };
-  const attaque: CauseDeReveil = { par: 'attaque', auteur: mk({ id: 'a', kind: 'ennemi', conditions: [] }) };
+  const attaque: CauseDeReveil = { par: 'attaque', auteur: mk({ id: 'a', camp: 'ennemis', conditions: [] }) };
 
   it('le dormeur qui sursaute s’éveille au bruit, au contact et au coup', () => {
     expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(true), c))).toEqual([false, false, false]);
@@ -105,7 +106,7 @@ describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.277)', () => {
   it('une drogue sans réveil au livre tient au bruit, au contact et au coup', () => {
     expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(false), c))).toEqual([true, true, true]);
   });
-  it('celle dont le livre dit ce que coûte le réveil forcé cède au coup (MSRC 04 l.258)', () => {
+  it('celle dont le livre dit ce que coûte le réveil forcé cède au coup (MSRC 10 l.157)', () => {
     const coute: Partial<Combatant> = { activeEffects: [{ label: 'Drogue', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: { kind: 'sequence', etapes: [] } }] }] as never };
     expect([{ par: 'bruit' } as const, attaque].map((c) => apres(coute, c))).toEqual([true, false]);
   });

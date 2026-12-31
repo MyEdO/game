@@ -15,13 +15,13 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const cc = (spec: string, advances: number) => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances } as SkillInstance);
 const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'Gerhardt', kind: 'heros', wounds: blessuresDeBase(12), fortune: 0, resilience: 0,
+  id: 'h', label: 'Gerhardt', camp: 'groupe', wounds: blessuresDeBase(12), fortune: 0, resilience: 0,
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 } as Combatant['characteristics'],
   weapons: [unarmedWeapon()], ...over,
 });
 
-describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
-  it('le Test roulé est Corps à corps (Bagarre) : Escrime +20, Bagarre +0 → cible 40 (EDO 11 l.93)', () => {
+describe('Enfoncer une porte (EDO 80 l.11-17)', () => {
+  it('le Test roulé est Corps à corps (Bagarre) : Escrime +20, Bagarre +0 → cible 40 (EDO 80 l.15)', () => {
     const h = heros({ skills: [cc('escrime', 20), cc('bagarre', 0)] });
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], flags: {} } as never);
     banc.getState().enfoncerLaPorte({ label: 'Porte de la cave', doorBE: 4, doorB: 10, heroIds: [h.id] });
@@ -31,7 +31,7 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
 
   const hache = (): Weapon => ({ ...unarmedWeapon(), unarmed: undefined, builtinId: undefined, qualities: [], uid: 'hache', label: 'Hache', subType: 'base', damage: { plusBF: true, flat: 4 } } as Weapon);
 
-  it('avec une arme choisie, le Test suit sa Spécialisation : Base +10, Escrime +20 → cible 50 (EDO 11 l.93)', () => {
+  it('avec une arme choisie, le Test suit sa Spécialisation : Base +10, Escrime +20 → cible 50 (EDO 80 l.15)', () => {
     const h = heros({ skills: [cc('base', 10), cc('escrime', 20)], weapons: [hache(), unarmedWeapon()] });
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], flags: {} } as never);
     banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 10, heroIds: [h.id] });
@@ -56,7 +56,7 @@ describe('Enfoncer une porte (EDO 11 l.89-95)', () => {
   });
 });
 
-describe('Chanson de marin (MDG 09 l.38)', () => {
+describe('Chanson de marin (MDG 39 l.38)', () => {
   it('trois minutes plus le DR', () => {
     expect(dureeDeChanson(0)).toBe(3);
     expect(dureeDeChanson(4)).toBe(7);

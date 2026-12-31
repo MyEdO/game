@@ -1,7 +1,7 @@
 /**
  * L'issue d'une incantation et d'une Focalisation au journal (#4574) : une entrée `incantation` ou `focalisation` que
- * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 02 l.55 ;
- * Focalisation : LDB 46 l.128-132 ; Résilience : LDB 17 l.68.
+ * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 10 l.55 ;
+ * Focalisation : LDB 46 l.131-135 ; Résilience : LDB 17 l.68.
  */
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -162,7 +162,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
     expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
   });
 
-  it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait (LDB 17 l.68)', () => {
+  it('la réussite forcée par Résilience, avant le jet comme après un échec, se dit réussie au DR acquis, et le point sacrifié en fait, sa réserve avec lui (LDB 17 l.7, l.68)', () => {
     const avantLeJet = focaliser((banc, id) => banc.getState().jetForcerLaReussite('cascade', id));
     const apresUnEchec = focaliser((banc, id) => {
       imposerLesD100(87);
@@ -173,6 +173,7 @@ describe('la Focalisation au journal : une issue dérivée de son résultat (#45
       expect(acquis, 'la réussite forcée gagne du DR').toBeGreaterThan(0);
       expect(entrees).toEqual([
         { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resilience', valeur: -1, total: 1 }, nom: 'Lanceur' },
+        { sorte: 'fait', fait: { genre: 'reserve', cible: 'L', camp: 'groupe', champ: 'resolve', valeur: -1, total: 1 }, nom: 'Lanceur' },
         { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { genre: 'reussie', dr: acquis } },
       ]);
     }

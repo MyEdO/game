@@ -188,7 +188,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 78,
-      "note": "EDOC 13 l.237"
+      "note": "EDOC 100 l.12"
     },
     "types": [
       {
@@ -301,7 +301,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 23,
-      "note": "ZI 02 l.60"
+      "note": "ZI 11 l.25"
     },
     "bypass": "all",
     "effects": {
@@ -352,7 +352,7 @@
         ]
       }
     },
-    "maison": "« chaque fois qu’elles veulent agir » (ZI 02 l.60) se lit une fois par Round, à l’ouverture du tour de la cible ; lecture révisable (#6289).",
+    "maison": "« chaque fois qu’elles veulent agir » (ZI 11 l.25) se lit une fois par Round, à l’ouverture du tour de la cible ; lecture révisable (#6289).",
     "rendu": {
       "id": "souffle-gluant"
     }
@@ -364,7 +364,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 30,
-      "note": "ZI 03 l.27"
+      "note": "ZI 14 l.27"
     },
     "bypass": "all",
     "effects": {
@@ -420,7 +420,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 91,
-      "note": "ZI 13 l.128"
+      "note": "ZI 43 l.61"
     },
     "bypass": "all",
     "effects": {

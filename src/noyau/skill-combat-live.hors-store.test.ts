@@ -32,7 +32,7 @@ function combat(heroOver: Partial<Combatant> = {}) {
   H.fortune = 0; H.resolve = 0; H.resilience = 0; poserLElan(H, 0);
   Object.assign(H, heroOver);
   const E: Combatant = JSON.parse(JSON.stringify(H));
-  E.id = 'enemy-0'; E.label = 'Brigand'; E.kind = 'ennemi'; E.fortune = 0; poserLElan(E, 0); E.psychState = [];
+  E.id = 'enemy-0'; E.label = 'Brigand'; E.camp = 'ennemis'; E.fortune = 0; poserLElan(E, 0); E.psychState = [];
   const battle: BattleState = {
     combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -98,7 +98,7 @@ describe('Substitution sociale en défense LIVE (LDB 09 l.287)', () => {
   });
 });
 
-describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () => {
+describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.303-306)', () => {
   beforeEach(() => { banc.setState({ screen: 'campaign' }); });
 
   it('Intuition réussie → +1 Avantage (plafonné au Bonus d’Int) et Action consommée', () => {
@@ -139,7 +139,7 @@ describe('Cumuler l’Avantage par une Compétence LIVE (LDB 09 l.305-308)', () 
   });
 });
 
-/** LDB 09 l.305-308 ; CRB 020 l.147-213 ; #6168 */
+/** LDB 09 l.303-306 ; CRB 020 l.147-213 ; #6168 */
 describe('Cumuler l’Avantage par une Compétence suit le cœur de la partie', () => {
   beforeEach(() => { banc.setState({ screen: 'campaign' }); });
 

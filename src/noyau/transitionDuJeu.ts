@@ -41,14 +41,16 @@ import { passifsDeLAlea } from './aleaDeBataille';
 import {
   avecLaCompagnie,
   effectifDeLaCompagnie,
+  estDUnJoueur,
   herosPlaces,
   hommesDeMainDe,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { lieutenantsDe, sansCommandement } from './lieutenants';
+import { chefDeBande, lieutenantsDe, sansCommandement } from './lieutenants';
 import { maxBy } from '../engine/pick';
+import { acquerirTalent } from '../engine/acquisitionTalents';
 import { sansSesGages } from '../engine/gages';
 import { testValue } from '../engine/skills';
 import {
@@ -65,6 +67,7 @@ import {
 import { tablesPosees } from './tablesPosees';
 import { bandeDuCombattant, siegeDuHeros } from './sieges';
 import { memoireDeLaCompagnie } from './partDesCles';
+import { passifsDeLaCampagne } from './jaugesDeCampagne';
 import type { IdDeCompagnie } from './designations';
 import { passifsDesCoques, passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
@@ -86,14 +89,14 @@ import { distanceDeCombat, type CibleVisee } from './monde/lineOfSight';
 import type { Pt } from './monde/path';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose neuf
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null` ; ce qu'elle dit au journal va dans `dits`. Elle compose dix
  * observations de la même écriture : l'état des objets portés (`objetsSuivis`), le sommeil des runes voisines
  * (`runesSuivies`), les Blessures des combattants touchés
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les huit premières rendent : la vision qu'elles changent est celle que le
+ * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), le Talent du chef (`talentDuChef`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>, dits: EntreeDuJournal[] = []): Partial<EtatDeJeu> | null {
@@ -102,6 +105,8 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
   const scene = solsRendus({ ...s, scene: zonesDuCombatRendues(prev, chaisesLevees(prev, s), s) ?? s.scene });
   const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
   const projetes = passifsProjetesSuivis(prev, { ...s, ...ecriture });
   Object.assign(ecriture, projetes);
   if (Object.keys(projetes).length) Object.assign(ecriture, objetsSuivis(prev, { ...s, ...ecriture }));
@@ -119,7 +124,7 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   return rendue === enJeu ? scene : rendue;
 }
 
-/** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 06 l.391 */
+/** Porte le corps posé `c` à la hauteur que ses passifs lui donnent, ou l'en redescend ; rend s'il a bougé. VDM 39 l.150 */
 function suivreSonAltitude(scene: EtatDeJeu['scene'], c: Combatant, cat: Catalogue): boolean {
   const { pos } = c, altitude = altitudeDe(c, cat);
   if (!scene || !pos || isStructure(c) || porteParLaScene(c, cat) || (altitude === 0 && !pos.h)) return false;
@@ -136,14 +141,14 @@ const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'party
 const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`), le lieu où un `tantQue` se juge compris (`faitsDuLieu`). */
-const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = [...ENTREES_DE_LA_VISION, 'compagnies', 'compagnieDuGroupe', 'possessions', 'vessel', 'travelPlan', 'tourDeCampagne', 'worldMap', 'entreprises', 'interlude', 'ravitaillementEchange', 'jauges', 'detenus', 'objetsAuSol', ...CHAMPS_DES_PNJ, 'massBattle'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Les champs `cles` de `s` sont-ils ceux de `prev`, le tour de campagne lu à ses trajets (`EtatObserve`) ? */
 const memesEntrees = (prev: EtatObserve, s: EtatObserve, cles: readonly (keyof EtatDeJeu)[]): boolean =>
   cles.every((k) => (k === 'tourDeCampagne' ? s.tourDeCampagne?.trajets === prev.tourDeCampagne?.trajets : s[k] === prev[k]));
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.387-397), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.123-133), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
@@ -214,9 +219,9 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
 /**
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
- * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
- * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
- * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 08 l.311-322), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 74 l.56-71),
+ * du voyage (`passifsDuVoyage` ; LSS 35 l.55), des jauges de campagne de sa compagnie (`passifsDeLaCampagne` ; EER 007 l.226-240), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 29 l.202-213), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
@@ -226,7 +231,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * Un `tantQue` se juge là où se tient qui le reçoit : reçu d'autrui et tenu, il se projette déplié ; du porteur lui-même et tenu, il se
  * projette tel quel, et `passifsSousCondition` en sert les passifs ; ceux d'une zone (`passifsDesZones`) aussi, sous un `tantQue` toujours tenu. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`), et en combat les États dérivés (`syncDerivedConditions`).
  * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
- * LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 08 l.259-272
+ * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 51 l.21-34
  */
 function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>, s: EtatObserve & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const memeCatalogue = catalogueDu(s) === catalogueDu(prev);
@@ -235,7 +240,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
   const cat = catalogueDu(s);
   const poses = objetsPoses(scene, s.objetsAuSol, cat);
   const desAvantages = passifsDesAvantages(s);
-  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), desAvantages];
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s), passifsDeLAlea(s), passifsDeLaCampagne(s), desAvantages];
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
     && evalCondition(op.when, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
@@ -318,7 +323,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
 }
 
 /**
- * LE MAXIMUM DES BLESSURES SUIT SES PORTEURS (LDB 05 l.1000, LDB 48 l.23, LDB 48 l.27). Tout champ de
+ * LE MAXIMUM DES BLESSURES SUIT SES PORTEURS (LDB 06 l.682, LDB 48 l.23, LDB 48 l.27). Tout champ de
  * premier niveau que l'écriture a remplacé voit chaque combattant qu'il porte réconcilié par
  * `blessuresReconciliees`, à chaque chemin de `CHEMINS_DES_COMBATTANTS` — dérivé du type `EtatDeJeu`
  * (`scripts/gen-combattants-de-l-etat.mjs`), aucune collection nommée ici —, hors ceux d'un élément de tableau
@@ -361,7 +366,7 @@ function chaisesLevees(prev: EtatDeJeu, s: EtatDeJeu): EtatDeJeu['scene'] {
 }
 
 /** LE SOL D'UNE ZONE PART AVEC ELLE : hors combat, la scène ne garde que les sols de ses zones posées et ceux d'aucune zone
- *  (`solsDesZones`). VDM 04 l.329 */
+ *  (`solsDesZones`). VDM 27 l.78 */
 const solsRendus = ({ scene, battle }: Pick<EtatDeJeu, 'scene' | 'battle'>): EtatDeJeu['scene'] => (scene && (scene.solsPoses || scene.zonesPosees) && !battle ? solsDesZones(scene, scene.zonesPosees) : scene);
 
 /**
@@ -392,6 +397,29 @@ function prisesSansPorteur(prev: EtatDeJeu, s: EtatDeJeu): Partial<Pick<EtatDeJe
     ...(s.ambitionsPrises.every(tenue) ? {} : { ambitionsPrises: s.ambitionsPrises.filter(tenue) }),
     ...(s.placesDAmbition.every(tenue) ? {} : { placesDAmbition: s.placesDAmbition.filter(tenue) }),
   };
+}
+
+/** Le Destin que le jeu garde au chef et aux lieutenants vivants des bandes de joueurs (`ReglageDesLieutenants.destin`), rendu à chaque copie qui
+ *  en a moins. MyEdO/game#5215 */
+function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  const garde = s.reglageDuTour?.lieutenants?.destin;
+  if (!garde || (s.party === prev.party && s.compagnies === prev.compagnies && s.battle === prev.battle)) return null;
+  const grades = new Set(s.compagnies.filter(estDUnJoueur).flatMap(({ id }) => [chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? [])));
+  const manque = (h: Combatant): boolean => grades.has(h.id) && !h.dead && (h.fate ?? 0) < garde;
+  const ids = [...herosPlaces(s), ...s.battle?.combatants ?? []].filter(manque).map((h) => h.id);
+  return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
+}
+
+/** Le Talent que le jeu donne à qui mène une bande (`ReglageDesLieutenants.talentDuChef`), acquis par chaque chef vivant qui ne l'a pas.
+ *  MyEdO/game#5215 */
+function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
+  const id = s.reglageDuTour?.lieutenants?.talentDuChef;
+  if (!id || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const promus = new Map(s.compagnies.flatMap((c) => chefDeBande(s, c.id) ?? []).filter((h) => !h.talents?.some((x) => x.talentId === id)).flatMap((h) => {
+    const promu = { ...h };
+    return acquerirTalent(promu, { id }, catalogueDu(s)) ? [[h.id, promu.talents ?? []] as const] : [];
+  }));
+  return promus.size ? ecrireActeur(s, [...promus.keys()], (h) => ({ ...h, talents: promus.get(h.id) ?? [] })) : null;
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés

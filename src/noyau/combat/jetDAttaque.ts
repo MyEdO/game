@@ -3,12 +3,13 @@
  * `cascade` sert tant qu'elle est courante, sa re-dérivation à chaque influence, et l'Annuler d'avant le dé.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import {
   REDERIVATIONS,
-  attackTestOf,
+  jetDAttaque,
   deAuChoixContre,
   finishMelee,
   finishRanged,
@@ -23,12 +24,10 @@ import { entreeDeFait } from '../../engine/faits';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
-import { campDeNature } from '../../engine/relations';
-import type { TestDesigne } from '../../engine/skills';
 import { effetAgissant } from '../../engine/suspension';
 import { TestOutcome } from '../../engine/testOutcome';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type TestResult } from '../../engine/tests';
+import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type JetDeTest, type TestResult } from '../../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
@@ -67,7 +66,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const cible = actor && actorIn(s, p.targetId);
     return cible ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
       dansLeTas: p.dansLeTas, tirImmobile: p.tirImmobile, weaponUid: p.weaponUid, harpoonRopeCut: p.harpoonRopeCut, tirIndirect: p.siege, emplacement: p.emplacement,
-      weapon: attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, actor, cible, p, catalogueDu(s)),
+      weapon: attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, actor, cible, p, catalogueDu(s), voileDuLieu(s, actor)),
     }), catalogueDu(s)) : undefined;
   },
   onRoll: (get, set) => lancerLAttaque(get, set, jeterAuDe(get().catalogue)),
@@ -91,8 +90,8 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     // Test opposé : « vous l'emportez avec au moins DR +1 » (LDB 17 l.68) — cf. INVARIANT de `resolve`.
     floorSL: (p) => plancherOpposeForce(p.result?.defenderDetail?.sl ?? 0, false)
       - sommeDesModificateursDR(p.result?.attackerDetail?.modsDR),
-    teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? testeDeLAttaque(s, p, actor, t) : undefined; },
-    contexte: (s, p) => { const t = actorIn(s, p.targetId); return t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' } } : {}; },
+    teste: (s, p, actor) => { const t = actorIn(s, p.targetId); return actor && t ? jetDeLAttaque(s, p, actor, t).teste : undefined; },
+    contexte: (s, p) => { const t = actorIn(s, p.targetId); const actor = porteurParId(s, p.attackerId); return { ...(actor && t ? jetDeLAttaque(s, p, actor, t) : {}), ...(t && p.weapon && relanceContre(t, p.weapon.type) ? { relanceOfferte: { apres: 'echec' as const } } : {}) }; },
     jetRelance: 'attaque',
     auChoix: (s, p) => {
       const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
@@ -114,27 +113,27 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
       const aDie = bestForcedRoll(ad.target);
       const minimum = plancherOpposeForce(defSL, false) - sommeDesModificateursDR(ad.modsDR);
-      const atk2 = forcedTR({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
+      const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }
-    return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue), jeterAuDe(get().catalogue));
+    return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue, voileDuLieu(s, actor)), jeterAuDe(get().catalogue));
   },
-  // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.116
+  // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.114
   reresolve: (s, p, actor, get) => {
     const target = actorIn(s, p.targetId);
     if (!target) return null;
     const cat = catalogueDu(s);
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
     const { attackerDetail } = p.result ?? {};
-    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
+    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat, voileDuLieu(s, actor)), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
-    const jet = { porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) };
+    const jet = jetDeLAttaque(s, p, actor, target);
     const cible = cibleDe(pose);
     const atk2 = jeterLeDe(jet, jeterAuDe(cat)(jet, cible), cible, pose.base, undefined, cat);
     return { result: rederiveAttack(resolveTrapping, s, actor, target, { ...p, localisationAuPalier: undefined }, atk2, cat), localisationAuPalier: undefined, lieuDuCritique: undefined };
   },
   // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
-  // LDB 10 l.767-773
+  // LDB 10 l.763-769
   jetImpose: (p) => !!p.dualSecond,
   // Issue CANONIQUE : l'attaquant l'emporte (`attackerDetail.success`) contre la cible visée (LDB 17 l.23) ; le jet imposé compte réussi.
   outcome: (p) => {
@@ -152,15 +151,15 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s, actor, target, p, atk2, catalogueDu(s)) };
     },
   },
-  // Inversion de Test (LDB 23 l.209 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
+  // Inversion de Test (LDB 23 l.207 « Entraînement au Combat » : Corps à corps/Projectiles — CHOIX
   // du joueur, #558).
   reverse: {
     skillOf: (s, p, actor) => {
       const target = actorIn(s, p.targetId); if (!target) return null;
-      // la COMPÉTENCE réellement lancée, LDB 23 l.209 ; DPG 21 l.205
+      // la COMPÉTENCE réellement lancée, LDB 23 l.207 ; DPG 21 l.205
       const cat = catalogueDu(s);
       const parLArme = inversionsDeLArme(armeDuJet(s, p, actor, target), 'attaque', { attaquant: actor, cible: target }, cat).length > 0; // DPG 34 l.103
-      return { ...testeDeLAttaque(s, p, actor, target), parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
+      return { ...jetDeLAttaque(s, p, actor, target).teste, parLArme, ...(p.tourbillon && paireTenue(actor, cat) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
     },
     current: (p, _p, s) => {
       const ad = p.result?.attackerDetail;
@@ -224,7 +223,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const provenance = provenanceDuCoup(s, attacker, target);
   // L'arme FIGÉE au jet prime : `Combatant.weapons` ne porte que le loadout ACTIF, donc un uid seul
   // peut être introuvable et rendre la main à l'auto-choix (un tir au contact redeviendrait une frappe).
-  const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
+  const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat, false, voileDuLieu(s, attacker));
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
@@ -244,7 +243,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // avec une base de Capacité de Combat, quelle que soit l'arme en main.
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
-    // LDB 18 l.30 ; AA 07 l.59
+    // LDB 18 l.30 ; AA 45 l.37
     const mode = dd.mode ?? bestDefenseMode(target, cat);
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
@@ -258,20 +257,21 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);
 }
 
-/** Ce que teste l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
- *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.209 */
-function testeDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): TestDesigne {
+/** Le jet de l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
+ *  basculer mêlée/distance. Spécialisation comprise, LDB 23 l.207 */
+function jetDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): ReturnType<typeof jetDAttaque> & Pick<JetDeTest, 'attaque'> {
   const weapon = armeDuJet(s, p, actor, target);
-  return attackTestOf(actor, weapon, weapon.type === 'distance' ? 'distance' : 'melee', { cat: catalogueDu(s) });
+  const mode = weapon.type === 'distance' ? 'distance' : 'melee';
+  return { ...jetDAttaque(actor, weapon, mode, catalogueDu(s)), attaque: { mode, contre: target.id, ...(p.location ? { visee: p.location } : {}) } };
 }
 
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */
 const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): Weapon =>
-  p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
+  p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s), false, voileDuLieu(s, actor));
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
- *  (LDB 10 l.767-773) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
- *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.500 ; LDB 21 l.27) ; la frappe
+ *  (LDB 10 l.763-769) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont
+ *  l'approche a dû un Test (LDB 15 l.35 ; LDB 10 l.498 ; LDB 21 l.27) ; la frappe
  *  d'un héros qu'un autre conduit (`ActiveEffect.allegeance`), dont son joueur ne tient que le jet. Lu par `refusDAnnuler` et par
  *  la fenêtre (`fenetreDAttaque`). */
 export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | null {
@@ -279,7 +279,7 @@ export function refusDAnnulerLAttaque(s: Jeu, pa: AttaqueDue): RaisonDuRefus | n
   if (pa.dualSecond) return { motif: 'secondCoupImpose' };
   if (pa.suite) return { motif: 'coupEngage' };
   const attaquant = inBattleId(s.battle, pa.attackerId);
-  if (attaquant && campDeNature(attaquant) === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
+  if (attaquant && attaquant.camp === 'groupe' && effetAgissant(attaquant, 'allegeance')) return { motif: 'pasLaMain', qui: nomDe(attaquant) };
   if (pa.fromCharge && (!pa.chargeUndo || attaquant?.approcheEprouvee)) return { motif: 'chargeEngagee' };
   return null;
 }

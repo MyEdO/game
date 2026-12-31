@@ -5,9 +5,10 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
-import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset, libelleDe } from '../data/schemas/catalogue/catalogue';
+import { enCarriere } from './figurants';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
@@ -28,7 +29,7 @@ export interface GroupeDeLaGalerie {
 export interface SectionDeLaGalerie {
   readonly id: 'races' | 'carrieres' | 'especes';
   readonly titre: string;
-  readonly camp: 'heros' | 'ennemi';
+  readonly camp: 'groupe' | 'ennemis';
   readonly groupes: readonly GroupeDeLaGalerie[];
 }
 
@@ -67,7 +68,7 @@ function races(cat: Catalogue): SectionDeLaGalerie {
     pion(`${r.id}-${mot}`, `${r.label} (${mot})`, { statblock: { type: 'statblock', label: r.label, char: {} }, appearance: { ...apparence(r.id), sex } }, cat)));
   const enSoldat = liste.map((r) =>
     pion(`${r.id}-soldat`, `${r.label} (soldat)`, { creature: { id: 'humain' }, appearance: { ...apparence(r.id), sex: 'M' }, carrieres: { soldat: 1 }, inventaire: ARMES_DU_SOLDAT, combat: { talents: [{ id: 'maniement-de-deux-armes' }] } }, cat));
-  return { id: 'races', titre: 'Races de rendu', camp: 'heros', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
+  return { id: 'races', titre: 'Races de rendu', camp: 'groupe', groupes: [{ titre: 'Sans carrière', pions: sansCarriere }, { titre: 'En soldat', pions: enSoldat }] };
 }
 
 /** Le peuple qui seul prend la carrière `id` : une de ses `races` ou l'espèce à qui elle est ouverte (`carriereOuverteA`), l'humain
@@ -84,21 +85,19 @@ function peupleDe(id: string, cat: Catalogue): string {
  *  qu'elle prolonge (`niveauxProlonges`), sous le peuple, le sexe et les couleurs du `porteur` de sa tenue, sinon sous son peuple
  *  (`peupleDe`) ; l'arme de son métier au poing, ou ses armes rangées sans elle. */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
   const tenue = tenueDeLaCarriere(id, undefined, cat);
-  return pion(id, entreeDe('careers', id, cat)?.label ?? id, {
-    creature: { id: 'humain' }, appearance: { species: peupleDe(id, cat), ...tenue?.porteur }, carrieres,
-    ...(tenue?.arme ? { inventaire: ARME_DU_METIER } : {}),
+  return pion(id, libelleDe('careers', id, cat), {
+    ...enCarriere(id, cat), appearance: { species: peupleDe(id, cat), ...tenue?.porteur }, ...(tenue?.arme ? { inventaire: ARME_DU_METIER } : {}),
   }, cat, tenue?.arme !== undefined);
 }
 
 /** Chaque carrière, à son premier Niveau, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
-    titre: entreeDe('classes', classe, cat)?.label ?? classe,
+    titre: libelleDe('classes', classe, cat),
     pions: liste.map((c) => pionDeCarriere(c.id, cat)),
   }));
-  return { id: 'carrieres', titre: 'Carrières', camp: 'heros', groupes };
+  return { id: 'carrieres', titre: 'Carrières', camp: 'groupe', groupes };
 }
 
 /** Le titre du groupe d'une espèce du plan : la base humanoïde, un corps dessiné de la garde-robe, ou son omission. */
@@ -111,11 +110,11 @@ function especes(cat: Catalogue): SectionDeLaGalerie {
     titre,
     pions: liste.map((e) => {
       const creature = creatures.find((c) => c.appearance?.species === e.id);
-      const libelle = `${e.label}${e.race ? ` (${entreeDe('raceAppearance', e.race.id, cat)?.label ?? e.race.id})` : ''}`;
+      const libelle = `${e.label}${e.race ? ` (${libelleDe('raceAppearance', e.race.id, cat)})` : ''}`;
       return creature ? pion(e.id, `${libelle} — ${creature.label}`, { creature: { id: creature.id } }, cat) : { id: e.id, libelle: `${libelle} — aucune créature`, apparence: null };
     }),
   }));
-  return { id: 'especes', titre: 'Espèces du plan de bestiaire', camp: 'ennemi', groupes };
+  return { id: 'especes', titre: 'Espèces du plan de bestiaire', camp: 'ennemis', groupes };
 }
 
 /** Les sections de la galerie. */

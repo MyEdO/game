@@ -33,7 +33,7 @@ const CARTE: WorldMap = {
   routes: [],
 };
 
-/** Les rumeurs d'auberge ratées (EDOC 8 l.133), par « Tout résoudre » : l'étape validée, la cascade à son bilan. */
+/** Les rumeurs d'auberge ratées (EDOC 053 l.7), par « Tout résoudre » : l'étape validée, la cascade à son bilan. */
 function rumeursRatees(): CascadeStep {
   seedBattleRng(42);
   get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
@@ -74,11 +74,11 @@ describe('une étape de cascade garde ses faits appliqués', () => {
 });
 
 describe('une rangée de bande garde ses faits appliqués', () => {
-  it('l’Activité d’Étape ratée (EDOC 8 l.133) : le fait sur sa rangée, publié par la ligne de la rangée', () => {
+  it('l’Activité d’Étape ratée (EDOC 053 l.7) : le fait sur sa rangée, publié par la ligne de la rangée', () => {
     seedBattleRng(42);
     get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
     banc.setState({ travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { 'h-artur': { activityId: 'plein-air' } } } } as never);
-    startCascade(get, banc.setState, { title: 'Étape', purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
+    startCascade(get, banc.setState, { title: fixtureText('Étape'), purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
     imposerLesD100(100);
     get().jetLancer('cascade');
     const [rangee] = get().pendingCascade!.participants.find((s) => s.kind === 'etapePosteEnBande')!.participants!;
@@ -89,7 +89,7 @@ describe('une rangée de bande garde ses faits appliqués', () => {
 });
 
 describe('une étape de nuit publie la perte de Blessures que son dé décide', () => {
-  it('la Faim aggravée (LDB 18 l.342) : la privation, puis la perte réelle et sa mitigation, sur l’étape du dé', () => {
+  it('la Faim aggravée (LDB 18 l.340) : la privation, puis la perte réelle et sa mitigation, sur l’étape du dé', () => {
     const artur = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' });
     artur.hunger = { days: 1, tests: 0, failures: 1 };
     get().fixerLeGroupe([artur]);

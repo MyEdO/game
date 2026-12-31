@@ -1,5 +1,5 @@
 /**
- * Système de Faveurs (LDB 23 l.139-151, #509) : création, acquittement (Mineure 1 / Majeure 2+
+ * Système de Faveurs (LDB 23 l.137-149, #509) : création, acquittement (Mineure 1 / Majeure 2+
  * consécutives, reset si interruption), Importante jamais acquittable par Activité, rupture →
  * Niveau de Carrière −1 (min 0).
  */
@@ -40,7 +40,7 @@ function openInterlude(heroId: string, left = 3, granted = left) {
   banc.setState({ interlude: { ...itl } });
 }
 
-describe('Faveurs (LDB 23 l.139-151, #509)', () => {
+describe('Faveurs (LDB 23 l.137-149, #509)', () => {
   afterEach(() => { resetRule('faveur-rumeur-se-repand'); });
 
   it('grantFavor : crée une Faveur portée par le héros', () => {
@@ -51,7 +51,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(favors[0]).toMatchObject({ heroId, niveau: 'mineure', owedTo: 'un aubergiste', progress: 0 });
   });
 
-  it('Mineure : UNE Activité l’acquitte (LDB 23 l.147)', () => {
+  it('Mineure : UNE Activité l’acquitte (LDB 23 l.145)', () => {
     const heroId = setup();
     banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favorId = banc.getState().favors[0].id;
@@ -61,7 +61,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(banc.getState().interlude!.perHero[heroId].left).toBe(2); // Activité consommée
   });
 
-  it('Majeure : DEUX Activités consécutives l’acquittent, réparties sur deux interludes (LDB 23 l.149)', () => {
+  it('Majeure : DEUX Activités consécutives l’acquittent, réparties sur deux interludes (LDB 23 l.147)', () => {
     const heroId = setup();
     banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète', 'due');
     const favorId = banc.getState().favors[0].id;
@@ -126,7 +126,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(banc.getState().favors[0].progress).toBe(0);
   });
 
-  it('Importante : jamais acquittable par Activité (LDB 23 l.151) — no-op, la Faveur demeure', () => {
+  it('Importante : jamais acquittable par Activité (LDB 23 l.149) — no-op, la Faveur demeure', () => {
     const heroId = setup();
     banc.getState().accorderLaFaveur(heroId, 'importante', 'un seigneur', 'Éliminer un rival', 'due');
     const favorId = banc.getState().favors[0].id;
@@ -152,7 +152,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(interludeEnVue(banc.getState())!.heros.flatMap((h) => h.activites).some((a) => a.id === 'faveur')).toBe(false);
   });
 
-  it('Rupture : retire la Faveur et réduit le Niveau de Carrière de 1, plancher 0 (LDB 23 l.141)', () => {
+  it('Rupture : retire la Faveur et réduit le Niveau de Carrière de 1, plancher 0 (LDB 23 l.139)', () => {
     const heroId = setup();
     banc.setState({ party: banc.getState().party.map((h) => (h.id === heroId ? { ...h, careerLevel: 1 } : h)) });
     banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');

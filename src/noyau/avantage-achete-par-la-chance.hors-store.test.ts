@@ -61,7 +61,7 @@ describe('l’Advantage acheté par la Chance sur un Test (CRB 025 l.9)', () => 
    *  `desFixes` : l'option de confort des dés fixés. */
   function banc(coeur: Coeur, desFixes = false): { banc: Banc; heros: () => Combatant; reserves: () => unknown[] } {
     const b = ouvrirLeBanc({ catalogue: avecLaChance(coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc()), desFixes });
-    const h = combattantDeTest({ id: 'H', kind: 'heros', fortune: 2 });
+    const h = combattantDeTest({ id: 'H', camp: 'groupe', fortune: 2 });
     h.characteristics.force = 30;
     b.setState({ party: [h], battle: null, mode: 'exploration', journal: [], pendingCascade: null });
     const j0 = b.getState().journal.length;

@@ -1,4 +1,4 @@
-/** MSRC 15 l.162-170. */
+/** MSRC 52 l.21-29. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, LIVRE_DE_TEST, SOURCE_DE_TEST } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';

@@ -1,4 +1,4 @@
-/** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.309 ; LDB 48 l.203, l.399 */
+/** Un Sort d'Arcane commun se lance au Domaine de son lanceur, attributs compris. LDB 47 l.307 ; LDB 48 l.201, l.397 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -63,8 +63,8 @@ function duel(...domaines: string[]) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const { combatants } = banc.getState().battle!;
-  const mage = combatants.find((c) => c.kind === 'heros')!;
-  const [cible, ...autres] = combatants.filter((c) => c.kind === 'ennemi');
+  const mage = combatants.find((c) => c.camp === 'groupe')!;
+  const [cible, ...autres] = combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   mage.talents = domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
   mage.pos = { x: 10, y: 10 };
@@ -111,27 +111,27 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea, env: {} });
   };
 
-  it('Vent de la Lumière : -1 DR (VDM 04 l.50)', () => {
+  it('Vent de la Lumière : -1 DR (VDM 23 l.27)', () => {
     expect([dr('carreau', 'incantation', {}, 'lumiere'), dr('carreau', 'focalisation', {}, 'lumiere')]).toEqual([-1, -1]);
     expect([dr('carreau', 'incantation', {}), dr('carreau', 'incantation', {}, 'metal')]).toEqual([0, 0]);
   });
 
-  it('en mer : Feu et Cieux (MDG 02 l.181-183)', () => {
+  it('en mer : Feu et Cieux (MDG 11 l.11-13)', () => {
     expect([dr('carreau', 'focalisation', { atSea: true }, 'feu'), dr('carreau', 'focalisation', { atSea: true })]).toEqual([-1, 0]);
     expect(dr('carreau', 'incantation', { atSea: true, wind: 'violente-tempete' }, 'cieux')).toBe(1);
   });
 
-  it('en mer, Vie : le DR de Focalisation double (MDG 02 l.185)', () => {
+  it('en mer, Vie : le DR de Focalisation double (MDG 11 l.15)', () => {
     const focalise = (...domaines: string[]) => drDuJetDeFocalisation(duel(...domaines).mage, sort('carreau'), { success: true, sl: 3 }, true, {}).dr;
     expect([focalise('vie'), focalise('feu'), focalise()]).toEqual([6, 3, 3]);
   });
 
-  it('en mer, Bête : Incantation critique sur un 0 (MDG 02 l.179)', () => {
+  it('en mer, Bête : Incantation critique sur un 0 (MDG 11 l.9)', () => {
     const critique = (...domaines: string[]) => evaluateCasting(duel(...domaines).mage, sort('carreau'), evaluateTest(20, cibleDuTest(70)), true, {}).isCritical;
     expect([critique('bete'), critique('feu'), critique()]).toEqual([true, false, false]);
   });
 
-  it('en mer, Bête : Focalisation critique sur un 0 (MDG 02 l.179)', () => {
+  it('en mer, Bête : Focalisation critique sur un 0 (MDG 11 l.9)', () => {
     const critique = (...domaines: string[]) => {
       const { mage } = duel(...domaines);
       mage.characteristics['force-mentale'] = 60;
@@ -141,7 +141,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
     expect([critique('bete'), critique('feu')]).toEqual([true, false]);
   });
 
-  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 02 l.179)', () => {
+  it('en mer, Bête : la mer raccourcit la Focalisation estimée d’un sort commun (MDG 11 l.9)', () => {
     const { mage } = duel('bete');
     mage.skills = [{ id: 'focalisation', spec: 'bete', characteristic: 'force-mentale', advances: 10 }];
     const rounds = (atSea: boolean) => roundsDeFocalisationAttendus(mage, sort('carreau'), { sea: { atSea }, env: {} }, catalogueDuBanc())!;
@@ -185,7 +185,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
     expect(blessures('feu')).toBeGreaterThan(0);
   });
 
-  it('un second sort du même Domaine sur la cible donne +1 Avantage (LDB 46 l.123-125)', () => {
+  it('un second sort du même Domaine sur la cible donne +1 Avantage (LDB 46 l.126-128)', () => {
     const gain = (premier: string, ...domaines: string[]) => {
       const d = duel(...domaines);
       projeter(d, premier);
@@ -234,22 +234,22 @@ describe('la Focalisation d’un sort commun lit le Domaine de son lanceur', () 
     return contrecoups().map(({ severity, domaine }) => [severity, domaine]);
   }
 
-  it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 02 l.185)', () => {
+  it('critique : son contrecoup est celui du Domaine ; en mer, Majeur pour la Vie (MDG 11 l.15)', () => {
     expect(focaliser('vie', 33, false)).toEqual([['mineure', 'vie']]);
     expect(focaliser('vie', 33, true)).toEqual([['majeure', 'vie']]);
     expect(focaliser('feu', 33, true)).toEqual([['mineure', 'feu']]);
   });
 
-  it('en mer, Bête : critique sur un 0 (MDG 02 l.179)', () => {
+  it('en mer, Bête : critique sur un 0 (MDG 11 l.9)', () => {
     expect(focaliser('bete', 20, true)).toEqual([['mineure', 'bete']]);
     expect(focaliser('feu', 20, true)).toEqual([]);
   });
 
-  it('Maladresse : son contrecoup est celui du Domaine (LDB 46 l.140)', () => {
+  it('Maladresse : son contrecoup est celui du Domaine (LDB 46 l.143)', () => {
     expect(focaliser('lumiere', 99, false).map(([, domaine]) => domaine)).toEqual(['lumiere']);
   });
 
-  it('interrompue : son contrecoup est celui du Domaine (LDB 46 l.144)', () => {
+  it('interrompue : son contrecoup est celui du Domaine (LDB 46 l.147)', () => {
     const { mage } = duel('lumiere');
     mage.focus = { spell: 'carreau', dr: 2 };
     applyFocusInterruption(banc.getState, banc.setState, mage);
@@ -277,7 +277,7 @@ describe('la zone d’un sort commun garde le Domaine de son lanceur', () => {
 });
 
 describe('le composant d’un sort commun', () => {
-  it('coûte le NI en sous de cuivre à un Sorcier dissident, en pistoles d’argent à un autre (LDB 49 l.5 ; LDB 46 l.113)', () => {
+  it('coûte le NI en sous de cuivre à un Sorcier dissident, en pistoles d’argent à un autre (LDB 49 l.5 ; LDB 46 l.116)', () => {
     const cout = (domaine: string) => {
       const mage = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3 });
       mage.talents = [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }];

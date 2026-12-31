@@ -299,7 +299,7 @@ describe('plans de carrière livrés', () => {
   );
 
   it.each(plansDeCarriere.filter(nommeUnDieuSansSpec).map((plan) => [plan.id, plan] as const))(
-    '%s : l’Invocation suit le dieu du Béni, un Miracle de ce dieu est connu au niveau 3, et plusieurs héros tirent plus d’un dieu (LDB 10 l.109, l.625)',
+    '%s : l’Invocation suit le dieu du Béni, un Miracle de ce dieu est connu au niveau 3, et plusieurs héros tirent plus d’un dieu (LDB 10 l.109, l.623)',
     (_id, plan) => {
       const dieux = new Set<string>();
       const ecarts: string[] = [];
@@ -316,7 +316,7 @@ describe('plans de carrière livrés', () => {
     },
   );
 
-  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.715)', (_id, plan) => {
+  describe.each(plansDeCarriere.filter((plan) => prenantMagieMineure(plan)).map((plan) => [plan.id, plan] as const))('%s : Magie mineure au plan du niveau 1 (LDB 10 l.711)', (_id, plan) => {
     const magie = prenantMagieMineure(plan)!;
     const sortsMineursGratuits = (etapes: ReturnType<typeof planDuNiveau>) =>
       etapes.filter((x) => x.genre === 'sort' && x.cout === 0 && entreeDe('spells', x.id, catalogueDuProcessus())?.famille === 'mineure');
@@ -340,10 +340,10 @@ describe('plans de carrière livrés', () => {
       expect(sortsMineursGratuits(etapes)).toEqual([]);
     });
 
-    it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf au plan', () => {
+    it('la Force Mentale relevée après son achat n’ouvre aucun sort gratuit neuf, ni à l’achat ni au plan (LDB 10 l.711)', () => {
       const porte = porterAuNiveau(recrue(plan, '4e', 'hors du plan'), 2, IDS, sourceDeLaGraine);
       const releve: Combatant = { ...porte, characteristics: { ...porte.characteristics, 'force-mentale': porte.characteristics['force-mentale'] + 20 } };
-      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.famille === 'mineure'), 'prémisse : un sort mineur est gratuit').toBe(true);
+      expect(learnableSpells(releve).some((x) => x.cost === 0 && x.spell.famille === 'mineure')).toBe(false);
       expect(sortsMineursGratuits(planDuNiveau(releve, sourceDeLaGraine))).toEqual([]);
     });
   });
@@ -404,7 +404,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(porterAuNiveau(porte, 2, IDS, sourceDeLaGraine).items).toEqual(porte.items);
   });
 
-  it('une arme abîmée compte encore pour le plan ; réduite à l’état improvisé, le plan en attend une autre (LDB 62 l.135)', () => {
+  it('une arme abîmée compte encore pour le plan ; réduite à l’état improvisé, le plan en attend une autre (LDB 62 l.133)', () => {
     brancher({ 1: [{ id: 'hallebarde' }] });
     const porteur = (damageTaken: number): Combatant => {
       const arme = { ...itemFromTrappingById('hallebarde', IDS)!, damageTaken };
@@ -438,7 +438,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(toBrass(bourseOf(pauvre))).toBe(toBrass(bourseOf(c)) + prix('lance'));
   });
 
-  it('porterParLeBudget relit ce qui manque après chaque objet payé : l’objet que couvre l’achat précédent n’est pas payé (LDB 63 l.95-103)', () => {
+  it('porterParLeBudget relit ce qui manque après chaque objet payé : l’objet que couvre l’achat précédent n’est pas payé (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
@@ -504,7 +504,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(lu(), 'lance')).toHaveLength(1);
   });
 
-  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.95-103)', () => {
+  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     const cat = brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
@@ -518,7 +518,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(banc.getState().party[0], 'heaume')).toEqual([]);
   });
 
-  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.95-103)', () => {
+  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.93-101)', () => {
     setRule('armure-regles-rapides', true);
     onTestFinished(() => resetRule('armure-regles-rapides'));
     brancher({ 1: [{ id: 'veste-de-cuir' }, { id: 'plastron' }, { id: 'armure-moyenne' }] });
@@ -545,7 +545,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 
   const brouillonDuChasseur = () => brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
 
-  it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 05 l.572 ; CRB 018 l.77)', () => {
+  it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 06 l.256 ; CRB 018 l.77)', () => {
     brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });
     const hero = herosDeLEngagement({ brouillon: brouillonDuChasseur() }, fabriqueLocale('e'));
     expect(trappings(hero)).toEqual(trappings(buildHero(brouillonDuChasseur(), fabriqueLocale('b'))));
@@ -615,7 +615,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     expect(porte.xp).toBe(c.xp);
   });
 
-  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.709)', () => {
+  it('un sort du Chaos ajoute 1 Point de Corruption, par la simulation comme par le verbe (LDB 10 l.705)', () => {
     const cat = catalogueAuxSorts([CHAOS]);
     brancherLeCatalogue(() => cat);
     const c = { ...lanceur('magie-du-chaos'), xp: 500 };

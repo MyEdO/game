@@ -9,7 +9,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
- * Étape 3 « Servir un poste » (MDG 12-13). Un chef de pièce (`mannedPoste`) voit une attaque DÉDIÉE
+ * Étape 3 « Servir un poste » (MDG 54-70). Un chef de pièce (`mannedPoste`) voit une attaque DÉDIÉE
  * « Servir <arme> » dans `availableAttacks`, portant l'arme du poste via `weaponUid` ÉPINGLÉ (même si le
  * servant garde une arme perso de mêlée pour l'abordage). Le tir ne porte que dans l'ARC de la bordée :
  * `firedAttackBlock` honore le `weaponUid` → arc relatif au cap du navire support (parité réticule/clic).
@@ -21,7 +21,7 @@ const poste: ShipPoste = { item: { uid: POSTE_UID, trappingId: 'pierrier', label
 
 const gunner = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'gunner', label: 'Canonnier', kind: 'heros',
+    id: 'gunner', label: 'Canonnier', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [personalSword, cannon], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -29,11 +29,11 @@ const gunner = (): Combatant =>
   })) as unknown as Combatant;
 
 const enemyAt = (id: string, x: number, y: number): Combatant =>
-  ({ id, label: id, kind: 'ennemi', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], weapons: [] }) as unknown as Combatant;
+  ({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: { current: 10, max: 10 }, conditions: [], weapons: [] }) as unknown as Combatant;
 
 /** Coque AMIE dont l'équipage inclut le canonnier — son cap (`facing[hull]`) détermine l'arc. */
 const hull = (): Combatant =>
-  ({ id: 'hull', label: 'Chaloupe', kind: 'pnj', pos: { x: 5, y: 5 }, crewIds: ['gunner'], postes: [poste], wounds: { current: 20, max: 20 }, conditions: [], weapons: [] }) as unknown as Combatant;
+  ({ id: 'hull', label: 'Chaloupe', camp: 'neutre', pos: { x: 5, y: 5 }, crewIds: ['gunner'], postes: [poste], wounds: { current: 20, max: 20 }, conditions: [], weapons: [] }) as unknown as Combatant;
 
 const battle = (combatants: Combatant[]): BattleState =>
   ({ combatants, order: combatants.map((c) => c.id), turn: 0, movementUsed: 0, action: null, selectedSpellId: null, acted: false, over: null }) as unknown as BattleState;
@@ -57,7 +57,7 @@ describe('Étape 3 — Servir un poste (availableAttacks + arc)', () => {
     expect(availableAttacks(null, g, battle([g, enemyAt('east', 9, 5)])).some((o) => o.id === 'poste')).toBe(false);
   });
 
-  it('le tir du poste ne porte que dans l’ARC de bordée — weaponUid → cap du navire (MDG 12-13)', () => {
+  it('le tir du poste ne porte que dans l’ARC de bordée — weaponUid → cap du navire (MDG 54-70)', () => {
     const g = gunner();
     const east = enemyAt('east', 9, 5); // tribord d'un cap Nord
     const west = enemyAt('west', 1, 5); // bâbord

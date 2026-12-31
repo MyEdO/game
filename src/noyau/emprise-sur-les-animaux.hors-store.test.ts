@@ -1,6 +1,6 @@
 /**
  * Emprise sur les animaux en combat, au cœur `4e` et à son témoin `5e`, et l'interdit d'attaquer que pose l'op
- * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.208 ;
+ * `detourneDeLAuteur` à chaque point d'attaque : joueur, siège invité, IA. LDB 09 l.215-219 ; LDB 14 l.206 ;
  * LDB 21 l.33 ; RM 48 l.257-259
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,6 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { adversairesDe } from './monde/ai/frappe';
 import { tientLeTour } from './monde/combatants';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { ciblesDeLaMonture } from './mount';
 import { cibleImposee } from './refusDuTour';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -117,11 +116,11 @@ describe('Emprise sur les animaux en combat', () => {
       applyCast(banc.getState, banc.setState, PASSE, vif(H), [vif(bete)], spells.find((s) => s.id === 'bete-indomptee')!, SORT_REUSSI, false);
       draineCascade(banc.getState, 40);
       const enFuite = () => [(vif(bete).activeEffects ?? []).some((e) => e.effectId === 'bete-en-fuite'), hasCondition(vif(bete), 'brise'), campOf(vif(bete))];
-      expect(enFuite()).toEqual([true, true, 'hostile']);
+      expect(enFuite()).toEqual([true, true, 'ennemis']);
       jouerLInfluence(banc.getState, bataille(), vif(H), EMPRISE, [vif(bete)], 'gagne');
-      expect([enFuite(), estDetourne(bete, H), estDetourne(temoin, H)]).toEqual([[true, true, 'hostile'], true, false]);
+      expect([enFuite(), estDetourne(bete, H), estDetourne(temoin, H)]).toEqual([[true, true, 'ennemis'], true, false]);
       unRound(H);
-      expect([enFuite(), estDetourne(bete, H)]).toEqual([[true, true, 'hostile'], false]);
+      expect([enFuite(), estDetourne(bete, H)]).toEqual([[true, true, 'ennemis'], false]);
     });
   });
 
@@ -239,8 +238,8 @@ describe('Emprise sur les animaux en combat', () => {
       const { H, A, bete } = detourne();
       expect(firedAttackBlock(banc.getState, vif(bete), vif(H))).toMatchObject({ motif: 'detourneDeLaCible' });
       expect(firedAttackBlock(banc.getState, vif(bete), vif(A))).toBeNull();
-      vif(bete).kind = 'heros';
-      vif(H).kind = 'ennemi';
+      vif(bete).camp = 'groupe';
+      vif(H).camp = 'ennemis';
       vif(bete).pos = { x: 14, y: 10 };
       auTourDe(bete);
       banc.getState().cliquerLeCombattant(H.id, { confirm: true, intentionId: 'charge' });
@@ -249,7 +248,7 @@ describe('Emprise sur les animaux en combat', () => {
 
     it('le jet d’attaque, l’attaque gratuite, la manœuvre, la zone, le balayage et la monture l’écartent tous', () => {
       const { H, A, bete } = detourne();
-      const { battle, scene, catalogue: cat, campaignNarratif } = banc.getState();
+      const { battle, scene, catalogue: cat } = banc.getState();
       const b = battle!, arme = vif(bete).weapons[0];
       expect([H, A].map((c) => !!resolveAttack(banc.getState, vif(bete), vif(c), arme, jeterLeD100))).toEqual([false, true]);
       expect([H, A].map((c) => freeAttackTargetOk(scene, b, vif(bete), MORSURE, vif(c), cat))).toEqual([false, true]);
@@ -257,7 +256,7 @@ describe('Emprise sur les animaux en combat', () => {
       expect([H, A].map((c) => refusDeCibleDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), banc.getState().possessions, vif(bete), morsure as never, vif(c), cat))).toEqual(['interdite', null]);
       const zone = { ...morsure, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 1 } } as never;
       expect(ciblesDeManoeuvre(scene, b, voileDuLieu(banc.getState(), vif(bete)), banc.getState().possessions, vif(bete), zone, vif(H), cat).center?.id).toBe(A.id);
-      expect(cleaveTargets(objetDuNarratif(campaignNarratif, cat), scene, b, vif(bete), [], cat).map((c) => c.id)).toEqual([A.id]);
+      expect(cleaveTargets({ ...banc.getState(), battle: b }, vif(bete), []).map((c) => c.id)).toEqual([A.id]);
       expect(ciblesDeLaMonture(scene, b, vif(bete), cat).map((c) => c.id)).toEqual([A.id]);
     });
 

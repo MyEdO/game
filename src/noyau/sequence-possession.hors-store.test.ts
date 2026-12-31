@@ -67,8 +67,8 @@ function setupCoop(opts: { heros?: number; invites?: number[]; vivants?: number 
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(opts.vivants ?? 1).forEach((e) => (e.dead = true));
   const E = enemies.slice(0, opts.vivants ?? 1);
   H.forEach((h, i) => (h.pos = { x: 10, y: 10 + i }));
@@ -139,14 +139,14 @@ describe('#1262 lot 5c — la BANDE se compose sur la SURFACE, pas sur l’écra
 });
 
 describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () => {
-  it('Contraction (LDB 20 l.90) : le héros de l’invité reçoit SON étape au lieu d’un jet muet', () => {
+  it('Contraction (LDB 20 l.86) : le héros de l’invité reçoit SON étape au lieu d’un jet muet', () => {
     seedBattleRng(4); // ce seed fait ÉCHOUER le Test (+60) : sans fenêtre, la maladie était contractée
     const { H } = setupCoop({ heros: 1, invites: [0] });
     const c = g().battle!.combatants.find((x) => x.id === H[0].id)!;
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     const step = parKind('maladieDeFinDeCombat');
     expect(step, 'la bande influençable existe').toBeTruthy();
@@ -173,7 +173,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     c.wounds.current = 0;
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
-    openCombatEndCascade(g, banc.setState, 'victoire');
+    openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
 
     expect(parKind('maladieDeFinDeCombat'), 'hors d’action : aucune fenêtre à ce site').toBeUndefined();
     expect(c.tookCriticalThisFight, 'le marqueur a bien été consommé par la voie inline').toBe(false);

@@ -73,7 +73,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
     valideEtCompare(h, prevu);
   });
 
-  it('sous la Protection de Phâ (LDB 48 l.393) : le gain écarté, prévu comme appliqué', () => {
+  it('sous la Protection de Phâ (LDB 48 l.391) : le gain écarté, prévu comme appliqué', () => {
     const h = expositionRatee({ pos: { x: 5, y: 5 } }, { zones: [{ label: 'Protection de Phâ', tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 3 }, noCorruption: true }] as never });
     expect(consequences()).toEqual([{ genre: 'corruption', valeur: 0, qui: h.id, ton: 'reussite', detail: { contre: 'protection' } }]);
     valideEtCompare(h, { genre: 'corruption', cible: h.id, camp: 'groupe', valeur: 0, contre: 'protection' });
@@ -89,7 +89,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
 
   it('qui ne reçoit pas la Corruption (LDB 19 l.29, l.70) : rien de prévu, rien d’appliqué', () => {
     const h = expositionRatee();
-    const sansRegles = { ...h, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
+    const sansRegles = { ...h, camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, followsCharacterRules: false } as Combatant;
     set({ party: [sansRegles] });
     expect(consequences()).toEqual([]);
     get().jetValider('cascade');
@@ -108,7 +108,7 @@ function negociateur(): Combatant {
   return h;
 }
 
-describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LDB 59 l.43, l.54 ; LDB 10 l.818)', () => {
+describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LDB 59 l.43, l.54 ; LDB 10 l.814)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   /** Ouvre l'armurier ambulant (Marchandage 45) et marchande `mode`, d100 imposés (joueur, marchand). */
@@ -169,7 +169,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
   });
 });
 
-describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 13 l.127-131, l.158 ; MDG 15 l.334, l.384 ; LDB 59 l.43)', () => {
+describe('le négoce de cargaison prévoit le prix que sa validation applique (MSRC 40 l.124-128, l.154 ; MDG 81 l.29, l.78 ; LDB 59 l.43)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
   const auPort = (meneur: Combatant): void => auPortDeTest(get, set, [meneur]);
   const aLaHalle = (meneur: Combatant): void => aLaHalleDeTest(get, set, [meneur]);

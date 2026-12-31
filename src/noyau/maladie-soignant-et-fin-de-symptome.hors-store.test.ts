@@ -3,7 +3,7 @@ import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
  * Le soignant et la fin d'un symptôme sur le chemin réel de l'horloge (`avancerLeTemps`) : l'entretien du jour veillé
  * diffère le Test du soignant, dont la réussite protège ce jour-là ; la guérison naturelle d'une maladie dont un
  * symptôme déclare un Test de fin l'ouvre la même nuit, et son échec lit la Localisation aux dés inversés.
- * LDB 09 l.265 ; CRB 039 l.201 ; LDB 20 l.163 ; CRB 039 l.197
+ * LDB 09 l.265 ; CRB 039 l.201 ; LDB 20 l.157 ; CRB 039 l.197
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -35,6 +35,7 @@ import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { garanti } from '../lib/garanti';
+import { fixtureText } from '../i18n/fixtureText';
 
 type Livre = Omit<LivreDeTest, 'coeur'>;
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -95,7 +96,7 @@ const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
 
 /** Le héros `id` du banc, Caractéristiques à 10 : un d100 de 19 ou de 50 rate tout Test Intermédiaire. */
 const heros = (id: string, intelligence = 10, guerison: Combatant['skills'] = []): Combatant => combattantDeTest({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { endurance: 10, 'force-mentale': 10, intelligence, sociabilite: 30 },
   skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }, { id: 'calme', advances: 0, characteristic: 'force-mentale' }, ...guerison],
 });
@@ -149,7 +150,7 @@ describe('le jour veillé et ceux qui sont auprès du patient (LDB 09 l.265 ; CR
     const exposition = calculerLesTestsDExposition(banc.getState, banc.setState, 60, groupe());
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const { steps } = preparerLEntretienQuotidien(banc.getState, banc.setState, MINUTES_PER_DAY);
-    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Nuit'), purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
     etapeOuverte(banc, 'protection-du-soignant');
     avanceEtapeCascade(banc.getState, () => 70);
     etapeOuverte(banc, 'contagion');
@@ -213,7 +214,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   it('protégé après la construction de sa rangée, B la rate sans contracter : sans objet `protege`', () => {
     const banc = bancDe('4e', [heros('a'), heros('b')], { id: 'a', maladie: 'toux-du-banc' });
     const jour = dayIndex(banc.getState().gameTime);
-    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Contagion'), purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
       { porteurId: 'b', diseaseName: 'toux-du-banc', difficulty: 'intermediaire', nombre: 1, jour },
     ]) });
     protegerDeLaMaladie(vif(banc, 'b'), ['toux-du-banc'], jour);
@@ -224,7 +225,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   });
 });
 
-describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () => {
+describe('Test à la fin d’un symptôme (LDB 20 l.157 ; CRB 039 l.197)', () => {
   it('une Vérole guérie pendant son incubation ne doit aucun Test de fin : ses Pustules n’ont jamais paru', () => {
     const h = heros('h');
     h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: enJours(1) }, sous('4e'))!];

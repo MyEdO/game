@@ -1,7 +1,7 @@
 /**
- * Règles d'incantation révisées des Vents de Magie (`VDM 02 l.5-7`), option `magie-vdm-incantation` :
- * deux deltas câblés au moteur — Dégâts d'un Projectile magique (`VDM 02 l.68`, folio 20) et
- * « Puissance totale » d'une Incantation Critique (`VDM 02 l.55`, folio 20). Option OFF = LDB.
+ * Règles d'incantation révisées des Vents de Magie (`VDM 10 l.5-7`), option `magie-vdm-incantation` :
+ * deux deltas câblés au moteur — Dégâts d'un Projectile magique (`VDM 10 l.68`, folio 20) et
+ * « Puissance totale » d'une Incantation Critique (`VDM 10 l.55`, folio 20). Option OFF = LDB.
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -22,7 +22,7 @@ const VDM_ACTIF = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { [RULE]: tr
 
 function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'Sujet', kind: 'heros',
+    id: 'c', label: 'Sujet', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -37,11 +37,11 @@ const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missil
 /** Jet critique (double 44 réussi), DR 3. Jet inversé 44 → localisation stable. */
 const crit = (cast: boolean, sl: number): CastResult => ({ cast, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
-describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
+describe('Projectile magique — Dégâts (`VDM 10 l.68`, folio 20)', () => {
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
-  const target = mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA
+  const target = mk({ id: 't', camp: 'ennemis' }); // BE 3, aucune PA
 
-  it('option OFF (LDB 46 l.101) : Dégâts du Sort + DR + BFM', () => {
+  it('option OFF (LDB 46 l.104) : Dégâts du Sort + DR + BFM', () => {
     const r = evaluateMissile(caster, target, projectile as never, crit(true, 3), undefined, undefined, CATALOGUE);
     expect(r.damage).toBe(4 + 3 + 4);
     expect(r.woundsLost).toBe(11 - 3);
@@ -61,11 +61,11 @@ describe('Projectile magique — Dégâts (`VDM 02 l.68`, folio 20)', () => {
   });
 });
 
-describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 20)', () => {
+describe('Incantation Critique — « Puissance totale » (`VDM 10 l.55`, folio 20)', () => {
   const lanceur = mk(); // BI 4, BFM 4
   const ARCANE = { label: 'Sort', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 4 } as const;
 
-  it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 02 l.55`)', () => {
+  it('le Sort est lancé, le DR est INCHANGÉ, le NI tombe (`LDB 46 l.31` ; `VDM 10 l.55`)', () => {
     expect(applyFullPower({ ...crit(false, 1), niRequired: 4 })).toEqual({ ...crit(false, 1), cast: true, puissanceTotale: true, niRequired: undefined });
   });
 
@@ -79,7 +79,7 @@ describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 
     expect(castOvercastBudget(ARCANE, res, 'puissance', lanceur, VDM_ACTIF)).toBe(5 + 4 - 4);
   });
 
-  it('sous le NI, les dizaines paient d’abord l’écart (`VDM 02 l.55`)', () => {
+  it('sous le NI, les dizaines paient d’abord l’écart (`VDM 10 l.55`)', () => {
     expect(castOvercastBudget(ARCANE, { ...crit(false, 1), niRequired: 4 }, 'puissance', lanceur, VDM_ACTIF)).toBe(1);
     expect(castOvercastBudget(ARCANE, { ...crit(false, 0), roll: 11, niRequired: 4 }, 'puissance', lanceur, VDM_ACTIF)).toBe(0);
   });
@@ -102,7 +102,7 @@ describe('Incantation Critique — « Puissance totale » (`VDM 02 l.55`, folio 
     expect(castAfterCrit(crit(false, 0), 'puissance')).toBe(true);
   });
 
-  it('le contrecoup d’Incantation Critique reste lu sur le Talent Diction instinctive (`VDM 02 l.52`)', () => {
+  it('le contrecoup d’Incantation Critique reste lu sur le Talent Diction instinctive (`VDM 10 l.52`)', () => {
     const diction = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'talents.json': [{

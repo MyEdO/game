@@ -29,7 +29,7 @@ const state = (lanceur: string, over: Partial<Jeu> = {}): Jeu =>
     compagnieDuGroupe, detenus,
     possessions: [],
     battle: { order: [H_HOST, H_GUEST, ENEMY], turn: 0, combatants: [
-      { id: H_HOST, kind: 'heros' }, { id: H_GUEST, kind: 'heros' }, { id: ENEMY, kind: 'ennemi' },
+      { id: H_HOST, camp: 'groupe' }, { id: H_GUEST, camp: 'groupe' }, { id: ENEMY, camp: 'ennemis' },
     ] },
     pendingCascade: cascadeDeTest([{ ...etapeDIncantation({ casterId: lanceur, targetId: H_HOST, spellId: 'drain', missile: false, result: null }, PID), groupOwner: true }]),
     ...over,
@@ -41,7 +41,7 @@ const geste = (v: RollVerb): [string, unknown[]] =>
   [NOM_DU_VERBE_DE_JET[v], ['cascade', ...(v === 'imposerLeResultat' ? [42] : v === 'deciderLIssue' ? ['reussite'] : []), ...(v === 'valider' || v === 'annuler' ? [] : [PID])]];
 const sieges = (s: Jeu, intent: string, args: unknown[]) => [0, 1, 2].map((siege) => intentAllowedFor(s, siege, intent, args));
 
-/** Les verbes de l'étape que paie son porteur ; `imposerLaRelance` est au siège du lanceur qui la paie : ici, personne. LDB 48 l.197 */
+/** Les verbes de l'étape que paie son porteur ; `imposerLaRelance` est au siège du lanceur qui la paie : ici, personne. LDB 48 l.195 */
 const VERBES = FLOW_VERBS.cascade.verbs.filter((v) => v !== 'imposerLaRelance');
 
 describe('#1005 — l’incantation : la dépense suit le lanceur', () => {

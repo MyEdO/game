@@ -86,14 +86,14 @@ describe('une arme de Cavalerie à une main maniée à pied prend le profil impr
     expect(degats(combattantDeTest({ skills: [cac('base')] }), C5C)).toEqual(PROFIL);
   });
 
-  it('sous 4e, à pied : l’arme entière (LDB 62 l.143)', () => {
+  it('sous 4e, à pied : l’arme entière (LDB 62 l.141)', () => {
     expect(degats(combattantDeTest({ skills: [cac('cavalerie')] }), C4)).toEqual(PROFIL);
   });
 });
 
 describe('une arme sans fourchette de portée tire jusqu’à sa Portée, sans bande (LDB 62 l.101 ; CRB 086 l.198)', () => {
   const tireur = (): Combatant => combattantDeTest({ id: 'tireur', pos: { x: 0, y: 0 } });
-  const cible = (x: number): Combatant => combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x, y: 0 } });
+  const cible = (x: number): Combatant => combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x, y: 0 } });
   const objet = (cat: Catalogue) => (id: string) => entreeDe('trappings', id, cat);
   /** À `cases` cases (2 m chacune) de la cible de Portée 40 m : la ligne de portée, l'Esquive de bout portant, la portée. */
   const tir = (id: string, cases: number, cat: Catalogue) => {

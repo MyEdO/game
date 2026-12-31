@@ -1,4 +1,4 @@
-/** Les Talents et les Compétences qu'un effet ôte à leur porteur (op `perdreUnAcquis`). TOS 28 l.115-117 ; EDOC 13 l.295 */
+/** Les Talents et les Compétences qu'un effet ôte à leur porteur (op `perdreUnAcquis`). TOS 28 l.115-117 ; EDOC 103 l.34 */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
@@ -12,6 +12,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { slBonus } from './formule';
 import type { Combatant } from './types';
+import { estUnHeros } from './relations';
 
 type Perte = Extract<GameOp, { op: 'perdreUnAcquis' }>;
 export interface Acquis { sorte: Perte['parmi'][number]; id: string; spec?: string }
@@ -89,7 +90,7 @@ export function oterLAcquis(c: Combatant, a: Acquis, aNu: boolean): number {
  *  aussitôt. TOS 28 l.117 */
 export function recevoirLAcquis(voleur: Combatant, a: Acquis, augmentations: number, label: string, cat: Catalogue): void {
   const ref = refDe(a);
-  if (voleur.kind === 'heros') {
+  if (estUnHeros(voleur)) {
     voleur.activeEffects = [...(voleur.activeEffects ?? []), {
       label, bonus: 0, duration: { scale: 'permanent' }, passive: [a.sorte === 'talent' ? { op: 'grantCareerTalent', talent: ref } : { op: 'grantCareerSkill', skill: ref }],
     }];

@@ -31,7 +31,7 @@ function setup(pb: number, resolve: number, inst: Partial<ConditionInstance> = {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.engagedWith = [];
   H.resolve = resolve;
   H.wounds.current = pb;
@@ -96,7 +96,7 @@ describe('Détermination — « Retirez un État » relève d’À Terre à 0 Bl
   it('munition logée qui annule le soin : dépense REFUSÉE avec sa raison, rien n’est débité ni soigné', () => {
     const { H } = setup(0, 1);
     const h = vivant(H.id);
-    // « Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.250) :
+    // « Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.248) :
     // assez de munitions logées pour que le plafond de soin rende 0 — le verrou tient donc.
     projeterLesEtats(h, [...h.conditions, { id: 'munition-logee', value: h.wounds.max } as ConditionInstance]);
     expect(raisonRefusDetermination(h, 'a-terre'), 'le soin est nul : le verrou doit refuser').toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });

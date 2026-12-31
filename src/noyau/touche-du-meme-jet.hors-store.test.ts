@@ -1,7 +1,7 @@
 /**
  * Une touche sans attaque propre à sa victime se lit au jet pour toucher du coup dont elle vient : l'armure Partielle de
  * l'allié d'un Oups !, du servant d'une Salve, de la cible secondaire d'une Explosion ou d'un Tir de zone, du prêtre qui
- * prend les Dégâts. LDB 14 l.30, l.34 ; LDB 62 l.254 ; LDB 63 l.86 ; AA 08 l.91-93 ; AA 10 l.275 ; CRB 087 l.48 ; #7547
+ * prend les Dégâts. LDB 14 l.30, l.34 ; LDB 62 l.252 ; LDB 63 l.84 ; AA 49 l.15-17 ; AA 79 l.49 ; CRB 087 l.48 ; #7547
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -30,7 +30,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: QUATRE }); });
 
 /** Un combattant coiffé de `casque`, BE 3, 40 Blessures. */
 function coiffe(id: string, x: number, casque: 'calotte-de-cuir' | 'coiffe-de-mailles' | 'heaume' | null, cat: Catalogue): Combatant {
-  const c = combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 5 }, wounds: blessuresDeBase(40), items: [] });
+  const c = combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 5 }, wounds: blessuresDeBase(40), items: [] });
   c.characteristics.endurance = 30;
   if (casque) c.items = [{ ...itemFromTrappingById(casque, idsDeTest, undefined, undefined, cat)!, equipped: true }];
   recomputeLoadout(c, cat);
@@ -66,7 +66,7 @@ describe('Explosion et Tir de zone : chaque cible se lit au jet du tir', () => {
     });
   }
 
-  it('Points faibles : l’Empaleuse sur un Coup Critique, elle seule (LDB 63 l.90)', () => {
+  it('Points faibles : l’Empaleuse sur un Coup Critique, elle seule (LDB 63 l.88)', () => {
     const empaleuse = [{ id: 'empaleuse' }];
     expect([aire('tir-de-zone', { roll: 33, critical: true }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 32, critical: false }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 33, critical: true }, 'heaume')]).toEqual([0, 2, 2]);
   });
@@ -102,7 +102,7 @@ describe('Oups ! 91-00 : l’allié est touché par le jet raté du Test, à ses
   });
 });
 
-describe('Salve, Localisation tirée (AA 10 l.275) : le Test de l’Incident au LDB, le dé de Localisation au CRB', () => {
+describe('Salve, Localisation tirée (AA 79 l.49) : le Test de l’Incident au LDB, le dé de Localisation au CRB', () => {
   const salve = (cat: Catalogue, jetDuTest: number, ...des: number[]): number => {
     banc.recomposer(cat);
     const chef = coiffe('chef', 5, null, cat);
@@ -132,7 +132,7 @@ describe('les autres touches du même jet', () => {
   it('Martyr (LDB 43 l.107) : la pièce Partielle du prêtre est ignorée au jet pair', () => {
     const pris = (casque: 'coiffe-de-mailles' | null): number => {
       const [frappeur, garde, pretre] = [coiffe('frappeur', 4, null, QUATRE), coiffe('garde', 5, null, QUATRE), coiffe('pretre', 9, casque, QUATRE)];
-      frappeur.kind = 'ennemi';
+      frappeur.camp = 'ennemis';
       frappeur.characteristics['capacite-de-combat'] = 60;
       garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
       monter(frappeur, garde, pretre);

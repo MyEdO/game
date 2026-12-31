@@ -1,5 +1,5 @@
 /** Les runes naines d'arme et d'armure du catalogue, une par famille d'effet, jouées par le noyau. DPG 34 l.11-173 ;
- *  MDG 06 l.251-257 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
+ *  MDG 29 l.120-126 ; LRCC 71 l.27 ; EER 010 l.541 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -42,14 +42,14 @@ const grave = (id: string, rune?: string, n = 1, arg?: string): ItemInstance => 
 };
 const porteur = (it: ItemInstance, reste: Partial<Combatant> = {}, autres: ItemInstance[] = []): Combatant => {
   const c = combattantDeTest({
-    id: 'h', characteristics: { 'capacite-de-combat': 60 }, kind: 'heros', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(20), items: [it, ...autres],
+    id: 'h', characteristics: { 'capacite-de-combat': 60 }, camp: 'groupe', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(20), items: [it, ...autres],
     loadouts: [{ id: 'main', main: it.kind === 'melee' ? it.uid : undefined }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
   return c;
 };
 const cible = (reste: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
+  combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
 
 /** L'attaque de `a` sur `c` au jet `jet`, sans défense. */
 const attaquer = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
@@ -82,11 +82,11 @@ describe('les runes répétables d’une arme se cumulent (DPG 33 l.19)', () => 
     const blinde = () => cible({ armour: { tete: 7, corps: 7, brasG: 7, brasD: 7, jambeG: 7, jambeD: 7 } });
     expect(ecarts('rune-de-tranchant', (c) => attaquer(c, blinde(), 1).woundsLost!)).toEqual([2, 6]);
   });
-  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 06 l.257)', () => {
+  it('Frappe : +10 par rune au Test d’attaque de cette arme, non à la Capacité de Combat (MDG 29 l.126)', () => {
     expect(ecarts('rune-de-frappe', (c) => attaquer(c, cible(), 12).attackerDetail!.target)).toEqual([10, 30]);
     expect(ecarts('rune-de-frappe', (c) => effectiveChar(c, 'capacite-de-combat', cat))).toEqual([0, 0]);
   });
-  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 06 l.253)', () => {
+  it('Vitesse : +10 par rune à l’Initiative en combat, rien hors de lui (MDG 29 l.122)', () => {
     expect(ecarts('rune-de-vitesse', (c) => initiativeEnCombat(c, [c], cat))).toEqual([10, 30]);
     expect(ecarts('rune-de-vitesse', (c) => effectiveChar(c, 'initiative', cat))).toEqual([0, 0]);
   });
@@ -235,7 +235,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     resolveMelee(a, c, a.weapons[0], desDe(desEnSuite(jets, { ensuite: 50 })), { defense, location }, sous);
   const arme = (id: string, rune?: string, n = 1, reste: Partial<Combatant> = {}): Combatant => porteur(grave(id, rune, n), reste);
   const enArmure = (rune: string | undefined, n = 1, reste: Partial<Combatant> = {}, ...autres: ItemInstance[]): Combatant =>
-    porteur(grave('epee'), { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
+    porteur(grave('epee'), { id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
 
   it('Célérité : -30 à la parade de Corps à corps, l’arme de parade fût-elle Rapide ; rien à l’Esquive (DPG 34 l.115)', () => {
     const cibleDe = (attaquante: Combatant, mode: 'parade' | 'esquive', parade = 'epee') => coup(attaquante, arme(parade, undefined, 1, { id: 'e' }), [12, 50], mode).defenderDetail!.target;

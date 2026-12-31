@@ -3,7 +3,7 @@
  *
  *  - Disponibilité : Compétences LDB 07 l.76 ; Talents LDB 07 l.103.
  *  - Compétences groupées : LDB 09 l.34-44.
- *  - Talents, utilisation et Maxi : LDB 10 l.17-18 ; `grantsArcaneDomain` : LDB 46 l.177.
+ *  - Talents, utilisation et Maxi : LDB 10 l.17-18 ; `grantsArcaneDomain` : LDB 46 l.180.
  *
  * Modèle maison des emplacements « (Au choix) » (LDB 07/09/10 — silence, valeur maison) :
  *  - un slot se « désigne » sur une spec concrète gratuitement (la désignation ne donne rien, elle
@@ -31,11 +31,12 @@ import { domainSpellsKnown } from './grimoire';
 import { deElide, t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
+import { horsDuCulte, interditALEspece, refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
   acquerirTalent,
+  horsDuCulte,
   incompatibiliteDe,
   refusDeLaPrise,
   talentAcquisitions,
@@ -105,7 +106,7 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
  *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. Un choix `connueDuMaitre`
  *  se borne aux spécialisations que porte `maitre` et à celles que tout Personnage connaît (`specsDeBase`) ; lu sans
- *  maître, à toutes celles de l'entrée. ADE3 72 l.35 ; LDB 09 l.312 */
+ *  maître, à toutes celles de l'entrée. ADE3 72 l.35 ; LDB 09 l.310 */
 export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): SlotOption[] {
   if ('id' in a) {
     const label = refLabel(category, { id: a.id }, undefined, cat);
@@ -204,7 +205,7 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 }
 
 /** La Compétence spécialisée que visent les Tests du Talent `t`, à la spécialisation de sa prise (`specFromInstance`) ;
- *  aucune s'il n'en vise pas. LDB 10 l.70, l.745 ; LDB 11 l.126-132 */
+ *  aucune s'il n'en vise pas. LDB 10 l.70, l.741 ; LDB 11 l.126-132 */
 export function competenceDuTalent(t: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const id = t.spec === undefined ? undefined : entreeDe('talents', t.id, cat)?.test?.matches.find((m) => m.specFromInstance)?.skill?.id;
   return id === undefined ? undefined : { id, spec: t.spec };
@@ -224,8 +225,8 @@ export function raccordees(refs: readonly RefDesignee[], competence: (r: RefDesi
 /** Un Talent tiré par `prendre` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
  *  (`refusDeLaPrise`), puis l'un de ceux-là, raccord avec les Compétences `designees`, celles qu'il tient et celles
- *  que visent ses Talents (`raccordees`) ; un Talent de lanceur qu'il n'a pas passe avant tout autre. LDB 05 l.535 ; LDB 07 l.124 ;
- *  EDO 11 l.19 ; MyEdO/game#7945 */
+ *  que visent ses Talents (`raccordees`) ; un Talent de lanceur qu'il n'a pas passe avant tout autre. LDB 06 l.219 ; LDB 07 l.124 ;
+ *  EDO 79 l.15 ; MyEdO/game#7945 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], designees: readonly RefDesignee[], prendre: <T>(liste: readonly T[]) => T | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
   const visee = (r: RefDesignee) => competenceDuTalent(r, cat);
   const tenues = [...designees, ...(porteur.skills ?? []), ...(porteur.talents ?? []).flatMap((x) => visee({ id: x.talentId, spec: x.spec }) ?? [])];
@@ -261,7 +262,7 @@ function designationsPropres(hero: Combatant, career: string, cat: Catalogue): R
 }
 
 /** Références (`refKey`) tenues par des emplacements d'une carrière : désignations et entrées
- *  explicites ; un emplacement tiré sans `optionId` n'en tient aucune (LDB 05 l.535). */
+ *  explicites ; un emplacement tiré sans `optionId` n'en tient aucune (LDB 06 l.219). */
 export function takenRefs(slots: CareerSlot[], designations: Record<string, string>): Set<string> {
   const taken = new Set<string>(Object.values(designations));
   for (const s of slots) {
@@ -274,7 +275,7 @@ export function takenRefs(slots: CareerSlot[], designations: Record<string, stri
 }
 
 /** Références tenues par les AUTRES emplacements du niveau de `slot` (`takenRefs`) : le pool libre
- *  d'un joker en est privé (LDB 05 l.535 ; LDB 08 l.140). */
+ *  d'un joker en est privé (LDB 06 l.219 ; LDB 08 l.140). */
 export function prisParLesAutres(slot: CareerSlot, allSlots: CareerSlot[], designations: Record<string, string>): Set<string> {
   const autres = allSlots.filter((s) => s.niveau === slot.niveau && s.key !== slot.key);
   const cles = new Set(autres.map((s) => s.key));
@@ -348,7 +349,7 @@ export function freeSlotFor(
 /**
  * Désigne un slot sur une (id, spec) concrète (mute le héros). Gratuit — déclare seulement ce que
  * le slot couvre. Refuse : (id, spec) non couverte par le slot, interdite à l'espèce du héros
- * (`interditALEspece`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
+ * (`interditALEspece`) ou à son culte (`horsDuCulte`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
  * `refKey(optionId, spec)` — jamais un libellé concret (i18n-safe).
  */
 export function designateSlot(
@@ -362,6 +363,7 @@ export function designateSlot(
 ): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: { motif: 'notCovered' } };
   if (interditALEspece(hero, slot.kind, { id: optionId, ...(spec ? { spec } : {}) }, cat)) return { ok: false, reason: { motif: 'interditALEspece' } };
+  if (slot.kind === 'talent' && horsDuCulte(hero, { id: optionId, spec }, cat)) return { ok: false, reason: { motif: 'horsDuCulte' } };
   const key = refKey(optionId, spec);
   const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {
@@ -387,7 +389,7 @@ export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   return [...(max.sum ? [somme(max.sum)] : []), t('slot.maxParSpecialisation', { n: max.parSpecialisation })].join(', ');
 }
 
-/** `VDM 02 l.190-192` (texte identique `LDB 46 l.177`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */
+/** `VDM 10 l.190-192` (texte identique `LDB 46 l.180`). Voir `arcaneDomainCap`/`arcaneDomainGate`. */
 export interface ArcaneDomains { normal: string[]; dark: string[] }
 
 /** Domaines déjà TENUS par le héros — spec de tout Talent dont l'entrée déclare `grantsArcaneDomain`
@@ -396,7 +398,7 @@ export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuP
   const out: ArcaneDomains = { normal: [], dark: [] };
   for (const t of hero.talents) {
     // « Tenir un Domaine » se lit sur l'entrée du Talent, jamais sur son id. Champ DÉDIÉ (et non le
-    // `specsSource` du pool) : `LDB 46 l.177` plafonne l'APPRENTISSAGE de Domaines par ce Talent — un
+    // `specsSource` du pool) : `LDB 46 l.180` plafonne l'APPRENTISSAGE de Domaines par ce Talent — un
     // futur Talent qui NOMMERAIT un Domaine sans en octroyer la pratique ne doit pas peser au plafond.
     if (!entreeDe('talents', t.talentId, cat)?.grantsArcaneDomain || !t.spec) continue;
     (entreeDe('domains', t.spec, cat)?.dark ? out.dark : out.normal).push(t.spec);
@@ -405,19 +407,19 @@ export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Plafond de Domaines NON sombres — Bonus de la Caractéristique du lanceur (elfe) désignée par
- *  `SpeciesData.arcaneDomainsBonusOf`, 1 pour les autres espèces (`LDB 46 l.177`, repris `VDM 02 l.190`). */
+ *  `SpeciesData.arcaneDomainsBonusOf`, 1 pour les autres espèces (`LDB 46 l.180`, repris `VDM 10 l.190`). */
 export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const bonusOf = entreeDe('species', hero.species, cat)?.arcaneDomainsBonusOf;
   return bonusOf ? Math.max(1, bonus(caracDeProfil(hero, bonusOf, cat))) : 1;
 }
 
-/** Le barème du Talent qui octroie un Domaine (`grantsArcaneDomain`) : ce qu'il exige du suivant, sauf seuils de la carrière suivie. LDB 46 l.177 ; CRB 021 l.35 ;
+/** Le barème du Talent qui octroie un Domaine (`grantsArcaneDomain`) : ce qu'il exige du suivant, sauf seuils de la carrière suivie. LDB 46 l.180 ; CRB 021 l.35 ;
  *  CRB 070 l.159 */
 const baremeDuDomaine = (cat: Catalogue) =>
   collectionDuCatalogue('talents', cat).find((t) => t.grantsArcaneDomain)?.combat?.apprentissage;
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
- *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
+ *  LISIBLE (`LDB 46 l.180`, repris `VDM 10 l.190-192`). `domainId` déjà possédé → toujours autorisé
  *  (relève de `refusDeLaPrise`, pas de ce gate). */
 export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);

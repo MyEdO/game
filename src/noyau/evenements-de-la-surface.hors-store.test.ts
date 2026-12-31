@@ -251,7 +251,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     { geste: 'jetImposerLeResultat', origine: {} },
     { geste: 'jetRelancer', origine: { relance: true } },
     { geste: 'jetForcerLaReussite', origine: { forcee: true } },
-  ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 08 l.102 ; LDB 12 l.206)', ({ geste, origine }) => {
+  ] as const)('un Test combiné, au geste $geste : ses deux Tests sortent sur un seul dé, dans l’ordre, et sa fenêtre lit les deux (ADE II 28 l.46 ; LDB 12 l.206)', ({ geste, origine }) => {
     const party = groupeDeScenario(idsDeTest, 'soldat', 'chasseur');
     const perHero = Object.fromEntries(party.map((h) => [h.id, { left: 3, revenueBrass: 0 }]));
     const prepa = surUnBancHorsTest((banc) => {
@@ -296,13 +296,13 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis contre un habitué : son jet tombe seul à l’ouverture, chaque Test combiné sur ses deux lectures (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+  it('une manche de Cerevis contre un habitué : son jet tombe seul à l’ouverture, chaque Test combiné sur ses deux lectures (NADJ 61 l.9 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {
       const pari = { genre: 'competence', id: 'pari' };
       const initiative = { genre: 'caracteristique', id: 'initiative' };
-      const ouverture = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'humain' } }] }));
+      const ouverture = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'humain' } }] }));
       const pc = partie.etat().pendingCascade!;
       const habitue = pc.participants[pc.cursor].participants!.find((r) => r.id !== heros[0].id)!;
       const roll = estJete(habitue.result) ? habitue.result.roll : undefined;
@@ -318,11 +318,11 @@ describe('événements du noyau — lus par la seule surface', () => {
     }
   });
 
-  it('une manche de Cerevis entre deux héros en cadence Auto : chaque rangée jette ses deux lectures sur son dé (NADJ 16 l.90 ; LDB 12 l.206)', () => {
+  it('une manche de Cerevis entre deux héros en cadence Auto : chaque rangée jette ses deux lectures sur son dé (NADJ 61 l.9 ; LDB 12 l.206)', () => {
     const heros = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
     const partie = creerPartie({ ...etatInitialDuJeu(), party: heros }, { ...ENTREES, cadence: 'auto', catalogue: composerLeJeu({ regles: { 'jeux-de-taverne': true } }) });
     try {
-      const jetes = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { kind: 'heros', id: heros[1].id } }] }));
+      const jetes = testsJetes(partie.envoyer({ type: 'jouerALaTaverne', args: [heros[0].id, { gameId: 'cerevis', opponent: { nature: 'heros', id: heros[1].id } }] }));
       const pari = { genre: 'competence', id: 'pari' };
       const initiative = { genre: 'caracteristique', id: 'initiative' };
       expect(jetes.slice(0, 4)).toMatchObject([
@@ -378,11 +378,11 @@ describe('événements du noyau — lus par la seule surface', () => {
       banc.getState().lancerLeCombat('enc-mutants');
       banc.getState().fenetreValider('debutDuRound');
       const b = banc.getState().battle!;
-      const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+      const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
       for (const e of autres) e.dead = true;
       E.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85;
       E.pos = { x: 5, y: 5 };
-      b.combatants.filter((c) => c.kind === 'heros').forEach((h, i) => { projeterLesEtats(h, []); h.pos = { x: 5, y: 8 + i }; });
+      b.combatants.filter((c) => c.camp === 'groupe').forEach((h, i) => { projeterLesEtats(h, []); h.pos = { x: 5, y: 8 + i }; });
       banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
       aiCreatureFreeAttacks(banc.getState, E);
       return banc.getState();

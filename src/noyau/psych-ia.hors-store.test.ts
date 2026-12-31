@@ -22,10 +22,10 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
   });
 
   it('fearSourceFor : Énorme AGRESSIVE vs Moyenne → Terreur 2 ; statbloc Peur 4 ; rien si pas de source', () => {
-    const big = { id: 'b', kind: 'ennemi', size: 'enorme' } as Combatant; // adversaire → agressive (LDB 85 l.381-383)
-    const med = { id: 'm', kind: 'heros', size: 'moyenne' } as Combatant;
+    const big = { id: 'b', camp: 'ennemis', size: 'enorme' } as Combatant; // adversaire → agressive (LDB 85 l.381-383)
+    const med = { id: 'm', camp: 'groupe', size: 'moyenne' } as Combatant;
     expect(fearSourceFor(med, sourceCombattant(big))).toEqual({ kind: 'terreur', indice: 2 });
-    expect(fearSourceFor(med, sourceCombattant({ id: 'p', kind: 'ennemi', size: 'moyenne', causesPeur: 4 } as Combatant))).toEqual({ kind: 'peur', indice: 4 });
+    expect(fearSourceFor(med, sourceCombattant({ id: 'p', camp: 'ennemis', size: 'moyenne', causesPeur: 4 } as Combatant))).toEqual({ kind: 'peur', indice: 4 });
     expect(fearSourceFor(med, sourceCombattant(med))).toBeNull();
   });
 
@@ -37,9 +37,9 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-    b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
+    b.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id).forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 }; // adjacent → Ligne de Vue dégagée
     banc.setState({ battle: { ...b } });
@@ -71,13 +71,13 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     return { e, H };
   };
 
-  it('un ennemi qui ne suit pas les règles de Personnage ne mémorise pas sa Terreur (ADE II 09 l.9)', () => {
+  it('un ennemi qui ne suit pas les règles de Personnage ne mémorise pas sa Terreur (ADE II 31 l.5)', () => {
     const { e } = ennemiTerrifie(undefined);
     expect(e.terreursSubies).toBeUndefined();
     expect((e.psychTraits ?? []).filter((p) => p.type === 'phobie')).toEqual([]);
   });
 
-  it('un ennemi qui suit les règles de Personnage (`followsCharacterRules`) la mémorise (ADE II 09 l.9)', () => {
+  it('un ennemi qui suit les règles de Personnage (`followsCharacterRules`) la mémorise (ADE II 31 l.5)', () => {
     const { e, H } = ennemiTerrifie(true);
     const phobies = (e.psychTraits ?? []).filter((p) => p.type === 'phobie');
     expect(phobies).toHaveLength(1);
@@ -85,7 +85,7 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     expect(e.terreursSubies).toEqual([]);
   });
 
-  it('un héros sous contrôle de l’IA est un Personnage : sa Terreur subie se mémorise (ADE II 09 l.9)', () => {
+  it('un héros sous contrôle de l’IA est un Personnage : sa Terreur subie se mémorise (ADE II 31 l.5)', () => {
     banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
@@ -126,7 +126,7 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     E.characteristics['force-mentale'] = 10; // Calme raté à coup sûr
     E.traits = [...(E.traits ?? []), { id: 'belliqueux' }];
     poserLElan(E, 2);
-    const rival = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const rival = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     rival.dead = false; rival.wounds = blessuresDeBase(10, 10, rival); poserLElan(rival, 0); rival.pos = { x: 12, y: 10 };
     E.engagedWith = [rival.id]; rival.engagedWith = [E.id]; // camarades qui en viennent aux mains
     banc.setState({ battle: { ...banc.getState().battle! } });

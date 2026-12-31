@@ -2,8 +2,8 @@
  * Résistance à la Magie (#1007) — la réduction vit au DR du Sort, jamais aux Blessures finales.
  *
  * RAW : trait `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »),
- * talent `LDB 10 l.1026` (« réduit de 2 par point (…) uniquement modifié par le plus haut score du
- * Talent (…) dans la zone de sa cible »), Dégâts d'un Projectile `LDB 46 l.101`, plancher de 1
+ * talent `LDB 10 l.1022` (« réduit de 2 par point (…) uniquement modifié par le plus haut score du
+ * Talent (…) dans la zone de sa cible »), Dégâts d'un Projectile `LDB 46 l.104`, plancher de 1
  * Blessure `LDB 13 l.155-163`.
  *
  * Fixture du juge : BFM 4 / BE 3 / Projectile Dégâts +4 / DR 3 / Résistance 2.
@@ -50,7 +50,7 @@ const VDM_ACTIF = catalogueDIncantation({ [VDM]: true });
 
 function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'Sujet', kind: 'heros',
+    id: 'c', label: 'Sujet', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -66,9 +66,9 @@ const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missil
 const cast = (sl: number, niRequired = 1): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false, niRequired });
 
 const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
-const nu = () => mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA, aucune résistance
-const trait2 = (over: Partial<Combatant> = {}) => mk({ id: 't', kind: 'ennemi', traits: [{ id: TRAIT_DE_RESISTANCE, value: 2 }], ...over });
-const talent = (times: number, over: Partial<Combatant> = {}) => mk({ id: 't', kind: 'ennemi', talents: [{ talentId: 'resistance-a-la-magie', times }], ...over });
+const nu = () => mk({ id: 't', camp: 'ennemis' }); // BE 3, aucune PA, aucune résistance
+const trait2 = (over: Partial<Combatant> = {}) => mk({ id: 't', camp: 'ennemis', traits: [{ id: TRAIT_DE_RESISTANCE, value: 2 }], ...over });
+const talent = (times: number, over: Partial<Combatant> = {}) => mk({ id: 't', camp: 'ennemis', talents: [{ talentId: 'resistance-a-la-magie', times }], ...over });
 
 describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive `incomingSpellDRMod`)', () => {
   it('trait : −1 par point d’Indice (`LDB 85 l.302`)', () => {
@@ -76,7 +76,7 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
     expect(traitSpellDRMod(mk({ traits: [{ id: TRAIT_DE_RESISTANCE, value: 5 }] }), CATALOGUE)).toBe(-5);
     expect(traitSpellDRMod(nu(), CATALOGUE)).toBe(0);
   });
-  it('talent : −2 par niveau (`LDB 10 l.1026`)', () => {
+  it('talent : −2 par niveau (`LDB 10 l.1022`)', () => {
     expect(talentSpellDRMod(talent(1), CATALOGUE)).toBe(-2);
     expect(talentSpellDRMod(talent(3), CATALOGUE)).toBe(-6);
     expect(talentSpellDRMod(nu(), CATALOGUE)).toBe(0);
@@ -97,7 +97,7 @@ describe('#1007 — Collecteurs : la réduction vient de la DONNÉE (op passive 
     expect(spellDRModFor(trait2(), undefined, CATALOGUE)).toBe(-2);
     expect(spellDRModFor(talent(1), undefined, CATALOGUE)).toBe(-2);
   });
-  it('entre TALENTS, le plus haut score de la zone s’applique SEUL (`LDB 10 l.1026`, verbatim de talents.json)', () => {
+  it('entre TALENTS, le plus haut score de la zone s’applique SEUL (`LDB 10 l.1022`, verbatim de talents.json)', () => {
     const zone = [talent(1), talent(3)];
     const mod = zoneTalentSpellDRMod(zone, CATALOGUE);
     expect(mod, 'jamais −2 + −6').toBe(-6);
@@ -129,14 +129,14 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
     const r = evaluateMissile(caster, trait2({ armour: ap(6) }), projectile as never, cast(3), undefined, undefined, CATALOGUE);
     expect(r.damage).toBe(9); // 4 + (3−2) + 4
     expect(r.woundsLost).toBe(1); // max(1, 9 − (3 + 6)) — LDB 13 l.155-163
-    const temoin = evaluateMissile(caster, mk({ id: 't', kind: 'ennemi', armour: ap(6) }), projectile as never, cast(3), undefined, undefined, CATALOGUE);
+    const temoin = evaluateMissile(caster, mk({ id: 't', camp: 'ennemis', armour: ap(6) }), projectile as never, cast(3), undefined, undefined, CATALOGUE);
     expect(temoin.woundsLost).toBe(2); // 11 − 9 : la résistance retire bien 1 Blessure, pas 2
   });
 
   it('#1007 DIVERGENCE 2 — option VDM ON : le DR n’entre plus dans les Dégâts, la réduction ne retire RIEN', () => {
     const resistant = evaluateMissile(caster, trait2(), projectile as never, cast(3), undefined, undefined, VDM_ACTIF);
     const temoin = evaluateMissile(caster, nu(), projectile as never, cast(3), undefined, undefined, VDM_ACTIF);
-    expect(temoin.damage).toBe(8); // 4 + BFM 4 (`VDM 02 l.68`)
+    expect(temoin.damage).toBe(8); // 4 + BFM 4 (`VDM 10 l.68`)
     expect(resistant.damage).toBe(8);
     expect(resistant.woundsLost).toBe(5); // 8 − BE 3 (le code retirait 2 Blessures → 3)
     expect(resistant.woundsLost).toBe(temoin.woundsLost);
@@ -200,12 +200,12 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     expect(zoneTalentSpellDRMod([c], cat, { famille: 'arcane' })).toBe(0);
   });
 
-  it('une magie endormie ne résiste à rien (ADE II 04 l.293)', () => {
+  it('une magie endormie ne résiste à rien (ADE II 21 l.291)', () => {
     const baton = { ...itemFromTrappingById('baton-de-nightelm', idsDeTest)!, artefact: { id: 'baton' as const }, magieEndormie: { category: 'qualities' as const, id: 'elfique' } };
     expect(contre(mk({ id: 't', items: [baton] }), { famille: 'chaos' })).toBe(0);
   });
 
-  it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
+  it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1022)', () => {
     expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { famille: 'chaos' })).toBe(-3);
   });
 });

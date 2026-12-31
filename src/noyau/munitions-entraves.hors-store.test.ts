@@ -61,7 +61,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   if (ancienneSauvegarde) delete objet.defaultAmmo;
   const munition = munitionId ? itemFromTrappingById(munitionId, idsDeTest)! : undefined;
   const heros = combattantDeTest({
-    id: 'tireur', kind: 'heros', pos: { x: 2, y: 2 },
+    id: 'tireur', camp: 'groupe', pos: { x: 2, y: 2 },
     characteristics: { 'capacite-de-tir': 60, force: 40 },
     skills: [{ id: 'projectiles', spec: 'entraves', characteristic: 'capacite-de-tir', advances: 0 }],
     items: munition ? [objet, munition] : [objet],
@@ -70,7 +70,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   recomputeLoadout(heros);
   const arme = heros.weapons.find((w) => w.uid === objet.uid)!;
   loadWeapon(findTrappingById, heros, arme);
-  const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 5, y: 2 } });
+  const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 5, y: 2 } });
   const battle: BattleState = {
     combatants: [heros, cible], order: [heros.id, cible.id], turn: 0, round: 1,
     action: null, selectedSpellId: null, reachable: new Map(),
@@ -92,7 +92,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   return { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque };
 }
 
-describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.727 ; ZI 02 l.176)', () => {
+describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 12 l.85 ; ZI 13 l.51)', () => {
   it('attaque sans munition', () => {
     const { cliquerLaCible, resoudreLAttaque } = ouvrirLeCombat(LIEN);
     cliquerLaCible();
@@ -110,7 +110,7 @@ describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.727 ; ZI
   });
 });
 
-describe('Arme qui nomme un projectile (ADE II 02 l.683-684, l.717)', () => {
+describe('Arme qui nomme un projectile (ADE II 12 l.41-42, l.75)', () => {
   it('PNJ allié dont la fiche ne note aucune munition : il tire (LDB 85 l.9 ; MyEdO/game#7417)', () => {
     const { banc, arme, cible, tireur } = ouvrirLeCombat(PROPULSEUR, undefined, { ancienneSauvegarde: false });
     tireur().porteurDeFiche = FICHE_DE_TEST;
@@ -172,7 +172,7 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
     });
     const banc = ouvrirLeBanc({ graine: 2 });
     const hero = combattantDeTest({
-      id: 'tireur', kind: 'heros', characteristics: { 'capacite-de-tir': 60, force: 40, initiative: 90 },
+      id: 'tireur', camp: 'groupe', characteristics: { 'capacite-de-tir': 60, force: 40, initiative: 90 },
     });
     banc.setState({ party: [hero] });
     banc.actions.chargerLeProjet({ scenes: projet.scenes, entryId: scene.id, narratif: projet.narratif, projet });

@@ -10,6 +10,7 @@ import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usage
 import { ref, refs } from '../../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
+import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
 
 export const file = 'gods.json';
@@ -26,6 +27,8 @@ const doc = document(
      *  `grantSpecGroups` et dont la spécialisation nomme ce dieu (`groupesDe`). Absent = aucun Groupe. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
     titre: z.string().optional(),
+    /** LDB 26-35 ; MyEdO/game#7801 */
+    couleur: couleurHexSchema.optional(),
     /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
     aspectDe: ref('god').optional(),
     blessings: refs('spell'),
@@ -40,9 +43,9 @@ const doc = document(
     associatedSkills: refs('skill', { min: 1 }),
     /** LDB 40 l.25-31 */
     commandements: listeCle(commandementSchema, 'id').optional(),
-    /** LDB 40 l.97 */
+    /** LDB 40 l.95 */
     penitences: listeCle(acteReconnuSchema, 'id').optional(),
-    /** LDB 40 l.84, l.93 */
+    /** LDB 40 l.84, l.91 */
     serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
@@ -50,6 +53,7 @@ const doc = document(
   {
     grantGroups: { label: 'Groupes accordés' },
     titre: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
+    couleur: { label: 'Couleur de ses Prières', hint: 'Teinte `#rrggbb` du contour de ses Bénédictions, de ses Miracles et de ses Sorts, prise à la tenue ou au symbole de ses fidèles ; un aspect prend celle de son dieu' },
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },
     miracles: { label: 'Miracles', inverseCodex: { detail: 'Miracle' } },

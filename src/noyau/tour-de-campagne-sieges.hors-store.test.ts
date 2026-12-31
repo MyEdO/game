@@ -68,14 +68,13 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
   /** Le siège `siege` joue le verbe `type` par la porte des intentions d'un siège. */
   const auSiegeN = (o: PartieAuGroupe, siege: number, type: string, args: unknown[] = []) => o.partie.envoyer({ type, args, siege } as never);
 
-  type Kind = Combatant['kind'];
-  /** La matrice de tenue : `kind` du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
+  /** La matrice de tenue : camp du membre au combat, compagnie attribuée au siège 1 ou non, `gmSeat` nul ou 2, porteur le
    *  membre ou sa possession. MyEdO/game#6358 */
-  const MATRICE = (['heros', 'ennemi'] as const).flatMap((kind) => [false, true].flatMap((attribuee) =>
+  const MATRICE = (['groupe', 'ennemis'] as const).flatMap((camp) => [false, true].flatMap((attribuee) =>
     ([null, 2] as const).flatMap((gmSeat) => (['membre', 'possession'] as const).map((porteur) =>
-      [`${kind}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, kind, attribuee, gmSeat, porteur] as const))));
+      [`${camp}, ${attribuee ? 'au siège 1' : 'non attribuée'}, gmSeat ${gmSeat ?? 'nul'}, ${porteur}`, camp, attribuee, gmSeat, porteur] as const))));
 
-  it.each(MATRICE)('tenue : %s', (_cas, kind: Kind, attribuee, gmSeat, porteur) => {
+  it.each(MATRICE)('tenue : %s', (_cas, camp: Combatant['camp'], attribuee, gmSeat, porteur) => {
     const { o, h } = partieDuTour();
     try {
       const rivaux = poser(o, 'Rivaux', 'r1', D, null, false);
@@ -84,14 +83,14 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       const monture = o.partie.etat().ajouterLaPossession({ ownerId: 'h1', nature: 'vehicule', vehicleId: 'vehicule-de-test', location: { kind: 'avec-son-proprietaire' }, items: [] });
       const errants = { compagnie: h, membres: ['h1'] };
       const autres = { compagnie: rivaux, membres: ['r1'] };
-      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: kind === 'heros' ? { groupe: [errants], adverses: [autres] } : { groupe: [autres], adverses: [errants] } } });
+      o.partie.entrer({ scene: sceneDu(D), combat: { rencontre: REGLAGE.rencontre, camps: camp === 'groupe' ? { groupe: [errants], adverses: [[autres]] } : { groupe: [autres], adverses: [[errants]] } } });
       const s = o.partie.etat();
       const membre = garanti(actorIn(s, 'h1'), 'h1', 'membre au combat');
       const id = porteur === 'membre' ? 'h1' : monture;
       const attendu = attribuee ? 1 : gmSeat ?? 0;
-      expect({ kind: membre.kind, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
-        kind, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
-        jetSurfaced: kind === 'heros' || attribuee || gmSeat !== null, aiDriven: kind === 'heros' || attribuee || gmSeat === null,
+      expect({ camp: membre.camp, siegeDe: siegeDe(s, id), seatOwns: [0, 1, 2].filter((x) => seatOwns(s, x, id)), ownsLocal: ownsLocal(s, id), jetSurfaced: jetSurfaced(s, membre), aiDriven: aiDriven(s, membre) }).toEqual({
+        camp, siegeDe: attendu, seatOwns: [attendu], ownsLocal: attendu === s.net.mySeat,
+        jetSurfaced: camp === 'groupe' || attribuee || gmSeat !== null, aiDriven: camp === 'groupe' || attribuee || gmSeat === null,
       });
     } finally {
       o.partie.fermer();
@@ -111,7 +110,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       o.partie.etat().affecterLaCompagnieAuSiege(b, 2);
       expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[a, ia], [b, ib]] }]);
       const engagee = (compagnie: string, membre: string) => ({ compagnie, membres: [membre] });
-      o.partie.entrer({ scene: sceneDu(C), combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [engagee(a, 'a1'), engagee(ia, 'a2')], adverses: [engagee(b, 'b1'), engagee(ib, 'b2')] } } });
+      o.partie.entrer({ scene: sceneDu(C), combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [engagee(a, 'a1'), engagee(ia, 'a2')], adverses: [[engagee(b, 'b1'), engagee(ib, 'b2')]] } } });
       const { net } = o.partie.etat();
       let table = { ...net, gmSeat: gmSeat ?? undefined, presence: Object.fromEntries([[1, anna], [2, bruno]].filter(([, p]) => p !== 'parti')) } as typeof net;
       for (const [siege, p] of [[1, anna], [2, bruno]] as const) if (p === 'parti') table = fermerLeSiege(table, siege);
@@ -233,7 +232,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     }
   });
 
-  it('de trois bandes de joueurs hostiles au même lieu, deux se rencontrent et la troisième attend ; la compagnie du groupe tient toujours le premier camp ; `lancerLeCombat` admet une compagnie de siège au camp adverse (MyEdO/game#6358)', () => {
+  it('trois bandes de joueurs hostiles au même lieu se rencontrent, chacune son camp ; la compagnie du groupe tient toujours le premier ; `lancerLeCombat` admet une compagnie de siège au camp adverse (MyEdO/game#6358 ; MyEdO/game#5210)', () => {
     const { o } = partieDuTour();
     try {
       const anna = poser(o, 'Bande d’Anna', 'a1', C, GUILDE, false);
@@ -245,10 +244,10 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       const carl = poser(o, 'Bande de Carl', 'c1', C, LIGUE, false);
       o.partie.etat().affecterLaCompagnieAuSiege(carl, 3);
       const [seule, ...autres] = rencontresDuMonde(o.partie.etat());
-      expect([seule.camps, autres], 'Carl, hostile aux deux, attend').toEqual([[[anna], [bruno]], []]);
-      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: anna, membres: ['a1'] }], adverses: [{ compagnie: bruno, membres: ['b1'] }] } };
+      expect([seule.camps, autres], 'Carl, hostile aux deux, fait un troisième camp').toEqual([[[anna], [bruno], [carl]], []]);
+      const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: anna, membres: ['a1'] }], adverses: [[{ compagnie: bruno, membres: ['b1'] }]] } };
       o.partie.entrer({ scene: sceneDu(C), combat });
-      expect(o.partie.etat().battle!.combatants.map((c) => [c.id, c.kind])).toEqual([['a1', 'heros'], ['b1', 'ennemi']]);
+      expect(o.partie.etat().battle!.combatants.map((c) => [c.id, c.camp])).toEqual([['a1', 'groupe'], ['b1', 'ennemis']]);
     } finally {
       o.partie.fermer();
     }
@@ -343,7 +342,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     }
   });
 
-  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et aucun Test à 8 h ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 07 l.140-142)', () => {
+  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et le Test de marche dû au-delà de 6 h comme à pied (LDB 51 l.195) ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 043 l.5-7)', () => {
     const enSelle = { 'voyage-allures': true };
     const carte = { ...carteAuxModes(168, ['pied']), params: {} };
     const o = lancerSur(carte, JEU_D_UN_JOUR, enSelle);
@@ -355,7 +354,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       resoudreAuSiege(r);
       const trajet = r.partie.etat().tourDeCampagne!.trajets[c];
       expect(trajet ? { mode: trajet.mode, H: trajet.H, heures: trajet.heures } : ou(r, c), '168 km à 7 × 1,5 km/h').toEqual({ mode: 'monture', H: 8, heures: 16 });
-      expect([marcheDe(r, membre(r, 'ca')), marcheDe(r, membre(r, 'cb'))], 'aucune fatigue de marche').toEqual([[], []]);
+      expect([marcheDe(r, membre(r, 'ca')), marcheDe(r, membre(r, 'cb'))], '8 h de selle fatiguent comme 8 h de marche').toEqual([['test de marche', 'marche +1'], ['test de marche', 'marche +1']]);
     } finally {
       r.partie.fermer();
     }
@@ -434,7 +433,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     expect(refusDuReglageDuTour(REGLAGE, { worldMap: avecLeBillet([]), profilsDeCompagnie: {} }, sceneDe), 'billet sans suite').toBeNull();
   });
 
-  it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.442, l.569-571)', () => {
+  it('T10 : passage contre travail, passager par passager : quatre qui savent la Voile, gratuit ; un seul à Ramer, sa part (0, ou 50 % réglée), les trois autres le plein tarif ; personne, le plein tarif ; règle éteinte, le plein tarif ; le groupe sans coque suit la même loi (LDB 51 l.172 ; LDB 09 l.440, l.567-569)', () => {
     const quatre = ['b1', 'b2', 'b3', 'b4'];
     const plein = 10 * 2;
     const prix = (regles: Record<string, unknown>, sait: (id: string) => ((h: Combatant) => Combatant) | undefined): number | null => {

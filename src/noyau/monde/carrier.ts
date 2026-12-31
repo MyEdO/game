@@ -34,19 +34,19 @@ import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 
-export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
+export type Carrier = { nature: 'heros'; hero: Combatant } | { nature: 'possession'; possession: Possession };
 
 /** Porteur d'objets par id — héros à sa place (`placeDuHeros` : groupe ou réserve, MyEdO/game#5251) sinon possession de
  *  `possessions` (par `uid`). */
 export function resolveCarrier(state: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'possessions'>, carrierId: string): Carrier | undefined {
   const hero = placeDuHeros(state, carrierId)?.heros;
-  if (hero) return { kind: 'heros', hero };
+  if (hero) return { nature: 'heros', hero };
   const possession = state.possessions.find((p) => p.uid === carrierId);
-  return possession ? { kind: 'possession', possession } : undefined;
+  return possession ? { nature: 'possession', possession } : undefined;
 }
 
 /** Les objets du porteur `c`. */
-export const objetsDuPorteur = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.items ?? []) : c.possession.items);
+export const objetsDuPorteur = (c: Carrier): ItemInstance[] => (c.nature === 'heros' ? (c.hero.items ?? []) : c.possession.items);
 
 /** L'id du porteur de l'objet `uid` : le combattant (bataille, groupe, puis réserves des compagnies, MyEdO/game#5251) ou
  *  la possession qui l'a dans ses `items`, `undefined` si personne ne le porte. Un uid n'a qu'un porteur (#2907). */
@@ -111,10 +111,10 @@ export function refusDuHerosPorteur(s: EtatDesPorteurs & Partial<CatalogueDeLaPa
  *  (`compagnieDeLaPossession`, MyEdO/game#5474) ; sans place, nulle part. Une possession laissée ou embarquée porte sa
  *  localisation. */
 export function porteurLocalise(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, c: Carrier): PorteurLocalise {
-  if (c.kind === 'possession' && c.possession.location.kind !== 'avec-son-proprietaire') return { id: c.possession.uid, location: c.possession.location };
-  const place = c.kind === 'heros' ? placeDuHeros(s, c.hero.id) : undefined;
-  const compagnie = c.kind === 'heros' ? place && compagnieDeLaPlace(s, place) : compagnieDeLaPossession(s, c.possession);
-  return { id: c.kind === 'heros' ? c.hero.id : c.possession.uid, location: compagnie === undefined ? null : { kind: 'avec', compagnie } };
+  if (c.nature === 'possession' && c.possession.location.kind !== 'avec-son-proprietaire') return { id: c.possession.uid, location: c.possession.location };
+  const place = c.nature === 'heros' ? placeDuHeros(s, c.hero.id) : undefined;
+  const compagnie = c.nature === 'heros' ? place && compagnieDeLaPlace(s, place) : compagnieDeLaPossession(s, c.possession);
+  return { id: c.nature === 'heros' ? c.hero.id : c.possession.uid, location: compagnie === undefined ? null : { kind: 'avec', compagnie } };
 }
 
 /** Le lot qui change de porteur avec l'objet `uid` de `items` : l'objet, puis le contenu de son contenant ; vide sans lui. */
@@ -129,7 +129,7 @@ function sansLeLot(items: readonly ItemInstance[], lot: readonly ItemInstance[])
   return items.filter((i) => !uids.has(i.uid));
 }
 
-/** L'objet arrivé à son porteur : non équipé, sa tenue (`tenuDepuis`) à compter de nouveau. ADE II 04 l.159 */
+/** L'objet arrivé à son porteur : non équipé, sa tenue (`tenuDepuis`) à compter de nouveau. ADE II 21 l.159 */
 const arrive = ({ tenuDepuis: _, ...objet }: ItemInstance): ItemInstance => ({ ...objet, equipped: false });
 
 /** `items` avec le lot `lot` (son objet en tête) : l'objet arrive (`arrive`) libre, son contenu garde son contenant.
@@ -209,7 +209,7 @@ export function mettreAPart(get: Get, set: SetFn, porteurId: string, uid: string
 /** La faction du porteur `id` : celle dont est membre le héros, ou le propriétaire d'une possession (`factionDuMembre`). */
 function factionDuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, id: string) {
   const c = resolveCarrier(s, id);
-  return c && factionDuMembre(s, c.kind === 'heros' ? c.hero : { id: c.possession.ownerId });
+  return c && factionDuMembre(s, c.nature === 'heros' ? c.hero : { id: c.possession.ownerId });
 }
 
 /** Le lot `lot` rendu au porteur `vers` : chaque objet dont le grief désigne lésée la faction de ce porteur
@@ -218,7 +218,7 @@ function factionDuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 
 function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, vers: string, lot: readonly ItemInstance[]): ItemInstance[] {
   const faction = factionDuPorteur(s, vers);
   const c = resolveCarrier(s, vers);
-  const proprietaire = c?.kind === 'heros' ? c.hero.id : c?.possession.ownerId;
+  const proprietaire = c?.nature === 'heros' ? c.hero.id : c?.possession.ownerId;
   return lot.map(({ grief, mesures, ...objet }) => ({
     ...objet,
     ...(grief && (grief.lese === undefined || grief.lese !== faction) ? { grief } : {}),
@@ -242,7 +242,7 @@ export function patchDuTransfert(
 ): { patch: Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'detenus'>>; faits: EntreeDuJournal[]; lots: ItemInstance[][] } {
   const proprietaire = (etat: typeof s, id: string | undefined): Combatant | undefined => {
     const c = id === undefined ? undefined : resolveCarrier(etat, id);
-    return c?.kind === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
+    return c?.nature === 'heros' ? c.hero : c && placeDuHeros(etat, c.possession.ownerId)?.heros;
   };
   const mouvements = transferts.map((m) => {
     const quitte = proprietaire(s, m.de) ?? inBattleId(s.battle, m.de);
@@ -254,14 +254,14 @@ export function patchDuTransfert(
   for (const id of new Set(mouvements.flatMap((m) => [m.de, m.vers].filter((x) => x !== undefined)))) {
     const sortants = mouvements.filter((m) => m.de === id).flatMap((m) => m.lot);
     const entrants = mouvements.filter((m) => m.vers === id);
-    const combattant = resolveCarrier(s, id)?.kind === 'heros';
+    const combattant = resolveCarrier(s, id)?.nature === 'heros';
     ecritures[id] = (items) => entrants.reduce((acc, m) => avecLeLot(acc, renduAuPorteur(s, id, m.lot), combattant), sansLeLot(items, sortants));
   }
   const patch = ecrireLesPorteurs(s, ecritures, cat);
   const apres = { ...s, ...patch };
   const bourses = (etat: typeof s, id: string) => {
     const c = resolveCarrier(etat, id);
-    return (c?.kind === 'heros' ? c.hero.items ?? [] : c?.possession.items ?? []).filter((i) => i.trappingId === BOURSE_TRAPPING_ID).length;
+    return (c?.nature === 'heros' ? c.hero.items ?? [] : c?.possession.items ?? []).filter((i) => i.trappingId === BOURSE_TRAPPING_ID).length;
   };
   const bourseMontee = new Map<string, number>();
   const faits: EntreeDuJournal[] = [];
@@ -302,7 +302,7 @@ export function patchDesGriefs(
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresSousLesRegles`) lorsqu'une règle d'équipement
- *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 02 l.17, l.21 ; AA 08 l.65 ;
+ *  ou l'état chargé change. Les armes déjà capturées par un jet restent dans ses pendings. AA 04 l.7, l.11 ; AA 48 l.55 ;
  *  #4208 */
 export function patchDeLEquipement(
   s: Pick<Jeu, 'party' | 'battle' | 'serieSubie' | 'possessions' | 'compagnies' | 'detenus' | 'sequence'>,

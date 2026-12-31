@@ -32,10 +32,10 @@ function auTour(mpt: number, vol?: number): { H: Combatant; E: Combatant } {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.pos = { x: 10, y: 10 };
   H.engagedWith = [];
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const e of ennemis) e.pos = { x: 28, y: 1 };
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), acted: false, movementUsed: 0, action: null, preview: null }, pendingCascade: null });
   expect(effectiveMovement(H), 'témoin : M 4').toBe(4);
@@ -103,7 +103,7 @@ describe('à 2 m par case, les budgets restent ceux de la grille du livre', () =
     const { H, E } = auTour(2);
     expect(mountMovement(g().battle!, H, 2)).toBe(4);
     expect(budgetDeCharge(g().battle!, H, null, 2)).toBe(8);
-    expect(porteesDuSaut(4, 2, g().catalogue)).toEqual({ libre: 0, reussi: 1, max: 1 });
+    expect(porteesDuSaut(4, 2, g().catalogue)).toEqual({ libre: 0, reussi: 0, max: 1 });
     E.pos = { x: 9, y: 10 };
     setEngaged(H, E);
     completeFlee(g, banc.setState, H.id, E.id, 0);

@@ -66,12 +66,12 @@ export const feuxDuDecor = (scene: Scene, cases: readonly PartDeZone[], brulent:
     return !!light?.feu && leFeuBrule(scene, e.id) === brulent && (max === undefined || (e.light?.radiusM ?? light.radiusM) <= max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, cat);
   });
 
-/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 10 l.311 */
+/** Les feux du décor qui brûlent à portée de main de `centre`. VDM 63 l.63 */
 export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>[0], cat: Catalogue): SceneEntity[] =>
   feuxDuDecor(scene, discTiles(centre, 1, centre.z, echelleDe(scene)), true, cat);
 
 /** L'Influence corruptrice de l'objet `it`, le plus haut degré d'Exposition de sa fiche et de ses Qualités, hors du Sort qu'on y lit.
- *  LDB 19 l.23-75 ; LDB 48 l.296 */
+ *  LDB 19 l.23-75 ; LDB 48 l.294 */
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
   const fiche = entreeDe('trappings', it.trappingId, cat);
   const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche).map((u) => u.consumable)] as Flow[];
@@ -79,7 +79,7 @@ function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefine
 }
 
 /** Consume les Influences corruptrices de degré `max` au plus qui se tiennent sur `cases` : les objets de ceux qui y sont, les objets au
- *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.296 */
+ *  sol, et les déclencheurs de la scène qui y exposent, qui ne jouent plus. LDB 48 l.294 */
 function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: readonly PartDeZone[]): EntreeDuJournal[] {
   const { scene, battle, party, objetsAuSol, catalogue: cat } = get();
   if (!scene || !cases.length) return [];
@@ -95,15 +95,15 @@ function consumerLesInfluences(get: Get, set: Set, max: ExposureLevel, cases: re
   const lots = scene.entities.flatMap((e) => (objetsAuSol[e.id] && !decorInapercu(get(), e) && ici(e) ? [{ id: e.id, reste: objetsAuSol[e.id].filter((i) => !brule(influenceDe(i, cat))) }] : [])).filter((l) => l.reste.length < objetsAuSol[l.id].length);
   if (lots.length) set({ objetsAuSol: { ...objetsAuSol, ...Object.fromEntries(lots.map((l) => [l.id, l.reste])) } });
   removeEntities(get, set, lots.flatMap((l) => (l.reste.length ? [] : [l.id])));
-  const sources = scene.triggers.filter((d) => !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
+  const sources = scene.triggers.filter((d) => (d.camp ?? 'groupe') === 'groupe' && !get().flags[marqueDuDeclencheur(d.id)] && cases.some((c) => inRect(c, d.rect) && (c.z ?? 0) === (d.rect.z ?? 0))
     && !walkFlow(d.flow, (n) => (n.kind === 'effet' && n.effet.type === 'corruptionExposure' && brule(n.effet.niveau) ? 'stop' : undefined)));
   if (sources.length) set({ flags: { ...get().flags, ...Object.fromEntries(sources.map((d) => [marqueDuDeclencheur(d.id), true])) } });
   return [...lignes, ...(lots.length + sources.length ? [{ sorte: 'narration', texte: t('op.corruptionConsumee'), nombre: lots.length + sources.length } as const] : [])];
 }
 
 /** Le crochet d'`applyOps` qui JOUE l'op `feuDuDecor` (`OpsCtx.onFeuDuDecor`), inerte sur une porte visée, à la case
- *  du décor visé, ou au contact de qui l'allume (LDB 47 l.170) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
- *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 10 l.261-269, l.420-432 ; ISS 12 l.10-28 */
+ *  du décor visé, ou au contact de qui l'allume (LDB 47 l.168) ; `inextinguible` pose sur chaque feu qui brûle une zone qui le tient
+ *  (`BattleZone.feuTenu`), que seul lève un geste `eteindre` de même marque. VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 */
 export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDuDecor'>> {
   return {
     onFeuDuDecor: (op, cible, ctx) => {

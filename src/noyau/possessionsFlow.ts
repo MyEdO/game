@@ -10,6 +10,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import { profilDuPorteur } from '../engine/statblock';
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
@@ -36,24 +38,31 @@ import { refuserGeste } from './refusVisible';
 import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
+import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
-/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière) de chaque héros du groupe, à la
- *  scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
-export function seedStartingPossessions(get: Get, set: Set): void {
-  ouvrirLeLot(get, set, { cible: 'dotations' }, t('possession.dotationsDeDepart'));
+/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
+ *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
+export function seedStartingPossessions(get: Get, set: Set, heros: readonly Combatant[]): void {
+  ouvrirLeLot(get, set, { cible: 'dotations', heros: heros.map((h) => h.id) }, t('possession.dotationsDeDepart'));
+}
+
+/** Les dotations de Classe et des niveaux atteints de la Carrière du héros `hero`, ses choix résolus ; aucune sans Carrière. #2089 */
+function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
+  if (!hero.career) return [];
+  const niveaux = ligneDuHeros(hero, hero.career, cat).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
+  return resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, cat), ...niveaux.flatMap((l) => l.trappings)], hero, cat), hero.choixDeDotation ?? {}, cat).map(({ ref }) => ref);
 }
 
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
-function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
-  const dotees = party.flatMap((hero) => {
-    if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
-    // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
+function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
+  const { possessions, gameTime, catalogue } = s;
+  const dotees = lot.heros.flatMap((id) => {
+    const hero = membreParId(s, id);
+    if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
+    const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
     }), gameTime, catalogue);
@@ -103,7 +112,7 @@ export function renommerLaPossession(get: Get, set: Set, uid: string, label: str
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, la mise en selle d'une
  *  bête (`monter`, `descendre`, #4804) ou à l'attelage d'un véhicule possédé (`atteler`, `deteler`, #6875), ou l'ordre de la
- *  forcer malgré ses séquelles (`forcer`, `menager`). EDOC 07 l.159, l.167 */
+ *  forcer malgré ses séquelles (`forcer`, `menager`). EDOC 043 l.24, l.32 */
 export type GesteDePossession =
   | { kind: 'laisser' }
   | { kind: 'reprendre' }
@@ -151,7 +160,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; VDM 13 l.374 ; MyEdO/game#7465
+  // ADE3 70 l.49 ; VDM 83 l.15 ; MyEdO/game#7465
   abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
@@ -177,7 +186,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
     },
   },
-  // EDOC 07 l.159, l.231-249 ; SWC 05 l.161
+  // EDOC 043 l.24, EDOC 044 l.50-68 ; SWC 05 l.161
   atteler: {
     condition: (p, s, { vehiculeUid }) => {
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
@@ -216,7 +225,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
 };
 
 /** Ce qui empêche `p` de se mettre à l'attelage d'aucun véhicule : elle n'est pas avec le groupe, n'est pas une bête en état de tirer, est
- *  trop petite, déjà attelée ou montée. EDOC 07 l.159, l.231-249 */
+ *  trop petite, déjà attelée ou montée. EDOC 043 l.24, EDOC 044 l.50-68 */
 function refusDeTirer(p: Possession, s: EtatDesPossessions, cat: Catalogue): RaisonDuRefus | null {
   if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
   if (p.nature !== 'bete' || !possessionRideable(p, cat)) return { motif: 'pasAttelable' };
@@ -318,7 +327,7 @@ export function remiserLaPossession(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
 }
 
-/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
 export function laisserLesVehiculesCasses(get: Get, set: Set): void {
   const casses = partyLandPossessions(get()).filter((p): p is VehiculePossede => p.nature === 'vehicule' && resteSurPlace(get(), p, get().catalogue));
   for (const p of casses) {
@@ -363,7 +372,7 @@ export function quitterLaSelle(get: Get, set: Set, uid: string): void {
     b.uid === uid && b.nature === 'bete' ? { ...b, sansCavalier: true } : b);
 }
 
-/** Met la bête `uid` à l'attelage du véhicule `vehiculeUid`. EDOC 07 l.231-249 ; #6875 */
+/** Met la bête `uid` à l'attelage du véhicule `vehiculeUid`. EDOC 044 l.50-68 ; #6875 */
 export function attelerLaBete(get: Get, set: Set, uid: string, vehiculeUid: string): void {
   gesteDePossession(get, set, uid, { kind: 'atteler', vehiculeUid }, () => (b) => (b.uid === uid && b.nature === 'bete' ? { ...b, atteleeA: vehiculeUid } : b));
 }
@@ -374,20 +383,20 @@ export function detelerLaBete(get: Get, set: Set, uid: string): void {
 }
 
 /** Le propriétaire force la bête `uid` malgré ses séquelles ; hors voyage, elle en paie aussitôt le prix du jour, en voyage
- *  sur la route (`etapeDesBetesMenees`). EDOC 07 l.159, l.167 ; MyEdO/game#7478 */
+ *  sur la route (`etapeDesBetesMenees`). EDOC 043 l.24, l.32 ; MyEdO/game#7478 */
 export function forcerLaBete(get: Get, set: Set, uid: string): void {
   if (!gesteDePossession(get, set, uid, { kind: 'forcer' }, () => (b) =>
     b.uid === uid && b.nature === 'bete' ? { ...b, forcage: { ...b.forcage, ordre: true } } : b)) return;
   if (!get().travelPlan) payerLePrixDuJour(get, set, uid);
 }
 
-/** Le propriétaire ménage la bête `uid` : ses séquelles lui interdisent de nouveau ce qu'elles interdisent. EDOC 07 l.159, l.167 */
+/** Le propriétaire ménage la bête `uid` : ses séquelles lui interdisent de nouveau ce qu'elles interdisent. EDOC 043 l.24, l.32 */
 export function menagerLaBete(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'menager' }, () => (b) =>
     b.uid === uid && b.nature === 'bete' ? { ...b, forcage: sansLOrdre(b.forcage) } : b);
 }
 
-/** Ce qui reste du forçage quand l'ordre tombe : le jour de son dernier prix. EDOC 07 l.159 */
+/** Ce qui reste du forçage quand l'ordre tombe : le jour de son dernier prix. EDOC 043 l.24 */
 export const sansLOrdre = (f: (Possession & { nature: 'bete' })['forcage']): typeof f => (f?.paye === undefined ? undefined : { paye: f.paye });
 
 const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
@@ -418,7 +427,7 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
 }
 
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 13 l.672 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);

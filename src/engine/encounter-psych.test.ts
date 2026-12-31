@@ -14,9 +14,9 @@ const cat = catalogueDeTest({
 });
 
 const hero = (opts: Partial<Combatant>): Combatant =>
-  ({ id: 'h', name: 'H', kind: 'heros', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts } as unknown as Combatant);
+  ({ id: 'h', name: 'H', camp: 'groupe', size: 'moyenne', psychState: [], psychTraits: [], groups: [], ...opts } as unknown as Combatant);
 const npc = (id: string, opts: Partial<Combatant>): Combatant =>
-  ({ id, name: id, kind: 'pnj', size: 'moyenne', groups: [], ...opts } as unknown as Combatant);
+  ({ id, name: id, camp: 'neutre', size: 'moyenne', groups: [], ...opts } as unknown as Combatant);
 
 describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (Peur/Terreur = combat seulement)', () => {
   it('rencontrer un PNJ ÉNORME (Terreur de Taille) → AUCUN Test hors combat', () => {
@@ -27,7 +27,7 @@ describe('psychologieDeRencontre — Psychologie à la rencontre, HORS COMBAT (P
     expect(encounterPsych(hero({}), [sourceCombattant(npc('spectre', { causesPeur: 3 }))], cat)).toBeNull();
   });
 
-  it('héros avec Animosité (elfe) face à un Elfe présent → trait ciblé SOCIAL (taverne, l.16)', () => {
+  it('héros avec Animosité (elfe) face à un Elfe présent → trait ciblé SOCIAL (taverne, LDB 21 l.11)', () => {
     const t = encounterPsych(hero({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] }), [sourceCombattant(npc('elfe', { groups: ['elfe'] }))], cat);
     expect(t).toEqual({ kind: 'animosite', sourceId: 'elfe', indice: 0, cible: ciblePsy.groupe('elfe') });
   });

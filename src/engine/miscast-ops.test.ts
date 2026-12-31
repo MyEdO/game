@@ -1,5 +1,5 @@
 /**
- * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-80, 40 l.52-86) :
+ * Tables d'Imparfaites/Colère pleinement mécaniques (LDB 46 l.34-83, 40 l.52-86) :
  * ops émises par les tables, pénalités/blocages d'incantation temporisés, plafond
  * de DR de Prière, Tests imbriqués à palier (« Purifier la chair »).
  */
@@ -8,7 +8,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
-import { cadrerLeContrecoup, contrecoupALier, type MiscastResult, type MiscastSeverity } from './miscast';
+import { cadrerLeContrecoup, contrecoupALier, miscastTables, rollMiscast, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
 import { lierLesTirages } from './flowCore';
@@ -33,7 +33,7 @@ const cat = catalogueDuProcessus();
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', kind: 'heros',
+    id: 'h', label: 'Cobaye', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 45 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -160,6 +160,14 @@ describe('tables migrées — sweep d\'application', () => {
     }
   });
 
+  it('chaque rangée de chaque table lie ses valeurs tirées, une définition par nom (CRB 070 l.177)', () => {
+    const c = hero();
+    for (const { id, gravite } of miscastTables(cat)) for (let roll = 1; roll <= 100; roll++) {
+      const lie = contrecoupALier(rollMiscast(gravite ?? 'mineure', 0, undefined, { tableId: id, roll }, cat));
+      expect(() => lierLesTirages(lie, (de) => valeurAuxDes(de, c, (spec) => spec.n, cat)), `${id} ${roll}`).not.toThrow();
+    }
+  });
+
   it('« Tenue indisciplinée » (LDB 46) : escapeStrength (1d10×5) SURVIT à l’expansion → GameOp résolu', () => {
     // Propagation de `escapeStrength` de la rangée au `GameOp` par `lierLesOps` (`engine/miscast.ts`) : sans elle, l'Empêtré de cette entrée perd sa Force d'évasion à la
     // résolution (silencieusement, un Test opposé simple au lieu du 1d10×5 RAW).
@@ -190,8 +198,8 @@ describe('tables migrées — sweep d\'application', () => {
 
   it.each([
     { sev: 'colere', id: 'colere-tenez-compte-de-mes-enseignements', skill: 'priere', mod: -10, echelle: 'rounds', peche: 1, ref: 'LDB 40 l.58' },
-    { sev: 'mineure', id: 'mineure-langue-maladroite', skill: 'langue', mod: -10, echelle: 'rounds', peche: 0, ref: 'LDB 46 l.50' },
-    { sev: 'majeure', id: 'majeure-vue-assombrie', skill: 'focalisation', mod: -20, echelle: 'clock', peche: 0, ref: 'LDB 46 l.71' },
+    { sev: 'mineure', id: 'mineure-langue-maladroite', skill: 'langue', mod: -10, echelle: 'rounds', peche: 0, ref: 'LDB 46 l.52' },
+    { sev: 'majeure', id: 'majeure-vue-assombrie', skill: 'focalisation', mod: -20, echelle: 'clock', peche: 0, ref: 'LDB 46 l.74' },
   ] as const)('« $id » ($ref) : $mod à tout Test de la Compétence, lancement compris, le temps tiré', ({ sev, id, skill, mod, echelle, peche }) => {
     const r = Array.from({ length: 100 }, (_, i) => tirerAuDe(sev, i + 1, cat, { peche })).find((x) => x.tirage.rangee.id === id)!;
     const c = hero();
@@ -272,13 +280,13 @@ describe('mitigation déclarée des Blessures — donnée → lierLesOps → app
     throw new Error(`rangée « ${rowId} » introuvable`);
   }
 
-  it('« Choc aethyrique » (LDB 46 l.63) : « qui ignorent le Bonus d\'Endurance et les PA »', () => {
+  it('« Choc aethyrique » (LDB 46 l.66) : « qui ignorent le Bonus d\'Endurance et les PA »', () => {
     const w = woundsOf('majeure', 'majeure-choc-aethyrique');
     expect(w.ignoreTB).toBe(true);
     expect(w.ignoreAP).toBe(true);
   });
 
-  it('« Poupée de chiffon » (LDB 46 l.69) : « qui ignorent les PA » — le Bonus d\'Endurance, lui, s\'applique', () => {
+  it('« Poupée de chiffon » (LDB 46 l.72) : « qui ignorent les PA » — le Bonus d\'Endurance, lui, s\'applique', () => {
     const w = woundsOf('majeure', 'majeure-poupee-de-chiffon');
     expect(w.ignoreTB).toBe(false);
     expect(w.ignoreAP).toBe(true);

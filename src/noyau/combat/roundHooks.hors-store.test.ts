@@ -33,13 +33,13 @@ const idPsy = 'defense-du-temoin-de-round';
 const idSequelle = 'sequelle-du-temoin-de-round';
 const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDeTest = {}) => catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', ref: 'LDB 16 l.97',
+    type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer', citation: 'LDB 16 l.97',
     group: 'Combat', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', ref: 'LDB 13 l.13',
+    type: 'reglesOptionnelles', id: 'combat-round-secondes', label: 'Durée du round', citation: 'LDB 13 l.13',
     group: 'Combat', kind: 'param', default: 5, min: 1, max: 60,
   }, {
-    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189',
+    type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192',
     group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'],
   }, ...REGLES_D_INCANTATION],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#779966', source }],
@@ -80,7 +80,7 @@ const catalogueDeBase = catalogueDeRound();
 const fatigueActive = catalogueDeRound({ 'combat-se-fatiguer': true });
 
 const combatant = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'x', label: 'X', kind: 'ennemi', ...over, characteristics: { endurance: 1, ...over.characteristics },
+  id: 'x', label: 'X', camp: 'ennemis', ...over, characteristics: { endurance: 1, ...over.characteristics },
 });
 
 const ctx = (combatants: Combatant[], catalogue = catalogueDeBase): CombatHookCtx => {
@@ -98,7 +98,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBase }); });
  *  y ouvre des étapes, jouées sous les dés `des`. Rend le combat et les étapes offertes. */
 const jouerAuBanc = (combatants: Combatant[], catalogue: Catalogue, jouer: (b: Banc) => void, des = () => seedBattleRng(4)) => {
   banc = ouvrirLeBanc({ catalogue });
-  banc.setState({ battle: ctx([...combatants, combatant({ id: 'adversaire' })]).battle, mode: 'battle', party: combatants.filter((c) => c.kind === 'heros') });
+  banc.setState({ battle: ctx([...combatants, combatant({ id: 'adversaire' })]).battle, mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe') });
   des();
   jouer(banc);
   const etapes = draineEtapes(banc.getState);
@@ -144,7 +144,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     expect(c.effortRounds).toBe(0);
     expect(dits.map((e) => (e.sorte === 'jet' ? { sorte: 'jet', reussi: e.reussi } : e)), 'le jet raté, puis l’Exténué dit par son seul fait').toEqual([
       { sorte: 'jet', reussi: false },
-      { sorte: 'fait', nom: nomDe(c), fait: { genre: 'etat', cible: c.id, camp: 'hostile', id: COND.extenue, valeur: 1 } },
+      { sorte: 'fait', nom: nomDe(c), fait: { genre: 'etat', cible: c.id, camp: 'ennemis', id: COND.extenue, valeur: 1 } },
     ]);
   });
 
@@ -159,7 +159,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
   });
 });
 
-describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage — l’IA prolonge SYSTÉMATIQUEMENT, résolu INLINE', () => {
+describe('roundHooks — Durée « + » PNJ (LDB 47 l.309, #543) : arbitrage — l’IA prolonge SYSTÉMATIQUEMENT, résolu INLINE', () => {
   const plusEffect = (): ActiveEffect => ({ label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left: 1 }, sourceSpellId: 'arme-aethyrique' });
 
   it('Test de Force Mentale réussi (FM haute) → +1 Round, aucune offre laissée en attente', () => {
@@ -196,9 +196,9 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-189)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.182-192)', () => {
   const voyant = (id: string, initiative: number, over: SurchargeDeCombattant = {}): Combatant => combatant({
-    id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
+    id, label: id.toUpperCase(), camp: 'groupe', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,
   });
   /** Le d6 des Vents à 3, puis les d100 de Perception à 10 et 90. */
@@ -218,13 +218,13 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un
   });
 
   it('chaque camp ne les connaît que par ses propres voyants', () => {
-    expect(souffler([voyant('a', 50, { kind: 'ennemi' }), voyant('b', 10)], 'scene').vents?.connusDe).toEqual(['hostile']);
+    expect(souffler([voyant('a', 50, { camp: 'ennemis' }), voyant('b', 10)], 'scene').vents?.connusDe).toEqual(['ennemis']);
   });
 });
 
-describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
+describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.761)', () => {
   it('le Surnombre retire 1 Avantage : un fait à la source de sa règle, avec son reste', () => {
-    const cible = combatant({ id: 'c', label: 'Cible', kind: 'heros', advantage: elanFixe(2)});
+    const cible = combatant({ id: 'c', label: 'Cible', camp: 'groupe', advantage: elanFixe(2)});
     const adversaires = [combatant({ id: 'e0' }), combatant({ id: 'e1' })];
     for (const e of adversaires) engage(cible, e);
     const recu: EntreeDuJournal[] = [];
@@ -245,7 +245,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
       }],
     });
     const avantageRestant = (catalogue: Catalogue, nombre: number) => {
-      const cible = combatant({ id: 'c', kind: 'heros', advantage: elanFixe(2), talents: [{ talentId: idMaitrise, times: 1 }] });
+      const cible = combatant({ id: 'c', camp: 'groupe', advantage: elanFixe(2), talents: [{ talentId: idMaitrise, times: 1 }] });
       const adversaires = Array.from({ length: nombre }, (_, index) => combatant({ id: `e${index}` }));
       for (const e of adversaires) engage(cible, e);
       runCombatHooks('onRoundEnd', ctx([cible, ...adversaires], catalogue));
@@ -256,7 +256,7 @@ describe('roundHooks — Surnombre (LDB 14 l.110, LDB 10 l.765)', () => {
   });
 });
 
-// LDB 18 l.345-346
+// LDB 18 l.343-344
 it('décompte le souffle selon la durée du round du Get', () => {
   const roundsDeTrois = catalogueDeRound({ 'combat-round-secondes': 3 });
   const roundsDeSept = catalogueDeRound({ 'combat-round-secondes': 7 });
@@ -290,7 +290,7 @@ it('maintient ou retire l’affliction privée de sa source morte selon le catal
   expect([jouer(avecAffliction), jouer(catalogueDeBase), jouer(avecAffliction)]).toEqual([eteinte, [], eteinte]);
 });
 
-// AA 07 l.127
+// AA 46 l.59
 it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   const sous = (label: string) => catalogueDeRound({}, {
     'traumas.json': [{ id: idSequelle, type: 'traumas', label, desc: 'Séquelle du témoin.', source }],
@@ -314,7 +314,7 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   ]);
 });
 
-// AA 07 l.65 ; LDB 46 l.93
+// AA 45 l.43 ; LDB 46 l.96
 it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', () => {
   const sansMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'off' }, AUX_ARMES_DE_TEST);
   const avecMortSubite = catalogueDeRound({ 'combat-aa-blessures': 'aa', 'combat-mort-subite': 'tous' }, AUX_ARMES_DE_TEST);
@@ -339,7 +339,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
       attribution: echue.misHorsDeCombatPar,
     };
   };
-  const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'finDInvocation', valeur: -1 });
+  const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'finDInvocation', valeur: -1 });
   const maintenue = {
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
     retraits: [retrait('echue')], attribution: null,

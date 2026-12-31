@@ -24,7 +24,7 @@ const META_DU_JEU = new Set(['Type', 'Classe', 'Règle requise', 'Origine VO', '
 /** Ce que la 4e règle par des niveaux ou des Dégâts, et que le texte de la 5e dit autrement. */
 const META_DE_LA_4E = new Set(['Max', 'Test', 'Bonus d’incantation', "Bonus d'incantation", 'Projectile'])
 /** Une section qui redit en mécanique ce que la prose dit déjà. */
-const REDITE_DE_LA_PROSE = /^(Effets?\b|Modificateurs? |Si le jet|Coup à l|Conséquence|Dégâts|Test imbriqué|Riders|Cycle|Issues par|Tests? |Règle$|Valeurs chiffrées|Dépenses|Traumatismes engendrés$)|(?:si le jet échoue|quoi que donne le jet)$/
+const REDITE_DE_LA_PROSE = /^(Effets?\b|Modificateurs? |Si le jet|Coup à l|Conséquence|Dégâts|Test imbriqué|Riders|Cycle|Issues par|Tests? |Règle$|Valeurs chiffrées|Dépenses|Traumatismes engendrés$|Offres$|Rituel$|Cible$|Lecture du Sort$|Surmenage magique$|Persistance$|Perte d’une Localisation$|Avant les Revenus$|Suite des Revenus$|À l’échéance$|À la mort du malade$|aggravation$)|(?:si le jet échoue|quoi que donne le jet)$/
 
 /** Ce que la prose d'une rangée de table donne déjà. */
 const DEJA_DIT = /^(Jets?( d’Amputation)?|Quand|Létal)$/

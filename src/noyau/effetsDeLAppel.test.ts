@@ -67,7 +67,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'siege-engines.json': [
     {
-      id: 'canon-petit', type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      id: 'canon-petit', type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Pièce de siège', categorie: 'distance', subType: { id: 'armes-de-siege' },
       rendu: { id: 'canon' }, qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source: SOURCE,
     },
   ],
@@ -100,7 +100,7 @@ const CATALOGUE = catalogueDeTest({
  *  couche 0, et sur la couche 1 un pont à 3 m au-dessus de sa dernière case. Ce que le groupe ne voit pas :
  *  `visionDuGroupe.hors-store.test.ts`. */
 const SCENE = { metresPerTile: 2, dimensions: { w: 3, h: 1 }, layers: [{ z: 0, height: [0, 0, 0] }, { z: 1, height: [0, 0, 3] }] };
-const ETAT = { catalogue: CATALOGUE, party: [], scene: SCENE, battle: { combatants: [{ id: 'a', kind: 'heros', pos: { x: 0, y: 0 } }, { id: 'b', kind: 'heros', pos: { x: 3, y: 4 } }, { id: 'loin', kind: 'heros', pos: { x: 300, y: 400 } }, { id: 'hors', kind: 'heros', pos: undefined }] } } as unknown as Jeu & CatalogueDeLaPartie;
+const ETAT = { catalogue: CATALOGUE, party: [], scene: SCENE, battle: { combatants: [{ id: 'a', camp: 'groupe', pos: { x: 0, y: 0 } }, { id: 'b', camp: 'groupe', pos: { x: 3, y: 4 } }, { id: 'loin', camp: 'groupe', pos: { x: 300, y: 400 } }, { id: 'hors', camp: 'groupe', pos: undefined }] } } as unknown as Jeu & CatalogueDeLaPartie;
 const unSeul = (e: Evenement): Effet => {
   const effets = effetsDeLAppel(ETAT, [e]);
   expect(effets).toHaveLength(1);
@@ -310,8 +310,8 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(pas(6)).toMatchObject({ fois: 3 });
     expect(pas(20)).toMatchObject({ fois: 4 });
     expect(unSeul({ type: 'emis', evt: 'move_blocked', payload: {} })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.heurt }, fois: 1 });
-    expect(unSeul({ type: 'emis', evt: 'battle_over', payload: { issue: 'victoire' } })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.victoire } });
-    expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'battle_over', payload: { issue: 'defaite' } }])).toEqual([]);
+    expect(unSeul({ type: 'emis', evt: 'battle_over', payload: { issues: { groupe: 'victoire' } } })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.victoire } });
+    expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'battle_over', payload: { issues: { groupe: 'defaite' } } }])).toEqual([]);
     expect(unSeul({ type: 'emis', evt: 'dice_roll', payload: undefined })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.des } });
   });
 

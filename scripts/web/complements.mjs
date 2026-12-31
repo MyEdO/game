@@ -1,5 +1,5 @@
-// Sort de la donnée d'une page (`src/data/*.json`) ses longs textes et ses dessins, et du paquet de sa campagne
-// (`<id>-projet.json`) ses scènes, sa carte et son narratif, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
+// Sort de la donnée d'une page (`src/data/*.json`, livre de sa `composition.json`) ses longs textes et ses dessins, et du paquet de sa campagne
+// (`<id>-projet.json`) ses scènes, sa carte et son narratif, du document d'une ville ses secteurs, en un fichier par module de donnée à côté du code, que `complement/completer.ts` remet à leur place : le premier écran ne les attend pas. #7810
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,10 +19,14 @@ const PEU = 8_000;
 export const MARQUE = '\x7f';
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
-/** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */
-const PAQUET = /-projet\.json$/;
-/** Ce qu'un paquet porte hors de son identité. */
-const CORPS_DU_PAQUET = new Set(['scenes', 'worldMap', 'narratif']);
+/** La composition d'un projet, dont le livre s'ajoute aux datasets de la base. */
+const COMPOSITION = /\/projets\/[^/]+\/composition\.json$/;
+/** Les documents dont l'ouverture de la page ne lit que l'identité, et ce qu'ils portent de plus : le paquet d'une campagne livrée (`campagneDuPaquet`) et une ville. */
+export const CORPS = [
+  { document: /-projet\.json$/, cles: new Set(['scenes', 'worldMap', 'narratif']) },
+  { document: /\/src\/scenes\/villes\/[^/]+\.json$/, cles: new Set(['secteurs']) },
+];
+const corpsDe = (id) => CORPS.find(({ document }) => document.test(id))?.cles;
 
 /** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE`, une `MARQUE` à leur place ; rend leurs
  *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet ou d'une liste, puis celles de ses enfants. Un objet hors de
@@ -41,11 +45,11 @@ export function sortir(donnee) {
   return valeurs;
 }
 
-/** `sortir` d'un paquet de campagne : ses scènes, sa carte et son narratif, entiers. */
-export function sortirLeCorps(paquet) {
-  const cles = Object.keys(paquet).filter((cle) => CORPS_DU_PAQUET.has(cle));
-  const valeurs = cles.map((cle) => paquet[cle]);
-  for (const cle of cles) paquet[cle] = MARQUE;
+/** `sortir` d'un document dont le `corps` part entier, sous les clés qu'il nomme. */
+export function sortirLeCorps(document, corps) {
+  const cles = Object.keys(document).filter((cle) => corps.has(cle));
+  const valeurs = cles.map((cle) => document[cle]);
+  for (const cle of cles) document[cle] = MARQUE;
   return valeurs;
 }
 
@@ -57,9 +61,10 @@ export function complements() {
     name: 'complements-sortir',
     enforce: 'pre',
     transform(code, id) {
-      if (!DATASET.test(id) && !PAQUET.test(id)) return undefined;
+      const corps = corpsDe(id);
+      if (!DATASET.test(id) && !COMPOSITION.test(id) && !corps) return undefined;
       const donnee = JSON.parse(code);
-      const valeurs = PAQUET.test(id) ? sortirLeCorps(donnee) : sortir(donnee);
+      const valeurs = corps ? sortirLeCorps(donnee, corps) : sortir(COMPOSITION.test(id) ? donnee.livre : donnee);
       const source = JSON.stringify(valeurs);
       if (source.length < PEU) return undefined;
       sortis.set(id, this.emitFile({ type: 'asset', name: basename(id), source }));

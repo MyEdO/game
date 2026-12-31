@@ -44,8 +44,8 @@ const arme: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: false, fl
 function duel() {
   const cat = composer({ ...bibliothequeDe(catalogueDuJeu5e()), 'criticals.json': tables }, { coeur: '5e', regles: {} });
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
-  const cible = blesseDeTest(3, { id: 'c', kind: 'heros', pos: { x: 2, y: 1 }, weapons: [arme] });
-  const attaquant = combattantDeTest({ id: 'a', kind: 'ennemi', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 }, weapons: [arme] });
+  const cible = blesseDeTest(3, { id: 'c', camp: 'groupe', pos: { x: 2, y: 1 }, weapons: [arme] });
+  const attaquant = combattantDeTest({ id: 'a', camp: 'ennemis', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 }, weapons: [arme] });
   const combatants = [attaquant, cible];
   banc.setState({ scene: emptyScene('duel'), party: [cible], mode: 'battle', battle: {
     combatants, order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -86,7 +86,7 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
   const cat = composer({ ...biblio, ...remplacerLesEntrees(biblio, 'regles', [CHUTE_DE_TEST]), 'criticals.json': tables.map((t) => ({ ...t, entries: [{ ...t.entries[0], max: null }] })) }, { coeur: '5e', regles: {} });
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
   const get = banc.getState;
-  const groupe = Array.from({ length: n }, (_, i) => blesseDeTest(blessures, { id: `c${i}`, kind: 'heros', characteristics: { endurance: 30 }, pos: { x: 2 + i, y: 1 } }));
+  const groupe = Array.from({ length: n }, (_, i) => blesseDeTest(blessures, { id: `c${i}`, camp: 'groupe', characteristics: { endurance: 30 }, pos: { x: 2 + i, y: 1 } }));
   banc.setState({ scene: emptyScene('chute'), party: groupe, ...(lieu === 'combat' ? { mode: 'battle', battle: {
     combatants: groupe, order: groupe.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -188,7 +188,7 @@ const plaie = (location: SequelleNeuve['location'], bleedOnReinjury = 1, reouver
 it('prévision et résolution rouvrent seulement les plaies antérieures du lieu blessé, avant tout nouveau coup', () => {
   const { banc, cible, cat } = duel();
   const get = banc.getState;
-  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')]);
+  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')], cat);
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.traumas = [plaie('corps')];
   const prevus = faitsPrevusDuCritique(get(), {
@@ -207,7 +207,7 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
 
 it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double à %s ne rouvrent chaque plaie qu’une fois, même à zéro PB', (lieu) => {
   const { banc, cat, cible, attaquant } = duel();
-  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')]);
+  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')], cat);
   const res: AttackResult = {
     hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: lieu, damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
@@ -231,7 +231,7 @@ it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double �
 it('le Test d’une Blessure précède la réouverture et transporte le nombre de pions à la reprise', () => {
   const { banc, cible, cat } = duel();
   const get = banc.getState;
-  poserLesSequelles(cible, [plaie('corps')]);
+  poserLesSequelles(cible, [plaie('corps')], cat);
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.testFlow = {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Résister.' } },
@@ -267,7 +267,7 @@ it.each([undefined, { mode: 'auChoix' }] as const)('une Blessure sans Test pose 
   }
 });
 
-// AA 06 l.556 ; LDB 41 l.170 ; CRB 038 l.76
+// AA 41 l.5 ; LDB 41 l.170 ; CRB 038 l.76
 it.each([true, false])('Sauvagerie sous AA suit la rangée du cœur jusqu’au dernier soin, maintien de la variante %s', (maintien) => {
   const { banc, cible, cat } = duel();
   const aa = composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
@@ -312,7 +312,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   const id = cible.critiquesEnCours![0].id;
   retirerLEtat(cible, 'hemorragique', 1, cat);
   expect(cible.criticalWounds).toBe(1);
-  openCombatEndCascade(get, banc.setState, 'victoire');
+  openCombatEndCascade(get, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
   expect(get().pendingCascade?.participants[0]?.meta?.opsDeCtx?.gele).toMatchObject({
     critiqueId: id, location: 'jambeG', origineDuCoup: 'critique',
   });

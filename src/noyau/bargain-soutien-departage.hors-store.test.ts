@@ -55,7 +55,7 @@ function tuneSkill(c: Combatant, skillId: string, want: number): void {
 
 const scene = { id: 'scene-P', label: 'Port', dimensions: { w: 2, h: 2 }, layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }], entities: [], dialogues: [], triggers: [] } as never;
 const PORT: PortProfile = { taille: 4, richesse: 4, production: [] } as PortProfile;
-/** Un port qui demande le bois : la vente y porte un DR de relation au camp du groupe (MDG 15 l.388-396). */
+/** Un port qui demande le bois : la vente y porte un DR de relation au camp du groupe (MDG 81 l.82-90). */
 const PORT_DEMANDEUR: PortProfile = { taille: 10, richesse: 4, production: [], demande: { 'bois-mer': 1 } } as PortProfile;
 
 /** Port + navire + offre, avec un parti donné (bourse créditée pour l'achat). */
@@ -121,7 +121,7 @@ describe('Marchandage PORTUAIRE soutenu : le Soutien ne départage pas (LDB 12 l
   });
 });
 
-// ── Marché TERRESTRE (MSRC 13 l.127-131 / l.133-160) : même départage ───────────────────────────
+// ── Marché TERRESTRE (MSRC 40 l.124-128 / l.130-156) : même départage ───────────────────────────
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
@@ -156,7 +156,7 @@ function setupLand(nue: number): Combatant {
  *  configuration où le critère de départage se voit. */
 const NUE_TERRESTRE = 40;
 
-describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13 l.127 ; LDB 12 l.160)', () => {
+describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 40 l.124 ; LDB 12 l.160)', () => {
   beforeEach(() => setRule('test-bandes-auto', 'off'));
 
   it('ACHAT, DR égal : Compétence NUE sous celle du marchand → surcoût, alors que la valeur SOUTENUE la dépasse', () => {
@@ -182,7 +182,7 @@ describe('Marchandage TERRESTRE soutenu : la Compétence nue départage (MSRC 13
   });
 });
 
-// ── Marchand AMBULANT et billet (LDB 59 l.43 ; EDO 01 l.142) : l'étape de Marchandage de la cascade ─────────────
+// ── Marchand AMBULANT et billet (LDB 59 l.43 ; EDO 09 l.67) : l'étape de Marchandage de la cascade ─────────────
 
 /** L'armurier ambulant (Marchandage 45) ouvert sur un groupe donné. */
 function setupAmbulant(party: Combatant[]): void {
@@ -287,7 +287,7 @@ describe('C1 — les joueurs retiennent les marchandeurs du billet : le plus for
     expect(etape()).toMatchObject({ actorId: aldric.id, base: 45, target: 55, support: { ids: [greta.id], bonus: 10 } });
   });
 
-  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 01 l.142 ; CRB 028 l.182)', () => {
+  it('« Refuser le marché » consomme la tentative : le billet garde son prix plein, sans rabais (EDO 09 l.67 ; CRB 028 l.182)', () => {
     const { etape } = aldricEtGreta();
     jeterLeMarchandage(get, 5);
     get().jetRegler('cascade', 'issue', 'refuser', etape().id);

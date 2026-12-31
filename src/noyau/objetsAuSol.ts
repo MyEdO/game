@@ -48,7 +48,7 @@ import type { NomDeDonnee } from '../i18n/playerText';
 const DECOR_DE_L_OBJET_AU_SOL = 'bourse';
 
 /** Le nom d'un porteur. */
-export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): NomDeDonnee => (c.kind === 'heros' ? nomDe(c.hero) : dataLabel(possessionLabel(c.possession, cat)));
+export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): NomDeDonnee => (c.nature === 'heros' ? nomDe(c.hero) : dataLabel(possessionLabel(c.possession, cat)));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
@@ -64,11 +64,11 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   const objet = objetsDuPorteur(porteur).find((i) => i.uid === uid)!;
   const cat = catalogueDu(s);
   if (!s.scene) return { motif: 'poserSansScene', objet: dataLabel(itemLabel(objet, cat)) };
-  const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
+  const engage = s.party.some((h) => h.id === (porteur.nature === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
-  if (porteur.kind === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
-  return (porteur.kind === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
+  if (porteur.nature === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
+  return (porteur.nature === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
@@ -121,8 +121,8 @@ export function poserLObjet(get: Get, set: Set, uid: string, unites?: number): v
   const actif = barre.forme === 'ouverte' ? barre.active : undefined;
   const refus = s.battle ? refusDePoserEnCombat(s, actif!, uid) : refusDePoser(s, uid);
   if (refus) return void refuserGeste(get, set, refus);
-  const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
-  const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
+  const porteur: Carrier = actif ? { nature: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
+  const porteurId = porteur.nature === 'heros' ? porteur.hero.id : porteur.possession.uid;
   gacherLaVisee(s.battle, actif, 'autre', s.catalogue);
   const part = actif ? uid : mettreAPart(get, set, porteurId, uid, unites);
   const faits = deposerDuPorteur(get, set, porteurId, objetsDuPorteur(actif ? porteur : resolveCarrier(get(), porteurId)!), part, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });
@@ -137,7 +137,7 @@ export function lacherAuSol(get: Get, set: Set, objet: ItemInstance, pos: Pt): v
 /** Le crochet d'`applyOps` qui dépose au sol, à la case du combattant, l'objet qu'il lâche (`OpsCtx.onLacher`, op
  *  `disarm`) : l'objet a déjà quitté le combattant que l'op mute en place, la copie de combat qui fait foi. Un
  *  assaillant sans case (`serieSubie`, `spawnEnemy`) n'a pas de sol où le déposer. Il porte le résolveur des objets du
- *  narratif (`objetDuNarratif`), qui dit l'arme fixée à la main, comme `armeADesarmer`. ADE II 02 l.735 */
+ *  narratif (`objetDuNarratif`), qui dit l'arme fixée à la main, comme `armeADesarmer`. ADE II 12 l.93 */
 export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLacher' | 'resolveTrapping'>> {
   return {
     onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); },
@@ -146,7 +146,7 @@ export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLache
 }
 
 /** `c` lâche au sol, à sa case, le bouclier du binôme qu'il tient (`bouclierDuBinome`), et le journal le dit.
- *  ZI 13 l.193 ; #4202 */
+ *  ZI 44 l.55 ; #4202 */
 export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void {
   const jeu = get();
   const bouclier = jeu.battle ? bouclierDuBinome(jeu.scene, jeu.battle.combatants, c) : undefined;
@@ -168,7 +168,7 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
 }
 
 /** Les objets que le groupe n'a plus en main : ceux qui gisent au sol de la scène, et ceux que tient un autre et qui viennent d'un des siens
- *  (`ItemInstance.provenance`), chacun à sa case. VDM 07 l.442 */
+ *  (`ItemInstance.provenance`), chacun à sa case. VDM 45 l.207 */
 export function objetsPerdus(s: Partial<Pick<Jeu, 'objetsAuSol'>> & Pick<Jeu, 'scene' | 'party'> & Parameters<typeof acteursEnJeu>[0]): { id: string; label: string; pos?: Pt }[] {
   const cat = catalogueDu(s), siens = new Set(s.party.map((h) => h.id));
   const entree = (it: ItemInstance, pos: Pt | undefined) => ({ id: it.uid, label: itemLabel(it, cat), pos });

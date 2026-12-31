@@ -21,11 +21,11 @@ const sous = (animosite: Psychologie) => catalogueDeTest({
 const cat = sous(psy('animosite', 'Animosité', -20));
 
 function mk(opts: Partial<Combatant>): Combatant {
-  return blessuresSurLeProfil({ id: 'c', label: 'c', kind: 'ennemi', advantage: elanFixe(0), conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
+  return blessuresSurLeProfil({ id: 'c', label: 'c', camp: 'ennemis', advantage: elanFixe(0), conditions: [], characteristics: { sociabilite: 40 } as never, psychState: [], psychTraits: [], groups: [], weapons: [], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...opts }) as Combatant;
 }
 
 describe('socialPsychMod — pénalités de Sociabilité psy (LDB 21, P3)', () => {
-  it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.22)', () => {
+  it('Animosité POSSÉDÉE (trait), non testée → −20 « contenu » (hors combat : pas d’affliction, l.21)', () => {
     const tester = mk({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
     expect(socialPsychMod(tester, sourceInterlocuteur(['elfe', 'soldat']), cat)).toBe(-20);
     expect(socialPsychMod(tester, sourceInterlocuteur(['humain']), cat)).toBe(0); // hors groupe

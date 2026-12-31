@@ -2,20 +2,19 @@
  *  (`trappings.json`, objets d'un projet). ADE3 25 l.34 ; ADE3 27 l.5-34 */
 import { z } from 'zod';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
-import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refOuSpec, refs } from './ref';
 import { penaliteDePortSchema } from './reference';
 import { difficultySchema } from './valeurs/difficulte';
 
 /** Ce que gagne et ce que coûte une pièce visière ouverte. ADE3 25 l.34 */
-export const visiereSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const visiereSchema = nommerChamps(z.strictObject({
   qualities: refs('quality'),
   penalitesDePort: z.array(penaliteDePortSchema).min(1),
 }), {
   qualities: { label: 'Qualités gagnées visière ouverte' },
   penalitesDePort: { label: 'Pénalités de port visière ouverte', hint: 'À la place de celles de la pièce pour les mêmes Compétences' },
-}), { raison: 'la visière d’un casque : seul le def des Qualités la compose', ticket: 7468 });
+});
 
 /** Ce que demande à un héros le déblocage du mécanisme d'un casque. ADE3 27 l.28 */
 const deblocageDuMecanismeSchema = nommerChamps(z.strictObject({ metier: refOuSpec('skill'), difficulty: difficultySchema, ...champsDAcces })

@@ -1,8 +1,8 @@
 /**
  * LES FAITS D'OBJET (#4574), par le chemin produit (banc du noyau) : chacun est la seule voix de sa conséquence, une par
  * surface. La Déviation de l'automate porte l'armure entamée avec sa Localisation (LDB 63 l.30) ; l'Atout Taille entame
- * l'armure touchée (LDB 62 l.307) ; l'étape d'affichage du Piège-lame porte la lame brisée, lâchée ou retenue
- * (LDB 62 l.280) ; la Maladresse tirée prévoit ce que sa validation fait de l'arme, puis le dit (LDB 14 l.21-30).
+ * l'armure touchée (LDB 62 l.305) ; l'étape d'affichage du Piège-lame porte la lame brisée, lâchée ou retenue
+ * (LDB 62 l.278) ; la Maladresse tirée prévoit ce que sa validation fait de l'arme, puis le dit (LDB 14 l.21-30).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -40,9 +40,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind, important: true, characteristics: { ...CHARS },
+    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -72,8 +72,8 @@ const fenetre = () => zonesDeLEtat(g())['fenetre.corps'].flatMap((e) => (e.type 
 describe('la Déviation de l’automate (LDB 63 l.30)', () => {
   it('sa révélation porte la Localisation, puis l’armure entamée en puce ; le journal dit l’armure une fois', () => {
     seedBattleRng(31);
-    const e = mk('ennemi', 'e1', { weapons: [gourdin], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { aiControlled: true, armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
+    const e = mk('ennemis', 'e1', { weapons: [gourdin], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { aiControlled: true, armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
     setBattle([e, h]);
     applyAttackResult(g, banc.setState, e, h, gourdin,
       { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });
@@ -86,12 +86,12 @@ describe('la Déviation de l’automate (LDB 63 l.30)', () => {
 });
 
 /** L'Atout Taille entame l'armure de la Localisation touchée : le fait que la rangée prévoit, au journal du coup.
- *  LDB 62 l.307 */
-describe('l’Atout Taille (LDB 62 l.307)', () => {
+ *  LDB 62 l.305 */
+describe('l’Atout Taille (LDB 62 l.305)', () => {
   it('la touche sur une Localisation armée met au journal du coup l’armure entamée, égale au fait prévu', () => {
     const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] };
-    const e = mk('ennemi', 'e1', { weapons: [hache], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
+    const e = mk('ennemis', 'e1', { weapons: [hache], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
     setBattle([e, h]);
     const res = { hit: true, attackerRoll: 45, netSL: 2, location: 'corps', damage: 9, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as const;
     const prevu = faitsAuJet(g(), res as never, hache, e, h, false, false).filter((f) => f.genre === 'objet');
@@ -102,17 +102,17 @@ describe('l’Atout Taille (LDB 62 l.307)', () => {
   });
 });
 
-describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
+describe('le Piège-lame (LDB 62 l.278 ; LDB 60 l.30 ; AA 55 l.15)', () => {
   /** Hilda pare et piège l'`arme` d'Ulrich : marge nette `marge`. Rend l'étape d'affichage de l'issue. */
   function pieger(marge: number, arme: Weapon = epee, over: Partial<Combatant> = {}): CascadeStep | undefined {
     seedBattleRng(7);
-    const ulrich = mk('ennemi', 'ulrich', { weapons: [{ ...arme }], pos: { x: 1, y: 0 }, ...over });
-    const hilda = mk('heros', 'hilda');
+    const ulrich = mk('ennemis', 'ulrich', { weapons: [{ ...arme }], pos: { x: 1, y: 0 }, ...over });
+    const hilda = mk('groupe', 'hilda');
     setBattle([ulrich, hilda]);
     applyBladeTrap(g, banc.setState, hilda, { attackerId: 'ulrich', weaponUid: 'ep-ulrich', mode: { regime: 'opposeDeForce' } }, marge);
     return etapes().find((s) => s.kind === 'issueDuPiegeALame');
   }
-  const sur = { cible: 'ulrich', camp: 'hostile' } as const;
+  const sur = { cible: 'ulrich', camp: 'ennemis' } as const;
   const objet = { id: 'epee', nom: 'Épée' };
   const lachee = { genre: 'objet', ...sur, objet, valeur: 0, issue: 'lachee' };
   const retenue = { genre: 'effet', ...sur, op: { op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 };
@@ -136,7 +136,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     advanceCascade(g, banc.setState);
     const ulrich = g().battle!.combatants.find((c) => c.id === 'ulrich')!;
     const [fin] = faitsDe([finDEffet(ulrich, ulrich.activeEffects!.find((e) => e.testModHand === 'main')!)]);
-    applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', mode: { regime: 'opposeDeForce' } }, 5);
+    applyBladeTrap(g, banc.setState, mk('groupe', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', mode: { regime: 'opposeDeForce' } }, 5);
     expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([fin, lachee]);
     expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, fin, lachee]);
     expect(g().battle!.log[0].entree).toMatchObject({ source: { entite: { kind: 'objet', id: 'gantelet-verrouille' } } });
@@ -167,7 +167,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
 describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   /** Hilda a tiré `die` sur `tableau` avec `arme` : l'étape attend sa validation, une garde derrière elle. */
   function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = { tableau: 'oups', jetDuTest: 33 }): void {
-    setBattle([mk('heros', 'hilda', { weapons: [arme], ...over }), ...autres]);
+    setBattle([mk('groupe', 'hilda', { weapons: [arme], ...over }), ...autres]);
     const [hilda] = g().battle!.combatants;
     applyOups(g, banc.setState, hilda, hilda.weapons[0], maladresse);
     g().jetImposerLeResultat('cascadeTirage', die, etapes()[0].id);
@@ -200,7 +200,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
     expect(objetsAuJournal().map((f) => f.issue), 'le journal dit la casse, puis l’usure').toEqual(['brisee', 'usee']);
   });
 
-  it('Bâclé, objet source (LDB 60 l.50 ; LDB 62 l.135) : la casse brise l’objet, le Dégât d’arme l’use sans le briser une seconde fois', () => {
+  it('Bâclé, objet source (LDB 60 l.50 ; LDB 62 l.133) : la casse brise l’objet, le Dégât d’arme l’use sans le briser une seconde fois', () => {
     const item = { ...itemFromTrappingById('arme-simple', idsDeTest)!, equipped: true };
     const arme = { ...weaponFromItem(item), qualities: [{ id: 'bacle' }] } as Weapon;
     tirer(arme, ARME_ABIMEE, { items: [item] });
@@ -249,10 +249,10 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 
-  it('Incident de tir d’une arme d’équipe (MDG 12 l.466) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
+  it('Incident de tir d’une arme d’équipe (MDG 58 l.29) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
     auCoeur5e();
-    tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);
+    tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never }, [mk('groupe', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);
     const attendus = [['objet', -1], ['blessures', -1], ['blessures', -1], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
     g().jetValider('cascade');

@@ -62,7 +62,7 @@ function ouvrir(sort: EntreeVivante<SpellData>, size?: Combatant['size'], deplac
 }
 
 const blesses = (banc: Banc): string[] =>
-  banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && c.wounds.current < c.wounds.max).map((c) => c.id);
+  banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.wounds.current < c.wounds.max).map((c) => c.id);
 
 describe('ZdE en ligne : la visée donne la direction, la pose touche la ligne', () => {
   it.each([['Portée « Vous »', VOUS], ['Portée en mètres', PORTEE]])('%s : la ligne part du lanceur vers la visée', (_nom, sort) => {

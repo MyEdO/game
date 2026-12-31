@@ -46,7 +46,7 @@ const rangees = () => (cat['criticals.json'] ?? []).flatMap((d) => d.entries);
 
 function mk(): Combatant {
   return blessuresSurLeProfil({
-    id: 'x', name: 'X', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+    id: 'x', name: 'X', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     conditions: [], activeEffects: [], skills: [], talents: [], traits: [], weapons: [], armour: [],
     wounds: blessuresDeBase(10), advantage: elanFixe(0),
   }) as unknown as Combatant;
@@ -99,7 +99,7 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
   // Matrice croisée : chaque verrou n’est levé QUE par le bon acte (et magie ⊇ Aide Médicale).
   const ACTS: ConditionUnlock[] = ['medicalAid', 'surgery', 'magic', 'priere'];
   const lifts: Record<ConditionUnlock, ConditionUnlock[]> = {
-    medicalAid: ['medicalAid', 'magic'], // magie compte comme Aide Médicale (LDB 18 l.311)
+    medicalAid: ['medicalAid', 'magic'], // magie compte comme Aide Médicale (LDB 18 l.309)
     surgery: ['surgery'],
     magic: ['magic'],
     priere: ['priere'], // CRB 065 l.56
@@ -408,7 +408,7 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
 });
 
 /** `compare` lit, sur la vue du porteur, la valeur d'une Compétence et ce qu'il porte (Armure du corps, meilleure arme,
- *  armes à poudre). LDB 09 l.17, l.25, l.30 ; LDB 63 l.13 ; LDB 62 l.135 ; LDB 14 l.34 */
+ *  armes à poudre). LDB 09 l.17, l.25, l.30 ; LDB 63 l.13 ; LDB 62 l.133 ; LDB 14 l.34 */
 describe('compare sur une Compétence et sur l’équipement du porteur', () => {
   const vaut = (c: Combatant, subject: Extract<Condition, { kind: 'compare' }>['subject'], value: number): boolean =>
     evalCondition({ kind: 'compare', subject, op: '==', value }, conditionLockCtx(c, cat), cat);

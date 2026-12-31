@@ -1,7 +1,7 @@
 /**
  * La commande d'un artefact en interlude (MyEdO/game#738) : l'Activité Équipement sur mesure de chaque cœur fait naître
  * l'ouvrage, payé et attendu deux fois le temps de création de son genre ; à l'échéance, deux artisans en jettent le
- * produit fini, et sa bande dit ce que reçoit qui l'a commandé. ADE II 04 l.79-85, l.102-115 ; LDB 23 l.100 ; CRB 048 l.123
+ * produit fini, et sa bande dit ce que reçoit qui l'a commandé. ADE II 21 l.79-85, l.102-115 ; LDB 23 l.98 ; CRB 048 l.123
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -22,7 +22,7 @@ import type { Combatant } from '../engine/types';
 
 const PLAIES = 'de-plaies-atroces';
 const BOURG = lieuDeTest('bourg');
-/** Les Qualités de toute arme de plaies atroces commandée. ADE II 04 l.79 */
+/** Les Qualités de toute arme de plaies atroces commandée. ADE II 21 l.79 */
 const COMMANDEES = [PLAIES, 'raffine', 'solide'];
 
 interface Coeur { coeur: '4e' | '5e'; activite: string; arme: string; prix: number }
@@ -100,7 +100,7 @@ function livrer(banc: Banc, graine: number, choisir?: ChoisitCle): string[] {
   return draineCascade(banc.getState, 60, undefined, choisir);
 }
 
-describe('à qui la Faveur est due (LDB 23 l.100)', () => {
+describe('à qui la Faveur est due (LDB 23 l.98)', () => {
   it.each(COEURS)('à l’artisan du lieu où se tient le groupe, au cœur $coeur', (c) => {
     const banc = interludeDe(c.coeur, client('A', c.coeur));
     banc.setState((s) => ({
@@ -151,13 +151,13 @@ describe('un artefact entier par lui-même', () => {
     ['cape-elfique', {}, 5 * 200, 16, {}],
     ['amulette-d-opale', {}, 5 * 200, 16, {}],
     ['sable-de-projection', {}, 5 * 200, 16, { qty: 4 }],
-  ])('%s, au Sort ou au Groupe choisi, à son prix Raffiné et Solide et à deux fois son délai (l.25-36, l.71, l.79)', (id, c, or, semaines, attendu) => {
+  ])('%s, au Sort ou au Groupe choisi, à son prix Raffiné et Solide et à deux fois son délai (ADE II 21 l.25-36, ADE II 21 l.71, ADE II 21 l.79)', (id, c, or, semaines, attendu) => {
     const o = commande(id, c);
     expect([o.paye, o.semaines]).toEqual([or * 240 * 4, semaines]);
     expect(o.objet).toMatchObject({ trappingId: id, ...attendu });
   });
 
-  it('six flèches par création (l.28)', () => {
+  it('six flèches par création (ADE II 21 l.28)', () => {
     expect(commande('fleche', { qualites: ['fleche-magique'] }).objet).toMatchObject({ trappingId: 'fleche', qty: 6 });
   });
 
@@ -210,7 +210,7 @@ describe('les refus', () => {
   });
 });
 
-describe('la livraison (ADE II 04 l.102-115)', () => {
+describe('la livraison (ADE II 21 l.102-115)', () => {
   /** La commande de `A` échue, prête à s'ouvrir. */
   const echue = (): Banc => {
     const banc = interludeDe('4e', client('A', '4e'));

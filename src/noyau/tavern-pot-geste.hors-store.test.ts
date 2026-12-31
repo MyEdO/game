@@ -1,7 +1,7 @@
 /**
  * #4574, classes A et K : au jeu de MISE, le joueur dit son geste par l'entrée `geste` (annoncer le nombre cible, abandonner
  * la manche) ; le pot bouge par l'entrée `compte` (la mise, le total d'un lancer, la rafle, la reprise, la remise, le rendu).
- * L'issue d'un lancer n'a qu'une voix : le lancer la tait quand la clôture dit le mouvement du pot. NADJ 16 l.17
+ * L'issue d'un lancer n'a qu'une voix : le lancer la tait quand la clôture dit le mouvement du pot. NADJ 55 l.7
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -45,8 +45,8 @@ const catalogue = catalogueDeTest({
   }],
   'stakes.json': [{ id: 'taverne-partie', type: 'stakes', label: 'Partie (fixture)', cascade: 'combat', template: '{jeu} contre {adversaire}.', form: 'descripteur', source }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-    { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 16 l.9', group: 'Activités', kind: 'flag', default: true },
-    { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 16 l.9-11', group: 'Activités', kind: 'flag', default: false },
+    { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, citation: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
+    { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, citation: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
   ],
 });
 
@@ -57,11 +57,11 @@ const cur = () => get().pendingCascade!.participants[get().pendingCascade!.curso
 
 /** Une table de trois : le challenger `s0`, son compagnon `s1` en vis-à-vis, un habitué ; `s0` annonce le nombre cible 7. */
 function tableDeTrois() {
-  const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
-  const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
+  const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
+  const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
   banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
-  get().jouerALaTaverne(s0.id, { gameId: POT, opponent: { kind: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
+  get().jouerALaTaverne(s0.id, { gameId: POT, opponent: { nature: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
   const n = get().journal.length;
   get().jetRegler('cascade', 'choix', '7', cur().id);
   get().jetValider('cascade');
@@ -79,7 +79,7 @@ function lancer(n: number): EntreeDuJournal[] {
   return get().journal.slice(avant);
 }
 
-describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, C18, C18b ; NADJ 16 l.17)', () => {
+describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, C18, C18b ; NADJ 55 l.7)', () => {
   it('l’ouverture dit la mise et le pot, puis le nombre cible annoncé par le premier joueur', () => {
     const { s0, ouverture } = tableDeTrois();
     expect(ouverture).toEqual([
@@ -137,11 +137,11 @@ describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, 
     banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'tavernGames.json': [{ ...jeu, id: REPRISE, label: 'Pot à reprise (fixture)', pot: { ...jeu.pot!, rows: [
       { min: 2, max: 20, potEffectId: 'reprend-mise', mises: 1, label: 'Reprise (fixture)' },
     ] } }] }));
-    const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
-    const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
+    const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
+    const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
-    get().jouerALaTaverne(s0.id, { gameId: REPRISE, opponent: { kind: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
+    get().jouerALaTaverne(s0.id, { gameId: REPRISE, opponent: { nature: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
     get().jetRegler('cascade', 'choix', '7', cur().id);
     get().jetValider('cascade');
     const joueur = { id: s0.id, nom: 'Siège zéro' };
@@ -162,15 +162,15 @@ describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, 
   });
 });
 
-describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NADJ 16 l.17 ; #7051)', () => {
+describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NADJ 55 l.7 ; #7051)', () => {
   const jalonsDe = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
   /** Deux sièges de héros au jeu `jeu`, la bourse de chacun créditée de `bourses`, à la mise `mise`. */
   function tableDeDeux(bourses: [number, number], mise: number, jeu = POT) {
-    const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
-    const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
+    const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', camp: 'groupe' });
+    const s1 = combattantDeTest({ id: 's1', label: 'Siège un', camp: 'groupe' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, [s0, s1][i].id, { gold: 0, silver: 0, brass }); });
-    get().jouerALaTaverne(s0.id, { gameId: jeu, opponent: { kind: 'heros', id: s1.id }, stakeBrass: mise, tablePlayers: 2 });
+    get().jouerALaTaverne(s0.id, { gameId: jeu, opponent: { nature: 'heros', id: s1.id }, stakeBrass: mise, tablePlayers: 2 });
   }
 
   it('C23 — un siège insolvable à l’ouverture de la manche : plus de miseur, la partie s’arrête', () => {

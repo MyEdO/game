@@ -127,7 +127,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
       expect(res.error!.issues[0].message).toBe(`GameOp « condition » : ${messageRecurrenceHorloge('inconscient')}`);
     }
     expect(() => applyOps(
-      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
+      blessuresSurLeProfil({ id: 'c', label: 'Cobaye', camp: 'groupe', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
       { auteurId: null, idNeuf: idsDeTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
@@ -249,7 +249,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     ]);
   });
 
-  // VDM 12 l.918.
+  // VDM 78 l.133.
   it('`rollTable` à `table` ne porte pas de `die`, au type comme au schéma', () => {
     // @ts-expect-error -- `die?: never` sur la variante `table`.
     const op: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, table: { id: 'vdm-maladie-coups-de-poing-maudits' } };
@@ -327,7 +327,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur en DR sans contexte (HEPG 16 l.42 ; TNP 23 l.27)', () => {
+  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur sans contexte (HEPG 16 l.42 ; TNP 23 l.27 ; LDB 19 l.163)', () => {
     const admis = (champs: object) => parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -1, ...champs }, catalogueDuProcessus()).success;
     expect(admis({ unite: 'dr', contexte: 'incantation', domains: ['feu'] })).toBe(true);
     expect(admis({ unite: 'dr', saufContexte: 'incantation' })).toBe(true);
@@ -336,7 +336,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(admis({ unite: 'dr', contexte: 'course', domains: ['feu'] }), 'Domaines d’un autre contexte').toBe(false);
     expect(admis({ unite: 'dr', contexte: 'course', saufContexte: 'incantation' }), 'les deux contextes').toBe(false);
     expect(admis({ contexte: 'incantation', domains: ['necromancie'] }), 'Incantation en pourcentage').toBe(true);
-    expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(false);
+    expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(true);
   });
 
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {
@@ -384,7 +384,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 });
 
-describe('Une instance d’une def à Indice porte sa valeur, ou le défaut de la def (MDG 16 l.9-13 ; MyEdO/game#6968)', () => {
+describe('Une instance d’une def à Indice porte sa valeur, ou le défaut de la def (MDG 82 l.9-13 ; MyEdO/game#6968)', () => {
   const QUALITE = 'qualite-a-indice-de-fixture';
   const TRAIT = 'trait-a-indice-de-fixture';
   const TRAIT_A_DEFAUT = 'trait-a-indice-par-defaut-de-fixture';

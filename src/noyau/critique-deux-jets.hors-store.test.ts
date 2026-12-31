@@ -1,7 +1,7 @@
 /**
  * La sévérité d'une Blessure critique tirée deux fois passe par la porte de garde (`gardeDeDeuxJets`) : au choix du
  * porteur (Frappe blessante variante AA) ou de l'invocateur (Bénédiction de Sauvagerie), imposée au plus bas (Inoffensive
- * 5e), un seul jet quand les deux se cumulent. LDB 41 l.170 ; CRB 066 l.175 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ;
+ * 5e), un seul jet quand les deux se cumulent. LDB 41 l.170 ; CRB 066 l.175 ; AA 86 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ;
  * #6968 ; #6091
  *
  * Talent et qualité DÉCLARÉS par la suite ; la fidélité des entrées du catalogue se sonde au rendu.
@@ -66,11 +66,11 @@ const opsDeSauvagerie = (cat: Catalogue): GameOp[] => opsDuSort(entreeDe('spells
 /** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
 function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: Benit; lieu?: HitLocation; pb?: number }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
-  const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
+  const a = combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const c = combattantDeTest({ id: 'c', camp: 'ennemis', pos: { x: 2, y: 1 } });
   if (opts.pb !== undefined) c.wounds.current = opts.pb;
   const { invocateur = a.id, absent } = opts.benit ?? {};
-  const pretre = combattantDeTest({ id: invocateur, kind: 'heros', pos: { x: 1, y: 3 } });
+  const pretre = combattantDeTest({ id: invocateur, camp: 'groupe', pos: { x: 1, y: 3 } });
   const enJeu = invocateur === a.id || absent ? [a, c] : [a, c, pretre];
   if (opts.benit) applyOps(a, opsDeSauvagerie(cat), {
     auteurId: invocateur, idNeuf: idsDeTest, caster: pretre, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat,
@@ -80,7 +80,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
     combatants: enJeu, order: enJeu.map((x) => x.id), baseOrder: enJeu.map((x) => x.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: enJeu.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: enJeu.filter((x) => x.camp === 'groupe'), pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) }, { suite: { passe: PASSE } });
   return banc;
@@ -89,7 +89,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
 const etapes = (banc: Banc) => banc.getState().pendingCascade?.participants ?? [];
 const genres = (banc: Banc) => etapes(banc).map((e) => e.kind);
 
-describe('Sévérité au choix du porteur : une étape de garde, le meilleur par défaut (LDB 41 l.170 ; AA 13 l.57)', () => {
+describe('Sévérité au choix du porteur : une étape de garde, le meilleur par défaut (LDB 41 l.170 ; AA 86 l.57)', () => {
   it('le talent `deuxJets: [critique]` : deux jets tirés par la porte, offerts à l’attaquant, le plus haut par défaut, rien de tranché', () => {
     const banc = frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]);
     const [garde] = etapes(banc);
@@ -109,7 +109,7 @@ describe('Sévérité au choix du porteur : une étape de garde, le meilleur par
       .toEqual({ genre: DEUX_JETS, porteur: 'pretre', jets: [30, 70], defaut: '1', tranche: undefined });
   });
 
-  it('l’invocateur sorti du jeu : le béni choisit ; le talent du béni passe avant l’invocateur (AA 13 l.57)', () => {
+  it('l’invocateur sorti du jeu : le béni choisit ; le talent du béni passe avant l’invocateur (AA 86 l.57)', () => {
     expect(etapes(frapper(CAT_5E, { benit: { invocateur: 'pretre', absent: true } }, [30, 70]))[0]).toMatchObject({ kind: DEUX_JETS, actorId: 'a' });
     expect(etapes(frapper(CAT_5E, { talents: [AU_CHOIX], benit: { invocateur: 'pretre' } }, [30, 70]))[0]).toMatchObject({ kind: DEUX_JETS, actorId: 'a' });
   });
@@ -165,7 +165,7 @@ describe('Sévérité imposée au plus bas : Inoffensive sous le cœur 5e (CRB 0
   });
 });
 
-describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 06 l.556 ; LDB 41 l.170)', () => {
+describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 41 l.5 ; LDB 41 l.170)', () => {
   it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, l’étape de Blessure critique sans étape de garde', () => {
     const [garde] = etapes(frapper(CAT_AA, { talents: [AU_CHOIX] }, [30, 70]));
     const [duCoeur] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]));
@@ -175,7 +175,7 @@ describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi 
   });
 });
 
-describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du porteur (ADE II 04 l.248)', () => {
+describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du porteur (ADE II 21 l.246)', () => {
   it.each([['4e', CAT_4E, [28, 82], '1'], ['5e', CAT_5E, [28, 82], '1'], ['4e', CAT_4E, [71, 17], '0']] as const)('cœur %s : un seul dé, le plus haut par défaut', (_coeur, cat, jets, defaut) => {
     const [garde] = etapes(frapper(cat, { qualites: [INVERSIBLE] }, [jets[0], 50]));
     expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, tranche: garde.chosen })
@@ -186,7 +186,7 @@ describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du
   });
 });
 
-describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE II 04 l.147)', () => {
+describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE II 21 l.147)', () => {
   const total = (banc: Banc) => draineEtapes(banc.getState, 50).find((e) => e.kind === 'deviation')?.table?.result?.die;
   const subie = (cat: Catalogue, opts: Parameters<typeof frapper>[1]) => {
     const banc = frapper(cat, opts, [45]);
@@ -194,7 +194,7 @@ describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE
     return banc.getState().battle!.combatants.find((c) => c.id === 'c')!.critEntriesSuffered;
   };
   const rangeeDe = (cat: Catalogue, jet: number, lieu: HitLocation) => {
-    const cible = combattantDeTest({ id: 'c', kind: 'ennemi' });
+    const cible = combattantDeTest({ id: 'c', camp: 'ennemis' });
     return resolveCritique(jeuDeCritique(false, cat), cible, lieu, { forcedRoll: jet }, cat).critique.rangee.id;
   };
   it('le jet de la jambe prend 20 de plus, celui du corps rien', () => {

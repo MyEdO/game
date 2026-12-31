@@ -37,6 +37,7 @@ import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -117,7 +118,7 @@ describe('la défense dans une Compétence sociale', () => {
     expect(vif(H).influencesDeRencontre).toEqual({ charmer: 'ceRound' });
   });
 
-  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée, ses Avantages perdus une fois (LDB 14 l.219)', () => {
+  it('perdue au Charme : plus offerte, ses détournements levés chez tous, la Peur de l’Intimidation gardée, ses Avantages perdus une fois (LDB 14 l.217)', () => {
     const { H: [H], E: [E, F] } = combat([herosDeLElan()], 2);
     effrayer(E, H);
     jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(F)], 'gagne');
@@ -273,7 +274,7 @@ describe('la défense dans une Compétence sociale', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
       banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: 0, ownership: { [H.id]: 0 }, slots: [2, 0, 0, 0] } as never });
       banc.setState({ battle: { ...bataille(), turn: bataille().order.indexOf(E.id), acted: false, action: null, movementUsed: 0 } });
-      openAttackCascade(g, banc.setState, { attackerId: E.id, targetId: H.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+      openAttackCascade(g, banc.setState, { attackerId: E.id, targetId: H.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
       jouerLInfluence(g, bataille(), vif(H), 'charmer', [vif(E)], 'gagne');
       lancerLAttaque(g());
       expect([attaqueEnCours(g())?.result ?? null, g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'detourneDeLaCible' })]);

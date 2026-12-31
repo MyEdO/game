@@ -1,5 +1,5 @@
 /**
- * Magie ENVIRONNEMENTALE des *Vents de Magie* (`VDM 14`, option `magie-vdm-environnementale`) :
+ * Magie ENVIRONNEMENTALE des *Vents de Magie* (`VDM 84-93`, option `magie-vdm-environnementale`) :
  * l'état magique du LIEU (palier de Saturation + phénomènes arcaniques) modifie les Tests
  * d'Incantation / de Focalisation / de Dissipation.
  *
@@ -206,7 +206,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     expect(environmentTestDR(spell('cieux'), 'incantation', 'toujours', env, undefined, ON)).toBe(0);
   });
 
-  it('Vents distincts : la pierre qui réfracte Azyr ne donne son bonus qu’à Azyr (VDM 14 l.161)', () => {
+  it('Vents distincts : la pierre qui réfracte Azyr ne donne son bonus qu’à Azyr (VDM 86 l.46)', () => {
     const env = { phenomena: [{ id: 'pierre-gardienne-refraction', ventsDeMagie: ['cieux'] }] };
     expect(environmentTestDR(spell('cieux'), 'focalisation', 'toujours', env, undefined, ON)).toBe(1);
     // Un Domaine de Collège NON réfracté perd le bonus (la restriction mord)…
@@ -329,7 +329,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
   });
 });
 
-/** Lieux NOMMÉS du chapitre dont le RAW chiffre l'effet magique (`VDM 14` l.324 / l.353 / l.408). */
+/** Lieux NOMMÉS du chapitre dont le RAW chiffre l'effet magique (`VDM 88 l.19 / VDM 89 l.29 / VDM 91 l.27). */
 describe('sites arcaniques nommés (folios 200-204)', () => {
   it('Forge d’Henoth : +2 DR d’Incantation et −2 DR de Focalisation au Domaine du Métal SEUL', () => {
     const env = { phenomena: [{ id: 'forge-d-henoth' }] };
@@ -364,7 +364,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
-      id: 'c', label: 'Sujet', kind: 'heros',
+      id: 'c', label: 'Sujet', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 90, sociabilite: 30 },
       wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -464,7 +464,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     ...livreDe(CAT_DE_SORTS), ...LIVRE_D_INCANTATION, 'spells.json': [sortAuNi4], 'arcane-phenomena.json': TEMOIN, regles,
   });
 
-  it('option d’incantation des Vents de Magie : le NI réduit lit le lieu et la réserve (VDM 02 l.131-133)', () => {
+  it('option d’incantation des Vents de Magie : le NI réduit lit le lieu et la réserve (VDM 10 l.131-133)', () => {
     const cat = catDeSorts({ 'magie-vdm-incantation': true });
     const c = mk({ focus: { spell: sortAuNi4.id, dr: 1 } });
     expect([castingNumberOf(sortAuNi4, au('ni-allege'), [], c, cat), castingNumberOf(sortAuNi4, {}, [], c, cat)]).toEqual([1, 3]);
@@ -480,7 +480,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
   });
 
-  it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 13 l.264-266)', () => {
+  it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 103 l.3-5)', () => {
     const s = duDomaine('feu', 6);
     expect([castingNumberOf({ ...s, famille: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
   });

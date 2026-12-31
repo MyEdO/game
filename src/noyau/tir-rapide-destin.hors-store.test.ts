@@ -40,16 +40,16 @@ const tirsDe = (id: string) => toursPerdusPosesSur(g().battle!.log, id);
 /** Deux héros, E1 (Tir rapide ×2) et, sur demande, E2 (×1), arcs à Bout portant ; H1 à 0 Blessure et 1 Destin. Fin du
  *  Round 1, puis le Round 2 lancé : E1 tire le premier sur H1 (LDB 11 l.103). */
 function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): void {
-  const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant => {
+  const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
-    c.id = id; c.label = id; c.kind = kind; c.pos = pos; c.fortune = 0;
+    c.id = id; c.label = id; c.camp = camp; c.pos = pos; c.fortune = 0;
     c.wounds = blessuresDeBase(200, 200, c);
     return c;
   };
-  const H1 = mk('h1', 'heros', { x: 0, y: 0 });
-  const H2 = mk('h2', 'heros', { x: 0, y: 4 });
-  const E1 = mk('e1', 'ennemi', { x: 1, y: 0 });
-  const E2 = mk('e2', 'ennemi', { x: 1, y: 4 });
+  const H1 = mk('h1', 'groupe', { x: 0, y: 0 });
+  const H2 = mk('h2', 'groupe', { x: 0, y: 4 });
+  const E1 = mk('e1', 'ennemis', { x: 1, y: 0 });
+  const E2 = mk('e2', 'ennemis', { x: 1, y: 4 });
   E1.talents = [{ talentId: 'tir-rapide', times: 2 }];
   E2.talents = tireurs === 2 ? [{ talentId: 'tir-rapide', times: 1 }] : [];
   E1.weapons = [ARC()]; E2.weapons = [ARC()];
@@ -151,7 +151,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
 /** Le duel à deux héros, le tour à H (tenu par le joueur). */
 function duelAuTourDeH(): { H: Combatant; E: Combatant } {
   const T2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 });
-  const { H, E, poser } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'heros');
+  const { H, E, poser } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), T2] }, 'enc-mutants', 'groupe');
   poser(H, H.pos!);
   return { H, E };
 }

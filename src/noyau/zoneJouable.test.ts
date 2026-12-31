@@ -12,8 +12,7 @@ import { decalage } from './translationDeLaScene';
 import { capDeLaFormation, combatantsWithinRadius, formationDeCombat } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { addEnemyMember } from './sceneEdit/rencontres';
-import { addStation } from './sceneEdit/racine';
-import { borneALaCarte, moveSel, patchStation, placeEntity } from './sceneEdit/selection';
+import { borneALaCarte, moveSel, placeEntity } from './sceneEdit/selection';
 import { editEntry, placeEntry } from './sceneEdit/entrees';
 import { pasteEntity } from './sceneEdit/copies';
 import { validateScene } from './validateScene';
@@ -128,8 +127,8 @@ describe('zone jouable — navires et formation', () => {
     expect(poses.map((p) => p.x)).toEqual([2, 5, 6]);
   });
 
-  const coque = combattantDeTest({ id: 'coque', kind: 'pnj', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
-  const matelot = combattantDeTest({ id: 'm1', kind: 'pnj', pos: { x: 5, y: 3 }, conditions: [], weapons: [] });
+  const coque = combattantDeTest({ id: 'coque', camp: 'neutre', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
+  const matelot = combattantDeTest({ id: 'm1', camp: 'neutre', pos: { x: 5, y: 3 }, conditions: [], weapons: [] });
 
   it('une formation rigide qui sortirait de la zone est refusée entière, sans rien déplacer', () => {
     const c = { ...coque, pos: { ...coque.pos! } }, m = { ...matelot, pos: { ...matelot.pos! } };
@@ -162,8 +161,8 @@ describe('zone jouable — navires et formation', () => {
 
   it('une dispersion peut retomber hors zone, où elle ne touche personne', () => {
     const s = dehors();
-    const tireur = combattantDeTest({ id: 't', kind: 'heros', pos: { x: 2, y: 3 } });
-    const cible = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 3, y: 3 } });
+    const tireur = combattantDeTest({ id: 't', camp: 'groupe', pos: { x: 2, y: 3 } });
+    const cible = combattantDeTest({ id: 'c', camp: 'ennemis', pos: { x: 3, y: 3 } });
     const arrivees = Array.from({ length: 10 }, (_, i) => scatter(tireur.pos!, { x: 0, y: 3 }, i + 1, demiDistance(tireur.pos!, { x: 0, y: 3 }, 2), 2, s.dimensions));
     const dehorsZone = arrivees.find((p) => !dansLaZoneJouable(s, p.x, p.y));
     expect(dehorsZone).toBeDefined();
@@ -200,16 +199,15 @@ describe('zone jouable — pose de l’auteur et validation', () => {
     expect(editEntry(entree.scene, entree.id, { x: 0 }).entryPoints![entree.id]).toEqual({ x: 2, y: 5 });
   });
 
-  it('la validation refuse une entité à rôle, un point d’entrée et une ancre de bataille hors zone, pas un décor', () => {
+  it('la validation refuse une entité à rôle, un point d’entrée hors zone, pas un décor', () => {
     const s = dehors({
       entities: [{ ...decor, pos: { x: 0, y: 0 } }, { ...bavard, pos: { x: 0, y: 0 } }],
       dialogues: [{ id: 'd', nodes: [{ id: 'n', texte: 'x', choix: [] }], start: 'n' }] as unknown as Scene['dialogues'],
       entryPoints: { dedans: { x: 3, y: 3 }, quai: { x: 11, y: 7 } },
-      stations: [{ sceneId: 'ailleurs', pos: { x: 0, y: 7 } }],
     });
     const zone = validateScene([s]).filter((w) => w.message.includes('zone jouable'));
     expect(zone.map((w) => [w.level, w.scope, w.refId])).toEqual([
-      ['error', 'entity', 'pnj'], ['error', 'scene', 'quai'], ['error', 'scene', 'ailleurs'],
+      ['error', 'entity', 'pnj'], ['error', 'scene', 'quai'],
     ]);
   });
 
@@ -220,24 +218,20 @@ describe('zone jouable — pose de l’auteur et validation', () => {
     expect(zone.map((w) => [w.level, w.message.match(/\(\d+,\d+\)/g)])).toEqual([['error', ['(8,5)', '(7,6)', '(8,6)']]]);
   });
 
-  it('le départ des héros, un membre de rencontre posé à l’outil et une ancre de bataille se bornent à la zone', () => {
+  it('le départ des héros et un membre de rencontre posé à l’outil se bornent à la zone', () => {
     const s = dehors();
     const depart = placeEntity(s, HORS_PROJET, { mode: 'entite', kind: 'heroStart' }, { x: 11, y: 7 });
     expect(depart.scene.entities.find((e) => e.id === depart.id)!.pos).toEqual({ x: 7, y: 5 });
     const membre = addEnemyMember(s, HORS_PROJET, '', 'ogre', { x: 0, y: 0 });
     expect(membre.scene.entities.find((e) => e.id === membre.entityId)!.pos).toEqual({ x: 2, y: 1 });
-    const ancree = addStation(s, 'ailleurs');
-    expect(ancree.stations![0].pos).toEqual({ x: 2, y: 1 });
-    expect(patchStation(ancree, 0, { pos: { x: 11, y: 0 } }).stations![0].pos).toEqual({ x: 7, y: 1 });
   });
 
-  it('l’avertissement d’un point d’entrée ou d’une ancre hors zone mène l’auteur au fautif', () => {
-    const s = dehors({ entryPoints: { quai: { x: 11, y: 7 } }, stations: [{ sceneId: 'ailleurs', pos: { x: 0, y: 7 } }] });
+  it('l’avertissement d’un point d’entrée hors zone mène l’auteur au fautif', () => {
+    const s = dehors({ entryPoints: { quai: { x: 11, y: 7 } } });
     const ouverte = editer(ouvrirLEdition({ scenes: [s], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false }), { geste: 'outil', outil: { mode: 'zone', zone: 'room' } });
     const ws = avertissementsDeLaSession(ouverte);
     const aller = (fautif: string) => editer(ouverte, { geste: 'avertissement', rang: ws.findIndex((w) => w.message.includes(fautif) && w.message.includes('zone jouable')) });
     expect([aller('quai').sel, aller('quai').outil]).toEqual([{ type: 'entry', id: 'quai' }, { mode: 'selection' }]);
-    expect([aller('ailleurs').sel, aller('ailleurs').outil]).toEqual([null, { mode: 'selection' }]);
   });
 
   it('un départ du groupe hors zone ne porte qu’un défaut : hors de la zone jouable', () => {

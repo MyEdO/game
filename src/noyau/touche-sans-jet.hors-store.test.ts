@@ -1,7 +1,7 @@
 /**
  * Une touche sans jet propre est une attaque : elle compte ses Blessures critiques comme telle, sa victime peut les dévier,
- * et son auteur est crédité. LDB 13 l.161 ; LDB 18 l.17, l.46 ; LDB 63 l.30 ; LDB 62 l.254 ; LDB 14 l.30, l.34, l.163 ;
- * AA 07 l.25, l.36, l.42 ; AA 08 l.91-93 ; MDG 12 l.351-354, l.472 ; CRB 038 l.9 ; CRB 086 l.212
+ * et son auteur est crédité. LDB 13 l.161 ; LDB 18 l.17, l.46 ; LDB 63 l.30 ; LDB 62 l.252 ; LDB 14 l.30, l.34, l.161 ;
+ * AA 45 l.5, l.15, l.21 ; AA 49 l.15-17 ; MDG 56 l.155-158, MDG 58 l.35 ; CRB 038 l.9 ; CRB 086 l.212
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -39,20 +39,20 @@ import { PASSE } from './laissezPasser.testkit';
 const BE = 3;
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [], uid: 'arc' } as unknown as Weapon;
 const aPlat = (over: Parameters<typeof combattantDeTest>[0]): Combatant => combattantDeTest({
-  kind: 'heros', fate: 0, items: [], characteristics: { endurance: 30, force: 30 }, wounds: blessuresDeBase(40), ...over,
+  camp: 'groupe', fate: 0, items: [], characteristics: { endurance: 30, force: 30 }, wounds: blessuresDeBase(40), ...over,
 });
 
 function monter(catalogue: Catalogue, combatants: Combatant[], des = true): Banc {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: des });
   banc.setState({
-    mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), facing: {}, pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
   });
   return banc;
 }
 const relu = (b: Banc, id: string): Combatant => b.getState().battle!.combatants.find((c) => c.id === id)!;
 const critiques = (c: Combatant): number => c.criticalWounds ?? 0;
-/** Les Blessures critiques que le journal dit, triviales comprises (AA 07 l.79). */
+/** Les Blessures critiques que le journal dit, triviales comprises (AA 46 l.13). */
 const dites = (b: Banc): number => b.getState().battle!.log.filter((l) => l.entree.sorte === 'critique').length;
 const drainer = (b: Banc, voie: 'devier' | 'subir' = 'subir') => draineCascade(b.getState, 60, () => 1, (e) => (e.options?.some((o) => o.key === voie) ? voie : undefined));
 
@@ -63,8 +63,8 @@ const aire = (qualite: 'a-explosion' | 'tir-de-zone') => (b: Banc) =>
   }, () => () => [relu(b, 'v')]).lines;
 /** Chaque site rend les lignes qu'il confie à son appelant. */
 const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
-  { nom: 'Explosion (LDB 62 l.254 ; CRB 086 l.212)', jouer: aire('a-explosion') },
-  { nom: 'Tir de zone (AA 08 l.93)', jouer: aire('tir-de-zone') },
+  { nom: 'Explosion (LDB 62 l.252 ; CRB 086 l.212)', jouer: aire('a-explosion') },
+  { nom: 'Tir de zone (AA 49 l.17)', jouer: aire('tir-de-zone') },
   {
     nom: 'Oups, l’allié touché (LDB 14 l.30)',
     jouer: (b) => { applyOups(b.getState, b.setState, relu(b, 'auteur'), ARC, { id: 'allie', roll: 38, kind: 'hitAlly', label: 'Oups' }); return []; },
@@ -77,7 +77,7 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
     },
   },
   {
-    nom: 'Empoignade, Dégâts (LDB 14 l.163)',
+    nom: 'Empoignade, Dégâts (LDB 14 l.161)',
     jouer: (b) => {
       const step = { ...choiceStep({ id: 'issue', kind: 'issueDEmpoignade', label: t('fenetre.empoignade'), actorId: 'auteur', options: [{ key: 'degats', label: t('valeur.degats') }], meta: { adversaire: 'v', issue: issueDeMarge(9), jetDeForce: 30 } })!, chosen: 'degats' };
       return appliquerEnChaine(b.getState, b.setState, step, battleRng()).applique;
@@ -89,8 +89,8 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
 function jouer(f: (typeof FAMILLES)[number], catalogue: Catalogue, restantes: number, over: Parameters<typeof combattantDeTest>[0] = {}): Banc {
   const v = aPlat({ id: 'v', label: 'v', pos: { x: 11, y: 5 }, ...over });
   v.wounds.current = restantes;
-  const cibleDeLAire = aPlat({ id: 'cible', label: 'cible', kind: over.kind === 'ennemi' ? 'heros' : 'ennemi', important: true, pos: { x: 10, y: 5 } });
-  const b = monter(catalogue, [aPlat({ id: 'auteur', label: 'auteur', pos: { x: 9, y: 5 }, important: true, ...(over.kind ? { kind: over.kind } : {}) }), cibleDeLAire, v]);
+  const cibleDeLAire = aPlat({ id: 'cible', label: 'cible', camp: over.camp === 'ennemis' ? 'groupe' : 'ennemis', important: true, pos: { x: 10, y: 5 } });
+  const b = monter(catalogue, [aPlat({ id: 'auteur', label: 'auteur', pos: { x: 9, y: 5 }, important: true, ...(over.camp ? { camp: over.camp } : {}) }), cibleDeLAire, v]);
   journaliser(b.getState, b.setState, f.jouer(b));
   return b;
 }
@@ -149,7 +149,7 @@ describe('la victime tenue peut dévier (LDB 63 l.30)', () => {
   });
 
   it('un porteur que personne ne tient dévie d’office', () => {
-    const b = jouer(FAMILLES[0]!, catalogueDuBanc(), 2, { ...blinde(), kind: 'ennemi', important: true });
+    const b = jouer(FAMILLES[0]!, catalogueDuBanc(), 2, { ...blinde(), camp: 'ennemis', important: true });
     drainer(b);
     expect([critiques(relu(b, 'v')), relu(b, 'v').items![0]!.usure]).toEqual([0, { corps: 1 }]);
   });
@@ -159,23 +159,23 @@ describe('le figurant et l’auteur', () => {
   it.each(FAMILLES)('$nom : Mort subite au-delà de 0, au crédit de l’auteur (LDB 18 l.46)', (f) => {
     const cat = catalogueDuBanc();
     const perte = perteDe(f, cat);
-    const figurant = { kind: 'ennemi' as const, porteurDeFiche: FICHE_DE_TEST };
+    const figurant = { camp: 'ennemis' as const, porteurDeFiche: FICHE_DE_TEST };
     const etats = [perte, perte - 1].map((pb) => { const b = jouer(f, cat, pb, figurant); drainer(b); const v = relu(b, 'v'); return [isOutOfAction(v, cat), critiques(v), v.misHorsDeCombatPar]; });
     expect(etats).toEqual([[false, 0, 'auteur'], [true, 0, 'auteur']]);
   });
 
-  it('la touche fait perdre l’Avantage de sa victime (LDB 14 l.219)', () => {
+  it('la touche fait perdre l’Avantage de sa victime (LDB 14 l.217)', () => {
     const b = jouer(FAMILLES[0]!, catalogueDuBanc(), 30, { advantage: elanFixe(2) });
     expect(elanDe(relu(b, 'v'))).toBe(0);
   });
 
-  it('sous Aux Armes, la victime déjà à 0 subit la Critique à une nouvelle Localisation (AA 07 l.25, l.32)', () => {
+  it('sous Aux Armes, la victime déjà à 0 subit la Critique à une nouvelle Localisation (AA 45 l.5, l.11)', () => {
     const b = jouer(FAMILLES[0]!, catalogueDuBanc({ 'combat-aa-blessures': 'aa' }), 0);
     expect(drainer(b)).toContain('localisationDuCoup');
     expect(critiques(relu(b, 'v'))).toBe(1);
   });
 
-  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 12 l.351-354) : %s → %i Critique', (voie, attendu) => {
+  it.each([['subir', 1], ['devier', 0]] as const)('sans auteur (chaudière, MDG 56 l.155-158) : %s → %i Critique', (voie, attendu) => {
     const cat = catalogueDuBanc();
     const v = aPlat({ id: 'v', wounds: blessuresDeBase(40, 2), items: [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest, undefined, undefined, cat)!, equipped: true }] });
     recomputeLoadout(v, cat);
@@ -187,11 +187,11 @@ describe('le figurant et l’auteur', () => {
   });
 });
 
-describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l.91, l.95 ; MDG 12 l.472)', () => {
+describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 49 l.15, l.19 ; MDG 58 l.35)', () => {
   const TROMBLON = { ...ARC, label: 'Tromblon', uid: 'tromblon', qualities: [{ id: 'tir-de-zone', value: 3 }] } as Weapon;
   const face = (x: number, regles: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => {
     const tireur = aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [TROMBLON] });
-    return monter(catalogueDuBanc(regles), [tireur, aPlat({ id: 'v', kind: 'ennemi', important: true, pos: { x, y: 5 } })]);
+    return monter(catalogueDuBanc(regles), [tireur, aPlat({ id: 'v', camp: 'ennemis', important: true, pos: { x, y: 5 } })]);
   };
   it.each([[6, 9], [12, 6], [80, 3]] as const)('cible en x = %i : Dégâts d’arme %i, à l’aperçu comme à l’arme tirée', (x, attendu) => {
     const b = face(x);
@@ -218,8 +218,8 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
   const bordee = (x: number, weapon: Weapon, cible: Parameters<typeof combattantDeTest>[0] = {}): { b: Banc; perdues: number[] } => {
     const b = monter(catalogueDuBanc(), [
       aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [weapon] }),
-      aPlat({ id: 'v', kind: 'ennemi', important: true, pos: { x, y: 5 }, ...cible }),
-      aPlat({ id: 'w', kind: 'ennemi', important: true, pos: { x, y: 6 } }),
+      aPlat({ id: 'v', camp: 'ennemis', important: true, pos: { x, y: 5 }, ...cible }),
+      aPlat({ id: 'w', camp: 'ennemis', important: true, pos: { x, y: 6 } }),
     ]);
     const avant = ['v', 'w'].map((id) => relu(b, id).wounds.current);
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, ...JET }] });
@@ -230,7 +230,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
     expect(bordee(x, { ...TROMBLON, range }).perdues).toEqual(attendu);
   });
 
-  it.each(['a-explosion', 'tir-de-zone'])('%s : l’aire frappe quand le coup met sa cible hors de combat (LDB 62 l.254 ; AA 08 l.93)', (id) => {
+  it.each(['a-explosion', 'tir-de-zone'])('%s : l’aire frappe quand le coup met sa cible hors de combat (LDB 62 l.252 ; AA 49 l.17)', (id) => {
     const { b, perdues } = bordee(12, { ...TROMBLON, qualities: [{ id, value: 3 }] } as Weapon, { porteurDeFiche: FICHE_DE_TEST, important: undefined, wounds: blessuresDeBase(1) });
     expect(isOutOfAction(relu(b, 'v'), b.getState().catalogue), 'chemin : la cible tombe').toBe(true);
     expect(perdues).toEqual([1, 5]);
@@ -254,7 +254,7 @@ describe('la touche secondaire fait perdre au moins une Blessure, comme la prima
   const BOMBE = { ...ARC, qualities: [{ id: 'a-explosion', value: 4 }] } as Weapon;
   it.each([
     ['un Personnage', {}, BOMBE, 1],
-    ['une coque (MDG 13 l.603)', { bodyShape: 'vehicule', creatureId: 'coracle' }, BOMBE, 0],
+    ['une coque (MDG 68 l.41)', { bodyShape: 'vehicule', creatureId: 'coracle' }, BOMBE, 0],
     ['une arme sans Dégâts (LDB 62 l.76)', {}, { ...BOMBE, damage: { aucun: true } } as Weapon, 0],
   ] as const)('%s', (_n, victime, arme, attendu) => {
     expect(perte(victime, arme)).toBe(attendu);

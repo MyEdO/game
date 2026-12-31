@@ -7,6 +7,7 @@ import type { CombattantProjete } from '../../src/hote/projection';
 import { mouvementReduit, type Dessin } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
 import { leLongDeLArme, tenir } from './figurants';
+import { gisant, poseGisante, seCouche } from './pionCouche';
 import { PIED_DU_PION as PIED, type placeDuPion, type SolDuCombat } from './plateau';
 
 /** L'élan d'une fente, à rebours du coup, avant sa détente vers le contact, et son retour en garde après lui. */
@@ -32,24 +33,6 @@ export function animer(el: HTMLElement, classe: 'tire' | 'frappe' | 'esquive') {
   el.classList.add(classe);
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
-
-/** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
- *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
-const GISANT = { angle: 84, recul: 28, levee: 6 };
-/** La pose couchée d'une figure tournée vers `sens` (1 : vers la droite), sa transformation CSS. */
-const poseGisante = (sens: number) => `translate(${-sens * GISANT.recul}px, ${-GISANT.levee}px) rotate(${sens * GISANT.angle}deg)`;
-/** Le point `[x, y]` d'une figure (repère de son pied) une fois couchée vers `sens` (`poseGisante`). */
-export const coucher = ([x, y]: Point, sens: number): Point => {
-  const a = (sens * GISANT.angle * Math.PI) / 180;
-  return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
-};
-
-/** Le pion gît-il, éteint : resté dans la rencontre (pas `sorti`), il est hors de combat (`horsDAction`). */
-export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDAction;
-
-/** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
- *  son porteur (`MarqueDEtat.couche`) ? */
-export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
 
 /** La part de sa hauteur que doit couvrir qui cache un autre. */
 const CACHE = 0.42;
@@ -97,7 +80,7 @@ export function poserLEtat(el: HTMLElement, c: CombattantProjete, pas: Pick<Pas,
   const couche = seCouche(c, pas.marques[c.id]);
   el.classList.toggle('gisant', gisant(c));
   el.classList.toggle('couche', couche);
-  el.style.setProperty('--gisant', poseGisante(c.camp === 'heros' ? 1 : -1));
+  el.style.setProperty('--gisant', poseGisante(c.camp === 'groupe' ? 1 : -1));
   tenir(el, couche, vitesse);
   el.classList.toggle('sorti', c.sorti);
   el.classList.toggle('sans-blessures', c.pb[1] === 0 || (pas.terrain.parLeMonde.includes(c.id) && c.pb[0] === c.pb[1]));

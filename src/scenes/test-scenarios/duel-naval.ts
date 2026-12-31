@@ -6,13 +6,13 @@ import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-// Banc du MODÈLE DEUX-ÉCHELLES couche MER (MDG 13-14, plan combat-naval-modele §1bis) : DEUX jetons-coques sur
-// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 12 l.403 → 15 cases à 10 m/case), l'équipage ABSTRAIT
+// Banc du MODÈLE DEUX-ÉCHELLES couche MER (MDG 59-77, plan combat-naval-modele §1bis) : DEUX jetons-coques sur
+// l'eau ouverte à ~150 m (portée LONGUE du canon, MDG 57 l.37 → 15 cases à 10 m/case), l'équipage ABSTRAIT
 // (passager, hors ordre ET hors rendu — il s'exprime par les Tests d'équipage). Le joueur joue LE TOUR DU NAVIRE ;
 // la coque adverse est pilotée par l'IA de coque (`runShipAI` : manœuvre pour aligner sa bordée, puis feu). L'approche
 // se JOUE sur plusieurs Rounds (M du navire en Distance-points/Round, 1 point = 1 case à cette échelle).
 
-/** Poste d'artillerie ARMÉ (coffre à boulets, MDG 12 l.412-426). L'équipage abstrait le sert d'office à la Mer. */
+/** Poste d'artillerie ARMÉ (coffre à boulets, MDG 57 l.45-59). L'équipage abstrait le sert d'office à la Mer. */
 function canon(side: 'tribord' | 'babord' | 'proue' | 'poupe'): AuthoredShipPoste {
   return { engin: { id: 'canon-moyen' }, side, munitions: { 'boulet-et-poudre': 12, 'mitraille-et-poudre': 4 }, selectedAmmo: { id: 'boulet-et-poudre' } };
 }
@@ -33,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   desc: 'Duel de deux coques en mer ouverte (échelle MER 10 m/case).',
   size: [24, 14],
   terrain: 'eau',
-  metresPerTile: 10, // MDG 13 l.361 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15 cases
+  metresPerTile: 10, // MDG 65 l.11 : 1 point de Distance = 10 m → 1 case ; portées 50/75/150 m = 5/7,5/15 cases
   heroStart: [2, 7],
   startMessage:
     { texte: 'Barre à toi ! Tu tiens la barre du navire — manœuvre, puis ordonne la bordée. Ton équipage sert les canons et la ' +
@@ -57,12 +57,12 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       // Reddition à mi-coque (woundsThreshold sur la COQUE ennemie) : la victoire = la reddition, pas le naufrage.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue-duel' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: { id: 'grimm-duel' }, side: 'allie' },
-        { entityId: { id: 'grimm-helm' }, side: 'allie' },
-        { entityId: { id: 'grimm-gun' }, side: 'allie' },
-        { entityId: { id: 'cogue-duel' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
-        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
+        { entityId: { id: 'grimm-duel' }, camp: 'groupe' },
+        { entityId: { id: 'grimm-helm' }, camp: 'groupe' },
+        { entityId: { id: 'grimm-gun' }, camp: 'groupe' },
+        { entityId: { id: 'cogue-duel' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-helm' }, camp: 'ennemis' },
+        { entityId: { id: 'cogue-gun' }, camp: 'ennemis' },
       ],
     },
   ],
@@ -75,7 +75,7 @@ export const scenario: TestScenario = {
   icon: 'scenario/naval',
   title: 'Duel naval (échelle Mer)',
   tests:
-    // MDG 13 ; MDG 14
+    // MDG 59-70 ; MDG 14
     'Modèle DEUX-ÉCHELLES couche MER : 2 jetons-coques sur l’eau à ~150 m, équipage ABSTRAIT ' +
     '(passager, hors ordre/rendu), le joueur joue LE TOUR DU NAVIRE (Manœuvrer / Bordée), l’IA de coque adverse ' +
     'manœuvre pour aligner sa bordée puis fait feu. Reddition à mi-coque. Le combat naval person-scale (abordage) ' +

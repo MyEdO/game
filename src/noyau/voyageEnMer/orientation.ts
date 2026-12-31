@@ -25,7 +25,7 @@ import { garanti } from '../../lib/garanti';
 import { buildVoyageCrewStep, titulairesDuTest, etapeDEquipageOuDuMonde } from './equipage';
 import { patchSea } from './journal';
 
-/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 13 l.332-350 */
+/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 64 l.29-47 */
 export function signalDuPortDArrivee(get: Get): SignalDuPort | undefined {
   const plan = get().travelPlan;
   const worldMap = get().worldMap as WorldMap | undefined;
@@ -45,14 +45,14 @@ export function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<Map
   const coques = membres.filter(({ entite }) => estUneCoqueNavale(entite, catalogue));
   const designees = membres.filter(({ membre }) => membre.navireDeCampagne);
   const designee = designees.length === 1 ? designees[0] : undefined;
-  const campagne = designee?.membre.side === 'allie'
+  const campagne = designee?.membre.camp === 'groupe'
     && estUneCoqueNavale(designee.entite, catalogue)
     && estLeNavireDeCampagne(travelPlan?.vehicle, vessel)
     && uidDeCampagnePourLaCoque(designee.entite.vehicule?.id, vessel) !== undefined
     ? designee : undefined;
-  const bord = campagne ?? coques.find(({ membre }) => membre.side === 'allie');
+  const bord = campagne ?? coques.find(({ membre }) => membre.camp === 'groupe');
   if (!bord) return undefined;
-  const hostiles = coques.filter(({ membre }) => membre.side !== 'allie');
+  const hostiles = coques.filter(({ membre }) => membre.camp !== 'groupe');
   if (!hostiles.length) return undefined;
   const corps = (e: SceneEntity) => ({ pos: e.pos, footprint: coteDeLEmpreinte(e, catalogue) });
   return Math.min(...hostiles.map(({ entite }) => distanceAuSol(scene, corps(bord.entite), corps(entite), catalogue))) * sceneMetresPerTile(scene);
@@ -60,12 +60,12 @@ export function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<Map
 
 export const METRES_PAR_MILLE_MARIN = 1852;
 
-/** L'Orientation du jour. MDG 13 l.308-310 ; MDG 15 l.289 */
+/** L'Orientation du jour. MDG 64 l.5-7 ; MDG 80 l.27 */
 export function etapesDOrientation(get: Get): BuiltCascadeStep[] {
   const carte = { id: 'carte-marine' } as const;
   const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
   const etape = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.308-310
+    distanceVueM: Number.POSITIVE_INFINITY, // MDG 64 l.5-7
     ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
   });
   return etape ? [etape] : [];

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
+import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
@@ -16,7 +17,7 @@ const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
-/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 05 l.490) : Perspicace, la Sociabilité reste nue. */
+/** Humains (Reiklander), « Affable *ou* Perspicace » (LDB 06 l.174) : Perspicace, la Sociabilité reste nue. */
 const PERSPICACE = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
 
 describe('Test de Sociabilité vs groupe haï (dialogue) — malus psy appliqué (LDB 21, P3)', () => {
@@ -41,6 +42,22 @@ describe('Test de Sociabilité vs groupe haï (dialogue) — malus psy appliqué
     expect(pt.skillValue).toBe(30); // 50 − 20 (Animosité)
     expect(pt.target).toBe(30); // Intermédiaire +0
     expect(malusPsyDe(pt)).toBe(-20);
+  });
+
+  it('dans un dialogue, sans Groupe déclaré, le PJ hostile au Groupe du PNJ le lit sur sa fiche', () => {
+    const face = (groupe: string) => {
+      const scene = emptyScene('scene-du-pnj', 4, 4);
+      scene.entities.push({ id: 'pnj', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'humain' }, statblock: { type: 'statblock', label: 'Pnj', char: {}, groupes: [groupe] } } as never);
+      banc.setState({
+        party: [hero('Gotrek', 50, [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }])], scene,
+        dialogue: { nodeId: 'n', session: 1, speakerId: 'pnj', dialogue: { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] } as never },
+      });
+      runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' }, difficulty: 'intermediaire' }, EMPTY_FLOW, EMPTY_FLOW));
+      return malusPsyDe(testOuvert(banc.getState())!);
+    };
+    expect(face('elfe'), 'LDB 21 l.19').toBe(-20);
+    banc = ouvrirLeBanc({ catalogue: cat });
+    expect(face('noble')).toBe(0);
   });
 
   it('choisit le meilleur PJ EFFECTIF (malus intégré au choix)', () => {

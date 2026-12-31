@@ -34,7 +34,7 @@
   ],
   "circonstances": [
     {
-      "fait": {
+      "constatDuBord": {
         "vivreSeul": {
           "id": "nourriture-courses-journee"
         }
@@ -44,7 +44,7 @@
       }
     },
     {
-      "fait": {
+      "constatDuBord": {
         "vivreSeul": {
           "id": "ration-biscuits-de-mer"
         }
@@ -54,37 +54,37 @@
       }
     },
     {
-      "fait": "maladie",
+      "constatDuBord": "maladie",
       "facteur": {
         "id": "maladie-fait-rage"
       }
     },
     {
-      "fait": "manqueDeBras",
+      "constatDuBord": "manqueDeBras",
       "facteur": {
         "id": "manque-de-bras"
       }
     },
     {
-      "fait": "disette",
+      "constatDuBord": "disette",
       "facteur": {
         "id": "nourriture-insuffisante"
       }
     },
     {
-      "fait": "famine",
+      "constatDuBord": "famine",
       "facteur": {
         "id": "famine"
       }
     },
     {
-      "fait": "relacheAccordee",
+      "constatDuBord": "relacheAccordee",
       "facteur": {
         "id": "relache-a-terre-accordee"
       }
     },
     {
-      "fait": "relacheRefusee",
+      "constatDuBord": "relacheRefusee",
       "facteur": {
         "id": "relache-a-terre-refusee"
       }
@@ -122,10 +122,10 @@
       }
     ]
   },
-  "maison": "Le livre ne chiffre que l’effet de Moral d’une paie (MDG 14 l.151-177) : son coût, en multiple de la solde régulière, est une valeur maison. Il ne dit pas si « Moins d'un officier pour 30 » et « pour 50 membres d'équipage » (l.169, l.178) s’ajoutent : le second remplace le premier. Il ne dit pas non plus où finit une ration insuffisante (l.171) et où commence la famine (l.179) : c’est la famine quand l’équipage n’a rien mangé du jour.",
+  "maison": "Le livre ne chiffre que l’effet de Moral d’une paie (MDG 74 l.21-47) : son coût, en multiple de la solde régulière, est une valeur maison. Il ne dit pas si « Moins d'un officier pour 30 » et « pour 50 membres d'équipage » (l.39, l.48) s’ajoutent : le second remplace le premier. Il ne dit pas non plus où finit une ration insuffisante (l.41) et où commence la famine (l.49) : c’est la famine quand l’équipage n’a rien mangé du jour.",
   "source": {
     "book": "mer-des-griffes",
     "page": 124,
-    "note": "MDG 14 l.147-179, « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL"
+    "note": "MDG 74 l.17-49, « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL"
   }
 }

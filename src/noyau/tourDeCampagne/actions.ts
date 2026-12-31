@@ -51,7 +51,7 @@ import {
   hommesParCamp,
   ouvrirLeRound,
   suivreLIssue,
-  ISSUE_DE_LA_BATAILLE,
+  ISSUES_DE_LA_BATAILLE,
   REGLE_DE_L_ESCARMOUCHE,
   cloreApresLesRixes,
   reprendreApresLeLieu,
@@ -125,7 +125,7 @@ export const TABLES = {
      *  (`mightReduction`), de la Puissance de son Test (`base`), et ses hommes avec elle (`subirLesPertes`).
      *  Où les deux camps gardent de la Puissance et des hommes, le Round suivant
      *  (`ouvrirLeRound`), jusqu'au dernier (`roundsDeLaRencontre`) ; sinon la Puissance restante la plus haute l'emporte
-     *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
+     *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 29 l.11, l.15 ; MyEdO/game#7010 ; MyEdO/game#7672 */
     escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
       const round = garanti(step.meta?.roundDeBataille, step.id, 'Round de l’escarmouche');
@@ -142,7 +142,7 @@ export const TABLES = {
       if (round < roundsDeLaRencontre(get(), rencontre) && allie > 0 && ennemi > 0 && hommesParCamp(get(), rencontre).every((n) => n > 0)) {
         journaliserLesMorts(get, avant.morts);
         ouvrirLeRound(get, set, rencontre, round + 1, [allie, ennemi]);
-      } else suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
+      } else suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
       return applique;
     },
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
@@ -186,7 +186,7 @@ export const TABLES = {
       denouerLeCroisement(get, set, lieu, choisis, step.meta?.allies);
       return undefined;
     },
-    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 27 l.42 ; MyEdO/game#7672 */
     solde: (get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step)),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
@@ -269,13 +269,13 @@ export const TABLES = {
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** L'issue de la bataille où le groupe a joué la première rencontre en attente (`ouvrirLaBataille`) : le groupe
      *  rendu à sa scène, les pertes de chaque camp (`subirLesPertes`), puis la suite de son issue (`suivreLIssue`) — verbe de
-     *  CLÔTURE (#1508). ADE II 08 l.124 ; MyEdO/game#7672 */
+     *  CLÔTURE (#1508). ADE II 29 l.15 ; MyEdO/game#7672 */
     suivreLaBataille: (get, set, { issue, puissances, generalAbattu, aTenu, retour, morts, valeurs, debout, idsDebout, chefs }) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
       if ('visite' in rencontre) return;
       if (retour !== undefined) get().quitterLaScene(retour);
       subirLesPertes(get, set, rencontre, [{ ...puissances.allie, detruit: aTenu }, puissances.ennemi], generalAbattu ? chefAdverse(get(), rencontre)?.heros : undefined);
-      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs, debout, idsDebout, chefs }, []);
+      suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs, debout, idsDebout, chefs }, []);
     },
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence
      *  attend, elle s'y confie, comme `reprendreLeTour`. MyEdO/game#7127 */

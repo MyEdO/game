@@ -42,28 +42,13 @@ export const bouclierUtilisable = (c: Pick<Combatant, 'weapons' | 'items' | 'bou
   return sangle && !bouclierQuiAFrappe(c, sangle) ? sangle : undefined;
 };
 
-/** Libellé AUTO d'un set d'armes, DÉRIVÉ de son CONTENU (façon Dragon Age / Pillars) : nom de l'arme
- *  `main` (+ « + » nom de l'`secondaire` quand il y en a une), ou « Mains nues » si le set est vide. Les noms sont
- *  lus dans l'inventaire du combattant (`c.items`). Remplace l'affichage du champ `name` (« Set I/II »). PUR. */
-export function loadoutLabel(lo: WeaponLoadout, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string {
-  const items = c.items ?? [];
-  const nameOf = (uid?: string) => {
-    const it = uid ? items.find((i) => i.uid === uid) : undefined;
-    return it ? itemLabel(it, cat) : undefined;
-  };
-  const main = nameOf(lo.main);
-  const off = nameOf(lo.secondaire);
-  if (main && off) return `${main} + ${off}`;
-  return main ?? off ?? 'Mains nues';
-}
-
 /** Loadout actif d'un combattant, ou null si le combattant n'a aucun set (cas traité par ensureDefaultLoadout dans recomputeLoadout). */
 export function activeLoadout(c: Combatant): WeaponLoadout | null {
   if (!c.loadouts?.length) return null;
   return c.loadouts.find((l) => l.id === c.activeLoadoutId) ?? c.loadouts[0];
 }
 
-/** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 8 l.233 : « Toutes les machines de guerre...
+/** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 29 l.124 : « Toutes les machines de guerre...
  *  utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui utilise Force ») — la SEULE
  *  arme de MÊLÉE du Groupe `machine-de-guerre` est le bélier : aucun id en dur, dérivé du Groupe + du type
  *  (comme le décompte d'équipage dérive du Groupe). Lu par `combatValue` (`Weapon.resolveChar`). */
@@ -71,7 +56,7 @@ function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 
   return it.weaponGroup === 'machine-de-guerre' && it.kind === 'melee' ? 'force' : undefined;
 }
 
-/** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, capacité `posteServi` ; Groupe d'engins de siège) :
+/** Machine de guerre nécessitant une ÉQUIPE (ADE II 29 l.124, capacité `posteServi` ; Groupe d'engins de siège) :
  *  n'occupe aucun slot de set (`objetDeSlot`) ; elle se sert en poste (`mannedPosteWeapon`/`serveAtPoste`). */
 export function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>, cat: Catalogue): boolean {
   return groupeDeSiege(it.subType, cat) || !!qualiteACapacite(it, 'posteServi', cat);
@@ -84,7 +69,7 @@ export function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualitie
  * `buildWeapon` couvre le profil complet (identité, Portée `{bf}`, effets à la touche, portée minimale, Taille
  * prévue) puis replie les altérations PORTÉES PAR L'OBJET (`applyEnchants`) → l'arme rendue est déjà
  * Magique/+Dégâts/onHit, visible partout ET appliquée à la résolution.
- * `hand` = main qui la tient (absent hors loadout) ; `ctx.mounted` alimente `weaponHands` (LDB 62 l.142-143).
+ * `hand` = main qui la tient (absent hors loadout) ; `ctx.mounted` alimente `weaponHands` (LDB 62 l.140-141).
  * Les VETOS de port restent chez l'appelant : arme détruite et machine à Équipe (`objetDeSlot`),
  * amputation (`recomputeLoadout`, `mannedPosteWeapon`).
  */
@@ -110,7 +95,7 @@ function projeterLArmeDeLObjet(
   const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
-    label: itemLabel(it, cat), ...(it.nomTu === undefined ? {} : { nomTu: it.nomTu }), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
+    label: itemLabel(it, cat), nomTu: it.nomTu, trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
     // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },
@@ -122,7 +107,7 @@ function projeterLArmeDeLObjet(
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }
 
-/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.261 */
 export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<Main, boolean> {
   // En cas de perte localisée, l'autre emplacement garde sa main réelle. CRB 038 l.260+280
   const main = partieDuBrasInutilisable(c, 'main');
@@ -133,7 +118,7 @@ export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
-/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
+/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.261 */
 export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return casesDeMain(c, cat).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
 }

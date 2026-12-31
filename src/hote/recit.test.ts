@@ -29,9 +29,9 @@ const SEQUELLES: Trauma[] = [
   { uid: 't-neuve', traumaId: 'main-bras-ampute', label: fixtureText('Main/bras amputé'), location: 'brasD' },
   { uid: 't-du-critique', label: fixtureText('Nez cassé'), location: 'tete' },
 ];
-const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, kind: 'heros', ...over });
-const vaincu = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi', dead: true });
-const debout = (id: string, label: string) => combattantDeTest({ id, label, kind: 'ennemi' });
+const membre = (id: string, over: SurchargeDeCombattant = {}) => combattantDeTest({ id, label: id, camp: 'groupe', ...over });
+const vaincu = (id: string, label: string) => combattantDeTest({ id, label, camp: 'ennemis', dead: true });
+const debout = (id: string, label: string) => combattantDeTest({ id, label, camp: 'ennemis' });
 
 /** La fin du combat du `groupe`, ses combattants en bataille `enBataille` (le groupe tel qu'il finit, puis ses
  *  adversaires), jouée par `checkBattleOver` sur le banc rendu ; `victoire` repose ce que la victoire rapporte. */
@@ -62,7 +62,7 @@ const OBJETS = [
 const textes = (zone: Element[]) => zone.map((e) => (e.type === 'ligne' ? e.texte : e.type === 'entite' ? [e.nom, e.elements.map((x) => (x.type === 'ligne' ? [x.texte, x.ton] : x.type))] : e.type === 'bouton' ? e.libelle : e.type));
 const titreDe = (r: ZonesDuRecit) => r['recit.titre'].map((e) => [e.nom, e.ton, textes(e.elements)]);
 
-describe('recitDeLaFenetre : le duel au premier sang (NADJ 06 l.175-177)', () => {
+describe('recitDeLaFenetre : le duel au premier sang (NADJ 21 l.125-127)', () => {
   it.each([['orc', 'Orc', 'Victoire'], ['kurt', 'kurt', 'Défaite']])('%s saigne : la bannière le dit', (saigne, nom, titre) => {
     const kurt = membre('kurt');
     const touche = (c: Combatant): Combatant => (c.id === saigne ? { ...c, outOfRencontre: true, exitReason: 'firstBlood' } : c);
@@ -208,7 +208,7 @@ describe('recitDeLaFenetre : la défaite', () => {
 });
 
 describe('recitDeLIssue : l’issue figée', () => {
-  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [], faits: [] });
+  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, issues: null, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [], faits: [] });
   it.each([
     ['victoire', 'Victoire', 'reussite', 'La route est libre.'],
     ['defaite', 'Défaite', 'echec', null],

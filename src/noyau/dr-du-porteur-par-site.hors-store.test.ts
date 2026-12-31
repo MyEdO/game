@@ -56,11 +56,11 @@ const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 
 const SEQUELLE: Partial<Combatant> = { traumas: [{ uid: 't', label: fixtureText('Déchirure'), kind: 'dechirure', severity: 'majeur', location: 'jambeG', crb: true, recoveryDays: 30, recoveryTotal: 30 }] as never };
 
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', pos: { x: 1, y: 1 }, weapons: [ARME], fate: 3, fortune: 3, resilience: 3, wounds: blessuresDeBase(80),
+  id: 'h', label: 'H', camp: 'groupe', pos: { x: 1, y: 1 }, weapons: [ARME], fate: 3, fortune: 3, resilience: 3, wounds: blessuresDeBase(80),
   characteristics: { 'capacite-de-combat': 45, agilite: 45, initiative: 45, intelligence: 45, sociabilite: 45 }, ...over,
 });
 const ennemi = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'e', label: 'E', kind: 'ennemi', pos: { x: 2, y: 1 }, weapons: [ARME], characteristics: { 'capacite-de-combat': 45 }, wounds: blessuresDeBase(80), ...over,
+  id: 'e', label: 'E', camp: 'ennemis', pos: { x: 2, y: 1 }, weapons: [ARME], characteristics: { 'capacite-de-combat': 45 }, wounds: blessuresDeBase(80), ...over,
 });
 function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
@@ -207,7 +207,7 @@ describe('au cœur 4e, la Désorientation d’une Esquive (Lustria 79 l.140)', (
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const talent = (id: string, matches: NonNullable<Talent['test']>['matches']): Talent => ({ id, type: 'talents', label: id, source: { book: 'livre-de-base', page: 1 }, max: 3, test: { matches } });
-/** Des Talents dont le texte imprime le DR par Niveau, donc sous les deux cœurs. LDB 10 l.19 ; CRB 021 l.5 ; MDG 09 l.54 */
+/** Des Talents dont le texte imprime le DR par Niveau, donc sous les deux cœurs. LDB 10 l.19 ; CRB 021 l.5 ; MDG 39 l.54 */
 const TALENTS = [
   talent('engage', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' }, donne: 'drParNiveau' }]),
   talent('d-equipage', [{ skill: { id: 'commandement' }, contexte: 'equipage', donne: 'drParNiveau' }]),
@@ -362,7 +362,7 @@ describe('un PNJ soigneur jette sous les DR de sa fiche de scène (LDB 10 l.19 ;
   });
 });
 
-describe.each(['4e', '5e'] as const)('au cœur %s, l’armure d’un lanceur ne pèse sur sa magie que par le DR de ses PA (LDB 46 l.150 ; CRB 070 l.143)', (coeur) => {
+describe.each(['4e', '5e'] as const)('au cœur %s, l’armure d’un lanceur ne pèse sur sa magie que par le DR de ses PA (LDB 46 l.153 ; CRB 070 l.143)', (coeur) => {
   it('le port d’une armure de plates ne touche ni la valeur de Langue (Magick) ni celle de Focalisation', () => {
     const cat = JEU[coeur];
     const mage = (ids: string[]) => heros({

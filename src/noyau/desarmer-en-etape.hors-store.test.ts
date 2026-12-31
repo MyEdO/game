@@ -1,7 +1,7 @@
 /**
- * Désarmer du LDB, étape de la cascade (LDB 10 l.306) : le Test opposé de Corps à corps du meneur contre le Corps à corps
+ * Désarmer du LDB, étape de la cascade (LDB 10 l.304) : le Test opposé de Corps à corps du meneur contre le Corps à corps
  * de l'adversaire, figé à l'ouverture, que le meneur doit remporter (LDB 12 l.160) ; l'élan du vainqueur et du vaincu
- * (LDB 14 l.208, l.219), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
+ * (LDB 14 l.206, l.217), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
  * fixtures du catalogue.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -75,7 +75,7 @@ const CARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 40, force: 40, endur
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
   }) as Combatant;
 }
@@ -95,7 +95,7 @@ function duel(opts: { niveaux?: number; mainsPleines?: boolean; e?: Partial<Comb
   const cat = opts.cat ?? CAT;
   if (cat !== CAT) banc = ouvrirLeBanc({ catalogue: cat });
   const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: opts.niveaux === 0 ? [] : [{ talentId: TALENT, times: opts.niveaux ?? 1 }] as Combatant['talents'], ...opts.h });
-  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
+  const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 }, ...opts.e });
   Object.assign(H, { items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h' });
   if (opts.mainsPleines) armer(H, cat, true);
   const lame = armer(E, cat);
@@ -141,7 +141,7 @@ function desarmer(adverse: number, meneur: number, choix: (e: CascadeStep) => st
   return draineCascade(banc.getState, 30, poser, choix);
 }
 
-describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
+describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
   describe('l’offre', () => {
     it('s’offre au porteur du Talent contre un adversaire Engagé armé de même Taille', () => {
       duel();
@@ -149,7 +149,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
 
     it.each<[string, Partial<Combatant>]>([
-      ['allié', { kind: 'heros' }],
+      ['allié', { camp: 'groupe' }],
       ['plus grand', { size: 'grande' }],
       ['sans arme', { weapons: [], items: [], loadouts: [] }],
     ])('contre un adversaire %s, l’offre se ferme', (_nom, e) => {
@@ -167,15 +167,15 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     });
 
     /** La mécanique est celle de l'appelant, sous un même catalogue au cœur 4e : l'action perd toute arme tenue
-     *  (LDB 10 l.308), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
+     *  (LDB 10 l.306), le mode de touche seulement celle de la parade ou de la main (CRB 021 l.195). */
     it('une arme en main secondaire seule se perd à l’action, et au mode de touche seulement sur sa parade', () => {
       const uid = duel();
       const e = vif('e');
       Object.assign(e.loadouts![0], { main: undefined, secondaire: uid });
       recomputeLoadout(e, CAT);
       expect(armeADesarmer(e, trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
-      expect(armeDeLaParadeOuDeLaMain(e, undefined, trappingDuCatalogue(CAT))).toBeUndefined();
-      expect(armeDeLaParadeOuDeLaMain(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT))?.uid).toBe(uid);
+      expect(armeDeLaParadeOuDeLaMain(e, undefined, trappingDuCatalogue(CAT), CAT)).toBeUndefined();
+      expect(armeDeLaParadeOuDeLaMain(e, e.weapons.find((w) => w.uid === uid), trappingDuCatalogue(CAT), CAT)?.uid).toBe(uid);
       expect(offre()?.gate).toEqual({ ok: true });
     });
 
@@ -202,7 +202,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
   describe('l’arme fixée à la main par la fiche d’un objet du narratif (#6720)', () => {
     const GANTELET = 'gantelet-du-narratif';
     /** `e` tient sa lame sous la fiche d'un objet du narratif fixé à la main, sans objet possédé : seule cette fiche,
-     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 02 l.735 */
+     *  résolue par `objetDuNarratif`, dit que l'arme ne tombe pas. ADE II 12 l.93 */
     function fixerParLeNarratif(): string {
       const uid = duel();
       const lame = garanti(entreeDe('trappings', LAME, CAT), LAME, 'lame de la fixture');
@@ -263,14 +263,14 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([1, 0, true]);
     });
 
-    it('aux mêmes dés, deux Avantages donnent au défenseur 2 DR contre 1 et il conserve sa lame (LDB 14 l.215)', () => {
+    it('aux mêmes dés, deux Avantages donnent au défenseur 2 DR contre 1 et il conserve sa lame (LDB 14 l.213)', () => {
       const lame = duel({ e: { advantage: elanFixe(2) } });
       expect(desarmer(30, 50)).toEqual(['desarmer']);
       expect([tient('e', lame), auSol()]).toEqual([true, []]);
       expect([elanDe(vif('h')), elanDe(vif('e')), banc.getState().battle!.acted]).toEqual([0, 3, true]);
     });
 
-    it('avec 3 DR contre 2, le héros fait perdre au défenseur sa lame et ses deux Avantages (LDB 14 l.219)', () => {
+    it('avec 3 DR contre 2, le héros fait perdre au défenseur sa lame et ses deux Avantages (LDB 14 l.217)', () => {
       const lame = duel({ e: { advantage: elanFixe(2) } });
       expect(desarmer(30, 30)).toEqual(['desarmer', 'dispersionDe', 'dispersionDe']);
       expect([tient('e', lame), elanDe(vif('h')), elanDe(vif('e'))]).toEqual([false, 1, 0]);
@@ -327,7 +327,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
 
   it('l’IA désarme par le verbe du joueur, l’arme au plus loin, dans la direction qui l’éloigne du porteur', () => {
     const H = combattant({ id: 'h', pos: { x: 3, y: 2 }, characteristics: { ...CARS, 'capacite-de-combat': 30 } });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, talents: [{ talentId: TALENT, times: 1 }] as Combatant['talents'], characteristics: { ...CARS, 'capacite-de-combat': 70, force: 10 } });
     const lame = armer(H, CAT);
     armer(E, CAT);
     engage(E, H);
@@ -365,7 +365,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     } finally { resetCadence(); }
   });
 
-  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 09 l.232, l.236)', () => {
+  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.304 ; MDG 41 l.81, l.85)', () => {
     const dr = (opts: Parameters<typeof duel>[0]): number => {
       duel(opts);
       deDeCombat(95);

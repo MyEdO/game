@@ -1,5 +1,5 @@
 /** L'histoire d'une arme : les adversaires qui la reconnaissent, le Statut qu'elle prête à son porteur, la Corruption qu'elle répand.
- *  ADE II 04 l.256-273 ; MyEdO/game#739 */
+ *  ADE II 21 l.254-271 ; MyEdO/game#739 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -40,10 +40,10 @@ afterEach(() => poserBattleRng(rngAvant));
  *  `combats` ouvertures. */
 function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, rangee = false, mur = false, combats = 1, honnie = { id: 'honnie-fx' } as object } = {}) {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [{ ...arme('honnie'), qualities: [honnie] } as ItemInstance, arme('nue')],
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 1, y: 1 }, items: [{ ...arme('honnie'), qualities: [honnie] } as ItemInstance, arme('nue')],
     loadouts: [{ id: 'main', main: rangee ? 'nue' : 'honnie' }, { id: 'autre', main: rangee ? 'honnie' : 'nue' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
-  const t = combattantDeTest({ id: 't', kind: 'ennemi', pos: { x: 5, y: 1 }, groups: [JETE], ...temoin });
+  const t = combattantDeTest({ id: 't', camp: 'ennemis', pos: { x: 5, y: 1 }, groups: [JETE], ...temoin });
   const vide = emptyScene('s', 9, 3, cat);
   const scene = mur ? { ...vide, walls: [0, 1, 2].map((y) => ({ x: 3, y, side: 'E' })) } : vide;
   const battle = { combatants: [h, t], order: ['h', 't'], baseOrder: ['h', 't'], turn: 0, round: 1, log: [], zones: [], ...etatDeTourNeuf() };
@@ -55,25 +55,25 @@ function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, range
 }
 const HAINE = ['haine', ciblePsy.individu('h')];
 
-describe.each(COEURS)('les adversaires qui reconnaissent l’arme (l.256, l.270), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('les adversaires qui reconnaissent l’arme (ADE II 21 l.254, ADE II 21 l.268), cœur %s', (_nom, cat) => {
   it('un adversaire du Groupe visé qui réussit son Test hait le porteur', () => {
     expect(reactions(cat, {})).toEqual([HAINE]);
   });
   it('au fourreau aussi', () => expect(reactions(cat, {}, { rangee: true })).toEqual([HAINE]));
   it('qui rate son Test ne la reconnaît pas', () => expect(reactions(cat, {}, { d100: 95 })).toEqual([]));
   it('d’un autre Groupe, il ne tente rien', () => expect(reactions(cat, { groups: [AUTRE] })).toEqual([]));
-  it('le Groupe que nomme l’argument de la Qualité tente seul le Test (l.267, l.270)', () => {
+  it('le Groupe que nomme l’argument de la Qualité tente seul le Test (ADE II 21 l.265, ADE II 21 l.268)', () => {
     const honnie = { id: 'honnie-de-fx', arg: AUTRE };
     expect([reactions(cat, { groups: [AUTRE] }, { honnie }), reactions(cat, {}, { honnie })]).toEqual([[HAINE], []]);
   });
-  it('un compagnon du porteur, qui le connaît, ne réagit pas', () => expect(reactions(cat, { kind: 'heros' })).toEqual([]));
+  it('un compagnon du porteur, qui le connaît, ne réagit pas', () => expect(reactions(cat, { camp: 'groupe' })).toEqual([]));
   it('derrière un mur, il ne la voit pas', () => expect(reactions(cat, {}, { mur: true })).toEqual([]));
   it('au combat suivant, il ne hait pas deux fois', () => expect(reactions(cat, {}, { combats: 2 })).toEqual([HAINE]));
 });
 
-describe.each(COEURS)('le Statut prêté au porteur (l.269), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('le Statut prêté au porteur (ADE II 21 l.267), cœur %s', (_nom, cat) => {
   const porteur = (...ids: string[]) => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', items: [arme('epee', ...ids)], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', items: [arme('epee', ...ids)], loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
     recomputeLoadout(c, cat);
     return c;
   };

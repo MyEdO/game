@@ -1,7 +1,7 @@
 /**
  * ENTRE DEUX RENCONTRES (#4833) : sur une scène générée, le repos du noyau joue la récupération et dit pourquoi elle est
- * nulle (LDB 16 l.74 ; LDB 18 l.296, l.338) ; la nuit joue ses Rounds (LDB 16 l.76, l.105) ; la fin de convalescence
- * d'une fracture passe par la nuit du noyau (LDB 18 l.202) ; l'infirmerie dit toujours pourquoi elle ne soigne pas (LDB 09 l.260) et son soigneur se choisit
+ * nulle (LDB 16 l.74 ; LDB 18 l.294, l.336) ; la nuit joue ses Rounds (LDB 16 l.76, l.105) ; la fin de convalescence
+ * d'une fracture passe par la nuit du noyau (LDB 18 l.200) ; l'infirmerie dit toujours pourquoi elle ne soigne pas (LDB 09 l.260) et son soigneur se choisit
  * (réglage `cascade.soigneur`, Soutien LDB 12).
  */
 import { reglerLeSoin, soinTenu } from './soin.testkit';
@@ -25,7 +25,7 @@ const g = () => banc.getState();
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 55, force: 35, endurance: 43, initiative: 30, agilite: 40, dexterite: 30, intelligence: 40, 'force-mentale': 35, sociabilite: 30 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, label: id, kind: 'heros', characteristics: { ...CHARS }, conditions: [], skills: [], talents: [], weapons: [], advantage: elanFixe(0),
+  id, label: id, camp: 'groupe', characteristics: { ...CHARS }, conditions: [], skills: [], talents: [], weapons: [], advantage: elanFixe(0),
   pos: { x: 0, y: 0 }, wounds: blessuresDeBase(14), fortune: 2, resilience: 1, movement: 4,
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
 } as Combatant) as Combatant;
@@ -46,13 +46,13 @@ function dormir(): void {
 }
 
 describe('le repos sur une scène générée récupère, ou dit pourquoi', () => {
-  it('nourri au logis : la nuit rend des Points de Blessure (LDB 18 l.296)', () => {
+  it('nourri au logis : la nuit rend des Points de Blessure (LDB 18 l.294)', () => {
     surLArene([blesse('a')], { maison: true });
     dormir();
     expect(g().party[0].wounds.current).toBeGreaterThan(4);
   });
 
-  it('sans vivres : la nuit dit que le héros, affamé, ne récupère pas (LDB 18 l.338)', () => {
+  it('sans vivres : la nuit dit que le héros, affamé, ne récupère pas (LDB 18 l.336)', () => {
     surLArene([blesse('a')]);
     dormir();
     expect(g().party[0].wounds.current).toBe(4);
@@ -69,7 +69,7 @@ describe('le repos sur une scène générée récupère, ou dit pourquoi', () =>
     expect(g().lastNightDay, 'la nuit passe pour le groupe').toBe(dayIndex(g().gameTime));
   });
 
-  it('tout le groupe à 0 PB sans saigner : il sombre dans la nuit et se réveille à l’aube (LDB 18 l.15, l.296)', () => {
+  it('tout le groupe à 0 PB sans saigner : il sombre dans la nuit et se réveille à l’aube (LDB 18 l.15, l.294)', () => {
     surLArene([heros('a', { wounds: blessuresDeBase(14, 0) }), heros('b', { wounds: blessuresDeBase(14, 0) })], { maison: true });
     dormir();
     expect(g().partyWiped, 'aucune défaite avant la récupération de l’aube').toBeFalsy();
@@ -83,7 +83,7 @@ describe('le repos sur une scène générée récupère, ou dit pourquoi', () =>
     expect(g().lastNightDay).toBe(dayIndex(g().gameTime));
   });
 
-  it('la fracture au terme de sa convalescence se clôt par la nuit du noyau (LDB 18 l.202)', () => {
+  it('la fracture au terme de sa convalescence se clôt par la nuit du noyau (LDB 18 l.200)', () => {
     const fracture = { uid: 'f1', kind: 'fracture', label: 'Fracture du bras', location: 'brasD', severity: 'mineur', recoveryDays: 1 };
     surLArene([heros('a', { traumas: [fracture] as Combatant['traumas'], criticalWounds: 1 })], { maison: true });
     dormir();

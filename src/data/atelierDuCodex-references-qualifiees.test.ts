@@ -139,7 +139,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     ajouter('weaponGroups', siege);
     ajouter('siegeEngines', {
       ...fiche('siege-engines', 'engin'), categorie: 'distance', subType: { id: siege.id },
-      source, qualities: [], availability: 'rare', price: { gold: 1, silver: 0, brass: 0 },
+      source, qualities: [], carcasse: { id: 'charrette' }, availability: 'rare', price: { gold: 1, silver: 0, brass: 0 },
     });
 
     verifierRefusPuisEdition('weaponGroups', siege, commun, 'siege-engines.json', 'siège', { ...siege, label: 'Groupe renommé' });
@@ -200,7 +200,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
     expect(specAuCatalogue('skill', competence.id, club.id, catalogueDuProcessus())).toBe(false);
     expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(false);
     const compatible = {
-      ...competence, specs: [{ id: arc.id, label: 'Arc' }, { id: nouvelle, label: 'Autre spécialisation' }],
+      ...competence, specs: [{ id: arc.id, label: 'Arc', maison: 'Témoin' }, { id: nouvelle, label: 'Autre spécialisation', maison: 'Témoin' }],
     };
     verifierRefusPuisEdition(
       'skills', competence, { ...competence, specsSource: 'weaponGroupsMelee' },

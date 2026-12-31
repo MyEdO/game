@@ -10,7 +10,7 @@ import { findVehicleById } from '../data';
 // #1595 c.6220635824, c.6221792068, c.6219992594 — le compte des Blessures critiques d'un coup.
 
 const porteur = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({ id: 'c', label: 'Cible', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true, conditions: [], talents: [], skills: [], characteristics: { endurance: 30, force: 30, agilite: 30, initiative: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(10), ...p }) as unknown as Combatant);
+  (blessuresSurLeProfil({ id: 'c', label: 'Cible', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true, conditions: [], talents: [], skills: [], characteristics: { endurance: 30, force: 30, agilite: 30, initiative: 30, 'force-mentale': 30 }, wounds: blessuresDeBase(10), ...p }) as unknown as Combatant);
 
 const personnage = porteur({});
 const figurant = porteur({ important: false });
@@ -44,7 +44,7 @@ describe('porteurDeCritique — classifieur TOTAL', () => {
   });
 });
 
-// MSRC 07 l.56, l.86 ; MDG 13 l.578, l.662
+// MSRC 29 l.15, l.43 ; MDG 68 l.16, MDG 70 l.13
 describe('Critique de la même Barge au fleuve et en mer', () => {
   const fiche = findVehicleById('barge-fluviale')!;
 
@@ -75,13 +75,13 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
     expect(origines(compte(personnage, 'ldb', { current: 3, lost: 5 }))).toEqual(['depassement:2']);
     expect(origines(compte(personnage, 'ldb', { current: 3, lost: 3 }))).toEqual([]);
   });
-  it('aa, Personnage, double qui dépasse → 1, avec le +10 par Blessure (AA 07 l.36, l.42)', () => {
+  it('aa, Personnage, double qui dépasse → 1, avec le +10 par Blessure (AA 45 l.15, l.21)', () => {
     expect(origines(compte(personnage, 'aa', { cc: 'double', current: 3, lost: 7 }))).toEqual(['coup-critique:4']);
   });
-  it('aa, Personnage, tomber à 0 suffit (AA 07 l.36)', () => {
+  it('aa, Personnage, tomber à 0 suffit (AA 45 l.15)', () => {
     expect(origines(compte(personnage, 'aa', { current: 3, lost: 3 }))).toEqual(['coup-critique:0']);
   });
-  it("estUnCoupCritique : en aa, le Critique du passage à 0 d'un Personnage est un Coup Critique ; en ldb, le dépassement ne l'est pas (AA 07 l.34, l.38 ; LDB 18 l.23 ; #1595 c.6226467544)", () => {
+  it("estUnCoupCritique : en aa, le Critique du passage à 0 d'un Personnage est un Coup Critique ; en ldb, le dépassement ne l'est pas (AA 45 l.13, l.17 ; LDB 18 l.23 ; #1595 c.6226467544)", () => {
     expect(compte(personnage, 'aa', { current: 3, lost: 3 }).critiques.map((x) => estUnCoupCritique(x.origine))).toEqual([true]);
     expect(compte(personnage, 'aa', { current: 0, lost: 5 }).critiques.map((x) => estUnCoupCritique(x.origine))).toEqual([true]);
     expect(compte(personnage, 'aa', { cc: 'double', current: 3, lost: 7 }).critiques.map((x) => estUnCoupCritique(x.origine))).toEqual([true]);
@@ -92,14 +92,14 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
     expect(origines(compte(personnage, 'ldb', { current: 0, lost: 0 }))).toEqual([]);
   });
 
-  it.each(['ldb', 'aa'] as const)('%s, Structure : double sous 25 %% → 0, au-dessus → 1 ; à 0 tout coup → 1 (AA 10 l.114)', (jeu) => {
+  it.each(['ldb', 'aa'] as const)('%s, Structure : double sous 25 %% → 0, au-dessus → 1 ; à 0 tout coup → 1 (AA 77 l.22)', (jeu) => {
     expect(origines(compte(structure, jeu, { cc: 'double', current: 40, lost: 9 }))).toEqual([]);
     expect(origines(compte(structure, jeu, { cc: 'empaleuse', current: 40, lost: 10 }))).toEqual(['coup-critique:0']);
     expect(origines(compte(structure, jeu, { current: 0, lost: 3 }))).toEqual(['a-zero:3']);
     expect(origines(compte(structure, jeu, { current: 2, lost: 30 }))).toEqual([]);
   });
 
-  it.each([[navire], [bateauFluvial]])('%#, navire et bateau : double → 1, à 0 tout coup → 1, jamais de dépassement (MDG 13 l.654 ; MSRC 07 l.74)', (c) => {
+  it.each([[navire], [bateauFluvial]])('%#, navire et bateau : double → 1, à 0 tout coup → 1, jamais de dépassement (MDG 70 l.5 ; MSRC 29 l.31)', (c) => {
     for (const jeu of ['ldb', 'aa'] as const) {
       expect(origines(compte(c, jeu, { cc: 'incantation-critique', current: 30, lost: 2 }))).toEqual(['coup-critique:0']);
       expect(origines(compte(c, jeu, { current: 0, lost: 2 }))).toEqual(['a-zero:2']);
@@ -108,7 +108,7 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
     }
   });
 
-  it('véhicule routier : dépassement et double, plafond 1 (EDOC 07 l.334 ; LDB 14 l.3 ; c.6221792068 Q1)', () => {
+  it('véhicule routier : dépassement et double, plafond 1 (EDOC 047 l.25 ; LDB 14 l.3 ; c.6221792068 Q1)', () => {
     expect(origines(compte(routier, 'ldb', { current: 3, lost: 9 }))).toEqual(['depassement:6']);
     expect(origines(compte(routier, 'ldb', { cc: 'double', current: 3, lost: 9 }))).toEqual(['coup-critique:6']);
     expect(origines(compte(routier, 'ldb', { current: 0, lost: 0 }))).toEqual([]);
@@ -123,13 +123,13 @@ describe('critiquesDuCoup — porteur × jeu × cause', () => {
       expect(compte(c, 'ldb', { cc: 'double', prise: false, current: 0, lost: 9 })).toEqual({ critiques: [], mortSubite: false, relance: false, blessures: 9 });
   });
 
-  it.each([[structure], [navire]])('%#, Dégât hors touche sur une coque à 0 : aucun a-zero (AA 10 l.114 ; MDG 13 l.654)', (c) => {
+  it.each([[structure], [navire]])('%#, Dégât hors touche sur une coque à 0 : aucun a-zero (AA 77 l.22 ; MDG 70 l.5)', (c) => {
     expect(origines(compte(c, 'ldb', { current: 0, lost: 3, touche: false }))).toEqual([]);
     expect(origines(compte(c, 'ldb', { current: 0, lost: 3, touche: true }))).toEqual(['a-zero:3']);
   });
 });
 
-describe('relanceLaLocalisation — la relance suit le Coup Critique du Personnage (AA 07 l.25, l.32 ; LDB 18 l.53 ; #1595 c.6226467544)', () => {
+describe('relanceLaLocalisation — la relance suit le Coup Critique du Personnage (AA 45 l.5, l.11 ; LDB 18 l.53 ; #1595 c.6226467544)', () => {
   it.each([
     [personnage, 'aa', null, 0, true],
     [personnage, 'aa', null, -2, true],
@@ -146,13 +146,13 @@ describe('relanceLaLocalisation — la relance suit le Coup Critique du Personna
     expect(relanceLaLocalisation(c, { coupCritique: cause, prise: true, current }, jeu)).toBe(attendu);
   });
 
-  it.each(['ldb', 'aa'] as const)('%s : faux sous non-prise et sous Mort subite, même sur un double (LDB 85 l.98 ; LDB 18 l.44, l.46 ; AA 07 l.65, l.67)', (jeu) => {
+  it.each(['ldb', 'aa'] as const)('%s : faux sous non-prise et sous Mort subite, même sur un double (LDB 85 l.98 ; LDB 18 l.44, l.46 ; AA 45 l.43, l.45)', (jeu) => {
     expect(relanceLaLocalisation(personnage, { coupCritique: 'double', prise: true, current: 3 }, jeu), 'témoin').toBe(true);
     expect(relanceLaLocalisation(personnage, { coupCritique: 'double', prise: false, current: 3 }, jeu)).toBe(false);
     expect(relanceLaLocalisation(figurant, { coupCritique: 'double', prise: true, current: 3 }, jeu)).toBe(false);
   });
 
-  it("aa, sans double : vrai sur une cible déjà à 0, faux au passage à 0 (AA 07 l.25, l.32)", () => {
+  it("aa, sans double : vrai sur une cible déjà à 0, faux au passage à 0 (AA 45 l.5, l.11)", () => {
     expect(relanceLaLocalisation(personnage, { coupCritique: null, prise: true, current: 0 }, 'aa')).toBe(true);
     expect(relanceLaLocalisation(personnage, { coupCritique: null, prise: true, current: 3 }, 'aa')).toBe(false);
     expect(compte(personnage, 'aa', { current: 3, lost: 3 }).critiques.map((x) => x.origine), 'le passage à 0 porte son Critique').toEqual(['coup-critique']);
@@ -176,7 +176,7 @@ describe("Le Coup Critique du passage à 0 reste au Personnage, en aa (#1595 c.6
   });
 });
 
-describe('critiquesDuCoup — Mort subite (LDB 18 l.44, l.46 ; AA 07 l.65, l.67 ; #1595 c.6219992594)', () => {
+describe('critiquesDuCoup — Mort subite (LDB 18 l.44, l.46 ; AA 45 l.43, l.45 ; #1595 c.6219992594)', () => {
   it('ldb : aucun Critique, même sur un double ; la Mort subite sur le dépassement, sans relance de Localisation', () => {
     expect(relanceLaLocalisation(figurant, { coupCritique: 'double', prise: true, current: 3 }, 'ldb')).toBe(false);
     expect(compte(figurant, 'ldb', { cc: 'double', current: 3, lost: 5 })).toEqual({ critiques: [], mortSubite: true, relance: false, blessures: 5 });

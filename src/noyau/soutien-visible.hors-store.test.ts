@@ -12,6 +12,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -23,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Sans ces champs, la modale n'a rien à afficher : c'est ici que le trou d'affichage se ferme.
  */
 const skilled = (id: string, pos: { x: number; y: number } | undefined, skillId = 'perception', advances = 1, chars: Partial<Record<string, number>> = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, kind: 'heros', pos,
+  id, name: id, camp: 'groupe', pos,
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, ...chars },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
   skills: [{ id: skillId, characteristic: 'agilite', advances }], talents: [], weapons: [],
@@ -100,7 +101,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
     const leader = skilled('h1', undefined, 'perception', 5);
     const help = skilled('h2', undefined);
     banc.setState({ party: [leader, help] });
-    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: 'Fouiller la pièce', difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testSoutienSeam'));
+    openPartyTest(banc.getState, banc.setState, { skill: { id: 'perception' }, actionLabel: fixtureText('Fouiller la pièce'), difficulty: 'intermediaire', stake: { key: { dataset: 'combat', kind: 'mutation' } } }, cleDeFixture('testSoutienSeam'));
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.base).toBe(35); // Niveau de Compétence NU du meneur (Ag 30 + 5), LDB 09 l.17
     expect(step.target).toBe(45); // …le Soutien reste un MODIFICATEUR compris dans la cible (l.189-190)
@@ -108,7 +109,7 @@ describe('#1064 — le pending PORTE le détail du Soutien (couture)', () => {
   });
 });
 
-describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)', () => {
+describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.303-306)', () => {
   it('`gagnerLAvantage` ouvre le Test par `openSkillTest` : acteur IMPOSÉ, octroi porté, Test PERSONNEL', () => {
     const observer = skilled('h1', { x: 5, y: 5 }, 'intuition', 5, { intelligence: 40 });
     const help = skilled('h2', { x: 6, y: 5 }, 'intuition', 2, { intelligence: 40 }); // adjacent + Augmentation
@@ -119,7 +120,7 @@ describe('#1064 — Cumuler l’Avantage passe par la COUTURE (LDB 09 l.305-308)
     expect(candidatsDuTest(banc.getState())).toEqual([]); // …aucun autre candidat n'est offert
     expect(pt.combatAdvantage?.combatantId).toBe('h1'); // l'octroi d'Avantage voyage par le pending
     expect(pt.annulable).toEqual({}); // Action pas encore dépensée
-    // Test PERSONNEL (LDB 09 l.308) : aucun Soutien, même avec un camarade adjacent et capable.
+    // Test PERSONNEL (LDB 09 l.306) : aucun Soutien, même avec un camarade adjacent et capable.
     expect(pt.support).toBeUndefined();
     expect(pt.skillValue).toBe(35); // Ag 30 + 5 Augmentations, rien d'autre
   });

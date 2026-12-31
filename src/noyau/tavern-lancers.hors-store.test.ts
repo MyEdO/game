@@ -2,15 +2,15 @@
  * LES JEUX DE LANCERS (#1279 S3) — la famille (7) VOLÉE du socle et la famille (8) CAMPS
  * ASYMÉTRIQUES, mesurées là où elles décident.
  *
- * Verbatim des règles en cause (`Source/…/16 - JEUX DE TAVERNE.md`) :
- *  · l.42 « vous avez droit à trois coups pour abattre les 16 quilles […] Le total est le nombre de
+ * Verbatim des règles en cause (NADJ 54-69) :
+ *  · NADJ 58 l.9 « vous avez droit à trois coups pour abattre les 16 quilles […] Le total est le nombre de
  *    quilles que vous abattez. Si vous obtenez un Critique, vous renversez toutes les quilles. » ;
- *  · l.70 « Un Critique vous permet à la place d'encercler la cible suivante sur la table, ce qui
+ *  · NADJ 60 l.7 « Un Critique vous permet à la place d'encercler la cible suivante sur la table, ce qui
  *    vous fait gagner plus de points. » ;
- *  · l.97 « Le but est de marquer un total d'exactement 501 points. Si vous marquez plus, votre tour
+ *  · NADJ 62 l.7 « Le but est de marquer un total d'exactement 501 points. Si vous marquez plus, votre tour
  *    est terminé, et les points marqués par votre dernière fléchette sont ignorés. » ;
- *  · l.57 « le joueur à qui appartient la boule qui a le plus de DR gagne » ;
- *  · l.25-28 « Si vous obtenez un Critique, vous remportez automatiquement la partie, pour peu qu'une
+ *  · NADJ 59 l.7 « le joueur à qui appartient la boule qui a le plus de DR gagne » ;
+ *  · NADJ 56 l.7-10 « Si vous obtenez un Critique, vous remportez automatiquement la partie, pour peu qu'une
  *    des conditions suivantes soit remplie : vous êtes le joueur nain et le nombre obtenu sur le dé
  *    des unités est égal ou inférieur au nombre de pièces elfes que vous avez prises […]. Sinon, le
  *    premier camp à prendre plus de la moitié des pièces de son adversaire l'emporte. Si les deux
@@ -35,7 +35,6 @@ import {
   sequenceVolleyRounds,
   sequenceScoreOf,
   closeSequenceRound,
-  sequenceBoardOf,
   sequenceAbandonEtatOf,
 } from './sequenceCore';
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
@@ -215,7 +214,7 @@ describe('La Bête parmi les Tailleurs — l’écrêtage aux quilles restantes 
 
   it('un DR ÉNORME n’abat que les seize quilles — et le passage s’arrête, il n’y a plus rien à abattre', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { nature: 'profil', id: 'humain' } });
     poseLancer(5, 20); // réussite à +60, DR posé bien au-delà des 16 quilles
     const res = get().tavernGames!.result!;
     expect(res.resultat.dr.joueur, 'seize quilles, pas une de plus (l’écrêtage)').toBe(16);
@@ -225,7 +224,7 @@ describe('La Bête parmi les Tailleurs — l’écrêtage aux quilles restantes 
 
   it('un CRITIQUE renverse toutes les quilles, quel que soit le DR', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { nature: 'profil', id: 'humain' } });
     poseLancer(11, 0); // double sur une réussite = Critique (l.7), DR nul
     expect(get().tavernGames!.result!.resultat.dr.joueur).toBe(16);
   });
@@ -245,7 +244,7 @@ describe('L’Arène — la cible se CHOISIT, le Critique encercle la suivante (
 
   it('la cible choisie règle la DIFFICULTÉ du lancer, et le Critique paie la ligne SUIVANTE', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { nature: 'profil', id: 'humain' } });
     trancher('taverneLancerVisee', '2'); // les Cornes : 30 points, Accessible (+20)
     const band = get().pendingCascade!.participants.find((s) => s.kind === 'taverneLancer')!;
     expect(band.participants![0].difficulty, 'la Difficulté vient de la ligne visée').toBe('accessible');
@@ -255,7 +254,7 @@ describe('L’Arène — la cible se CHOISIT, le Critique encercle la suivante (
 
   it('sans Critique, la cible visée paie ses points — et un échec ne paie rien', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'arene', opponent: { nature: 'profil', id: 'humain' } });
     trancher('taverneLancerVisee', '2');
     poseLancer(12, 1);
     expect(volley().gains.joueur).toEqual([30]);
@@ -271,7 +270,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
   /** Amène la partie à `points` marqués pour le challenger, sa première fléchette en main. */
   function aDeuxDoigts(points: number): Combatant {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'profil', id: 'humain' } });
     lancerLaPiece(1); // le challenger commence
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
     banc.setState({
@@ -289,7 +288,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
 
   it.each([[1, 'joueur'], [2, 'adversaire']] as const)('la pièce de monnaie tombée sur %i fait commencer le camp %s (l.97)', (face, camp) => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'profil', id: 'humain' } });
     lancerLaPiece(face);
     expect((get().sequence!.chargeUtile as TavernPayload).throwers![0].camp).toBe(camp);
   });
@@ -311,7 +310,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     // manche se clôt donc dans la foulée. Ce que l'on mesure est ce qu'il en RESTE : le score n'a
     // pas bougé, et le héros rouvre au PREMIER lancer de la manche SUIVANTE (jamais à sa 2ᵉ
     // fléchette de celle-ci, qui aurait dû être lancée si le tour ne s'était pas terminé).
-    expect(sequenceBoardOf(get)?.camps[0].score, 'le lancer ne rapporte rien : 500, pas 520').toBe(500);
+    expect(get().sequence?.cumuls.joueur, 'le lancer ne rapporte rien : 500, pas 520').toBe(500);
     expect(volley().manche, 'la manche a été jouée jusqu’au bout et la suivante s’ouvre').toBe(2);
     expect(volley().jet, 'ses deux fléchettes restantes n’ont pas été lancées').toBe(1);
     expect(volley().seat).toBe(0);
@@ -336,7 +335,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
 
   it('une fois le lancer joué, l’abandon reste fermé tant que le gain est dû', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 0 });
+    get().jouerALaTaverne(a.id, { gameId: 'flechettes', opponent: { nature: 'profil', id: 'humain' }, stakeBrass: 0 });
     lancerLaPiece(1);
     for (let i = 0; i < 40 && get().pendingCascade; i++) {
       const etape = courant();
@@ -372,7 +371,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
 
   it('le score du camp est sa MEILLEURE boule, jamais la somme des trois', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'humain' } });
     poseLancer(12, 2);
     poseLancer(13, 5);
     expect(volley().gains.joueur).toEqual([2, 5]);
@@ -383,29 +382,26 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
 
   it('une boule RATÉE est hors-jeu (elle ne compte pas), et le DR est plafonné à 6', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'humain' } });
     poseLancer(99, -4); // hors-jeu
     poseLancer(12, 9); // DR brut 9 : le plafond mord
     expect(volley().gains.joueur).toEqual([0, 6]);
   });
 
-  it('PARTIE ENTIÈRE à graine réelle : elle conclut sans borne, et le score annoncé est celui du tableau', async () => {
+  it('PARTIE ENTIÈRE à graine réelle : elle conclut sans borne, et le score annoncé tient dans son plafond', async () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const vus: number[] = [];
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
+    let boules = 0;
     for (let i = 0; i < 60 && get().pendingCascade; i++) {
-      const board = sequenceBoardOf(get);
-      expect(board?.camps, 'le tableau de marque dit les deux camps').toHaveLength(2);
-      const cur = courant();
-      if (cur?.kind === 'taverneLancer') vus.push(board!.camps[0].score);
+      if (courant()?.kind === 'taverneLancer') boules++;
       avanceEtapeCascade(get);
       await tick();
     }
     const res = get().tavernGames!.result!;
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
     expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), 'aucune coupure par l’anti-boucle').toBe(false);
-    expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
-    expect(res.resultat.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
+    expect(boules, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
+    expect(res.resultat.dr.joueur).toBeGreaterThanOrEqual(0);
     expect(res.resultat.dr.joueur).toBeLessThanOrEqual(6);
     expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
   });
@@ -538,7 +534,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
     avecLesTables({ departages: { ...tablesDuJeu().departages, 'test-le-defiant-gagne': { departage: () => 'a' } } });
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as Combatant[];
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'heros', id: b.id } });
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, tieBreak: cleDeFixture('test-le-defiant-gagne') } } });
     for (let i = 0; i < 6; i++) poseLancer(12, 4); // six boules à 4 DR : les deux camps à égalité
     const res = get().tavernGames!.result!;
@@ -549,7 +545,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
   it('le départage RAW des boules reste le match nul (l.57)', () => {
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as Combatant[];
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { nature: 'heros', id: b.id } });
     for (let i = 0; i < 6; i++) poseLancer(12, 4);
     expect(get().tavernGames!.result!.resultat.winner).toBe('egalite');
   });

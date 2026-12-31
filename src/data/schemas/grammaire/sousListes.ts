@@ -19,10 +19,10 @@ export const RACINE_D_APPARENCE = { horsMarqueurs: ['shape'] } as const;
 export const DECLARABLE_PAR_UN_PORTEUR = { horsMarqueurs: ['matchesAll', 'relatif', 'inclut'] } as const;
 
 /** Groupes qu'une Cible d'APPARTENANCE lit sans porteur de Trait psy (`onlyGroups`, `exceptGroups`,
- *  Condition `has`) : l'espace `groups.json` privé des Groupes relatifs, qui n'ont de sens
+ *  Conditions `has` et `interlocuteur`) : l'espace `groups.json` privé des Groupes relatifs, qui n'ont de sens
  *  que rapportés à ce porteur. #3045 */
 export const CIBLE_D_APPARTENANCE = { horsMarqueurs: ['relatif'] } as const;
 
 /** Séquelles que le moteur pose SANS convalescence (`traumaById`, `engine/trauma.ts`) : l'espace `traumas.json` privé des
- *  fiches à `kind`, déchirures et fractures, que pose `traumaAvecConvalescence`. LDB 18 l.202, l.222 */
+ *  fiches à `kind`, déchirures et fractures, que pose `traumaAvecConvalescence`. LDB 18 l.200, l.220 */
 export const SANS_CONVALESCENCE = { horsMarqueurs: ['kind'] } as const;

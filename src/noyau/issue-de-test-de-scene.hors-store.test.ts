@@ -1,6 +1,6 @@
 /**
  * Chaque Test de Flow de scène (simple, de chacun, opposé) joue sa branche sous SA propre issue, jamais celle du Flow
- * parent, que la suite garde. LDB 12 l.92-94, l.127, l.164 ; LDB 14 l.15 ; EDOC 08 l.227 ; LDB 60 l.50 (#6204)
+ * parent, que la suite garde. LDB 12 l.92-94, l.127, l.164 ; LDB 14 l.15 ; EDOC 054 l.48 ; LDB 60 l.50 (#6204)
  *
  * L'issue d'un Test de scène traverse son Flow : la branche ouverte par le Test, l'étape de choix qu'elle ouvre et la
  * clôture qui porte la suite la gardent, sauvegarde relue comprise. LDB 12 l.127
@@ -39,7 +39,7 @@ describe('l’issue d’un Test de scène', () => {
     [66, ['branche-dr', 'branche-maladresse', 'choix-dr', 'choix-maladresse', 'cloture-dr', 'cloture-maladresse']],
     [65, ['branche-dr', 'choix-dr', 'cloture-dr']],
   ])('un %i raté : branche, choix et clôture relus de la sauvegarde lisent la même issue', (d100, attendus) => {
-    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 } })] } });
+    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', characteristics: { dexterite: 40 } })] } });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', drRequis: 0 }, EMPTY_FLOW, ECHEC));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));
@@ -54,7 +54,7 @@ describe('l’issue d’un Test de scène', () => {
 
 describe('la branche lit l’issue de SON Test, la suite celle du parent', () => {
   afterEach(() => { vi.restoreAllMocks(); });
-  const heros = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', characteristics: { dexterite: 40 } });
+  const heros = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { dexterite: 40 } });
   const drapeaux = (banc: ReturnType<typeof ouvrirLeBanc>) => Object.keys(banc.getState().flags).sort();
   /** Le parent : un 66 contre 20, raté à DR −4, Maladresse. */
   const parent = (cat: Catalogue) => issueDeTest(evaluateTest(66, cibleBrute({ roll: 66, target: 20 })), { requis: 0 }, cat);
@@ -93,7 +93,7 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
    *  ajoute 1 DR au Test raté. LDB 60 l.22 */
   function auMarteau(d100: number, requireSL: number, { cat, dexterite = 40, pratique = false, avant }: { cat?: Catalogue; dexterite?: number; pratique?: boolean; avant?: number } = {}) {
     const marteau = { ...itemFromTrappingById('marteau', idsDeTest)!, qualities: [{ id: 'bacle' }, ...(pratique ? [{ id: 'pratique' }] : [])] };
-    const hero = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite }, items: [marteau] });
+    const hero = combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', characteristics: { dexterite }, items: [marteau] });
     const banc = ouvrirLeBanc({ desFixes: true, ...(cat ? { catalogue: cat } : {}), etat: { party: [hero] } });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', tool: 'marteau', drRequis: requireSL }, BRANCHES.reussite, BRANCHES.echec));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
@@ -126,7 +126,7 @@ describe('un DR exigé ne fait pas une Maladresse (LDB 12 l.92-94, l.127)', () =
 
   it.each([[33, true], [10, false]])('au DR exigé 3 contre 40, un %i réussi sous lui est un Test raté de son porteur : %s', (d100, rate) => {
     const depit = { id: 'depit', source: 'depit', label: 'Dépit', duration: { scale: 'days', left: 1 }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }] } as never;
-    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', kind: 'heros', characteristics: { dexterite: 40 }, activeEffects: [depit] })] } });
+    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', characteristics: { dexterite: 40 }, activeEffects: [depit] })] } });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', difficulty: 'intermediaire', drRequis: 3 }, EMPTY_FLOW, EMPTY_FLOW));
     banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
     banc.getState().jetImposerLeResultat('cascade', d100, idDuTest(banc.getState()));

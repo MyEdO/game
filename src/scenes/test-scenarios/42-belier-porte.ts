@@ -6,7 +6,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
- * BÉLIER — PORTE (ADE II 8 « Le théâtre de la guerre » l.233) : consommateur LIVE du modèle ENGIN DE
+ * BÉLIER — PORTE (ADE II 29 l.124) : consommateur LIVE du modèle ENGIN DE
  * SIÈGE CREWÉ — le bélier n'est PAS une arme portée en solo : c'est un EMPLACEMENT (poste `ShipPoste`,
  * `Combatant.mannedPoste`/`postes`) servi par une ÉQUIPE (Qualité `equipe`, Indice 6), exactement comme les
  * autres machines de guerre. Le SOLDAT (héros, id STABLE `soldat-de-test`) est le CHEF de pièce (`crewIds[0]`,
@@ -31,7 +31,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  */
 const RAM_CREW = [
   idDuHerosDeScenario('soldat'), // chef de pièce (crewIds[0]) : un héros, seul à manier le bélier
-  'enemy-siege-belier-2', 'enemy-siege-belier-3', 'enemy-siege-belier-4', 'enemy-siege-belier-5', 'enemy-siege-belier-6', // 5 servants PNJ (Équipe 6, ADE II 8 l.233)
+  'enemy-siege-belier-2', 'enemy-siege-belier-3', 'enemy-siege-belier-4', 'enemy-siege-belier-5', 'enemy-siege-belier-6', // 5 servants PNJ (Équipe 6, ADE II 29 l.124)
 ];
 
 // Affût posé à (4,8), footprint 2×2 (`t.siegeFootprint`) couvrant les colonnes x=4..5 — la colonne x=5 EST
@@ -74,17 +74,17 @@ function construireScene(cat: Catalogue): Scene {
           // index 1 : emplacement du bélier, trapping du sous-type `armes-de-siege`,
           // orienté vers la porte (facing 'N'), servi par l'Équipe `RAM_CREW`.
           {
-            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, side: 'allie',
+            engin: { id: 'belier-ade2' }, pos: RAM_POS, facing: RAM_HEADING, camp: 'groupe',
             postes: [{ engin: { id: 'belier-ade2' }, crewIds: [...RAM_CREW] }],
           },
           // index 2-6 : les 5 servants PNJ (IA, agissent seuls) qui complètent l'Équipe (le 6e membre = le
           // Soldat, crewIds[0] ci-dessus) — en FORMATION autour de l'affût (`crewFormationSlots`, jamais
           // éparpillés), aucun sur la colonne des 3 autres héros ni sur l'affût.
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', side: 'allie', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
         ],
       },
     ],
@@ -98,7 +98,8 @@ export const scenario: TestScenario = {
   icon: 'scenario/siege',
   title: 'Bélier — porte',
   tests:
-    "Bélier ADE II = engin de siège CREWÉ (ch.08 l.233), jamais une arme portée : posé en EMPLACEMENT " +
+    // ADE II 29 l.124
+    "Bélier ADE II = engin de siège CREWÉ, jamais une arme portée : posé en EMPLACEMENT " +
     "(poste), servi par une Équipe de 6 (le Soldat = chef, 5 servants PNJ) — Équipe incomplète bake −20, " +
     "sous la moitié rend l'affût INUTILISABLE (`firedAttackBlock`). Le chef POUSSE l'engin (Lot 2 #156 : " +
     "mouvement simple, aucun jet, plafonné à la vitesse maison, engin+servants translatent en formation) " +

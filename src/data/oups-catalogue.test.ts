@@ -18,7 +18,7 @@ describe('incidentDeTir (LDB 14 l.19, l.34)', () => {
   });
 });
 
-/** LDB 14 l.34 ; LDB 62 l.178 ; AA 10 l.150, l.154, l.165 ; ADE II 08 l.270 ; #4345 */
+/** LDB 14 l.34 ; LDB 62 l.176 ; AA 78 l.17, l.21, l.31 ; ADE II 29 l.161 ; #4345 */
 describe('armeAPoudre (LDB 14 l.34 ; #4345)', () => {
   it.each(['pistolet', 'arquebuse', 'arquebus-a-repetition', 'bombe'])('%s : arme à poudre', (id) => {
     expect(armeAPoudre(armeDeTest(id), catalogueDuProcessus())).toBe(true);
@@ -34,7 +34,7 @@ describe('armeAPoudre (LDB 14 l.34 ; #4345)', () => {
   });
 });
 
-/** LDB 60 l.30 ; LDB 62 l.262 ; AA 10 l.264 */
+/** LDB 60 l.30 ; LDB 62 l.260 ; AA 79 l.38 */
 const bacle = (over: Partial<Weapon> = {}): Weapon =>
   ({ ...sword, qualities: [{ id: 'bacle' }], ...over }) as Weapon;
 const solide = (n: number, ...autres: { id: string; value?: number }[]): Weapon =>
@@ -42,7 +42,7 @@ const solide = (n: number, ...autres: { id: string; value?: number }[]): Weapon 
 const canon = (...q: { id: string; value?: number }[]): Weapon =>
   ({ label: 'Pièce', type: 'distance', damage: { plusBF: false, flat: 12 }, qualities: q }) as Weapon;
 const porteur = (over: Partial<Combatant> = {}): Combatant =>
-  ({ id: 'p', label: 'p', kind: 'heros', items: [], weapons: [], ...over }) as unknown as Combatant;
+  ({ id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [], ...over }) as unknown as Combatant;
 
 const MISFIRE: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 const SONNE: OupsResolved = { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 33, kind: 'selfWound', label: 'Vous vous blessez' };
@@ -65,12 +65,12 @@ describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
     expect(d[0].lecture).toEqual({ kind: 'seuil', indice: 7, source: { kind: 'qualite', id: 'solide' } });
   });
 
-  it('Incassable (LDB 62 l.262) : aucun dé, même Solide — rien ne peut casser', () => {
+  it('Incassable (LDB 62 l.260) : aucun dé, même Solide — rien ne peut casser', () => {
     const arme = { ...sword, qualities: [{ id: 'bacle' }, { id: 'solide', value: 1 }, { id: 'incassable' }] } as Weapon;
     expect(desDOups(porteur(), arme, MISFIRE, new Map(), catalogueDuProcessus())).toEqual([]);
   });
 
-  // AA 10 l.264, l.274-276 ; LDB 14 l.34 ; LDB 60 l.30
+  // AA 79 l.38, l.48-50 ; LDB 14 l.34 ; LDB 60 l.30
   it('Incident de tir + Solide + Salve : la sauvegarde PUIS la table — et aucune 2ᵉ sauvegarde, même sur une ligne qui détruit', () => {
     const piece = canon({ id: 'salve', value: 9 }, { id: 'solide', value: 1 });
     expect(cles(desDOups(porteur(), piece, MISFIRE, new Map(), catalogueDuProcessus())), 'les deux demandes sont connaissables d’emblée').toEqual(['solide', 'salve-table']);
@@ -118,7 +118,7 @@ describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
   });
 });
 
-describe('desDeBrisDeLame — la MÊME sauvegarde pour le Piège-lame (LDB 62 l.280)', () => {
+describe('desDeBrisDeLame — la MÊME sauvegarde pour le Piège-lame (LDB 62 l.278)', () => {
   it('lame Solide(1) : un 1d10 lu en seuil 9+, sous la clé `piege-a-lame-solide`', () => {
     const d = desDeBrisDeLame(porteur(), solide(1), catalogueDuProcessus());
     expect(cles(d)).toEqual(['piege-a-lame-solide']);

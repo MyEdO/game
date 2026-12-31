@@ -88,7 +88,7 @@ const vehicule = (
 
 function makeHero(id: string): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind: 'heros',
+    id, label: id, camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
   }) as unknown as Combatant;
@@ -179,7 +179,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
 
   it('embarquer refuse si la capacité libre de l’hôte est dépassée', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
-    // barge → capacité 300 Enc (MDG 12) ; une charrette (véhicule) pèse 10 (own) + son cargo.
+    // barge → capacité 300 Enc (MDG 54-58) ; une charrette (véhicule) pèse 10 (own) + son cargo.
     const hostUid = ajouterLaPossession(get, set, barge('h1'));
     const idA = ajouterLaPossession(get, set, vehicule('h1', 'charrette', [{ uid: 'lot-1', cargoId: 'cereales', enc: 280, basePriceGold: 1 }]));
     embarquer(get, set, idA, hostUid);
@@ -251,7 +251,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     expect(get().party.map((h) => h.id)).toEqual(['h2']);
   });
 
-  it('le demigriffon dressé hérité garde son dompteur ; sauvage, comme la mule, il n’en a pas (AA 09 l.157)', () => {
+  it('le demigriffon dressé hérité garde son dompteur ; sauvage, comme la mule, il n’en a pas (AA 70 l.21)', () => {
     const { get, set } = makeHarness([makeHero('h1'), makeHero('h2'), makeHero('h3')]);
     for (const id of ['demigriffon-adulte', 'demigriffon', 'mule']) ajouterLaPossession(get, set, { ...mule('h1'), ref: { id } });
     renvoyerLeHeros(get, set, 'h1');

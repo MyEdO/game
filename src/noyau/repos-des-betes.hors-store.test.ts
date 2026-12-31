@@ -1,6 +1,6 @@
 /**
  * Le repos atteint les bêtes possédées avec le groupe comme les héros (#4804, arbitrage C2 du 2026-11-24, « Comme un
- * héros »), et leur état de corps vit hors combat comme le leur (#6143). LDB 18 l.296
+ * héros »), et leur état de corps vit hors combat comme le leur (#6143). LDB 18 l.294
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -33,7 +33,7 @@ const VEHICULE = {
 
 const cat = catalogueDeTest({ ...livreDe(catalogueDeLaBete()), 'planDeBestiaire.json': [ESPECE], 'vehicles.json': [VEHICULE] });
 
-const heros = () => combattantDeTest({ id: 'heros-de-la-fixture', kind: 'heros', label: 'A' });
+const heros = () => combattantDeTest({ id: 'heros-de-la-fixture', camp: 'groupe', label: 'A' });
 const bete = (ownerId: string, extra: Partial<Possession & { nature: 'bete' }> = {}): Possession & { nature: 'bete' } => ({
   ...beteDeTest(ownerId), label: 'Marguerite', blessures: 1, ...extra,
 });
@@ -52,7 +52,7 @@ const recuperationsDeLaBete = (banc: Banc, nuits: number): number => {
 };
 const pendingDe = (heroId: string) => ({ places: { auberge: true }, quality: 'normale', jours: 1, phase: 'setup', perHero: { [heroId]: { lodging: 'chambre-1', food: 'repas' } } }) as never;
 
-describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
+describe('repos des bêtes possédées (#4804, LDB 18 l.294)', () => {
   it('sleepParty : un Test de récupération par jour pour la bête blessée, et ses Blessures gardées', () => {
     const h = heros();
     const blessee = bete(h.id);
@@ -77,7 +77,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   });
 
   it.each([
-    ['laissée au lieu, dort là-bas à l’aube, pas avec le groupe (LDB 18 l.296)', { location: { kind: 'au-lieu', ref: { lieu: LIEU } }, convalescente: 'rangee-de-test' }, 2],
+    ['laissée au lieu, dort là-bas à l’aube, pas avec le groupe (LDB 18 l.294)', { location: { kind: 'au-lieu', ref: { lieu: LIEU } }, convalescente: 'rangee-de-test' }, 2],
     ['détruite, ne se repose nulle part', { destroyed: true }, 0],
   ] as const)('une bête %s', (_cas, extra, nuits) => {
     const h = heros();
@@ -110,7 +110,7 @@ it('projette une même possession séparément sous chaque catalogue de la parti
   expect(lire()).toBe(auNord);
 });
 
-describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)', () => {
+describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.294)', () => {
   const barge = (ownerId: string, location: Possession['location']): Possession =>
     ({ uid: 'pos-barge', ownerId, nature: 'vehicule', vehicleId: VEHICULE.id, location, items: [] }) as Possession;
   const recupere = (hote: Possession['location'], ici: RefDeLieu | null = null) => {
@@ -140,7 +140,7 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
   };
 
   it('une Hémorragie portée coule hors combat comme celle d’un héros (LDB 16 l.105)', () => {
-    const h = combattantDeTest({ id: 'soigneur-de-la-fixture', kind: 'heros', label: 'A', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }] });
+    const h = combattantDeTest({ id: 'soigneur-de-la-fixture', camp: 'groupe', label: 'A', skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }] });
     const blessee = bete(h.id, { blessures: 5, corps: { conditions: [{ id: 'hemorragique', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [blessee] } });
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 2, banc.getState().gameTime + 2);

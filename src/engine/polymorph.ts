@@ -16,17 +16,9 @@ import { garanti } from '../lib/garanti';
 import { facultatifsOfferts } from './statEntry';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 
-/** id de créature de la forme actuelle (op `polymorph` ou `transform` en cours), sinon `undefined`
- *  (forme de base). Le DERNIER effet `morphRef` actif l'emporte ; restitué seul à l'expiration de l'effet. */
-export function liveMorphRef(c: Combatant): string | undefined {
-  let ref: string | undefined;
-  for (const e of c.activeEffects ?? []) if (e.morphRef) ref = e.morphRef;
-  return ref;
-}
-
 type OpDeMetamorphose = Extract<GameOp, { op: 'polymorph' }>;
 
-/** Les Compétences que la créature `cr` imprime, leurs Augmentations comptées sur ses propres Caractéristiques. VDM 11 l.459 */
+/** Les Compétences que la créature `cr` imprime, leurs Augmentations comptées sur ses propres Caractéristiques. VDM 69 l.221 */
 export function competencesDeLaForme(cr: EntreeDuDataset<'creatures'>, cat: Catalogue): SkillInstance[] {
   return (cr.skills ?? []).flatMap((s) => {
     if (!('id' in s) || typeof s.value !== 'number') return [];
@@ -46,7 +38,7 @@ const garde = (exclus: OpDeMetamorphose['sansTraits']) => (trait: Pick<TraitPose
   !exclus?.some((e) => e.id === trait.id && (e.arg === undefined || e.arg === trait.arg));
 
 /** Les ops qui donnent à `target` la forme que `op` retient (`formeDeLaMetamorphose`) : les Caractéristiques qu'elle remplace, nulles
- *  sous `entiere` quand la créature ne les a pas (VDM 11 l.459), son Mouvement et ses Traits. LDB 48 l.23 */
+ *  sous `entiere` quand la créature ne les a pas (VDM 69 l.221), son Mouvement et ses Traits. LDB 48 l.23 */
 export function polymorphOps(target: Combatant, op: OpDeMetamorphose, choisie: string | undefined, cat: Catalogue): GameOp[] {
   const cr = formeDeLaMetamorphose(op, choisie, cat);
   const difference = (imprimee: number | null | undefined, actuelle: number): number => {
@@ -64,7 +56,7 @@ export function polymorphOps(target: Combatant, op: OpDeMetamorphose, choisie: s
   ];
 }
 
-/** Les Traits facultatifs de la forme que la Surincantation ouvre, chacun à son prix. LDB 48 l.23 ; VDM 11 l.466 ; CRB 071 l.27 */
+/** Les Traits facultatifs de la forme que la Surincantation ouvre, chacun à son prix. LDB 48 l.23 ; VDM 69 l.228 ; CRB 071 l.27 */
 export function traitsFacultatifsDeLaForme(op: OpDeMetamorphose, choisie: string | undefined, cat: Catalogue): { dr: number; trait: TraitPose }[] {
   if (!op.facultatifs) return [];
   const { dr, sansTraits } = op.facultatifs;

@@ -82,7 +82,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(specialisations.size).toBeGreaterThan(1);
   });
 
-  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3606 ; LDB 67 l.5
+  // Guide de Frenchy, chap. 26, lignes 295, 322, 353, 400, 632, 674, 759, 787, 827 ; LDB 08 l.3652 ; LDB 67 l.5
   it.each([
     'herboriste', 'maistre-herboriste', 'rebouteux', 'maitre-des-taillis',
     'druide-de-la-foi-antique', 'haut-druide-de-la-foi-antique',
@@ -91,7 +91,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), 7, [], 'Moyenne');
   });
 
-  // Guide de Frenchy, chap. 22, lignes 297, 324 ; Guide de Frenchy, chap. 26, lignes 94, 122 ; AA 08 l.255
+  // Guide de Frenchy, chap. 22, lignes 297, 324 ; Guide de Frenchy, chap. 26, lignes 94, 122 ; AA 55 l.34
   it.each([
     'marchand-habitants-des-villes', 'maistre-marchand-habitants-des-villes',
     'marchand-habitants-des-champs', 'maistre-marchand-habitants-des-champs',
@@ -110,7 +110,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), indice, ['inoffensive'], 'Courte');
   });
 
-  // MDG 16 l.364/366/407/409 ; LDB 73 l.19
+  // MDG 92 l.34/36, MDG 93 l.31/33 ; LDB 73 l.19
   it.each([
     ['jaego-roth', 6],
     ['long-drong-silver', 8],
@@ -177,7 +177,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'hallebarde'), indice, ['defensive', 'taille'], 'Longue');
   });
 
-  // Guide de Frenchy, chap. 51, lignes 272, 350 ; LDB 62 l.163-164
+  // Guide de Frenchy, chap. 51, lignes 272, 350 ; LDB 62 l.161-162
   it.each([
     ['seigneur-du-changement-de-tzeentch', 10, 'Longue', 1],
     ['seigneur-du-changement-exalte-de-tzeentch', 12, 'Très longue', 2],
@@ -187,27 +187,27 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(reachTiles(arme, 2)).toBe(cases);
   });
 
-  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
+  it('les trois armes de Moritz ont une panoplie (MCLB 13 l.132 ; LDB 62 l.39-40 ; AA 53 l.9, AA 53 l.20)', () => {
     const c = porteur('moritz-valgeir');
     verifierProfil(armeDuCatalogue(c, 'arme-simple'), 8, [], 'Moyenne');
     verifierProfil(armeDuCatalogue(c, 'marteau-a-bec-de-corbin'), 9, ['assommante'], 'Longue');
     verifierProfil(armeDuCatalogue(c, 'lance-de-cavalerie'), 10, ['empaleuse', 'percutante'], 'Très longue');
   });
 
-  it('Grosse chope : arme simple (ZI 04 l.46/48)', () => {
+  it('Grosse chope : arme simple (ZI 16 l.45/47)', () => {
     const arme = armeDuCatalogue(porteur('l-abominable-halagrundsor'), 'grosse-chope');
     verifierProfil(arme, 10, [], 'Moyenne');
     expect(arme.sizeFor).toBe('enorme');
   });
 
-  // ZI 01 l.175/189 ; ZI 05 l.122/138 ; VDM 13 l.24/26
+  // ZI 07 l.67/81 ; ZI 23 l.33/49 ; VDM 80 l.16/18
   it.each(armesSansDegatsDeCatalogue)('L’arme de profil %s garde l’Indice imprimé et son Allonge indéterminée', (id, trapping, indice) => {
     const arme = armeDuCatalogue(porteur(id), trapping);
     verifierProfil(arme, indice, []);
     expect(meleeReachRank(arme)).toBeNull();
   });
 
-  // ZI 04 l.46/48 ; ZI 05 l.122/138 ; VDM 13 l.24/26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651/750
+  // ZI 16 l.45/47 ; ZI 23 l.33/49 ; VDM 80 l.16/18 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 12 l.7/108
   it.each([
     ['troll-des-rivieres', 'merlin-grossier'],
     ['sorciere-troll-des-rivieres', 'baton-en-bois-mort'],
@@ -220,7 +220,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, armeDuCatalogue(c, trapping))).toBeUndefined();
   });
 
-  it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 02 l.748, l.750 ; #4091)', () => {
+  it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 12 l.106, l.108 ; #4091)', () => {
     const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, sourceDeLaGraine, { inventaire: { dague: true } });
     const dague = armeDuCatalogue(c, 'dague');
     expect(dague.sizeFor).toBe(c.size);
@@ -228,7 +228,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, { ...dague, sizeFor: undefined })).toBe(-20);
   });
 
-  // ZI 02 l.163 ; ZI 04 l.179-181 ; LDB 62 l.39/127
+  // ZI 13 l.39 ; ZI 19 l.45 ; LDB 62 l.39/125
   it.each([
     ['gobelin-de-la-nuit', 7],
     ['chef-de-meute-du-clan-moulder', 8],
@@ -236,11 +236,11 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), indice, [], 'Moyenne');
   });
 
-  it('Plume employée comme arme improvisée (VDM 15 l.155 ; LDB 62 l.31 ; LDB 67 l.5)', () => {
+  it('Plume employée comme arme improvisée (VDM 96 l.42 ; LDB 62 l.31 ; LDB 67 l.5)', () => {
     verifierProfil(armeDuCatalogue(porteur('p-tarix-celui-qui-ecrit'), 'arme-improvisee'), 9, ['inoffensive'], 'Variable');
   });
 
-  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 13 l.174-176)', () => {
+  it('Lame spectrale du revenant : l’Atout Empaleuse est propre à l’attaque du profil (ZI 44 l.37-39)', () => {
     const lame = armeDuCatalogue(porteur('chevalier-mort-vivant-revenant'), 'arme-simple');
     verifierProfil(lame, 9, ['empaleuse'], 'Moyenne');
     verifierProfil(armeDuCatalogue(porteur('gobelin-de-la-nuit'), 'arme-simple'), 7, [], 'Moyenne');
@@ -307,7 +307,7 @@ describe('le total imprimé d’une arme de fiche comprend ce que ses Qualités 
     hache.qualities = [...hache.qualities, ...gagnees];
     hache.magieEndormie = sommeil === undefined ? undefined : { category: 'qualities', id: sommeil };
     recomputeLoadout(kazgar);
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
     const coup = resolveMelee(kazgar, cible, kazgar.weapons.find((w) => w.uid === hache.uid)!, desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' });
     return coup.damage! - coup.netSL;
   };

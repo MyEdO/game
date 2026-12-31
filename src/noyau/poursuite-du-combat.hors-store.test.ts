@@ -1,7 +1,7 @@
 /**
  * La poursuite d'un camp qui fuit le combat (MyEdO/game#511) : le dernier héros sorti, les adversaires qui le peuvent
  * le pourchassent ; semés, le combat est fui ; rattrapés, les fuyards y rentrent. Le dernier adversaire sorti, le groupe
- * choisit de le poursuivre ou de le laisser partir. LDB 15 l.88-108 ; AA 10 l.422-434 ; CRB 032 l.118-126
+ * choisit de le poursuivre ou de le laisser partir. LDB 15 l.88-108 ; AA 83 l.113-123 ; CRB 032 l.118-126
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -35,7 +35,7 @@ import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
-const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
 
 /** `heros` au bord ouest du plateau, chacun sur sa case, face aux trois Mutants de la scène de banc. */
 function rencontre(heros: string[], catalogue = catalogueDuBanc(SANS_DEROUTE)): Banc {
@@ -83,7 +83,7 @@ describe('fuir un combat ouvre une poursuite', () => {
 
   it.each([
     [{ voie: 'avantage', depense: 2 }, 2], [{ voie: 'esquive' }, 1], [{ voie: 'fuite', sansCoup: false }, 3], [{ voie: 'fuite', sansCoup: true }, 1],
-  ] as const)('la rupture du tour %j donne l’avance %i de la table : AA 10 l.427-434', (rupture, avance) => {
+  ] as const)('la rupture du tour %j donne l’avance %i de la table : AA 83 l.118-123', (rupture, avance) => {
     const banc = rencontre(['h1']);
     fuir(banc, ['h1'], rupture);
     expect(poursuite(banc)!.distance).toBe(avance);
@@ -96,7 +96,7 @@ describe('fuir un combat ouvre une poursuite', () => {
     expect(attend, 'prémisse : une poursuite est ouverte').not.toBeNull();
     fuir(banc, ['h1']);
     draineCascade(banc.getState);
-    expect(banc.getState().battle?.over).toBe('fuite');
+    expect(banc.getState().battle?.over?.groupe).toBe('fuite');
     expect(banc.getState().sequence).toEqual(attend);
   });
 
@@ -105,7 +105,7 @@ describe('fuir un combat ouvre une poursuite', () => {
     fuir(banc, ['h1', 'h2']);
     courir(banc, 60);
     expect(poursuite(banc)).toBeNull();
-    expect(banc.getState().battle).toMatchObject({ over: 'fuite', semes: ['h1', 'h2'] });
+    expect(banc.getState().battle).toMatchObject({ over: { groupe: 'fuite' }, semes: ['h1', 'h2'] });
   });
 
   it('rattrapés, ils rentrent dans le même combat, un poursuivant à leur contact', () => {
@@ -179,11 +179,11 @@ describe('partir debout n’est ni une perte ni une défaite (MyEdO/game#511)', 
     combattant(banc, 'h2').dead = true;
     checkBattleOver(banc.getState, banc.setState);
     jouer(banc, []);
-    expect(banc.getState().battle!.over).toBe('fuite');
+    expect(banc.getState().battle!.over?.groupe).toBe('fuite');
   });
 });
 
-describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA 10 l.434)', () => {
+describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA 83 l.123)', () => {
   const fuite = (choix: IssueDuCoupDeFuite): Banc => {
     const banc = rencontre(['h1']);
     const [mutant, ...autres] = ennemis(banc);
@@ -244,7 +244,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
     expect(banc.getState().battle!.over).toBeNull();
     const etapes = jouer(banc, ['laisserPartir']);
     expect(etapes.filter((e) => e.kind === 'poursuivreLesFuyards')).toHaveLength(1);
-    expect(banc.getState().battle).toMatchObject({ over: 'victoire', semes: ennemis(banc).map((e) => e.id) });
+    expect(banc.getState().battle).toMatchObject({ over: { groupe: 'victoire' }, semes: ennemis(banc).map((e) => e.id) });
   });
 
   it('la rencontre du tour garde ceux qui l’ont fuie, que son rapport rend au monde (MyEdO/game#7467)', () => {
@@ -263,7 +263,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
       draineEtapes(banc.getState, 1, undefined, () => 'poursuivre');
       expect(poursuite(banc)).toMatchObject({ poursuivants: [{ id: 'h1' }, { id: 'h2' }], fuyards: ennemis(banc).map((e) => ({ id: e.id })) });
       courir(banc, distance);
-      expect([poursuite(banc), banc.getState().battle!.over, ennemis(banc).every((e) => !!e.outOfRencontre)]).toEqual([null, over, over !== null]);
+      expect([poursuite(banc), banc.getState().battle!.over?.groupe ?? null, ennemis(banc).every((e) => !!e.outOfRencontre)]).toEqual([null, over, over !== null]);
     }
   });
 
@@ -273,7 +273,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
     mettreEnFuite(banc);
     expect(choixOffert(banc)).toBeUndefined();
     jouer(banc, []);
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 });
 
@@ -393,7 +393,7 @@ describe('la poursuite d’un combat par Obstacles : CRB 032 l.118-126', () => {
     const { banc, proie } = finirSonOccasion();
     jouer(banc, []);
     expect(proie.exitReason).toBe('fuite');
-    expect(banc.getState().battle).toMatchObject({ over: 'victoire', occasion: undefined });
+    expect(banc.getState().battle).toMatchObject({ over: { groupe: 'victoire' }, occasion: undefined });
     expect(banc.getState().battle!.semes).toContain(proie.id);
   });
 
@@ -419,12 +419,12 @@ describe('la poursuite d’un combat par Obstacles : CRB 032 l.118-126', () => {
 
   it('s’il renonce, le combat est gagné et les fuyards ont semé le groupe', () => {
     const { banc } = poursuivre(['h1', 'h2', 'h3', 'h4'], ['h1']);
-    expect(banc.getState().battle).toMatchObject({ over: 'victoire' });
+    expect(banc.getState().battle).toMatchObject({ over: { groupe: 'victoire' } });
     expect(banc.getState().battle!.semes).toHaveLength(ennemis(banc).length);
   });
 });
 
-describe('sous la Poursuite complexe (AA 10 l.306-434 ; MyEdO/game#451)', () => {
+describe('sous la Poursuite complexe (AA 83 l.3-48, AA 83 l.50-123 ; MyEdO/game#451)', () => {
   const catalogue = catalogueDuBanc({ ...SANS_DEROUTE, 'poursuite-complexe': true });
   const course = (banc: Banc) => courseEnPointsOf(banc.getState());
 
@@ -453,7 +453,7 @@ describe('sous la Poursuite complexe (AA 10 l.306-434 ; MyEdO/game#451)', () => 
     draineCascade(banc.getState, 400);
     expect(course(banc)).toBeUndefined();
     const { battle } = banc.getState();
-    if (sort === 'semés') expect(battle).toMatchObject({ over: 'fuite', semes: ['h1', 'h2'] });
+    if (sort === 'semés') expect(battle).toMatchObject({ over: { groupe: 'fuite' }, semes: ['h1', 'h2'] });
     else expect([battle!.over, combattant(banc, 'h1').outOfRencontre]).toEqual([null, false]);
   });
 });

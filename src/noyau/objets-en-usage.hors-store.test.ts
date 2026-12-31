@@ -1,6 +1,6 @@
 /**
  * Les objets en usage, joués par le noyau : la sentinelle qui déjoue l'embuscade, le milieu qui gêne le guetteur et le
- * tireur, la première Blessure critique écartée, et la coupe où se boit le sang frais. ADE II 04 l.500-504
+ * tireur, la première Blessure critique écartée, et la coupe où se boit le sang frais. ADE II 21 l.498-502
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -67,9 +67,9 @@ const equiper = (c: Combatant, ...ids: string[]): Combatant => {
   return c;
 };
 const heros = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, characteristics: CARACTERISTIQUES, ...over });
+  combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', fate: 0, pos: { x: 1, y: 0 }, characteristics: CARACTERISTIQUES, ...over });
 const ennemi = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', label: 'Rôdeur', kind: 'ennemi', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
+  combattantDeTest({ id: 'e', label: 'Rôdeur', camp: 'ennemis', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
 function combat(h: Combatant, e: Combatant, environment?: EnvironnementDeScene, autres: Combatant[] = []): Banc {
   const order = ['h', 'e', ...autres.map((c) => c.id)];
@@ -85,7 +85,7 @@ function combat(h: Combatant, e: Combatant, environment?: EnvironnementDeScene, 
 }
 const lu = (banc: Banc, id = 'h'): Combatant => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
 
-describe('la sentinelle (ADE II 04 l.500)', () => {
+describe('la sentinelle (ADE II 21 l.498)', () => {
   const embuscade = (...[objets, rodeur]: [string[], Partial<Combatant>?]) => {
     const banc = combat(equiper(heros({ characteristics: { ...CARACTERISTIQUES, initiative: 1 } }), ...objets), ennemi({ characteristics: { ...CARACTERISTIQUES, agilite: 90 }, ...rodeur }));
     setCadence('rapide');
@@ -103,7 +103,7 @@ describe('la sentinelle (ADE II 04 l.500)', () => {
   });
 });
 
-describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
+describe('le manteau, selon le milieu de la Scène (ADE II 21 l.502)', () => {
   it('le guetteur que le porteur embusque perd 20 à sa Perception en milieu rural seulement', () => {
     const cible = (milieu: EnvironnementDeScene) => {
       const banc = combat(heros(), equiper(ennemi(), 'manteau'), milieu);
@@ -122,7 +122,7 @@ describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
   });
 });
 
-it('la première Blessure critique du jour est écartée, la suivante subie (ADE II 04 l.503)', () => {
+it('la première Blessure critique du jour est écartée, la suivante subie (ADE II 21 l.501)', () => {
   const banc = combat(equiper(heros(), 'charme'), ennemi());
   const crit = critiqueAuDe(lu(banc), 'corps', 50, banc.getState().catalogue);
   const subir = () => {
@@ -135,7 +135,7 @@ it('la première Blessure critique du jour est écartée, la suivante subie (ADE
   expect(lu(banc).critEntriesSuffered).toHaveLength(1);
 });
 
-describe('la coupe (ADE II 04 l.503)', () => {
+describe('la coupe (ADE II 21 l.501)', () => {
   const monter = (enCombat: boolean, victime: Partial<Combatant> = {}): Banc => {
     const h = equiper(heros({ corruption: 0, xp: 0 }), 'coupe');
     if (!enCombat) return ouvrirLeBanc({ catalogue, etat: { party: [h], gameTime: 720 } });
@@ -174,7 +174,7 @@ describe('la coupe (ADE II 04 l.503)', () => {
   });
 });
 
-describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE II 04 l.498)', () => {
+describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE II 21 l.496)', () => {
   /** Présente un document au garde, le dé du garde à `de`, et rend le drapeau posé et la cible du jet. */
   const presenter = (objets: string[], de: number) => {
     const meneur = heros(), second = equiper(heros({ id: 'h2', label: 'Lise', pos: { x: 2, y: 0 } }), ...objets);
@@ -201,7 +201,7 @@ describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE 
   });
 });
 
-it('au scénario de test, le décret du chasseur retire 30 au Test du péager, et rien une fois hors d’usage (ADE II 04 l.498)', () => {
+it('au scénario de test, le décret du chasseur retire 30 au Test du péager, et rien une fois hors d’usage (ADE II 21 l.496)', () => {
   const cible = (enUsage: boolean): number => {
     setCadence('rapide');
     const banc = ouvrirLeBanc();

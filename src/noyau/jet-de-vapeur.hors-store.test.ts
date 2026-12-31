@@ -1,7 +1,7 @@
 /**
  * La pièce qui joue une manœuvre au lieu d'un tir : un seul jet du servant contre une Esquive par corps, sur la cible, autour
  * d'elle et entre elle et l'engin, au prix de la pièce. Et le tir indirect, qui paie comme le tir direct. Joué par les gestes du
- * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 10 l.169-171 ; #7491
+ * noyau, sur deux engins et leurs pièces de fixture. EW 19 l.5-19, l.66 ; AA 78 l.35-37 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -94,27 +94,27 @@ const RANGS: Place[] = [
   { id: 'cible', x: 13, y: 10 }, { id: 'couloir', x: 10, y: 10 }, { id: 'alentour', x: 13, y: 12 },
   { id: 'dehors', x: 8, y: 14 }, { id: 'loin', x: 13, y: 15 },
 ];
-interface Mise { engin?: string; type?: string; en?: string; prix?: number; side?: 'proue' | 'poupe'; gens?: Place[]; heros?: [number, number][]; camp?: 'allie' | 'ennemi'; autres?: SceneEntity[]; libre?: true }
+interface Mise { engin?: string; type?: string; en?: string; prix?: number; side?: 'proue' | 'poupe'; gens?: Place[]; heros?: [number, number][]; camp?: 'groupe' | 'ennemis'; autres?: SceneEntity[]; libre?: true }
 /** Le combat : `h0` sert la pièce de l'engin (celui d'en face : `servant`), les autres héros dehors aux cases `heros`. */
-function lancer({ engin = 'lance-de-test', type = 'blinde-de-test', en = VAPEUR, prix = 2, side, gens = RANGS, heros = [], camp = 'allie', autres = [], libre }: Mise = {}): void {
-  const party: Combatant[] = Array.from({ length: 1 + heros.length }, (_, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 20 }], ...(i === 0 && camp === 'allie' ? { station: 'tir' as const } : {}) }));
+function lancer({ engin = 'lance-de-test', type = 'blinde-de-test', en = VAPEUR, prix = 2, side, gens = RANGS, heros = [], camp = 'groupe', autres = [], libre }: Mise = {}): void {
+  const party: Combatant[] = Array.from({ length: 1 + heros.length }, (_, i) => ({ ...heroDuDuel(), id: `h${i}`, label: `H${i}`, skills: [...heroDuDuel().skills, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 20 }], ...(i === 0 && camp === 'groupe' ? { station: 'tir' as const } : {}) }));
   // Du côté de l'engin, le meneur tient les corps que nul ne joue : leurs Esquives s'ouvrent.
-  banc.setState((s) => ({ party, ...(camp === 'allie' ? { net: { ...s.net, gmSeat: 0 } } : {}) }));
-  const servants: Place[] = camp === 'ennemi' ? [{ id: 'servant', x: 5, y: 10, station: 'tir', allie: true }] : [];
-  const corps = [...gens, ...servants], cote = (allie?: boolean) => (allie === (camp === 'allie') ? { side: 'allie' as const } : {});
-  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'allie' ? ['h0'] : ['servant']), ...gens.filter((x) => x.station && x.x === 5).map((x) => x.id)],
+  banc.setState((s) => ({ party, ...(camp === 'groupe' ? { net: { ...s.net, gmSeat: 0 } } : {}) }));
+  const servants: Place[] = camp === 'ennemis' ? [{ id: 'servant', x: 5, y: 10, station: 'tir', allie: true }] : [];
+  const corps = [...gens, ...servants], cote = (allie?: boolean) => (allie === (camp === 'groupe') ? { camp: 'groupe' as const } : {});
+  const char: SceneEntity = { id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: [...(camp === 'groupe' ? ['h0'] : ['servant']), ...gens.filter((x) => x.station && x.x === 5).map((x) => x.id)],
     postes: [{ engin: { id: engin }, loaded: true, unParRound: true, cout: { en: { id: en }, points: prix }, station: { id: 'tir' }, ...(side ? { side } : {}) }] };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', ...(libre ? { deplacement: 'libre' as const } : {}), heroStart: { x: 2, y: 20 }, entities: [char, ...corps.map(homme), ...autres],
-    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...(camp === 'allie' ? { side: 'allie' } : {}) }, ...corps.map((x) => ({ entityId: { id: x.id }, ...cote(!!x.allie) })), ...autres.map((x) => ({ entityId: { id: x.id } }))] }],
+    encounters: [{ id: 'e', members: [{ entityId: { id: 'char' }, ...(camp === 'groupe' ? { camp: 'groupe' } : {}) }, ...corps.map((x) => ({ entityId: { id: x.id }, ...cote(!!x.allie) })), ...autres.map((x) => ({ entityId: { id: x.id } }))] }],
   }, cat()));
   g().lancerLeCombat('e', undefined, { noSurprise: true });
   lancerLeRoundDu(banc);
   banc.abandonner();
   lu('char').jauges = { [jauge().id]: { score: 6 } };
   heros.forEach(([x, y], i) => { lu(`h${i + 1}`).pos = { x, y }; });
-  serveAtPoste(PASSE, lu(camp === 'allie' ? 'h0' : 'servant'), poste(), g().battle!.combatants, cat());
-  if (camp === 'allie') auTour('h0'); else lu('h0').pos = { x: 13, y: 10 };
+  serveAtPoste(PASSE, lu(camp === 'groupe' ? 'h0' : 'servant'), poste(), g().battle!.combatants, cat());
+  if (camp === 'groupe') auTour('h0'); else lu('h0').pos = { x: 13, y: 10 };
 }
 const maladresses = (): number => g().battle!.log.filter(({ entree: e }) => e.sorte === 'donnee' && e.detail?.nature === 'maladresse').length;
 const offre = () => availableAttacks(g().scene, lu('h0'), g().battle!, cat()).find((a) => a.id === 'poste');
@@ -234,16 +234,16 @@ describe('le souffle du second engin, sans code', () => {
 describe('la machine', () => {
   const machine = (): void => { lesDesA(5, 12, () => { jouerLeTourDeLIA(banc, 'h0', 'servant'); }); finir(); };
   it('elle souffle sur l’adversaire, au prix de la pièce', () => {
-    lancer({ camp: 'ennemi', gens: [] });
+    lancer({ camp: 'ennemis', gens: [] });
     machine();
     expect([score(), pertes('h0') > 0, poste().item.uid === lu('char').servisCeRound?.[0]]).toEqual([4, true, true]);
   });
   it('elle s’en garde quand le couloir est plein des siens', () => {
-    lancer({ camp: 'ennemi', gens: [9, 10, 11, 12].map((x) => ({ id: `sien${x}`, x, y: 10, allie: true as const })) });
+    lancer({ camp: 'ennemis', gens: [9, 10, 11, 12].map((x) => ({ id: `sien${x}`, x, y: 10, allie: true as const })) });
     auTour('servant');
     const w = lu('servant').weapons.find((x) => x.uid === uid())!;
     expect(buildAiInput(lu('servant'), g).attaqueRefusee!(w, lu('h0'))).toBe(true);
-    lancer({ camp: 'ennemi', gens: [] });
+    lancer({ camp: 'ennemis', gens: [] });
     auTour('servant');
     expect(buildAiInput(lu('servant'), g).attaqueRefusee!(lu('servant').weapons.find((x) => x.uid === uid())!, lu('h0'))).toBe(false);
   });
@@ -280,7 +280,7 @@ describe('au milieu des Esquives', () => {
   });
 });
 
-describe('le tir indirect paie comme le tir direct (AA 10 l.169-171 ; EW 19 l.5-9)', () => {
+describe('le tir indirect paie comme le tir direct (AA 78 l.35-37 ; EW 19 l.5-9)', () => {
   const bombarder = (de: number): void => {
     lancer({ engin: 'mortier-de-test', prix: 4 });
     g().armerLAttaque('poste');

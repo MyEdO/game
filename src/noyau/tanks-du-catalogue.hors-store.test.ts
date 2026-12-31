@@ -145,7 +145,7 @@ describe('un coup de 20 Blessures (EW 17 ; EW 19 l.112-131)', () => {
   function frapper(type: string, blessures: number, de = 1, avant: () => void = () => {}): void {
     let flat = 60;
     for (const essai of [0, 1]) {
-      lancer({ type, camp: 'ennemi', heros: [undefined], reserve: 5, gens: EQUIPAGE.map(([id, station]) => mecanicien(id, station)) });
+      lancer({ type, camp: 'ennemis', heros: [undefined], reserve: 5, gens: EQUIPAGE.map(([id, station]) => mecanicien(id, station)) });
       serveAtPoste(PASSE, lu('canonnier'), piece(0), g().battle!.combatants, cat());
       serveAtPoste(PASSE, lu('tourelleur'), piece(1), g().battle!.combatants, cat());
       lu('h0').pos = { x: 4, y: 10 };
@@ -304,7 +304,7 @@ describe('la Salve du triple canon (EW 19 l.34, l.91-110)', () => {
 
 describe('l’équipage ennemi sert son tank', () => {
   it.each(TANKS)('%s : quatre mécaniciens chauffent, marchent et tirent, sans dépasser la réserve', (type) => {
-    lancer({ type, camp: 'ennemi', heros: [undefined], reserve: 0, gens: QUATRE.map((station, i) => mecanicien(`m${i}`, station)) });
+    lancer({ type, camp: 'ennemis', heros: [undefined], reserve: 0, gens: QUATRE.map((station, i) => mecanicien(`m${i}`, station)) });
     lu('h0').pos = { x: 13, y: 10 };
     lu('h0').wounds = blessuresPosees(lu('h0'), 400);
     const tour = (id: string): number => {

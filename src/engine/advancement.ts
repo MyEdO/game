@@ -31,6 +31,7 @@ import {
   premierNiveau,
   type NiveauDeCarriere,
 } from '../data/schemas/catalogue/porteurs';
+import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
@@ -38,7 +39,8 @@ import type { RaisonDuRefus } from './journal';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { caracteristiqueInexistante } from './caracteristiqueInexistante';
+import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
@@ -49,8 +51,8 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
   return careerChars.includes(char);
 }
 
-/** « vos huit Compétences de départ » (LDB 05 l.535) ; « seules huit doivent être améliorées » d'un
- *  Niveau à dix Compétences (AA 02 l.134 ; VDM 03 l.37). LDB 07 l.124 */
+/** « vos huit Compétences de départ » (LDB 06 l.219) ; « seules huit doivent être améliorées » d'un
+ *  Niveau à dix Compétences (AA 10 l.30 ; VDM 14 l.37). LDB 07 l.124 */
 export const CAREER_SKILLS_ADVANCED = 8;
 
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
@@ -60,12 +62,6 @@ const tablesDeCout = memoParIdentite((cat: Catalogue) => {
   for (const b of tableOuverte(collectionDuCatalogue('advancementCosts', cat))) tables[b.progression ?? '4e'].push(b);
   return tables;
 });
-
-/** `hero` n'a-t-il pas la Caractéristique `char` : `null` à la base de son espèce sous son modèle (`especeDuModele`) ?
- *  LDB 77 l.109 */
-export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'progression'>, char: CharKey, cat: Catalogue): boolean {
-  return !!hero.species && especeDuModele(cleDeProgression(hero), hero.species, cat)?.baseChar[char] === null;
-}
 
 /** Ce qu'une Augmentation augmente : une Caractéristique, ou une Compétence par sa référence (LDB 09 l.44). */
 export type CibleDAugmentation = { kind: 'caracteristique'; char: CharKey } | { kind: 'competence'; competence: RefDesignee };
@@ -92,7 +88,7 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
  *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), hors carrière d'un secret du métier
  *  (`secretFerme`), sans aucune de ses Carrières préalables (`carrieresPrealablesManquantes`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
  *  refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.598-609 */
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.107 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 20 l.18-29 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
@@ -197,7 +193,7 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   return { ok: true, cost };
 }
 
-/** LDB 18 l.263 ; CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
+/** LDB 18 l.261 ; CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
 export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: NonNullable<typeof perte.reeducationMainSecondaire>, cost: number): void {
   hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
   hero.xp = (hero.xp ?? 0) - cost;
@@ -321,7 +317,7 @@ export function contexteDeCarriere(hero: Combatant, careerId: string, rang: numb
 }
 
 /** Le niveau `rang` de la carrière `careerId`, courante ou non, est-il achevé par `hero`, selon le critère de son modèle
- *  (`PassageDeNiveau`) ? Jamais un rang que la carrière ne déclare pas. LDB 07 l.124 ; LDB 23 l.141 ; CRB 048 l.45 */
+ *  (`PassageDeNiveau`) ? Jamais un rang que la carrière ne déclare pas. LDB 07 l.124 ; LDB 23 l.139 ; CRB 048 l.45 */
 export function niveauAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   const ctx = contexteDeCarriere(hero, careerId, rang, cat);
   if (!ctx.niveau) return false;
@@ -369,6 +365,8 @@ export interface CareerChangeContext {
   /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
    *  CRB 048 l.72 */
   especeFermee?: boolean;
+  /** La Carrière cible est réservée à d'autres factions que celle du héros (`carriereDeLaFaction`). MyEdO/game#5215 */
+  factionFermee?: boolean;
   /** Le premier Niveau de la Carrière cible ; absent : 1. */
   premierNiveau?: number;
   /** Le Talent que le parcours de la Carrière cible devrait donner au héros pour qu'il y entre (`parcoursManquant`).
@@ -408,6 +406,7 @@ export function validateCareerChange(
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
+  if (ctx.factionFermee) return { ok: false, cost: base, reason: { motif: 'factionFermee' } };
   if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
   if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
@@ -426,9 +425,14 @@ export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
 
-/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
-export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
-  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+/** Ce qui interdit à `hero` toute armure et tout bouclier : une Carrière présente ou passée, sous sa règle, ou le plan titré sous
+ *  lequel il s'est engagé (`planTitre`). DPG 20 l.231-237 ; MyEdO/game#5215 */
+export function voieSansProtection(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory' | 'planDeCarriere'>, cat: Catalogue): { category: 'careers' | 'plansDeCarriere'; id: string } | undefined {
+  const carriere = Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+  if (carriere) return { category: 'careers', id: carriere };
+  const plan = planTitre(hero, cat);
+  return plan?.sansProtection && { category: 'plansDeCarriere', id: plan.id };
+}
 
 /** La Compétence ou le Talent `id` est-il un secret du métier (`secretDuMetier`) fermé à `hero` : aucun emplacement, à aucun Niveau, d'une
  *  Carrière qu'il a un jour portée (`carrieresAtteintes`) ne l'ouvre, quelle qu'en soit la spécialisation ? DPG 32 l.17 */
@@ -440,7 +444,7 @@ export function secretFerme(hero: Combatant, quoi: 'skill' | 'talent', id: strin
 }
 
 /** Les Carrières préalables de la Compétence `id` (`carrieresPrealables`), quand `hero` n'en a jamais porté une seule (`carrieresAtteintes`),
- *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.598-609 */
+ *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 20 l.18-29 */
 function carrieresPrealablesManquantes(hero: Combatant, id: string, cat: Catalogue): readonly string[] | null {
   const prealables = entreeDe('skills', id, cat)?.carrieresPrealables;
   if (!prealables) return null;
@@ -448,7 +452,7 @@ function carrieresPrealablesManquantes(hero: Combatant, id: string, cat: Catalog
   return prealables.some((c) => portees.has(c)) ? null : prealables;
 }
 
-/** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
+/** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 095 l.13 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {
   return level > (carrieresAtteintes(hero)[career] ?? 0);
 }
@@ -482,7 +486,7 @@ export function changeCareer(hero: Combatant, newCareer: string, newLevel: numbe
 }
 
 /** Met `hero` au Niveau `level` de `career`, à l'entrée `alternatif` ou d'origine (mute le héros). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
+ *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté et le passage pris s'effacent. AA 85 l.5 ; EDOC 095 l.13 ; MSRC 61 l.177 */
 export function poserLaCarriere(hero: Combatant, career: string, level: number, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): void {
   const history = carrieresAtteintes(hero);
   const niveau = niveauVise(career, level, alternatif, cat);

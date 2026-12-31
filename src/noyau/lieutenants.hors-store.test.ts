@@ -91,6 +91,14 @@ describe('les lieutenants d’une bande (MyEdO/game#7875)', () => {
     expect([chefDeBande(seul.getState(), groupe(seul))?.id, heros(seul, 'b').patron]).toEqual(['g', 'g']);
   });
 
+  it('qui mène la bande reçoit le Talent du chef, une fois ; son successeur aussi, à sa mort', () => {
+    const banc = bande({ ...REGLAGE, lieutenants: { max: 5, fondation: 2, batailles: 3, talentDuChef: 'seigneur-de-guerre' } } as EtatDeJeu['reglageDuTour']);
+    const voix = (id: string) => heros(banc, id).talents?.filter((x) => x.talentId === 'seigneur-de-guerre').map((x) => x.times) ?? [];
+    expect(TOUS.map(voix)).toEqual([[1], ...Array<number[]>(7).fill([])]);
+    tuer(banc, 'a');
+    expect(['b', 'c'].map(voix)).toEqual([[1], []]);
+  });
+
   it('le chef pris ne se remplace pas ; mort en geôle, le premier lieutenant nommé lui succède', () => {
     const banc = bande();
     banc.setState((s) => ({

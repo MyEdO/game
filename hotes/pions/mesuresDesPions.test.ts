@@ -35,7 +35,7 @@ describe('ce qui s’écrit sur un pion', () => {
 describe('un coup dans la mêlée', () => {
   const plateau = (...pions: HTMLElement[]) => { const el = document.createElement('div'); pions.forEach((q) => { q.classList.add('pion'); el.append(q); }); return el; };
   it('efface qui se tient devant l’attaquant ou sa cible', () => {
-    const de = pion([0, 0], { classe: 'camp-ennemi' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);
+    const de = pion([0, 0], { classe: 'camp-ennemis' }), vers = pion([60, 0]), devantLui = pion([5, 30]), loin = pion([300, 30]);
     expect(quiCachent(plateau(de, vers, devantLui, loin), de, vers)).toEqual([devantLui]);
   });
 
@@ -53,7 +53,7 @@ describe('ce qu’un coup vise', () => {
   });
 
   it('la Psychologie qui l’emporte contre les siens se dit, pas contre l’ennemi ni sans elle', () => {
-    const plateau = [['a', 'ennemi'], ['b', 'ennemi'], ['c', 'heros']].map(([id, camp]) => ({ id, camp })), pas = (kind: string) => ({ plateau, marques: { a: [{ id: { kind, id: 'x' }, couleur: '#fff' }] } }) as unknown as Parameters<typeof emporteContreLesSiens>[2];
+    const plateau = [['a', 'ennemis'], ['b', 'ennemis'], ['c', 'groupe']].map(([id, camp]) => ({ id, camp })), pas = (kind: string) => ({ plateau, marques: { a: [{ id: { kind, id: 'x' }, couleur: '#fff' }] } }) as unknown as Parameters<typeof emporteContreLesSiens>[2];
     expect(emporteContreLesSiens('a', 'b', pas('psychologie'))?.entite.id).toBe('x');
     expect([emporteContreLesSiens('a', 'c', pas('psychologie')), emporteContreLesSiens('a', 'b', pas('etat')), emporteContreLesSiens('b', 'a', pas('psychologie'))]).toEqual([null, null, null]);
   });

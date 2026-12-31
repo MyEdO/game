@@ -64,7 +64,7 @@ const contexte = { idNeuf: idsDeTest, auteurId: null, catalogue };
  */
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'x', label: 'X', kind: 'heros',
+    id: 'x', label: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -99,7 +99,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
     expect(contracte({ contraction: false, duration: enJours(3) })).toBeUndefined();
   });
 
-  it('instantanée, elle déclare la même maladie portée en incubation, par l’op ou par un cycle certain (LDB 20 l.27, l.200)', () => {
+  it('instantanée, elle déclare la même maladie portée en incubation, par l’op ou par un cycle certain (LDB 20 l.27, l.194)', () => {
     const couvee = () => contractDisease(tanneur, { incubation: enJours(5), duration: enJours(4) }, catalogue)!;
     const declaree = { phase: 'active', minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, dus: undefined };
     expect(contracte({ incubation: 'instant' }, dummy({ diseases: [couvee()] }))).toEqual([declaree]);
@@ -134,7 +134,7 @@ describe('contractDisease — les temps de la maladie, sauf ceux que porte l’o
 describe('cureDisease — Amère catharsis (LDB 42)', () => {
   it('purge 1 + ⌊DR/2⌋ maladies (actives d’abord) et rend l’Exténué du malaise', () => {
     const c = dummy({ diseases: [sick('infection-mineure'), sick('blessure-purulente')] });
-    // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.188) : la réconciliation les pose.
+    // Les deux Malaises PORTENT chacun leur État *Exténué* (LDB 20 l.182) : la réconciliation les pose.
     syncDerivedConditions(c, catalogue);
     expect(stacks(c, 'extenue', catalogue)).toBe(2);
     applyOps(c, [{ op: 'cureDisease', count: 1, countParDR: { every: 2, amount: 1 } }], { ...contexte, issue: issueDeMarge(2) });
@@ -165,14 +165,14 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY); // non ciblée : intacte
     expect(c.diseases![1].minutesLeft).toBe(7 * MINUTES_PER_DAY);
   });
-  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 04 l.241)", () => {
+  it("`dice` tire les jours à l'application (Rouille mouchetée : « 1d10 jours », MSRC 10 l.141)", () => {
     const c = dummy({ diseases: [sick('verole-du-tanneur', 15)] });
     opsAuxDes(c, [{ op: 'reduceDiseaseDays', dice: { n: 1, sides: 10 }, disease: { id: 'verole-du-tanneur' } }], contexte, desDuTest);
     const reduced = 15 - c.diseases![0].minutesLeft / MINUTES_PER_DAY;
     expect(reduced).toBeGreaterThanOrEqual(1);
     expect(reduced).toBeLessThanOrEqual(10);
   });
-  it("`joursParDR` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 04 l.184-186)", () => {
+  it("`joursParDR` échelle sur `ctx.issue` (Gesundheit : « un jour par DR obtenu », MSRC 10 l.89-91)", () => {
     const c = dummy({ diseases: [sick('blessure-purulente', 5)] });
     applyOps(c, [{ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } }], { ...contexte, issue: issueDeMarge(3) });
     expect(c.diseases![0].minutesLeft).toBe(2 * MINUTES_PER_DAY); // 5 − 3 DR
@@ -185,7 +185,7 @@ describe('reduceDiseaseDays — Bénédiction de Convalescence (LDB 41) + extens
 });
 
 describe('preventInfection — Cautériser (LDB 47) & cureCriticalWound — Larmes de Shallya (LDB 42)', () => {
-  it('preventInfection panse la Blessure Critique de la rencontre : woundDressed (pas d’Infection post-critique, LDB 18 l.298, LDB 72 l.20)', () => {
+  it('preventInfection panse la Blessure Critique de la rencontre : woundDressed (pas d’Infection post-critique, LDB 18 l.296, LDB 72 l.20)', () => {
     const c = dummy({ tookCriticalThisFight: true });
     applyOps(c, [{ op: 'preventInfection' }], { ...contexte, label: 'Cautériser' });
     expect(c.woundDressed).toBe(true);

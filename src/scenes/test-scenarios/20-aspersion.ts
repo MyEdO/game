@@ -8,13 +8,11 @@ import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 
 /**
- * ASPERSION (MDG 16 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
+ * ASPERSION (MDG 82 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
  * sur `waterSprayCandidates(active, campAuContact(scene, battle, active))` — VOULU
  * (« ≥1 ALLIÉ Créature marine adjacent ») : la créature marine à asperger doit donc entrer en jeu
- * dans le MÊME camp que le héros (`campOf`), jamais `kind:'ennemi'`. Mécanisme canonique = `side:'allie'` sur un
- * membre de rencontre (`AuthoredEnemy.side`, `encounterAuthoring.ts`) — `combat/ouverture.ts` bascule
- * `enemies[i].kind = 'heros'` pour tout membre `side:'allie'` (même précédent que le cheval montable
- * d'`entrainement.ts`) ; `ai:true` l'IA-pilote pour que le joueur n'ait pas à jouer son tour.
+ * dans le MÊME camp que le héros (`campOf`) : `camp: 'groupe'` sur un membre de rencontre (`AuthoredEnemy.camp`,
+ * `encounterAuthoring.ts`), comme le cheval montable d'`entrainement.ts` ; `ai:true` l'IA-pilote pour que le joueur n'ait pas à jouer son tour.
  *
  * Victoire = `surviveRounds` (aucun véritable adversaire n’est nécessaire : `issueDeLObjectif`
  * l'évalue sur `battle.round`, pas sur `enemiesAlive`) — le combat reste ouvert assez de Rounds pour
@@ -38,14 +36,14 @@ function construireScene(): Scene {
   let scene = arena({ id: 'test-aspersion', label: 'Aspersion — créature marine hors de l’eau', heroStart: HERO_START });
   scene.startMessage =
     { texte: "Une anguille mâcheprise s'est échouée sur la berge, loin de l'eau, ALLIÉE égarée du groupe : hors " +
-    // MDG 16 l.19
+    // MDG 82 l.19
     "de son terrain, elle suffoque (Trait Créature marine). Le Soldat porte une outre à " +
     "eau — l'Action « Asperger d'eau » l'immunise pour le Round où elle est posée ; sans elle, l'anguille " +
     "perd 1 Blessure par Round." };
   scene = avecRencontres(scene, [
     {
       id: 'enc-aspersion',
-      enemies: [{ creature: { id: 'anguille-macheprise' }, pos: { ...HERO_START }, side: 'allie', ai: true }],
+      enemies: [{ creature: { id: 'anguille-macheprise' }, pos: { ...HERO_START }, camp: 'groupe', ai: true }],
       victoryCondition: { type: 'surviveRounds', rounds: 3 },
     },
   ]);
@@ -59,12 +57,12 @@ export const scenario: TestScenario = {
   icon: 'scenario/bestiaire',
   title: 'Aspersion — créature marine hors de l’eau (#497)',
   tests:
-    // MDG 16 l.19
+    // MDG 82 l.19
     "Action « Asperger d'eau » (#497) : une Créature marine ALLIÉE (anguille mâcheprise, " +
-    "`side:'allie'` → `kind:'heros'`) échouée sur la terre (`offTerrain`, aucune tuile d'eau, adjacente " +
+    "`camp: 'groupe'`) échouée sur la terre (`offTerrain`, aucune tuile d'eau, adjacente " +
     "AU SPAWN) suffoque Round après Round (`suffocationTick`, #477) sauf si le Soldat, outre à eau en " +
     "poche (`hasWaterContainer`), l'asperge (`aspergerDEau` pose `wateredThisRound`, aucun jet, consomme " +
-    "l'Action) ; `waterSprayCandidates` filtre STRICTEMENT par `kind` identique à l'aspergeur.",
+    "l'Action) ; `waterSprayCandidates` filtre STRICTEMENT par `camp` identique à l'aspergeur.",
   partyNote: 'Soldat solo, outre à eau en poche.',
   construire: (idNeuf) => ({ party: [porteurDOutre(idNeuf)], scene: construireScene() }),
   autoCombat: 'enc-aspersion',

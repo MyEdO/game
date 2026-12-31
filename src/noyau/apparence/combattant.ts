@@ -181,7 +181,7 @@ function occupeLaTete(portee: Portee, cat: Catalogue): boolean {
 }
 
 /** Les couleurs que `c` a tirées (`HeroDetails`), au nuancier de leur rangée (#5415) : ses cheveux, et la première de ses
- *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 05 l.716, l.744-768 */
+ *  couleurs d'yeux, la palette n'ayant qu'un emplacement `yeux`. LDB 06 l.400, l.428-452 */
 export function couleursTirees(c: Pick<Combatant, 'details'>, cat: Catalogue): Couleurs {
   const cheveux = couleurTiree('cheveux', c.details?.cheveux, cat);
   const yeux = couleurTiree('yeux', c.details?.yeux?.[0], cat);
@@ -209,17 +209,21 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
 }
 
 /** Les maniements des formes qui tirent sans frapper. */
-const DE_TIR: ReadonlySet<Maniement> = new Set<Maniement>(['arc', 'arbalete', 'arme_feu', 'fronde']);
+const DE_TIR: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['arc', 'arbalete', 'arme_feu', 'fronde']);
+/** Les maniements dont la forme occupe les deux mains. */
+const A_DEUX_MAINS: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['lourde2m', 'hampe', 'arc', 'arbalete']);
+
 /** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
  *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
- *  simple et cette forme de celles qui frappent, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon. */
-function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): Weapon {
+ *  simple et cette forme de celles qui frappent, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
+ *  mains (`A_DEUX_MAINS`) et qu'un bouclier tient l'autre (`auBouclier`). */
+function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, auBouclier: boolean, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
-  const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
-  const maniement = racine && maniementDeLaForme(racine, cat);
-  if (!forme || !racine || !(w.shape?.id === racine || simple && !(maniement && DE_TIR.has(maniement)))) return w;
-  return { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
+  const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || entreeDe('trappings', w.trappingId, cat)?.formChoices !== undefined);
+  const maniement = racine && maniementDeLaForme(racine, cat) || undefined;
+  if (!forme || !racine || !(w.shape?.id === racine || (simple && !DE_TIR.has(maniement)))) return w;
+  return auBouclier && A_DEUX_MAINS.has(maniement) ? w : { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
 }
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
@@ -235,8 +239,8 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
-  const duMetier = new Set<Weapon>();
-  const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
+  const duMetier = new Set<Weapon>(), auBouclier = c.weapons?.some(isShieldItem) ?? false;
+  const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, auBouclier, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
   const variantes = tenue?.variantesPieces, piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
   /** Ce que l'habit de son auteur lui met en main gauche l'emporte sur la seconde arme de son jeu d'armes. */
   const cedee = (t: (typeof lues.tenues)[number]) => dAuteur.habit?.id === tenue?.id && t.hand === 'secondaire' && !isShieldItem(t.arme) && piecesDeTenue.some(({ point }) => point === 'main_libre');
@@ -247,7 +251,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   /** Les formes des armes tenues que son métier a choisies, et celles qu'il tient des deux mains : la même arme ne se range pas en plus sur lui. */
   const formesTenues: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme, mains }) => (mains === 2 || duMetier.has(arme) ? [arme.shape?.id] : [])));
   /** Une arme rangée que son métier changerait en celle qu'il tient garde sa forme. */
-  const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
+  const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, auBouclier, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
     ...rangees.filter((w) => estUneVraieArme(w) && !formesTenues.has(w.shape?.id)).map(rangee).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
@@ -281,7 +285,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   };
 }
 
-/** La pièce d'un poste à un bord d'un véhicule (`Combatant.postes`, MDG 12) : l'id de sa fiche (`item.trappingId`), son
+/** La pièce d'un poste à un bord d'un véhicule (`Combatant.postes`, MDG 54-58) : l'id de sa fiche (`item.trappingId`), son
  *  bord et sa teinte (`teinteDeLObjet`). */
 export interface PosteDuVehicule {
   readonly definition: string;
@@ -292,7 +296,7 @@ export interface PosteDuVehicule {
 /** Un véhicule ou un engin de siège au combat : l'id de sa fiche, que nomme la clé `definition` d'un élément 3D
  *  `vehicule`, le côté N de son empreinte (`footprintN`), sa taille, son cap (`Jeu.facing`, le nord sans cap, comme au
  *  combat), la palette de son apparence d'auteur, les pièces de ses postes à un bord, dans leur ordre, et les
- *  Améliorations de sa coque (`hullNavalTraits`, MDG 12), sans ses Traits, et son emblème (`emblemeDe`), que reçoivent
+ *  Améliorations de sa coque (`hullNavalTraits`, MDG 56), sans ses Traits, et son emblème (`emblemeDe`), que reçoivent
  *  les surfaces `blason` de son élément, ses voiles et son pavillon. Un
  *  engin de siège a sa taille réelle ; une coque remplit son empreinte, sa taille réelle à terre étant le plateau de son
  *  pont (arbitrage de Clément du 2026-11-08, #2987). */

@@ -1,6 +1,4 @@
 import { estDetenu } from '../compagnies';
-import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import type { CatalogStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { modeleDe, MODELES_DE_PROGRESSION } from '../../engine/modeleDeProgression';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
@@ -8,7 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../../engine/tables';
-import { evalCondition, poserEnjeu, reecrireFlow, tableQuiRemplace } from '../../engine/flowCore';
+import { evalCondition, tableQuiRemplace } from '../../engine/flowCore';
 import type { Flow } from '../../engine/flowCore';
 import { reverseRoll } from '../../engine/tests';
 import type { ModificateurDIntermede } from '../opsDIntermede';
@@ -39,21 +37,6 @@ export const tableDIntermede = (tableId: string, cat: Catalogue = catalogueDuPro
 export function evenementDuJet(tableId: string, jet: number, cat: Catalogue = catalogueDuProcessus()) {
   const r = findTableEntry(tableDIntermede(tableId, cat).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId, cat)), jet)));
   return { ...r, id: garanti(r.id, tableId, 'id de rangée'), label: garanti(r.label, tableId, 'libellé de rangée') };
-}
-
-/** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
- *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function enjeuDuTirage(tableId: string, cat: Catalogue = catalogueDuProcessus()): CatalogStake {
-  const { key } = garanti(tableDIntermede(tableId, cat).stake, tableId, 'enjeu du tirage');
-  return { key: { ...key } };
-}
-
-/** La conséquence de la rangée `ev` (`consequence`), chacun de ses Tests enjeué à SA rangée (`effectTableRows`) quand
- *  il ne porte pas déjà le sien ; `undefined` sans conséquence. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, cat: Catalogue = catalogueDuProcessus()): Flow | undefined {
-  if (!ev.consequence) return undefined;
-  const enjeu = combatStakeRef('interlude-rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') }, cat);
-  return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
 type Evenement = ReturnType<typeof evenementDuJet>;
@@ -171,7 +154,7 @@ export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => 
 };
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé : son pourcentage, ou le gain tiré deux
- *  fois. LDB 22 l.5 ; LDB 23 l.164-170, l.191 ; Salzenmund 71 l.95 */
+ *  fois. LDB 22 l.5 ; LDB 23 l.162-168, l.189 ; Salzenmund 71 l.95 */
 export const entreeDuModificateur = (m: ModificateurDIntermede & ({ pct: number } | { meilleurDeDeux: true; pct?: undefined }), sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {
   const rangee = rangeeDuModificateur(m, cat);
   return entreeDeDonnee(RULE_REF['evenements-d-intermede'], { nature: 'modDeLaPeriode', sur, ...(m.pct === undefined ? { meilleurDeDeux: true } : { pct: m.pct }), ...(rangee ? { rangee } : {}) });

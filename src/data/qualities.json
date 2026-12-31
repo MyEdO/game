@@ -316,7 +316,8 @@
                 "id": "resistance"
               },
               "opposed": {
-                "attacker": "force"
+                "attacker": "force",
+                "attackerContexte": "assommer"
               }
             },
             "reussite": {
@@ -378,7 +379,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.260-262 ; LDB 62 l.235"
+          "note": "CRB 086 l.260-262 ; LDB 62 l.233"
         },
         "effects": [
           {
@@ -489,7 +490,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.218-220 ; LDB 62 l.240"
+          "note": "CRB 086 l.218-220 ; LDB 62 l.238"
         }
       }
     ]
@@ -551,7 +552,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -581,7 +582,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88,
-      "note": "ADE II 08 l.239"
+      "note": "ADE II 29 l.130"
     },
     "capabilities": {
       "ram": true
@@ -780,7 +781,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.210-212 ; LDB 62 l.254"
+          "note": "CRB 086 l.210-212 ; LDB 62 l.252"
         },
         "capabilities": {
           "explosion": "diameter",
@@ -872,7 +873,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
+          "note": "CRB 086 l.236-238 ; LDB 62 l.254-256"
         }
       }
     ]
@@ -885,7 +886,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -961,7 +962,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
+          "note": "CRB 086 l.236-238 ; LDB 62 l.254-256"
         }
       }
     ]
@@ -974,7 +975,7 @@
     "subType": "arme",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -1028,7 +1029,7 @@
     "subType": "arme",
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -1083,7 +1084,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -1098,7 +1099,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.230"
+      "note": "ADE II 21 l.228"
     },
     "effects": [
       {
@@ -1372,7 +1373,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.266 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.264 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
         },
         "passive": [],
         "capabilities": {}
@@ -1436,7 +1437,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.248-250 ; CRB 038 l.59 ; LDB 62 l.270"
+          "note": "CRB 086 l.248-250 ; CRB 038 l.59 ; LDB 62 l.268"
         },
         "passive": [
           {
@@ -1486,7 +1487,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.274 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.272 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
         },
         "capabilities": {}
       }
@@ -1542,7 +1543,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.268-272 ; LDB 62 l.278-280"
+          "note": "CRB 086 l.268-272 ; LDB 62 l.276-278"
         },
         "capabilities": {
           "piegeALame": "arrachement"
@@ -1629,7 +1630,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.252-254 ; LDB 62 l.284"
+          "note": "CRB 086 l.252-254 ; LDB 62 l.282"
         },
         "capabilities": {
           "canFireWhileEngaged": true,
@@ -1723,7 +1724,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.292 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.290 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
         },
         "passive": []
       }
@@ -1780,7 +1781,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 306,
-          "note": "CRB 087 l.32-40 ; LDB 62 l.296"
+          "note": "CRB 087 l.32-40 ; LDB 62 l.294"
         },
         "capabilities": {
           "paDeBouclier": true,
@@ -1867,7 +1868,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -1952,7 +1953,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -1971,7 +1972,7 @@
     "source": {
       "book": "aux-armes",
       "page": 89,
-      "note": "AA 08 l.87 — la phrase de dépense n'ouvre aucun déclencheur propre : elle suit « Si vous infligez une Blessure Critique avec cette arme ». Déstabilisante (l.83) en ouvre un, « Après avoir touché votre opposant »."
+      "note": "AA 49 l.11 — la phrase de dépense n'ouvre aucun déclencheur propre : elle suit « Si vous infligez une Blessure Critique avec cette arme ». Déstabilisante (l.7) en ouvre un, « Après avoir touché votre opposant »."
     },
     "effects": [
       {
@@ -2042,7 +2043,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -2076,7 +2077,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "79",
       "parts": [
         {
           "kind": "blocs",
@@ -2153,7 +2154,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -2202,7 +2203,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "10",
+      "ch": "79",
       "parts": [
         {
           "kind": "blocs",
@@ -2217,7 +2218,7 @@
     "source": {
       "book": "aux-armes",
       "page": 125,
-      "note": "AA 10 l.230"
+      "note": "AA 79 l.5"
     },
     "capabilities": {
       "crewedTeam": -10
@@ -2303,7 +2304,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.319 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.317 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
         },
         "passive": []
       }
@@ -2333,7 +2334,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 299,
-      "note": "LDB 62 l.323 ; CRB 086 l.256-258"
+      "note": "LDB 62 l.321 ; CRB 086 l.256-258"
     },
     "passive": [
       {
@@ -2415,7 +2416,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.302-304 ; CRB 086 l.214 ; LDB 62 l.327"
+          "note": "CRB 086 l.302-304 ; CRB 086 l.214 ; LDB 62 l.325"
         },
         "capabilities": {
           "critiqueAuPlusBas": true
@@ -2469,7 +2470,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 304,
-          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.331 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
+          "note": "CRB 086 l.202 : absente des Weapon Qualities ; LDB 62 l.329 ; Clément #1816 2026-09-18 : « Si des régles sont dans le LDB mais plus dans la V5, elles ne doivent pas etre \"converti\". »"
         },
         "passive": [],
         "capabilities": {}
@@ -2526,7 +2527,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 305,
-          "note": "CRB 086 l.294-296 ; LDB 62 l.335"
+          "note": "CRB 086 l.294-296 ; LDB 62 l.333"
         }
       }
     ]
@@ -2664,7 +2665,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 306,
-          "note": "CRB 087 l.46-48 ; LDB 63 l.86"
+          "note": "CRB 087 l.46-48 ; LDB 63 l.84"
         },
         "capabilities": {
           "apIgnoredOnEvenLocation": true
@@ -3311,7 +3312,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -3342,7 +3343,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3357,7 +3358,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.239"
+      "note": "ADE II 21 l.237"
     },
     "capabilities": {
       "objetMagique": true
@@ -3379,7 +3380,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3394,7 +3395,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.221"
+      "note": "ADE II 21 l.219"
     },
     "passive": [
       {
@@ -3418,7 +3419,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3433,7 +3434,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.222"
+      "note": "ADE II 21 l.220"
     },
     "effects": [
       {
@@ -3471,7 +3472,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3486,7 +3487,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.223"
+      "note": "ADE II 21 l.221"
     },
     "passive": [
       {
@@ -3511,7 +3512,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3526,7 +3527,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.224"
+      "note": "ADE II 21 l.222"
     },
     "selonLObjet": [
       {
@@ -3563,7 +3564,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3578,7 +3579,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.225"
+      "note": "ADE II 21 l.223"
     },
     "effects": [
       {
@@ -3635,7 +3636,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3650,7 +3651,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.226"
+      "note": "ADE II 21 l.224"
     },
     "passive": [
       {
@@ -3681,7 +3682,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3696,7 +3697,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.227"
+      "note": "ADE II 21 l.225"
     },
     "effects": [
       {
@@ -3732,7 +3733,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3747,7 +3748,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.228"
+      "note": "ADE II 21 l.226"
     },
     "selonLObjet": [
       {
@@ -3812,7 +3813,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3827,7 +3828,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.229"
+      "note": "ADE II 21 l.227"
     },
     "confere": [
       {
@@ -3849,7 +3850,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3864,7 +3865,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.231"
+      "note": "ADE II 21 l.229"
     },
     "passive": [
       {
@@ -3899,7 +3900,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3914,7 +3915,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.232"
+      "note": "ADE II 21 l.230"
     },
     "confere": [
       {
@@ -3936,7 +3937,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -3951,7 +3952,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.233"
+      "note": "ADE II 21 l.231"
     },
     "selonLObjet": [
       {
@@ -3990,7 +3991,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4005,7 +4006,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.238"
+      "note": "ADE II 21 l.236"
     },
     "passive": [
       {
@@ -4034,7 +4035,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4049,7 +4050,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.240"
+      "note": "ADE II 21 l.238"
     },
     "passive": [
       {
@@ -4075,7 +4076,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4090,7 +4091,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.241"
+      "note": "ADE II 21 l.239"
     },
     "passive": [
       {
@@ -4113,7 +4114,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4128,7 +4129,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.242"
+      "note": "ADE II 21 l.240"
     },
     "confere": [
       {
@@ -4153,7 +4154,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4168,7 +4169,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.243"
+      "note": "ADE II 21 l.241"
     },
     "effects": [
       {
@@ -4215,7 +4216,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4230,7 +4231,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.244"
+      "note": "ADE II 21 l.242"
     },
     "confere": [
       {
@@ -4258,7 +4259,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4273,7 +4274,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.245"
+      "note": "ADE II 21 l.243"
     },
     "passive": [
       {
@@ -4300,7 +4301,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4315,7 +4316,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.246"
+      "note": "ADE II 21 l.244"
     },
     "effects": [
       {
@@ -4361,7 +4362,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4376,7 +4377,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.247"
+      "note": "ADE II 21 l.245"
     },
     "confere": [
       {
@@ -4404,7 +4405,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4419,7 +4420,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.248"
+      "note": "ADE II 21 l.246"
     },
     "capabilities": {
       "objetMagique": true
@@ -4443,7 +4444,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4458,7 +4459,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.249"
+      "note": "ADE II 21 l.247"
     },
     "effects": [
       {
@@ -4501,7 +4502,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4516,7 +4517,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.250"
+      "note": "ADE II 21 l.248"
     },
     "effects": [
       {
@@ -4570,7 +4571,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4585,7 +4586,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.284"
+      "note": "ADE II 21 l.282"
     },
     "passive": [
       {
@@ -4608,7 +4609,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4623,7 +4624,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.285"
+      "note": "ADE II 21 l.283"
     },
     "effects": [
       {
@@ -4675,7 +4676,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4690,7 +4691,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.286"
+      "note": "ADE II 21 l.284"
     },
     "passive": [
       {
@@ -4714,7 +4715,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -4729,7 +4730,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 61,
-      "note": "ADE II 04 l.287"
+      "note": "ADE II 21 l.285"
     },
     "capabilities": {
       "objetMagique": true,
@@ -4774,12 +4775,12 @@
       {
         "book": "aux-armes",
         "page": 102,
-        "note": "AA 08 l.496"
+        "note": "AA 62 l.64"
       },
       {
         "book": "aux-armes",
         "page": 104,
-        "note": "AA 08 l.532"
+        "note": "AA 64 l.19"
       }
     ],
     "effects": [
@@ -4789,9 +4790,25 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "woundsDealt",
-            "op": ">",
-            "value": 0
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              }
+            ]
           },
           "alors": {
             "kind": "effet",
@@ -4832,7 +4849,7 @@
     "subType": "arme",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -4847,7 +4864,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 44,
-      "note": "MDG 06 l.166"
+      "note": "MDG 29 l.38"
     }
   },
   {
@@ -4879,7 +4896,7 @@
       {
         "book": "mer-des-griffes",
         "page": 157,
-        "note": "MDG 16 l.517 ; MDG 16 l.535"
+        "note": "MDG 95 l.44 ; MDG 95 l.62"
       },
       {
         "book": "rat-cornu",
@@ -4953,7 +4970,7 @@
     "subType": "armure",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "95",
       "parts": [
         {
           "kind": "blocs",
@@ -4968,7 +4985,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.508 ; #4372"
+      "note": "MDG 95 l.35 ; #4372"
     },
     "effects": [
       {
@@ -5002,7 +5019,7 @@
     "subType": "arme",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "16",
+      "ch": "95",
       "parts": [
         {
           "kind": "blocs",
@@ -5017,7 +5034,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.537"
+      "note": "MDG 95 l.64"
     },
     "alsoIn": [
       {
@@ -5043,7 +5060,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "08",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -5071,7 +5088,7 @@
     "subType": "arme",
     "descRef": {
       "book": "aux-armes",
-      "ch": "08",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -5102,7 +5119,7 @@
     "subType": "objet",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "12",
+      "ch": "78",
       "parts": [
         {
           "kind": "blocs",
@@ -5688,7 +5705,7 @@
     "capabilities": {
       "explosionDeSalve": true
     },
-    "maison": "Le livre décrit l’effet sans le nommer, pour les seules armes naines à Salve (DPG 24 l.19) : le nom est maison. Il se joue sous la règle « Incidents de Tir du Dwarf Player’s Guide », où il prend la place de la table des Incidents par Salve d’Aux Armes (AA 10 l.264)."
+    "maison": "Le livre décrit l’effet sans le nommer, pour les seules armes naines à Salve (DPG 24 l.19) : le nom est maison. Il se joue sous la règle « Incidents de Tir du Dwarf Player’s Guide », où il prend la place de la table des Incidents par Salve d’Aux Armes (AA 79 l.38)."
   },
   {
     "id": "explose-a-chaque-tir",
@@ -5698,7 +5715,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "08",
+      "ch": "41",
       "parts": [
         {
           "kind": "blocs",
@@ -5713,12 +5730,12 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 94,
-      "note": "ADE I 08 l.99"
+      "note": "ADE I 41 l.99"
     },
     "capabilities": {
       "incidentDeTir": "chaqueTir"
     },
-    "maison": "Le livre décrit l’effet sans le nommer (ADE I 08 l.99) : le nom est maison."
+    "maison": "Le livre décrit l’effet sans le nommer (ADE I 41 l.99) : le nom est maison."
   },
   {
     "id": "sans-penalite-de-portee",
@@ -5758,7 +5775,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -5774,10 +5791,10 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.159"
+      "note": "ADE II 21 l.159"
     },
     "specsSource": "cultBlessings",
-    "maison": "Un héros voué au dieu compte ses jours depuis son dernier Péché ; un autre, depuis qu’il a l’objet : le jeu ne vérifie pas les exigences d’un dieu qui n’est pas le sien (ADE II 04 l.159).",
+    "maison": "Un héros voué au dieu compte ses jours depuis son dernier Péché ; un autre, depuis qu’il a l’objet : le jeu ne vérifie pas les exigences d’un dieu qui n’est pas le sien (ADE II 21 l.159).",
     "magieSi": {
       "kind": "respectDesExigences",
       "dieu": {
@@ -5794,7 +5811,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -5810,9 +5827,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.160"
+      "note": "ADE II 21 l.160"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Un nain qui voit le porteur au combat le tient pour un voleur : Préjugé (ADE II 04 l.160).",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171), les Particularités qui parlent du porteur suivent (ADE II 21 l.210). Un nain qui voit le porteur au combat le tient pour un voleur : Préjugé (ADE II 21 l.160).",
     "agit": "sac",
     "passive": [
       {
@@ -5876,7 +5893,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -5891,9 +5908,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.161"
+      "note": "ADE II 21 l.161"
     },
-    "maison": "Le mot se connaît dès que le groupe sait que l’objet en attend un, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
+    "maison": "Le mot se connaît dès que le groupe sait que l’objet en attend un, et son porteur le prononce s’il peut parler (ADE II 21 l.161).",
     "magieSi": {
       "kind": "objetIdentifie"
     }
@@ -5906,7 +5923,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -5921,7 +5938,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.162"
+      "note": "ADE II 21 l.162"
     },
     "effects": [
       {
@@ -5979,7 +5996,7 @@
         }
       }
     ],
-    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 21 l.210)."
   },
   {
     "id": "magie-ephemere",
@@ -5989,7 +6006,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6004,7 +6021,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.163"
+      "note": "ADE II 21 l.163"
     }
   },
   {
@@ -6015,7 +6032,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6030,9 +6047,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.164"
+      "note": "ADE II 21 l.164"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le jour où la part double manque, la part ordinaire nourrit sans lever l’État Exténué, qui tient dès le premier jour porté ; un repas d’auberge ou offert vaut la part double (ADE II 04 l.164).",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171), les Particularités qui parlent du porteur suivent (ADE II 21 l.210). Le jour où la part double manque, la part ordinaire nourrit sans lever l’État Exténué, qui tient dès le premier jour porté ; un repas d’auberge ou offert vaut la part double (ADE II 21 l.164).",
     "agit": "sac",
     "capabilities": {
       "consumptionFactor": 2
@@ -6054,7 +6071,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6069,9 +6086,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.166"
+      "note": "ADE II 21 l.166"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.166) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171), les Particularités qui parlent du porteur suivent (ADE II 21 l.210). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 21 l.166) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
     "agit": "sac",
     "effects": [
       {
@@ -6101,6 +6118,72 @@
     }
   },
   {
+    "id": "voile-de-contagion",
+    "type": "qualities",
+    "label": "Voile de contagion",
+    "polarite": "defaut",
+    "subType": "objet",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-contagion",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52447220471962c5"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.399"
+    },
+    "maison": "Une exposition par jour, passée la première minute. Valeur maison révisable.",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "minutes": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "expose-par-un-vetement-souille"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "peste-noire"
+                  }
+                },
+                {
+                  "op": "effetDurable",
+                  "effet": "expose-par-un-vetement-souille",
+                  "durationHours": 24
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "puissance-d-un-astre",
     "type": "qualities",
     "label": "Puissance d’un astre",
@@ -6108,7 +6191,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6123,7 +6206,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.167"
+      "note": "ADE II 21 l.167"
     },
     "specsSource": "astres",
     "magieSi": {
@@ -6141,7 +6224,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6156,7 +6239,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.168"
+      "note": "ADE II 21 l.168"
     },
     "passive": [
       {
@@ -6182,7 +6265,7 @@
         }
       }
     ],
-    "maison": "Le livre ne dit pas qui est « présent » (ADE II 04 l.168) : au combat, tout autre combattant en état, ennemi compris ; en exploration, le groupe et les personnages de la scène ; en interlude et en voyage, le groupe seul. Une bête ou un objet animé ne compte pas."
+    "maison": "Le livre ne dit pas qui est « présent » (ADE II 21 l.168) : au combat, tout autre combattant en état, ennemi compris ; en exploration, le groupe et les personnages de la scène ; en interlude et en voyage, le groupe seul. Une bête ou un objet animé ne compte pas."
   },
   {
     "id": "vitalite-puisee",
@@ -6192,7 +6275,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6207,7 +6290,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.169"
+      "note": "ADE II 21 l.169"
     },
     "effects": [
       {
@@ -6244,7 +6327,7 @@
         }
       }
     ],
-    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 21 l.210)."
   },
   {
     "id": "phare-des-vents",
@@ -6254,7 +6337,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6269,7 +6352,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.171"
+      "note": "ADE II 21 l.171"
     },
     "agit": "sac",
     "capabilities": {
@@ -6277,7 +6360,7 @@
         "id": "seconde-vue"
       }
     },
-    "maison": "Voir le porteur (ADE II 04 l.171), c’est n’être ni trompé par sa Discrétion ni surpris par le camp où il se tient."
+    "maison": "Voir le porteur (ADE II 21 l.171), c’est n’être ni trompé par sa Discrétion ni surpris par le camp où il se tient."
   },
   {
     "id": "objet-vampirique",
@@ -6287,7 +6370,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6302,9 +6385,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.172"
+      "note": "ADE II 21 l.172"
     },
-    "maison": "Le matin est l’aube du jeu, nuit dormie ou non. Le porteur choisit de nourrir l’objet chaque matin ; l’objet ne prend rien qui le laisserait sous 1 Blessure, il s’endort (ADE II 04 l.172).",
+    "maison": "Le matin est l’aube du jeu, nuit dormie ou non. Le porteur choisit de nourrir l’objet chaque matin ; l’objet ne prend rien qui le laisserait sous 1 Blessure, il s’endort (ADE II 21 l.172).",
     "entretien": {
       "blessures": 1,
       "reprise": 3
@@ -6318,7 +6401,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6333,9 +6416,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.179"
+      "note": "ADE II 21 l.177"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 04 l.179) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; les Sorts les plus gênants étant ceux qui aident un adversaire, il les garde pour le combat. Libéré, il quitte l’objet et tourmente ses sauveurs une fois sur deux : −10 à leurs Tests pendant 24 heures, la durée de son emprise.",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 21 l.177) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; les Sorts les plus gênants étant ceux qui aident un adversaire, il les garde pour le combat. Libéré, il quitte l’objet et tourmente ses sauveurs une fois sur deux : −10 à leurs Tests pendant 24 heures, la durée de son emprise.",
     "agit": "sac",
     "effects": [
       {
@@ -6409,7 +6492,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6424,7 +6507,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.180"
+      "note": "ADE II 21 l.178"
     },
     "effects": [
       {
@@ -6482,7 +6565,7 @@
         }
       }
     ],
-    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 21 l.210)."
   },
   {
     "id": "vents-tourbillonnants",
@@ -6492,7 +6575,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6507,9 +6590,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.181"
+      "note": "ADE II 21 l.179"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Les Vents déjà tirés pour le combat valent pour ce lancement (LDB 46 l.181), et hors combat tout le groupe est à portée du porteur.",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171), les Particularités qui parlent du porteur suivent (ADE II 21 l.210). Les Vents déjà tirés pour le combat valent pour ce lancement (LDB 46 l.184), et hors combat tout le groupe est à portée du porteur.",
     "agit": "sac",
     "passive": [
       {
@@ -6526,7 +6609,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6541,7 +6624,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.182"
+      "note": "ADE II 21 l.180"
     },
     "effects": [
       {
@@ -6599,7 +6682,7 @@
         }
       }
     ],
-    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 21 l.210)."
   },
   {
     "id": "morceau-de-malepierre",
@@ -6609,7 +6692,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6624,9 +6707,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.183"
+      "note": "ADE II 21 l.181"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.183) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 21 l.171), les Particularités qui parlent du porteur suivent (ADE II 21 l.210). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 21 l.181) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
     "agit": "sac",
     "effects": [
       {
@@ -6663,7 +6746,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6678,7 +6761,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.360, l.349 (pp.62-63)"
+      "note": "ADE II 21 l.358, l.347 (pp.62-63)"
     },
     "capabilities": {
       "objetMagique": true,
@@ -6696,7 +6779,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6711,7 +6794,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.361, l.343 (pp.62-63)"
+      "note": "ADE II 21 l.359, l.341 (pp.62-63)"
     },
     "capabilities": {
       "objetMagique": true,
@@ -6747,7 +6830,7 @@
     "exclut": [
       "armure-en-ithilmar"
     ],
-    "maison": "Aucun nain ne réclame une armure offerte (ADE II 04 l.363). Un nain qui voit le porteur au combat le tient pour un voleur, l’armure portée : Préjugé (ADE II 04 l.361).",
+    "maison": "Aucun nain ne réclame une armure offerte (ADE II 21 l.361). Un nain qui voit le porteur au combat le tient pour un voleur, l’armure portée : Préjugé (ADE II 21 l.359).",
     "effects": [
       {
         "trigger": "onCombatStart",
@@ -6801,7 +6884,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6816,7 +6899,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.362, l.347 (pp.62-63)"
+      "note": "ADE II 21 l.360, l.345 (pp.62-63)"
     },
     "capabilities": {
       "objetMagique": true,
@@ -6850,7 +6933,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6865,7 +6948,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.363"
+      "note": "ADE II 21 l.361"
     }
   },
   {
@@ -6876,7 +6959,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6891,7 +6974,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.364"
+      "note": "ADE II 21 l.362"
     },
     "capabilities": {
       "objetMagique": true,
@@ -6914,7 +6997,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6929,7 +7012,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.365"
+      "note": "ADE II 21 l.363"
     },
     "capabilities": {
       "objetMagique": true,
@@ -6972,7 +7055,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -6987,7 +7070,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.366"
+      "note": "ADE II 21 l.364"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7013,7 +7096,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7028,7 +7111,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.367"
+      "note": "ADE II 21 l.365"
     },
     "effects": [
       {
@@ -7093,7 +7176,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7108,7 +7191,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.368"
+      "note": "ADE II 21 l.366"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7135,7 +7218,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7150,7 +7233,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.369"
+      "note": "ADE II 21 l.367"
     },
     "passive": [
       {
@@ -7180,7 +7263,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7195,7 +7278,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 63,
-      "note": "ADE II 04 l.370"
+      "note": "ADE II 21 l.368"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7222,7 +7305,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7237,7 +7320,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.376, l.385, l.391"
+      "note": "ADE II 21 l.374, l.383, l.389"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7255,7 +7338,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7270,7 +7353,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.392"
+      "note": "ADE II 21 l.390"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7297,7 +7380,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7312,7 +7395,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.393"
+      "note": "ADE II 21 l.391"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7342,7 +7425,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7357,7 +7440,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.394"
+      "note": "ADE II 21 l.392"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7383,7 +7466,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7398,7 +7481,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.395"
+      "note": "ADE II 21 l.393"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7427,7 +7510,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7442,7 +7525,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 64,
-      "note": "ADE II 04 l.396"
+      "note": "ADE II 21 l.394"
     },
     "capabilities": {
       "objetMagique": true,
@@ -7465,7 +7548,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -7480,7 +7563,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 62,
-      "note": "ADE II 04 l.306"
+      "note": "ADE II 21 l.304"
     },
     "capabilities": {
       "encDelta": 1
@@ -7494,7 +7577,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7509,9 +7592,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.266"
+      "note": "ADE II 21 l.264"
     },
-    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 21 l.254-256) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
     "effects": [
       {
         "trigger": "onCombatStart",
@@ -7562,7 +7645,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7577,9 +7660,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.267"
+      "note": "ADE II 21 l.265"
     },
-    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 21 l.254-256) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
     "effects": [
       {
         "trigger": "onCombatStart",
@@ -7632,7 +7715,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7647,9 +7730,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.268"
+      "note": "ADE II 21 l.266"
     },
-    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 21 l.254-256) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
     "effects": [
       {
         "trigger": "onCombatStart",
@@ -7700,7 +7783,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7715,9 +7798,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.268"
+      "note": "ADE II 21 l.266"
     },
-    "maison": "Le livre ne dit pas à quelle fréquence la source expose son porteur (ADE II 04 l.268) : une fois par jour.",
+    "maison": "Le livre ne dit pas à quelle fréquence la source expose son porteur (ADE II 21 l.266) : une fois par jour.",
     "effects": [
       {
         "trigger": "onHorloge",
@@ -7751,7 +7834,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7766,9 +7849,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.269"
+      "note": "ADE II 21 l.267"
     },
-    "maison": "Le livre réserve l’effet à ceux qui reconnaissent et respectent l’arme (ADE II 04 l.269) : l’interlocuteur d’un Test de scène est de ceux-là.",
+    "maison": "Le livre réserve l’effet à ceux qui reconnaissent et respectent l’arme (ADE II 21 l.267) : l’interlocuteur d’un Test de scène est de ceux-là.",
     "capabilities": {
       "echelonAuDessus": [
         "intimidation",
@@ -7786,7 +7869,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7801,9 +7884,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.270"
+      "note": "ADE II 21 l.268"
     },
-    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 21 l.254-256) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
     "effects": [
       {
         "trigger": "onCombatStart",
@@ -7856,7 +7939,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7871,7 +7954,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.271"
+      "note": "ADE II 21 l.269"
     }
   },
   {
@@ -7882,7 +7965,7 @@
     "subType": "particularite",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "cellule",
@@ -7897,7 +7980,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 60,
-      "note": "ADE II 04 l.272"
+      "note": "ADE II 21 l.270"
     }
   },
   {
@@ -7908,7 +7991,7 @@
     "subType": null,
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -7923,7 +8006,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.807-817, l.854"
+      "note": "ZI 48 l.55-65, l.101"
     },
     "confere": [
       {
@@ -7943,7 +8026,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 13 l.811, l.854 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 48 l.59, l.101 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -7953,7 +8036,7 @@
     "subType": null,
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -7968,7 +8051,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 13 l.762-772"
+      "note": "ZI 48 l.11-21"
     },
     "capabilities": {
       "encDelta": -1
@@ -7985,7 +8068,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 13 l.772 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 48 l.21 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -7995,7 +8078,7 @@
     "subType": null,
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "49",
       "parts": [
         {
           "kind": "blocs",
@@ -8010,7 +8093,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 116,
-      "note": "ZI 13 l.906"
+      "note": "ZI 49 l.45"
     },
     "passive": [
       {
@@ -8023,7 +8106,7 @@
       }
     ],
     "agit": "fourreau",
-    "maison": "ZI 13 l.906 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+    "maison": "ZI 49 l.45 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
   },
   {
     "id": "ramure-prise-de-force",
@@ -8033,7 +8116,7 @@
     "subType": null,
     "descRef": {
       "book": "zoo-imperial",
-      "ch": "13",
+      "ch": "48",
       "parts": [
         {
           "kind": "blocs",
@@ -8048,7 +8131,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.799-803"
+      "note": "ZI 48 l.47-51"
     },
     "effects": [
       {
@@ -8091,7 +8174,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.803 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 48 l.51 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",
@@ -8101,7 +8184,7 @@
     "subType": "arme",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -8116,7 +8199,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.147"
+      "note": "ADE II 21 l.147"
     },
     "capabilities": {
       "objetMagique": true,
@@ -8136,7 +8219,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -8151,7 +8234,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.143"
+      "note": "ADE II 21 l.143"
     },
     "capabilities": {
       "objetMagique": true,
@@ -8173,7 +8256,7 @@
     "subType": "armure",
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "04",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
@@ -8188,9 +8271,9 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 55,
-      "note": "ADE II 04 l.143"
+      "note": "ADE II 21 l.143"
     },
-    "maison": "Qui ne peut que chuchoter a la voix inhibée (LDB 46 l.117) et prie à voix basse (LDB 40 l.42) : ses Tests de Langue et de Prière sont d’un cran plus durs.",
+    "maison": "Qui ne peut que chuchoter a la voix inhibée (LDB 46 l.120) et prie à voix basse (LDB 40 l.42) : ses Tests de Langue et de Prière sont d’un cran plus durs.",
     "capabilities": {
       "objetMagique": true
     },
@@ -8883,7 +8966,7 @@
       {
         "book": "altdorf-couronne-de-l-empire",
         "page": 78,
-        "note": "ACE 05 l.708",
+        "note": "ACE 33 l.89",
         "quote": "Ne soustrayez pas le Bonus d'Endurance ou les Points d'Armure"
       }
     ],
@@ -9191,7 +9274,7 @@
     "subType": "arme",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -9206,7 +9289,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.251-253"
+      "note": "MDG 29 l.120-122"
     },
     "alsoIn": [
       {
@@ -9242,7 +9325,7 @@
     "subType": "arme",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -9257,7 +9340,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.255-257"
+      "note": "MDG 29 l.124-126"
     },
     "alsoIn": [
       {
@@ -9981,7 +10064,7 @@
     "subType": "objet",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -9996,7 +10079,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.259-261"
+      "note": "MDG 29 l.128-130"
     },
     "alsoIn": [
       {
@@ -10120,7 +10203,7 @@
     "subType": "objet",
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "06",
+      "ch": "29",
       "parts": [
         {
           "kind": "blocs",
@@ -10135,7 +10218,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 47,
-      "note": "MDG 06 l.263-265"
+      "note": "MDG 29 l.132-134"
     },
     "alsoIn": [
       {
@@ -11072,13 +11155,13 @@
       {
         "book": "archives-de-l-empire-1",
         "page": 68,
-        "note": "ADE I 05 l.414",
+        "note": "ADE I 30 l.124",
         "quote": "Runes de Détection des Ennemis"
       },
       {
         "book": "mer-des-griffes",
         "page": 45,
-        "note": "MDG 06 l.175",
+        "note": "MDG 29 l.46",
         "quote": "Détection des Ennemis"
       }
     ],
@@ -11139,7 +11222,7 @@
       {
         "book": "archives-de-l-empire-1",
         "page": 68,
-        "note": "ADE I 05 l.410"
+        "note": "ADE I 30 l.120"
       }
     ],
     "capabilities": {
@@ -11447,13 +11530,13 @@
       {
         "book": "archives-de-l-empire-1",
         "page": 68,
-        "note": "ADE I 05 l.390",
+        "note": "ADE I 30 l.100",
         "quote": "Runes de Tuevermine"
       },
       {
         "book": "altdorf-couronne-de-l-empire",
         "page": 201,
-        "note": "ACE 08 l.53",
+        "note": "ACE 69 l.40",
         "quote": "Runes de Tuevermine"
       }
     ],
@@ -11553,7 +11636,7 @@
       {
         "book": "mer-des-griffes",
         "page": 6,
-        "note": "MDG 01 l.63",
+        "note": "MDG 06 l.27",
         "quote": "runes maîtresses de bannissement du Chaos"
       }
     ],
@@ -12850,7 +12933,7 @@
     "subType": "objet",
     "descRef": {
       "book": "archives-de-l-empire-1",
-      "ch": "04",
+      "ch": "23",
       "parts": [
         {
           "kind": "blocs",
@@ -12865,7 +12948,7 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 52,
-      "note": "ADE I 04 l.125"
+      "note": "ADE I 23 l.48"
     },
     "capabilities": {
       "objetMagique": true,
@@ -13345,11 +13428,11 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.714-717"
+      "note": "VDM 21 l.93-96"
     },
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",

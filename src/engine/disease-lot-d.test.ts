@@ -53,7 +53,7 @@ const catalogue = catalogueDeTest({
   ],
 });
 
-/** Pénalité aux TESTS d'une Caractéristique due aux maladies actives (LDB 20 l.151-176 : « pénalité […] à
+/** Pénalité aux TESTS d'une Caractéristique due aux maladies actives (LDB 20 l.145-170 : « pénalité […] à
  *  tous vos Tests ») — lit les `testMod{characteristic}` passifs des symptômes. */
 const pen = (c: Combatant, char: string): number[] =>
   diseasePassiveOps(c, catalogue).map((m) => m.op).filter((o): o is Extract<OpPassive, { op: 'testMod' }> => o.op === 'testMod' && o.characteristic === char).map((o) => o.amount);
@@ -62,7 +62,7 @@ const pen = (c: Combatant, char: string): number[] =>
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'H', kind: 'heros',
+    id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -83,14 +83,14 @@ describe('Corpus LDB 20 — les 9 maladies de la Litanie de la Pestilence', () =
       expect(defs[n], n).toBeTruthy();
     }
   });
-  it('Fièvre du Rongeur : symptômes du verbatim (l.55)', () => {
+  it('Fièvre du Rongeur : symptômes du verbatim (LDB 20 l.56)', () => {
     expect(diseaseDefs(catalogueDu({}))['fievre-du-rongeur'].symptoms.map((s) => s.symptom).sort()).toEqual(
       ['blesse', 'convulsions', 'demangeaisons', 'fievre', 'malaise', 'persistant'].sort(),
     );
   });
 });
 
-describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
+describe('nouveaux symptômes — pénalités (LDB 20 l.95-194)', () => {
   it('bubons : −10 Tests Physiques ET Sociabilité', () => {
     const c = mk({ diseases: [active('bubons-du-banc')] });
     expect(pen(c, 'force')).toContain(-10);
@@ -102,7 +102,7 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
     expect(pen(c, 'sociabilite')).toEqual([]);
   });
   /**
-   * LDB 20 l.157 : « Subissez une pénalité de -10 […] Si le symptôme est indiqué (Modéré), cette pénalité
+   * LDB 20 l.151 : « Subissez une pénalité de -10 […] Si le symptôme est indiqué (Modéré), cette pénalité
    * passe à -20. Si le symptôme est indiqué comme (Grave), vous devez être attaché […] ». Le livre ne
    * RECHIFFRE pas (Grave) : le palier grave reprend −20 (arbitrage `maison` porté par `symptoms.json`),
    * faute de quoi aggraver Modéré → Grave ALLÉGERAIT la pénalité.
@@ -131,7 +131,7 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
   });
 });
 
-describe('Vérole Urticante — immunité après guérison (l.97)', () => {
+describe('Vérole Urticante — immunité après guérison (LDB 20 l.123)', () => {
   it('guérison naturelle → inscrite dans maladiesSurvecues ; recontraction impossible', () => {
     const c = mk({ diseases: [contractDisease('verole-du-banc', { incubation: 'instant', duration: enJours(1) }, catalogue)!] });
     // Le Test de fin part à la porte ; l'issue est INJECTÉE (réussite) → guérison + immunité.

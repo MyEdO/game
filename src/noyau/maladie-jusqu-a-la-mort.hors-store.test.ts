@@ -54,7 +54,7 @@ const CATALOGUE: Catalogue = catalogueDeTest({
   }] as LivreDeTest['maladies.json'],
 } as LivreDeTest);
 
-const heros = (id: string, extra: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, kind: 'heros', label: id, ...extra });
+const heros = (id: string, extra: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, camp: 'groupe', label: id, ...extra });
 const declaree = (...symptomes: string[]): Disease => ({
   ...contractDisease(MAL, { incubation: 'instant' }, CATALOGUE)!, tempsDus: undefined, minutesLeft: SEMAINE * J, durationMinutes: SEMAINE * J,
   symptoms: symptomes.map((symptom) => ({ symptom })) as Disease['symptoms'],
@@ -64,7 +64,7 @@ const monter = (party: Combatant[], etat: object = {}): Banc =>
 const exposerA = (b: Banc, id: string, creatureId?: string, difficultyShift?: number) => {
   const c = garanti(membreParId(b.getState(), id), id, 'exposé');
   applyOps(c, [{ op: 'exposeDisease', disease: { id: MAL }, ...(difficultyShift === undefined ? {} : { difficultyShift }) }], {
-    auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...(creatureId ? { caster: combattantDeTest({ id: 'source', kind: 'ennemi', label: 'source', creatureId }) } : {}),
+    auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...(creatureId ? { caster: combattantDeTest({ id: 'source', camp: 'ennemis', label: 'source', creatureId }) } : {}),
     ...crochetDeMaladie(b.getState, b.setState),
   });
 };
@@ -112,8 +112,8 @@ describe('l’exposition du jour (LRCC 65 l.59-66)', () => {
     const b = monter([heros('h1')]);
     const copie = structuredClone(b.getState().party[0]);
     b.setState({ battle: { combatants: [copie], order: ['h1'], turn: 0, round: 1, log: [], over: null } as never });
-    applyOps(copie, [{ op: 'exposeDisease', disease: { id: MAL } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, caster: combattantDeTest({ id: 'e', kind: 'ennemi', label: 'e', creatureId: DUR }) });
-    openCombatEndCascade(b.getState, b.setState, 'victoire');
+    applyOps(copie, [{ op: 'exposeDisease', disease: { id: MAL } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, caster: combattantDeTest({ id: 'e', camp: 'ennemis', label: 'e', creatureId: DUR }) });
+    openCombatEndCascade(b.getState, b.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(contractions(draineEtapes(b.getState, 20, poser(1))), 'à la fin du combat').toEqual([]);
     b.setState({ battle: null, party: [structuredClone(b.getState().battle?.combatants[0] ?? copie)] });
     b.getState().avancerLeTemps(J);
@@ -128,7 +128,7 @@ describe('l’exposition du jour (LRCC 65 l.59-66)', () => {
 });
 
 describe('qui la contracte', () => {
-  it('l’exposition magique d’un porteur que seule la magie atteint se teste à la fin du jour (VDM 13 l.518)', () => {
+  it('l’exposition magique d’un porteur que seule la magie atteint se teste à la fin du jour (VDM 83 l.159)', () => {
     const b = monter([heros('h1', { traits: [{ id: 'familier-cree' }] as never })]);
     const exposer = (magique: boolean) => applyOps(membreParId(b.getState(), 'h1')!, [{ op: 'exposeDisease', disease: { id: MAL } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...(magique ? { magique } : {}) });
     exposer(false);
@@ -141,7 +141,7 @@ describe('qui la contracte', () => {
   });
 
   it('l’équipage sans fiche ne la contracte pas (#3040)', () => {
-    expect(contractionSansObjet({ id: 'equipage', label: 'Équipage', kind: 'heros' } as never, MAL, CATALOGUE)).toMatchObject({ cause: 'horsDeSaCible' });
+    expect(contractionSansObjet({ id: 'equipage', label: 'Équipage', camp: 'groupe' } as never, MAL, CATALOGUE)).toMatchObject({ cause: 'horsDeSaCible' });
   });
 });
 
@@ -241,7 +241,7 @@ describe('la victime (LRCC 65 l.82-84)', () => {
       jouerLesAppelsEnAttente(b.getState, b.setState);
     }
     expect(membreParId(b.getState(), 'h1')!.dead).toBe(true);
-    expect(b.getState().battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual([NE]);
+    expect(b.getState().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.creatureId)).toEqual([NE]);
     const dit = JSON.stringify([b.getState().journal, b.getState().battle?.log]);
     expect([dit.includes(NAISSANCE), dit.includes('"reconstitution"'), b.getState().pendingLogQueue]).toEqual([true, false, []]);
   });

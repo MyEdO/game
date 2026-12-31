@@ -68,7 +68,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "59",
           "parts": [
             {
               "kind": "blocs",
@@ -96,7 +96,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "10",
+          "ch": "59",
           "parts": [
             {
               "kind": "blocs",
@@ -168,7 +168,7 @@
     "seaModifier": {
       "focalisationDR": -1
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.201).",
     "variants": [
       {
         "when": {
@@ -375,7 +375,7 @@
           },
           "descRef": {
             "book": "vents-de-la-magie",
-            "ch": "04",
+            "ch": "23",
             "parts": [
               {
                 "kind": "blocs",
@@ -394,7 +394,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "04",
+          "ch": "23",
           "parts": [
             {
               "kind": "blocs",
@@ -432,7 +432,7 @@
           },
           "descRef": {
             "book": "vents-de-la-magie",
-            "ch": "04",
+            "ch": "23",
             "parts": [
               {
                 "kind": "blocs",
@@ -451,7 +451,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "04",
+          "ch": "23",
           "parts": [
             {
               "kind": "blocs",
@@ -465,7 +465,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.302) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
     "variants": [
       {
         "when": {
@@ -638,7 +638,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "53",
           "parts": [
             {
               "kind": "blocs",
@@ -665,7 +665,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "09",
+          "ch": "53",
           "parts": [
             {
               "kind": "blocs",
@@ -679,7 +679,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.499) ; le Froid les Sonne.",
     "variants": [
       {
         "when": {
@@ -980,7 +980,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "06",
+          "ch": "35",
           "parts": [
             {
               "kind": "blocs",
@@ -1007,7 +1007,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "06",
+          "ch": "35",
           "parts": [
             {
               "kind": "blocs",
@@ -1035,7 +1035,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "06",
+          "ch": "35",
           "parts": [
             {
               "kind": "blocs",
@@ -1063,7 +1063,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "06",
+          "ch": "35",
           "parts": [
             {
               "kind": "blocs",
@@ -1077,7 +1077,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.684) ; le Poison est le seul Type végétal.",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
     ],
@@ -1399,7 +1399,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "07",
+          "ch": "41",
           "parts": [
             {
               "kind": "blocs",
@@ -1427,7 +1427,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "07",
+          "ch": "41",
           "parts": [
             {
               "kind": "blocs",
@@ -1441,7 +1441,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.106).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.106).",
     "variants": [
       {
         "when": {
@@ -1540,7 +1540,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "05",
+          "ch": "29",
           "parts": [
             {
               "kind": "blocs",
@@ -1567,7 +1567,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "05",
+          "ch": "29",
           "parts": [
             {
               "kind": "blocs",
@@ -1581,7 +1581,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.395-397) ; le Corrosif endommage l’équipement porté.",
     "armureIgnoree": [
       "metal"
     ],
@@ -1674,7 +1674,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "08",
+          "ch": "47",
           "parts": [
             {
               "kind": "blocs",
@@ -1702,7 +1702,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "08",
+          "ch": "47",
           "parts": [
             {
               "kind": "blocs",
@@ -1716,7 +1716,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.586).",
     "effects": [
       {
         "trigger": "onCastResolved",
@@ -1911,7 +1911,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "65",
           "parts": [
             {
               "kind": "blocs",
@@ -1938,7 +1938,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "65",
           "parts": [
             {
               "kind": "blocs",
@@ -1965,7 +1965,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "65",
           "parts": [
             {
               "kind": "blocs",
@@ -1992,7 +1992,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "65",
           "parts": [
             {
               "kind": "blocs",
@@ -2019,7 +2019,7 @@
         },
         "descRef": {
           "book": "vents-de-la-magie",
-          "ch": "11",
+          "ch": "65",
           "parts": [
             {
               "kind": "blocs",
@@ -2033,7 +2033,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
     ],
@@ -2086,7 +2086,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "13",
       "parts": [
         {
           "kind": "blocs",
@@ -2102,7 +2102,7 @@
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.773) ; le Corrosif est celui des sucs.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 13 l.20) ; le Corrosif est celui des sucs.",
     "focalisation": [
       "cieux",
       "bete",
@@ -2176,7 +2176,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 83 l.112-126) ; valeur d’adaptation du ticket MyEdO/game#7465.",
     "focalisation": [
       "dhar"
     ],
@@ -2240,7 +2240,7 @@
       {
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 78,
-        "note": "EDOC 13 l.228-232"
+        "note": "EDOC 100 l.3-7"
       },
       {
         "book": "temple-of-spite",
@@ -2387,7 +2387,7 @@
         }
       }
     ],
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident. Type de Souffle, lecture révisable de LDB 47 l.509 (#3060, #7056) : celui de la Sorcellerie et de la Nécromancie, qui canalisent Dhar. Contrecoup (EDOC 13 l.228-232), lectures révisables : le 88 joue à la place du 8 et du double qu’il contient ; un composant utilisé allège le tirage pour toute la zone, l’Influence corruptrice restant due ; l’échelle qu’un Sort imprime garde son intervalle, seul le pas de Surincantation tombe à 1 DR. En 5e (TOS 27 l.13), un 88 raté tire deux fois : la Maladresse et le 8.",
+    "maison": "Lecture maison révisable : ADE II 21 l.398-434 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 73 l.9 donne au sorcier dissident. Type de Souffle, lecture révisable de LDB 47 l.505 (#3060, #7056) : celui de la Sorcellerie et de la Nécromancie, qui canalisent Dhar. Contrecoup (EDOC 100 l.3-7), lectures révisables : le 88 joue à la place du 8 et du double qu’il contient ; un composant utilisé allège le tirage pour toute la zone, l’Influence corruptrice restant due ; l’échelle qu’un Sort imprime garde son intervalle, seul le pas de Surincantation tombe à 1 DR. En 5e (TOS 27 l.13), un 88 raté tire deux fois : la Maladresse et le 8.",
     "variants": [
       {
         "when": {
@@ -2533,7 +2533,7 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 83 l.112-126) ; valeur d’adaptation du ticket MyEdO/game#7465.",
     "focalisation": [
       "dhar"
     ],
@@ -2591,7 +2591,7 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 83 l.112-126) ; valeur d’adaptation du ticket MyEdO/game#7465.",
     "focalisation": [
       "dhar"
     ],
@@ -2643,7 +2643,7 @@
       "book": "livre-de-base",
       "page": 233
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.792). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.792). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 83 l.112-126) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.790 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
     "composant": {
       "requis": true,
       "price": 5
@@ -2660,7 +2660,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 149,
-      "note": "MDG 16 l.311"
+      "note": "MDG 91 l.32"
     }
   },
   {
@@ -2674,12 +2674,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 216,
-      "note": "VDM 15 l.300"
+      "note": "VDM 97 l.66"
     },
     "arcane": {
       "id": "poison"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Mòna erre dans les marais en quête de champignons vénéneux (VDM 15 l.247)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : Mòna erre dans les marais en quête de champignons vénéneux (VDM 97 l.13)."
   },
   {
     "id": "ruine",
@@ -2698,7 +2698,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -2743,7 +2746,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
     "focalisation": [
       "dhar"
     ],
@@ -2779,7 +2782,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -2814,7 +2820,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
     "focalisation": [
       "dhar"
     ],
@@ -2850,7 +2856,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -2885,7 +2894,7 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.586). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
     "focalisation": [
       "dhar"
     ],
@@ -2924,7 +2933,7 @@
       "page": 140,
       "note": "EER 079 l.69"
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et un rendu propre, le poing vert d’un orque qui s’abat, pour la force brute de la Waaagh (TT 11 l.224). Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Prendre confiance (#7695) : « any SL » se lit 1 DR au-delà du NI ; un seul Point de Chance par lancement, à la place de toute autre Surincantation (TT 11 l.124). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et un rendu propre, le poing vert d’un orque qui s’abat, pour la force brute de la Waaagh (TT 11 l.224). Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Prendre confiance (#7695) : « any SL » se lit 1 DR au-delà du NI ; un seul Point de Chance par lancement, à la place de toute autre Surincantation (TT 11 l.124). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "guide-frenchy",
@@ -3077,7 +3086,7 @@
       "book": "guide-frenchy",
       "page": 473
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et un rendu propre, le poing vert d’un orque qui s’abat, pour la force brute de la Waaagh (TT 11 l.224). Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.505 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; un vert plus sombre que la Waaagh mineure et un rendu propre, le poing vert d’un orque qui s’abat, pour la force brute de la Waaagh (TT 11 l.224). Foule (#7695) : le chaman ne se compte pas ; alliés et ennemis comptent, les hors de combat non ; les paires de Gobelins s’arrondissent à l’inférieur ; il est isolé quand la scène n’a nul autre Orc, Hobgobelin ou Gobelin vivant (TT 11 l.21-23). En 5e, une seule unité fait la foule qui donne l’Avantage (CRB 070 l.109). Étranger (#7695) : le livre laisse ce risque au MJ (TT 11 l.120) ; tout Test manqué d’Incantation ou de Focalisation d’un de ces Sorts, ou d’étude d’un tel Sort ou d’un objet de cette énergie, vaut à qui n’est ni Orc, ni Hobgobelin, ni Gobelin une Exposition Mineure et un tirage sur la table de la Waaagh. Lecture révisable.",
     "alsoIn": [
       {
         "book": "lustria",

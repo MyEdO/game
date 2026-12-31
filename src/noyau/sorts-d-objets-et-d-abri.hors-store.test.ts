@@ -29,8 +29,8 @@ const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return 
 const uids = (c: Combatant) => (c.items ?? []).map((i) => i.uid);
 const dr = (banc: Banc, n: number) => { banc.getState().jetRegler('cascade', 'surincantationOption', n, idDeLIncantation(banc.getState())); expect(incantationEnCours(banc.getState())?.overcast?.option ?? 0).toBe(n); };
 
-describe('Malédiction de la rouille (VDM 05 l.411-413)', () => {
-  const cible = () => auCombat({ id: 'c', x: 3, kind: 'heros', plus: porteur(objet('dague'), objet('hallebarde'), objet('veste-de-cuir'), objet('epee', { qualities: [{ id: 'magique' }] }), objet('marteau-de-guerre', { qualities: [{ id: 'incassable' }], enc: 1 })) });
+describe('Malédiction de la rouille (VDM 33 l.179-181)', () => {
+  const cible = () => auCombat({ id: 'c', x: 3, camp: 'groupe', plus: porteur(objet('dague'), objet('hallebarde'), objet('veste-de-cuir'), objet('epee', { qualities: [{ id: 'magique' }] }), objet('marteau-de-guerre', { qualities: [{ id: 'incassable' }], enc: 1 })) });
 
   it('offre les seuls objets en métal, sans magie, d’Encombrement 1 au plus ; un point de plus tous les 2 DR ; l’objet part', () => {
     const { banc, qui } = cible();
@@ -81,7 +81,7 @@ describe('Malédiction de la rouille (VDM 05 l.411-413)', () => {
   });
 });
 
-describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
+describe('Reproduction de Levorg (VDM 33 l.270-276)', () => {
   const lance = (option: number) => {
     const combat = auCombat({ id: 'c', x: 3 });
     jeter(combat, 'reproduction-de-levorg');
@@ -142,7 +142,7 @@ describe('Reproduction de Levorg (VDM 05 l.502-508)', () => {
   });
 });
 
-describe('Croissance vitale (VDM 06 l.347)', () => {
+describe('Croissance vitale (VDM 39 l.106)', () => {
   const pousser = (fiche: string, ...prises: string[]) => {
     const { banc, qui } = auCombat({ id: 'c', x: 9 });
     poserUnDecor(banc, 'plante', fiche);
@@ -182,7 +182,7 @@ describe('Croissance vitale (VDM 06 l.347)', () => {
 describe('Abri de Rhya (LDB 43 l.9)', () => {
   it('abrite son lanceur des intempéries jusqu’au matin, et un individu de plus par prise', () => {
     const abrites = (...designes: string[]) => {
-      const { banc, qui } = auCombat({ id: 'a', x: 3, kind: 'heros' }, { id: 'b', x: 1, kind: 'heros' });
+      const { banc, qui } = auCombat({ id: 'a', x: 3, camp: 'groupe' }, { id: 'b', x: 1, camp: 'groupe' });
       jeter({ banc, qui }, 'abri-de-rhya');
       if (designes.length) {
         prendre(banc, 'abri-de-rhya', ...designes.map(() => 'individu'));

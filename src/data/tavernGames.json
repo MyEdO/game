@@ -52,7 +52,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -117,7 +117,7 @@
     "scoreUnitSingular": "pièce prise",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -166,7 +166,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "57",
       "parts": [
         {
           "kind": "blocs",
@@ -250,7 +250,7 @@
     "scoreUnitSingular": "quille",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "58",
       "parts": [
         {
           "kind": "blocs",
@@ -287,7 +287,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "59",
       "parts": [
         {
           "kind": "blocs",
@@ -345,7 +345,7 @@
     "scoreUnitSingular": "chouette",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "61",
       "parts": [
         {
           "kind": "blocs",
@@ -361,7 +361,8 @@
       "book": "nuits-agitees-et-dures-journees",
       "page": 93
     },
-    "esprit": true
+    "esprit": true,
+    "cartes": true
   },
   {
     "id": "flechettes",
@@ -391,7 +392,7 @@
     "scoreUnitSingular": "point",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "62",
       "parts": [
         {
           "kind": "blocs",
@@ -420,7 +421,7 @@
     "tieBreak": "units-lowest",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "63",
       "parts": [
         {
           "kind": "blocs",
@@ -496,7 +497,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "64",
       "parts": [
         {
           "kind": "blocs",
@@ -563,7 +564,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "65",
       "parts": [
         {
           "kind": "blocs",
@@ -639,7 +640,7 @@
     "scoreUnitSingular": "point",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "60",
       "parts": [
         {
           "kind": "blocs",
@@ -659,7 +660,7 @@
         "source": {
           "book": "nuits-agitees-et-dures-journees",
           "page": 93,
-          "note": "NADJ 16 l.82"
+          "note": "NADJ 60 l.19"
         }
       }
     ],
@@ -679,7 +680,7 @@
     "drBonus": "intelligence",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "66",
       "parts": [
         {
           "kind": "blocs",
@@ -709,7 +710,7 @@
     "tieBreak": "remise",
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "68",
       "parts": [
         {
           "kind": "blocs",
@@ -729,7 +730,7 @@
         "source": {
           "book": "nuits-agitees-et-dures-journees",
           "page": 95,
-          "note": "NADJ 16 l.139"
+          "note": "NADJ 68 l.9"
         }
       }
     ],
@@ -737,7 +738,8 @@
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
     },
-    "esprit": true
+    "esprit": true,
+    "cartes": true
   },
   {
     "id": "pierres",
@@ -753,7 +755,7 @@
     },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
-      "ch": "16",
+      "ch": "69",
       "parts": [
         {
           "kind": "blocs",

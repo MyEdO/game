@@ -119,7 +119,7 @@ describe('Préparer le départ (MyEdO/game#5602)', () => {
     expect(depart().recrutement).toBeNull();
   });
 
-  it('un convoi à livrer montre sa cargaison, et combien de gardes sa valeur demande (LDB 75 l.17-23)', () => {
+  it('un convoi à livrer montre sa cargaison, et combien de gardes sa valeur demande (LDB 75 l.17-22)', () => {
     expect([depart().cargaison, depart().postes.some((p) => p.requis !== undefined)]).toEqual([null, false]);
     const when = { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'marchandises' } }, { kind: 'position', lieu: { lieu: { id: FORT } } }] };
     const ballot = { ...itemFromTrappingById('marchandises', idsDeTest)!, valeurDeMarche: fromBrass(12_000) };

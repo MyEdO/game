@@ -96,7 +96,7 @@ function c(traumas: SequelleNeuve[] | undefined): Combatant {
 
 function fullCombatant(over: Partial<Combatant> = {}): Combatant {
   return combattantDeTest({
-    id: 'h', label: 'T', kind: 'heros',
+    id: 'h', label: 'T', camp: 'groupe',
     characteristics: { force: 40, endurance: 40, agilite: 40, 'capacite-de-combat': 40 },
     wounds: blessuresDeBase(12), items: [], ...over,
   });
@@ -146,7 +146,7 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
     expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
     expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-20);
   });
-  it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.95, #1827)', () => {
+  it('jambe amputée + Cécité : les pénalités d’Esquive se SOMMENT (LDB 14 l.93, #1827)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [legSequela, traumaById(visionReduite, 'tete', cat)]), items: [] });
     expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-31);
   });
@@ -207,7 +207,7 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
   });
 });
 
-describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pénalité de combat CONTEXTUELLE à l’arme (#101)', () => {
+describe('consolidateAmputations — cumul doigts (l.249) & dents (l.245) ; pénalité de combat CONTEXTUELLE à l’arme (#101)', () => {
   const finger = (loc: 'brasG' | 'brasD', count = 1): Trauma => ({ uid: 't2', label: `Doigts amputés (${loc})`, traumaId: 'perte-locale-du-temoin', location: loc, count });
   const teeth = (count: number): Trauma => ({ uid: 't3', label: 'Dents perdues', traumaId: 'perte-par-paires-du-temoin', location: 'tete', count });
 
@@ -249,10 +249,10 @@ describe('consolidateAmputations — cumul doigts (l.251) & dents (l.247) ; pén
   });
 });
 
-describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 18 l.273/277)', () => {
+describe('consolidateAmputations — escalade `ajoute` des organes pairés (LDB 18 l.271/275)', () => {
   const eye = (): SequelleNeuve => traumaById('perte-visuelle-du-temoin', 'tete', cat);
   const ear = (): SequelleNeuve => traumaById('perte-auditive-du-temoin', 'tete', cat);
-  it('une perte visuelle → modificateur seul, sans séquelle cumulée (l.273)', () => {
+  it('une perte visuelle → modificateur seul, sans séquelle cumulée (l.271)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [eye()]) });
     expect(consolidateAmputations(c, cat)).toHaveLength(0);
     expect((c.traumas ?? []).some((t) => t.traumaId === visionReduite)).toBe(false);
@@ -310,7 +310,7 @@ describe('traumas — câblage moteur', () => {
     const cc = fullCombatant({ traumas: avecSequelles([], [tk('fracture', 'mineur', 'brasD')]) });
     expect(effectiveMovement(cc, cat)).toBe(4);
   });
-  it('la fracture de jambe applique sa propre pénalité d’Esquive (LDB 18 l.285)', () => {
+  it('la fracture de jambe applique sa propre pénalité d’Esquive (LDB 18 l.283)', () => {
     const sain = fullCombatant();
     expect(esquive(sain)).toBe(40); // Ag 40, pas de pénalité
     const blesse = fullCombatant({ traumas: avecSequelles([], [tk('fracture', 'mineur', 'jambeG')]) });
@@ -334,7 +334,7 @@ describe('skillModSum — Surdité restreinte aux Tests auditifs (LDB 18 : "Test
   it('Test de Perception basé sur la VUE : exempté — le RAW ne vise QUE les Tests basés sur l’ouïe', () => {
     expect(skillModSum(deaf(), { id: 'perception' }, 'vue', cat)).toBe(0);
   });
-  it('pénalité sur les Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.273)', () => {
+  it('pénalité sur les Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.271)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [traumaById(visionReduite, 'tete', cat)]) });
     expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
     expect(passiveTestMod(c, 'capacite-de-combat', {}, cat)).toBe(-11);
@@ -346,7 +346,7 @@ describe('skillModSum — Surdité restreinte aux Tests auditifs (LDB 18 : "Test
   });
 });
 
-it.each([[7, true], [8, false]] as const)('une fracture de %i jours peut encore être réduite : %s (LDB 18 l.204)', (ecoules, ouverte) => {
+it.each([[7, true], [8, false]] as const)('une fracture de %i jours peut encore être réduite : %s (LDB 18 l.202)', (ecoules, ouverte) => {
   const fracture = { ...tk('fracture', 'mineur', 'jambeD'), recoveryTotal: 35, recoveryDays: 35 - ecoules };
   const patient = c([fracture]);
   expect(hasTreatableTrauma(patient, cat)).toBe(ouverte);
@@ -361,7 +361,7 @@ describe('treatTrauma — rôle d’INFORMATION de la Guérison sur la déchirur
     const log = treatTrauma(cc, 3, true, cat);
     const t = cc.traumas![0];
     expect(t.recoveryDays).toBe(40); // inchangé : la Guérison n'accélère rien sur une déchirure majeure
-    expect(t.healAccelerated).toBe(true); // le jet est tout de même consommé (une seule fois, l.317)
+    expect(t.healAccelerated).toBe(true); // le jet est tout de même consommé (une seule fois, LDB 18 l.229)
     expect(faitsDe(log)).toMatchObject([{ genre: 'sequelle', localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }]);
   });
   it('le jet ÉCHOUÉ consomme aussi le jet unique, sans diagnostic', () => {

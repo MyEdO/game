@@ -1,4 +1,4 @@
-/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 11 l.89-95 ; CRB 027 l.144-170 ; DPG 34 l.301 */
+/** Les verrous d'une porte et d'un contenant : leur document, ce qui les ouvre, et l'état qu'ils gardent. LDB 09 l.166-176 ; EDO 80 l.11-17 ; CRB 027 l.144-170 ; DPG 34 l.301 */
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -172,7 +172,7 @@ describe('la porte verrouillée', () => {
     const jeu = devant(piece([SERRURE]), party);
     const [h] = jeu.g().party;
     const ordre = jeu.g().party.map((x) => x.id);
-    jeu.banc.setState({ mode: 'battle', battle: { ...etatDeTourNeuf(), combatants: [...jeu.g().party.map((x) => ({ ...x, kind: 'heros' as const, pos: { x: 1, y: 1 } })), { ...heros(), id: 'garde', kind: 'ennemi', pos: { x: 3, y: 3 } }], order: ordre, baseOrder: ordre, turn: 0, round: 1, log: [], over: null } as never });
+    jeu.banc.setState({ mode: 'battle', battle: { ...etatDeTourNeuf(), combatants: [...jeu.g().party.map((x) => ({ ...x, camp: 'groupe' as const, pos: { x: 1, y: 1 } })), { ...heros(), id: 'garde', camp: 'ennemis', pos: { x: 3, y: 3 } }], order: ordre, baseOrder: ordre, turn: 0, round: 1, log: [], over: null } as never });
     return { ...jeu, h };
   };
   it('en combat, la clé de l’actif l’ouvre sans Action, et rien ne l’enfonce', () => {

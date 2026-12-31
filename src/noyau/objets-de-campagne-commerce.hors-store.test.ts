@@ -1,4 +1,4 @@
-/** #2967 ; LDB 59 l.54, l.60, l.66 ; LDB 62 l.135 ; LDB 73 l.23 */
+/** #2967 ; LDB 59 l.54, l.60, l.66 ; LDB 62 l.133 ; LDB 73 l.23 */
 import { degatsSubis } from '../engine/repair';
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
@@ -20,7 +20,7 @@ const prothese = objetDeCampagne({ ...findTrappingById('fausse-jambe')!, id: 'ja
 
 function jouer(...objets: (typeof bien)[]) {
   const hero = combattantDeTest({
-    id: 'h', label: 'H', kind: 'heros', items: [], xp: 300,
+    id: 'h', label: 'H', camp: 'groupe', items: [], xp: 300,
     skills: [{ id: 'evaluation', characteristic: 'intelligence', advances: 10 }],
   });
   const { get, set, ouvrir } = armurierDuRelais(hero, { ...emptyNarratif(), objets });

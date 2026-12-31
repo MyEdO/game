@@ -25,14 +25,15 @@ import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours, reglerLAttaque } from './combat/attaqueEnCours';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { incantationOrpheline } from './etapeDIncantation';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const g = (): JeuDuNoyau => banc.getState();
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const epee: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'ep', qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
     weapons: [epee], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 /** Une touche d'un plus grand : elle ouvre le balayage (LDB 85 l.362). */
@@ -41,10 +42,10 @@ const touche = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10,
 /** Héros Énorme à Assaut féroce (LDB 10 l.72) au contact de trois ennemis ; `gmSeat` : le siège qui tient les ennemis. */
 function monte(gmSeat: number | undefined): Combatant {
   seedBattleRng(7);
-  const h = mk('h', 'heros', { x: 1, y: 1 });
+  const h = mk('h', 'groupe', { x: 1, y: 1 });
   h.size = 'enorme'; h.characteristics['capacite-de-combat'] = 95; poserLElan(h, 3);
   h.talents = [{ talentId: 'assaut-feroce', times: 1 }] as Combatant['talents'];
-  const ennemis = [mk('e1', 'ennemi', { x: 2, y: 1 }), mk('e2', 'ennemi', { x: 1, y: 2 }), mk('e3', 'ennemi', { x: 0, y: 1 })];
+  const ennemis = [mk('e1', 'ennemis', { x: 2, y: 1 }), mk('e2', 'ennemis', { x: 1, y: 2 }), mk('e3', 'ennemis', { x: 0, y: 1 })];
   for (const e of ennemis) { e.characteristics['capacite-de-combat'] = 5; e.characteristics.agilite = 5; }
   const combatants = [h, ...ennemis];
   const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
@@ -63,7 +64,7 @@ function frappePrimaire(): string[] {
     const st = pc?.participants[pc.cursor];
     if (attaqueOrpheline(s, st) || incantationOrpheline(s, st)) fautes.push(st!.id);
   });
-  openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
   g().jetValider('cascade');
   jouerLaFrappe(g, 12);
@@ -139,7 +140,7 @@ describe('#5636 — l’offre de frappe suivante est une étape de la séquence 
     expect(seq.participants[seq.participants.length - 1]?.committed, 'prémisse : une étape non validée suit l’offre').toBeFalsy();
     expect(coupFerme(g())).toBe(true);
     expect(champAttendSaFenetre(g()), 'la carte n’attend aucune fenêtre').toBe(false);
-    const cible = g().battle!.combatants.find((c) => c.kind === 'ennemi' && !g().pendingCleave!.hitIds.includes(c.id))!;
+    const cible = g().battle!.combatants.find((c) => c.camp === 'ennemis' && !g().pendingCleave!.hitIds.includes(c.id))!;
     g().frapperEnBalayage(cible.id);
     expect(attaqueEnCours(g()), 'la frappe suivante est posée sur l’offre').toMatchObject({ targetId: cible.id, cleave: true });
   });

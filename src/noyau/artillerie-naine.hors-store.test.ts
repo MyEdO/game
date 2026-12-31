@@ -1,6 +1,6 @@
 /** L'artillerie naine au combat : le pointage du canon Tonnerre, le tir surchargé du canon à flammes, la table des
  *  Incidents de Tir ; la portée d'une pièce et l'Incident de Tir d'une bordée. DPG 24 l.9, l.19 ; DPG 27 l.11-18, l.38, l.42,
- *  l.54, l.133 ; LDB 62 l.198-206 ; MDG 12 l.412-426, l.466 ; MDG 14 l.39, l.128 */
+ *  l.54, l.133 ; LDB 62 l.196-204 ; MDG 57 l.45-59, MDG 58 l.29 ; MDG 72 l.34, MDG 73 l.73 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { resolveVolley } from '../engine/volley';
@@ -35,11 +35,12 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-const membre = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
+const membre = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, characteristics: { ...CARACS }, wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [],
     skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'projectiles', spec: 'ingenierie', characteristic: 'capacite-de-tir', advances: 0 }, { id: 'metier', spec: 'ingenierie', characteristic: 'dexterite', advances: 0 }],
     talents: [], weapons: [], armour: { ...NU }, movement: 4, pos: { x, y: 5 }, ...over });
 const terrain = (): Scene => ({ ...emptyScene('s', 40, 40), metresPerTile: 2 });
@@ -51,16 +52,16 @@ function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distanc
   banc = ouvrirLeBanc({ catalogue });
   const servants = ['chef', 's1', 's2', 's3', 's4'];
   const poste = hydratePoste({ engin: { id: engin }, crewIds: servants, munitions: { 'boulet-et-poudre': 5 }, selectedAmmo: { id: 'boulet-et-poudre' } }, 'piece', catalogue);
-  const equipe = servants.map((id, i) => membre(id, i === 0 ? 'heros' : 'pnj', 5 - i));
-  const affut = combattantDeTest({ id: 'affut', label: 'Affût', kind: 'pnj', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
-  const cible = membre('cible', 'ennemi', 5 + distance);
+  const equipe = servants.map((id, i) => membre(id, i === 0 ? 'groupe' : 'neutre', 5 - i));
+  const affut = combattantDeTest({ id: 'affut', label: 'Affût', camp: 'neutre', pos: { x: 5, y: 6 }, conditions: [], weapons: [], inert: true, wounds: blessuresDeBase(0), advantage: elanFixe(0), postes: [poste] });
+  const cible = membre('cible', 'ennemis', 5 + distance);
   const combatants = [affut, ...equipe, cible];
   applyShipPostes(combatants);
   banc.setState({ scene: terrain(), gameTime: 0, party: [equipe[0]], battle: { combatants, order: ['chef', 'cible'], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never });
   const vif = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   const arme = () => vif('chef').weapons.find((w) => w.trappingId === engin)!;
   const recharge = () => seuilDeRecharge(vif('chef'), armeDeLaRecharge(findTrappingById, vif('chef'), arme(), combatants, catalogue), catalogue);
-  return { vif, arme, poste, recharge, declarer: () => openAttackCascade(banc.getState, banc.setState, { attackerId: 'chef', targetId: 'cible', location: null, result: null, weaponUid: arme().uid }, 'Attaque', 'action/attaquer') };
+  return { vif, arme, poste, recharge, declarer: () => openAttackCascade(banc.getState, banc.setState, { attackerId: 'chef', targetId: 'cible', location: null, result: null, weaponUid: arme().uid }, fixtureText('Attaque'), 'action/attaquer') };
 }
 
 describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {
@@ -192,7 +193,7 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
     expect(lieux).toEqual(['tete', 'brasG', 'corps', 'jambeG', 'jambeD']);
   });
 
-  it('l’arme à Salve d’Aux Armes garde sa table des Incidents par Salve (AA 10 l.264) ; celle du livre, non', () => {
+  it('l’arme à Salve d’Aux Armes garde sa table des Incidents par Salve (AA 79 l.38) ; celle du livre, non', () => {
     const cat = avecLaTable();
     const demandes = (engin: string) => {
       const { vif, arme } = servir(engin, cat);
@@ -219,13 +220,13 @@ describe('table des Incidents de Tir du Dwarf Player’s Guide (DPG 27 l.11-18)'
   });
 });
 
-describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
+describe('tir indirect (DPG 27 l.38, l.54 ; AA 78 l.35, l.37)', () => {
   const TIR = refDeRegle('tir-indirect'), SOUTIEN = refDeRegle('soutien');
   /** Les lignes du tir de `engin` sur la cible, derrière un mur si `mur`, `guetteurs` alliés la voyant, à `augmentation` en Projectiles. */
   function tir(engin: string, { mur = false, guetteurs = 0, augmentation = 5 } = {}) {
     const { vif, arme } = servir(engin);
     const b = banc.getState().battle!;
-    const guetteur = (_: unknown, i: number) => { const g = membre(`guetteur-${i}`, 'heros', 14); return { ...g, pos: { x: 14, y: 6 + i }, skills: ['poudre-noire', 'catapulte'].map((spec) => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir' as const, advances: augmentation })) }; };
+    const guetteur = (_: unknown, i: number) => { const g = membre(`guetteur-${i}`, 'groupe', 14); return { ...g, pos: { x: 14, y: 6 + i }, skills: ['poudre-noire', 'catapulte'].map((spec) => ({ id: 'projectiles', spec, characteristic: 'capacite-de-tir' as const, advances: augmentation })) }; };
     banc.setState({
       ...(mur ? { scene: { ...terrain(), walls: Array.from({ length: 40 }, (_, y) => ({ x: 10, y, side: 'E' as const })) } } : {}),
       battle: { ...b, combatants: [...b.combatants, ...Array.from({ length: guetteurs }, guetteur)] },
@@ -250,12 +251,12 @@ describe('tir indirect (DPG 27 l.38, l.54 ; AA 10 l.169, l.171)', () => {
     expect(tir('catapulte-a-rancunes')).toEqual({ blocked: null, horsDeVue: undefined, soutien: undefined, observe: undefined });
   });
 
-  it('la pénalité du mortier est une Difficulté, sous le plafond des circonstances (DPG 27 l.54 ; LDB 14 l.95)', () => {
+  it('la pénalité du mortier est une Difficulté, sous le plafond des circonstances (DPG 27 l.54 ; LDB 14 l.93)', () => {
     const { vif, arme } = servir('mortier-nain');
     expect(attackEnv(banc.getState, vif('chef'), vif('cible'), arme()).env.find((l) => l.ref?.id === 'tir-observe')).toMatchObject({ value: -20, famille: 'circonstance' });
   });
 
-  it('un pilonnage dépense son tir et joue sa Maladresse, comme un tir direct (LDB 14 l.19 ; LDB 62 l.335)', () => {
+  it('un pilonnage dépense son tir et joue sa Maladresse, comme un tir direct (LDB 14 l.19 ; LDB 62 l.333)', () => {
     const pilonner = (de: number) => {
       const { vif, arme } = servir('mortier-nain', catalogueDuBanc({ 'incidents-de-tir-dpg': true }));
       banc.getState().armerLAttaque('poste');
@@ -281,7 +282,7 @@ const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const perdues = (id: string): number => de(id).wounds.max - de(id).wounds.current;
 const pieces = (): ShipPoste[] => de('nef').postes!;
-const marin = (id: string, kind: Combatant['kind'], x: number): Combatant => membre(id, kind, x, {
+const marin = (id: string, camp: Combatant['camp'], x: number): Combatant => membre(id, camp, x, {
   characteristics: { ...CARACS, 'capacite-de-tir': 40 }, wounds: blessuresDeBase(60),
   skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 60 }] });
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({
@@ -289,22 +290,22 @@ const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeT
 const briseur = (over: Partial<AuthoredShipPoste> = {}): AuthoredShipPoste => ({
   engin: { id: 'canon-briseur' }, side: 'tribord', crewIds: ['chef', 'aide'], munitions: { 'boulet-et-poudre': 5, 'mitraille-et-poudre': 5 }, ...over } as AuthoredShipPoste);
 
-interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'heros' | 'ennemi' }
+interface Monture { postes: AuthoredShipPoste[]; cases: number; metres?: number; camp?: 'groupe' | 'ennemis' }
 /** La nef et ses pièces au travers d'une cible à `cases` cases de `metres` mètres. */
-function monter({ postes, cases, metres = 2, camp = 'heros' }: Monture): void {
+function monter({ postes, cases, metres = 2, camp = 'groupe' }: Monture): void {
   const cat = g().catalogue;
   const equipage = ['chef', 'aide', 'mousse'];
   const marins = equipage.map((id) => marin(id, camp, 5));
-  const nef = coque('nef', { kind: camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
-  const cible = coque('cible', { kind: camp === 'heros' ? 'ennemi' : 'heros', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
+  const nef = coque('nef', { camp, crewIds: equipage, pos: { x: 5, y: 5 }, postes: postes.map((p, i) => hydratePoste(p, `nef-poste-${i}`, cat)) });
+  const cible = coque('cible', { camp: camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 5 + cases, y: 5 }, crewIds: ['vigie'] });
   for (const poste of nef.postes!) { const chef = marins.find((m) => m.id === poste.crewIds?.[0]); if (chef) serveChef(chef, poste, cat); }
   banc.setState({
     scene: { ...emptyScene('mer', 120, 12), metresPerTile: metres }, party: [], facing: { nef: 'N', cible: 'N' }, refus: null, pendingCascade: null, suspendedCascades: [],
-    battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.kind, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
+    battle: { combatants: [nef, ...marins, cible, marin('vigie', cible.camp, 5 + cases)], order: ['nef', 'cible'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false, action: 'bordee' } as never,
   });
 }
 
-describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.198-206 ; MDG 12 l.412-426)', () => {
+describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 l.196-204 ; MDG 57 l.45-59)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(7); });
   const survolRefuse = (): unknown => currentTargetingMode(banc.getState).affordance?.(banc.getState, de('nef'), de('cible'));
   const refusDuGeste = () => { banc.setState({ refus: null }); g().ouvrirLaBordee('nef', 'cible'); const r = g().refus?.raison ?? null; banc.setState({ pendingCascade: null }); return r; };
@@ -342,13 +343,13 @@ describe('portée d’une pièce : celle de la munition qu’elle porte (LDB 62 
   });
 
   it('l’IA de la coque fait feu dans la bande du joueur, et approche au-delà', () => {
-    const tour = (cases: number) => { monter({ postes: [briseur()], cases, camp: 'ennemi' }); runEnemyAI(banc.getState, banc.setState, 'nef'); return { chargee: pieces()[0].loaded, cap: capEnCombat(g(), 'nef') }; };
+    const tour = (cases: number) => { monter({ postes: [briseur()], cases, camp: 'ennemis' }); runEnemyAI(banc.getState, banc.setState, 'nef'); return { chargee: pieces()[0].loaded, cap: capEnCombat(g(), 'nef') }; };
     expect(tour(89), '178 m : bande Extrême').toEqual({ chargee: false, cap: 'N' });
     expect(tour(91), '182 m : au-delà, elle vire vers la cible').toEqual({ chargee: true, cap: 'E' });
   });
 });
 
-describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 14 l.128)', () => {
+describe('bordée ratée : chaque pièce lit son Incident sur son d100 (MDG 73 l.73)', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'incidents-de-tir-dpg': true }) }); seedBattleRng(7); });
   const TABLE = 'incidentDeTir';
   /** Le tirage de la table posé sur `die`, les autres dés sur `autres`. */

@@ -27,9 +27,9 @@ function jouerLIncantation(declaration = 'passer'): void {
   }
 }
 
-/** Dissipation / Contre-sort (LDB 46 l.156) : Test opposé de Langue (Magick) contre une
+/** Dissipation / Contre-sort (LDB 46 l.159) : Test opposé de Langue (Magick) contre une
  *  incantation — IA (ennemi → héros) et action joueur (héros → ennemi), un seul par Round. */
-describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
+describe('Contre-sort (Dissipation, LDB 46 l.159)', () => {
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W',
@@ -41,8 +41,8 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     // L'ennemi devient une lanceuse façon Eusapia : Langue (Magick) 63 (Int 48 + 15), Carreau connu.
@@ -122,7 +122,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     expect(journal.filter((e) => e.entree.sorte === 'incantation'), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
   });
 
-  it('c’est le JET qui appelle le Contre-sort, pas l’aboutissement du Sort (LDB 46 l.156)', () => {
+  it('c’est le JET qui appelle le Contre-sort, pas l’aboutissement du Sort (LDB 46 l.159)', () => {
     const { H, E } = setup();
     const open = (cast: boolean) => contreSortAttendu(banc.getState(), { casterId: E.id, targetId: H.id, spellId: 'carreau', missile: true,
       result: { cast, roll: 20, target: 145, sl: drFixe(12), isCritical: false, isFumble: false } });

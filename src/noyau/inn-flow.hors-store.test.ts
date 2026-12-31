@@ -30,7 +30,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 function hero(advances: number): Combatant {
   return combattantDeTest({
-    id: 'h-artur', label: 'Artur', kind: 'heros',
+    id: 'h-artur', label: 'Artur', camp: 'groupe',
     characteristics: { sociabilite: 20 },
     skills: [{ id: 'ragot', characteristic: 'sociabilite', advances }],
   });
@@ -65,7 +65,7 @@ function launch(advances: number, seed: number, minutes: FormuleSansTirage = { r
   g.ouvrirLeLieu();
 }
 
-/** EDOC 08 l.133, l.151-153 ; #5477 */
+/** EDOC 053 l.7, l.25-27 ; #5477 */
 describe('#352 — Recueillir des informations à l’auberge, par l’offre `informations` de l’établissement', () => {
   beforeEach(() => reglerLaPartie(REGLE_DU_BANC, 90));
   afterEach(() => retablirLaPartie(REGLE_DU_BANC));
@@ -156,7 +156,7 @@ function sousCatalogue(catalogue: Catalogue): Banc['getState'] {
   return () => ({ ...get(), catalogue });
 }
 
-/** EDOC 08 l.133, l.151-153 */
+/** EDOC 053 l.7, l.25-27 */
 describe('Recueillir des informations sous le Catalogue du jeu', () => {
   const offreA = {
     label: 'Nouvelles du guet', skillLabel: 'Tisser des liens', characteristic: 'sociabilite',
@@ -173,8 +173,8 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
     const avant = dayIndex(get().gameTime) * MINUTES_PER_DAY + 8 * 60;
     for (const { offre, cat, porteurId, base, target } of [a, b, a]) {
       const party = [
-        combattantDeTest({ id: 'h-artur', label: 'Artur', kind: 'heros', characteristics: { sociabilite: 34, intelligence: 15 } }),
-        combattantDeTest({ id: 'h-lise', label: 'Lise', kind: 'heros', characteristics: { sociabilite: 24, intelligence: 66 } }),
+        combattantDeTest({ id: 'h-artur', label: 'Artur', camp: 'groupe', characteristics: { sociabilite: 34, intelligence: 15 } }),
+        combattantDeTest({ id: 'h-lise', label: 'Lise', camp: 'groupe', characteristics: { sociabilite: 24, intelligence: 66 } }),
       ];
       const porteur = party.find((c) => c.id === porteurId)!;
       set({ party, pendingCascade: null, gameTime: avant, worldMap: null, ...avecLaPosition(get(), null) });

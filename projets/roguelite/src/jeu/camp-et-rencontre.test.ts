@@ -29,7 +29,7 @@ describe('le camp, salle à choix', () => {
 });
 
 describe('les journées de l’expédition, jouées par le noyau (MyEdO/game#5121)', () => {
-  it('la journée d’une salle passe quand le groupe repart ; le camp la passe à dormir, une seule : la convalescence perd un jour par jour (LDB 18 l.202-222)', () => {
+  it('la journée d’une salle passe quand le groupe repart ; le camp la passe à dormir, une seule : la convalescence perd un jour par jour (LDB 18 l.200-220)', () => {
     const vide = (type: 'tresor' | 'camp') => ({ type, ennemis: [], faite: false });
     const e = enRoute(1, [vide('tresor'), vide('camp'), vide('tresor')]);
     const blesse = herosDuGroupe(e)[0];
@@ -104,7 +104,7 @@ describe('la rencontre, salle à choix', () => {
       expect([e.expedition!.index, salleAChoisir(e)]).toEqual([0, false]);
       expect(agirDansLaSalle(e, 'intimider', choisi)).toBe('Aucune action en attente.');
       const combat = recit(avancerEnAuto(relireLaPartie(e))!).combat!;
-      expect(combat.pas[0].plateau.filter((c) => c.camp === 'ennemi').map((c) => c.creature).sort()).toEqual(declares);
+      expect(combat.pas[0].plateau.filter((c) => c.camp === 'ennemis').map((c) => c.creature).sort()).toEqual(declares);
     }
     expect(issues).toEqual(new Set([true, false]));
   }, 60_000);

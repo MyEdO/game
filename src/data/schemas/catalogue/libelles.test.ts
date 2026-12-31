@@ -4,7 +4,8 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from './catalogueDeTest.tes
 import { dataLabel } from '../dataLabel';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { rangeesNommees } from './effectTables';
-import { careerLabelFor, displayLabelForSex, entryKey, refLabel } from './libelles';
+import { libelleDe } from './catalogue';
+import { careerLabelFor, displayLabelForSex, entryKey, groupLabel, refLabel } from './libelles';
 
 const CAT_VIDE = catalogueDeTest({});
 
@@ -50,5 +51,24 @@ describe('libellé d’une rangée nommée de table d’effets', () => {
     const nommees = rangeesNommees(cat).flatMap(({ rangee }) => (typeof rangee.label === 'string' ? [rangee] : []));
     expect(nommees.length, 'aucune rangée nommée à libellé : l’invariant ne mesure rien').toBeGreaterThan(0);
     for (const rangee of nommees) expect(refLabel('effectTableRows', { id: rangee.id }, undefined, cat)).toBe(dataLabel(rangee.label));
+  });
+});
+
+describe('un id que le catalogue ignore lève, jamais ne s’affiche', () => {
+  const cat = catalogueDuProcessus();
+
+  it('libelleDe rend le libellé de l’entrée, et lève en nommant l’id et le dataset', () => {
+    expect(libelleDe('skills', 'calme', cat)).toBe('Calme');
+    expect(() => libelleDe('skills', 'id-fantome', cat)).toThrow(/id-fantome/);
+  });
+
+  it('refLabel lève sur un id inconnu, et prend le libellé de repli que l’appelant donne', () => {
+    expect(() => refLabel('skills', { id: 'id-fantome' }, undefined, cat)).toThrow(/id-fantome/);
+    expect(refLabel('skills', { id: 'id-fantome' }, 'Objet narratif', cat)).toBe('Objet narratif');
+  });
+
+  it('groupLabel : vide sans Groupe, lève sur un Groupe inconnu', () => {
+    expect(groupLabel(null, cat)).toBe('');
+    expect(() => groupLabel('groupe-fantome', cat)).toThrow(/groupe-fantome/);
   });
 });

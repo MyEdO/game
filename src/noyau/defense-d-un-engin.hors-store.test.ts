@@ -1,6 +1,6 @@
 /**
  * Un engin qui se défend : la Conduite de qui tient son poste s'oppose à la mêlée, −10 DR sans conducteur ou contre qui l'aborde,
- * rien contre un tir ; sa Taille et sa Terreur, lues à sa coque. EW 19 l.112-126 ; EDOC 07 l.314 ; #7491
+ * rien contre un tir ; sa Taille et sa Terreur, lues à sa coque. EW 19 l.112-126 ; EDOC 047 l.5 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AttackResult } from '../engine/combat';
@@ -30,7 +30,7 @@ const g = (banc: Banc) => banc.getState();
 
 /** `h0`, à pied contre l'engin ennemi, l'arme `arme` en main, sans Peur ; le pilote au poste qui le conduit. */
 function faceALEngin(arme: Weapon = MELEE, mise: Mise = {}): Banc {
-  const banc = lancerLEngin({ camp: 'ennemi', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
+  const banc = lancerLEngin({ camp: 'ennemis', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
   draineCascade(banc.getState);
   apaiser(banc);
   const h = corpsDuBanc(banc, 'h0');

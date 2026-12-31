@@ -1,6 +1,6 @@
 /**
  * Un Talent à +5 change la Caractéristique du profil, partout où on la lit (MyEdO/game#1701) : un héros et une créature de
- * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1004 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
+ * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1000 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
  */
 import { describe, expect, it } from 'vitest';
 import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
@@ -9,7 +9,7 @@ import { ficheDuCombattant } from './ficheDuPorteur';
 import { creatureToCombatant } from './monde/spawn';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { prixDuTalent } from '../engine/advancement';
 import { arcaneDomainCap } from '../engine/careerSlots';
 import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/characteristics';
@@ -46,7 +46,7 @@ const modeles = (coeur: (typeof COEURS)[number]): Ajouts => ({
 
 /** Le héros aux Talents `TALENTS`, ses quatre Caractéristiques stockées à 25, et la créature qui les imprime à 30. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id: 'porteur', kind: 'heros', movement: 4, characteristics: tableTotale(PORTEES, () => 25), talents: TALENTS.map((talentId) => ({ talentId, times: 1 })), ...over,
+  id: 'porteur', camp: 'groupe', movement: 4, characteristics: tableTotale(PORTEES, () => 25), talents: TALENTS.map((talentId) => ({ talentId, times: 1 })), ...over,
 });
 const creature = (cat: Catalogue): Combatant => creatureToCombatant({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 }, char: { M: 5, B: 12, ...profilDeTest() },
@@ -56,7 +56,7 @@ const creature = (cat: Catalogue): Combatant => creatureToCombatant({
 describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) => {
   const cat = catalogue(coeur);
   const avecModeles = catalogue(coeur, modeles(coeur));
-  const autre = (over: SurchargeDeCombattant): Combatant => combattantDeTest({ id: 'autre', kind: 'ennemi', ...over });
+  const autre = (over: SurchargeDeCombattant): Combatant => combattantDeTest({ id: 'autre', camp: 'ennemis', ...over });
   const lignes = (c: Combatant) => Object.fromEntries(combatantSections(c, undefined, cat).flatMap((s) => s.rows)
     .flatMap((r) => (r.t === 'kv' && r.kref && typeof r.kref === 'object' ? [[r.kref.id, r.v]] : [])));
 
@@ -88,7 +88,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     });
 
     it('la fiche : l’initiale compte le Talent, que les modificateurs ne redisent pas', () => {
-      const vues = ficheDuCombattant(porteur(), () => undefined, cat)!.caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
+      const vues = ficheDuCombattant(porteur(), () => undefined, cat).caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
       expect(vues.map((x) => [x.valeur, x.initiale, x.augmentations, x.modificateurs])).toEqual(PORTEES.map(() => [30, 30, 0, []]));
     });
 
@@ -96,7 +96,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
       expect(polymorphOps(porteur(), { op: 'polymorph', creatures: [MODELE], remplace: ['force', 'endurance'] }, undefined, avecModeles).filter((o) => o.op === 'charMod')).toEqual([{ op: 'charMod', characteristic: 'force', mod: 20 }]);
     });
 
-    it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.88-97)', () => {
+    it('une perte permanente s’arrête à 0 au profil (MSRC 55 l.31-40)', () => {
       const c = porteur();
       applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
       expect(caracDeProfil(c, 'force', cat)).toBe(2);
@@ -106,8 +106,10 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   });
 
   it('un « – » imprimé sous un Talent s’affiche « – »', () => {
-    const c = creature(cat);
-    expect(lignes({ ...c, characteristics: { ...c.characteristics, force: -5 } }).force).toBe('–');
+    const tir = 'capacite-de-tir';
+    expect(entreeDe('creatures', 'mule', cat)?.char[tir], 'le profil imprimé').toBeNull();
+    const c = autre({ creatureId: 'mule', characteristics: { [tir]: 0 }, talents: [{ talentId: plusCinq(tir), times: 1 }] });
+    expect(lignes(c)[tir]).toBe('–');
   });
 
   it('l’initiale d’un héros ôte ses Augmentations, pas son Talent', () => {
@@ -121,13 +123,13 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     expect([perdreLaBase(c, 'force', 3, [], cat), caracDeProfil(c, 'force', cat), c.charAdvances?.force]).toEqual([8, 0, 0]);
   });
 
-  it('le plafond de Domaines d’un elfe (LDB 46 l.177)', () => {
+  it('le plafond de Domaines d’un elfe (LDB 46 l.180)', () => {
     expect(arcaneDomainCap(heros({ species: ELFE as never }), avecModeles)).toBe(3);
   });
 
   it('la valeur compte un Talent à son prix, pas aussi par son +5', () => {
     const talents = [{ talentId: plusCinq('force'), times: 1 }];
-    const avec = combattantDeTest({ kind: 'heros', characteristics: { force: 45 }, talents });
+    const avec = combattantDeTest({ camp: 'groupe', characteristics: { force: 45 }, talents });
     expect(valeurDuCombattant(avec, cat)! - valeurDuCombattant({ ...avec, talents: [] }, cat)!).toBe(prixDuTalent(avec, 0));
   });
 });

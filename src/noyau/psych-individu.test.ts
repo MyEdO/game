@@ -1,5 +1,5 @@
 /**
- * La Cible d'INDIVIDU d'un Trait psy : EDOC 11 l.646, LDB 21 l.75 ; #3045.
+ * La Cible d'INDIVIDU d'un Trait psy : EDOC 078 l.31, LDB 21 l.75 ; #3045.
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
@@ -42,8 +42,8 @@ import { elanFixe } from '../engine/elan.testkit';
 const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: true, query: '?raw', import: 'default' });
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
-const mk = (id: string, kind: 'heros' | 'ennemi', o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind, advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState: [], psychTraits: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', o: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
+  id, label: id, camp, advantage: elanFixe(0), conditions: [], characteristics: profilDeTest(), psychState: [], psychTraits: [],
   groups: [], weapons: [MELEE], armour: {} as never, skills: [], talents: [], movement: 4, wounds: blessuresDeBase(10), ...o,
 }) as Combatant);
 
@@ -69,24 +69,24 @@ describe('vise — un individu ne vise que le combattant de son id', () => {
 
   it('quelle que soit la lecture, et jamais un autre porteur des mêmes Groupes', () => {
     for (const lecture of ['appartenance', 'percu'] as const) {
-      expect(vise(cible, sourceCombattant(mk('p', 'ennemi', { groups: [groupe.id] })), lecture, mk('o', 'heros'))).toBe(true);
-      expect(vise(cible, sourceCombattant(mk('q', 'ennemi', { groups: [groupe.id] })), lecture, mk('o', 'heros'))).toBe(false);
+      expect(vise(cible, sourceCombattant(mk('p', 'ennemis', { groups: [groupe.id] })), lecture, mk('o', 'groupe'))).toBe(true);
+      expect(vise(cible, sourceCombattant(mk('q', 'ennemis', { groups: [groupe.id] })), lecture, mk('o', 'groupe'))).toBe(false);
     }
   });
 
   it('un interlocuteur, décrit par ses seuls Groupes, n’est jamais un individu', () => {
-    expect(vise(cible, { genre: 'interlocuteur', groups: [groupe.id] }, 'percu', mk('o', 'heros'))).toBe(false);
+    expect(vise(cible, { genre: 'interlocuteur', groups: [groupe.id] }, 'percu', mk('o', 'groupe'))).toBe(false);
   });
 });
 
 describe('le combat : déclencheur, +1 DR, immunité', () => {
   it('le Trait se déclenche à la vue de l’individu, d’une seule instance, et non à celle d’un homonyme de Groupe', () => {
-    const obs = mk('o', 'heros', { psychTraits: [{ type: mixte!.id, cible: ciblePsy.individu('p') }] });
-    expect(targetedTrigger(obs, [sourceCombattant(mk('q', 'ennemi', { groups: [groupe.id] }))])).toBeNull();
-    const tt = targetedTrigger(obs, [sourceCombattant(mk('q', 'ennemi')), sourceCombattant(mk('p', 'ennemi'))]);
+    const obs = mk('o', 'groupe', { psychTraits: [{ type: mixte!.id, cible: ciblePsy.individu('p') }] });
+    expect(targetedTrigger(obs, [sourceCombattant(mk('q', 'ennemis', { groups: [groupe.id] }))])).toBeNull();
+    const tt = targetedTrigger(obs, [sourceCombattant(mk('q', 'ennemis')), sourceCombattant(mk('p', 'ennemis'))]);
     expect(tt).toMatchObject({ sourceId: 'p', cible: ciblePsy.individu('p') });
     obs.psychState = [{ type: tt!.type, cible: tt!.cible, sourceId: tt!.sourceId, active: true }];
-    expect(targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemi'))])).toBeNull();
+    expect(targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemis'))])).toBeNull();
   });
 
   it('deux individus, ou un individu et un Groupe, sont deux identités', () => {
@@ -99,25 +99,25 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
   });
 
   it('+DR d’attaque contre l’individu seul (LDB 21 l.41)', () => {
-    const att = mk('a', 'ennemi', { psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('p'), active: true }] });
-    expect(psychDRAdjust(att, mk('p', 'heros'))).toBe(pulsion!.attackDR!.amount);
-    expect(psychDRAdjust(att, mk('q', 'heros'))).toBe(0);
+    const att = mk('a', 'ennemis', { psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('p'), active: true }] });
+    expect(psychDRAdjust(att, mk('p', 'groupe'))).toBe(pulsion!.attackDR!.amount);
+    expect(psychDRAdjust(att, mk('q', 'groupe'))).toBe(0);
   });
 
   it('immunité causée par l’individu seul (LDB 21 l.41)', () => {
     const canal = immunisant!.immuneToFromTarget![0];
-    const self = mk('s', 'heros', { psychState: [{ type: immunisant!.id, cible: ciblePsy.individu('p'), active: true }] });
-    expect(psychImmuneToFrom(self, sourceCombattant(mk('p', 'ennemi')), canal)).toBe(true);
-    expect(psychImmuneToFrom(self, sourceCombattant(mk('q', 'ennemi')), canal)).toBe(false);
+    const self = mk('s', 'groupe', { psychState: [{ type: immunisant!.id, cible: ciblePsy.individu('p'), active: true }] });
+    expect(psychImmuneToFrom(self, sourceCombattant(mk('p', 'ennemis')), canal)).toBe(true);
+    expect(psychImmuneToFrom(self, sourceCombattant(mk('q', 'ennemis')), canal)).toBe(false);
   });
 
   it('malus social contenu : l’interlocuteur d’un Test social n’a pas d’id, un individu ne s’y applique pas', () => {
-    const tester = mk('t', 'heros', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
+    const tester = mk('t', 'groupe', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
     expect(socialPsychMod(tester, sourceInterlocuteur([groupe.id]))).toBe(0);
   });
 });
 
-describe('le statbloc de scène à `@id` (EDOC 11 l.646), jusqu’à la rencontre', () => {
+describe('le statbloc de scène à `@id` (EDOC 078 l.31), jusqu’à la rencontre', () => {
   const pose = (arg: string) => ({ id: traitMixte!.id, arg });
 
   it('le catalogue refuse `@id` ; le statbloc de scène l’admet', () => {
@@ -144,7 +144,7 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.646), jusqu’à la rencontr
     const pnj = ficheDEntite(scene.entities[0], presetDe, sourceDeLaGraine);
     const nomme = ficheDEntite(scene.entities[1], presetDe, sourceDeLaGraine);
     expect(encounterPsych(pnj, [sourceCombattant(nomme)])).toMatchObject({ sourceId: 'p', cible: ciblePsy.individu('p') });
-    expect(encounterPsych(pnj, [sourceCombattant(mk('autre', 'heros', { groups: [groupe.id] }))])).toBeNull();
+    expect(encounterPsych(pnj, [sourceCombattant(mk('autre', 'groupe', { groups: [groupe.id] }))])).toBeNull();
   });
 
   it('`validateScene` refuse un individu qu’aucun personnage de la scène ne porte', () => {
@@ -162,8 +162,8 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.646), jusqu’à la rencontr
   });
 
   it('le Test de Calme qu’il déclenche pose l’affliction envers l’individu, et lui seul', () => {
-    const obs = mk('o', 'heros', { psychTraits: parsePsychTraits([pose('@p')]).psychTraits });
-    const tt = targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemi'))])!;
+    const obs = mk('o', 'groupe', { psychTraits: parsePsychTraits([pose('@p')]).psychTraits });
+    const tt = targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemis'))])!;
     applyOps(obs, psychBranchOps({ kind: tt.type, sourceId: tt.sourceId, cible: tt.cible, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     expect(obs.psychState).toMatchObject([{ type: mixte!.id, cible: ciblePsy.individu('p'), active: true }]);
   });
@@ -224,7 +224,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   it('une péripétie de route refuse la Cible d’individu, à l’op comme au statbloc', () => {
     const peril = (effect: unknown) => ({ label: 'Péril', chance: 10, effects: [effect] });
     const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: cible }] });
-    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } });
+    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } });
     expect(parserSousCatalogue(routePerilSchema, peril(op({ id: groupe.id })), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(routePerilSchema, peril(possession(groupe.id)), catalogueDuProcessus()).success).toBe(true);
@@ -232,7 +232,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   });
 
   it('ce que rapporte un lieu refuse la Cible d’individu (MyEdO/game#7431)', () => {
-    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
+    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
     expect([juger(groupe.id), juger('@p')]).toEqual([true, false]);
   });
 });
@@ -244,34 +244,34 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
   });
 
   it('`ciblesDePulsion` rend les combattants en action visés par une affliction active à pulsion, alliés compris', () => {
-    const e = mk('e', 'ennemi', { psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
-    const allie = mk('allie', 'ennemi');
-    const autre = mk('autre', 'ennemi');
-    expect(ciblesDePulsion(e, [e, allie, autre, mk('h', 'heros')]).map((c) => c.id)).toEqual(['allie']);
+    const e = mk('e', 'ennemis', { psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
+    const allie = mk('allie', 'ennemis');
+    const autre = mk('autre', 'ennemis');
+    expect(ciblesDePulsion(e, [e, allie, autre, mk('h', 'groupe')]).map((c) => c.id)).toEqual(['allie']);
     expect(ciblesDePulsion(e, [{ ...allie, dead: true }])).toEqual([]);
-    expect(ciblesDePulsion(mk('calme', 'ennemi'), [allie])).toEqual([]);
+    expect(ciblesDePulsion(mk('calme', 'ennemis'), [allie])).toEqual([]);
   });
 
   it('un PNJ s’en prend au combattant de son propre `kind` que vise sa pulsion', () => {
-    const e = mk('e', 'ennemi', { pos: { x: 5, y: 5 }, psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
-    const heros = mk('h', 'heros', { pos: { x: 5, y: 4 }, wounds: blessuresDeBase(10, 1) });
-    const allie = mk('allie', 'ennemi', { pos: { x: 5, y: 6 } });
+    const e = mk('e', 'ennemis', { pos: { x: 5, y: 5 }, psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
+    const heros = mk('h', 'groupe', { pos: { x: 5, y: 4 }, wounds: blessuresDeBase(10, 1) });
+    const allie = mk('allie', 'ennemis', { pos: { x: 5, y: 6 } });
     const action = chooseEnemyAction(input(e, [heros], { ciblesDePulsion: [allie] }));
     const cible = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(cible).toBe('allie');
   });
   it('`adversairesDe` : les héros, puis les cibles de pulsion placées, sans doublon', () => {
-    const h = mk('h', 'heros', { pos: { x: 1, y: 1 } });
-    const allie = mk('allie', 'ennemi', { pos: { x: 2, y: 2 } });
-    expect(adversairesDe({ enemy: mk('e', 'ennemi'), heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemi')] }).map((c) => c.id)).toEqual(['h', 'allie']);
+    const h = mk('h', 'groupe', { pos: { x: 1, y: 1 } });
+    const allie = mk('allie', 'ennemis', { pos: { x: 2, y: 2 } });
+    expect(adversairesDe({ enemy: mk('e', 'ennemis'), heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemis')] }).map((c) => c.id)).toEqual(['h', 'allie']);
   });
 
   it('`aiApproachPlan` juge la Charge au contact de la cible de pulsion, non du premier héros', () => {
     const characteristics = tableTotale(CHAR_KEYS, () => 30);
     const loin = emptyScene('s', 40, 40);
-    const e = mk('e', 'ennemi', { characteristics, pos: { x: 5, y: 5 }, psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
-    const allie = mk('allie', 'ennemi', { characteristics, pos: { x: 5, y: 12 } });
-    const h = mk('h', 'heros', { characteristics, pos: { x: 30, y: 30 } });
+    const e = mk('e', 'ennemis', { characteristics, pos: { x: 5, y: 5 }, psychState: [{ type: pulsion!.id, cible: ciblePsy.individu('allie'), active: true }] });
+    const allie = mk('allie', 'ennemis', { characteristics, pos: { x: 5, y: 12 } });
+    const h = mk('h', 'groupe', { characteristics, pos: { x: 30, y: 30 } });
     const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, env: { blocked: new Set(['5,12', '30,30']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
     const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 }, () => 8);
     expect((r.plan as { thenTargetId?: string }).thenTargetId).toBe('allie');
@@ -283,7 +283,7 @@ describe('le nom d’un individu, et la Cible persistée', () => {
   it('`nomDIndividu` lit le groupe, puis la bataille, puis les entités de la scène', () => {
     const scene = emptyScene('s', 4, 4);
     scene.entities.push({ id: 'pnj', kind: 'personnage', label: 'Nom de scène', pos: { x: 1, y: 1 }, creature: { id: 'humain' } });
-    const nom = nomDIndividu({ party: [mk('h', 'heros', { label: 'Héros' })], battle: { combatants: [mk('c', 'ennemi', { label: 'Combattant' })] } as never, scene, campaignNarratif: null });
+    const nom = nomDIndividu({ party: [mk('h', 'groupe', { label: 'Héros' })], battle: { combatants: [mk('c', 'ennemis', { label: 'Combattant' })] } as never, scene, campaignNarratif: null });
     expect([nom('h'), nom('c'), nom('pnj'), nom('absent')]).toEqual(['Héros', 'Combattant', 'Nom de scène', undefined]);
     expect(libelleDeCible(ciblePsy.individu('pnj'), nom)).toBe('Nom de scène');
   });

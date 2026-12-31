@@ -1,5 +1,5 @@
 /**
- * Câblage de l'axe Dégâts de la Surincantation révisée (`VDM 02 l.198`, `magie-vdm-incantation`) :
+ * Câblage de l'axe Dégâts de la Surincantation révisée (`VDM 10 l.198`, `magie-vdm-incantation`) :
  * le Projectile magique peut regagner en Dégâts le DR que `degatsDuProjectile` lui retire sous
  * l'option. Chaque cas est mesuré OPTION OFF puis ON sur le MÊME appel — le volet OFF est la
  * garde de non-régression du Livre de base, le volet ON rougit si le point de lecture est
@@ -27,7 +27,7 @@ const ON = catalogueDeTest({
 
 function mk(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'Sujet', kind: 'heros',
+    id: 'c', label: 'Sujet', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 42, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -41,11 +41,11 @@ const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missil
 
 const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
-describe('degatsDuProjectile — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
+describe('degatsDuProjectile — axe Dégâts (`VDM 10 l.198/207-215`)', () => {
   const caster = mk(); // BFM 4
   const degats = (dr: number, verses: number, cat: typeof OFF) => degatsDuProjectile(caster, 4, dr, verses, 'arcane', cat);
 
-  it('le DR s’ajoute sous le Livre de base, jamais sous la table (`LDB 46 l.101` ; `VDM 02 l.68`)', () => {
+  it('le DR s’ajoute sous le Livre de base, jamais sous la table (`LDB 46 l.104` ; `VDM 10 l.68`)', () => {
     expect([degats(3, 0, OFF), degats(3, 0, ON)]).toEqual([4 + 4 + 3, 4 + 4]);
   });
 
@@ -54,9 +54,9 @@ describe('degatsDuProjectile — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
   });
 });
 
-describe('evaluateMissile — le Projectile magique regagne ses Dégâts (`VDM 02 l.198`)', () => {
+describe('evaluateMissile — le Projectile magique regagne ses Dégâts (`VDM 10 l.198`)', () => {
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
-  const target = mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA
+  const target = mk({ id: 't', camp: 'ennemis' }); // BE 3, aucune PA
 
   it('option ON SANS allocation à l’axe Dégâts : le DR ne s’ajoute pas', () => {
     const r = evaluateMissile(caster, target, projectile as never, crit(3), undefined, 0, ON);

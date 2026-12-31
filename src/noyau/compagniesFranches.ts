@@ -1,6 +1,6 @@
 /**
  * LOUER UNE COMPAGNIE FRANCHE, ET LA MENER (MyEdO/game#7860) : la compagnie d'un joueur l'engage avec son capitaine et ses hommes ; le groupe qu'elle emploie en prend
- * la tête, son capitaine mort ou défié ; et ce que ses contrats deviennent à la clôture du tour, l'ordinateur engageant à son tour. AA 04 l.32, l.57 ; AU2 55 l.83
+ * la tête, son capitaine mort ou défié ; et ce que ses contrats deviennent à la clôture du tour, l'ordinateur engageant à son tour. AA 19 l.11, AA 21 l.5 ; AU2 55 l.83
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -74,7 +74,7 @@ export const designePourSuccesseur = (s: EnJeu, c: Compagnie, id: IdDeCompagnie)
 
 /** Ce qui refuse à la compagnie `id` le geste `geste` envers la compagnie franche `franche` : la règle éteinte ; en combat, sous une rencontre révélée ; l'une des deux inconnue, hors carte
  *  ou ailleurs. Engager : un groupe qu'une autre emploie, une compagnie déjà louée, ou dont le contrat ne finit pas bientôt, un capitaine qui tient l'employeur pour rival, le seigneur du lieu son
- *  ennemi, une bourse trop courte. Mener : un groupe qui n'en est pas, nul debout, un capitaine en place, ou trop peu de semaines servies ; `null` : elle le fait. PUR. AA 04 l.57, l.88-92 */
+ *  ennemi, une bourse trop courte. Mener : un groupe qui n'en est pas, nul debout, un capitaine en place, ou trop peu de semaines servies ; `null` : elle le fait. PUR. AA 21 l.5, l.35-39 */
 export function refusEnversUneFranche(s: EnJeu, id: IdDeCompagnie, franche: IdDeCompagnie, geste: GesteEnversUneFranche): RaisonDuRefus | null {
   if (!seLouent(s)) return { motif: 'regleEteinte', regle: { id: REGLE_DES_FRANCHES.id } };
   if (s.battle) return { motif: 'tourApresLeCombat' };
@@ -156,7 +156,7 @@ export function chancesDuDefi(s: EnJeu, id: IdDeCompagnie): number {
 /** Retire de la partie une compagnie que ses vivants ont quittée. */
 type Retirer = (c: Compagnie) => void;
 
-/** Le groupe prend la tête de la compagnie franche `id`, qui l'employait : ses membres, ses hommes et son nom passent à la compagnie du groupe, son contrat avec une faction devient celui du
+/** Le groupe prend la tête de la compagnie franche `id`, qui l'employait : ses membres, ses hommes et son nom passent à la compagnie du groupe, où nul n'est plus un figurant (`Combatant.important`, MyEdO/game#5979), son contrat avec une faction devient celui du
  *  groupe (`conclure`), sauf entre deux déjà liés, et l'ancienne sort de la partie. */
 function prendreLaTete(get: Get, set: Set, id: IdDeCompagnie, retirer: Retirer): void {
   const { compagnieDuGroupe: groupe } = get();
@@ -166,7 +166,7 @@ function prendreLaTete(get: Get, set: Set, id: IdDeCompagnie, retirer: Retirer):
   const c = garanti(compagnieParId(get(), id), id, 'compagnie prise');
   const vivants = c.reserve.filter((m) => !m.heros.dead);
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(avecLaCompagnie(s.compagnies, id, ({ effectif: _hommes, ...x }) => ({ ...x, reserve: x.reserve.filter((m) => m.heros.dead) })), groupe, (g) => ({
-    ...g, label: c.label, reserve: [...g.reserve, ...vivants.map(({ heros }) => ({ heros, lieu: null }))], ...(c.effectif ? { effectif: reunis(g.effectif ?? {}, c.effectif) } : {}),
+    ...g, label: c.label, reserve: [...g.reserve, ...vivants.map(({ heros }) => ({ heros: { ...heros, important: heros.important || undefined }, lieu: null }))], ...(c.effectif ? { effectif: reunis(g.effectif ?? {}, c.effectif) } : {}),
   })) }));
   const e = employeurDe(c);
   if (e && 'faction' in e && !accordEntre(get(), deLaFaction(e.faction), deLaCompagnie(groupe))) {
@@ -205,7 +205,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
   const refus = refusEnversUneFranche(s, id, franche, geste);
   if (refus) return void refuserGeste(get, set, refus);
   const c = compagnieParId(s, franche)!;
-  const { label: title } = garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches');
+  const title = dataLabel(garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches').label);
   switch (geste) {
     case 'engager':
       payerLesGages(get, set, prixDeLEngagement(s, id, c), { libelle: t('bourse.source.franche') }, { compagnie: id });
@@ -231,7 +231,7 @@ const aUneRivale = (s: EnJeu, f: Id<'faction'>): boolean => {
   return collectionDuCatalogue('factions', s.catalogue).some(({ id }) => id !== f && ennemies(relations, { faction: f }, { faction: id }) && traite(s, id) !== undefined);
 };
 
-/** La faction qui engage la compagnie franche libre `c` : la maison noble la plus proche qui a une rivale (`aUneRivale`), n'en paie pas déjà une et y a licence ; `undefined` : aucune. PUR. Valeur maison. AA 04 l.57 */
+/** La faction qui engage la compagnie franche libre `c` : la maison noble la plus proche qui a une rivale (`aUneRivale`), n'en paie pas déjà une et y a licence ; `undefined` : aucune. PUR. Valeur maison. AA 21 l.5 */
 function factionQuiEngage(s: EnJeu, c: Compagnie): Id<'faction'> | undefined {
   if (!c.position || !s.worldMap) return undefined;
   const proches = lieuxParDistance(s.worldMap, c.position.lieu).flatMap((lieu) => POSTES_DU_LIEU.flatMap((poste) => factionDuPoste(s, lieu, poste) ?? []));
@@ -241,7 +241,7 @@ function factionQuiEngage(s: EnJeu, c: Compagnie): Id<'faction'> | undefined {
 
 /** Les compagnies franches à la clôture d'un tour : un employeur disparu les rend libres ; le groupe qu'elles emploient y sert depuis ce tour ; un capitaine manquant est remplacé, au bout
  *  d'une semaine quand le groupe peut lui succéder ; un contrat fini, une faction qui a encore une rivale le reprend, si le capitaine n'est pas à vendre, sinon elles sont libres ; rompu faute de solde, elles passent à l'ennemi
- *  (`campDAccueil`) ; libres deux semaines, une maison noble les engage (`factionQuiEngage`). AA 04 l.32, l.57 */
+ *  (`campDAccueil`) ; libres deux semaines, une maison noble les engage (`factionQuiEngage`). AA 19 l.11, AA 21 l.5 */
 export function suivreLesFranches(get: Get, set: Set): void {
   if (!seLouent(get())) return;
   for (const { id } of get().compagnies) {

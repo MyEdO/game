@@ -23,6 +23,7 @@ import { engage } from './creation/engagement.testkit';
 import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
+import { passerALaFaction } from './priseDuLieu';
 import { valeurDeLaBande } from './valeurDuCombattant';
 import { rapportDeLaRencontre, refusDuReglageDuTour, type RapportDeRencontre } from './tourDeCampagne/rencontre';
 import { type ReglageDuTour } from './tourDeCampagne/etat';
@@ -138,7 +139,7 @@ function rencontreEnD(o: PartieAuGroupe, n: number, m: number) {
 }
 /** Rend au monde la rencontre en attente à l'issue `issue`, ses membres `morts` morts, ceux que `auteurs` nomme ayant mis
  *  hors de combat leurs victimes. */
-function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: readonly string[] = [], auteurs: Readonly<Record<string, string[]>> = {}) {
+function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issues: unknown }>['issues'][number], morts: readonly string[] = [], auteurs: Readonly<Record<string, string[]>> = {}) {
   const { journal: _, ...rapport } = structuredClone(rapportDeLaRencontre(o.partie.etat(), issue));
   for (const { heros } of rapport.compagnies.flatMap((c) => c.reserve)) {
     if (morts.includes(heros.id)) heros.dead = true;
@@ -199,7 +200,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       o.partie.etat().ouvrirLeLieu();
       for (const id of [g, groupe]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       resoudreAuSiege(o);
-      draineCascade(o.partie.etat); // LDB 09 l.554 : le camp de la réserve
+      draineCascade(o.partie.etat); // LDB 09 l.552 : le camp de la réserve
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'témoin : le groupe au camp 0').toMatchObject([{ camps: [[groupe], [g]] }]);
       const avant = [groupe, g].map((id) => px(o, id));
       rendre(o, issue);
@@ -278,7 +279,7 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
 });
 
 describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
-  const COMBAT: ReglageDuTour = { ...REGLAGE, combat: { survie: { bareme: 'seance/insuffisante' }, antagoniste: { bareme: 'seance/bonne' } } };
+  const COMBAT: ReglageDuTour = { ...REGLAGE, combat: { antagoniste: { bareme: 'seance/bonne' } } };
   /** Les PX que rapporte à la guilde (g1, g2, g3, ce dernier homme de main de g1) et à la ligue (l1, l2) la rencontre `corps`. */
   const gains = (reglage: ReglageDuTour, corps: (o: PartieAuGroupe) => void): number[][] => {
     let versement: number[][] = [];
@@ -294,20 +295,16 @@ describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
     return versement;
   };
 
-  it.each(['victoire', 'defaite', 'impasse', 'fuite'] as const)('%s : la survie aux vivants des deux camps, la moitié à l’homme de main, rien au mort', (issue) => {
-    expect(gains(COMBAT, (o) => rendre(o, issue, ['g2']))).toEqual([[75, 0, 37], [75, 75]]);
-  });
-
   it.each([
-    ['le chef de la ligue mis hors de combat par l’homme de main', { g3: ['l1'] }, [[175, 175, 87], [75, 75]]],
-    ['par deux membres : payé une fois', { g1: ['l1'], g3: ['l1'] }, [[175, 175, 87], [75, 75]]],
-    ['un membre de la ligue, qui n’en est pas le chef', { g1: ['l2'] }, [[75, 75, 37], [75, 75]]],
-    ['le chef de la guilde, par la ligue vaincue', { l2: ['g1'] }, [[75, 75, 37], [175, 175]]],
+    ['le chef de la ligue mis hors de combat par l’homme de main', { g3: ['l1'] }, [[100, 100, 50], [0, 0]]],
+    ['par deux membres : payé une fois', { g1: ['l1'], g3: ['l1'] }, [[100, 100, 50], [0, 0]]],
+    ['un membre de la ligue, qui n’en est pas le chef', { g1: ['l2'] }, [[0, 0, 0], [0, 0]]],
+    ['le chef de la guilde, par la ligue vaincue', { l2: ['g1'] }, [[0, 0, 0], [100, 100]]],
   ] as const)('l’antagoniste : %s', (_, auteurs, attendus) => {
     expect(gains(COMBAT, (o) => rendre(o, 'victoire', [], auteurs as unknown as Record<string, string[]>))).toEqual(attendus);
   });
 
-  it('résumée sans combat, la rencontre paie la survie seule, un compte d’une rencontre passée n’y valant rien', () => {
+  it('résumée sans combat, la rencontre ne paie aucun antagoniste, un compte d’une rencontre passée n’y valant rien', () => {
     surUnePartie({ ...COMBAT, rencontres: 'resumees' }, (o) => {
       const { g } = rencontreEnD(o, 4, 1);
       const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
@@ -316,14 +313,53 @@ describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
       resoudreAuSiege(o);
       draineLeTour(o);
       expect(faitsDuTour(o).some((f) => f.genre === 'issue'), 'témoin : la rencontre résolue').toBe(true);
-      expect(px(o, g).map((x, i) => x - avant[i])).toEqual([75, 75, 75, 75]);
+      expect(px(o, g).map((x, i) => x - avant[i])).toEqual([0, 0, 0, 0]);
     });
   });
 
   it('le réglage refuse un terme hors du barème', () => {
-    const refus = (combat: ReglageDuTour['combat']) => refusDuReglageDuTour({ ...REGLAGE, combat }, { worldMap: null, profilsDeCompagnie: {} }, () => undefined);
-    expect(refus(COMBAT.combat)).toBeNull();
-    expect(refus({ ...COMBAT.combat!, survie: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
-    expect(refus({ ...COMBAT.combat!, antagoniste: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+    const refus = (termes: Pick<ReglageDuTour, 'survie' | 'prise' | 'combat'>) => refusDuReglageDuTour({ ...REGLAGE, ...termes }, { worldMap: null, profilsDeCompagnie: {} }, () => undefined);
+    expect(refus(COMBAT)).toBeNull();
+    expect(refus({ survie: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+    expect(refus({ prise: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+    expect(refus({ combat: { antagoniste: { bareme: 'bonus' } } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+  });
+});
+
+describe('les PX de la semaine d’une bande de joueur (`ReglageDuTour.survie`, `prise`, MyEdO/game#5215)', () => {
+  const SEMAINE: ReglageDuTour = { ...REGLAGE, survie: { bareme: 'seance/insuffisante' }, prise: { bareme: 'seance/bonne' } };
+  /** Le groupe de deux membres et d'un mort, à D, sous la ligue, face à une guilde tenue par l'IA à A. */
+  const auGroupe = (o: PartieAuGroupe) => {
+    const groupe = o.partie.etat().compagnieDuGroupe;
+    for (const nom of ['p1', 'p2', 'p3']) o.partie.etat().recruterLeHeros(engage(nom), groupe);
+    tuer('p3');
+    draineLeTour(o);
+    jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never, { op: 'deplacerCompagnie', compagnie: { id: groupe }, vers: { lieu: { id: D } } } as never);
+    const g = poserSous(o, 'Guilde', ['g1', 'g2'], A, GUILDE, 'conquerants');
+    o.partie.etat().ouvrirLeLieu();
+    return { groupe, g };
+  };
+  const vivants = (o: PartieAuGroupe, id: string) => membres(o, id).filter((h) => !h.dead).map((h) => h.xp ?? 0);
+
+  it('la survie, sans bataille, à la bande du joueur seule', () => {
+    const reglage = { ...SEMAINE, prise: undefined };
+    surUnePartie(reglage, (o) => {
+      const { groupe, g } = auGroupe(o);
+      const avant = [groupe, g].map((id) => vivants(o, id)), { numero } = o.partie.etat().tourDeCampagne!;
+      expect(ordonnerAuSiege(o, groupe, { verbe: 'tenir' }).issue).toBe('appliquee');
+      jouerLeTourDeCampagne(o, jeuAReserve(reglage));
+      expect(o.partie.etat().tourDeCampagne!.numero, 'témoin : le tour clos').toBe(numero + 1);
+      expect([groupe, g].map((id, i) => vivants(o, id).map((x, j) => x - avant[i][j]))).toEqual([[75, 75], [0, 0]]);
+    });
+  });
+
+  it('la prise d’un lieu, à la bande qui le prend', () => {
+    surUnePartie(SEMAINE, (o) => {
+      const { groupe, g } = auGroupe(o);
+      const avant = [groupe, g].map((id) => vivants(o, id));
+      const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
+      passerALaFaction(get, set, { lieu: D } as never, LIGUE, [groupe] as never);
+      expect([groupe, g].map((id, i) => vivants(o, id).map((x, j) => x - avant[i][j]))).toEqual([[100, 100], [0, 0]]);
+    });
   });
 });

@@ -27,7 +27,7 @@ const talent = (id: string, matches: Match[], reste: Partial<Talent> = {}): Tale
   ({ id, type: 'talents', label: id, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: { matches }, ...reste });
 const COMPOSITION = { regles: {}, coeur: '5e' as const };
 const catalogue = (...talents: Talent[]): Catalogue => catalogueAvec({ 'talents.json': talents }, COMPOSITION);
-const porteur = (id: string, spec?: string, times = 1): Combatant => combattantDeTest({ kind: 'heros', talents: [{ talentId: id, times, ...(spec ? { spec } : {}) }] });
+const porteur = (id: string, spec?: string, times = 1): Combatant => combattantDeTest({ camp: 'groupe', talents: [{ talentId: id, times, ...(spec ? { spec } : {}) }] });
 
 /** Les causes des sources d'Avantage du porteur du seul Talent `match`, à la spécialisation `spec`, au Test `sujet`. */
 const causes = (match: Match, sujet: SujetDAvantage, spec?: string, tenue = false): string[] =>
@@ -81,8 +81,8 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
   it.each<[string, '4e' | '5e', Match['donne'], number]>([
     ['un match sans `donne`, au cœur 4e : un DR par Niveau (LDB 10 l.19)', '4e', undefined, 2],
     ['un match sans `donne`, au cœur 5e : aucun (CRB 021 l.5)', '5e', undefined, 0],
-    ['le DR que le texte du Talent imprime, au cœur 4e (MDG 09 l.54)', '4e', 'drParNiveau', 2],
-    ['le même, au cœur 5e (MDG 09 l.54)', '5e', 'drParNiveau', 2],
+    ['le DR que le texte du Talent imprime, au cœur 4e (MDG 39 l.54)', '4e', 'drParNiveau', 2],
+    ['le même, au cœur 5e (MDG 39 l.54)', '5e', 'drParNiveau', 2],
   ])('%s, et aucune source', (_cas, coeur, donne, dr) => {
     const def = talent('au-dr', [{ skill: { id: 'charme' }, ...(donne ? { donne } : {}) }], { max: { bonusOf: 'sociabilite' } });
     const cat = catalogueAvec({ 'talents.json': [def] }, { regles: {}, coeur });
@@ -102,7 +102,7 @@ describe('le Maxi (CRB 021 l.5, l.13 ; LDB 10 l.18)', () => {
     talent('par-bonus', [], { max: { bonusOf: 'endurance' }, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }] }),
   );
   it('par spécialisation : deux admises, la même refusée deux fois', () => {
-    const c = combattantDeTest({ kind: 'heros' });
+    const c = combattantDeTest({ camp: 'groupe' });
     expect(['vue', 'ouie', 'vue'].map((spec) => acquerirTalent(c, { id: 'par-spec', spec }, cat))).toEqual([true, true, false]);
     expect(c.talents.map((t) => [t.spec, t.times])).toEqual([['vue', 1], ['ouie', 1]]);
     expect(['vue', 'gout'].map((spec) => (refusDeLaPrise(c, { id: 'par-spec', spec }, cat)?.motif ?? null))).toEqual(['talentMax', null]);

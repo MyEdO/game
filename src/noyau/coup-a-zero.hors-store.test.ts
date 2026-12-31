@@ -26,9 +26,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Coup qui touche une cible à 0 Blessure, ou qui l'y amène : navire (MDG 13 l.654, l.672), bateau fluvial
- * (MSRC 07 l.46, l.74), véhicule routier (EDOC 07 l.334), Personnage selon `combat-aa-blessures`
- * (LDB 18 l.17, l.46 ; AA 07 l.36, l.65).
+ * Coup qui touche une cible à 0 Blessure, ou qui l'y amène : navire (MDG 70 l.5, l.23), bateau fluvial
+ * (MSRC 29 l.5, l.31), véhicule routier (EDOC 047 l.25), Personnage selon `combat-aa-blessures`
+ * (LDB 18 l.17, l.46 ; AA 45 l.15, l.43).
  */
 const canon: Weapon = { label: 'Canon', type: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [] } as unknown as Weapon;
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
@@ -52,7 +52,7 @@ const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackRes
 const poser = (combatants: Combatant[]): void => {
   banc.setState({
     battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [] } as never,
-    party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
+    party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
     journal: [], pendingCascade: null, suspendedCascades: [],
   } as never);
 };
@@ -64,13 +64,13 @@ const vider = (): void => {
 };
 const enJeu = (id: string): Combatant | undefined => banc.getState().battle?.combatants.find((c) => c.id === id);
 const entrees = (): EntreeDuJournal[] => (banc.getState().battle?.log ?? []).map((e) => e.entree);
-/** L'entrée du Critique qu'une coque sans table écarte (EDOC 07 l.334). */
+/** L'entrée du Critique qu'une coque sans table écarte (EDOC 047 l.25). */
 const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } });
 
 describe('coup sur une coque à 0 Blessure', () => {
   beforeEach(() => { seedBattleRng(7); });
 
-  it('un navire à 0 reste en jeu et ciblable ; tout coup qui le touche est un Critique (MDG 13 l.654)', () => {
+  it('un navire à 0 reste en jeu et ciblable ; tout coup qui le touche est un Critique (MDG 70 l.5)', () => {
     const h = tireur();
     const nav = coque('cogue', 'nav', 0);
     poser([h, nav]);
@@ -93,7 +93,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     expect(rederivePassiveAttack(h, nav, canon, sansDouble, 'distance', { deFace: false }).critical).toBe(false);
   });
 
-  it('un chariot à 0 ne prend pas de Critique (EDOC 07 l.334), même sur un double', () => {
+  it('un chariot à 0 ne prend pas de Critique (EDOC 047 l.25), même sur un double', () => {
     const h = tireur();
     const dil = coque('diligence', 'dil', 0);
     poser([h, dil]);
@@ -108,7 +108,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     expect(entrees()).toContainEqual(critiqueEcartee(dil));
   });
 
-  it('verrou MSRC 07 l.46, l.74 : barge à 5/60, coup sans double qui en retire 56 → aucun Critique ; le suivant, si', () => {
+  it('verrou MSRC 29 l.5, l.31 : barge à 5/60, coup sans double qui en retire 56 → aucun Critique ; le suivant, si', () => {
     const h = tireur();
     const barge = coque('barge-fluviale', 'barge', 5);
     poser([h, barge]);
@@ -128,13 +128,13 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
 
   const figurant = (current: number): Combatant => {
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
-    f.id = 'fig'; f.kind = 'ennemi'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
+    f.id = 'fig'; f.camp = 'ennemis'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
     f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
     f.wounds = { ...f.wounds, current };
     return f;
   };
 
-  it("'aa' : un coup qui amène à 0 exact met le figurant hors de combat par la Mort subite, sans Critique (AA 07 l.65)", () => {
+  it("'aa' : un coup qui amène à 0 exact met le figurant hors de combat par la Mort subite, sans Critique (AA 45 l.43)", () => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const h = tireur(); const f = figurant(5);
     poser([h, f]);

@@ -10,7 +10,7 @@ export const soins = {
   'dz.deDAllonge': 'Prolongation de « {disease} »',
   'dz.destinEviter': 'Dépenser un Point de Destin pour ne pas contracter « {disease} »',
   'dz.destinRetarder': 'Dépenser un Point de Destin pour retarder les symptômes de « {disease} »',
-  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.132) — chip NOMMÉE
+  // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 55 l.72) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
   'dz.residualMod': 'Séquelle d’infection',
   // Unités d'incubation/durée (`formatDiseaseTime`) et échelle du restant (`formatRemaining`).
@@ -46,7 +46,7 @@ export const soins = {
   'rest.refus.instable': 'à stabiliser (pas de repos réparateur)',
   'rest.refus.prive': 'privé de vivres ou d’eau (pas de récupération)',
   'rest.refus.soinBloque': 'soin bloqué à 0 Blessure (aucune Blessure soignée)',
-  // ── #1318 V8c₃ — TRAUMATISMES (`engine/trauma.ts`, `tra.*`, LDB 18 / AA 07). La LOCALISATION vient
+  // ── #1318 V8c₃ — TRAUMATISMES (`engine/trauma.ts`, `tra.*`, LDB 18 / AA 42-46). La LOCALISATION vient
   // de `locationLabel(loc, bodyShape)` (`engine/types.ts`) : treize lignes rendaient l'id d'impact brut
   // (« la déchirure (jambeG) », « Fracture mal ressoudée (tete) »).
   'tra.remissionCrb': '{name} : {label} ({loc}) entre en rémission partielle (−1 DR aux Tests sollicitant la zone).',
@@ -114,6 +114,9 @@ export const soins = {
   'plaie.infectee': '{name} contracte une Infection de plaie.',
   'plaie.pansee': '{name} a reçu des soins pour sa plaie ouverte.',
   'plaie.traitee': '{name} guérit d’une Infection de plaie.',
+  'upkeep.quotidien': 'Entretien quotidien',
+  'upkeep.exposition': 'Entretien — Exposition',
+  'upkeep.maladies': 'Entretien — Maladies',
   'upkeep.plaieOuverte': 'Plaie ouverte',
   'upkeep.infection': 'Infection',
   'upkeep.couvert': 'Repas et coucher',
@@ -122,7 +125,7 @@ export const soins = {
   'upkeep.sobering': 'Dessoûlage',
   'upkeep.sourceRepasALaCale': 'Repas du groupe à la cale',
   'upkeep.sourceVivresPourris': 'Vivres pourris en cale',
-  // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).
+  // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.182, LDB 18 l.120/179).
   'medic.chirurgieReussie': '{healer} opère {patient} avec succès.',
   'medic.chirurgieRatee': '{healer} échoue à opérer {patient}.',
   'medic.blessuresDeChirurgie': 'Opération — perte de Points de Blessure',
@@ -132,7 +135,7 @@ export const soins = {
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',
   'medic.chirurgie': 'Chirurgie',
-  // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
+  // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.469-485).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool{malus}.',
   'drunk.malus': ', {malus} aux {caracteristiques}',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',

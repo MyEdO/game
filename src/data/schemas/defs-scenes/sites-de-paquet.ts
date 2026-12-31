@@ -4,11 +4,11 @@
  * Une liste de sites tenue ailleurs rate le site suivant.
  *
  * Sites, dans l'ordre du document :
- *  - scène : `when` des déclencheurs et des choix de dialogue ; chaque RACINE de Flow (`racinesDeFlow` :
- *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
+ *  - scène : `when` des déclencheurs, des choix de dialogue et des évènements de Round (`auRound`) ; chaque RACINE de Flow (`racinesDeFlow` :
+ *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, évènements de Round) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
  *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
- *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
+ *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci, des routes et de leurs péripéties, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
  *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
  * Chaque site rend son CHEMIN complet (renommage, fautes), son LIEU lisible (messages de garde) et son
@@ -129,6 +129,10 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
       liste(objet(n).choix).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choix', k, 'when'], ou)),
     );
   });
+  liste(sc.encounters).forEach((e, i) => {
+    const id = idDe(objet(e));
+    liste(objet(e).auRound).forEach((x, j) => pousseCondition(out, objet(x).when, [...chemin, 'encounters', i, 'auRound', j, 'when'], { lieu: `${nom} › rencontre ${id}`, porteur: { liste: 'encounters', id } }));
+  });
   for (const r of racinesDeFlow(scene))
     if (isFlowNode(r.flow)) sitesDeFlow(r.flow, [...chemin, ...r.chemin], { lieu: `${nom} › ${NOM_DE_RACINE[r.porteur.genre]} ${r.porteur.id}`, porteur: { liste: LISTE_DE_RACINE[r.porteur.genre], id: r.porteur.id } }, out);
   liste(sc.effectZones).forEach((z, i) => {
@@ -162,9 +166,10 @@ export function sitesDeLaCarte(worldMap: unknown, chemin: Chemin = []): SitesDuP
     const id = idDe(objet(r));
     const ou = { lieu: `carte › route ${id}`, porteur: { liste: 'routes', id } };
     pousseCondition(out, objet(r).when, [...chemin, 'routes', i, 'when'], ou);
-    liste(objet(r).perils).forEach((p, j) =>
-      liste(objet(p).effects).forEach((e, k) => sitesDEffet(e, [...chemin, 'routes', i, 'perils', j, 'effects', k], ou, out)),
-    );
+    liste(objet(r).perils).forEach((p, j) => {
+      pousseCondition(out, objet(p).when, [...chemin, 'routes', i, 'perils', j, 'when'], ou);
+      liste(objet(p).effects).forEach((e, k) => sitesDEffet(e, [...chemin, 'routes', i, 'perils', j, 'effects', k], ou, out));
+    });
   });
   return out;
 }

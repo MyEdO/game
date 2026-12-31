@@ -39,7 +39,7 @@ const objet = (over: Partial<ItemInstance>): ItemInstance => ({ uid: 'x', label:
 
 function heros(id: string, p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id.toUpperCase(), kind: 'heros',
+    id, label: id.toUpperCase(), camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -232,19 +232,19 @@ describe('poserLApparence : chaque refus est dit', () => {
 
 describe('evaluerLObjet : chaque refus est dit', () => {
   const detecteur = { talentId: 'detection-d-artefact', times: 1 };
-  it('la Détection déjà tentée par chaque détecteur (LDB 10 l.336)', () => {
+  it('la Détection déjà tentée par chaque détecteur (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] })] });
     g().evaluerLObjet('inconnu', 'detection');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Anneau' }, undefined]);
   });
 
-  it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.336)', () => {
+  it('un second détecteur tente encore l’artefact qu’un premier a sondé (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', { talents: [detecteur], items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false, detectTriedBy: ['a'] })] }), heros('b', { talents: [detecteur] })] });
     g().evaluerLObjet('inconnu', 'detection');
     expect(etapeDEvaluation()?.actorId).toBe('b');
   });
 
-  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.336 ; LDB 12 l.189)', () => {
+  it('chaque participant de la Détection l’a tentée, pas le seul jeteur (LDB 10 l.334 ; LDB 12 l.189)', () => {
     const sonde = { skills: [{ id: 'intuition', characteristic: 'initiative', advances: 10 }], talents: [detecteur] } as Partial<Combatant>;
     banc.setState({ party: [heros('a', { ...sonde, items: [objet({ uid: 'inconnu', label: 'Anneau', identified: false })] }), heros('b', sonde)] });
     g().evaluerLObjet('inconnu', 'detection');
@@ -260,7 +260,7 @@ describe('evaluerLObjet : chaque refus est dit', () => {
 describe('utiliserLObjet : chaque refus est dit', () => {
   const potion = (uid: string) => objet({ uid, label: 'Potion de guérison', trappingId: 'potion-de-guerison' });
   const enBataille = (combattants: Combatant[], over: Record<string, unknown> = {}) => banc.setState({
-    party: combattants.filter((c) => c.kind === 'heros'), refus: null,
+    party: combattants.filter((c) => c.camp === 'groupe'), refus: null,
     battle: { combatants: combattants, order: combattants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], over: null, ...over } as never,
   });
   const refus = () => g().refus?.raison;
@@ -278,13 +278,13 @@ describe('utiliserLObjet : chaque refus est dit', () => {
   });
 
   it('en combat, l’actif n’est pas piloté, et hors de vue il n’est pas nommé', () => {
-    enBataille([heros('e1', { kind: 'ennemi' }), heros('a', { items: [potion('pa')] })]);
+    enBataille([heros('e1', { camp: 'ennemis' }), heros('a', { items: [potion('pa')] })]);
     g().utiliserLObjet('pa');
     expect(refus()).toEqual({ motif: 'nonPilote', qui: nomEnVue(g(), 'e1')! });
   });
 
   it('en combat clos, personne n’agit', () => {
-    enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })], { over: 'victoire' });
+    enBataille([heros('a', { wounds: blessuresDeBase(12, 6), items: [potion('pa')] })], { over: { groupe: 'victoire' } });
     g().utiliserLObjet('pa');
     expect(refus()).toEqual({ motif: 'personneNAgit' });
   });
@@ -322,7 +322,7 @@ describe('quitterLaScene : une scène absente du registre est refusée et dite',
 describe('un héros hors de la rencontre, pendant un combat : son porteur se lit au groupe', () => {
   const enCombatSans = (absent: Combatant) => {
     const a = heros('a');
-    banc.setState({ party: [a, absent], refus: null, battle: { combatants: [structuredClone(a), heros('e1', { kind: 'ennemi' })], order: ['a', 'e1'], turn: 0, round: 1, acted: false, log: [], over: null } as never });
+    banc.setState({ party: [a, absent], refus: null, battle: { combatants: [structuredClone(a), heros('e1', { camp: 'ennemis' })], order: ['a', 'e1'], turn: 0, round: 1, acted: false, log: [], over: null } as never });
   };
 
   it('poserLApparence pose l’apparence de son objet', () => {

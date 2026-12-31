@@ -1,5 +1,5 @@
 /**
- * « Petites Prières » (LDB 25 l.22-24) — câblage effet de scène : un NON-Béni qui prie sur un site
+ * « Petites Prières » (LDB 25 l.20-22) — câblage effet de scène : un NON-Béni qui prie sur un site
  * sacré peut être exaucé (1d100 secret, seuil relevé par la Compétence Prière) ; exaucé → la récompense
  * authorée (Flow) s'applique. Gaté par l'option `priere-petites`.
  */
@@ -57,7 +57,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
     expect(banc.getState().party[0].xp).toBe(50);
   });
 
-  it('un d100 que le MJ seul lit : à 01 il ouvre la récompense, à 50 rien d’autre (LDB 25 l.24)', () => {
+  it('un d100 que le MJ seul lit : à 01 il ouvre la récompense, à 50 rien d’autre (LDB 25 l.22)', () => {
     const leDe = [{ kind: 'effetDe', spec: { n: 1, sides: 100 }, auMJ: true }];
     expect([prierAuDe(1), banc.getState().party[0].xp]).toEqual([leDe, 50]);
     expect([prierAuDe(50), banc.getState().party[0].xp, banc.getState().journal]).toEqual([leDe, 0, []]);
@@ -74,7 +74,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
 
   it('un Béni est renvoyé à la prière normale : le refus `priantBeni` au journal, sans récompense', () => {
     reglerLaPartie('priere-petites', true);
-    const beni = combattantDeTest({ id: 'beni', label: 'Ulrike', kind: 'heros', xp: 0, talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] });
+    const beni = combattantDeTest({ id: 'beni', label: 'Ulrike', camp: 'groupe', xp: 0, talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] });
     banc.setState({ party: [beni], journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: beni.id, reward }]);
     expect(banc.getState().party[0].xp).toBe(0);

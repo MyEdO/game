@@ -64,18 +64,18 @@ interface Mise {
 /** Deux appareils en vol face à face, trois cases entre eux : l'adverse à l'IA, l'ami au joueur, chacun son pilote et son
  *  guerrier ; le groupe au sol, au loin. */
 function lancer({ vehicule = 'dirigeable-moyen', altitude = 60, savoir = true, xAmie = 26, vol, profil = {}, postes }: Mise = {}): void {
-  const marin = (skills: object[], x: number, side: AuthoredEnemy['side']) => ({
+  const marin = (skills: object[], x: number, camp: AuthoredEnemy['camp']) => ({
     statblock: { type: 'statblock', label: 'Aérostier', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-combat': 40, 'capacite-de-tir': 40, B: 30 }, skills, traits: [{ id: 'arme', value: 8 }], ...profil },
-    pos: { x, y: 8 }, side, station: { id: 'pont' },
+    pos: { x, y: 8 }, camp, station: { id: 'pont' },
   });
   const pilote = [{ id: 'voile', spec: 'aeronef', value: VOILE }, { id: 'projectiles', spec: 'ingenierie', value: 60 }, { id: 'projectiles', spec: 'poudre-noire', value: 60 }, ...(savoir ? [{ id: 'savoir', spec: 'ingenierie', value: 40 }] : [])];
-  const coque = (x: number, side: AuthoredEnemy['side'], crewIds: string[], plus: object = {}) => ({
-    vehicule: { id: vehicule }, label: side === 'allie' ? 'Amie' : 'Adverse', pos: { x, y: 8 }, facing: side === 'allie' ? 'O' : 'E', side, crewIds, ...(altitude ? { altitude } : {}), ...plus,
+  const coque = (x: number, camp: AuthoredEnemy['camp'], crewIds: string[], plus: object = {}) => ({
+    vehicule: { id: vehicule }, label: camp === 'groupe' ? 'Amie' : 'Adverse', pos: { x, y: 8 }, facing: camp === 'groupe' ? 'O' : 'E', camp, crewIds, ...(altitude ? { altitude } : {}), ...plus,
   });
   const scene = avecRencontres(arena({ id: 'ciel', label: 'Ciel', w: 60, h: 20, heroStart: { x: 2, y: 18 } }), [{
     id: 'e', enemies: [
-      coque(20, 'ennemi', [PILOTE_ADVERSE, GUERRIER_ADVERSE]), marin(pilote, 20, 'ennemi'), marin([], 20, 'ennemi'),
-      coque(xAmie, 'allie', [PILOTE_AMI, GUERRIER_AMI], { ...(vol ? { navireDeCampagne: true } : {}), ...(postes ? { postes } : {}) }), marin(pilote, xAmie, 'allie'), marin([], xAmie, 'allie'),
+      coque(20, 'ennemis', [PILOTE_ADVERSE, GUERRIER_ADVERSE]), marin(pilote, 20, 'ennemis'), marin([], 20, 'ennemis'),
+      coque(xAmie, 'groupe', [PILOTE_AMI, GUERRIER_AMI], { ...(vol ? { navireDeCampagne: true } : {}), ...(postes ? { postes } : {}) }), marin(pilote, xAmie, 'groupe'), marin([], xAmie, 'groupe'),
     ] as never,
   }]);
   banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });

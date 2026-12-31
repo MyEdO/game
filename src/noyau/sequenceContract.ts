@@ -60,7 +60,7 @@ export const SEQUENCE_PURPOSE = 'sequence' as const;
 export interface SequenceParams {
   /** Cumul vers cible (Test opposé étendu, LDB 12 l.170-179) — ex. Bras de fer : 10 DR. */
   target?: number;
-  /** Plafond de DR d'une manche (Boules NADJ 16 l.57 : 6 DR). */
+  /** Plafond de DR d'une manche (Boules NADJ 59 l.7 : 6 DR). */
   drCap?: number;
   /** Id du départage d'égalité DÉCLARÉ (table `departages`). Absent = l'égalité reste une égalité. */
   tieBreak?: DepartageDeSequence;
@@ -72,29 +72,29 @@ export interface SequenceParams {
   score?: Record<string, ScoreDeSequence>;
   /** (2) Table de score par plage de DR. */
   table?: readonly SequenceTableRow[];
-  /** (3bis) Bonus de Caractéristique AJOUTÉ au DR de chaque manche (Bras de fer NADJ 16 l.34,
-   *  Alvatafl l.25, Bête l.42) — la Caractéristique est nommée, le Bonus est son chiffre des
+  /** (3bis) Bonus de Caractéristique AJOUTÉ au DR de chaque manche (Bras de fer NADJ 57 l.7,
+   *  Alvatafl NADJ 56 l.7, Bête NADJ 58 l.9) — la Caractéristique est nommée, le Bonus est son chiffre des
    *  dizaines (`engine/characteristics.bonus`). */
   drBonus?: CharKey;
   /** (4) Effets par manche. */
   rounds?: SequenceRoundOps;
   /** L'entité dont la séquence joue les effets par manche (`rounds`), leur source. */
   source?: EffectSource;
-  /** La séquence admet l'Avantage (LDB 14 l.219) — `sequenceRoundOps`. */
+  /** La séquence admet l'Avantage (LDB 14 l.217) — `sequenceRoundOps`. */
   avantage?: boolean;
   /** (6) Phases (mi-temps). */
   phases?: SequencePhases;
-  /** Seuil de score d'un ACQUIS de manche (Middenball NADJ 16 l.119 : but à 25 DR d'équipe). */
+  /** Seuil de score d'un ACQUIS de manche (Middenball NADJ 65 l.9 : but à 25 DR d'équipe). */
   scoreThreshold?: number;
-  /** (5) Mise, pot, abandon, élimination (Al-zahr NADJ 16 l.17). */
+  /** (5) Mise, pot, abandon, élimination (Al-zahr NADJ 55 l.7). */
   pot?: SequencePotRules;
-  /** (7) Volée de lancers (Bête NADJ 16 l.42, Arène l.70, Fléchettes l.97, Boules l.57). */
+  /** (7) Volée de lancers (Bête NADJ 58 l.9, Arène NADJ 60 l.7, Fléchettes NADJ 62 l.7, Boules NADJ 59 l.7). */
   volley?: SequenceVolleyRules;
-  /** (8) Camps asymétriques (Alvatafl NADJ 16 l.25-28). */
+  /** (8) Camps asymétriques (Alvatafl NADJ 56 l.7-10). */
   sides?: readonly SequenceSide[];
-  /** (9) Test combiné à conséquences distinctes (Cerevis NADJ 16 l.90). */
+  /** (9) Test combiné à conséquences distinctes (Cerevis NADJ 61 l.9). */
   combined?: SequenceCombinedRules;
-  /** (10) Sanction du lanceur qui MANQUE (Torchon NADJ 16 l.111). */
+  /** (10) Sanction du lanceur qui MANQUE (Torchon NADJ 64 l.7). */
   throwerPenalty?: SequenceThrowerPenalty;
 }
 
@@ -112,7 +112,7 @@ export interface SequenceState<P = unknown> {
   chargeUtile: P;
   /** ABANDON DEMANDÉ (`abandonSequence`) : l'ISSUE que `closeSequenceRound` joue à la clôture de la
    *  manche, après ses étapes dues — une manche sans jet posé se ferme sans être jouée. LDB 12 l.176,
-   *  NADJ 16 l.111. */
+   *  NADJ 64 l.7. */
   abandon?: string;
 }
 
@@ -133,14 +133,9 @@ export type EtatDeFamille<K extends keyof SequenceFamilies> = SequenceState<Sequ
  * à montrer (cadence auto, aucun siège humain sur le porteur) — l'orchestrateur résout d'office au
  * lieu d'ouvrir une fenêtre que personne ne joue.
  *
- * LE TEXTE DES POSITIONS D'AFFICHAGE d'un système (#1318 V8b₂) — `title` ici,
- * `SequenceBoard.title`/`phase`/`unit`/`pot` et `SequenceBoardCamp.label`/`note` plus bas : ces huit
- * positions sont MARQUÉES `PlayerText`, donc seul un minteur les remplit (catalogue `t()`, fabriques
- * t()-backed de `rollSeam` — `stepDetail`, `stepPrecision`, `stepManche`, `stepFraction`… — ou
- * `dataLabel` pour un libellé authoré). Un gabarit FR écrit au flux NE COMPILE PLUS. Le murage
- * S'ARRÊTE AU CONTRAT : `PlayerText` reste assignable vers `string`, donc l'UI, `PendingCascade.title`
- * et la réhydratation des saves ne changent ni de type ni de cast. Garde de parité octet de la
- * migration : `noyau/sequence-parite-catalogue.hors-store.test.ts`.
+ * `title` est `PlayerText` (#1318 V8b₂) : seul un minteur le remplit (catalogue `t()`, fabriques t()-backed de
+ * `rollSeam` — `stepDetail`, `stepPrecision`, `stepManche`… — ou `dataLabel` pour un libellé authoré). Garde de parité
+ * octet de la migration : `noyau/sequence-parite-catalogue.hors-store.test.ts`.
  *
  * `log` du verdict : des lignes de JOURNAL, pas une position d'affichage du contrat, écrites à la
  * clôture (`closeSequenceRound`, `sequenceCore.ts`).
@@ -187,37 +182,6 @@ export interface SequenceCloseCtx<P> {
   mancheClose: MancheClose;
 }
 
-/** UN CAMP au TABLEAU DE MARQUE d'une séquence — ce qu'une fenêtre de manche montre du score en
- *  cours. `label` est de l'AFFICHAGE ; `id` est la clé de camp de l'accumulateur. */
-export interface SequenceBoardCamp {
-  id: string;
-  label: PlayerText;
-  score: number;
-  /** Score à atteindre (cumul vers cible) — absent : le camp n'a pas de jauge, juste un score. */
-  target?: number;
-  /** Complément d'une ligne (buts marqués, acquis de manche, joueur sorti de la manche) — AFFICHAGE. */
-  note?: PlayerText;
-}
-
-/** TABLEAU DE MARQUE d'une séquence EN COURS : ce que le système accepte de montrer pendant ses
- *  manches (score par camp, manche N/M, phase). Sans lui, une partie de six manches est AVEUGLE. */
-export interface SequenceBoard {
-  title: PlayerText;
-  camps: readonly SequenceBoardCamp[];
-  manche: number;
-  /** (5) POT en jeu, DÉJÀ LIBELLÉ par le système (l'argent se formate chez lui, `engine/money`) —
-   *  AFFICHAGE : l'UI ne convertit ni ne totalise rien. Absent : la séquence ne joue pas d'argent. */
-  pot?: PlayerText;
-  /** Nombre de manches PRÉVUES (phases × manches, ou borne déclarée) — absent : partie ouverte. */
-  manches?: number;
-  /** Phase courante, déjà libellée par le système (« 1ʳᵉ mi-temps »). */
-  phase?: PlayerText;
-  /** UNITÉ du score, au pluriel, déjà libellée par le système (« quilles », « points », « pièces
-   *  prises »). AFFICHAGE : l'UI l'écrit telle quelle. Absente : des DR (l'unité par défaut d'une
-   *  séquence de Tests). Une famille qui ne compte pas des DR le DIT — sinon le tableau ment. */
-  unit?: PlayerText;
-}
-
 /**
  * LA DÉCLARATION D'UN SYSTÈME — les trois seules choses qu'il doit à l'orchestrateur.
  *  · `manche`  : sa manche (des étapes MINTÉES — un littéral d'étape n'entre pas) ;
@@ -235,10 +199,6 @@ export interface SequenceDef<P = unknown> {
    *  `seq.manche` y est la DERNIÈRE manche JOUÉE : un abandon entre deux Tests rend la manche ouverte
    *  et non jouée (`abandonSequence`). */
   denouer?: (get: Get, set: Set, seq: SequenceState<P>, issue: string) => void;
-  /** TABLEAU DE MARQUE (affichage seul, PUR) — le système NOMME ses camps ; l'UI ne dérive rien. Il les
-   *  nomme VIA LE CATALOGUE (fabriques t()-backed) : le littéral FR inline au flux est proscrit, avec
-   *  l'angle mort et la limite v1 dits plus haut (#1318 V8b). */
-  tableau?: (get: Get, seq: SequenceState<P>) => SequenceBoard | undefined;
   /** ABANDON que la séquence OFFRE au joueur — libellé court, info-bulle, et l'ISSUE que `denouer`
    *  joue. Absent : la séquence ne s'abandonne pas. */
   abandon?: (seq: SequenceState<P>, manche: SequenceAbandonCtx) => SequenceAbandon;

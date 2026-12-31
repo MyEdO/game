@@ -1,7 +1,7 @@
 /**
  * Gate de Classe GÉNÉRIQUE des Activités — deux SOURCES distinctes (juge 2026-07-17, écart réel) :
- * LDB 23 l.197 « Activités de Classe » gate sur la Classe COURANTE (« si vous n'appartenez pas à la
- * Classe spécifiée ») ; AA 12 l.5 « Activités de Guerrier » gate sur l'HISTORIQUE (« s'il n'a jamais
+ * LDB 23 l.195 « Activités de Classe » gate sur la Classe COURANTE (« si vous n'appartenez pas à la
+ * Classe spécifiée ») ; AA 85 l.5 « Activités de Guerrier » gate sur l'HISTORIQUE (« s'il n'a jamais
  * appartenu à la Classe des Guerriers »). `classGate.scope` distingue les deux (défaut `'current'`).
  */
 import { describe, it, expect } from 'vitest';
@@ -25,7 +25,7 @@ const cat = catalogueDeTest({
 const hero = (career: string, careerHistory?: Record<string, number>): Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'> =>
   ({ career, careerLevel: 1, ...(careerHistory ? { careerHistory } : {}) });
 
-describe('classGatedDifficulty — scope « current » (LDB 23 l.197, défaut)', () => {
+describe('classGatedDifficulty — scope « current » (LDB 23 l.195, défaut)', () => {
   it('sans classGate : la Difficulté déclarée est inchangée', () => {
     expect(classGatedDifficulty({ difficulty: 'intermediaire' }, hero('soldat'), cat)).toBe('intermediaire');
   });
@@ -35,7 +35,7 @@ describe('classGatedDifficulty — scope « current » (LDB 23 l.197, défaut)',
     expect(classGatedDifficulty(def, hero('soldat'), cat)).toBe('complexe');
   });
 
-  it("hors Classe COURANTE : « plus dur d'un Niveau » (Complexe → Difficile, exemple LDB 23 l.197)", () => {
+  it("hors Classe COURANTE : « plus dur d'un Niveau » (Complexe → Difficile, exemple LDB 23 l.195)", () => {
     const def = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1 } };
     expect(classGatedDifficulty(def, hero('erudit'), cat)).toBe('difficile');
   });
@@ -58,7 +58,7 @@ describe('classGatedDifficulty — scope « current » (LDB 23 l.197, défaut)',
   });
 });
 
-describe('classGatedDifficulty — scope « ever » (AA 12 l.5 « n\'a jamais appartenu »)', () => {
+describe('classGatedDifficulty — scope « ever » (AA 85 l.5 « n\'a jamais appartenu »)', () => {
   it('jamais-guerrier (aucune Carrière Guerriers dans l’historique) : majoré, comme `current`', () => {
     const def = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1, scope: 'ever' as const } };
     expect(classGatedDifficulty(def, hero('erudit'), cat)).toBe('difficile');
@@ -74,7 +74,7 @@ describe('classGatedDifficulty — scope « ever » (AA 12 l.5 « n\'a jamais ap
     const gateEver = { difficulty: 'complexe' as const, classGate: { classes: ['guerriers'], outsidePenalty: 1, scope: 'ever' as const } };
     const exGuerrier = hero('erudit', { soldat: 2, erudit: 1 });
     expect(classGatedDifficulty(gateCurrent, exGuerrier, cat)).toBe('difficile'); // LDB 23 : Classe courante ≠ Guerriers
-    expect(classGatedDifficulty(gateEver, exGuerrier, cat)).toBe('complexe'); // AA 12 : a un jour appartenu → couvert
+    expect(classGatedDifficulty(gateEver, exGuerrier, cat)).toBe('complexe'); // AA 85 : a un jour appartenu → couvert
   });
 
   it('careerHistory ABSENT : replie sur la carrière courante (héros jamais reclassé)', () => {
@@ -84,7 +84,7 @@ describe('classGatedDifficulty — scope « ever » (AA 12 l.5 « n\'a jamais ap
   });
 });
 
-describe('classesDeCarriere — la Classe courante, ou toutes depuis toujours (LDB 23 l.197 ; AA 12 l.5)', () => {
+describe('classesDeCarriere — la Classe courante, ou toutes depuis toujours (LDB 23 l.195 ; AA 85 l.5)', () => {
   it('sans `depuis` : la seule Classe de la Carrière COURANTE, même avec un historique', () => {
     expect([...classesDeCarriere(hero('erudit', { soldat: 1, erudit: 1 }), undefined, cat)]).toEqual(['lettres']);
   });
@@ -96,7 +96,7 @@ describe('classesDeCarriere — la Classe courante, ou toutes depuis toujours (L
   });
 });
 
-describe('statusIncomeMax (Réputation, LDB 23 l.228-234 — « le maximum de vos revenus standards »)', () => {
+describe('statusIncomeMax (Réputation, LDB 23 l.226-232 — « le maximum de vos revenus standards »)', () => {
   it('Bronze : 2d10 sous de cuivre par Standing → max 20 × Standing', () => {
     expect(toBrass(statusIncomeMax('bronze', 4))).toBe(80);
   });

@@ -146,6 +146,17 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
       expect(etendue(f)).toBeLessThanOrEqual(CONTREMARCHE_M + 1e-9);
   });
 
+  it('la dernière marche d’une volée monte jusqu’au tablier qu’elle rejoint à l’étage, sauf mur entre eux', () => {
+    const s = emptyScene('scene-test', 5, 1, CAT);
+    s.layers[0].tiles = new Array(5).fill('pave');
+    s.layers[0].height = [0, 1, 2, 3, 0]; // la volée (1..3), et le tablier de 4 m au-dessus de (4, 0)
+    s.layers.push({ z: 1, tiles: ['vide', 'vide', 'vide', 'vide', 'planches'], height: [0, 0, 0, 0, 4] });
+    const bord = (scene: typeof s) => hauteurDuDessus(dessusDe(scene, 3, 0, 0, CAT), 0.45, 0);
+    expect(4 - bord(s)).toBeLessThanOrEqual(CONTREMARCHE_M + 1e-9);
+    expect(dessusDe(s, 4, 0, 1, CAT).pente, 'le tablier reste plat').toBe(false);
+    expect(bord({ ...s, walls: [{ x: 3, y: 0, side: 'E', z: 1 }] })).toBeCloseTo(3);
+  });
+
   it('un mur sur l’arête commune sépare deux cases : le sol ne se raccorde pas sous lui', () => {
     const s = withHeight();
     s.layers[0].tiles.fill('herbe');
@@ -422,6 +433,16 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     const s = fileEntreDeuxBlocs(12, 'plancher');
     expect(Array.from({ length: 12 }, (_, k) => capsSolid(s, k + 1, 1, 1, CAT))).toEqual([true, ...Array(10).fill(false), true]);
     expect(montantsDeLaCouche(s, 1, CAT).size).toBeGreaterThan(0);
+  });
+
+  it('un mur debout porte l’angle d’un plancher haut, un mur abattu le laisse à un montant', () => {
+    const s = emptyScene('scene-test', 3, 3, CAT);
+    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (i === 4 ? 'plancher' : 'vide')), height: s.layers[0].tiles.map((_, i) => (i === 4 ? 4 : 0)) });
+    const nus = montantsDeLaCouche(s, 1, CAT).size, murs: NonNullable<Scene['walls']> = [{ x: 1, y: 1, side: 'N' }, { x: 1, y: 1, side: 'E' }, { x: 1, y: 2, side: 'N' }, { x: 0, y: 1, side: 'E' }].map((m) => ({ ...m, structure: 'mur-en-pierre' }) as NonNullable<Scene['walls']>[number]);
+    const murs1 = { ...s, walls: murs };
+    expect(nus).toBeGreaterThan(0);
+    expect(montantsDeLaCouche(murs1, 1, CAT).size).toBeLessThan(nus);
+    expect(montantsDeLaCouche({ ...murs1, flags: Object.fromEntries(murs.map((m) => [`__struct_down_${m.x}_${m.y}_${m.side}_0`, true])) }, 1, CAT).size).toBe(nus);
   });
 
   it('ne fait pas voûte la case hors des parties de l’étage, ni celle qu’une partie d’un étage inférieur du corps porte', () => {

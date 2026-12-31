@@ -20,7 +20,7 @@ const construire = (cat: Catalogue): Scene => ({
     heroStart: [8, 12],
     startMessage: { texte: 'Le brouillard monte de la clairière et noie le pied du tertre.' },
   }, cat),
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
 });
 
 export const scenario: TestScenario = {

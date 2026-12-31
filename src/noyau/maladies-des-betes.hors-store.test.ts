@@ -1,6 +1,6 @@
 /**
  * Les maladies d'une bête possédée qui suit le groupe progressent, se soignent et guérissent chaque jour comme celles
- * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.521, l.523 ; EDOC 09 l.21
+ * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.519, l.521 ; EDOC 055 l.13
  */
 import { describe, it, expect } from 'vitest';
 import { tableTotale } from '../lib/tableTotale';
@@ -59,7 +59,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
 };
 const CATALOGUE = catalogueDeTest(livre());
 
-const heros = (id: string, skills: Combatant['skills'] = []): Combatant => combattantDeTest({ id, kind: 'heros', label: id, skills: [...skills] });
+const heros = (id: string, skills: Combatant['skills'] = []): Combatant => combattantDeTest({ id, camp: 'groupe', label: id, skills: [...skills] });
 
 /** Une bête de statbloc, animal par son Trait Dressé (Dompté) sauf `animal: false`, qui porte `diseases`. */
 const bete = (uid: string, ownerId: string, diseases: Disease[], animal = true): Bete => ({
@@ -142,7 +142,7 @@ const carte: WorldMap = {
   routes: [{ id: 'route-des-betes', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 60, modes: ['pied'] }],
 };
 
-describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 09 l.21)', () => {
+describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 055 l.13)', () => {
   it('celle portée au départ se déclare en route, celle contractée en route attend l’arrivée', () => {
     const catalogue = catalogueDeTest(livre({ 'voyage-etapes': true }));
     const incubant = (id: string) => contractDisease(id, { incubation: enJours(1), duration: enJours(10) }, catalogue)!;
@@ -159,7 +159,7 @@ describe('maladie d’une bête contractée en route, sous les Étapes de voyage
     const phase = (id: string) => maladies(b, 'mule').find((d) => d.id === id)?.phase;
     const enRoute: string[] = [];
     for (let i = 0; i < 400 && get().travelPlan; i++) {
-      if (get().pendingCascade) avanceEtapeCascade(get, () => 50);
+      if (get().pendingCascade) avanceEtapeCascade(get, () => 5);
       else if (get().pendingRest) get().fenetreValider('repos');
       else break;
       if (get().travelPlan) enRoute.push(`${phase(MALADIE)}/${phase(QUOTIDIENNE)}`);

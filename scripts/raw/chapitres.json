@@ -67,8 +67,53 @@
       "motif": "feuille de personnage : rappels imprimés, chacun défini ailleurs dans ce livre — ch.35 (déplacement), ch.38 (blessures), ch.43 (corruption), ch.20 (compétence ↔ caractéristique), ch.82 et ch.85 (monnaie, encombrement)"
     },
     {
+      "book": "aux-armes",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
       "book": "vents-de-la-magie",
       "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 5,
+      "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 6,
+      "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 7,
+      "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 8,
+      "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 9,
       "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
     },
     {
@@ -94,12 +139,12 @@
     {
       "book": "archives-de-l-empire-1",
       "ch": 1,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+      "motif": "couverture, aucune règle"
     },
     {
       "book": "archives-de-l-empire-1",
       "ch": 2,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+      "motif": "sommaire du livre, aucune règle"
     },
     {
       "book": "archives-de-l-empire-1",
@@ -122,79 +167,574 @@
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
+      "book": "archives-de-l-empire-1",
+      "ch": 7,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 8,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 9,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 10,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 11,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 12,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 13,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 14,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 15,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 16,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 17,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 18,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 19,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 20,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 21,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 22,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 23,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 24,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 25,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 26,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 27,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 28,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 29,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 30,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 31,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 32,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 33,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 34,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 35,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 36,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 37,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 38,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-1",
+      "ch": 39,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
       "book": "archives-de-l-empire-2",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 23,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 24,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 25,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "middenheim",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "middenheim",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "middenheim",
+      "ch": 4,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
       "ch": 5,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
-      "book": "archives-de-l-empire-2",
+      "book": "middenheim",
       "ch": 6,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
-      "book": "archives-de-l-empire-2",
+      "book": "middenheim",
       "ch": 7,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
       "book": "middenheim",
-      "ch": 1,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "middenheim",
-      "ch": 2,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "middenheim",
-      "ch": 3,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "middenheim",
-      "ch": 5,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "middenheim",
-      "ch": 6,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 1,
-      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 3,
-      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 4,
-      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 5,
-      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
-    },
-    {
-      "book": "mer-des-griffes",
-      "ch": 6,
-      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
-    },
-    {
-      "book": "mer-des-griffes",
       "ch": 8,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 9,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 10,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 11,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 12,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 13,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 14,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 15,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 16,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 17,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 18,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 19,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 20,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 21,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 22,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 23,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 24,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 25,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 26,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 27,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 28,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 29,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 30,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 31,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 32,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 33,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 34,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 35,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 36,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 37,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 42,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 43,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 44,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "middenheim",
+      "ch": 45,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 1,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 4,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 5,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 6,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 13,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 14,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 15,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 16,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 17,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 18,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 19,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 20,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 21,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 22,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 23,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 24,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 25,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 26,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 27,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 28,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 29,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 36,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 37,
+      "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 38,
       "motif": "gazetteer côtier (cadre, pas de règles) ; 2/7/9-16 = règles"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 2,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+      "motif": "sommaire du livre, aucune règle"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -204,17 +744,32 @@
     {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 4,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 5,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 6,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 7,
       "motif": "« ORGANISATIONS ET LIEUX » / « L'INTRIGUE » — prose de campagne"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 5,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+      "ch": 8,
+      "motif": "« ORGANISATIONS ET LIEUX » / « L'INTRIGUE » — prose de campagne"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 9,
-      "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -224,6 +779,11 @@
     {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 11,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 12,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
@@ -247,13 +807,513 @@
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
-      "book": "mort-sur-le-reik-compagnon",
-      "ch": 2,
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 17,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 18,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 19,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 20,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 21,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 22,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 23,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 24,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 25,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 26,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 27,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 28,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 29,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 30,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 31,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 56,
+      "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 57,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 58,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 59,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 60,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 61,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 62,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 63,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 64,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 65,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 66,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 67,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 68,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 69,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 70,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 71,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 72,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 73,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 74,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 75,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 76,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 77,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 78,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 85,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 86,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 87,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 88,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 89,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 90,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 91,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 92,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 93,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 94,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 95,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 96,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 97,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 98,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 99,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 100,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 101,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 102,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 103,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 104,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 105,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 106,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 107,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 108,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 109,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 110,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 111,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 112,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 113,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 114,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 115,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 116,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 117,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 118,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 119,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 120,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 121,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 122,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 123,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 124,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 125,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 126,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 127,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 128,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 129,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 130,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 131,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 132,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 133,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 134,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 135,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 136,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 137,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 138,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 139,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 140,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 141,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 142,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 143,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 144,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 145,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 3,
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 4,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
@@ -263,22 +1323,32 @@
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 6,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "mort-sur-le-reik-compagnon",
-      "ch": 8,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "mort-sur-le-reik-compagnon",
-      "ch": 10,
-      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
-    },
-    {
-      "book": "mort-sur-le-reik-compagnon",
       "ch": 11,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 12,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 13,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 14,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 15,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 16,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
@@ -294,6 +1364,141 @@
     {
       "book": "mort-sur-le-reik-compagnon",
       "ch": 19,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 20,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 21,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 22,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 23,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 24,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 25,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 33,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 34,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 35,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 37,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 38,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 57,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 58,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 59,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 60,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 61,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 62,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 63,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 64,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 65,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 66,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 67,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 68,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 69,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 70,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 71,
+      "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 72,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
     },
     {
@@ -980,6 +2185,76 @@
       "book": "rat-cornu-compagnon",
       "ch": 95,
       "motif": "aides de jeu et personnages prétirés"
+    },
+    {
+      "book": "aventures-a-ubersreik-1",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "aventures-a-ubersreik-1",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "aventures-a-ubersreik-1",
+      "ch": 3,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": 3,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": 4,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 2,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 4,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "mort-sur-le-reik",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "mort-sur-le-reik",
+      "ch": 2,
+      "motif": "crédits d'édition, aucune règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 1,
+      "motif": "couverture, aucune règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 2,
+      "motif": "sommaire du livre, aucune règle"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 3,
+      "motif": "crédits d'édition, aucune règle"
     }
   ],
   "enCatalogue": [
@@ -1260,16 +2535,6 @@
     },
     {
       "book": "aux-armes",
-      "ch": 1,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "aux-armes",
-      "ch": 2,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "aux-armes",
       "ch": 3,
       "catalogue": "equipement"
     },
@@ -1324,58 +2589,713 @@
       "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 4,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 14,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 5,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 15,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 6,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 16,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 7,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 17,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 8,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 18,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 9,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 19,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 10,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 20,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 11,
-      "catalogue": "sorts"
+      "book": "aux-armes",
+      "ch": 21,
+      "catalogue": "equipement"
     },
     {
-      "book": "vents-de-la-magie",
-      "ch": 12,
+      "book": "aux-armes",
+      "ch": 22,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 23,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 24,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 25,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 26,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 27,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 28,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 29,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 30,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 31,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 32,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 33,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 34,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 35,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 36,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 37,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 38,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 39,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 40,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 41,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 42,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 43,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 44,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 45,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 46,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 47,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 48,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 49,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 50,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 51,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 52,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 53,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 54,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 55,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 56,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 57,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 58,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 59,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 60,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 61,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 62,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 63,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 64,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 65,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 66,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 67,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 68,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 69,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 70,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 71,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 72,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 73,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 74,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 75,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 76,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 77,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 78,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 79,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 80,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 81,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 82,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 83,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 84,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 85,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 86,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "aux-armes",
+      "ch": 87,
       "catalogue": "equipement"
     },
     {
       "book": "vents-de-la-magie",
-      "ch": 13,
+      "ch": 22,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 23,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 24,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 25,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 26,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 27,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 28,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 29,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 30,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 31,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 32,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 33,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 34,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 35,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 36,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 37,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 38,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 39,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 40,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 41,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 42,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 43,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 44,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 45,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 46,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 47,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 48,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 49,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 50,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 51,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 52,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 53,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 54,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 55,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 56,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 57,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 58,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 59,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 60,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 61,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 62,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 63,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 64,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 65,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 66,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 67,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 68,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 69,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 70,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 71,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 72,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 73,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 74,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 75,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 76,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 77,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 78,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 79,
       "catalogue": "creatures"
     },
     {
       "book": "vents-de-la-magie",
-      "ch": 15,
+      "ch": 80,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 81,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 82,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 83,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 94,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 95,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 96,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 97,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 98,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "vents-de-la-magie",
+      "ch": 99,
       "catalogue": "creatures"
     },
     {
@@ -1420,37 +3340,137 @@
     },
     {
       "book": "archives-de-l-empire-1",
-      "ch": 7,
+      "ch": 40,
       "catalogue": "carrieres"
     },
     {
       "book": "archives-de-l-empire-1",
-      "ch": 8,
+      "ch": 41,
       "catalogue": "equipement"
     },
     {
       "book": "archives-de-l-empire-2",
-      "ch": 1,
+      "ch": 4,
       "catalogue": "creatures"
     },
     {
       "book": "archives-de-l-empire-2",
-      "ch": 1,
+      "ch": 4,
       "catalogue": "carrieres"
     },
     {
       "book": "archives-de-l-empire-2",
-      "ch": 2,
+      "ch": 5,
       "catalogue": "creatures"
     },
     {
       "book": "archives-de-l-empire-2",
-      "ch": 3,
-      "catalogue": "divers"
+      "ch": 5,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 6,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 6,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 7,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 8,
+      "catalogue": "creatures"
     },
     {
       "book": "archives-de-l-empire-2",
       "ch": 9,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 10,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 11,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 12,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 13,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 14,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 15,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 16,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 17,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 18,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 19,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 20,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 30,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 31,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 32,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 33,
+      "catalogue": "divers"
+    },
+    {
+      "book": "archives-de-l-empire-2",
+      "ch": 34,
       "catalogue": "divers"
     },
     {
@@ -1585,66 +3605,173 @@
     },
     {
       "book": "middenheim",
-      "ch": 4,
+      "ch": 38,
       "catalogue": "creatures"
     },
     {
       "book": "middenheim",
-      "ch": 7,
+      "ch": 39,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "middenheim",
+      "ch": 40,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "middenheim",
+      "ch": 41,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "middenheim",
+      "ch": 46,
       "catalogue": "divin"
     },
     {
       "book": "middenheim",
-      "ch": 8,
+      "ch": 47,
+      "catalogue": "divin"
+    },
+    {
+      "book": "middenheim",
+      "ch": 48,
+      "catalogue": "divin"
+    },
+    {
+      "book": "middenheim",
+      "ch": 49,
+      "catalogue": "divin"
+    },
+    {
+      "book": "middenheim",
+      "ch": 50,
+      "catalogue": "divin"
+    },
+    {
+      "book": "middenheim",
+      "ch": 51,
+      "catalogue": "divin"
+    },
+    {
+      "book": "middenheim",
+      "ch": 52,
       "catalogue": "carrieres"
     },
     {
       "book": "middenheim",
-      "ch": 9,
+      "ch": 53,
       "catalogue": "carrieres"
     },
     {
       "book": "middenheim",
-      "ch": 10,
+      "ch": 54,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 55,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 56,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 57,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 58,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 59,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "middenheim",
+      "ch": 60,
       "catalogue": "carrieres"
     },
     {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": 3,
-      "catalogue": "divers",
-      "from": "folio:33",
-      "to": "Le Mouvement révolutionnaire",
-      "title": "Les armoiries d'Altdorf"
-    },
-    {
-      "book": "altdorf-couronne-de-l-empire",
-      "ch": 10,
+      "ch": 17,
       "catalogue": "divers"
     },
     {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": 11,
+      "ch": 80,
+      "catalogue": "divers"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 81,
+      "catalogue": "divers"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 82,
+      "catalogue": "divers"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 83,
       "catalogue": "divin"
     },
     {
       "book": "altdorf-couronne-de-l-empire",
-      "ch": 12,
+      "ch": 84,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 85,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 86,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 87,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 88,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 89,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 90,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 91,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 92,
+      "catalogue": "divin"
+    },
+    {
+      "book": "altdorf-couronne-de-l-empire",
+      "ch": 93,
       "catalogue": "divers"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 1,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 2,
-      "catalogue": "creatures"
-    },
-    {
-      "book": "zoo-imperial",
-      "ch": 3,
-      "catalogue": "creatures"
     },
     {
       "book": "zoo-imperial",
@@ -1702,41 +3829,393 @@
       "catalogue": "creatures"
     },
     {
-      "book": "mer-des-griffes",
-      "ch": 2,
-      "catalogue": "sorts",
-      "from": "Magie des mers",
-      "to": "LES ELFES SUR LA MER DES GRIFFES",
-      "title": "Magie des mers"
+      "book": "zoo-imperial",
+      "ch": 15,
+      "catalogue": "creatures"
     },
     {
-      "book": "mer-des-griffes",
-      "ch": 9,
-      "catalogue": "carrieres"
+      "book": "zoo-imperial",
+      "ch": 16,
+      "catalogue": "creatures"
     },
     {
-      "book": "mer-des-griffes",
-      "ch": 10,
-      "catalogue": "divin"
+      "book": "zoo-imperial",
+      "ch": 17,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 18,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 20,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 21,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 22,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 23,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 24,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 25,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 26,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 27,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 28,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 29,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 30,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 31,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 32,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 33,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 34,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 35,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 36,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 37,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 38,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 39,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 40,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 41,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 42,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 43,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 44,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 45,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 46,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 47,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 48,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 49,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 50,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 51,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 52,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "zoo-imperial",
+      "ch": 53,
+      "catalogue": "creatures"
     },
     {
       "book": "mer-des-griffes",
       "ch": 11,
-      "catalogue": "divin"
+      "catalogue": "sorts"
     },
     {
       "book": "mer-des-griffes",
-      "ch": 11,
+      "ch": 39,
       "catalogue": "carrieres"
     },
     {
       "book": "mer-des-griffes",
-      "ch": 12,
+      "ch": 40,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 41,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 42,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 43,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 44,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 45,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 46,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 47,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 48,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 49,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 50,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 51,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 51,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 52,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 52,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 53,
+      "catalogue": "divin"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 53,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 54,
       "catalogue": "equipement"
     },
     {
       "book": "mer-des-griffes",
-      "ch": 16,
+      "ch": 55,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 56,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 57,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 58,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 82,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 83,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 84,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 85,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 86,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 87,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 88,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 89,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 90,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 91,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 92,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 93,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 94,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 95,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "mer-des-griffes",
+      "ch": 96,
       "catalogue": "creatures"
     },
     {
@@ -2713,40 +5192,144 @@
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 7,
+      "ch": 40,
       "catalogue": "creatures"
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 12,
+      "ch": 41,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 42,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 43,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 44,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 45,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 46,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 47,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 79,
+      "catalogue": "divers"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 80,
+      "catalogue": "divers"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 81,
+      "catalogue": "divers"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 82,
+      "catalogue": "divers"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 83,
+      "catalogue": "divers"
+    },
+    {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": 84,
       "catalogue": "divers"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 7,
+      "ch": 26,
       "catalogue": "divers"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 9,
+      "ch": 27,
       "catalogue": "divers"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 13,
+      "ch": 28,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 29,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 30,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 31,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 32,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 36,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 40,
       "catalogue": "creatures"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 14,
+      "ch": 41,
       "catalogue": "divers"
     },
     {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": 17,
+      "ch": 42,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 43,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 44,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": 58,
       "catalogue": "divers",
       "from": "Symbole",
-      "to": "MÉTHODES",
       "title": "Le symbole de la Couronne rouge"
     },
     {
@@ -3191,28 +5774,190 @@
       "catalogue": "equipement"
     },
     {
+      "book": "nuit-de-sang",
+      "ch": 4,
+      "catalogue": "creatures",
+      "from": "folio:4",
+      "title": "Mutants du Chaos"
+    },
+    {
       "book": "ennemi-dans-l-ombre",
-      "ch": 11,
+      "ch": 78,
       "catalogue": "creatures"
     },
     {
       "book": "ennemi-dans-l-ombre",
-      "ch": 11,
+      "ch": 78,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 79,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 79,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 80,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 80,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 81,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 81,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 82,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "ennemi-dans-l-ombre",
+      "ch": 82,
       "catalogue": "sorts"
     },
     {
       "book": "mort-sur-le-reik",
-      "ch": 11,
+      "ch": 85,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik",
+      "ch": 86,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik",
+      "ch": 87,
+      "catalogue": "divers"
+    },
+    {
+      "book": "mort-sur-le-reik",
+      "ch": 88,
       "catalogue": "divers"
     },
     {
       "book": "pouvoir-derriere-le-trone",
-      "ch": 10,
+      "ch": 53,
       "catalogue": "creatures"
     },
     {
       "book": "pouvoir-derriere-le-trone",
-      "ch": 11,
+      "ch": 54,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 55,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 56,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 57,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 58,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 59,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 60,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 61,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 62,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 63,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 64,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 65,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 66,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 67,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 68,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 69,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 70,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 71,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "pouvoir-derriere-le-trone",
+      "ch": 72,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 8,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 42,
       "catalogue": "creatures"
     },
     {

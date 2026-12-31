@@ -122,7 +122,7 @@ export function makeForet() {
         ]),
       },
       {
-        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.87), à la tête de ses coupe-jarrets (LDB 08 l.3103).
+        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.85), à la tête de ses coupe-jarrets (LDB 08 l.3141).
         id: 'enc-foret-bande',
         butinDesVaincus: true,
         enemies: [
@@ -149,7 +149,7 @@ export function makeMarais() {
     id: 'arene-exp-marais',
     label: 'La Tourbière Noire',
     desc: 'Une tourbière d’eau noire au sud de la Futaie — les pontons sont le seul chemin sûr. Enfin, « sûr »…',
-    visibilite: { id: 'brouillard' },
+    meteo: { visibilite: { id: 'brouillard' } },
     startMessage: {
       texte: 'LA TOURBIÈRE NOIRE. Les pontons de planches serpentent sur l’eau morte. Ce qui traîne les voyageurs sous la surface a été FABRIQUÉ — et il régénère. Apportez du feu.',
     },

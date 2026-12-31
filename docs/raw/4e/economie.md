@@ -4,7 +4,7 @@
 > d'agent (répondre + auditer le code sans rouvrir les livres). Chaque règle cite `LIVRE NN l.X-Y`
 > (last-recours = la source). Abréviations : [`sources.md`](../sources.md). Index : [`00-index.md`](00-index.md).
 >
-> Scope : monnaie / achat-vente / Disponibilité / Marchandage / Évaluation / Fabrication / commerce de cargaison (MSRC 11).
+> Scope : monnaie / achat-vente / Disponibilité / Marchandage / Évaluation / Fabrication / commerce de cargaison (MSRC 38).
 > Renvoie à **Équipement** pour les prix individuels des objets (armes, armures, trappings — non retranscrits ici).
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
@@ -32,7 +32,7 @@
 - [Événements de taverne (GMB)](#événements-de-taverne-gmb)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
-- [Mercenaires sur mesure — AA 09](#mercenaires-sur-mesure--aa-09)
+- [Mercenaires sur mesure — AA 74](#mercenaires-sur-mesure--aa-74)
 
 ---
 
@@ -119,7 +119,7 @@ Pièce habituelle : ~30 g. La valeur est déterminée par le poids — les pièc
 
 Préserver son apparence, c'est s'habiller, manger et utiliser les biens de son rang ; le détail est laissé au MJ, guidé par les trois Échelons (LDB 57 l.30-34). Le chiffre précis : la moitié du Standing, en pièces de l'Échelon, par jour (LDB 57 l.36). Sans ces dépenses, le Statut perçu baisse d'un Standing par semaine (LDB 08 l.93-101, [`carrieres.md`](carrieres.md#statut)).
 
-Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatims datés au champ `maison`) : les achats, réparations, Composants, auberges, soins et passages du héros comptent, répartis sur leurs bénéficiaires ; la semaine compte 8 jours (EDO 12 l.21-30) ; le seuil est la moitié du Standing tenu par jour compté, arrondie au sou supérieur ; l'interlude est neutre sous la règle `argent-a-gaspiller` (LDB 23 l.15-17) ; « Tenir les comptes » tient chaque jour (LDB 59 l.11). En fin de semaine, le héros peut compléter ce qui manque.
+Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatims datés au champ `maison`) : les achats, réparations, Composants, auberges, soins et passages du héros comptent, répartis sur leurs bénéficiaires ; la semaine compte 8 jours (EDO 84 l.13-22) ; le seuil est la moitié du Standing tenu par jour compté, arrondie au sou supérieur ; l'interlude est neutre sous la règle `argent-a-gaspiller` (LDB 23 l.15-17) ; « Tenir les comptes » tient chaque jour (LDB 59 l.11). En fin de semaine, le héros peut compléter ce qui manque.
 
 **Preuve d’implémentation :** LDB 57 l.36
 
@@ -129,7 +129,7 @@ Arbitrage maison, règle optionnelle `conserver-les-apparences` (#5225, verbatim
 
 ## Disponibilité — tiers et table de stock
 
-**Source : LDB 59 l.1-35**
+**Source : LDB 59 l.3-35**
 
 ### Règle
 
@@ -190,7 +190,7 @@ Verbatim LDB 59 l.25-35 :
 
 ## Achat — procédure et Disponibilité
 
-**Source : LDB 59 l.1-20**
+**Source : LDB 59 l.3-20**
 
 ### Règle
 
@@ -204,7 +204,7 @@ Ce qui coûte ton Statut ou moins, tu l'achètes autant de fois que tu veux : 2 
 
 Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement déclarer ce qui est disponible.
 
-**Option « Tenir les comptes »** (LDB 59 l.12) : si on suit la monnaie sou par sou :
+**Option « Tenir les comptes »** (LDB 59 l.11) : si on suit la monnaie sou par sou :
 - Objet coûtant ≤ Statut du personnage (ex. Statut Argent 2 → ≤ 2 pistoles) : achat libre, autant de fois que nécessaire.
 - Objet au-delà du Statut : maximum **1 achat par jour**, avec un Test de **Marchandage** (difficulté fixée par le MJ selon le prix et le marché local).
 
@@ -220,7 +220,7 @@ Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement décla
 
 ## Option Membres de Guildes
 
-**Source : LDB 68 l.25, l.46-48 ; LDB 59 l.15-34, l.45-50 ; LDB 09 l.430-432 ; LDB 12 l.40, l.135-151.**
+**Source : LDB 68 l.25, l.46-48 ; LDB 59 l.15-34, l.45-50 ; LDB 09 l.428-430 ; LDB 12 l.40, l.135-151.**
 
 ### Règle
 
@@ -236,7 +236,7 @@ La licence ne s'achète pas : la Guilde la donne à ses membres. (LDB 68 l.25)
 
 Le personnage qui détient une licence appropriée peut faire un Test simple de Ragot après l’échec à l’achat d’un article Limité ou Rare. En cas de réussite, la relance reprend le seuil de Disponibilité de l’article. La recherche active d’une journée relève de LDB 59 l.50.
 
-Le négoce déclare les licences dont les contacts peuvent renseigner le client. L’archétype Médecin admet la licence de la Guilde des Médecins, dont les membres prescrivent des remèdes et pratiquent des interventions chirurgicales (LDB 08 l.2237, l.2251, l.2275). L’auteur d’une scène peut ajuster la liste à son négoce.
+Le négoce déclare les licences dont les contacts peuvent renseigner le client. L’archétype Médecin admet la licence de la Guilde des Médecins, dont les membres prescrivent des remèdes et pratiquent des interventions chirurgicales (LDB 08 l.2273, l.2287, l.2309). L’auteur d’une scène peut ajuster la liste à son négoce.
 
 La difficulté du Ragot de Guilde est un réglage maison, Intermédiaire (+0) par défaut (LDB 12 l.135-151).
 
@@ -266,7 +266,7 @@ Le **Marchandage** se résout en **Test opposé** (acheteur vs. vendeur).
 
 - **Victoire** : réduit le prix de **10 %**.
 - **Succès Stupéfiant** (DR net ≥ 6) ou talent **Négociateur** : réduction jusqu'à **20 %**.
-- **Négociateur** (LDB 10 l.818 « vous réduisez ou augmentez le prix des produits de 10 % supplémentaires ») : arbitrage #2547 — les 10 % du Talent s'ajoutent au résultat du Test, une fois (gagné + Négociateur : −20 % ; Stupéfiant + Négociateur : −30 %). « Même effet à la vente, dans l'autre sens » : sur la base de vente (½ du listé, LDB 59 l.54), un Marchandage gagné vaut ½, +10 % au Succès Stupéfiant, +10 % avec Négociateur ; perdu, ¼ (application de l'arbitrage par l'orchestrateur de #665, 2026-10-17, révisable).
+- **Négociateur** (LDB 10 l.814 « vous réduisez ou augmentez le prix des produits de 10 % supplémentaires ») : arbitrage #2547 — les 10 % du Talent s'ajoutent au résultat du Test, une fois (gagné + Négociateur : −20 % ; Stupéfiant + Négociateur : −30 %). « Même effet à la vente, dans l'autre sens » : sur la base de vente (½ du listé, LDB 59 l.54), un Marchandage gagné vaut ½, +10 % au Succès Stupéfiant, +10 % avec Négociateur ; perdu, ¼ (application de l'arbitrage par l'orchestrateur de #665, 2026-10-17, révisable).
 - **Défaite grave** : le vendeur se méfie de la monnaie du personnage (botch → commerce bloqué pour la visite).
 
 > Verbatim LDB 59 l.43 : « Marchandage est couramment utilisé par les clients et les vendeurs, généralement avec des Tests opposés. Le Marchandage est prévu et la plupart des prix sont légèrement augmentés pour en tenir compte. Gagner un Test de Marchandage réduit le prix de 10 % (et même jusqu'à 20 % avec un Succès Stupéfiant (+6) ou avec le Talent Négociateur). Rater de beaucoup un Test de Marchandage signifie généralement que le vendeur se méfie de votre monnaie. »
@@ -303,7 +303,7 @@ La compétence **Évaluation** sert à :
 
 **Nouvelle tentative** : le RAW ne borne pas les nouvelles tentatives d'Évaluation. LDB 12 l.94 accorde un nouvel essai à un résultat marginal (DR 0), sans rien interdire au-delà. Le délai après un échec à DR négatif est une règle optionnelle maison (`marche-evaluation-delai-jours`, défaut 1 jour).
 
-**Talent Détection d'artefact** (LDB 10 l.336) : Test d'Intuition au toucher — une seule tentative par artefact. Révèle l'aura magique et ses règles (par DR).
+**Talent Détection d'artefact** (LDB 10 l.334) : Test d'Intuition au toucher — une seule tentative par artefact. Révèle l'aura magique et ses règles (par DR).
 
 ---
 
@@ -489,17 +489,17 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 
 #### Acheter › Une cargaison, pas à pas
 
-1. **Y a-t-il quelque chose à vendre ?** Lance 1d100. Oui, si tu fais au plus (Taille + Richesse) × 10. (MSRC 13 l.26)
-2. **Quoi ?** Un des produits du lieu, au hasard. S'il n'en a pas, lance sur la table des cargaisons. (MSRC 13 l.32, MSRC 13 l.34)
-3. **Combien ?** Lance 1d100, arrondis à la dizaine du dessus, et multiplie par Taille + Richesse : c'est l'Encombrement disponible. (MSRC 13 l.38)
-4. **À quel prix ?** Encombrement ÷ 10 × prix de base. (MSRC 13 l.91)
-5. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MSRC 13 l.127)
+1. **Y a-t-il quelque chose à vendre ?** Lance 1d100. Oui, si tu fais au plus (Taille + Richesse) × 10. (MSRC 40 l.25)
+2. **Quoi ?** Un des produits du lieu, au hasard. S'il n'en a pas, lance sur la table des cargaisons. (MSRC 40 l.31, MSRC 40 l.33)
+3. **Combien ?** Lance 1d100, arrondis à la dizaine du dessus, et multiplie par Taille + Richesse : c'est l'Encombrement disponible. (MSRC 40 l.37)
+4. **À quel prix ?** Encombrement ÷ 10 × prix de base. (MSRC 40 l.89)
+5. **Marchande, si tu veux.** Test opposé de Marchandage : le prix bouge de 10 %, jusqu'à 20 % avec Négociateur. (MSRC 40 l.124)
 
-- **Un lieu de « Commerce »** : fais l'étape 1 deux fois, la seconde pour une cargaison au hasard. À l'étape 3, inverse le jet et garde le plus grand des deux. (MSRC 13 l.28, MSRC 13 l.34, MSRC 13 l.42)
-- **« Subsistance »** : il n'y a presque rien à vendre. (MSRC 13 l.24, MSRC 13 l.119)
-- **N'en prendre qu'une partie** : 10 % plus cher, et jamais moins de 10 Enc. (MSRC 13 l.131)
+- **Un lieu de « Commerce »** : fais l'étape 1 deux fois, la seconde pour une cargaison au hasard. À l'étape 3, inverse le jet et garde le plus grand des deux. (MSRC 40 l.27, MSRC 40 l.33, MSRC 40 l.41)
+- **« Subsistance »** : il n'y a presque rien à vendre. (MSRC 40 l.23, MSRC 40 l.116)
+- **N'en prendre qu'une partie** : 10 % plus cher, et jamais moins de 10 Enc. (MSRC 40 l.128)
 
-**Le marchand** a 2d10 + 30 en Marchandage. (MSRC 13 l.129)
+**Le marchand** a 2d10 + 30 en Marchandage. (MSRC 40 l.126)
 
 #### Acheter › Taille et Richesse d'un lieu
 
@@ -510,19 +510,19 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 | Ville | jusqu'à 10 000 | 3 |
 | Grande ville | plus de 10 000 | 4 |
 
-(MSRC 13 l.46-50)
+(MSRC 40 l.45-49)
 
-**Richesse.** Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (MSRC 13 l.54-60)
+**Richesse.** Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (MSRC 40 l.53-59)
 
 #### Vendre › Trouver un acheteur
 
-**Lance 1d100.** Oui, si tu fais au plus Taille × 10, ou Taille × 10 + 30 dans un lieu de « Commerce ». Raté : relance une fois en proposant la moitié. (MSRC 13 l.146)
+**Lance 1d100.** Oui, si tu fais au plus Taille × 10, ou Taille × 10 + 30 dans un lieu de « Commerce ». Raté : relance une fois en proposant la moitié. (MSRC 40 l.142)
 
-**Où ça ne marche pas :** (MSRC 13 l.139-143)
+**Où ça ne marche pas :** (MSRC 40 l.136-140)
 
-- **Là où tu l'as achetée**, avant une semaine. (MSRC 13 l.143)
-- **Là où on en produit**, sauf un vin ou une eau-de-vie supérieurs : il y a toujours preneur pour 1d10 Enc. (MSRC 13 l.141)
-- **Dans un hameau**, sauf des vivres au printemps. Dans un village, le MJ peut accepter 1d10 Enc d'autre chose. (MSRC 13 l.139)
+- **Là où tu l'as achetée**, avant une semaine. (MSRC 40 l.140)
+- **Là où on en produit**, sauf un vin ou une eau-de-vie supérieurs : il y a toujours preneur pour 1d10 Enc. (MSRC 40 l.138)
+- **Dans un hameau**, sauf des vivres au printemps. Dans un village, le MJ peut accepter 1d10 Enc d'autre chose. (MSRC 40 l.136)
 
 #### Vendre › L'offre
 
@@ -534,21 +534,21 @@ Si le MJ indique une ville avec une Guilde d'artisans pertinente :
 | 4 | 5 % de plus |
 | 5 | 10 % de plus |
 
-(MSRC 13 l.150-156)
+(MSRC 40 l.146-152)
 
-**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MSRC 13 l.158)
+**Marchande, si tu veux**, par un Test opposé de Marchandage. Tu peux aussi refuser l'offre. (MSRC 40 l.154)
 
-**Du métal, là où on le travaille** : 10 % de plus. (MSRC 13 l.115)
+**Du métal, là où on le travaille** : 10 % de plus. (MSRC 40 l.112)
 
-**S'en débarrasser.** La moitié du prix de base, sans chercher, dans un lieu de « Commerce ». (MSRC 13 l.160)
+**S'en débarrasser.** La moitié du prix de base, sans chercher, dans un lieu de « Commerce ». (MSRC 40 l.156)
 
 #### Vendre › Suivre une rumeur
 
-1. **Dans une auberge**, Test de Ragot (−10). (MSRC 13 l.180)
-2. **Réussi** : le MJ choisit un lieu au hasard, puis lance sur la table. (MSRC 13 l.180)
-3. **Vends là-bas la bonne marchandise** : autant que tu veux, au double du prix de base. (MSRC 13 l.180)
+1. **Dans une auberge**, Test de Ragot (−10). (MSRC 40 l.176)
+2. **Réussi** : le MJ choisit un lieu au hasard, puis lance sur la table. (MSRC 40 l.176)
+3. **Vends là-bas la bonne marchandise** : autant que tu veux, au double du prix de base. (MSRC 40 l.176)
 
-Table : MSRC 13 l.284-303
+Table : MSRC 40 l.276-295
 
 #### Marchandises › Prix de base
 
@@ -561,7 +561,7 @@ Table : MSRC 13 l.284-303
 | Produits de luxe | 50 | 50 | 50 | 50 |
 | Vivres | 1 | 0,5 | 0,25 | 0,5 |
 
-(MSRC 13 l.84-89, MSRC 13 l.91)
+(MSRC 40 l.82-87, MSRC 40 l.89)
 
 #### Marchandises › Vin et eau-de-vie
 
@@ -574,11 +574,11 @@ Table : MSRC 13 l.284-303
 | 8–9 | Excellent | 6 |
 | 10 | Supérieur | 12 |
 
-(MSRC 13 l.97-104, MSRC 13 l.166)
+(MSRC 40 l.95-102, MSRC 40 l.162)
 
-**Le MJ lance en secret.** Un marchand malhonnête annonce mieux que ce qu'il vend. Test d'Évaluation (+0) pour connaître la vraie qualité, ou (+20) avec 50 ou plus en Résistance à l'alcool. Raté : le MJ te trompe, d'autant plus que tu as raté. (MSRC 13 l.95)
+**Le MJ lance en secret.** Un marchand malhonnête annonce mieux que ce qu'il vend. Test d'Évaluation (+0) pour connaître la vraie qualité, ou (+20) avec 50 ou plus en Résistance à l'alcool. Raté : le MJ te trompe, d'autant plus que tu as raté. (MSRC 40 l.93)
 
-**Une région renommée**, comme Kemperbad : deux lignes plus bas dans la table. (MSRC 13 l.95)
+**Une région renommée**, comme Kemperbad : deux lignes plus bas dans la table. (MSRC 40 l.93)
 
 #### Marchandises › Une cargaison au hasard
 
@@ -592,7 +592,7 @@ Table : MSRC 13 l.284-303
 | Vin, eau-de-vie | 56–75 | 75–85 | 81–95 | 61–95 |
 | Laine | 76–00 | 86–00 | 96–00 | 96–00 |
 
-(MSRC 13 l.73-78)
+(MSRC 40 l.71-76)
 
 #### Marchandises › Ce que vend chaque lieu du Reikland
 
@@ -668,13 +668,13 @@ Table : MSRC 13 l.284-303
 | Wörlitz | 2 | 2 | Vivres |
 | Wurfel | 1 | 2 | Vivres |
 
-(MSRC 13 l.185-216, MSRC 13 l.219-246, MSRC 13 l.251-258, MSRC 13 l.262-270)
+(MSRC 40 l.180-211, MSRC 40 l.213-240, MSRC 40 l.244-251, MSRC 40 l.255-263)
 
 ### Preuves
 
 Ces règles s'appliquent principalement dans le contexte du **voyage en barge sur le Reikland** (Mort sur le Reik). Elles sont une extension optionnelle du commerce LDB pour les **cargaisons en gros**, pas pour les achats d'équipement courant.
 
-> ⚠️ Les contrats de transport sont inaccessibles à l'aventurier classique (réservés aux marchands de talent, plaideurs, noblesse). L'or issu de ces échanges peut être exempté de la règle *Argent à gaspiller* (LDB 23 p.195) à la discrétion du MJ (MSRC 13 l.9) ; cette règle est la règle optionnelle `argent-a-gaspiller`, désactivée par défaut.
+> ⚠️ Les contrats de transport sont inaccessibles à l'aventurier classique (réservés aux marchands de talent, plaideurs, noblesse). L'or issu de ces échanges peut être exempté de la règle *Argent à gaspiller* (LDB 23 p.195) à la discrétion du MJ (MSRC 40 l.9) ; cette règle est la règle optionnelle `argent-a-gaspiller`, désactivée par défaut.
 
 ### Indices de référence
 
@@ -765,11 +765,11 @@ Taille disponible = **(Taille + Richesse) × résultat 1d100**, arrondi à la di
 
 ### Étape 4 — Marchandage à l'achat
 
-Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages peuvent négocier le prix », MSRC 13 l.127) : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 13 l.127) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
+Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages peuvent négocier le prix », MSRC 40 l.124) : ±10 %, « jusqu'à 20 % si le Personnage possède le Talent Négociateur », procédure renvoyée à « la page 291 du livre de règles WFJDR » (MSRC 40 l.124) = LDB 59 l.43. Règle effective : celle du Marchandage d'objet, cumul de Négociateur compris (arbitrage #2547, 2026-10-09, voir [Marchandage](#marchandage--test-opposé-réductions-négociateur)) — ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur.
 
 **Compétence Marchandage d'un marchand classique** : 32–50 (lancer 2d10+30 ou choisir).
 
-**Achat partiel** (< 10 PE refusé) : le prix de base par 10 PE est augmenté de **+10 %** pour compenser (MSRC 13 l.131). Ordre de composition : la base est majorée, puis le prix est négocié (`(1 + 10 %) × (1 + variation du Marchandage)`, `prixDuLotDeCargaison`).
+**Achat partiel** (< 10 PE refusé) : le prix de base par 10 PE est augmenté de **+10 %** pour compenser (MSRC 40 l.128). Ordre de composition : la base est majorée, puis le prix est négocié (`(1 + 10 %) × (1 + variation du Marchandage)`, `prixDuLotDeCargaison`).
 
 ### Vente de la cargaison
 
@@ -778,7 +778,7 @@ Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages p
 - Un emplacement **ne demande pas** ce qu'il produit lui-même (exception : vin/eau-de-vie Supérieur → toujours d10 PE d'acheteurs).
 - Interdiction de vendre à l'emplacement d'achat (attendre 1 semaine minimum, ou se déplacer).
 
-**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : au choix, proposer la moitié de la cargaison et relancer (MSRC 13 l.146).
+**Chance de trouver un acheteur** : Taille × 10, +30 si l'emplacement a Commerce en Produits. Lancer 1d100 ≤ résultat → acheteur trouvé. Si raté : au choix, proposer la moitié de la cargaison et relancer (MSRC 40 l.142).
 
 **Offre de l'acheteur (Mise à prix)** selon la Richesse de l'emplacement :
 
@@ -790,11 +790,11 @@ Test opposé de **Marchandage** vs. le vendeur, facultatif (« les Personnages p
 | 4 — Prospère | +5 % |
 | 5 — Florissant | +10 % |
 
-La colonne « Description » est décalée d’un rang dans la table de Mise à prix (MSRC 13 l.150-156), et l’exemple de Kemperbad (Prospère, indice 4, +5 %, MSRC 13 l.174) confirme la lecture par indice avec les libellés de la table d’Indice de richesse (MSRC 13 l.52-60). [#1664](https://github.com/MyEdO/game/issues/1664)
+La colonne « Description » est décalée d’un rang dans la table de Mise à prix (MSRC 40 l.146-152), et l’exemple de Kemperbad (Prospère, indice 4, +5 %, MSRC 40 l.170) confirme la lecture par indice avec les libellés de la table d’Indice de richesse (MSRC 40 l.51-59). [#1664](https://github.com/MyEdO/game/issues/1664)
 
-Puis Test opposé de **Marchandage**, facultatif (MSRC 13 l.158), pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
+Puis Test opposé de **Marchandage**, facultatif (MSRC 40 l.154), pour ajuster (comme à l'achat : ±10 %, +10 % au Succès Stupéfiant, +10 % avec Négociateur).
 
-**Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 13 l.158).
+**Renoncer à la vente** : au prix proposé, avec ou sans Marchandage, les Personnages concluent ou renoncent (MSRC 40 l.154).
 
 **Vente d'urgence** (cargaison invendable, lieu Commerce) : toujours possible pour **½ prix de base**.
 
@@ -938,9 +938,9 @@ Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage
 
 ## Mercenaires — Conscience professionnelle
 
-Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-471`). Une mine tire la même table pour son personnel (`Salzenmund 65 l.72`), une Entreprise pour ses salariés (`ADE3 06 l.42`).
+Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 74 l.186-206`). Une mine tire la même table pour son personnel (`Salzenmund 65 l.72`), une Entreprise pour ses salariés (`ADE3 06 l.42`).
 
-> « Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 09 l.456
+> « Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 74 l.192
 
 | d100 | Particularité | Ce que le jeu en fait |
 |---|---|---|
@@ -956,11 +956,11 @@ Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-4
 | 90-95 | Peut abandonner son poste s'il est distrait | Sans son employeur auprès de lui, −20 à ses Tests (maison) |
 | 96-00 | Arrête de travailler dès que l'employeur a le dos tourné | De même (maison) |
 
-**Lecture du jeu.** La règle optionnelle `conscience-professionnelle`, allumée par défaut, la tire à l'embauche d'un membre à gages, au recrutement d'une compagnie que mène l'ordinateur, à l'ouverture d'un travail payé à l'interlude, Activité menée ou aide, et pour chaque employé d'une mine ou d'une Entreprise. Ce que change chaque rangée est en donnée, au champ `conscience` de la table. Le tirage est au MJ, puisque la table étoffe un PNJ (`AA 09 l.266`) dont il donne ou non des indices (`AA 09 l.360`) : lui seul voit le dé, la rangée au journal, l'état de l'établissement et la fiche de l'employé ; sans MJ à la table, le dé tombe en silence, et le joueur apprend le caractère à ce qu'il fait (maison). L'avance de la première semaine et le prix d'un travail à l'interlude sont convenus avant le tirage : aucune rangée ne les change (maison). Un combattant la tire une seule fois et la garde quand il change d'employeur (maison). Une compagnie que mène l'ordinateur ne verse pas de gages : son premier membre la mène et ne tire rien, chaque recrue suivante tire la sienne, sauf les créatures sans carrière ni règles de Personnage (maison) ; seuls la paie et la rancune au renvoi y restent sans effet. Un membre détaché d'une autre compagnie du groupe ne tire rien. À l'employé d'un établissement, bâcler vaut ne rien rapporter et n'aider personne : le tire-au-flanc se met au travail sur un ordre de son patron, un Test de Commandement Difficile sur place, qui vaut jusqu'à la clôture de l'interlude ; le distrait et celui qui s'arrête travaillent tant que leur patron est là (maison). Un contremaître tient les mineurs au travail (`Salzenmund 65 l.77`). Une Entreprise ne verse pas de gages : le prix de son niveau les couvre (`ADE3 06 l.24`), et la paie que change une Conscience n'y pèse pas (maison). Les gens d'un Gang, les chevaliers, les prêtres, les voisins et les serfs ne sont pas des salariés et ne tirent rien (maison).
+**Lecture du jeu.** La règle optionnelle `conscience-professionnelle`, allumée par défaut, la tire à l'embauche d'un membre à gages, au recrutement d'une compagnie que mène l'ordinateur, à l'ouverture d'un travail payé à l'interlude, Activité menée ou aide, et pour chaque employé d'une mine ou d'une Entreprise. Ce que change chaque rangée est en donnée, au champ `conscience` de la table. Le tirage est au MJ, puisque la table étoffe un PNJ (`AA 74 l.5`) dont il donne ou non des indices (`AA 74 l.97`) : lui seul voit le dé, la rangée au journal, l'état de l'établissement et la fiche de l'employé ; sans MJ à la table, le dé tombe en silence, et le joueur apprend le caractère à ce qu'il fait (maison). L'avance de la première semaine et le prix d'un travail à l'interlude sont convenus avant le tirage : aucune rangée ne les change (maison). Un combattant la tire une seule fois et la garde quand il change d'employeur (maison). Une compagnie que mène l'ordinateur ne verse pas de gages : son premier membre la mène et ne tire rien, chaque recrue suivante tire la sienne, sauf les créatures sans carrière ni règles de Personnage (maison) ; seuls la paie et la rancune au renvoi y restent sans effet. Un membre détaché d'une autre compagnie du groupe ne tire rien. À l'employé d'un établissement, bâcler vaut ne rien rapporter et n'aider personne : le tire-au-flanc se met au travail sur un ordre de son patron, un Test de Commandement Difficile sur place, qui vaut jusqu'à la clôture de l'interlude ; le distrait et celui qui s'arrête travaillent tant que leur patron est là (maison). Un contremaître tient les mineurs au travail (`Salzenmund 65 l.77`). Une Entreprise ne verse pas de gages : le prix de son niveau les couvre (`ADE3 06 l.24`), et la paie que change une Conscience n'y pèse pas (maison). Les gens d'un Gang, les chevaliers, les prêtres, les voisins et les serfs ne sont pas des salariés et ne tirent rien (maison).
 
-**Hors de cette table.** L'équipage d'un navire suit son propre système de solde et de moral (`MDG 14`).
+**Hors de cette table.** L'équipage d'un navire suit son propre système de solde et de moral (`MDG 71-77`).
 
-**Sources RAW** : `AA 09 l.450-471`, `Salzenmund 65 l.72-77`, `ADE3 06 l.24, l.42`.
+**Sources RAW** : `AA 74 l.186-206`, `Salzenmund 65 l.72-77`, `ADE3 06 l.24, l.42`.
 
 **Voir aussi** : personnel de la mine → [`mine.md`](mine.md#personnel-de-la-mine-staff) ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
 
@@ -1318,7 +1318,7 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 
 **Particularités à effet de prix ou de carte** (`TAV 08 l.15-33`) : racket ou impôts (prix gonflés de 25 % au plus), offres spéciales (boissons et plats à moitié prix), rien à manger, plats de mauvaise qualité, personnel absent (compte comme un personnel réduit), tournoi (mises doublées), tournoi d'Alvatafl (3 CO la partie), chère d'un rang au-dessus ou au-dessous.
 
-**Jeux** (`TAV 24 l.5-61`). La mise ordinaire est de 3 sc au rang Bronze, 2/– au rang Argent, 1 CO au rang Or (`TAV 24 l.7`) ; elle vaut pour tout jeu, et un Personnage peut jouer pour le plaisir. L'égalité à l'Impératrice écarlate appelle une nouvelle mise ou l'abandon (`NADJ 16 l.137`). Les règles de TAV sont abrégées et renvoient à *Nuits agitées & dures journées* pour les règles complètes (`TAV 24 l.9`), que le jeu applique (`NADJ 16 l.13-145`). Un établissement qui voit les jeux d'un mauvais œil fait cesser la partie ou sortir les joueurs.
+**Jeux** (`TAV 24 l.5-61`). La mise ordinaire est de 3 sc au rang Bronze, 2/– au rang Argent, 1 CO au rang Or (`TAV 24 l.7`) ; elle vaut pour tout jeu, et un Personnage peut jouer pour le plaisir. L'égalité à l'Impératrice écarlate appelle une nouvelle mise ou l'abandon (`NADJ 68 l.7`). Les règles de TAV sont abrégées et renvoient à *Nuits agitées & dures journées* pour les règles complètes (`TAV 24 l.9`), que le jeu applique (`NADJ 55 l.3-9, NADJ 56 l.3-10, NADJ 57 l.3-7, NADJ 58 l.3-18, NADJ 59 l.3-13, NADJ 60 l.3-19, NADJ 61 l.3-9, NADJ 62 l.3-9, NADJ 63 l.3-7, NADJ 64 l.3-7, NADJ 65 l.3-9, NADJ 66 l.3-7, NADJ 67 l.3-7, NADJ 68 l.3-9, NADJ 69 l.3-7`). Un établissement qui voit les jeux d'un mauvais œil fait cesser la partie ou sortir les joueurs.
 
 **Spectacle** (`TAV 25 l.5-31`). Une salle publique ne se paie pas ; une salle privée vend des billets. Le rang Bronze n'offre souvent de spectacle que certains soirs, l'Argent et l'Or chaque soir.
 
@@ -1653,7 +1653,7 @@ Chaque boisson a son prix et son Test de Résistance à l'alcool (`TAV 16 l.7-77
 | Menu fin | repas fins au double du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.131-135` |
 | Menu somptueux | le triple du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.137-141` |
 
-**En-cas et faim** (`TAV 16 l.89`) : « could do so for a number of days equal to their Toughness Bonus but have to test for Starvation if they persist beyond this time without proper food ». **Lecture du jeu** : passé ce nombre de journées de suite, un en-cas ne couvre plus la journée ; la faim commence, et son premier Test vient après deux jours sans nourriture (`LDB 18 l.342`, [Faim et Soif](traumatisme.md#13-faim-et-soif)). Un en-cas ne lève pas une faim commencée ; un vrai repas ou une ration remet le compte à zéro.
+**En-cas et faim** (`TAV 16 l.89`) : « could do so for a number of days equal to their Toughness Bonus but have to test for Starvation if they persist beyond this time without proper food ». **Lecture du jeu** : passé ce nombre de journées de suite, un en-cas ne couvre plus la journée ; la faim commence, et son premier Test vient après deux jours sans nourriture (`LDB 18 l.340`, [Faim et Soif](traumatisme.md#13-faim-et-soif)). Un en-cas ne lève pas une faim commencée ; un vrai repas ou une ration remet le compte à zéro.
 
 **Mauvaise qualité** (`TAV 17 l.7-11`). Un Test Facile (+40) de Perception (Odorat ou Goût) ou de Métier (Brasseur ou Cuisinier) la remarque. Un mauvais plat coûte la moitié du prix ; le livre ne baisse pas celui d'une mauvaise boisson. Par consommateur, 1d10 en Test secret : sur 1, il teste la contraction de la Courante galopante.
 
@@ -1666,7 +1666,7 @@ Chaque boisson a son prix et son Test de Résistance à l'alcool (`TAV 16 l.7-77
 
 **Mauvais lit** (`TAV 18 l.33-35`) : la moitié du prix ; par dormeur, 1d10 en Test secret : sur 1, il teste la contraction de la Vérole urticante.
 
-**Écart avec le LDB.** Le LDB ne chiffre pas la puissance d'une boisson (`LDB 09 l.475`) : TAV la donne, et sa Difficulté remplace la valeur maison. La grande chambre vaut deux chambres au LDB (`LDB 66 l.28`), 14/– dans une taverne engendrée.
+**Écart avec le LDB.** Le LDB ne chiffre pas la puissance d'une boisson (`LDB 09 l.473`) : TAV la donne, et sa Difficulté remplace la valeur maison. La grande chambre vaut deux chambres au LDB (`LDB 66 l.28`), 14/– dans une taverne engendrée.
 
 **Valeur maison** : un en-cas fin et un ragoût fin coûtent le double du prix ordinaire, comme les repas du même menu.
 
@@ -2005,7 +2005,7 @@ Aucun ne porte de règle chiffrée : l'événement s'annonce, la suite est à jo
 - **Activités** (LDB 23 p.196/199) — *Artisanat* et *Passer Commande* pour les objets Exotiques
 - **Statut social** (LDB 8) — simplification des achats par Statut
 - **Voyage** (`deplacement.md`) — coûts diligence/barge, frais d'écluse (MSRC Compagnon ch.10)
-- **Fabrication magique** (ADE II 4) — règles de création d'artefacts magiques (hors scope économie commune ; voir ADE II directement)
+- **Fabrication magique** (ADE II 21) — règles de création d'artefacts magiques (hors scope économie commune ; voir ADE II directement)
 
 ---
 
@@ -2016,12 +2016,12 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 | Ref source | Fichier implémentant | Mécanique |
 |---|---|---|
 | `LDB 59 l.25-35` | `src/engine/disponibilite.ts` | Table de Disponibilité RAW (Commune/Limitée/Rare/Exotique × Village/Ville/Cité) ; `rollAvailability`, `fullStock`, `rollStock` ; colonne lue par la Taille du lieu (`colonneDeLaTaille`, table maison `colonneParTaille` de `src/data/disponibilite.json`) |
-| `LDB 59 l.18` | `src/engine/disponibilite.ts` + `src/noyau/merchantFlow.ts` | Règle optionnelle stock sans Test (`fullStock`) ; désactivation Marchandage si `simplifie` |
+| `LDB 59 l.17` | `src/engine/disponibilite.ts` + `src/noyau/merchantFlow.ts` | Règle optionnelle stock sans Test (`fullStock`) ; désactivation Marchandage si `simplifie` |
 | `LDB 60 l.3` | `src/engine/appraisal.ts` | Évaluation : estimation ±10 % Rare/Exotique |
 | `LDB 60 l.3` | `src/engine/bargain.ts` + `src/noyau/merchantFlow.ts` | Test opposé Marchandage : −10 % achat ; soured sur botch (DR net ≥ 6 en défaite) ; gel du Marchandage cette visite |
 | `LDB 60 l.5` | `src/engine/bargain.ts` + `src/noyau/merchantFlow.ts` | Vente base = ½ prix listé ; ¼ sans Marchandage gagné, ½ si gagné, +10 % au Succès Stupéfiant, +10 % avec Négociateur (`resaleRate`, `bargainSellFactor`) |
 | `LDB 60 l.3-62` | `src/engine/qualities/craftEconomy.ts` | Facteur prix (`craftPriceFactor` : ×2/Atout, ÷2/Défaut) ; décalage Disponibilité (`shiftAvailability`) ; delta Enc (`craftEncDelta` : Léger −1, Volumineux +1) ; Atouts minimaux d'une classe de qualité (`atoutsMinimaux`) |
-| `LDB 10 l.336` | `src/noyau/merchantFlow.ts` | Talent Détection d'artefact : Test Intuition, 1 tentative/artefact, révèle aura par DR |
+| `LDB 10 l.334` | `src/noyau/merchantFlow.ts` | Talent Détection d'artefact : Test Intuition, 1 tentative/artefact, révèle aura par DR |
 | `LDB 12 l.94` | `src/noyau/merchantFlow.ts` | Échec d'Évaluation à DR 0 : nouvel essai permis ; à DR négatif, délai maison `marche-evaluation-delai-jours` |
 
 **Fichiers engine** : `src/engine/disponibilite.ts`, `src/engine/bargain.ts`, `src/engine/appraisal.ts`, `src/engine/qualities/craftEconomy.ts`
@@ -2034,9 +2034,9 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 
 ---
 
-## Mercenaires sur mesure — AA 09
+## Mercenaires sur mesure — AA 74
 
-**Source :** AA 09 l.360-370, AA 09 l.375-381, AA 09 l.386-392, AA 09 l.397-399, AA 09 l.404-406, AA 09 l.411-415, AA 09 l.420-422, AA 09 l.427, AA 09 l.431-452, AA 09 l.456, AA 09 l.460-470, AA 09 l.475, AA 09 l.479-499
+**Source :** AA 74 l.97-107, AA 74 l.112-118, AA 74 l.123-129, AA 74 l.134-136, AA 74 l.141-143, AA 74 l.148-152, AA 74 l.157-159, AA 74 l.163, AA 74 l.167-188, AA 74 l.192, AA 74 l.196-206, AA 74 l.210, AA 74 l.214-234
 
 ### Règle
 
@@ -2052,20 +2052,20 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 | 86–95 | Vieux loup de mer |
 | 96–00 | Diamant brut |
 
-(AA 09 l.364-370)
+(AA 74 l.101-107)
 
-- **Vétéran des aventures** : 10 de plus en Initiative ; 5 en CC, Force et Endurance. (AA 09 l.375)
-- **Ses Compétences** : 10 de plus en Calme, Esquive et Corps à corps (Base ou Arme d'hast). (AA 09 l.377)
-- **Il a** *Combat instinctif*, une arme simple ou une lance, un bouclier et une armure de cuir. (AA 09 l.379, AA 09 l.381)
-- **Infirme** : 10 de moins en CC, CT, Initiative, Agilité et Dextérité ; 5 en Force et Endurance ; Mouvement −1. Toutes ses Compétences baissent de 10. (AA 09 l.397, AA 09 l.399)
-- **Esprit ingénieux** : 10 de plus en Initiative et Intelligence ; 5 en Force Mentale et Sociabilité. (AA 09 l.411)
-- **Ses Compétences** : 10 de plus en Intuition, Perception et Savoir (sa région). Il a une arme simple et une armure de mailles. (AA 09 l.413, AA 09 l.415)
-- **Voyou repenti** : 10 de plus en Agilité et Dextérité ; 5 en CC et Sociabilité. (AA 09 l.386)
-- **Ses Compétences** : 10 de plus en Discrétion (Urbaine), Escamotage et Perception. (AA 09 l.388)
-- **Il a** *Criminel* et *Savoir-vivre (Criminels)*, 10 mètres de corde, des crochets et un masque. (AA 09 l.390, AA 09 l.392)
-- **Vieux loup de mer** : 10 de plus en Force, Endurance et Agilité. (AA 09 l.404)
-- **Ses Compétences** : 10 de plus en Natation, Ramer, Résistance à l'alcool et Voile. (AA 09 l.406)
-- **Diamant brut** : 5 de plus partout, sauf en Endurance et en Intelligence. Et 3 Talents aléatoires. (AA 09 l.420, AA 09 l.422)
+- **Vétéran des aventures** : 10 de plus en Initiative ; 5 en CC, Force et Endurance. (AA 74 l.112)
+- **Ses Compétences** : 10 de plus en Calme, Esquive et Corps à corps (Base ou Arme d'hast). (AA 74 l.114)
+- **Il a** *Combat instinctif*, une arme simple ou une lance, un bouclier et une armure de cuir. (AA 74 l.116, AA 74 l.118)
+- **Infirme** : 10 de moins en CC, CT, Initiative, Agilité et Dextérité ; 5 en Force et Endurance ; Mouvement −1. Toutes ses Compétences baissent de 10. (AA 74 l.134, AA 74 l.136)
+- **Esprit ingénieux** : 10 de plus en Initiative et Intelligence ; 5 en Force Mentale et Sociabilité. (AA 74 l.148)
+- **Ses Compétences** : 10 de plus en Intuition, Perception et Savoir (sa région). Il a une arme simple et une armure de mailles. (AA 74 l.150, AA 74 l.152)
+- **Voyou repenti** : 10 de plus en Agilité et Dextérité ; 5 en CC et Sociabilité. (AA 74 l.123)
+- **Ses Compétences** : 10 de plus en Discrétion (Urbaine), Escamotage et Perception. (AA 74 l.125)
+- **Il a** *Criminel* et *Savoir-vivre (Criminels)*, 10 mètres de corde, des crochets et un masque. (AA 74 l.127, AA 74 l.129)
+- **Vieux loup de mer** : 10 de plus en Force, Endurance et Agilité. (AA 74 l.141)
+- **Ses Compétences** : 10 de plus en Natation, Ramer, Résistance à l'alcool et Voile. (AA 74 l.143)
+- **Diamant brut** : 5 de plus partout, sauf en Endurance et en Intelligence. Et 3 Talents aléatoires. (AA 74 l.157, AA 74 l.159)
 
 #### Un mercenaire à part › Au travail
 
@@ -2083,7 +2083,7 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 | 90–95 | Quitte son poste à la première distraction |
 | 96–00 | S'arrête dès que tu tournes le dos |
 
-(AA 09 l.460-470)
+(AA 74 l.196-206)
 
 #### Un mercenaire à part › Son allure
 
@@ -2112,9 +2112,9 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 | 95–99 | A une grosse excroissance au visage |
 | 00 | Ressemble à quelqu'un que vous connaissez |
 
-(AA 09 l.431-452)
+(AA 74 l.167-188)
 
-**†** : il subit les pénalités de cette amputation. (AA 09 l.427)
+**†** : il subit les pénalités de cette amputation. (AA 74 l.163)
 
 #### Un mercenaire à part › Son caractère
 
@@ -2142,124 +2142,124 @@ Couverture confirmée des refs `LDB XX l.YY` dans le code :
 | 93–96 | Est insolent, et ne supporte aucune moquerie |
 | 97–00 | Reste de marbre devant le danger |
 
-(AA 09 l.479-499)
+(AA 74 l.214-234)
 
 ### Preuves
 
-> « Les mercenaires sont différents les uns des autres en termes de capacités. Faites un jet dans le tableau des variantes pour savoir si le mercenaire possède des bonus ou des pénalités qui modifient son profil de base. Les mercenaires n'ont pas forcément l'air d'être particulièrement compétents ou incompétents pour leur employeur au premier abord, mais le MJ peut donner des indices appropriés si les Personnages font passer des « entretiens d'embauche » à leurs mercenaires. » — AA 09 l.360
+> « Les mercenaires sont différents les uns des autres en termes de capacités. Faites un jet dans le tableau des variantes pour savoir si le mercenaire possède des bonus ou des pénalités qui modifient son profil de base. Les mercenaires n'ont pas forcément l'air d'être particulièrement compétents ou incompétents pour leur employeur au premier abord, mais le MJ peut donner des indices appropriés si les Personnages font passer des « entretiens d'embauche » à leurs mercenaires. » — AA 74 l.97
 
-| Résultat du d100 | Variante | AA 09 l.362 |
+| Résultat du d100 | Variante | AA 74 l.99 |
 |---|---|---|
-| 01-25 | Le mercenaire a les performances attendues, n'appliquez pas de variante. | AA 09 l.364 |
-| 26-40 | Le mercenaire a de l'expérience dans le domaine de l'aventure et sait se débrouiller seul. Appliquez la variante ; Vétéran des aventures. | AA 09 l.365 |
-| 41-55 | Malheureusement, le mercenaire est infirme, faible ou a des capacités plus mauvaises que la moyenne pour toute autre raison, ; et il le cache à tout employeur potentiel. Appliquez la variante Infirme. | AA 09 l.366 |
-| 56-69 | Le mercenaire est inhabituellement intelligent. Appliquez la variante Esprit ingénieux. | AA 09 l.367 |
-| 70-85 | Le mercenaire a un passé criminel. Appliquez la variante Voyou repenti. | AA 09 l.368 |
-| 86-95 | Le mercenaire a passé beaucoup de temps en mer. Appliquez la variante Vieux loup de mer. | AA 09 l.369 |
-| 96-00 | Le mercenaire a peu d'expérience, mais beaucoup de potentiel. Appliquez la variante Diamant brut. | AA 09 l.370 |
+| 01-25 | Le mercenaire a les performances attendues, n'appliquez pas de variante. | AA 74 l.101 |
+| 26-40 | Le mercenaire a de l'expérience dans le domaine de l'aventure et sait se débrouiller seul. Appliquez la variante ; Vétéran des aventures. | AA 74 l.102 |
+| 41-55 | Malheureusement, le mercenaire est infirme, faible ou a des capacités plus mauvaises que la moyenne pour toute autre raison, ; et il le cache à tout employeur potentiel. Appliquez la variante Infirme. | AA 74 l.103 |
+| 56-69 | Le mercenaire est inhabituellement intelligent. Appliquez la variante Esprit ingénieux. | AA 74 l.104 |
+| 70-85 | Le mercenaire a un passé criminel. Appliquez la variante Voyou repenti. | AA 74 l.105 |
+| 86-95 | Le mercenaire a passé beaucoup de temps en mer. Appliquez la variante Vieux loup de mer. | AA 74 l.106 |
+| 96-00 | Le mercenaire a peu d'expérience, mais beaucoup de potentiel. Appliquez la variante Diamant brut. | AA 74 l.107 |
 
-| – | +5 | – | +5 | +5 | +10 | – | – | – | – | – | – |  | AA 09 l.375 |
+| – | +5 | – | +5 | +5 | +10 | – | – | – | – | – | – |  | AA 74 l.112 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Compétences :** Calme +10, Corps à Corps (Arme d'hast ou Base) +10, Esquive +10 » — AA 09 l.377
+> « **Compétences :** Calme +10, Corps à Corps (Arme d'hast ou Base) +10, Esquive +10 » — AA 74 l.114
 
-> « **Talents :** Combat instinctif » — AA 09 l.379
+> « **Talents :** Combat instinctif » — AA 74 l.116
 
-> « **Possessions :** arme simple ou lance, armure de cuir, bouclier » — AA 09 l.381
+> « **Possessions :** arme simple ou lance, armure de cuir, bouclier » — AA 74 l.118
 
-| – | +5 | – | – | – | – | +10 | +10 | – | – | +5 | – |  | AA 09 l.386 |
+| – | +5 | – | – | – | – | +10 | +10 | – | – | +5 | – |  | AA 74 l.123 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Compétences :** Discrétion (Urbaine) +10, Escamotage +10, Perception +10 » — AA 09 l.388
+> « **Compétences :** Discrétion (Urbaine) +10, Escamotage +10, Perception +10 » — AA 74 l.125
 
-> « **Talents :** Criminel, Savoir-vivre (Criminels) » — AA 09 l.390
+> « **Talents :** Criminel, Savoir-vivre (Criminels) » — AA 74 l.127
 
-> « **Possessions :** 10 mètres de corde, jeu de crochets à serrure, masque » — AA 09 l.392
+> « **Possessions :** 10 mètres de corde, jeu de crochets à serrure, masque » — AA 74 l.129
 
-| –1 | –10 | –10 | –5 | –5 | –10 | –10 | –10 | – | – | – | – |  | AA 09 l.397 |
+| –1 | –10 | –10 | –5 | –5 | –10 | –10 | –10 | – | – | – | – |  | AA 74 l.134 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Compétences :** réduisez toutes les Compétences de 10 » — AA 09 l.399
+> « **Compétences :** réduisez toutes les Compétences de 10 » — AA 74 l.136
 
-| – | – | – | +10 | +10 | – | +10 | – | – | – | – | – | AA 09 l.404 |
+| – | – | – | +10 | +10 | – | +10 | – | – | – | – | – | AA 74 l.141 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Compétences :** Natation +10, Ramer +10, Résistance à l'alcool +10, Voile +10 » — AA 09 l.406
+> « **Compétences :** Natation +10, Ramer +10, Résistance à l'alcool +10, Voile +10 » — AA 74 l.143
 
-| – | – | – | – | – | +10 | – | – | +10 | +5 | +5 | – | AA 09 l.411 |
+| – | – | – | – | – | +10 | – | – | +10 | +5 | +5 | – | AA 74 l.148 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Compétences :** Intuition +10, Perception +10, Savoir (Région) +10 » — AA 09 l.413
+> « **Compétences :** Intuition +10, Perception +10, Savoir (Région) +10 » — AA 74 l.150
 
-> « **Possessions :** arme simple, armure de mailles » — AA 09 l.415
+> « **Possessions :** arme simple, armure de mailles » — AA 74 l.152
 
-| – | +5 | +5 | +5 | – | +5 | +5 | +5 | – | +5 | +5 | – | AA 09 l.420 |
+| – | +5 | +5 | +5 | – | +5 | +5 | +5 | – | +5 | +5 | – | AA 74 l.157 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 
-> « **Talents :** générez 3 Talents de départ aléatoires supplémentaires comme pour un nouveau Personnage. » — AA 09 l.422
+> « **Talents :** générez 3 Talents de départ aléatoires supplémentaires comme pour un nouveau Personnage. » — AA 74 l.159
 
-> « Les mercenaires ont tendance à avoir un peu roulé leur bosse et à avoir connu certaines épreuves dans leur vie. Faites un jet dans le tableau Particularités physiques pour savoir quelles marques cette existence a laissées sur le mercenaire. Le cas échéant, les mercenaires subissent les pénalités dues à une amputation décrites en page 180 de **WFJDR**. » — AA 09 l.427
+> « Les mercenaires ont tendance à avoir un peu roulé leur bosse et à avoir connu certaines épreuves dans leur vie. Faites un jet dans le tableau Particularités physiques pour savoir quelles marques cette existence a laissées sur le mercenaire. Le cas échéant, les mercenaires subissent les pénalités dues à une amputation décrites en page 180 de **WFJDR**. » — AA 74 l.163
 
-| 01-06 | Le mercenaire a une apparence tout à fait ordinaire. | AA 09 l.431 |
+| 01-06 | Le mercenaire a une apparence tout à fait ordinaire. | AA 74 l.167 |
 |---|---|---|
-| 07-08 | A perdu une main et porte un crochet (voir page 308 de ; WFJDR). | AA 09 l.432 |
-| 09-10 | A perdu la partie inférieure de l'une de ses jambes et porte ; une fausse jambe (voir page 308 de WFJDR). | AA 09 l.433 |
-| 11-12 | A perdu un œil. | AA 09 l.434 |
-| 13 | Le mercenaire est lentement en train de développer une ; mutation. Le changement est subtil et progressif, mais ; dans 1d10 mois, il se sera tout à fait manifesté. | AA 09 l.435 |
-| 14-19 | Très petit, trapu et poilu. Parfois pris pour un nain. | AA 09 l.436 |
-| 20-25 | Plutôt grand, élancé et possédant une mystérieuse prestance ; aristocratique. Parfois pris pour un elfe. | AA 09 l.437 |
-| 26-29 | Bave beaucoup et a du mal à parler pendant longtemps ; sans postillonner sur tous ceux qui se trouvent à proximité. | AA 09 l.438 |
-| 30-32 | Timbre de voix aigu et agaçant. | AA 09 l.439 |
-| 33-38 | Très beau physiquement. | AA 09 l.440 |
-| 39-44 | Sourit d'un air mauvais et ricane constamment. Lui dire de ; garder son sérieux ne fait qu'empirer les choses. | AA 09 l.441 |
-| 45-55 | Il est évident à sa peau que cette personne a ; survécu à une vérole. | AA 09 l.442 |
-| 56-60 | Puanteur corporelle terrible qui semble défier toute ; tentative pour la masquer ou l'éliminer. | AA 09 l.443 |
-| 61-65 | Grand et imposant, même si sa taille apparente n'implique ; pas nécessairement qu'il est réellement fort et résistant. | AA 09 l.444 |
-| 66-70 | A perdu plus de la moitié de ses dents et celles qui restent ; sont plutôt décolorées et fragiles. | AA 09 l.445 |
-| 71-75 | A toujours une expression et un timbre de voix furieux ; quelle que soit son humeur réelle. | AA 09 l.446 |
-| 76-79 | Semble jeune alors qu'il est vieux ou vieux ; alors qu'il est jeune. | AA 09 l.447 |
-| 80-83 | Porte un tatouage de sceau magique sur le bras. Refuse de ; dire comment ou pourquoi il l'a reçu. | AA 09 l.448 |
-| 84-89 | Magnifique moustache, grosse barbe broussailleuse ou ; coupe de cheveux complexe et colorée. | AA 09 l.449 |
-| 90-94 | Porte beaucoup de bijoux en toc. | AA 09 l.450 |
-| 95-99 | Grosse excroissance brune sur le nez ou la joue. | AA 09 l.451 |
-| 00 | Ressemble énormément à quelqu'un que les Personnages ; connaissent. | AA 09 l.452 |
+| 07-08 | A perdu une main et porte un crochet (voir page 308 de ; WFJDR). | AA 74 l.168 |
+| 09-10 | A perdu la partie inférieure de l'une de ses jambes et porte ; une fausse jambe (voir page 308 de WFJDR). | AA 74 l.169 |
+| 11-12 | A perdu un œil. | AA 74 l.170 |
+| 13 | Le mercenaire est lentement en train de développer une ; mutation. Le changement est subtil et progressif, mais ; dans 1d10 mois, il se sera tout à fait manifesté. | AA 74 l.171 |
+| 14-19 | Très petit, trapu et poilu. Parfois pris pour un nain. | AA 74 l.172 |
+| 20-25 | Plutôt grand, élancé et possédant une mystérieuse prestance ; aristocratique. Parfois pris pour un elfe. | AA 74 l.173 |
+| 26-29 | Bave beaucoup et a du mal à parler pendant longtemps ; sans postillonner sur tous ceux qui se trouvent à proximité. | AA 74 l.174 |
+| 30-32 | Timbre de voix aigu et agaçant. | AA 74 l.175 |
+| 33-38 | Très beau physiquement. | AA 74 l.176 |
+| 39-44 | Sourit d'un air mauvais et ricane constamment. Lui dire de ; garder son sérieux ne fait qu'empirer les choses. | AA 74 l.177 |
+| 45-55 | Il est évident à sa peau que cette personne a ; survécu à une vérole. | AA 74 l.178 |
+| 56-60 | Puanteur corporelle terrible qui semble défier toute ; tentative pour la masquer ou l'éliminer. | AA 74 l.179 |
+| 61-65 | Grand et imposant, même si sa taille apparente n'implique ; pas nécessairement qu'il est réellement fort et résistant. | AA 74 l.180 |
+| 66-70 | A perdu plus de la moitié de ses dents et celles qui restent ; sont plutôt décolorées et fragiles. | AA 74 l.181 |
+| 71-75 | A toujours une expression et un timbre de voix furieux ; quelle que soit son humeur réelle. | AA 74 l.182 |
+| 76-79 | Semble jeune alors qu'il est vieux ou vieux ; alors qu'il est jeune. | AA 74 l.183 |
+| 80-83 | Porte un tatouage de sceau magique sur le bras. Refuse de ; dire comment ou pourquoi il l'a reçu. | AA 74 l.184 |
+| 84-89 | Magnifique moustache, grosse barbe broussailleuse ou ; coupe de cheveux complexe et colorée. | AA 74 l.185 |
+| 90-94 | Porte beaucoup de bijoux en toc. | AA 74 l.186 |
+| 95-99 | Grosse excroissance brune sur le nez ou la joue. | AA 74 l.187 |
+| 00 | Ressemble énormément à quelqu'un que les Personnages ; connaissent. | AA 74 l.188 |
 
-> « La plupart des mercenaires se montrent raisonnables dans leur travail car ils savent que pour obtenir des contrats, ils doivent entretenir une réputation de travailleur fiable et rester en bons termes avec leurs employeurs. Cela dit, quand il passe un accord avec un mercenaire, l'employeur prend le risque de devoir supporter quelques réserves et pratiques douteuses. Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 09 l.456
+> « La plupart des mercenaires se montrent raisonnables dans leur travail car ils savent que pour obtenir des contrats, ils doivent entretenir une réputation de travailleur fiable et rester en bons termes avec leurs employeurs. Cela dit, quand il passe un accord avec un mercenaire, l'employeur prend le risque de devoir supporter quelques réserves et pratiques douteuses. Faites un jet dans le tableau Conscience professionnelle pour voir comment le mercenaire aborde son métier. » — AA 74 l.192
 
-| 01-25 | Le mercenaire donne une journée de travail honnête en ; échange d'une paie journalière honnête. | AA 09 l.460 |
+| 01-25 | Le mercenaire donne une journée de travail honnête en ; échange d'une paie journalière honnête. | AA 74 l.196 |
 |---|---|---|
-| 26-30 | Ne travaille que dans sa région locale et ne ; veut voyager nulle part. | AA 09 l.461 |
-| 31-36 | Si l'employeur indique ou suggère que le travail va se ; prolonger sur une longue période, mais cesse ensuite ; de faire appel au mercenaire, ce dernier lui en veut ; énormément et s'efforce de ternir sa réputation. | AA 09 l.462 |
-| 37-40 | Ambitieux et diligent. S'acquitte toujours bien de sa ; tâche et cherche des occasions d'accomplir des tâches ; supplémentaires et d'acquérir de l'expérience. | AA 09 l.463 |
-| 41-55 | N'aime pas que l'employeur lui demande de travailler les ; Marktags et les Festags. Exige d'être payé le double s'il ; doit être en service ces jours-là. | AA 09 l.464 |
-| 56-60 | Le mercenaire est un escroc qui exige d'être payé d'avance. ; Que les Personnages cèdent ou non, il ne sera pas là quand il ; aura réellement du travail à faire. | AA 09 l.465 |
-| 61-72 | Le mercenaire est quelque peu imbu de sa personne ; et demande 10 % de plus que le prix habituel ; pour ce type d'employé. | AA 09 l.466 |
-| 73-85 | Le mercenaire a pour philosophie d'en faire le ; moins possible. L'employeur doit réussir un Test de ; Commandement Difficile (–20) quand il lui donne des ; instructions, sinon l'employé bâcle tout ce qu'il peut. | AA 09 l.467 |
-| 86-89 | Horrible bureaucrate et extrêmement tatillon sur les ; procédures. Veut que tout soit couché par écrit avant ; d'accepter un travail, même s'il ne sait pas lire. | AA 09 l.468 |
-| 90-95 | A le sentiment que même si le travail est important, il ; passe après les expériences intéressantes et peut très bien ; abandonner son poste s'il est exposé à une distraction ; suffisante. | AA 09 l.469 |
-| 96-00 | Dès que l'employeur a le dos tourné, ce mercenaire arrête ; de travailler. | AA 09 l.470 |
+| 26-30 | Ne travaille que dans sa région locale et ne ; veut voyager nulle part. | AA 74 l.197 |
+| 31-36 | Si l'employeur indique ou suggère que le travail va se ; prolonger sur une longue période, mais cesse ensuite ; de faire appel au mercenaire, ce dernier lui en veut ; énormément et s'efforce de ternir sa réputation. | AA 74 l.198 |
+| 37-40 | Ambitieux et diligent. S'acquitte toujours bien de sa ; tâche et cherche des occasions d'accomplir des tâches ; supplémentaires et d'acquérir de l'expérience. | AA 74 l.199 |
+| 41-55 | N'aime pas que l'employeur lui demande de travailler les ; Marktags et les Festags. Exige d'être payé le double s'il ; doit être en service ces jours-là. | AA 74 l.200 |
+| 56-60 | Le mercenaire est un escroc qui exige d'être payé d'avance. ; Que les Personnages cèdent ou non, il ne sera pas là quand il ; aura réellement du travail à faire. | AA 74 l.201 |
+| 61-72 | Le mercenaire est quelque peu imbu de sa personne ; et demande 10 % de plus que le prix habituel ; pour ce type d'employé. | AA 74 l.202 |
+| 73-85 | Le mercenaire a pour philosophie d'en faire le ; moins possible. L'employeur doit réussir un Test de ; Commandement Difficile (–20) quand il lui donne des ; instructions, sinon l'employé bâcle tout ce qu'il peut. | AA 74 l.203 |
+| 86-89 | Horrible bureaucrate et extrêmement tatillon sur les ; procédures. Veut que tout soit couché par écrit avant ; d'accepter un travail, même s'il ne sait pas lire. | AA 74 l.204 |
+| 90-95 | A le sentiment que même si le travail est important, il ; passe après les expériences intéressantes et peut très bien ; abandonner son poste s'il est exposé à une distraction ; suffisante. | AA 74 l.205 |
+| 96-00 | Dès que l'employeur a le dos tourné, ce mercenaire arrête ; de travailler. | AA 74 l.206 |
 
-> « Les mercenaires peuvent se révéler un peu excentriques et difficiles à vivre, même si certains sont sociables et font d'excellents compagnons de voyage. Faites un jet dans le tableau Traits de personnalité pour déterminer le caractère du mercenaire. » — AA 09 l.475
+> « Les mercenaires peuvent se révéler un peu excentriques et difficiles à vivre, même si certains sont sociables et font d'excellents compagnons de voyage. Faites un jet dans le tableau Traits de personnalité pour déterminer le caractère du mercenaire. » — AA 74 l.210
 
-| 01-05 | Le mercenaire n'a pas d'habitude étrange et est doté d'une personnalité équilibrée. | AA 09 l.479 |
+| 01-05 | Le mercenaire n'a pas d'habitude étrange et est doté d'une personnalité équilibrée. | AA 74 l.214 |
 |---|---|---|
-| 06-10 | Cherche constamment à être considéré en s'attribuant le mérite de toutes les actions réussies et en accusant les autres de ses échecs. | AA 09 l.480 |
-| 11-14 | Enjoué et animé lors de la première rencontre, mais devient morose et critique par la suite. | AA 09 l.481 |
-| 15-19 | Commet compulsivement de petits vols. S'il est accusé d'un délit, il affirme immédiatement que le halfling le plus proche est coupable. | AA 09 l.482 |
-| 20-24 | Croyances religieuses pieuses. Obéit aux commandements de sa divinité favorite avec davantage de diligence moralisatrice qu'un ; grand prêtre. Ne restera pas au service de quelqu'un dont les valeurs ne correspondent pas à celles de sa religion. | AA 09 l.483 |
-| 25-28 | Se tient toujours trop près des autres et les touche sans leur demander leur avis. | AA 09 l.484 |
-| 29-32 | Parle constamment, constamment de middenball. Devinez avec qui les Percuteurs de la Porte Sud ont signé pour la prochaine ; saison ? Vous vous rendez compte, Wolfgardt Hoffstedder ! Vous savez ce que ça va changer pour leurs célèbres quatre premières ; formations offensives ? Elles vont vraiment devenir inarrêtables ! Le coach des Ingénieurs va passer des nuits blanches à essayer de ; trouver comment contrer ça ! Middenball, middenball, middenball ! | AA 09 l.485 |
-| 33-36 | Obsédé par l'histoire de la guerre. Lit tout ce qu'il trouve sur les conflits, les généraux et les champs de bataille chaque fois qu'il ; en a l'occasion. Connaît le nom de 16 modèles de hallebarde différents. Se prend pour un stratège de génie, mais se révèle à peu ; près aussi stratégique qu'une brique jetée d'une fenêtre. | AA 09 l.486 |
-| 37-40 | Très attaché à sa famille. Ses enfants lui manquent. Il passe les moments calmes à contempler avec mélancolie le portrait de son ; conjoint niché dans son médaillon en argent. | AA 09 l.487 |
-| 41-45 | Souffre d'une Corruption mentale (voir page 185 de WFJDR). | AA 09 l.488 |
-| 46-50 | Pingre. Ne se préoccupe pas tellement de l'importance de son salaire, mais ne supporte pas de dépenser l'argent qu'il gagne. | AA 09 l.489 |
-| 51-55 | Très fiable sauf s'il subit un État Brisé pour quelque raison que ce soit. Il gère ce traumatisme en tombant dans une addiction à ; la mystracine qui était jusque-là sous contrôle. | AA 09 l.490 |
-| 56-60 | Plutôt prétentieux sur le plan intellectuel. Cite Leonardo da Miragliano et Jacopo Tarradasch toutes les dix phrases. Suggère de ; partir à l'aventure dans des pays étrangers pas parce qu'il pense que ce sera lucratif, mais parce qu'il a beaucoup entendu parler de ; la délicieuse et authentique gastronomie locale. | AA 09 l.491 |
-| 61-65 | Clame bruyamment son avis sur un problème social en vogue au sujet duquel son opinion est passionnée. | AA 09 l.492 |
-| 66-71 | Transporte avec lui un luth bon marché qui sonne constamment désaccordé. Le sort pour pousser la chansonnette à la moindre occasion. | AA 09 l.493 |
-| 72-75 | Mythomane terrifié à l'idée d'admettre qu'il a fait quoi que ce soit de mal et qui méprise tout le monde. | AA 09 l.494 |
-| 76-79 | Incapable d'occuper un poste de commandement, mais fournit constamment des conseils inutiles à ceux qui occupent ces postes. | AA 09 l.495 |
-| 80-86 | Enthousiaste et créatif avec beaucoup d'idées. Ces idées ne sont pas toutes constructives, mais certaines en valent la peine et il est ; satisfait si ses camarades les adoptent, sans pour autant désirer de louanges ou de récompense. | AA 09 l.496 |
-| 87-92 | Mécréant et fier de l'être. Ne respecte pas les croyances spirituelles des autres et fait pleuvoir un dédain cynique sur toute conversation ; parlant de principes ou de valeurs. | AA 09 l.497 |
-| 93-96 | Insolent et se moque de tous ceux qui l'entourent. Pense que les gens qui sont offensés devraient arrêter de pleurnicher pour rien. ; Cependant, il est lui-même très susceptible et trouve intolérables les taquineries même les plus gentilles envers lui. | AA 09 l.498 |
-| 97-00 | Imperturbable face au danger et aux épreuves. A déjà tout vu et son regard infiniment blasé le prouve. | AA 09 l.499 |
+| 06-10 | Cherche constamment à être considéré en s'attribuant le mérite de toutes les actions réussies et en accusant les autres de ses échecs. | AA 74 l.215 |
+| 11-14 | Enjoué et animé lors de la première rencontre, mais devient morose et critique par la suite. | AA 74 l.216 |
+| 15-19 | Commet compulsivement de petits vols. S'il est accusé d'un délit, il affirme immédiatement que le halfling le plus proche est coupable. | AA 74 l.217 |
+| 20-24 | Croyances religieuses pieuses. Obéit aux commandements de sa divinité favorite avec davantage de diligence moralisatrice qu'un ; grand prêtre. Ne restera pas au service de quelqu'un dont les valeurs ne correspondent pas à celles de sa religion. | AA 74 l.218 |
+| 25-28 | Se tient toujours trop près des autres et les touche sans leur demander leur avis. | AA 74 l.219 |
+| 29-32 | Parle constamment, constamment de middenball. Devinez avec qui les Percuteurs de la Porte Sud ont signé pour la prochaine ; saison ? Vous vous rendez compte, Wolfgardt Hoffstedder ! Vous savez ce que ça va changer pour leurs célèbres quatre premières ; formations offensives ? Elles vont vraiment devenir inarrêtables ! Le coach des Ingénieurs va passer des nuits blanches à essayer de ; trouver comment contrer ça ! Middenball, middenball, middenball ! | AA 74 l.220 |
+| 33-36 | Obsédé par l'histoire de la guerre. Lit tout ce qu'il trouve sur les conflits, les généraux et les champs de bataille chaque fois qu'il ; en a l'occasion. Connaît le nom de 16 modèles de hallebarde différents. Se prend pour un stratège de génie, mais se révèle à peu ; près aussi stratégique qu'une brique jetée d'une fenêtre. | AA 74 l.221 |
+| 37-40 | Très attaché à sa famille. Ses enfants lui manquent. Il passe les moments calmes à contempler avec mélancolie le portrait de son ; conjoint niché dans son médaillon en argent. | AA 74 l.222 |
+| 41-45 | Souffre d'une Corruption mentale (voir page 185 de WFJDR). | AA 74 l.223 |
+| 46-50 | Pingre. Ne se préoccupe pas tellement de l'importance de son salaire, mais ne supporte pas de dépenser l'argent qu'il gagne. | AA 74 l.224 |
+| 51-55 | Très fiable sauf s'il subit un État Brisé pour quelque raison que ce soit. Il gère ce traumatisme en tombant dans une addiction à ; la mystracine qui était jusque-là sous contrôle. | AA 74 l.225 |
+| 56-60 | Plutôt prétentieux sur le plan intellectuel. Cite Leonardo da Miragliano et Jacopo Tarradasch toutes les dix phrases. Suggère de ; partir à l'aventure dans des pays étrangers pas parce qu'il pense que ce sera lucratif, mais parce qu'il a beaucoup entendu parler de ; la délicieuse et authentique gastronomie locale. | AA 74 l.226 |
+| 61-65 | Clame bruyamment son avis sur un problème social en vogue au sujet duquel son opinion est passionnée. | AA 74 l.227 |
+| 66-71 | Transporte avec lui un luth bon marché qui sonne constamment désaccordé. Le sort pour pousser la chansonnette à la moindre occasion. | AA 74 l.228 |
+| 72-75 | Mythomane terrifié à l'idée d'admettre qu'il a fait quoi que ce soit de mal et qui méprise tout le monde. | AA 74 l.229 |
+| 76-79 | Incapable d'occuper un poste de commandement, mais fournit constamment des conseils inutiles à ceux qui occupent ces postes. | AA 74 l.230 |
+| 80-86 | Enthousiaste et créatif avec beaucoup d'idées. Ces idées ne sont pas toutes constructives, mais certaines en valent la peine et il est ; satisfait si ses camarades les adoptent, sans pour autant désirer de louanges ou de récompense. | AA 74 l.231 |
+| 87-92 | Mécréant et fier de l'être. Ne respecte pas les croyances spirituelles des autres et fait pleuvoir un dédain cynique sur toute conversation ; parlant de principes ou de valeurs. | AA 74 l.232 |
+| 93-96 | Insolent et se moque de tous ceux qui l'entourent. Pense que les gens qui sont offensés devraient arrêter de pleurnicher pour rien. ; Cependant, il est lui-même très susceptible et trouve intolérables les taquineries même les plus gentilles envers lui. | AA 74 l.233 |
+| 97-00 | Imperturbable face au danger et aux épreuves. A déjà tout vu et son regard infiniment blasé le prouve. | AA 74 l.234 |

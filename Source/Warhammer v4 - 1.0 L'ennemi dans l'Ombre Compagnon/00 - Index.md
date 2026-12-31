@@ -1,18 +1,147 @@
-# Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon - Index
+# Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon — Index
 
-- [INTRODUCTION](<01 - INTRODUCTION.md>) — p. 4-6
-- [Commentaires des invités](<02 - Commentaires des invites.md>) — p. 7
-- [CHAPITRE 1 : « Easter eggs »](<03 - CHAPITRE 1 - Easter eggs.md>) — p. 8
-- [Noms](<04 - Noms.md>) — p. 9
-- [CHAPITRE 2 : L’Empire](<05 - CHAPITRE 2 - L'Empire.md>) — p. 10-20
-- [Chapitre 3 : Les routes et grandes routes](<06 - Chapitre 3 - Les routes et grandes routes.md>) — p. 20-22
-- [Chapitre 4 : Montures et véhicules](<07 - Chapitre 4 - Montures et vehicules.md>) — p. 23-31
-- [CHAPITRE 5 : Voyager](<08 - CHAPITRE 5 - Voyager.md>) — p. 32-38
-- [Rencontres](<09 - Rencontres.md>) — p. 39-40
-- [CHAPITRE 6 : Patrouilleurs routiers](<10 - CHAPITRE 6 - Patrouilleurs routiers.md>) — p. 40-43
-- [CHAPITRE 7 : Toutes les routes mènent à Bögenhafen](<11 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md>) — p. 44-64
-- [CHAPITRE 8 : Les mutants dans l’Empire](<12 - CHAPITRE 8 - Les mutants dans l'Empire.md>) — p. 65-72
-- [CHAPITRE 9 : La Main pourpre : Guide du Meneur](<13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md>) — p. 73-86
-- [CHAPITRE 10 : Sur la route](<14 - CHAPITRE 10 - Sur la route.md>) — p. 87-90
-- [CHAPITRE 11 : L’Affaire du joyau caché : Un mélodrame à l’intrigue complexe](<15 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md>) — p. 91-101
-- [CHAPITRE 12 : LE CARNAVAL DU PANDÉMONIUM](<16 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM.md>) — p. 102-129
+- [001 - Couverture](<001 - Couverture.md>) — p.1
+- [002 - SOMMAIRE](<002 - SOMMAIRE.md>) — p.2-3
+- [003 - INTRODUCTION](<003 - INTRODUCTION.md>) — p.4-6
+- [004 - Commentaires des invites](<004 - Commentaires des invites.md>) — p.7
+- [005 - CHAPITRE 1 - Easter eggs](<005 - CHAPITRE 1 - Easter eggs.md>) — p.8
+- [006 - Noms](<006 - Noms.md>) — p.8
+- [007 - Organisations et lieux](<007 - Organisations et lieux.md>) — p.9
+- [008 - L'intrigue](<008 - L'intrigue.md>) — p.9
+- [009 - CHAPITRE 2 - L'Empire](<009 - CHAPITRE 2 - L'Empire.md>) — p.9-10
+- [010 - Le Royaume de Sigmar](<010 - Le Royaume de Sigmar.md>) — p.10
+- [011 - Les Provinces Electrices](<011 - Les Provinces Electrices.md>) — p.10-11
+- [012 - Les Provinces](<012 - Les Provinces.md>) — p.11
+- [013 - Les Domaines](<013 - Les Domaines.md>) — p.12
+- [014 - Fiefs](<014 - Fiefs.md>) — p.12
+- [015 - Villes](<015 - Villes.md>) — p.12
+- [016 - Seigneurs et Freistadts](<016 - Seigneurs et Freistadts.md>) — p.13
+- [017 - L'arriere-pays](<017 - L'arriere-pays.md>) — p.13
+- [018 - Gouverner l'Empire](<018 - Gouverner l'Empire.md>) — p.13
+- [019 - L'Empereur](<019 - L'Empereur.md>) — p.13
+- [020 - Le Conseil d'Etat](<020 - Le Conseil d'Etat.md>) — p.13-14
+- [021 - Plenipotentiaires imperiaux](<021 - Plenipotentiaires imperiaux.md>) — p.14
+- [022 - Les Electeurs](<022 - Les Electeurs.md>) — p.14
+- [023 - Les Electeurs actuels](<023 - Les Electeurs actuels.md>) — p.14-15
+- [024 - Les guildes](<024 - Les guildes.md>) — p.15
+- [025 - Types de guildes](<025 - Types de guildes.md>) — p.15-16
+- [026 - Structure des guildes](<026 - Structure des guildes.md>) — p.16-17
+- [027 - Impots et recettes](<027 - Impots et recettes.md>) — p.17
+- [028 - La Loi dans l'Empire](<028 - La Loi dans l'Empire.md>) — p.17-18
+- [029 - Population](<029 - Population.md>) — p.18
+- [030 - Les Maisons nobles](<030 - Les Maisons nobles.md>) — p.18-19
+- [031 - CHAPITRE 3 - CHEMINS ET GRANDES ROUTES DE L'EMPIRE](<031 - CHAPITRE 3 - CHEMINS ET GRANDES ROUTES DE L'EMPIRE.md>) — p.20
+- [032 - Chapitre 3 - Les routes et grandes routes](<032 - Chapitre 3 - Les routes et grandes routes.md>) — p.20
+- [033 - Routes principales](<033 - Routes principales.md>) — p.20
+- [034 - Routes secondaires](<034 - Routes secondaires.md>) — p.20
+- [035 - Les relais de diligences](<035 - Les relais de diligences.md>) — p.20-21
+- [036 - Les Diligences des Quatre Saisons](<036 - Les Diligences des Quatre Saisons.md>) — p.21
+- [037 - Les Diligences de la Tour du Roc](<037 - Les Diligences de la Tour du Roc.md>) — p.21
+- [038 - Les Lignes Rochet](<038 - Les Lignes Rochet.md>) — p.21
+- [039 - Auberges relais](<039 - Auberges relais.md>) — p.21-22
+- [040 - Chapitre 4 - Montures et vehicules](<040 - Chapitre 4 - Montures et vehicules.md>) — p.23
+- [041 - Animaux de trait et montures](<041 - Animaux de trait et montures.md>) — p.23-26
+- [042 - Conduire et chevaucher](<042 - Conduire et chevaucher.md>) — p.26
+- [043 - Vitesse de voyage](<043 - Vitesse de voyage.md>) — p.26-27
+- [044 - Vehicules routiers dans l'Empire](<044 - Vehicules routiers dans l'Empire.md>) — p.27-29
+- [045 - Combat monte](<045 - Combat monte.md>) — p.29
+- [046 - Localisations des coups](<046 - Localisations des coups.md>) — p.29-30
+- [047 - Attaques sur les vehicules](<047 - Attaques sur les vehicules.md>) — p.30-31
+- [048 - CHAPITRE 5 - Voyager](<048 - CHAPITRE 5 - Voyager.md>) — p.31-32
+- [049 - Destinations et directions](<049 - Destinations et directions.md>) — p.32
+- [050 - Etapes du voyage](<050 - Etapes du voyage.md>) — p.32-33
+- [051 - Sur la route](<051 - Sur la route.md>) — p.33
+- [052 - Meteo](<052 - Meteo.md>) — p.33-35
+- [053 - Activites de voyage](<053 - Activites de voyage.md>) — p.35-36
+- [054 - Rencontres](<054 - Rencontres.md>) — p.36-39
+- [055 - Arriver avec... classe](<055 - Arriver avec... classe.md>) — p.39
+- [056 - CHAPITRE 6 - PATROUILLEURS ROUTIERS](<056 - CHAPITRE 6 - PATROUILLEURS ROUTIERS.md>) — p.40
+- [057 - Patrouilles routieres](<057 - Patrouilles routieres.md>) — p.40
+- [058 - Baraquements](<058 - Baraquements.md>) — p.41
+- [059 - Postes de peage](<059 - Postes de peage.md>) — p.41-43
+- [060 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen](<060 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md>) — p.44
+- [061 - Personnages secondaires](<061 - Personnages secondaires.md>) — p.45
+- [062 - Canailles de la route](<062 - Canailles de la route.md>) — p.45-46
+- [063 - Saltimbanques](<063 - Saltimbanques.md>) — p.46-47
+- [064 - Parieurs](<064 - Parieurs.md>) — p.47-48
+- [065 - Bandits de grand chemin](<065 - Bandits de grand chemin.md>) — p.49
+- [066 - Nobles](<066 - Nobles.md>) — p.49-52
+- [067 - Hors-la-Loi](<067 - Hors-la-Loi.md>) — p.52
+- [068 - Colporteurs](<068 - Colporteurs.md>) — p.52-53
+- [069 - Voleurs de betail](<069 - Voleurs de betail.md>) — p.54
+- [070 - Perturbateurs en ville](<070 - Perturbateurs en ville.md>) — p.55-56
+- [071 - Entremetteurs](<071 - Entremetteurs.md>) — p.56-57
+- [072 - Mendiants](<072 - Mendiants.md>) — p.57-58
+- [073 - Arnaqueurs](<073 - Arnaqueurs.md>) — p.58-59
+- [074 - Manoeuvres](<074 - Manoeuvres.md>) — p.59-60
+- [075 - Delinquants](<075 - Delinquants.md>) — p.60
+- [076 - Marchands](<076 - Marchands.md>) — p.61-62
+- [077 - Ranconneurs](<077 - Ranconneurs.md>) — p.62-63
+- [078 - Serviteurs](<078 - Serviteurs.md>) — p.63-64
+- [079 - CHAPITRE 8 - Les mutants dans l'Empire](<079 - CHAPITRE 8 - Les mutants dans l'Empire.md>) — p.64-65
+- [080 - Societe mutante](<080 - Societe mutante.md>) — p.65
+- [081 - Mutants secrets](<081 - Mutants secrets.md>) — p.65
+- [082 - Mutants cultistes](<082 - Mutants cultistes.md>) — p.65
+- [083 - Mutants bandits et sauvages](<083 - Mutants bandits et sauvages.md>) — p.66
+- [084 - Creer des mutants](<084 - Creer des mutants.md>) — p.66-72
+- [085 - CHAPITRE 9 - La Main pourpre - Guide du Meneur](<085 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md>) — p.72-73
+- [086 - Tzeentch le Changeur de Voies](<086 - Tzeentch le Changeur de Voies.md>) — p.74
+- [087 - Autres Dieux du Chaos](<087 - Autres Dieux du Chaos.md>) — p.74
+- [088 - Organisation](<088 - Organisation.md>) — p.74
+- [089 - Les grades de l'Ordre](<089 - Les grades de l'Ordre.md>) — p.75
+- [090 - Symbole](<090 - Symbole.md>) — p.75-76
+- [091 - Rivaux](<091 - Rivaux.md>) — p.76-77
+- [092 - Cultistes de la Main Pourpre](<092 - Cultistes de la Main Pourpre.md>) — p.77
+- [093 - Cultistes](<093 - Cultistes.md>) — p.77
+- [094 - Acolytes](<094 - Acolytes.md>) — p.77
+- [095 - Magus du Culte](<095 - Magus du Culte.md>) — p.77
+- [096 - Sorciers du Chaos de Tzeentch](<096 - Sorciers du Chaos de Tzeentch.md>) — p.77
+- [097 - Magus du Culte de Tzeentch](<097 - Magus du Culte de Tzeentch.md>) — p.78
+- [098 - Evolution de Carriere](<098 - Evolution de Carriere.md>) — p.78-79
+- [099 - Canaliser Dhar](<099 - Canaliser Dhar.md>) — p.79
+- [100 - Lancer des Sorts avec Dhar](<100 - Lancer des Sorts avec Dhar.md>) — p.79
+- [101 - Influence malefique de Tzeentch](<101 - Influence malefique de Tzeentch.md>) — p.80
+- [102 - Sorts du Chaos](<102 - Sorts du Chaos.md>) — p.80
+- [103 - Sorts d'Arcanes du Chaos](<103 - Sorts d'Arcanes du Chaos.md>) — p.80-82
+- [104 - Le Domaine de Tzeentch](<104 - Le Domaine de Tzeentch.md>) — p.82-84
+- [105 - Furies du Chaos](<105 - Furies du Chaos.md>) — p.85
+- [106 - Horreurs de Tzeentch](<106 - Horreurs de Tzeentch.md>) — p.86
+- [107 - CHAPITRE 10 - Sur la route](<107 - CHAPITRE 10 - Sur la route.md>) — p.86
+- [108 - Emmaretta](<108 - Emmaretta.md>) — p.86-88
+- [109 - Un ami dans le besoin](<109 - Un ami dans le besoin.md>) — p.89-90
+- [110 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe](<110 - CHAPITRE 11 - L'Affaire du joyau cache - Un melodrame a l'intrigue complexe.md>) — p.91
+- [111 - Resume](<111 - Resume.md>) — p.91
+- [112 - Heros recherches](<112 - Heros recherches.md>) — p.91-92
+- [113 - A l'enseigne des Lances croisees](<113 - A l'enseigne des Lances croisees.md>) — p.92
+- [114 - Wolfgang et la flamme bleue](<114 - Wolfgang et la flamme bleue.md>) — p.92-93
+- [115 - Aux Lances croisees](<115 - Aux Lances croisees.md>) — p.93-94
+- [116 - Le Complot s'epaissit](<116 - Le Complot s'epaissit.md>) — p.95-96
+- [117 - Le Comte et ses Sbires](<117 - Le Comte et ses Sbires.md>) — p.96-97
+- [118 - Les choses qui font BOUM ! dans la nuit](<118 - Les choses qui font BOUM ! dans la nuit.md>) — p.97
+- [119 - Les Poursuivants](<119 - Les Poursuivants.md>) — p.97-98
+- [120 - Au chateau](<120 - Au chateau.md>) — p.98
+- [121 - Les Poursuivis](<121 - Les Poursuivis.md>) — p.98
+- [122 - Comte, nous nous revoyons donc](<122 - Comte, nous nous revoyons donc.md>) — p.98-99
+- [123 - Le Chateau](<123 - Le Chateau.md>) — p.99-101
+- [124 - Recompenses](<124 - Recompenses.md>) — p.101
+- [125 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM](<125 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM.md>) — p.102
+- [126 - Introduction](<126 - Introduction.md>) — p.102
+- [127 - Wolfang et sa troupe](<127 - Wolfang et sa troupe.md>) — p.102-103
+- [128 - Les chariots](<128 - Les chariots.md>) — p.103-104
+- [129 - Ordre de marche](<129 - Ordre de marche.md>) — p.104
+- [130 - Livres et autres objets interessants](<130 - Livres et autres objets interessants.md>) — p.104-105
+- [131 - La collection](<131 - La collection.md>) — p.105
+- [132 - Urzo (Cage 1)](<132 - Urzo (Cage 1).md>) — p.105
+- [133 - Rassarak (Cage 2)](<133 - Rassarak (Cage 2).md>) — p.106
+- [134 - Hommes-betes de Khorne (Cage 3)](<134 - Hommes-betes de Khorne (Cage 3).md>) — p.106
+- [135 - Les jumeaux (Cage 4)](<135 - Les jumeaux (Cage 4).md>) — p.106
+- [136 - La Bete imperiale (Cage 4)](<136 - La Bete imperiale (Cage 4).md>) — p.107
+- [137 - La Basse-cour (Cage 5)](<137 - La Basse-cour (Cage 5).md>) — p.107
+- [138 - Accroches d'aventures](<138 - Accroches d'aventures.md>) — p.107
+- [139 - Lettre a un Ami](<139 - Lettre a un Ami.md>) — p.107
+- [140 - Tout le plaisir de la foire](<140 - Tout le plaisir de la foire.md>) — p.108
+- [141 - Au vol !](<141 - Au vol !.md>) — p.108
+- [142 - Un cultiste accompli](<142 - Un cultiste accompli.md>) — p.108
+- [143 - Le pot de miel](<143 - Le pot de miel.md>) — p.108-109
+- [144 - Autres suggestions](<144 - Autres suggestions.md>) — p.109
+- [145 - Profil des PNJ](<145 - Profil des PNJ.md>) — p.109-129

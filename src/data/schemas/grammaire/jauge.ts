@@ -2,13 +2,12 @@
 import { z } from 'zod';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
-import { structureDuDomaine } from './interne/domaine';
 import { raffinementDeCatalogue, ref } from './ref';
 import { enumNomme } from './valeurs/enums';
 import { sourceRefSchema } from './valeurs/source';
 
 /** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`), et d'un chef, d'un poste ou d'une compagnie (`noyau/viesDesChefs.ts`).
- *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 04 l.32 ; MyEdO/game#7711 */
+ *  EERC 103 l.13 ; EERC 108 l.5-39 ; AA 19 l.11 ; MyEdO/game#7711 */
 export const constatDeJaugeSchema = enumNomme({
   corvee: 'La milice est aux travaux',
   sansCorvee: 'La milice n’est pas aux travaux',
@@ -73,13 +72,11 @@ export const caractereDeChefSchema = enumNomme({ devoir: 'Par devoir', ambition:
 export type CaractereDeChef = z.output<typeof caractereDeChefSchema>;
 
 /** Un constat fait à un lieu ou d'un chef, et le facteur qu'il suscite ; `caractere` : chez les seuls chefs de ce caractère. EERC 108 l.5-39 ; MyEdO/game#7711 */
-export const circonstanceDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const circonstanceDeJaugeSchema = nommerChamps(z.strictObject({
   fait: constatDeJaugeSchema,
   caractere: caractereDeChefSchema.optional(),
   facteur: ref(z.string().min(1)),
-}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un lieu ou un chef fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
-});
+}), { fait: { label: 'Constat' }, caractere: { label: 'Caractère', hint: 'Présent : le constat ne vaut que pour un chef de ce caractère' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */
 export const facteurDeLaJaugeSchema = ref(z.string().min(1));
@@ -90,17 +87,28 @@ export function refuserLeFacteurInconnu(jauge: string, facteur: string, cat: Cat
   if (portee && !portee.facteurs.some((f) => f.id === facteur)) ctx.addIssue({ code: 'custom', path, message: `« ${facteur} » n’est pas un facteur de la jauge « ${portee.label} ».` });
 }
 
+/** Le refus d'un `facteur` que la `jauge` du même objet ne porte pas. */
+export const controleDuFacteurDeJauge = raffinementDeCatalogue<{ jauge: { id: string }; facteur?: { id: string } }>((lire) => {
+  const cat = lire.catalogueLu('jauge');
+  return ({ jauge, facteur }, ctx) => { if (facteur) refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']); };
+});
+
+/** Refuse sous `path` chaque palier de `paliers` que la jauge `jauge` ne porte pas sous `cat` ; une jauge inconnue est refusée par sa référence. */
+export function refuserLePalierInconnu(jauge: string, paliers: readonly string[], cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {
+  const portee = entreeDe('jauges', jauge, cat);
+  if (portee) paliers.forEach((palier, i) => {
+    if (!portee.paliers?.some((p) => p.id === palier)) ctx.addIssue({ code: 'custom', path: [...path, i], message: `« ${palier} » n’est pas un palier de la jauge « ${portee.label} ».` });
+  });
+}
+
 /** Le facteur d'une jauge de lieu, que note un fait du lieu. EERC 103 l.41 */
 export const facteurDuneJaugeDeLieuSchema = nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'lieu'),
   facteur: facteurDeLaJaugeSchema,
-}).check(raffinementDeCatalogue((lire) => {
-  const cat = lire.catalogueLu('jauge');
-  return ({ jauge, facteur }, ctx) => refuserLeFacteurInconnu(jauge.id, facteur.id, cat(), ctx, ['facteur', 'id']);
-})), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
+}).check(controleDuFacteurDeJauge), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } });
 
-/** MDG 15 l.28, l.89, l.128 */
-export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** MDG 78 l.28, MDG 79 l.11, l.50 */
+export const humeurLueSchema = nommerChamps(z.strictObject({
   jauge: ref('jauge', undefined, 'navire'),
   modDePort: z.number(),
   source: sourceRefSchema,
@@ -108,4 +116,4 @@ export const humeurLueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   jauge: { label: 'Jauge lue' },
   modDePort: { label: 'Modificateur d’événement au port' },
   source: { label: 'Source' },
-}), { raison: 'la jauge que lisent ensemble les trois tables de mer : seul `sea-events.json` les porte', ticket: 7488 });
+});

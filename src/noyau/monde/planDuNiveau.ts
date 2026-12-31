@@ -10,8 +10,8 @@ import {
   CAREER_SKILLS_ADVANCED,
   niveauAcheve,
   seuilsDAchevement,
-  caracteristiqueInexistante,
 } from '../../engine/advancement';
+import { caracteristiqueInexistante } from '../../engine/caracteristiqueInexistante';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { bourseOf, withBourseMoney } from '../../engine/bourse';
 import { casesDuNiveau, couvre } from '../../engine/casesDeCarriere';
@@ -32,9 +32,8 @@ import { poolDuJoker } from '../../engine/character';
 import type { CharKey, Combatant, ItemInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
-import { charAbr, refLabel } from '../../data/schemas/catalogue/libelles';
+import { charAbr, planDesigne, refLabel } from '../../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
@@ -272,12 +271,10 @@ export function offreDAchat(s: Jeu, heroId: string, a: Exclude<AchatAuNoyau, Ach
   }
 }
 
-/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière sous l'édition de la partie
- *  (`carriereSousLEdition`), sinon celui qui porte l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de
+/** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` (`planDesigne`), sinon celui qui porte l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de
  *  la carrière. #1816 */
 export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>, cat: Catalogue = catalogueDuProcessus()): PlanDeCarriere | undefined {
-  const designe = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
-  return designe && carriereSousLEdition(designe.carriere.id, cat) === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
+  return planDesigne(c, cat) ?? entreeDe('plansDeCarriere', c.career, cat);
 }
 
 /** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent, 1 pour un
@@ -359,7 +356,7 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
  *  réprouve (`leDieuReprouveLePort`), devant ce que `c` possède : les objets du plan qu'il n'a pas (`manque`), et ses
  *  possessions qui en couvrent un (`tient`) ; une possession qui sert encore ou se répare (`isRepairable`) compte pour un
  *  objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
- *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.135 ; MyEdO/game#5601 ; MyEdO/game#5602 */
+ *  CRB 018 l.25 ; LDB 40 l.25-31 ; LDB 62 l.133 ; MyEdO/game#5601 ; MyEdO/game#5602 */
 function planEtPossessions(c: Combatant, cat: Catalogue): { manque: ObjetDuPlan[]; tient: Set<ItemInstance> } {
   const plan = planDe(c, cat);
   const tient = new Set<ItemInstance>();
@@ -400,12 +397,12 @@ export function rangDansLePlan(plan: PlanDeCarriere, achat: AchatDuPlan): number
 }
 
 /** Le Talent `id` est-il un Talent de Prière, Béni ou Invocation (`isPrayerFamily` de son `castingKind`) ? LDB 10 l.109 ;
- *  LDB 10 l.625 */
+ *  LDB 10 l.623 */
 export const estUnTalentDePriere = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
   isPrayerFamily(entreeDe('talents', id, cat)?.combat?.castingKind);
 
 /** Les dieux que la carrière `carriere` offre : les spécialisations de ses Talents de Prière « (Au choix) »
- *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.625 */
+ *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.623 */
 export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [...new Set(levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
     'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? poolDuJoker('talent', ref, cat) : []
@@ -426,7 +423,7 @@ export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDu
 const dieuDe = (divinite: string, cat: Catalogue): string => entreeDe('gods', divinite, cat)?.aspectDe?.id ?? divinite;
 
 /** Le Talent `ref` est-il un Talent de Prière d'un autre dieu (`dieuDe`) que celui du culte de `c` (`priestCult`) ?
- *  LDB 10 l.109, l.625 ; SYL 46 l.11 */
+ *  LDB 10 l.109, l.623 ; SYL 46 l.11 */
 function dUnAutreCulte(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   if (ref.spec === undefined || !estUnTalentDePriere(ref.id, cat)) return false;
   const culte = priestCult(c, cat);
@@ -451,8 +448,8 @@ type PasSimule = { heros: Combatant; etapes: EtapeDeProgression[] };
 
 /** Les sorts que le Talent de lanceur `talent`, que `heros` vient d'acheter, lui donne d'office : ceux que `sortsDuPnj`
  *  tire de `des` au quota de sa liste, ses sorts connus pris pour choisis, que `talent` ouvre (`talentOuvre`) et que `selection` retient,
- *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.625 ;
- *  LDB 10 l.707 ; LDB 10 l.715 */
+ *  achetés un à un (`acheterLeSort`) ; aucun si `talent` n'est pas un Talent de lanceur. LDB 10 l.623 ;
+ *  LDB 10 l.703 ; LDB 10 l.711 */
 function sortsInclus(heros: Combatant, talent: RefDesignee, des: SourceDeDes, selection: SelectionDuJeu, cat: Catalogue): PasSimule {
   const lanceur = casterTalents(heros, cat).find((t) => t.talentId === talent.id && memeSpecialisation(t.spec, talent.spec));
   if (!lanceur) return { heros, etapes: [] };
@@ -663,7 +660,7 @@ export function equiperDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue 
  *  son plan conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
  *  (`simulerAchatsDeProgression`), et le niveau `niveau` achevé de même si `acheve` ; puis, au-delà du premier niveau de sa
  *  carrière, une fois au niveau `niveau` atteint, l'équipement que son plan y attend et qui lui manque (`equiperDuPlan`) ; le
- *  plan conseillé aux dés de `des`, sous `selection`. Lève si un niveau n'est pas atteint, ou achevé, ou si des PX restent ou manquent. LDB 05 l.572 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
+ *  plan conseillé aux dés de `des`, sous `selection`. Lève si un niveau n'est pas atteint, ou achevé, ou si des PX restent ou manquent. LDB 06 l.256 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
  *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#6622 ; #7492 */
 export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), selection: SelectionDuJeu = () => true, acheve = false): Combatant {
   let porte = c;

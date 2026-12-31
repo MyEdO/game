@@ -34,14 +34,14 @@ function catalogueDeLaPiece(projectile: typeof boulet) {
     ...livreDe(catalogueDesMunitions),
     'vehicles.json': [navireDuLivreDeTest()],
     'siege-engines.json': [{
-      id: piece, type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance',
+      id: piece, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Pièce de siège', categorie: 'distance',
       subType: { id: groupe }, munitions: [projectile], qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 0 }, source,
     }],
   });
 }
 
 describe('munitions nommées d’un poste', () => {
-  // AA 10 l.150, l.198-221 · MDG 12 l.412-426
+  // AA 78 l.17, l.63-86 · MDG 57 l.45-59
   it('juge le même coffre selon la liste nommée de la pièce dans chaque catalogue', () => {
     const a = catalogueDeLaPiece(boulet);
     const b = catalogueDeLaPiece(mitraille);

@@ -21,7 +21,7 @@ export function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { 
 }
 
 /** Ouvre le choix de la récolte `r` au héros `porteurId` (`choixDeRecolte`), porteur de la suite ; `false` sans herbe
- *  abordable. MSRC 04 l.63 */
+ *  abordable. MSRC 08 l.13 */
 export function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecolte): boolean {
   const choix = choixDeRecolte(get(), idDansLaSequence(get, RECOLTE, 'test'), porteurId, r);
   if (!choix) return false;

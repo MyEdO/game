@@ -34,17 +34,17 @@ export const faceDAreteSchema = enumNomme({
   'les-deux': 'Les deux faces',
 });
 
-/** Porte SECRÈTE (`WallSeg.secret`) — `EDO 08 l.404`, `LDB 09 l.399`. */
+/** Porte SECRÈTE (`WallSeg.secret`) — `EDO 58 l.241`, `LDB 09 l.397`. */
 export const wallSecretSchema = nommerChamps(z.strictObject({
   /** Difficulté du Test de Perception qui la découvre — `LDB 12 l.137`, fixée par l'auteur (règle 7). */
   difficulty: difficultySchema,
-  /** Face(s) depuis laquelle la porte peut être découverte — `EDO 07 l.263`. */
+  /** Face(s) depuis laquelle la porte peut être découverte — `EDO 51 l.106`. */
   face: faceDAreteSchema,
 }), { difficulty: { label: "difficulté"  }, face: { label: "face"  } });
 
 /** Un système de verrouillage d'une porte ou d'un contenant : `qualite`, sa ligne de la table des serrures (`serrures`,
  *  `regles.json`), que ne porte pas une corde ; `cle`, l'objet qui l'ouvre ; `magique`, hors de la portée d'un Sort qui
- *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.181 ; LDB 47 l.267 */
+ *  n'ouvre que le non magique. LDB 09 l.170-176 ; LDB 42 l.179 ; LDB 47 l.265 */
 export const verrouSchema = nommerChamps(z.strictObject({
   genre: enumNomme({ serrure: 'Serrure', loquet: 'Loquet', corde: 'Corde' }),
   qualite: enumNomme({ loquet: 'Loquet', classique: 'Porte classique', securisee: 'Porte sécurisée', coffre: 'Coffre au trésor', blindee: 'Porte blindée' }).optional(),
@@ -80,24 +80,27 @@ export const wallSegSchema = nommerChamps(z.strictObject({
    *  qu'elle tient, l'arête bloque passage+vue comme un mur plein ; une fois ABATTUE (`structureIsDown`),
    *  l'arête devient une BRÈCHE franchissable et transparente. */
   structure: idDe('structure', undefined, { nue: true }).optional(),
+  /** Blessures que la Structure a perdues, au départ ou au dernier combat (`structuresDressees`), jusqu'à sa réparation. Exige
+   *  `structure`. AA 77 l.38-41 */
+  blessuresPerdues: z.number().int().positive().optional(),
   /** Apparence de rendu (`structureAppearance.json`) indépendante de `structure`. N'affecte ni
    *  résistance, ni couvert, ni collision : absent = apparence dérivée de la structure/façade. */
   appearance: z.string().optional(),
   /** L'arête porte une FENÊTRE (croisée) — arbitrage #1712 (2026-09-08). Lecteurs : `areteOcculte`
-   *  (vue), `couvertDArete` (couvert, `AA 10 l.122`, maison) ; `wallIsOpen` ne la lit pas (passage). */
+   *  (vue), `couvertDArete` (couvert, `AA 77 l.30`, maison) ; `wallIsOpen` ne la lit pas (passage). */
   window: z.boolean().optional(),
   /** Croisée aux VOLETS CLOS — arbitrage #1712 (2026-09-08). Exige `window`. */
   shuttered: z.boolean().optional(),
-  /** Arête FRANCHISSABLE — #700 ; `LDB 15 l.82`, `LDB 15 l.55` (maison) ; MSRC 12 l.111. Exige `window` ou
+  /** Arête FRANCHISSABLE — #700 ; `LDB 15 l.82`, `LDB 15 l.55` (maison) ; MSRC 39 l.107. Exige `window` ou
    *  `structure`. Geste explicite (`noyau/fallMove.ts`), jamais un pas de pathfinding (arbitrage #1712, 2026-09-08). */
   crossable: z.boolean().optional(),
   /** Hauteur d'ALLÈGE (m) de l'arête franchissable — `LDB 15 l.55` ; arbitrage #700 (2026-10-04). Exigée par
    *  `crossable`, et l'exige. Lue par `noyau/fallMove.ts`. */
   allege: z.number().min(0).optional(),
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 01 l.231`. Exige `crossable`.
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée — `EDO 09 l.153`. Exige `crossable`.
    *  Offerte par `noyau/fallMove.ts` seulement sous la hauteur géométrique du saut. */
   suspendu: z.number().positive().optional(),
-  /** Porte SECRÈTE — `EDO 08 l.404`. Exige `door` ET `closed`. Masquée tant que non révélée
+  /** Porte SECRÈTE — `EDO 58 l.241`. Exige `door` ET `closed`. Masquée tant que non révélée
    *  (`porteEnJeu`, `setDoorRevealed`, `noyau/monde/scene.ts`). */
   secret: wallSecretSchema.optional(),
   /** Exige `door` ET `closed`. Mis tant qu'aucun drapeau ne les défait (`verrousMis`, `noyau/monde/scene.ts`). */
@@ -117,13 +120,14 @@ export const wallSegSchema = nommerChamps(z.strictObject({
   if (w.crossable && w.allege === undefined) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'arête franchissable (`crossable`) sans hauteur d’allège (`allege`) — chaque arête franchissable porte la sienne' });
   if (w.allege !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['allege'], message: 'hauteur d’allège (`allege`) sans `crossable: true` — seule une arête franchissable s’enjambe' });
   if (w.suspendu !== undefined && !w.crossable) ctx.addIssue({ code: 'custom', path: ['suspendu'], message: 'hauteur de suspension (`suspendu`) sans `crossable: true` — on ne se suspend qu’à une arête franchissable' });
+  if (w.blessuresPerdues !== undefined && !w.structure) ctx.addIssue({ code: 'custom', path: ['blessuresPerdues'], message: 'Blessures perdues (`blessuresPerdues`) sans `structure` : seule une Structure en compte' });
   if (w.window && w.door) ctx.addIssue({ code: 'custom', path: ['window'], message: 'fenêtre (`window`) sur une porte (`door: true`) — une arête est porte OU croisée' });
   if (w.side === '\\' || w.side === '/') {
     for (const k of MUET_SUR_OBLIQUE) {
       if (w[k]) ctx.addIssue({ code: 'custom', path: [k], message: `cloison oblique (\`${w.side}\`) avec \`${k}\` — une arête oblique est purement visuelle, déplacement, vision et grimpe restent cardinaux` });
     }
   }
-}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, verrous: { label: "verrous" }, climb: { label: "escalade" } });
+}), { x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, door: { label: "porte" }, closed: { label: "fermé" }, structure: { label: "structure" , texte: { regime: "technique"} }, blessuresPerdues: { label: "Blessures perdues" }, appearance: { label: "apparence" , texte: { regime: "technique"} }, window: { label: "créneau horaire" }, shuttered: { label: "volets fermés" }, crossable: { label: "franchissable" }, allege: { label: "hauteur de l’allège" }, suspendu: { label: "suspendu" }, secret: { label: "secret" }, verrous: { label: "verrous" }, climb: { label: "escalade" } });
 
 /**
  * UNE arête, UN segment — verrou AU PARSE (#1624). L'index d'arêtes (`noyau/monde/wallIndex.ts`) est la

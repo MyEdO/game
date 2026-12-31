@@ -1,5 +1,5 @@
 /** Les commandements d'un dieu en jeu : le prêtre averti renonce ou persiste, et son Péché tombe à l'acte accompli.
- *  LDB 40 l.25-31 ; LDB 26-35 ; MDG 11 l.72-74 ; MyEdO/game#7680 */
+ *  LDB 40 l.25-31 ; LDB 26-35 ; MDG 51 l.71-73 ; MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
@@ -55,13 +55,13 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
   }) as Combatant;
 }
 const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, talents: beni(dieu), ...p });
-const ennemi = (p: Partial<Combatant> = {}) => combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
+const ennemi = (p: Partial<Combatant> = {}) => combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
 const INCONSCIENT = [{ id: 'inconscient', value: 1 }] as Combatant['conditions'];
 const SURPRIS = [{ id: 'surpris', value: 1 }] as Combatant['conditions'];
 
@@ -254,7 +254,7 @@ describe('l’allié et la zone', () => {
 
   it('un Souffle juge tous ceux qu’il atteint, en une fenêtre, et ne pèse qu’une fois (LDB 85 l.318)', () => {
     melee(pretre('shallya', { traits: [{ id: 'souffle', value: 5, arg: 'feu' }] as never }), ennemi({ pos: { x: 5, y: 2 } }),
-      combattant({ id: 'n1', kind: 'pnj', pos: { x: 6, y: 2 } }), combattant({ id: 'n2', kind: 'pnj', pos: { x: 5, y: 3 } }));
+      combattant({ id: 'n1', camp: 'neutre', pos: { x: 6, y: 2 } }), combattant({ id: 'n2', camp: 'neutre', pos: { x: 5, y: 3 } }));
     poserLElan(vif(), 2);
     g().armerLAttaque('souffle');
     frapper();
@@ -317,7 +317,7 @@ describe('qui reçoit le choix', () => {
 describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   const TIREUR = { ...CARS, 'capacite-de-tir': 60 };
   const arme = (...qualities: object[]) => [{ label: 'Tromblon', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities, uid: 'b' }] as never;
-  const neutre = (p: Partial<Combatant> = {}) => combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, ...p });
+  const neutre = (p: Partial<Combatant> = {}) => combattant({ id: 'n', camp: 'neutre', pos: { x: 9, y: 3 }, ...p });
   const consentis = () => porte()?.meta?.consentements;
   const violence = (...ids: string[]) => ids.map((id) => `gods/shallya/violence@${id}`);
   const des = (de: number) => poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? de : min))));
@@ -338,7 +338,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([vif('a').wounds.current < 20, vif().sinPoints]).toEqual([true, 2]);
   });
 
-  it('« Dans le tas » : tous ceux du tas passent la porte (LDB 14 l.106)', () => {
+  it('« Dans le tas » : tous ceux du tas passent la porte (LDB 14 l.104)', () => {
     const tas = ['n1', 'n2', 'n3'].map((id, i) => ennemi({ id, pos: { x: 8 + i, y: 3 }, conditions: i ? [] : SURPRIS }));
     melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 } }), ...tas);
     g().basculerLaPosture('dansLeTas');
@@ -363,7 +363,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
   function auMortier(): void {
     const mortier = hydratePoste({ engin: { id: 'mortier' }, crewIds: ['h'] } as never, idsDeTest('it'));
     const h = pretre('shallya', { pos: { x: 0, y: 0 }, weapons: [], characteristics: { ...CARS, 'capacite-de-tir': 90 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }], items: [itemFromTrappingById('bombe-de-mortier', idsDeTest, undefined, undefined, CAT)!] } as never);
-    const tous = [combattant({ id: 'affut', kind: 'ennemi', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
+    const tous = [combattant({ id: 'affut', camp: 'ennemis', pos: { x: 0, y: 1 }, weapons: [], postes: [mortier] } as never), h,
       ennemi({ pos: { x: 9, y: 0 } }), allie({ pos: { x: 11, y: 0 }, wounds: blessuresDeBase(60) } as never)];
     applyShipPostes(tous);
     const order = tous.map((c) => c.id);
@@ -375,7 +375,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().armerLAttaque('poste');
   }
 
-  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 10 l.169)', () => {
+  it('le pilonnage d’une case : renoncer garde le placeur, persister pèse l’allié sous la bombe (AA 78 l.35)', () => {
     auMortier();
     g().poserLePointDImpact({ x: 10, y: 0 });
     expect([infractions(), consentis()]).toEqual([1, violence('a')]);
@@ -436,7 +436,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([vues, partis(), vif().sinPoints ?? 0]).toEqual([1, tirs, peche]);
   });
 
-  it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.116)', () => {
+  it('un tir dévié sur l’allié en mêlée n’est voulu de personne : aucun Péché ; il vaut celui de sa visée (LDB 14 l.114)', () => {
     const tirer = (visee: Partial<Combatant>, de: number) => {
       banc = ouvrirLeBanc({ catalogue: CAT });
       melee(pretre('shallya', { weapons: arme(), characteristics: TIREUR }), ennemi({ pos: { x: 8, y: 2 }, ...visee }), allie({ pos: { x: 9, y: 2 } }));
@@ -449,20 +449,20 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
       return [averti, vif('a').wounds.current < 20, vif('e').wounds.current, vif().sinPoints ?? 0];
     };
     expect(tirer({}, 55)).toEqual([0, true, 20, 0]);
-    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.204)').toEqual([1, true, 20, 2]);
+    expect(tirer({ conditions: SURPRIS }, 65), 'le seuil prend l’Avantage de la Surprise (LDB 14 l.202)').toEqual([1, true, 20, 2]);
   });
 
   /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */
   function batterie(conditions = SURPRIS): void {
     const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
-    const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
+    const navire = combattant({ id: 'ship', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
     melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
     applyShipPostes(g().battle!.combatants, CAT);
     banc.setState({ facing: { ship: 'N' } });
   }
 
-  it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
+  it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 73 l.73 ; LDB 40 l.25-31)', () => {
     const tirer = (conditions: Combatant['conditions']) => {
       batterie(conditions);
       return [bordeeDeLIA(banc, vif('ship'), 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
@@ -470,7 +470,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
   });
 
-  it('la bordée du joueur : renoncer garde la pièce chargée ; persister pèse une fois, les tirs partis (MDG 14 l.128)', () => {
+  it('la bordée du joueur : renoncer garde la pièce chargée ; persister pèse une fois, les tirs partis (MDG 73 l.73)', () => {
     batterie();
     const charge = () => vif('ship').postes![0].loaded ?? true;
     for (const cle of ['renoncer', 'persister'] as const) {
@@ -494,7 +494,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect([infractions(), consentis()]).toEqual([1, ['gods/shallya/armes']]);
   });
 
-  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {
+  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 72 l.34)', () => {
     batterie();
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
@@ -592,7 +592,7 @@ describe('hors combat', () => {
     return carriere.characteristics!.find((c) => c !== 'force')!;
   };
 
-  it('Stromfels : augmenter une autre Caractéristique avant la Force, 1 Péché ; la Force, rien (MDG 11 l.72-74)', () => {
+  it('Stromfels : augmenter une autre Caractéristique avant la Force, 1 Péché ; la Force, rien (MDG 51 l.71-73)', () => {
     const autre = auNiveauDeForce();
     g().acheterLaCaracteristique(heros().id, 'force');
     expect([g().pendingCascade, heros().sinPoints]).toEqual([null, 0]);

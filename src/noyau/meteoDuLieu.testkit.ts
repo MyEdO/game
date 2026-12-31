@@ -6,7 +6,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 /** La maladie de fixture que contracte un échec d'Exposition des températures de fixture : incubation et prolongation
- *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 08 l.92, l.122 */
+ *  à la ré-exposition de 1d10, que nulle donnée livrée ne porte. EDOC 052 l.45, l.75 */
 export const MALADIE_DE_TEST = {
   id: idDeFixture('maladie', 'rhume-de-test'), type: 'maladies', label: 'Rhume de test', source: { book: 'livre-meteo-de-test', page: 1 },
   contractDifficulty: 'intermediaire',
@@ -17,18 +17,18 @@ export const MALADIE_DE_TEST = {
 } as const satisfies NonNullable<LivreDeTest['maladies.json']>[number];
 
 /** La suite d'un échec d'Exposition des températures de fixture : la maladie de fixture contractée au cours d'une Étape
- *  en saison froide, sinon prolongée chez qui la porte déjà. EDOC 08 l.92, l.122 */
+ *  en saison froide, sinon prolongée chez qui la porte déjà. EDOC 052 l.45, l.75 */
 type SuiteDeTest = NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['consequence']>;
 const maladieDeTest = (champs: { contraction?: false }): SuiteDeTest =>
   ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE_DE_TEST.id }, ...champs }] } });
 const SUITE_DE_TEST: SuiteDeTest = { kind: 'si', condition: { kind: 'etapeEnSaisonFroide' }, alors: maladieDeTest({}), sinon: maladieDeTest({ contraction: false }) };
 
-/** Les capacités d'objet qui protègent des températures de fixture, l'abri en plus : le manteau. EDOC 08 l.90 */
+/** Les capacités d'objet qui protègent des températures de fixture, l'abri en plus : le manteau. EDOC 052 l.43 */
 const CAPACITES_DE_TEST: NonNullable<NonNullable<LivreDeTest['weather.json']>['temperatures'][number]['equipement']>['capabilities'] = ['weatherProtection'];
 
 /** Les températures froides des temps d'une suite (`weather.json › temperatures`), sévérité « difficile » (4 h) et
  *  « extrême » (2 h), à des libellés de fixture, sous l'option « Attraper froid », chacune son équipement qui
- *  protège. LDB 18 l.328 ; EDOC 08 l.90 */
+ *  protège. LDB 18 l.326 ; EDOC 052 l.43 */
 export const TEMPERATURES_DE_TEST = [
   {
     id: 'froid-de-test', label: 'Froid de test', testEveryHours: 4, difficulty: 'intermediaire', exposure: 'froid', gatedByRule: { id: 'voyage-attraper-froid' }, consequence: SUITE_DE_TEST,
@@ -43,13 +43,13 @@ const FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[0].id) };
 const GRAND_FROID = { id: idDeFixture('temperature', TEMPERATURES_DE_TEST[1].id) };
 
 /** Les temps d'une suite (`weather.json › conditions`), à des valeurs de fixture que nulle donnée livrée ne porte : un
- *  test qui les retrouve prouve qu'il les a LUES ; leur règle d'attaque est celle de la donnée. EDOC 08 l.52-127 */
+ *  test qui les retrouve prouve qu'il les a LUES ; leur règle d'attaque est celle de la donnée. EDOC 052 l.7-80 */
 export const TEMPS_DE_TEST = [
   { id: 'pluie', label: 'Pluie de test', icon: 'meteo/pluie', attaque: { id: 'tir-sous-la-pluie' }, temperature: FROID },
-  { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/pluie-diluvienne', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, physicalTestMod: -7, powderUseless: true, lightningNervous: true, temperature: GRAND_FROID },
+  { id: 'pluie-diluvienne', label: 'Déluge de test', icon: 'meteo/pluie-diluvienne', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, mods: [{ physiques: true, mod: -7 }], powderUseless: true, lightningNervous: true, temperature: GRAND_FROID },
   { id: 'neige', label: 'Neige de test', icon: 'meteo/neige', temperature: FROID },
   { id: 'blizzard', label: 'Blizzard de test', icon: 'meteo/blizzard', rangedUseless: true, attaque: { id: 'climat-extreme' }, temperature: GRAND_FROID },
-  { id: 'brume-du-matin', label: 'Brume de test', icon: 'meteo/brume', visibiliteM: 7, creneau: { afterHour: 5, beforeHour: 9 } },
+  { id: idDeFixture('weatherCondition', 'brume-du-matin'), label: 'Brume de test', icon: 'meteo/brume', visibiliteM: 7, creneau: { afterHour: 5, beforeHour: 9 } },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['conditions'];
 
 /** `cat` (le catalogue du processus par défaut) sous les temps de fixture `TEMPS_DE_TEST`, leurs températures et la maladie

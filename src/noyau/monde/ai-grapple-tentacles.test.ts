@@ -15,9 +15,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
-function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
+function mk(id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, pos,
+    id, label: id, camp, pos,
     wounds: blessuresDeBase(10), weapons: [MELEE], characteristics: {} as never,
     advantage: elanFixe(0), conditions: [], armour: {} as never, skills: [], talents: [], movement: 4,
     ...opts,
@@ -28,7 +28,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
   return { enemy, heroes, scene, env: { blocked: new Set(heroes.map((h) => `${h.pos!.x},${h.pos!.y}`)) }, movement: enemy.movement, manoeuvresSurSoiOffertes: [], spells: [], ...extra };
 }
 
-/** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.159). */
+/** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.157). */
 function holds(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
   projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: hId } }] }]);
@@ -36,34 +36,34 @@ function holds(e: Combatant, hId: string): void {
 
 describe('IA — Tentacules/Langue : l’Empoignade tenue ne VERROUILLE pas la créature (LDB 85 l.405/213)', () => {
   it('prise tenue par un Tentacule → action NORMALE (pas { grapple }) : le membre tient pendant que le corps agit', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
     holds(e, 'h');
     e.prisesParMembre = { h: 'tentacules' };
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)}); // adjacent → la créature attaque normalement
+    const h = mk('h', 'groupe', { x: 5, y: 6 }, { advantage: elanFixe(0)}); // adjacent → la créature attaque normalement
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a.kind).not.toBe('empoignade'); // PAS verrouillée sur la lutte
     expect(a.kind).not.toBe('liberation'); // ni reléguée à « se libérer » : elle prend une vraie Action
   });
 
   it('porteur de Tentacules qui tient sa prise d’autre chose qu’un tentacule → VERROUILLÉ sur le Test opposé', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { traits: [{ id: 'tentacules', value: 9, count: 2 }] });
     holds(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)});
+    const h = mk('h', 'groupe', { x: 5, y: 6 }, { advantage: elanFixe(0)});
     expect(chooseEnemyAction(input(e, [h], { movement: 0 }))).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });
 
   it('Langue préhensile + grapplingWith → VERROUILLÉE sur le Test opposé (pas de dérogation p.343, règle générale p.163)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { traits: [{ id: 'langue-prehensile', value: 9 }] });
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { traits: [{ id: 'langue-prehensile', value: 9 }] });
     holds(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)});
+    const h = mk('h', 'groupe', { x: 5, y: 6 }, { advantage: elanFixe(0)});
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' }); // Langue = grappleur ordinaire, LOT B
   });
 
   it('contraste : SANS trait tentacule/langue, l’Empoigné reste VERROUILLÉ sur le Test opposé (LOT B inchangé)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 });
+    const e = mk('e', 'ennemis', { x: 5, y: 5 });
     holds(e, 'h');
-    const h = mk('h', 'heros', { x: 5, y: 6 }, { advantage: elanFixe(0)});
+    const h = mk('h', 'groupe', { x: 5, y: 6 }, { advantage: elanFixe(0)});
     const a = chooseEnemyAction(input(e, [h], { movement: 0 }));
     expect(a).toEqual({ kind: 'empoignade', targetId: 'h', resolution: 'test' });
   });

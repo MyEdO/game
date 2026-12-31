@@ -3,6 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
+import type { RectDeCases } from '../../data/schemas/grammaire/valeurs/plan';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isVehicle } from '../../engine/coque';
 import { garanti } from '../../lib/garanti';
@@ -113,7 +114,7 @@ export function caseDansLeTerrain(scene: Scene, terrain: string, depuis: Pt, cas
 }
 
 /** Les cases que rien n'ouvre à tous et que `c` foule : celles d'une étendue assez large du terrain qu'une op `offTerrainMod` lui ouvre, et
- *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 08 l.392 */
+ *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 51 l.154 */
 export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] {
   const bornes = opsDuPorteur(c, 'offTerrainMod', cat).flatMap((o) => (o.etendueMinM === undefined ? [] : [{ terrain: o.terrain.id, min: o.etendueMinM }]));
   const eaux = scene.deplacement === 'libre' ? [] : bornes.flatMap(({ terrain, min }) => scene.layers.flatMap((l) => l.tiles.flatMap((t, i) => {
@@ -131,7 +132,7 @@ export const solsOuvertsA = (c: Combatant, scene: Scene | null, zones: readonly 
 type ZonesPosees = Pick<BattleState, 'zones'> & FilePosee;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
- *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.433 ; VDM 10 l.313, l.399 */
+ *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 57 l.197 ; VDM 63 l.65, l.151 */
 function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
   const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
   const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? inBattleId(battle, byId)?.pos : undefined;
@@ -145,7 +146,7 @@ const tuilesBarrees = (scene: Scene | null, battle: ZonesPosees, mover: Combatan
   casesBarrees(zonesQuiBornent(scene, battle, mover), mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
 
 /** Les corps qui tiennent, au déplacement libre, le bord des barrières de `battle` contre `mover` : le disque entier, ou son pourtour à qui y est
- *  retenu et celui d'une ligne. LDB 48 l.387-393, l.558 */
+ *  retenu et celui d'une ligne. LDB 48 l.385-391, l.556 */
 function corpsDesBarrieres(scene: Scene, battle: ZonesPosees, mover: Combatant, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene), rayonM = rayonDuCorps(mover, mpt, cat);
   return zonesQuiBornent(scene, battle, mover).flatMap((z) => {
@@ -188,7 +189,7 @@ export function cannotStopOn(scene: Scene | null, battle: FilePosee, mover: Comb
   return scene?.deplacement === 'libre' ? new Set() : casesTenues(battle.combatants, mover.altitude, traverseSansArret(mover, cat));
 }
 
-/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui et qui se laisse déplacer. LDB 85 l.373-374 ; VDM 11 l.446 */
+/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui et qui se laisse déplacer. LDB 85 l.373-374 ; VDM 69 l.208 */
 const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): boolean =>
   typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0 && echelleDesDeplacementsSubis(c, cat) > 0);
 
@@ -382,13 +383,18 @@ export function placesEnCercles(scene: Scene, centre: Pt, rayonsM: readonly numb
 /** `formationDeCombat` au déplacement libre : les places les plus proches du groupe (`placesEnCercles`), les plus avancées
  *  sur le cap au rang de devant quand un rang est déclaré (#4990). Sans place, celle du groupe. */
 function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], prises: ReadonlySet<string>, cap: Dir8, cat: Catalogue): Pt[] {
-  const mpt = sceneMetresPerTile(scene), { gx, gy } = DIR8_DELTA[cap];
+  const mpt = sceneMetresPerTile(scene);
   const corps = [...prises].map((k): CorpsEnPlace => {
     const p = tileFromKey(k), tenant = scene.entities.find((e) => tileKey(e.pos.x, e.pos.y, e.z ?? 0) === k);
     return { p, rayonM: tenant ? rayonDeLEntite(tenant, mpt, cat) : rayonDuCorps({}, mpt, cat) };
   });
   const places = placesEnCercles(scene, groupe, membres.map((m) => rayonDuCorps(m, mpt, cat)), corps, cat);
-  const poses = membres.map((_, i) => places[i] ?? groupe);
+  return auxRangs(membres.map((_, i) => places[i] ?? groupe), membres, cap);
+}
+
+/** Les places `poses`, les plus avancées sur le cap au rang de devant quand un rang est déclaré. #4990 */
+function auxRangs(poses: Pt[], membres: readonly MembreDuRang[], cap: Dir8): Pt[] {
+  const { gx, gy } = DIR8_DELTA[cap];
   if (!membres.some((m) => m.rangDeCombat)) return poses;
   const avance = (p: Pt) => p.x * gx + p.y * gy, parAvance = [...poses].sort((a, b) => avance(b) - avance(a));
   const rang = (arriere: boolean) => membres.flatMap((m, i) => ((m.rangDeCombat === 'derriere') === arriere ? [i] : []));
@@ -486,25 +492,29 @@ function enRangs(scene: Scene, groupe: Pt, membres: readonly MembreDuRang[], cap
  * à son étage, bornée des deux côtés de chaque axe au rectangle jouable (`rectJouable`). Chaque héros tient debout
  * (`tientDebout`) sur une case distincte, hors des cases `prises` (adversaires posés). Une case de la colonne qui ne l'est pas cède la place à la case valable la plus proche du
  * groupe (`premiereCaseEnAnneaux`) ; aucune case valable à l'étage : la case de la colonne. Au déplacement libre,
- * `formationLibre`. PUR.
+ * `formationLibre`. `serre` : les cases valables les plus proches du groupe, sans colonne (MyEdO/game#5210). PUR.
  */
-export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus()): Pt[] {
+export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | readonly MembreDuRang[], prises: ReadonlySet<string> = new Set(), cap: Dir8 = 'S', cat: Catalogue = catalogueDuProcessus(), serre?: boolean): Pt[] {
   if (scene.deplacement === 'libre') return formationLibre(scene, groupe, typeof effectif === 'number' ? Array.from({ length: effectif }, () => ({})) : effectif, prises, cap, cat);
-  if (typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
+  if (!serre && typeof effectif !== 'number' && effectif.some((m) => m.rangDeCombat)) return enRangs(scene, groupe, effectif, cap, prises);
   const n = typeof effectif === 'number' ? effectif : effectif.length;
   const z = groupe.z ?? 0;
   const r = rectJouable(scene);
   const tenues = new Set(prises);
   const tient = tientDebout(scene, groupe, tenues);
+  const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
   const out: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const colonne = { x: dansLIntervalle(groupe.x - 1, r.x, r.w), y: dansLIntervalle(groupe.y + i, r.y, r.h) };
-    const p = tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, Math.max(scene.dimensions.w, scene.dimensions.h), tient) ?? colonne;
+    const p = !serre && tient(colonne.x, colonne.y) ? colonne : premiereCaseEnAnneaux(groupe, 0, rayon, tient) ?? colonne;
     tenues.add(tileKey(p.x, p.y, z));
     out.push(z ? { ...p, z } : p);
   }
-  return out;
+  return typeof effectif === 'number' ? out : auxRangs(out, effectif, cap);
 }
+
+/** Les cases du rectangle `r`, ligne à ligne. */
+export const casesDuRect = (r: RectDeCases): Pt[] => Array.from({ length: r.w * r.h }, (_, i) => ({ x: r.x + (i % r.w), y: r.y + Math.floor(i / r.w) }));
 
 /** Le point `p` est-il sur une case du rectangle `r` ? */
 export function inRect(p: Pt, r: { x: number; y: number; w: number; h: number }): boolean {
@@ -598,7 +608,7 @@ export interface MoveSnapshot {
   loseNextMovement: Record<string, EffectSource | undefined>;
   /** La visée que le Mouvement gâche, retirée d'ici quand un autre geste la gâche aussi (`gacherLaVisee`). CRB 036 l.175 */
   visee: Record<string, Combatant['aiming']>;
-  /** L'allure des montures avant le segment (`noterLAllure`). EDOC 07 l.182 */
+  /** L'allure des montures avant le segment (`noterLAllure`). EDOC 043 l.47 */
   allures: Record<string, Combatant['conduite']>;
   /** L'engin que le segment a poussé. */
   poussee?: Designe;

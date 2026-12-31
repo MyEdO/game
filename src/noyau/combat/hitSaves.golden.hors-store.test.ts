@@ -35,7 +35,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', label: 'Hardi', kind: 'heros', characteristics: CHARS,
+    id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: ELAN_NUL, conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -44,7 +44,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'e1', label: 'Démon', kind: 'ennemi', characteristics: CHARS,
+    id: 'e1', label: 'Démon', camp: 'ennemis', characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: ELAN_NUL, conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
@@ -139,7 +139,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
   });
 
   it('Bouclier anti-flèches : le projectile est détruit EN VOL — aucun dé de sauvegarde n’est jeté', () => {
-    // Le projectile organique est détruit avant l'impact (LDB 47 l.358) : ce n'est donc pas un coup
+    // Le projectile organique est détruit avant l'impact (LDB 47 l.356) : ce n'est donc pas un coup
     // reçu (LDB 85 l.98), et la sauvegarde de la cible n'a rien à sauver. Le nombre de dés
     // jetés se LIT sur l'avance du RNG : avec ou sans le Trait, le flux d'aléa doit être le MÊME.
     const tirer = (avecTrait: boolean): { pb: number; rng: number } => {

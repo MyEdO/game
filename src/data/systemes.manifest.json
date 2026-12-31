@@ -107,7 +107,8 @@
       "src/engine/seaVoyage.ts",
       "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
-      "src/engine/seaWeather.ts",
+      "src/engine/ciel.ts",
+      "src/engine/navigationAuVent.ts",
       "src/engine/seaPerils.ts"
     ],
     "etat": "partiel",
@@ -131,7 +132,7 @@
     ],
     "etat": "partiel",
     "ticket": "#250, #267, #268 (Phase 8, gelé)",
-    "notes": "MDG 12-14."
+    "notes": "MDG 54-77."
   },
   {
     "id": "bataille-masse",
@@ -160,7 +161,7 @@
     ],
     "etat": "complet",
     "ticket": null,
-    "notes": "ADE II 08 l.249-300 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA, `MapPlace.assaut` pour un lieu de campagne (`docs/campagne-authoring.md` § 8)."
+    "notes": "ADE II 29 l.140-191 ; `structures.json` posées sur les arêtes d'une scène (`docs/map-authoring.md`, `siege-enceinte.ts`), `EncounterDef.siege` pour l'IA, `MapPlace.assaut` pour un lieu de campagne (`docs/campagne-authoring.md` § 8)."
   },
   {
     "id": "interlude",
@@ -198,7 +199,7 @@
     ],
     "etat": "partiel",
     "ticket": "#7710 (renseignement)",
-    "notes": "LDB 23 l.139-151 ; EDOC 08 l.133-163 ; LRC 036 l.53, l.75. Une rumeur de prix : `src/noyau/rumeursDeCommerce.ts`."
+    "notes": "LDB 23 l.137-149 ; EDOC 053 l.7-37 ; LRC 036 l.53, l.75. Une rumeur de prix : `src/noyau/rumeursDeCommerce.ts`."
   },
   {
     "id": "commerce",
@@ -217,7 +218,7 @@
     ],
     "etat": "complet",
     "ticket": null,
-    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). Le Marchandage est facultatif (etapeDAchat, etapeDeConclusion ; MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384) ; la vente se conclut ou se refuse au prix proposé ; après un acheteur introuvable, le meneur propose la moitié du lot ou renonce (etapeDeLaMoitie ; MSRC 13 l.146, MDG 15 l.361)."
+    "notes": "Marchandage de cargaison, port et halle : étape de cascade à opposition figée (negoceDeCargaison.ts), prévu = appliqué (#4810). Le Marchandage est facultatif (etapeDAchat, etapeDeConclusion ; MSRC 40 l.124, l.154 ; MDG 81 l.29, l.78) ; la vente se conclut ou se refuse au prix proposé ; après un acheteur introuvable, le meneur propose la moitié du lot ou renonce (etapeDeLaMoitie ; MSRC 40 l.142, MDG 81 l.55)."
   },
   {
     "id": "equipage",
@@ -226,8 +227,7 @@
     "modules": [
       "src/noyau/shipCrew.ts",
       "src/engine/crewMorale.ts",
-      "src/engine/warMachineCrew.ts",
-      "src/noyau/stations.ts"
+      "src/engine/warMachineCrew.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -358,7 +358,7 @@
       "src/noyau/remede.ts"
     ],
     "etat": "partiel",
-    "ticket": "#1816 (herbes de MSRC 04 sans mécanique)",
+    "ticket": "#1816 (herbes de MSRC 06-10 sans mécanique)",
     "notes": "Un objet curatif donné à un autre passe par l'acte de soin `remede`."
   },
   {

@@ -9,7 +9,7 @@ import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// #1097 — l'Esquive de Désengagement (LDB 15 l.43) lit les lignes d'Esquive du contexte : monté −20 (LDB 14 l.184).
+// #1097 — l'Esquive de Désengagement (LDB 15 l.43) lit les lignes d'Esquive du contexte : monté −20 (LDB 14 l.182).
 describe('Désengagement : Esquive du cavalier', () => {
   /** La cible de l'Esquive jetée au Désengagement, le héros `monte` ou à pied. */
   function esquiver(monte: boolean): number {
@@ -20,8 +20,8 @@ describe('Désengagement : Esquive du cavalier', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...rest] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...rest] = b.combatants.filter((c) => c.camp === 'ennemis');
     rest.forEach((e) => (e.dead = true));
     H.size = 'moyenne'; E.size = 'moyenne';
     H.engagedWith = [E.id]; E.engagedWith = [H.id];

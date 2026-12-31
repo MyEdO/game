@@ -55,7 +55,7 @@ function approcher(o: PartieAuGroupe, id: string, verbe: 'reperer' | 'infiltrer'
   lesDesA(5, de, () => tour(o));
 }
 
-describe('repérer une place (ADE II 08 l.102)', () => {
+describe('repérer une place (ADE II 28 l.46)', () => {
   it('réussi : le nombre vrai ; manqué : un faux, que rien ne distingue ; de loin : rien à temps', () => {
     const [vrai, faux, rien] = [REUSSI, MANQUE, PERDU].map((de) => {
       const { o, ligue } = devantB({ hommes: 43 });
@@ -96,7 +96,7 @@ describe('repérer une place (ADE II 08 l.102)', () => {
   });
 });
 
-describe('un complice dans la place (ADE II 08 l.75-77)', () => {
+describe('un complice dans la place (ADE II 28 l.19-21)', () => {
   it('gagné, il renseigne ; manqué, l’infiltré est pris s’il ne sème pas la garde', () => {
     const { o, ligue } = devantB({ hommes: 43 }), { o: rate, ligue: pris } = devantB({ hommes: 43 });
     fermer(o, () => fermer(rate, () => {

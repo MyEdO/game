@@ -70,7 +70,7 @@ describe('le personnel et l’équipement', () => {
   });
 });
 
-describe('la Conscience professionnelle des mineurs (AA 09 l.450-471)', () => {
+describe('la Conscience professionnelle des mineurs (AA 74 l.186-206)', () => {
   /** Une mine de cinq mineurs tirés à `conscience`, après les offres `offres`, au DR `dr`. */
   const equipe = (conscience: number, dr = 1, ...offres: string[]) => {
     const mine = ouverte();
@@ -119,7 +119,7 @@ describe('la Conscience professionnelle des mineurs (AA 09 l.450-471)', () => {
     expect(mine.marques()).toEqual({});
   });
 
-  it('renvoyé, le rancunier ternit la réputation de son patron (AA 09 l.462)', () => {
+  it('renvoyé, le rancunier ternit la réputation de son patron (AA 74 l.198)', () => {
     const mine = equipe(31);
     const standing = () => mine.etat().party[0].activeEffects?.flatMap((e) => e.passive ?? []).filter((o) => o.op === 'statusMod') ?? [];
     expect(standing()).toEqual([]);

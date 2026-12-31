@@ -1,0 +1,9 @@
+*Pages PDF 108*
+
+## <span id="page-107-0" data-folio="105"></span>**Soin aux animaux**
+
+Dans le Vieux Monde, tout le monde ou presque possède quelques connaissances fondamentales concernant les chevaux. Chevaucher est une Compétence de Base, ce qui veut dire que même les Personnages qui n'ont pas pris d'Augmentation en Chevaucher peuvent monter un cheval et le faire tourner dans la bonne direction.
+
+Cependant, entretenir la selle et le harnais d'un cheval, le nourrir, l'étriller et le harnacher pour le labeur ou le combat nécessite la Compétence Soin aux animaux. Une seule Augmentation suffit pour satisfaire les besoins de base d'une monture, mais si le MJ décide que les circonstances rendent la tâche particulièrement laborieuse, par exemple lors d'une longue campagne militaire ou sans accès à un pâturage de bonne qualité, le Personnage peut devoir effectuer un Test de **Soin aux animaux Accessible (+20)**  ou même **Intermédiaire (+0)** par jour.
+
+La plupart des armées de métier ont recours à des palefreniers, des maréchaux-ferrants et des écuyers pour s'occuper des montures, et une seule personne peut aisément prendre soin de six animaux dans de mauvaises conditions, ou de douze si elle dispose d'une écurie bien approvisionnée. Pour chaque jour lors duquel des soins nécessaires sont négligés, la monture doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, quelque chose a mal tourné : l'animal peut simplement subir un État *Exténué* pour le premier Échec, mais avec le temps, il va connaître des problèmes plus importants. Il risque par exemple de tomber malade, de perdre un fer ou d'attraper des parasites, sachant que le premier et le dernier cas sont potentiellement transmissibles au cavalier. Évidemment, la bête peut aussi décider de s'enfuir pour échapper aux mauvais traitements.

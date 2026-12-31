@@ -6,8 +6,15 @@ import type { CombattantProjete } from '../../src/hote/projection';
 import type { Point } from '../kit/effets';
 import { courir, DU_GISANT, EN_FACE, estJoue, regardDe } from './figurants';
 import { buste, teteDeLaFigurine } from './figures';
-import { coucher, gisant, seCouche } from './gestesDesPions';
-import { JAUGE_AU_DESSUS, PIED_DU_PION, TETE, type Plateau } from './plateau';
+import { coucher, gisant, seCouche } from './pionCouche';
+import {
+  JAUGE_AU_DESSUS,
+  PIED_DU_PION,
+  TETE,
+  type Plateau,
+  type SolDuCombat,
+  type placeDuPion,
+} from './plateau';
 import type { DuCoup, DuGeste, Effet, Trajet } from './tempsDesEffets';
 
 /** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors de combat
@@ -15,7 +22,8 @@ import type { DuCoup, DuGeste, Effet, Trajet } from './tempsDesEffets';
 export interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme' | 'vue'> {
   id: string;
   label: string;
-  camp: 'heros' | 'ennemi';
+  camp: CombattantProjete['camp'];
+  sien?: NonNullable<CombattantProjete['banniere']>['camp'];
   pv: number;
   max: number;
   x: number;
@@ -32,7 +40,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 /** Les pions du plateau d'un pas, du camp des héros ou de leurs adversaires. */
 export function pionsDuPlateau(p: Pas): PionDuPlateau[] {
   return pionsDu(p).map((c) => ({
-    id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    id: c.id, label: c.nom, camp: c.camp, sien: c.banniere?.camp, pv: Math.max(0, c.pb[0]), max: c.pb[1],
     x: c.pos![0], y: c.pos![1], z: c.pos![2], hors: gisant(c), couche: seCouche(c, p.marques[c.id]), portee: c.portee, forme: c.forme, vue: c.vue,
   }));
 }
@@ -82,7 +90,7 @@ export const AU_CANON: Point = [38, -8];
 /** Le pied et la tête de la figure d'un pion dans sa boîte, couchés avec elle (`coucher`) : là où se posent les marques
  *  de ses États. */
 export function piedEtTete(q: PionDuPlateau): { pied: Point; tete: Point } {
-  const sens = q.camp === 'heros' ? 1 : -1;
+  const sens = q.camp === 'groupe' ? 1 : -1;
   const [pied, tete] = ([[0, 0], teteDeLaFigurine(q, q.camp)] as Point[]).map((pt) => (q.couche ? coucher(pt, sens) : pt));
   return { pied: [PIED_DU_PION[0] + pied[0], PIED_DU_PION[1] + pied[1]], tete: [PIED_DU_PION[0] + tete[0], PIED_DU_PION[1] + tete[1]] };
 }
@@ -124,7 +132,7 @@ export function partDuChemin(id: string, de: string | Point | undefined, pris: r
 /** Les pieds des adversaires debout de `de` parmi les `pions`, du plus proche au plus loin, ceux que l'on montre avec lui quand il rugit sur eux. */
 export function adversairesDe(de: HTMLElement, pions: Iterable<HTMLElement>): Point[] {
   const [x, y] = piedDe(de), loin = (p: Point) => Math.hypot(p[0] - x, p[1] - y);
-  return [...pions].filter((q) => q.matches('.camp-ennemi') !== de.matches('.camp-ennemi') && !q.matches('.couche, .sorti')).map(piedDe).sort((a, b) => loin(a) - loin(b)).slice(0, FACE_A_LUI);
+  return [...pions].filter((q) => q.matches('.camp-ennemis') !== de.matches('.camp-ennemis') && !q.matches('.couche, .sorti')).map(piedDe).sort((a, b) => loin(a) - loin(b)).slice(0, FACE_A_LUI);
 }
 const FACE_A_LUI = 6;
 /** Où porte l'effet `e` et d'où il part, `null` pour celui qui ne porte sur personne ; un geste, sur tous ceux qu'il prend `ensemble`, et sur qui le cause. */
@@ -163,13 +171,13 @@ export function bouscules(el: HTMLElement, chemin: readonly Point[], autres: Ite
     return [{ q, i, dx: chemin[i][0] - X || -1, ecart: [sens * travers[0] * d, (sens * travers[1] * d) / 2] }];
   });
 }
-/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
+/** Ce que l'écran de combat annonce d'un coup d'arme porté sur une figure de son propre camp (`Coup.allie`), `null` pour tout autre
  *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
  *  dévié…). */
-export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
+export function annonceDuCoupSurUnAllie(c: Coup): { flash: string | null; ruban: string } | null {
   const ruban = c.coup && redigerLEntree(c.coup);
-  if (!allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
-  return { flash: c.touche ? 'Frappe un allié !' : null, ruban };
+  if (!c.allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
+  return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 /** Ce qui emporte `de` contre `vers`, l'un des siens, au moment du `pas` : le geste d'une Psychologie qu'il porte. */
 export function emporteContreLesSiens(de: string, vers: string, { plateau, marques }: Pick<Pas, 'plateau' | 'marques'>): DuGeste | null {
@@ -207,3 +215,21 @@ export function laisserLaPlace(places: ReadonlyMap<HTMLElement, PlaceTenue>, men
 /** Les figurines du calque des pions `calque`, par id de pion : ses enfants `.pion` (`poserLePas`). */
 export const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
   new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
+
+/** Ce dont un pion hors du plan montré passe derrière les autres. */
+const RANGS_DU_PLAN = 1e6;
+
+/** Pose le pion `el` à sa `place`, à l'étage `z`. */
+export function poserALaPlace(el: HTMLElement, place: ReturnType<typeof placeDuPion>, z: number): void {
+  Object.assign(el.dataset, { px: String(place.px), py: String(place.py), rang: String(place.rang), z: String(z) });
+  el.style.left = `${place.gauche}px`;
+  el.style.top = `${place.haut}px`;
+}
+
+/** Estompe le pion `el` derrière les autres si la coupe ne montre pas son étage (`SolDuCombat.auPlan`), et le range à sa
+ *  profondeur. */
+export function poserAuPlan(sol: SolDuCombat, el: HTMLElement): void {
+  const horsPlan = sol.auPlan?.(Number(el.dataset.z)) === false;
+  el.classList.toggle('hors-plan', horsPlan);
+  el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
+}

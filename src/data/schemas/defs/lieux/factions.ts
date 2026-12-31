@@ -3,7 +3,7 @@
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), les Signes secrets de son recrutement (`signes`, MyEdO/game#7781), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
- * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
+ * faction (`races`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), la bourse dont elle part (`richesseDeDepartPct`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sex`,
  * `tenues`).
  */
 import { z } from 'zod';
@@ -47,12 +47,12 @@ const doc = document(
     captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler' }).optional(),
     /** La faction met à sac les lieux qu'elle prend de force (`noyau/priseDuLieu.ts`). EER 068 l.51 ; MyEdO/game#7713 */
     sac: z.literal(true).optional(),
-    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 10 l.243 ; MyEdO/game#7712 */
+    /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
     traite: enumNomme({ accords: 'Tout, sauf un mariage', mariages: 'Tout, mariages compris' }).optional(),
     /** Ce dont se soucie la faction quand elle bâtit aux lieux qu'elle tient (`noyau/chantierDuLieu.ts`). MyEdO/game#6075 */
     penchants: themesPesesSchema.optional(),
     /** Les Signes secrets par lesquels la faction recrute : son affiche n'est lue que de qui les connaît (`litSesSignes`) ;
-     *  absents : elle recrute au grand jour. LDB 09 l.498-516 */
+     *  absents : elle recrute au grand jour. LDB 09 l.496-514 */
     signes: refOuSpec('skill').optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
@@ -66,6 +66,9 @@ const doc = document(
     /** Le nombre de membres vivants d'une compagnie de la faction, réserve comprise (`refusDeLaBande`). Absent = sans
      *  borne. MyEdO/game#5215 */
     effectifMax: z.number().int().positive().optional(),
+    /** La variation signée, en pour cent, de la richesse de départ d'une compagnie de la faction (`richesseDeDepartDe`).
+     *  Absente = la richesse que le jeu déclare. MyEdO/game#5215 */
+    richesseDeDepartPct: z.number().int().optional(),
     /** Le sexe des membres que la faction engage (`admetLeSexe`). Absent = au choix. MyEdO/game#5215 */
     sex: sexeSchema.optional(),
     /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
@@ -90,6 +93,7 @@ const doc = document(
     champDeLEcu: { label: 'Champ de l’écu', hint: 'Teinte `#rrggbb` du fond de l’écu de la faction, sous son emblème ; vide, sa couleur d’affichage' },
     races: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
+    richesseDeDepartPct: { label: 'Richesse de départ (%)', hint: 'Variation de la bourse que reçoit une compagnie de la faction qui se fonde ; vide, aucune' },
     sex: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
     tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
     livree: { label: 'Livrée', hint: 'Les couleurs du nuancier que portent ses membres, par emplacement de palette, au lieu de celles de leur tenue' },

@@ -18,13 +18,13 @@ import { PASSE } from './laissezPasser.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// LDB 14 l.144-151 ; #4330
+// LDB 14 l.142-149 ; #4330
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS,
+    id: 'h1', name: 'Lanceur', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 2, y: 2 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -33,7 +33,7 @@ const hero = (p: Partial<Combatant>): Combatant =>
 
 const enemy = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS,
+    id: 'e1', name: 'Cible', camp: 'ennemis', characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 8, y: 2 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
@@ -58,7 +58,7 @@ function setBattle(combatants: Combatant[]) {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.144-151)', () => {
+describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.142-149)', () => {
   beforeEach(() => { seedBattleRng(20260627); });
 
   it('tir de LANCER raté → ses deux dés de Dispersion, direction puis distance', () => {

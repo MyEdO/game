@@ -95,7 +95,7 @@ describe('CLÉ de bande = (entrée de règle, JOUR)', () => {
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
 
     const bandes = bandsOf('dessoulage');
-    expect(bandes).toHaveLength(3); // un Test par journée franchie (LDB 09 l.485), donc trois fenêtres
+    expect(bandes).toHaveLength(3); // un Test par journée franchie (LDB 09 l.483), donc trois fenêtres
     expect(bandes.map((b) => b.meta?.day)).toEqual([1, 2, 3]);
     expect(bandes.every((b) => b.participants!.length === 1)).toBe(true);
   });
@@ -210,6 +210,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     const faim = bandsOf('faim')[0];
     expect(faim.groupOwner, 'plus d’un porteur : la fenêtre est partagée').toBe(true);
     expect(faim.actorId, 'et n’appartient à personne en particulier').toBeUndefined();
+    get().jetValider('cascade'); // le bilan du jour, en tête
     expect(modalOwnerOf(get())).toBe('*');
   });
 
@@ -221,6 +222,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     expect(faim.actorId, 'une bande d’un seul porteur EST son porteur').toBe('h1');
     expect(faim.groupOwner).toBeUndefined();
 
+    get().jetValider('cascade'); // le bilan du jour, en tête
     // Deux sièges : le siège 1 possède le dormeur — l'hôte ne doit plus être le destinataire par défaut.
     set({ net: { ...get().net, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h1: 1 } } } as never);
     expect(modalOwnerOf(get())).toBe('h1');
@@ -251,7 +253,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     expect(others!.groupOwner).toBeUndefined();
 
     // La fenêtre part au siège qui tient le dormeur, plus à l'hôte (assertion COOP, #1262 B7).
-    set({ pendingCascade: cascadeDeTest([kept!], { title: 'T' }) });
+    set({ pendingCascade: cascadeDeTest([kept!], { title: fixtureText('T') }) });
     set({ net: { ...get().net, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h1: 1 } } } as never);
     expect(modalOwnerOf(get())).toBe('h1');
     expect(seatOwns(get(), 1, 'h1')).toBe(true);
@@ -267,7 +269,7 @@ describe('une bande par MALADIE', () => {
   });
 
   it('deux MALADIES distinctes → DEUX fenêtres ; deux héros exposés à la MÊME → UNE fenêtre à deux rangées', () => {
-    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.206, « Toux et éternuements ») — une
+    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.200, « Toux et éternuements ») — une
     // `ContagionSpec` ne porte AUCUN id de source : la bande « par source » est inconstructible.
     const deux = nightBands([contagion('c1', 'h1', 'verole-urticante'), contagion('c2', 'h1', 'courante-galopante')]);
     expect(deux).toHaveLength(2);
@@ -292,7 +294,7 @@ describe('une bande par MALADIE', () => {
   });
 });
 
-/** La vague N+1 d'Exposition est un Test neuf, jugé sur l'état du porteur au moment de son Test. LDB 18 l.328-332 */
+/** La vague N+1 d'Exposition est un Test neuf, jugé sur l'état du porteur au moment de son Test. LDB 18 l.326-330 */
 describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état courant', () => {
   it('l’Exténué du premier échec gardé pèse sur la cible de la vague 1, comme sur un Test monté à neuf', () => {
     const h1 = h('h1');
@@ -321,7 +323,7 @@ describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état cou
 
 /**
  * Le Test d'Exposition naît d'une seule fabrique, `exposureWaveBand`, quelle que soit sa route : aucun fichier hors d'elle
- * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.326-334 ; EDOC 08 l.90
+ * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.324-332 ; EDOC 052 l.43
  */
 describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', () => {
   it('les routes de mer, de nuit, d’effet de scène et d’Étape appellent la fabrique, et elle seule monte l’étape', () => {
@@ -355,7 +357,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
     const manuel = h('manuel', { hunger: { days: 2, tests: 0, failures: 0 } });
     const temoin = h('temoin', { hunger: { days: 2, tests: 0, failures: 0 } });
     poserLEtat(temoin, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // hors d'action → jamais un jet à influencer
-    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
+    const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis', label: 'Bandit', characteristics: { endurance: 30 } as never,
       wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
     const queue = nightBands([
       nuit({ id: 'faim-manuel-0', kind: 'faim', hero: 'manuel', label: 'Faim', base: 40, target: 40, meta: { day: 1 } }),
@@ -383,7 +385,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
    *  file étant VIDÉE dans le même geste, l'étape — et sa conséquence — disparaîtraient en silence. */
   it('SONDE A : une étape NON bandable de la file survit (chemin d’origine), jamais dissoute par la scission', () => {
     const manuel = h('manuel');
-    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
+    const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis', label: 'Bandit', characteristics: { endurance: 30 } as never,
       wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: elanFixe(0)});
     // `maladieDeFinDeCombat` n'est PAS un `NightTestKind` → `nightBands` la laisse passer INTACTE.
     const etrangere = nuit({
@@ -420,7 +422,7 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
 /**
  * SONDE D — Exposition de bout en bout sur le banc : deux rangées ratent, une seule offre un délestage ; « jeter » annule
  * l'échec de h1, qui ne laisse aucun effet d'Exposition, et déclenche la vague 1 ; le second échec de h2 y est de rang 2.
- * LDB 18 l.330, l.332
+ * LDB 18 l.328, l.330
  */
 describe('SONDE D — Exposition (chaleur) de bout en bout : délestage → vague N+1', () => {
   it('h1, délesté, rate la vague 1 au rang 1 ; h2 la rate au rang 2', () => {

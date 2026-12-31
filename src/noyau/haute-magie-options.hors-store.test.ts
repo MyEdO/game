@@ -85,7 +85,7 @@ describe('Options de Surincantation', () => {
   });
 
   it('un même dé vaut pour toutes les cibles de la Zone (HEPG 42 l.165)', () => {
-    const { banc, acteur } = combat({}, [combattantDeTest({ id: 'autre', kind: 'ennemi', pos: { x: 10, y: 6 }, wounds: blessuresDeBase(20) })]);
+    const { banc, acteur } = combat({}, [combattantDeTest({ id: 'autre', camp: 'ennemis', pos: { x: 10, y: 6 }, wounds: blessuresDeBase(20) })]);
     const des: number[] = [];
     incanterEnCombat(banc, COMMUN, { poser: (e) => (e.de ? (des.push(1), 10 + des.length) : undefined) });
     expect([des.length, gains(acteur('cible')), gains(acteur('autre'))]).toEqual([1, [['force', 11]], [['force', 11]]]);
@@ -139,7 +139,7 @@ describe('Effets de la Haute Magie', () => {
 
   it('un allié meilleur lanceur du même Domaine ne jette pas la tentative gratuite, que le lanceur seul fait (HEPG 42 l.151)', () => {
     const ARCANES = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
-    const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 7, y: 6 }, characteristics: { intelligence: 90 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], talents: ARCANES });
+    const allie = combattantDeTest({ id: 'allie', label: 'Allié', camp: 'groupe', pos: { x: 7, y: 6 }, characteristics: { intelligence: 90 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }], talents: ARCANES });
     const { banc } = ouvrirLeCombatDeSorts(SORTS, {}, [allie], { lanceur: { talents: ARCANES } });
     incanterEnCombat(banc, MALEFICE);
     const jeteurs = incanterEnCombat(banc, ESSAI, { poser: (e) => (e.kind === 'dissipation' ? 1 : undefined) }).filter((v) => v.kind === 'dissipation').map((v) => [v.actorId, v.candidats?.length ?? 0]);
@@ -204,7 +204,7 @@ describe('Effets de la Haute Magie', () => {
 describe('Ce qui dure après l’incantation', () => {
   poserLesSorts(...SORTS);
 
-  it.each([[10, 'initiative'], [90, 'agilite']])('une table se joue à chaque Tour du porteur, et ce qui la suit lit son effet : dé %i (VDM 11 l.67-73)', (de, gagnee) => {
+  it.each([[10, 'initiative'], [90, 'agilite']])('une table se joue à chaque Tour du porteur, et ce qui la suit lit son effet : dé %i (VDM 66 l.19-25)', (de, gagnee) => {
     const { banc, acteur } = combat();
     incanterEnCombat(banc, PANIQUE);
     expect(gains(acteur('cible'))).toEqual([]);

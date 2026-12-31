@@ -20,18 +20,18 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Inversion de Test (LDB 23 l.209 « Entraînement au Combat » / l.218 « Observer une cible » — « vous
+ * Inversion de Test (LDB 23 l.207 « Entraînement au Combat » / l.216 « Observer une cible » — « vous
  * POUVEZ inverser » ; LDB 10, Talents Sociable/Studieux/… — même formule) : un CHOIX du joueur, offert
  * par la rangée d'influence de la modale de jet — JAMAIS automatique (#558). Couvre les 3 flux
- * `test`/`attack`/`defense` (LDB 23 l.209 : Corps à corps OU Projectiles).
+ * `test`/`attack`/`defense` (LDB 23 l.207 : Corps à corps OU Projectiles).
  */
 beforeEach(() => {
   banc.setState({ pendingCascade: null, battle: null, party: [] });
 });
 
-describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `skill` = tout Test)', () => {
+describe('flux `test` (LDB 23 l.216 « Observer une cible » — jeton sans `skill` = tout Test)', () => {
   function setup(over: Partial<any> = {}, withToken = true) {
-    const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0 });
+    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0 });
     if (withToken) applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' });
     banc.setState({
       party: [actor],
@@ -87,7 +87,7 @@ describe('flux `test` (LDB 23 l.218 « Observer une cible » — jeton sans `ski
 
 const HERO = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'X', name: 'X', kind: 'heros',
+    id: 'X', name: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
@@ -97,11 +97,11 @@ const HERO = (over: Partial<Combatant>): Combatant =>
     ...over,
   })) as unknown as Combatant;
 
-describe('étape d’attaque (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’ici NON couvert #558)', () => {
+describe('étape d’attaque (LDB 23 l.207 — Corps à corps/Projectiles, jusqu’ici NON couvert #558)', () => {
   function setup() {
     const attacker = HERO({ id: 'A', label: 'Att' });
     applyOps(attacker, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, label: 'Entraînement au Combat' });
-    const target = HERO({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 }, activeEffects: [] });
+    const target = HERO({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 1, y: 0 }, activeEffects: [] });
     banc.setState({
       battle: { combatants: [attacker, target], log: [] } as never,
       ...attaquePosee({
@@ -139,7 +139,7 @@ describe('étape d’attaque (LDB 23 l.209 — Corps à corps/Projectiles, jusqu
 
   it('sans jeton (compétence non couverte) : non disponible, `jetInverser` no-op', () => {
     const attacker = HERO({ id: 'A', label: 'Att' }); // aucun jeton
-    const target = HERO({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 }, activeEffects: [] });
+    const target = HERO({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 1, y: 0 }, activeEffects: [] });
     banc.setState({
       battle: { combatants: [attacker, target], log: [] } as never,
       ...attaquePosee({
@@ -157,9 +157,9 @@ describe('étape d’attaque (LDB 23 l.209 — Corps à corps/Projectiles, jusqu
   });
 });
 
-describe('défense (LDB 23 l.209 — Parade = Corps à corps)', () => {
+describe('défense (LDB 23 l.207 — Parade = Corps à corps)', () => {
   function setup() {
-    const attacker = HERO({ id: 'E', label: 'Orque', kind: 'ennemi' });
+    const attacker = HERO({ id: 'E', label: 'Orque', camp: 'ennemis' });
     const defender = HERO({ id: 'H', label: 'Héros', pos: { x: 1, y: 0 } });
     applyOps(defender, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, label: 'Entraînement au Combat' });
     const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
@@ -198,11 +198,11 @@ describe('défense (LDB 23 l.209 — Parade = Corps à corps)', () => {
  * Talent ET jeton simultanément applicables sur la MÊME Compétence (#508 réfutation, point 4) :
  * `applyReverse` (engine/reverseToken.ts) tente le Talent EN PREMIER — gratuit, illimité — le jeton
  * n'est consommé QUE si le Talent ne s'applique pas. Sociable (LDB 11 l.25 → Ragot) + jeton
- * « Observer une cible » (LDB 23 l.218, sans `skill` — couvre tout Test) sur le MÊME jet raté.
+ * « Observer une cible » (LDB 23 l.216, sans `skill` — couvre tout Test) sur le MÊME jet raté.
  */
-describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.218) : le Talent gratuit prime, le jeton reste intact', () => {
+describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.216) : le Talent gratuit prime, le jeton reste intact', () => {
   it('`jetInverser@test` consomme le Talent (illimité), préserve le jeton', () => {
-    const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0, talents: [{ talentId: 'sociable', times: 1 }] });
+    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0, talents: [{ talentId: 'sociable', times: 1 }] });
     applyOps(actor, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' }); // sans `skill` = tout Test
     banc.setState({
       party: [actor],
@@ -224,14 +224,14 @@ describe('Talent + jeton simultanément applicables (LDB 10 Sociable + LDB 23 l.
 });
 
 /**
- * Jeton sur un Test DÉJÀ RÉUSSI (LDB 23 l.209/218 « vous pouvez inverser un Test », sans restriction
+ * Jeton sur un Test DÉJÀ RÉUSSI (LDB 23 l.207/216 « vous pouvez inverser un Test », sans restriction
  * d'échec ni de conversion — #508 réfutation, point 1) : la permutation reste au choix du joueur et
  * PEUT améliorer le DR sans faire perdre la réussite. Contraste avec le Talent (`talentReverseAvailable`),
  * qui n'est JAMAIS offert sur un Test déjà réussi.
  */
-describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améliore le DR, reste réussi', () => {
+describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.207/216 — libre) : améliore le DR, reste réussi', () => {
   it('`reverseAvailable` OFFRE le verbe sur un succès (jeton seul, aucun Talent)', () => {
-    const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0 });
+    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0 });
     applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' });
     const roll = 32; const target = 40;
     const before = evaluateTest(roll, cibleDuTest(target));
@@ -247,7 +247,7 @@ describe('Jeton sur un Test DÉJÀ réussi (LDB 23 l.209/218 — libre) : améli
   });
 
   it('accepter (`jetInverser@test`) : permute le dé, améliore le DR, le Test reste réussi', () => {
-    const actor = combattantDeTest({ id: 'h1', label: 'Héros', kind: 'heros', fortune: 0, resilience: 0 });
+    const actor = combattantDeTest({ id: 'h1', label: 'Héros', camp: 'groupe', fortune: 0, resilience: 0 });
     applyOps(actor, [{ op: 'grantReverseToken', skill: { id: 'ragot' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Observer une cible' });
     const roll = 32; const target = 40;
     const before = evaluateTest(roll, cibleDuTest(target));

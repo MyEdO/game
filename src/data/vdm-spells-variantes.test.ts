@@ -40,7 +40,7 @@ const varianteDeVdm = (id: string) => findSpellById(id)!.variants!.filter((v) =>
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'w', label: 'Sorcier', kind: 'heros', size: 'moyenne', advantage: elanFixe(0),
+    id: 'w', label: 'Sorcier', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -206,11 +206,11 @@ function ruleTextOf(node: unknown): string {
  * `ldb` = la formulation du Livre de base que la variante remplace (doit avoir disparu des deux).
  */
 const CONTRADICTIONS: { id: string; ref: string; vdm: RegExp[]; ldb: RegExp[] }[] = [
-  { id: 'illusion', ref: 'VDM 08 l.382', vdm: [/Intuition Complexe/i], ldb: [/Perception Complexe/i] },
-  { id: 'maitre-de-la-bete', ref: 'VDM 11 l.363', vdm: [/Bestial/, /Taille/], ldb: [] },
+  { id: 'illusion', ref: 'VDM 51 l.144', vdm: [/Intuition Complexe/i], ldb: [/Perception Complexe/i] },
+  { id: 'maitre-de-la-bete', ref: 'VDM 69 l.125', vdm: [/Bestial/, /Taille/], ldb: [] },
   {
     id: 'sang-de-la-terre',
-    ref: 'VDM 06 l.472',
+    ref: 'VDM 39 l.231',
     vdm: [/créatures vivantes|not Mort-vivant/],
     ldb: [/\(et vous, debout pieds nus\)/],
   },

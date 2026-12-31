@@ -1,6 +1,6 @@
 /**
  * Les mécanismes que la Haute Magie apporte aux Sorts : option sous un Test, dissipation, aura qui se renforce, zone qui se
- * déplace, quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 02 l.70-97 ; #7492
+ * déplace, quantité tirée une fois, errance, relance gardée d'un Domaine. HEPG 40 ; HEPG 42 ; VDM 10 l.70-97 ; #7492
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -107,11 +107,11 @@ describe('Zone posée où le Sort est lancé, puis déplacée comme un vortex (H
   });
 });
 
-describe('Errance (HEPG 42 l.137 ; VDM 08 l.111)', () => {
+describe('Errance (HEPG 42 l.137 ; VDM 48 l.67)', () => {
   poserLesSorts(...SORTS);
   /** La cible erre à l'est au début de son Tour ; rend sa case. */
   function errance(cible: SurchargeDeCombattant, autre: SurchargeDeCombattant = { pos: { x: 1, y: 1 } }) {
-    const { banc, acteur } = ouvrirLeCombat(cible, [combattantDeTest({ id: 'autre', label: 'Autre', kind: 'ennemi', ...autre })]);
+    const { banc, acteur } = ouvrirLeCombat(cible, [combattantDeTest({ id: 'autre', label: 'Autre', camp: 'ennemis', ...autre })]);
     incanterEnCombat(banc, ERRE_A_L_EST);
     banc.getState().terminerLeTour();
     draineEtapes(banc.getState, 40);
@@ -119,7 +119,7 @@ describe('Errance (HEPG 42 l.137 ; VDM 08 l.111)', () => {
     return [x, y];
   }
 
-  it.each([['un héros', { kind: 'heros' }], ['un PNJ', { kind: 'pnj' }], ['une créature', { kind: 'ennemi' }]] as [string, SurchargeDeCombattant][])('%s part de quatre mètres', (_nom, cible) => {
+  it.each([['un héros', { camp: 'groupe' }], ['un PNJ', { camp: 'neutre' }], ['une créature', { camp: 'ennemis' }]] as [string, SurchargeDeCombattant][])('%s part de quatre mètres', (_nom, cible) => {
     expect(errance(cible)).toEqual([11, 6]);
   });
 

@@ -1,17 +1,17 @@
 /**
  * LE CEREVIS (#1279 S3) — la famille (9) du socle : UN SEUL DÉ, DEUX LECTURES, chacune sa conséquence.
  *
- * Verbatim `NADJ 16 l.90` : « à chaque tour de Cerevis, chaque joueur effectue un Test combiné
+ * Verbatim `NADJ 61 l.9` : « à chaque tour de Cerevis, chaque joueur effectue un Test combiné
  * d'**Initiative** et de **Pari Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test
  * de **Pari** perd le tour, et doit marquer une chouette. En cas d'échec du Test d'Initiative, le
  * joueur utilise accidentellement le nom correct d'une des cartes et doit prendre une grosse gorgée.
  * Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez,
  * faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. »
- * Verbatim `l.88` : « chaque chouette est effacé lorsque le joueur boit une demi-chope de bière ».
+ * Verbatim `NADJ 61 l.7` : « chaque chouette est effacé lorsque le joueur boit une demi-chope de bière ».
  * `LDB 12 l.202-208` (Tests Combinés) : « Faire un seul Test, en comparant donc un unique jet de
  * pourcentage avec la valeur de ces deux Compétences. »
  *
- * NADJ 16 l.88-90.
+ * NADJ 61 l.7-9.
  */
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
@@ -57,7 +57,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 const NOM_HABITUE = nomDe(pnjAuProfil('humain', HABITUE)!);
 
 const get = () => banc.getState();
-/** L'entrée d'une gorgée de cérévis (NADJ 16 l.90). */
+/** L'entrée d'une gorgée de cérévis (NADJ 61 l.9). */
 const estUneGorgee = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' && e.compte.quoi === 'gorgee';
 const CEREVIS = findTavernGameById('cerevis')!;
 const OPPONENT = 40;
@@ -83,7 +83,7 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
 }
 
 /** Tour CLOS : une rangée par camp (cible POSÉE, dé POSÉ). Le dé d'un camp est le SEUL de son camp, la seconde lecture,
- *  à l'Initiative Accessible du camp, se fait dessus. NADJ 16 l.90 */
+ *  à l'Initiative Accessible du camp, se fait dessus. NADJ 61 l.9 */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
   const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
   const camp = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number) => ({
@@ -111,7 +111,7 @@ function ouvrirLeDuel(combined: Partial<TavernCombinedState>, coop = false): [Co
     party: [a, b],
     ...(coop ? { net: { ...initialNet(), mode: 'hote', slots: [0, 1, 0, 0], ownership: { [b.id]: 1 } } } : {}),
   });
-  get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'heros', id: b.id } });
+  get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'heros', id: b.id } });
   const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
   banc.setState({ sequence: { ...seq, chargeUtile: {
     ...seq.chargeUtile,
@@ -168,14 +168,14 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     expect(CEREVIS.combined?.markLoser, '« Le joueur qui a obtenu le moins de DR […] doit marquer une chouette »').toBe(true);
     expect(CEREVIS.combined?.test).toEqual({ skill: RESISTANCE_A_L_ALCOOL, difficulty: 'intermediaire' });
     expect(CEREVIS.combined?.ops).toEqual([{ op: 'intoxicate' }]);
-    // `NADJ 16 l.90` s'achève sur le Tableau Ivre : aucune fin de partie n'y est écrite. Le nombre
+    // `NADJ 61 l.9` s'achève sur le Tableau Ivre : aucune fin de partie n'y est écrite. Le nombre
     // de tours vit donc en DONNÉE éditable, et ce test mesure qu'il y vit.
     expect(CEREVIS.combined?.tours, 'nombre de tours = donnée maison, jamais du RAW').toBe(6);
   });
 
   it('la partie s’ouvre sur le Test que la donnée déclare — Pari, à sa Difficulté propre', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const step = get().pendingCascade!.participants[0];
     expect(step.kind).toBe(TAVERN_ROUND_KIND);
     expect(step.participants!.map((r) => r.difficulty), '« Pari Accessible (+20) », pas le repli Intermédiaire du jeu rapide').toEqual(['accessible', 'accessible']);
@@ -189,7 +189,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
    */
   it('la fenêtre porte la SECONDE LECTURE (Initiative) dès l’ouverture, sur la MÊME cible que la clôture', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const rangee = garanti(etapeCourante().participants?.find((r) => r.id === a.id), a.id, 'rangée du challenger');
     const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
     expect(rangee.second, 'aucun second Test caché : la rangée le DIT').toEqual({
@@ -206,7 +206,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
   it('héros CONTRE héros : CHAQUE rangée de la bande porte SA seconde lecture', () => {
     const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'heros', id: b.id } });
     const bande = get().pendingCascade!.participants[0];
     expect(bande.participants).toHaveLength(2);
     for (const r of bande.participants!) {
@@ -375,7 +375,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     { graine: 67, de: 99, crans: 1 },
   ])('l’habitué joue le $de d’office sur sa vraie Résistance et prend $crans cran', ({ graine, de, crans }) => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'nain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'nain' } });
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
     banc.setState({ sequence: { ...seq, chargeUtile: { ...seq.chargeUtile, combined: {
       echecs: { joueur: 0, adversaire: 2 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1,
@@ -400,10 +400,10 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
   });
 });
 
-describe('Le Cerevis — les chouettes s’effacent au geste du joueur (l.88)', () => {
+describe('Le Cerevis — les chouettes s’effacent au geste du joueur (NADJ 61 l.7)', () => {
   it('avec des chouettes au tableau, la fenêtre OFFRE l’effacement — et l’effacer en retire une', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     // Un tour PERDU met une chouette au tableau ; le tour SUIVANT s'ouvre alors sur la question de
     // l'effacement — c'est le cycle du socle qui l'ouvre, aucune fenêtre n'est forgée ici.
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
@@ -501,7 +501,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
 
 });
 
-describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’arrêt est un jalon (l.88 ; #7051)', () => {
+describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’arrêt est un jalon (NADJ 61 l.7 ; #7051)', () => {
   const ARRET = 'inconscient';
   const JEU = 'jeu-combine-de-fixture';
   const JEU_SANCTION = 'jeu-combine-a-sanction-de-fixture';
@@ -514,14 +514,14 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     'etats.json': [{ type: 'etats', id: ARRET, label: 'Inconscient (fixture)', marqueCouleur: '#779966', source }],
     'skills.json': [{ type: 'skills', id: 'pari', label: 'Pari (fixture)', acces: 'base', characteristic: 'intelligence', source }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 16 l.9', group: 'Activités', kind: 'flag', default: true },
-      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 16 l.9-11', group: 'Activités', kind: 'flag', default: false },
+      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, citation: 'NADJ 54 l.9', group: 'Activités', kind: 'flag', default: true },
+      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, citation: 'NADJ 54 l.9-11', group: 'Activités', kind: 'flag', default: false },
     ],
   });
 
   it('(a) l’État posé hors de la sanction : la clôture dit l’arrêt, une fois, et le compte des marques tranche', () => {
     banc = ouvrirLeBanc({ catalogue, desFixes: true });
-    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', camp: 'groupe' });
     poserLEtat(a, ARRET, 1, catalogue, { auteur: null });
     banc.setState({ party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: {
       definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
@@ -552,9 +552,9 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
       'skills.json': [...collectionDuCatalogue('skills', catalogue), { type: 'skills', id: 'tenue-de-fixture', label: 'Tenue (fixture)', acces: 'base', characteristic: 'endurance', source }],
       'stakes.json': [{ id: 'taverne-partie', type: 'stakes', label: 'Partie (fixture)', cascade: 'combat', template: '{jeu} contre {adversaire}.', form: 'descripteur', source }],
     }), desFixes: true });
-    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', camp: 'groupe' });
     a.characteristics.initiative = 10;
-    const temoin = combattantDeTest({ id: 'temoin', label: 'Témoin (fixture)', kind: 'heros' });
+    const temoin = combattantDeTest({ id: 'temoin', label: 'Témoin (fixture)', camp: 'groupe' });
     banc.setState({ party: [a, temoin], journal: [], tavernGames: null, pendingCascade: null, sequence: {
       definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
       parametres: { combined: structuredClone(collectionDuCatalogue('tavernGames', get().catalogue)[0].combined!) },

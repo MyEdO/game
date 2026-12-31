@@ -7,6 +7,7 @@ export const ville = {
   'relache.desertion': 'chaque marin déserte sur {seuil} ou moins au d100',
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran/`) : le panneau du combat.
   'recrutement.propose': '{compagnie} {compagnie:cherche|cherchent} {metier} à {lieu} et {compagnie:propose|proposent} au groupe de partir avec {compagnie:elle|eux}.',
+  'recrutement.caractere': 'Caractère du chef',
   'recrutement.metier': 'Métier du candidat',
   'recrutement.present': 'Un candidat se présente',
   'recrutement.lien': '{un} et {autre} se connaissent déjà. {lien}.',
@@ -55,7 +56,7 @@ export const ville = {
   'interlude.depot.investir': '{heros} : {montant} investis, {rendu} au retrait (Indice {indice})',
   'interlude.depot.planque': '{heros} : {montant} en planque',
   'interlude.depot.mecenat': '{heros} : {montant} en mécénat',
-  // Système de Faveurs (LDB 23 l.139-151, #509).
+  // Système de Faveurs (LDB 23 l.137-149, #509).
   'favor.contractee': '{name} contracte une Faveur {level} envers {owedTo}.',
   'favor.mecene.owedTo': 'Mécène de {lieu}',
   'favor.notable.owedTo': 'Notable de {lieu}',
@@ -72,7 +73,7 @@ export const ville = {
   'favor.rompue': '{name} rompt sa Faveur {level} envers {owedTo}.',
   'favor.rompue.statut': '{name} rompt sa Faveur {level} envers {owedTo} — nul ne se fie à un parjure : Statut réduit à {status}.',
   'favor.parjure': 'Parjure',
-  // Les rumeurs qui voyagent (`noyau/rumeursFlow.ts`). EDOC 08 l.149-153 ; MyEdO/game#7128.
+  // Les rumeurs qui voyagent (`noyau/rumeursFlow.ts`). EDOC 053 l.23-27 ; MyEdO/game#7128.
   'rumeur.de': 'Ce que vaut la rumeur',
   'rumeur.achat': 'Prix d’une rumeur',
   'favor.rumeur.desc': 'Une rumeur apprise de {compagnie}.',
@@ -91,17 +92,13 @@ export const ville = {
   'rumeur.piste': 'On raconte à {lieu} : {sujet}.',
   'rumeur.piste.enChemin': 'On raconte en chemin : {sujet}.',
   'rumeur.dementie': '{site} : la rumeur mentait, il ne reste rien à y trouver.',
-  // TABLEAU DE MARQUE (`ui/SequencePanel.tsx`) — le SEUL texte que le panneau écrit lui-même : le
-  // reste (titre, camps, pot, unité) vient du système, déjà minté. `{n}` reçoit le rang seul ou la
-  // fraction `stepFraction`.
-  'seqPanel.manche': 'Manche {n}',
-  'seqPanel.manchePhase': 'Manche {n} · phase {phase}',
   // Issues d'un tour de jeu à MISE (famille 5 du socle) — ce que le lancer PRODUIT, pas sa plage.
   'seqPot.issueRafle': 'la manche est remportée, le pot est raflé',
   'seqPot.issueSort': 'sortie de la manche',
   'seqPot.issueReprend': 'une mise reprise dans le pot',
   'seqPot.issueRemise': 'une autre mise au pot, ou l’abandon',
   'seqPot.issueCible': 'raté : {cible} devient le nombre cible du suivant',
+  'tavern.sansMise': 'aucune',
   'tavern.torchonFinal': '{mien} point{sm} contre {sien} en {lancers} lancer{sl}.',
   'tavern.equipeFinal': '{mien} but{sm} contre {sien} en {tours} tour{st}.',
   'tavern.abandon': 'Abandonner',
@@ -119,10 +116,9 @@ export const ville = {
   'tavern.danseurVise': 'Danseur que vise {lanceur} ({camp})',
   'tavern.equipier': 'Équipier {rang}',
   'tavern.campMien': 'Votre équipe',
-  'tavern.sommeTour': '{n} DR au dernier tour',
   // En-tête d'une manche ORDINAIRE, position `SequenceRound.title` : le jeu, puis les deux camps.
   'tavern.contre': '{who} contre {adversaire}',
-  // Al-zahr — jeu de mise (NADJ 16 l.17).
+  // Al-zahr — jeu de mise (NADJ 55 l.7).
   'tavern.potTable': 'Autour de la table',
   'tavern.potHabitue': 'Un habitué {rang}',
   'tavern.potMancheTitre': '{jeu} — manche {n}',
@@ -137,9 +133,6 @@ export const ville = {
   'tavern.relanceChoix': '{who} — faire relancer le jet adverse ?',
   'tavern.relanceOui': 'Faire relancer',
   'tavern.relanceNon': 'Garder ce jet',
-  'tavern.potEnJeu': 'Pot : {montant}',
-  'tavern.potSorti': 'sorti de la manche',
-  'tavern.potSolde': '{montant}',
   'tavern.potFinal': '{manches} manche{s} à {mise} la mise.',
   'tavern.pieceDuPremier': 'Pièce de monnaie : 1, {mien} commence ; 2, {sien}',
   'tavern.volleyTour': '{who} — lancer {n}/{total}',
@@ -151,12 +144,11 @@ export const ville = {
   'tavern.volleyViseOption': '{cible} — {points} points, {difficulte}',
   'tavern.volleyGainChoix': '{who} — combien marquez-vous ?',
   'tavern.volleyPoints': '{n}',
-  // Unité du compteur de la SAISIE de gain libre (NADJ 16 l.97) — ce qui se compte, au pluriel.
+  // Unité du compteur de la SAISIE de gain libre (NADJ 62 l.7) — ce qui se compte, au pluriel.
   'tavern.volleyUnitePoints': 'points',
-  // RÉGIME RAPIDE actif (NADJ 16 l.9-11) : la règle affichée sous ce texte est le verbatim de la
+  // RÉGIME RAPIDE actif (NADJ 54 l.9-11) : la règle affichée sous ce texte est le verbatim de la
   // source, et elle décrit ce que le régime rapide ne joue pas. La fenêtre le DIT.
   'tavern.regimeRapideNote': 'Règle optionnelle « Jeux de taverne rapides » : cette partie se résout en un seul Test opposé Intermédiaire (+0) — les règles ci-dessous ne sont pas jouées.',
-  'tavern.volleyNote': 'lancer {n}/{total}',
   'tavern.volleyFinal': '{mien} {unite} contre {sien} en {manches} manche{sm}.',
   'tavern.sideTitre': '{jeu} — quel camp ?',
   'tavern.sideChoix': '{who} — quel camp menez-vous ?',
@@ -171,7 +163,6 @@ export const ville = {
   'tavern.cerevisEffaceChoix': '{who} — {marques} chouette{s} à la craie : en effacer une ?',
   'tavern.cerevisEfface': 'Effacer une chouette (boire une demi-chope)',
   'tavern.cerevisGarde': 'Les laisser',
-  'tavern.cerevisNote': 'le moins de chouettes l’emporte',
   'entreprise.remboursee': '{name} rembourse {montant} de la dette de {entreprise} ; reste dû {reste}.',
   'entreprise.detteSoldee': '{name} rembourse {montant} et solde la dette de {entreprise}.',
   'entreprise.interetPaye': '{entreprise} paie {montant} d’intérêt à {creancier}.',
@@ -299,7 +290,7 @@ export const ville = {
   'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
   'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
   'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
-  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 15 l.287-291). Le nom
+  // ── #1318 V8c₄ — ACTIVITÉS EN MER (`noyau/seaActivities.ts`, `sact.*`, MDG 80 l.25-29). Le nom
   // d'Activité vient d'`activities.json` et la Compétence de `skills.json` : « Cartographie » et
   // « Marchandage » étaient écrits au call-site, jumeaux de la donnée (classe #1341).
   'sact.weekTitle': 'Activités de la semaine',
@@ -319,7 +310,7 @@ export const ville = {
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'rencontre.membreDeLaBande': 'Membre de la bande',
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
-  // MDG 12 l.72-77 / MDG 15 l.318-398, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
+  // MDG 54 l.71-76 / MDG 81 l.13-92, MDG 77 l.11-20). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
   'lieu.prendre': 'Prendre',
   'lieu.but.conquerir': 'Conquiert des places',
@@ -331,6 +322,7 @@ export const ville = {
   'lieu.but.replier': 'Se replie',
   'lieu.but.sevir': 'Vit de ses délits',
   'lieu.but.detrousser': 'Guette les voyageurs',
+  'lieu.but.patrouiller': 'Patrouille entre ses places',
   'porteParole.capitaine': 'Le capitaine',
   'porteParole.garnison': 'Garnison de {lieu}',
   'porteParole.envoye': 'Un envoyé',
@@ -383,7 +375,7 @@ export const ville = {
   'porteParole.rendre.prisonniers': 'Se rendre prisonniers',
   'porteParole.rendre.pillage': 'Tout leur laisser',
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
-  // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
+  // NADJ 54 l.11, NADJ 57 l.7). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
   'tavern.issueWon': 'gagné',
   'tavern.issueLost': 'perdu',
   'tavern.issueTie': 'égalité',
@@ -398,6 +390,7 @@ export const ville = {
   'chap.ajourner': 'Plus tard',
   'chap.masquer': 'Masquer',
   'chap.chronique': 'Ce que la route retiendra',
+  'chap.objectifDe': '{porteur} : {texte}',
   'chap.chroniqueVide': 'Le chapitre se ferme sans qu’aucun objectif n’ait été soldé.',
   'chap.lieux': 'Lieux révélés',
   'chap.lieuxVide': 'Aucun lieu connu au-delà de la route parcourue.',

@@ -1,5 +1,5 @@
 /**
- * MANŒUVRE NAVALE jouable (MDG 13 l.49-75, l.113-119 ; MDG 14 l.13) : le Test de Navigation du barreur
+ * MANŒUVRE NAVALE jouable (MDG 61 l.13-39, MDG 62 l.3-9 ; MDG 72 l.9) : le Test de Navigation du barreur
  * (`manoeuvrerParLeBarreur`) ou de l'équipage (`deriveManeuverFromCrew`) donne le virage (`virerLeNavire`, `viragesAdmis`)
  * et l'avance le long du cap (`avancerLeNavire`) ; un navire posé par ses ponts emporte ce qui est à son bord
  * (`deplacerLeNavire`, #6523), une coque terrestre son entité de scène et ses gens (`porterLaCoque`, #7491).
@@ -15,13 +15,13 @@ import {
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
-import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
+import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { estUnAeronef, navigationAerienne, PIEDS_PAR_YARD } from '../engine/airNavigation';
 import {
   drDuCritiqueAuTestDEquipage,
   drDuCritiqueDeNavire,
-  malusDeBarreDesEtats,
+  lignesDeLaBarre,
   obeitALaBarre,
   occupantsExposes,
   propulsionAvarieeDuNavire,
@@ -41,6 +41,8 @@ import { combatantAtTile } from './monde/combatGeometry';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../engine/grid';
+import type { ActionCtx } from './actionRegistry';
+import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { altitudePerdue } from './airVoyageFlow';
 import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
@@ -51,8 +53,9 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
-import { navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
-import { windAdjustedM, type WindEffectCell } from '../engine/seaWeather';
+import { membresExposes, navigationDuNavire, propulsionEnJeu, ventSurLaCoque, withCrewActed } from './shipCrew';
+import { windAdjustedM, type WindEffectCell } from '../engine/navigationAuVent';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
@@ -86,12 +89,14 @@ import {
   type RefusDePose,
 } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
+import { trajetDroit } from './monde/lineOfSight';
 import { openPartyTest, type GroupeDuTest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pendings (neutre) — cf. quarantaine #328
 
 /** `ManeuverResult` d'un Test d'ÉQUIPAGE : le total d'équipage tient lieu de DR de Navigation ; `success` =
- *  `crewTestSuccess` du DR final, Man compris (MDG 14 l.13, l.76). Le déplacement suit la Progression. PUR. */
+ *  `crewTestSuccess` du DR final, Man compris (MDG 72 l.9, MDG 73 l.21). Le déplacement suit la Progression. PUR. */
 export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell,
 ): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue, vent);
@@ -103,9 +108,20 @@ export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie:
 export const aLaBarre = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, ship: Combatant): GroupeDuTest =>
   ({ membres: occupantsExposes((ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), catalogue), sansSoutien: true });
 
+/** Quelqu'un en état sert-il la coque `ship` : à son bord (`aLaBarre`), ou parmi les gens du navire de campagne (`membresExposes`) ?
+ *  MDG 62 l.9 ; MDG 73 l.73 */
+export const coqueServie = (s: Parameters<typeof aLaBarre>[0] & Parameters<typeof membresExposes>[0], ship: Combatant): boolean =>
+  aLaBarre(s, ship).membres.length > 0 || (!!s.vessel && estLeNavireDeCampagne(ship, s.vessel) && membresExposes(s).length > 0);
+
+/** `coque` est-elle un navire que quelqu'un sert (`coqueServie`), au contexte `ctx` d'une action ? MDG 62 l.9 ; MDG 73 l.73 */
+export const navireServi = (ctx: Pick<ActionCtx, 'state' | 'battle' | 'catalogue'>, coque: Combatant): boolean => {
+  const { battle } = ctx, catalogue = catalogueDu(ctx);
+  return estNavire(coque, catalogue) && coqueServie({ ...garanti(ctx.state, coque.id, 'état de la partie'), battle, catalogue }, coque);
+};
+
 export interface ManeuverResult extends ShipManeuverOutcome {
   /** Issue du virage = issue du Test qui le porte : Test individuel (LDB 12 l.11), Test d'équipage
-   *  (MDG 14 l.13, l.76) ; un bateau au gré du courant ne vire pas (MSRC 07 l.38, l.78-82). */
+   *  (MDG 72 l.9, MDG 73 l.21) ; un bateau au gré du courant ne vire pas (MSRC 28 l.22, MSRC 29 l.35-39). */
   success: boolean;
 }
 
@@ -132,23 +148,23 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
   const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
   const competence = remorque?.competence ?? enVigueur.competence;
   const procedure = procedureDeLaVoie(voie, cat);
-  // Répartition des pièces, hors de la voie des airs (MDG 12 l.434-435 ; DPG 29 l.34-40) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
+  // Répartition des pièces, hors de la voie des airs (MDG 57 l.67-68 ; DPG 29 l.34-40) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
   const place = contenance && procedure !== 'air'
     ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), contenance)
     : { m: 0, man: 0, navDR: 0 };
-  // SURCHARGE de la cale (MDG 12 l.72-77, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
+  // SURCHARGE de la cale (MDG 54 l.71-76, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
   const overload = contenance ? cargoOverload(ship.cargoEnc ?? 0, contenance, procedure, cat) : null;
-  // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
-  // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
+  // « Lissage » → op `moveMod` (M +1, MDG 56 l.97) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
+  // MDG 55 l.65, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
   // #221 : op `skillDRBonus` ciblée par `crewTestType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
-  // « Coque de course » → op `moveScale` (2×M, MSRC 12 l.27) : facteur MULTIPLICATIF appliqué APRÈS les
+  // « Coque de course » → op `moveScale` (2×M, MSRC 39 l.27) : facteur MULTIPLICATIF appliqué APRÈS les
   // `moveMod` additifs (ordre canonique d'`effectiveMovement`). Le M de VOYAGE (route.speed/travelSpeed) suit un
   // autre modèle et n'en dépend pas — le 2× ne joue qu'ici, où le M du navire pilote la manœuvre tactique.
   const mult = navalMoveMult(ship, cat);
-  const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
-  // MDG 13 l.261-299
+  const mouvement = Math.round(((baseM + navalMoveMod(ship, cat) + (ship.carene?.m ?? 0) + place.m + (overload?.mMod ?? 0)) * mult.num) / mult.den);
+  // MDG 63 l.98-136
   const auVent = remorque ? remorque.m : vent ? windAdjustedM(Math.max(0, mouvement), vent, propulsion.vent) : mouvement;
   const { facteurDeVitesse } = avarie;
   const baseApresAvarie = avarie.mMod !== 0 || avarie.facteur !== 1
@@ -158,27 +174,24 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: auGreDuCourant(avarie.bloque, voie, cat) ? riverDriftKm(Math.max(0, mouvement), cat) : baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
-    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 13 l.752
-    // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
-    // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
-    // jamais dans `rangeesDEquipage`, pour ne pas double-compter.
-    extraDR: navalSkillTestDR(ship, competence.id, cat) + navalNavTestDR(hullNavalTraits(ship, cat), cat) + place.navDR + malusDeBarreDesEtats(ship, cat).reduce((dr, { value }) => dr + value / 10, 0), // MSRC 07 l.86
+    manoeuvre: (entreeDe('vehicles', ship.creatureId, cat)?.manoeuvre ?? 0) + (remorque?.manDR ?? 0) + (ship.carene?.manDR ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship, 'manoeuvre', cat), // MDG 70 l.100
+    extraDR: navalSkillTestDR(ship, competence.id, cat) + (ship.carene?.navDR ?? 0) + place.navDR, // MDG 55 l.65 ; MDG 57 l.65
     competence,
   };
 }
 
-/** Une propulsion `bloquee` laisse le bateau au gré du courant de la voie `voie`, que la mer n'a pas. MSRC 07 l.38, l.78-82 */
+/** Une propulsion `bloquee` laisse le bateau au gré du courant de la voie `voie`, que la mer n'a pas. MSRC 28 l.22, MSRC 29 l.35-39 */
 const auGreDuCourant = (bloquee: boolean, voie: string | undefined, cat: Catalogue): boolean =>
   bloquee && procedureDeLaVoie(voie, cat) === 'fleuve';
 
-/** MDG 13 l.68-75, l.713-716 ; MSRC 07 l.38 */
+/** MDG 61 l.32-39, MDG 70 l.63-66 ; MSRC 28 l.22 */
 function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR = params.extraDR): ShipManeuverOutcome {
   const out = resolveShipManeuver(navDR, params.baseM, params.manoeuvre, extraDR);
   return { ...out, movement: params.propulsionBloquee ? params.baseM : out.movement * params.facteurDeVitesse };
 }
 
 /** Manœuvre qu'obtient le Test de Navigation `jet` du barreur de `ship` : la réussite du Test fait le virage, son DR modifié
- *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.52 */
+ *  la Progression. PUR. LDB 12 l.11 ; MDG 61 l.32-39, MDG 62 l.9 ; MDG 54 l.51 */
 export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue, vent);
   const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(ship, 'manoeuvre', cat));
@@ -186,14 +199,14 @@ export function deriveManeuver(ship: Combatant, jet: { sl: number; success: bool
 }
 
 /** Manœuvre d'un navire que personne ne peut barrer : la Progression au DR d'`ECHEC_SANS_JET`, sans aucun modificateur de
- *  Test. PUR. MDG 12 l.52 ; MDG 13 l.68-75, l.119 ; LDB 09 l.30 ; #2588 Q1 */
+ *  Test. PUR. MDG 54 l.51 ; MDG 61 l.32-39, MDG 62 l.9 ; LDB 09 l.30 ; #2588 Q1 */
 export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
   const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue, vent), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
   return { ...out, success: ECHEC_SANS_JET.success };
 }
 
 /** L'entrée d'action qui manœuvre `ship` : celle de l'aéronef, qui prend le Mouvement de son pilote, ou celle du navire.
- *  MDG 14 l.13 ; DPG 29 l.52, l.58 */
+ *  MDG 72 l.9 ; DPG 29 l.52, l.58 */
 export const entreeDeManoeuvre = (ship: Pick<Combatant, 'creatureId'>, cat: Catalogue): string =>
   (estUnAeronef(ship.creatureId, cat) ? 'manoeuvre-de-l-appareil' : 'manoeuvre-du-navire');
 
@@ -247,7 +260,7 @@ export function altitudeDuMouvement(get: Parameters<typeof propulsionEnJeu>[0], 
 }
 
 /** Avancer `coque` de `distance` mètres demande-t-il un Test : toujours pour un bateau, dont la distance est absente ; pour un
- *  aéronef, au-delà de son Mouvement, sa pointe de vitesse. MDG 13 l.49-75 ; DPG 28 l.19-21 ; DPG 21 l.31 ; DPG 29 l.58 */
+ *  aéronef, au-delà de son Mouvement, sa pointe de vitesse. MDG 61 l.13-39 ; DPG 28 l.19-21 ; DPG 21 l.31 ; DPG 29 l.58 */
 export const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], coque: Combatant, distance: number | undefined): boolean =>
   distance === undefined || distance > mouvementEnVol(get, coque);
 
@@ -256,7 +269,7 @@ export const testDeManoeuvreDu = (get: Parameters<typeof propulsionEnJeu>[0], co
  *  avance de toute la `distance` choisie, sans Test comme à une pointe de vitesse réussie ; ratée, elle avance d'un bateau, et
  *  de loin, coûte de l'altitude (`altitudePerdue`). Sa manœuvre du Round est faite (`appareilAManoeuvre`), les cases qu'il
  *  quitte survolées (`BattleState.survolees`).
- *  MDG 13 l.49-75, l.649, l.725 ; MSRC 07 l.38, l.117 ; DPG 28 l.19-21 ; DPG 29 l.54, l.58 */
+ *  MDG 61 l.13-39, MDG 69 l.15, MDG 70 l.74 ; MSRC 28 l.22, MSRC 30 l.13 ; DPG 28 l.19-21 ; DPG 29 l.54, l.58 */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult | null, turnSteps: number, distance?: number): void {
   const { travelPlan, catalogue: cat } = get();
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
@@ -282,13 +295,14 @@ export function applyShipManeuver(get: Get, set: Set, shipId: string, result: Ma
 }
 
 /** La manœuvre du navire `shipId` par qui tient sa barre (`aLaBarre`), au Test qu'elle demande (`testDeManoeuvreDu`), pour
- *  virer de `turnSteps` crans et, d'un aéronef, avancer de `distance` mètres ; sans barreur, le refus est dit, un bateau échoue sans
- *  jet et un aéronef ne manœuvre pas. MDG 13 l.115-119 ; LDB 09 l.30 ; DPG 28 l.19-21 ; EER 014 l.7 */
+ *  virer de `turnSteps` crans et, d'un aéronef, avancer de `distance` mètres ; que nul ne sert (`coqueServie`), rien ; sans barreur, le refus est dit, un bateau échoue sans
+ *  jet et un aéronef ne manœuvre pas. MDG 62 l.5-9 ; LDB 09 l.30 ; DPG 28 l.19-21 ; EER 014 l.7 */
 export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnSteps: number, distance?: number): void {
   const { battle, catalogue, travelPlan } = get();
   const ship = garanti(inBattleId(battle, shipId), shipId, 'manoeuvrerParLeBarreur');
   const test = { skill: navigationDuNavire(get, ship) };
   const groupe = aLaBarre(get(), ship);
+  if (!coqueServie(get(), ship)) return;
   if (!groupe.membres.some((c) => peutTenter(c, test, catalogue))) {
     journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter(test))], 'deplacement', { actorId: shipId });
     if (distance === undefined) applyShipManeuver(get, set, shipId, maneuverSansJet(ship, voieEnVigueur(ship, travelPlan, catalogue), catalogue, propulsionEnJeu(get, ship).propulsion.id, ventSurLaCoque(get(), ship)), turnSteps);
@@ -299,7 +313,7 @@ export function manoeuvrerParLeBarreur(get: Get, set: Set, shipId: string, turnS
   const modificateurDR = drDuCritiqueDeNavire(ship, test.skill, catalogue);
   openPartyTest(get, set, {
     ...groupe, ...test, ...(pointe ? { contexte: 'pointeDeVitesse' } : {}), difficulty: 'intermediaire', actionLabel: refLabel('actions', { id: entreeDeManoeuvre(ship, catalogue) }, undefined, catalogue),
-    stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue),
+    stake: stakeRef('combat', pointe ? POINTE_DE_VITESSE : MANOEUVRE_DU_BARREUR, undefined, catalogue), surLaCible: lignesDeLaBarre(ship, catalogue),
   }, MANOEUVRE_DU_BARREUR, { hullId: shipId, turnSteps, ...(distance === undefined ? {} : { distance }), ...(modificateurDR ? { modificateurDR } : {}) });
 }
 
@@ -313,7 +327,7 @@ export const GENRES_D_ETAPE = [MANOEUVRE_DU_BARREUR] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** MDG 13 l.68-75, l.115-119 */
+    /** MDG 61 l.32-39, MDG 62 l.5-9 */
     [MANOEUVRE_DU_BARREUR]: (get, set, step) => {
       const { battle, catalogue, travelPlan } = get();
       const ship = inBattleId(battle, String(step.meta?.hullId));
@@ -324,8 +338,8 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
 
-/** Le plus grand virage d'une manœuvre, en crans d'octant : un quart de tour (valeur maison, #6523). MDG 13 l.49-75,
- *  l.113-119 */
+/** Le plus grand virage d'une manœuvre, en crans d'octant : un quart de tour (valeur maison, #6523). MDG 61 l.13-39,
+ *  MDG 62 l.3-9 */
 const VIRAGE_MAXIMAL = 2;
 
 /** Les virages qu'admet la pose du navire `id` de `scene`, en crans d'octant signés (> 0 tribord) : un pas parmi les
@@ -436,7 +450,7 @@ export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee
   return true;
 }
 
-/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.442-462) : collision FRONTALE si la victime
+/** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 66 l.23-43) : collision FRONTALE si la victime
  *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
  *  `applyShipCollision`, ses lignes au journal du combat. */
 function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
@@ -489,6 +503,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       }
       const dir = aReculons ? rotateDir8(cap, 4) : cap;
       const d = DIR8_DELTA[dir];
+      const origine: Pt = { ...hull.pos };
       let moved = 0;
       let victim: Combatant | undefined;
       let struck: CollisionShip['struck'];
@@ -529,7 +544,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
           return 0;
         }
         // Autres NAVIRES percutables (≠ self, pos connue) : une tuile occupée par un navire arrête l'avance ADJACENT
-        // (pas de chevauchement) et déclenche la collision (MDG 13 l.422-463), à la même altitude (LDB 85 l.437).
+        // (pas de chevauchement) et déclenche la collision (MDG 66 l.3-44), à la même altitude (LDB 85 l.437).
         const otherHulls = battle.combatants.filter((c) => c.id !== shipId && estNavire(c, cat) && c.pos && (c.altitude ?? 0) === (hull.altitude ?? 0));
         const hullAt = (x: number, y: number) => otherHulls.find((c) => footprintsOverlap({ x, y }, footprintN(hull, cat), c.pos!, footprintN(c, cat)));
         // Avance PAS-À-PAS le long du cap : on s'arrête au dernier pas libre — sortie de la zone jouable OU coque devant.
@@ -556,6 +571,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: aReculons ? 'reculer' : 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
+      if (moved > 0 && scene) jouerLesDeclencheursDuCombat(get, set, hull, hull, trajetDroit(scene, origine, hull.pos));
       return moved;
     },
   } satisfies FabriqueDuNoyau;

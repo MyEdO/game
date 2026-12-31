@@ -32,7 +32,7 @@ const onHitFlow = (ops: unknown[]): TriggeredEffect =>
  */
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id: 'x', label: 'X', kind: 'heros',
+    id: 'x', label: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 45 },
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -54,7 +54,7 @@ const wielder = (item: ItemInstance, p: Partial<Combatant> = {}): Combatant => {
 const heldEnchants = (c: Combatant) => (c.items ?? []).find((i) => i.uid === 'w')?.enchants;
 
 describe('augmentWeapon — enchantement porté par l’arme, replié dans c.weapons', () => {
-  /** LDB 42 l.139-147 ; LDB 43 l.246-252/281 ; AA 08 l.145/153/304/329-335 */
+  /** LDB 42 l.139-145 ; LDB 43 l.246-252/281 ; AA 51 l.37/45, AA 57 l.36, AA 58 l.15-21 */
   it.each([
     ['hache', 'morsure-de-l-hiver', true],
     ['brise_epee', 'epee-de-justice', false],

@@ -27,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *     l'entrée de règle mise en jeu) ;
  *  2. DÉTERMINATION par rangée (LDB 17 l.59) : `BatchParticipant.immune` marque LE porteur, les autres
  *     rangées gardant leur conséquence ;
- *  3. RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020) : une bande dont le Test est tagué `menace`
+ *  3. RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016) : une bande dont le Test est tagué `menace`
  *     se construit (plus de fail-fast) et chaque rangée peut jouer SON auto-succès.
  */
 
@@ -77,7 +77,7 @@ describe('CHARGE UTILE par rangée (`meta`) — l’applier lit la donnée DE LA
     const vues: { id: string; meta: unknown }[] = [];
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-meta': spyApplier(vues, (step) => ({ id: 'step', meta: (step.participants ?? []).map((p) => ({ id: p.id, ...p.meta })) })) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'Bande', purpose: 'test',
+      title: fixtureText('Bande'), purpose: 'test',
       steps: [band('bande-meta', [
         row(h1.id, { meta: { psychKind: 'peur', prevDR: 2 } }),
         row(h2.id, { meta: { psychKind: 'peur', prevDR: 0 } }),
@@ -104,7 +104,7 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
     banc.setState({ party: [h1, h2] });
     const vues: { parts: { id: string; immune?: boolean }[] }[] = [];
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-psy': spyApplier(vues, (step) => ({ parts: (step.participants ?? []).map((p) => ({ id: p.id, immune: p.immune })) })) } });
-    startCascade(banc.getState, banc.setState, { title: 'Peur', purpose: 'test', steps: [psychBand()] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Peur'), purpose: 'test', steps: [psychBand()] });
 
     banc.getState().depenserLaDetermination(h1.id, 'immuniserALaPsychologie');
     const st = banc.getState().pendingCascade!.participants[0];
@@ -125,21 +125,21 @@ describe('DÉTERMINATION par rangée (LDB 17 l.59)', () => {
     const h1 = bandHero('h1', { resolve: 2 });
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue': spyApplier([], () => null) } });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue', [row(h1.id)])] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [band('bande-nue', [row(h1.id)])] });
     banc.getState().depenserLaDetermination(h1.id, 'immuniserALaPsychologie');
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
     expect(banc.getState().party[0].resolve).toBe(2);
   });
 });
 
-describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
+describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1012-1016)', () => {
   it('le verbe agit sur LA rangée taguée : auto-succès à DR = Bonus d’Endurance, l’autre rangée intacte', () => {
     const talents = [{ talentId: 'resistance', spec: 'maladie', times: 1 }];
     const h1 = bandHero('h1', { talents }); const h2 = bandHero('h2', { talents });
     banc.setState({ party: [h1, h2] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-menace': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'Contagion', purpose: 'test',
+      title: fixtureText('Contagion'), purpose: 'test',
       steps: [band('bande-menace', [row(h1.id, { menace: 'maladie' }), row(h2.id, { menace: 'maladie' })], { menace: 'maladie' })],
     });
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
@@ -154,7 +154,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
     const h1 = bandHero('h1', { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] });
     banc.setState({ party: [h1] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue2': spyApplier([], () => null) } });
-    startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('X'), purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
     banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', h1.id);
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
@@ -180,7 +180,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
 
 /**
  * SEAM `onOwnTestFailed` d'une BANDE (#1117 L1, réparation au SOCLE) — `commitStep` l'émet PAR RANGÉE
- * PERDANTE. Le RAW ne scope pas : MSRC 16 l.146-152 (Crampes abdominales) dit « Lorsqu'un Test se solde
+ * PERDANTE. Le RAW ne scope pas : MSRC 56 l.9-15 (Crampes abdominales) dit « Lorsqu'un Test se solde
  * par un échec normal ou pire, il se plie en deux de douleur, incapable de bouger ou d'agir pendant le
  * prochain Round, et gagne l'État *Sonné*. » — TOUT Test. Les bandes préexistantes (voyage) étaient donc
  * en DETTE depuis leur naissance ; la réparation au socle les guérit du même geste.
@@ -203,12 +203,12 @@ const WIN = (target: number) => ({ roll: 1, target, sl: drFixe(2), success: verd
 const EXTENUE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } };
 
 describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la Psychologie', () => {
-  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 8 l.86/127) : la rangée ratée déclenche les Crampes de SON porteur', () => {
+  it('bande d’un Test que chacun fait (`testDeChacun`, EDOC 052 l.39/80) : la rangée ratée déclenche les Crampes de SON porteur', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
     startCascade(banc.getState, banc.setState, {
-      title: 'Traversée', purpose: 'test',
+      title: fixtureText('Traversée'), purpose: 'test',
       steps: [band('testDeChacun', [row(h1.id), row(h2.id)], { aggregate: 'none', meta: { flowLabel: 'Traversée', onFail: EXTENUE } })],
     });
     commitRows([LOSE(50), WIN(50)]);
@@ -226,7 +226,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     banc.setState({ party: [h1, h2] });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-seam': spyApplier([], () => null) } });
     startCascade(banc.getState, banc.setState, {
-      title: 'X', purpose: 'test',
+      title: fixtureText('X'), purpose: 'test',
       steps: [
         band('bande-seam', [row(h1.id), row(h2.id)], { meta: { issueTue: true } }),
         band('bande-seam', [row(h1.id, { meta: { issueTue: true } }), row(h2.id)], { id: 'bande-2' }),
@@ -241,7 +241,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
   });
 });
 
-describe('agrégat `tous` : le Test que chaque participant fait (EDOC 08 l.227)', () => {
+describe('agrégat `tous` : le Test que chaque participant fait (EDOC 054 l.48)', () => {
   const jete = (id: string, sl: number, success: boolean): BatchParticipant => row(id, { result: { roll: 50, target: 50, sl: drFixe(sl), success: verdictFixe(success) } });
 
   it('réussi si chacun réussit, au pire DR', () => {

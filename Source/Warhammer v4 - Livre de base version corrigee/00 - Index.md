@@ -1,86 +1,87 @@
-# Warhammer v4 - Livre de base version corrigée - Index
+# Warhammer v4 - Livre de base version corrigee — Index
 
-- [Version originale](<01 - Version originale.md>) — p. 7
-- [Introduction](<02 - Introduction.md>) — p. 8-9
-- [Introduction](<03 - Introduction.md>) — p. 10-23
-- [Les pouvoirs en place](<04 - Les pouvoirs en place.md>) — p. 24-26
-- [Humains (Reiklanders)](<05 - Humains (Reiklanders).md>) — p. 27-47
-- [Carrières](<07 - Carrieres.md>) — p. 48-51
-- [Statut](<08 - Statut.md>) — p. 51-118
-- [Compétences](<09 - Competences.md>) — p. 119-133
-- [Talents](<10 - Talents.md>) — p. 134-147
-- [Sens de l’orientation](<11 - Sens de l'orientation.md>) — p. 148-151
-- [Tests](<12 - Tests.md>) — p. 151-157
-- [Combat](<13 - Combat.md>) — p. 158-161
-- [Critiques et Maladresses](<14 - Critiques et Maladresses.md>) — p. 162-166
-- [Déplacement](<15 - Deplacement.md>) — p. 166-169
-- [États](<16 - Etats.md>) — p. 169-171
-- [Destin et Résistance](<17 - Destin et Resistance.md>) — p. 172-174
-- [Traumatisme](<18 - Traumatisme.md>) — p. 174-183
-- [Corruption](<19 - Corruption.md>) — p. 184-187
-- [Maladies et infections](<20 - Maladies et infections.md>) — p. 188-192
-- [Psychologie](<21 - Psychologie.md>) — p. 192-194
-- [Événements](<22 - Evenements.md>) — p. 194-196
-- [Activités](<23 - Activites.md>) — p. 197-204
-- [Les dieux](<24 - Les dieux.md>) — p. 204-205
-- [Les cultes](<25 - Les cultes.md>) — p. 205-206
-- [Le culte de Manaan, dieu de la mer](<26 - Le culte de Manaan, dieu de la mer.md>) — p. 207
-- [Le culte de Morr, Dieu de la Mort](<27 - Le culte de Morr, Dieu de la Mort.md>) — p. 208
-- [Le culte de Myrmidia, déesse de la Stratégie](<28 - Le culte de Myrmidia, deesse de la Strategie.md>) — p. 209
-- [Le culte de Ranald, Dieu de la ruse](<29 - Le culte de Ranald, Dieu de la ruse.md>) — p. 210
-- [Le culte de Rhya, déesse de la Fertilité](<30 - Le culte de Rhya, deesse de la Fertilite.md>) — p. 211
-- [Le culte de Shallya, déesse de la Miséricorde](<31 - Le culte de Shallya, deesse de la Misericorde.md>) — p. 212
-- [Le culte de Sigmar, dieu de l’Empire](<32 - Le culte de Sigmar, dieu de l'Empire.md>) — p. 213
-- [Le culte de Taal, dieu de la Nature](<33 - Le culte de Taal, dieu de la Nature.md>) — p. 214
-- [Le culte d’Ulric, dieu de la Guerre](<34 - Le culte d'Ulric, dieu de la Guerre.md>) — p. 215
-- [Le culte de Verena, déesse de la sagesse](<35 - Le culte de Verena, deesse de la sagesse.md>) — p. 216
-- [Les dieux ancêtres nains](<36 - Les dieux ancetres nains.md>) — p. 217
-- [Les dieux elfes](<37 - Les dieux elfes.md>) — p. 217
-- [Les dieux halflings](<38 - Les dieux halflings.md>) — p. 217-218
-- [Les dieux du Chaos](<39 - Les dieux du Chaos.md>) — p. 219
-- [Les prières](<40 - Les prieres.md>) — p. 219-222
-- [Bénédictions](<41 - Benedictions.md>) — p. 222-224
-- [Miracles](<42 - Miracles.md>) — p. 224-227
-- [Miracles de Rhya](<43 - Miracles de Rhya.md>) — p. 227-230
-- [Magie](<44 - Magie.md>) — p. 231
-- [L’Aethyr](<45 - L'Aethyr.md>) — p. 231-235
-- [Les règles magiques](<46 - Les regles magiques.md>) — p. 235-240
-- [Listes des sorts](<47 - Listes des sorts.md>) — p. 240-246
-- [Magie des Couleurs](<48 - Magie des Couleurs.md>) — p. 247-257
-- [Sorcellerie](<49 - Sorcellerie.md>) — p. 257-258
-- [Magie noire](<50 - Magie noire.md>) — p. 258-259
-- [Magie du Chaos](<51 - Magie du Chaos.md>) — p. 259-267
-- [configuration du terrain](<52 - configuration du terrain.md>) — p. 268-271
-- [Le canal Grünberg](<53 - Le canal Grunberg.md>) — p. 272-277
-- [La politique](<54 - La politique.md>) — p. 278-279
-- [Colonies](<55 - Colonies.md>) — p. 280-288
-- [Sites anciens et ruines terrifiantes](<56 - Sites anciens et ruines terrifiantes.md>) — p. 288-289
-- [La monnaie](<57 - La monnaie.md>) — p. 290-291
-- [Guide de l’équipement](<58 - Guide de l'equipement.md>) — p. 290
-- [Faire son marché](<59 - Faire son marche.md>) — p. 292-293
-- [Fabrication](<60 - Fabrication.md>) — p. 293-294
-- [Encombrement](<61 - Encombrement.md>) — p. 295
-- [Les armes](<62 - Les armes.md>) — p. 295-301
-- [Armures](<63 - Armures.md>) — p. 301-303
-- [Sacs et contenants](<64 - Sacs et contenants.md>) — p. 303
-- [Vêtements et accessoires](<65 - Vetements et accessoires.md>) — p. 304
-- [Nourriture, boisson et hébergement](<66 - Nourriture, boisson et hebergement.md>) — p. 304
-- [Outils et nécessaires](<67 - Outils et necessaires.md>) — p. 305-306
-- [Livres et documents](<68 - Livres et documents.md>) — p. 306-307
-- [Outils professionnels et Ateliers](<69 - Outils professionnels et Ateliers.md>) — p. 307
-- [Animaux et véhicules](<70 - Animaux et vehicules.md>) — p. 308
-- [Drogues et poisons](<71 - Drogues et poisons.md>) — p. 308-309
-- [Herbes et potions](<72 - Herbes et potions.md>) — p. 309
-- [Prothèses](<73 - Protheses.md>) — p. 310
-- [Possessions diverses](<74 - Possessions diverses.md>) — p. 310-311
-- [Mercenaires](<75 - Mercenaires.md>) — p. 311
-- [Point d’Impact des Créatures](<76 - Point d'Impact des Creatures.md>) — p. 312
-- [Les populations du Reikland](<77 - Les populations du Reikland.md>) — p. 313-316
-- [Les Bêtes du Reikland](<78 - Les Betes du Reikland.md>) — p. 316-319
-- [Les bêtes monstrueuses du Reikland](<79 - Les betes monstrueuses du Reikland.md>) — p. 319-326
-- [Les hordes de peaux-vertes](<80 - Les hordes de peaux-vertes.md>) — p. 327-328
-- [Vouivre](<81 - Vouivre.md>) — p. 327
-- [Les morts sans repos](<82 - Les morts sans repos.md>) — p. 329-333
-- [Esclaves des Ténèbres](<83 - Esclaves des Tenebres.md>) — p. 333-335
-- [Guerrier du Chaos](<84 - Guerrier du Chaos.md>) — p. 336-339
-- [Traits de créature](<85 - Traits de creature.md>) — p. 340-355
+- [01 - Couverture](<01 - Couverture.md>) — p.1-7
+- [02 - Introduction](<02 - Introduction.md>) — p.8-9
+- [03 - Introduction](<03 - Introduction.md>) — p.10-23
+- [04 - Les pouvoirs en place](<04 - Les pouvoirs en place.md>) — p.24-26
+- [05 - Humains (Reiklanders)](<05 - Humains (Reiklanders).md>) — p.27-34
+- [06 - Attributs](<06 - Attributs.md>) — p.35-47
+- [07 - Carrieres](<07 - Carrieres.md>) — p.48-51
+- [08 - Statut](<08 - Statut.md>) — p.51-118
+- [09 - Competences](<09 - Competences.md>) — p.119-133
+- [10 - Talents](<10 - Talents.md>) — p.134-147
+- [11 - Sens de l'orientation](<11 - Sens de l'orientation.md>) — p.148-151
+- [12 - Tests](<12 - Tests.md>) — p.151-157
+- [13 - Combat](<13 - Combat.md>) — p.158-161
+- [14 - Critiques et Maladresses](<14 - Critiques et Maladresses.md>) — p.162-166
+- [15 - Deplacement](<15 - Deplacement.md>) — p.166-169
+- [16 - Etats](<16 - Etats.md>) — p.169-171
+- [17 - Destin et Resistance](<17 - Destin et Resistance.md>) — p.172-174
+- [18 - Traumatisme](<18 - Traumatisme.md>) — p.174-183
+- [19 - Corruption](<19 - Corruption.md>) — p.184-187
+- [20 - Maladies et infections](<20 - Maladies et infections.md>) — p.188-192
+- [21 - Psychologie](<21 - Psychologie.md>) — p.192-194
+- [22 - Evenements](<22 - Evenements.md>) — p.194-196
+- [23 - Activites](<23 - Activites.md>) — p.197-204
+- [24 - Les dieux](<24 - Les dieux.md>) — p.204-205
+- [25 - Les cultes](<25 - Les cultes.md>) — p.205-206
+- [26 - Le culte de Manaan, dieu de la mer](<26 - Le culte de Manaan, dieu de la mer.md>) — p.206-207
+- [27 - Le culte de Morr, Dieu de la Mort](<27 - Le culte de Morr, Dieu de la Mort.md>) — p.207-208
+- [28 - Le culte de Myrmidia, deesse de la Strategie](<28 - Le culte de Myrmidia, deesse de la Strategie.md>) — p.209
+- [29 - Le culte de Ranald, Dieu de la ruse](<29 - Le culte de Ranald, Dieu de la ruse.md>) — p.209-210
+- [30 - Le culte de Rhya, deesse de la Fertilite](<30 - Le culte de Rhya, deesse de la Fertilite.md>) — p.210-211
+- [31 - Le culte de Shallya, deesse de la Misericorde](<31 - Le culte de Shallya, deesse de la Misericorde.md>) — p.212
+- [32 - Le culte de Sigmar, dieu de l'Empire](<32 - Le culte de Sigmar, dieu de l'Empire.md>) — p.212-213
+- [33 - Le culte de Taal, dieu de la Nature](<33 - Le culte de Taal, dieu de la Nature.md>) — p.213-214
+- [34 - Le culte d'Ulric, dieu de la Guerre](<34 - Le culte d'Ulric, dieu de la Guerre.md>) — p.214-215
+- [35 - Le culte de Verena, deesse de la sagesse](<35 - Le culte de Verena, deesse de la sagesse.md>) — p.215-216
+- [36 - Les dieux ancetres nains](<36 - Les dieux ancetres nains.md>) — p.217-218
+- [37 - Les dieux elfes](<37 - Les dieux elfes.md>) — p.217-218
+- [38 - Les dieux halflings](<38 - Les dieux halflings.md>) — p.217-218
+- [39 - Les dieux du Chaos](<39 - Les dieux du Chaos.md>) — p.219
+- [40 - Les prieres](<40 - Les prieres.md>) — p.219-222
+- [41 - Benedictions](<41 - Benedictions.md>) — p.222-224
+- [42 - Miracles](<42 - Miracles.md>) — p.224-227
+- [43 - Miracles de Rhya](<43 - Miracles de Rhya.md>) — p.227-230
+- [44 - Magie](<44 - Magie.md>) — p.231
+- [45 - L'Aethyr](<45 - L'Aethyr.md>) — p.231-235
+- [46 - Les regles magiques](<46 - Les regles magiques.md>) — p.235-240
+- [47 - Listes des sorts](<47 - Listes des sorts.md>) — p.240-246
+- [48 - Magie des Couleurs](<48 - Magie des Couleurs.md>) — p.247-257
+- [49 - Sorcellerie](<49 - Sorcellerie.md>) — p.257-258
+- [50 - Magie noire](<50 - Magie noire.md>) — p.258-259
+- [51 - Magie du Chaos](<51 - Magie du Chaos.md>) — p.259-267
+- [52 - configuration du terrain](<52 - configuration du terrain.md>) — p.268-271
+- [53 - Le canal Grunberg](<53 - Le canal Grunberg.md>) — p.272-277
+- [54 - La politique](<54 - La politique.md>) — p.278-279
+- [55 - Colonies](<55 - Colonies.md>) — p.279-288
+- [56 - Sites anciens et ruines terrifiantes](<56 - Sites anciens et ruines terrifiantes.md>) — p.288-289
+- [57 - La monnaie](<57 - La monnaie.md>) — p.290-291
+- [58 - Guide de l'equipement](<58 - Guide de l'equipement.md>) — p.290
+- [59 - Faire son marche](<59 - Faire son marche.md>) — p.292-293
+- [60 - Fabrication](<60 - Fabrication.md>) — p.293-294
+- [61 - Encombrement](<61 - Encombrement.md>) — p.295
+- [62 - Les armes](<62 - Les armes.md>) — p.295-301
+- [63 - Armures](<63 - Armures.md>) — p.301-303
+- [64 - Sacs et contenants](<64 - Sacs et contenants.md>) — p.303
+- [65 - Vetements et accessoires](<65 - Vetements et accessoires.md>) — p.304
+- [66 - Nourriture, boisson et hebergement](<66 - Nourriture, boisson et hebergement.md>) — p.304
+- [67 - Outils et necessaires](<67 - Outils et necessaires.md>) — p.305-306
+- [68 - Livres et documents](<68 - Livres et documents.md>) — p.306-307
+- [69 - Outils professionnels et Ateliers](<69 - Outils professionnels et Ateliers.md>) — p.307
+- [70 - Animaux et vehicules](<70 - Animaux et vehicules.md>) — p.308
+- [71 - Drogues et poisons](<71 - Drogues et poisons.md>) — p.308-309
+- [72 - Herbes et potions](<72 - Herbes et potions.md>) — p.309
+- [73 - Protheses](<73 - Protheses.md>) — p.310
+- [74 - Possessions diverses](<74 - Possessions diverses.md>) — p.310-311
+- [75 - Mercenaires](<75 - Mercenaires.md>) — p.311
+- [76 - Point d'Impact des Creatures](<76 - Point d'Impact des Creatures.md>) — p.311-312
+- [77 - Les populations du Reikland](<77 - Les populations du Reikland.md>) — p.313-316
+- [78 - Les Betes du Reikland](<78 - Les Betes du Reikland.md>) — p.316-319
+- [79 - Les betes monstrueuses du Reikland](<79 - Les betes monstrueuses du Reikland.md>) — p.319-326
+- [80 - Les hordes de peaux-vertes](<80 - Les hordes de peaux-vertes.md>) — p.327-328
+- [81 - Vouivre](<81 - Vouivre.md>) — p.327
+- [82 - Les morts sans repos](<82 - Les morts sans repos.md>) — p.329-333
+- [83 - Esclaves des Tenebres](<83 - Esclaves des Tenebres.md>) — p.333-335
+- [84 - Guerrier du Chaos](<84 - Guerrier du Chaos.md>) — p.336-339
+- [85 - Traits de creature](<85 - Traits de creature.md>) — p.340-355

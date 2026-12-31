@@ -1,8 +1,8 @@
 /**
  * L'outillage de l'artisan (MyEdO/game#738) : un ouvrage demande au héros les outils de son Métier et un atelier, siens, de
  * l'Entreprise où il a investi, d'un établissement de la ville, ou de la Taille de celle-ci ; l'atelier d'une Entreprise
- * ajoute son modificateur aux Tests de la Compétence choisie et offre les matériaux d'un ouvrage ordinaire. LDB 23 l.76 ;
- * LDB 69 l.5-30 ; CRB 048 l.98-104 ; ADE II 04 l.98 ; ADE3 11 l.19. Une gravure à l'atelier d'autrui doit une Faveur Mineure.
+ * ajoute son modificateur aux Tests de la Compétence choisie et offre les matériaux d'un ouvrage ordinaire. LDB 23 l.74 ;
+ * LDB 69 l.5-30 ; CRB 048 l.98-104 ; ADE II 21 l.98 ; ADE3 11 l.19. Une gravure à l'atelier d'autrui doit une Faveur Mineure.
  * DPG 33 l.7
  *
  * Outils, ateliers, sortes et Activité de fondation DÉCLARÉS par la suite.
@@ -117,7 +117,7 @@ const su = (id: string, spec: string | undefined, advances: number): SkillInstan
 const FORGERON = su('metier', 'forgeron', 20);
 /** Le héros `id` aux Compétences `skills` et aux objets `items`, 200 CO en bourse. */
 const heros = (id: string, skills: SkillInstance[], items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', skills, items, ...fiche }), { gold: 200, silver: 0, brass: 0 }, idsDeTest, CAT);
+  withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', skills, items, ...fiche }), { gold: 200, silver: 0, brass: 0 }, idsDeTest, CAT);
 
 /** Un interlude de trois semaines ouvert sur `party`, ses Événements sans effet, au lieu `ICI` d'une ville de deux lieux,
  *  de Tailles `taille` et `quartier`, ce dernier fait de `services` ; `LOIN`, un village, est hors de la ville. */
@@ -157,7 +157,7 @@ const seance = (banc: Banc, id = A) => { const p = preJetPropose(banc.getState()
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
 
-describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
+describe('les outils du Métier (LDB 23 l.74 ; LDB 69 l.5-30)', () => {
   it('sans outils, l’Artisanat est refusé et nomme le meilleur Métier ; avec ceux d’un autre Métier aussi', () => {
     const appris = [FORGERON, su('metier', 'cuisinier', 30)];
     expect(refusDe(monter([heros(A, appris)], { taille: BOURG }))).toEqual(sansOutils('cuisinier'));
@@ -247,7 +247,7 @@ describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l
   });
 });
 
-describe('les Métiers de l’objet (LDB 23 l.76)', () => {
+describe('les Métiers de l’objet (LDB 23 l.74)', () => {
   const [FORGERON_SEUL, CUISINIER] = [[FORGERON], [su('metier', 'cuisinier', 50)]];
   const refusDEngager = (skills: SkillInstance[], ouvrage: string) => {
     const banc = monter([outiller(heros(A, skills))], { taille: BOURG });
@@ -278,7 +278,7 @@ describe('les Métiers de l’objet (LDB 23 l.76)', () => {
   });
 });
 
-describe('l’atelier (LDB 23 l.76 ; CRB 048 l.100)', () => {
+describe('l’atelier (LDB 23 l.74 ; CRB 048 l.100)', () => {
   const forgeron = (...items: string[]) => heros(A, [FORGERON], [OUTILS, ...items].map(objet));
 
   it('au village, aucun ; la Taille d’un autre lieu de la ville l’ouvre, celle d’un lieu hors d’elle non', () => {
@@ -324,7 +324,7 @@ describe('l’atelier (LDB 23 l.76 ; CRB 048 l.100)', () => {
   });
 });
 
-describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
+describe('l’artisan d’un artefact à deux (ADE II 21 l.98)', () => {
   const MAGE: Partial<Combatant> = { talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   const mage = (id: string, metier: number, items: string[]) => heros(id, [su('savoir', 'magie', 40), su('metier', 'forgeron', metier)], items.map(objet), MAGE);
 

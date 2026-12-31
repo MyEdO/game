@@ -7,7 +7,7 @@
  */
 import {
   auDRRequis, catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
-  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
+  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuCamp, type IssuesDesCamps, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -30,12 +30,13 @@ export interface LotAuSol {
   objets: ItemInstance[];
 }
 
-/** L'issue d'une rencontre close : son vainqueur, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
+/** L'issue d'une rencontre close : celle du groupe, celle de chaque camp, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
  *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun de ses héros engagés (`herosEngages`) a
  *  perdu pendant elle (son `fate` d'avant moins celui d'après), ceux qu'elle a tués, et les héros qu'elle a mis hors
  *  d'elle vivants, par leur raison (`exitReason`, que la levée efface), relevés à sa fin. */
 export interface RencontreClose {
-  issue: IssueDuGroupe;
+  issue: IssueDuCamp;
+  issues: IssuesDesCamps;
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;
@@ -79,7 +80,7 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** Le choix qu'une étape sans défaut reçoit quand personne ne pilote, par son genre : l'infraction renoncée (LDB 40 l.25-31),
- *  la mort écartée de la prédiction (LDB 10 l.315), la mutation subie (LDB 17 l.67). */
+ *  la mort écartée de la prédiction (LDB 10 l.313), la mutation subie (LDB 17 l.67). */
 const CHOIX_SANS_JOUEUR: Partial<Record<string, string>> = { infraction: 'renoncer', choixDeDestinee: 'ecartee', renierLaMutation: 'muter' };
 
 /** Ce que l'étape `etape` d'un Test laisse à décider : un point de Chance à dépenser, avant le dé pour l'Avantage ou après un échec pour le
@@ -95,7 +96,7 @@ export function enjeuDuTest(s: Jeu, etape: Parameters<typeof stepInteraction>[0]
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape ou celui de son
  *  genre (`CHOIX_SANS_JOUEUR`), à son bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon
- *  la sortie. ADE II 08 l.120-124 */
+ *  la sortie. ADE II 29 l.11-15 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);
@@ -134,19 +135,20 @@ function bilanDesEngages(avant: readonly Combatant[], apres: readonly Combatant[
   };
 }
 
-/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient son issue et les
+/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient ses issues et les
  *  héros qu'elle a mis hors d'elle dès que le combat est fini (`battle.over`), et rend la rencontre close
  *  (`RencontreClose`) à la sortie de l'écran de fin, `null` avant. */
 export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | null {
   const groupe = structuredClone(avant.party);
   const engages = structuredClone(herosEngages(avant));
   const solAvant = { ...avant.objetsAuSol };
-  let issue: RencontreClose['issue'] | null = null;
+  let issues: IssuesDesCamps | null = null;
   let sorties: RencontreClose['sorties'] = {};
   return (e) => {
-    if (issue && !e.battle?.over) {
+    if (issues && !e.battle?.over) {
       return {
-        issue,
+        issue: issues.groupe,
+        issues,
         groupe: structuredClone(e.party),
         auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
         ...bilanDesEngages(engages, herosEngages(e)),
@@ -154,7 +156,7 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
       };
     }
     if (!e.battle?.over) return null;
-    issue = e.battle.over;
+    issues = e.battle.over;
     sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.exitReason && engages.some((h) => h.id === c.id) ? [[c.id, c.exitReason]] : [])));
     return null;
   };

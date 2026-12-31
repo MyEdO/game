@@ -30,7 +30,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
   const herse = scene.triggers.find((t) => t.id === 'herse')!;
   const dalle = scene.triggers.find((t) => t.id === 'dalle-piegee')!;
   const cleDuCaveau = scenarioConstruit.narratif!.objets[0];
-  const withKey = [combattantDeTest({ id: 'h', label: 'h', kind: 'heros', items: [{ trappingId: cleDuCaveau.id } as never] })];
+  const withKey = [combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', items: [{ trappingId: cleDuCaveau.id } as never] })];
   const at = (flags: Record<string, boolean>, party: ConditionCtx['party'] = []) =>
     evalCondition(herse.when!, { flags, gameTime: 0, party });
 
@@ -93,7 +93,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
     expect(evalCondition(herse.when!, condCtx(banc.getState))).toBe(true);
   });
 
-  it('le coffre donne une ARME de catalogue (LDB 62 l.125-127), Précise et non identifiée, tenable en main', () => {
+  it('le coffre donne une ARME de catalogue (LDB 62 l.123-125), Précise et non identifiée, tenable en main', () => {
     const tresor = scene.entities.find((e) => e.id === 'tresor')!;
     banc.setState({ battle: null, flags: {}, party: scenario.construire(idsDeTest, banc.getState().catalogue).party, scene, pendingLoot: null });
     runFlow(banc.getState, banc.setState, tresor.usable!.actions![0].flow);

@@ -1,5 +1,5 @@
 /**
- * ANIMOSITÉ ACQUISE sur un Destin dépensé (ADE II 09 l.15 ; Q16 A, #3045) : les Cibles qu'offre le tueur, lues
+ * ANIMOSITÉ ACQUISE sur un Destin dépensé (ADE II 32 l.5 ; Q16 A, #3045) : les Cibles qu'offre le tueur, lues
  * sur les Races (`racesDe`) de l'appartenance du porteur et de la vue perçue du tueur, et la Haine qui remplace
  * une Animosité déjà possédée.
  */
@@ -15,7 +15,7 @@ const humain = { groups: ['humain'] };
 const tueur = (groups: string[], p: { traits?: { id: string; hidden?: boolean }[] } = {}) => ({ id: 'tueur', groups, ...p });
 const groupes = (...ids: string[]) => ids.map((id) => ciblePsy.groupe(id));
 
-describe('ciblesDAnimositeAcquise — le tueur de la Race du porteur (ADE II 09 l.15)', () => {
+describe('ciblesDAnimositeAcquise — le tueur de la Race du porteur (ADE II 32 l.5)', () => {
   it('ses sous-groupes seulement, dans l’ordre de `groups.json`, le premier par défaut', () => {
     expect(entreeDe('groups', 'humain', cat)?.race).toBe(true);
     expect(ciblesDAnimositeAcquise(humain, tueur(['soldat', 'humain', 'criminel']))).toEqual({
@@ -34,7 +34,7 @@ describe('ciblesDAnimositeAcquise — le tueur de la Race du porteur (ADE II 09 
   });
 });
 
-describe('ciblesDAnimositeAcquise — le tueur d’une autre Race (ADE II 09 l.15)', () => {
+describe('ciblesDAnimositeAcquise — le tueur d’une autre Race (ADE II 32 l.5)', () => {
   it('l’ordre des Groupes et la Race par défaut viennent du catalogue reçu', () => {
     const variante = catalogueDeTest({ 'groups.json': [
       { type: 'groups', id: 'soldat', label: 'Soldats' },
@@ -92,7 +92,7 @@ describe('ciblesDAnimositeAcquise — le tueur sans Race (#3045)', () => {
   });
 });
 
-describe('traitAcquis — « Si un Personnage obtient une Animosité qu’il possède déjà, celle-ci devient de la Haine » (ADE II 09 l.15)', () => {
+describe('traitAcquis — « Si un Personnage obtient une Animosité qu’il possède déjà, celle-ci devient de la Haine » (ADE II 32 l.5)', () => {
   const soldat = ciblePsy.groupe('soldat');
   const possedee = () => ({ type: 'animosite' as const, cible: soldat });
 

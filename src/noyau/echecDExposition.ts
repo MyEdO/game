@@ -1,6 +1,6 @@
 /**
  * L'échec d'un Test d'Exposition, toutes routes (nuit, mer, Étape, délestage) : l'escalade, puis la suite que porte la
- * température du Test. LDB 18 l.330-334 ; EDOC 08 l.90, l.92, l.122
+ * température du Test. LDB 18 l.328-332 ; EDOC 052 l.43, l.45, l.75
  */
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -9,7 +9,7 @@ import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { applyExposureFailure, exposureFailureRank, type ExposureKind } from '../engine/exposure';
 import { deDExposition } from '../engine/passifsDePrivation';
-import { temperatureDef } from '../engine/travelStages';
+import { degreDuCiel } from '../engine/ciel';
 import { ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { journaliser } from './combatLog';
@@ -26,7 +26,7 @@ import { t } from '../i18n';
 /**
  * L'échec d'Exposition de volet `kind` de `hero`, au Test d'issue `issue` imposé par la `temperature` : l'escalade et sa suite
  * (`jouerLEchec`), ou, quand cette défaillance demande un dé (`deDExposition`), l'étape qui l'ouvre à la porte et la joue
- * au résultat. LDB 18 l.330-334 ; EDOC 08 l.92, l.122
+ * au résultat. LDB 18 l.328-332 ; EDOC 052 l.45, l.75
  */
 export function appliquerLEchecDExposition(
   get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, issue: IssueDeTest | undefined, minutesDejaEcoulees = 0,
@@ -46,7 +46,7 @@ interface SortieDEchec { applique: Applique; dejaDites?: true; insert?: BuiltCas
 
 /** L'escalade (`applyExposureFailure`) avec le dé `jet` qu'elle demande, puis la suite de la `temperature` qui imposait le
  *  Test (`consequence`), jouée sous `hero` et sous l'`issue` du Test quand sa porte (`gatedByRule`) est ouverte. Le journal dit l'échec avant ce que
- *  la suite en fait (`dejaDites`, `cascade.ts`) ; l'applier rend ce qu'elle renvoie. LDB 18 l.330-334 ; EDOC 08 l.92, l.122 */
+ *  la suite en fait (`dejaDites`, `cascade.ts`) ; l'applier rend ce qu'elle renvoie. LDB 18 l.328-332 ; EDOC 052 l.45, l.75 */
 function jouerLEchec(
   get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, issue: IssueDeTest | undefined, jet: number | null, minutesDejaEcoulees: number,
 ): SortieDEchec {
@@ -54,14 +54,14 @@ function jouerLEchec(
   const { catalogue, gameTime } = get();
   const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
   const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, onPerteHorsCoup, minutesDejaEcoulees, martyrDe(hero)).log;
-  const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
+  const def = temperature === undefined ? undefined : degreDuCiel('temperature', temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });
   jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), { heroId: hero.id }, issue));
   return applique.length ? { applique, dejaDites: true } : { applique };
 }
 
-/** L'applier de l'étape `expositionDe` : l'échec d'Exposition au résultat de son dé. LDB 18 l.330, l.334 */
+/** L'applier de l'étape `expositionDe` : l'échec d'Exposition au résultat de son dé. LDB 18 l.328, l.332 */
 export function appliquerLeDeDExposition(get: Get, set: Set, step: CascadeStep, hero: Combatant): SortieDEchec {
   const volet = garanti(step.meta?.volet, step.id, 'volet de l’échec d’Exposition');
   return jouerLEchec(get, set, hero, volet, step.meta?.temperature, step.meta?.issue, garanti(step.de?.result, step.id, 'dé de l’Exposition').total, step.meta?.minutesEcoulees ?? 0);

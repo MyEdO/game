@@ -39,13 +39,13 @@ const etapes = (kind: string) => g().pendingCascade?.participants.filter((s) => 
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
   }) as Combatant;
 }
 const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, groups: ['humain'], ...p } as never);
-const brigand = (p: Partial<Combatant> = {}) => combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
+const brigand = (p: Partial<Combatant> = {}) => combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
 /** La Bénédiction de Conscience, lancée sur `cibleId` par une prêtresse de `dieu` qui n'est pas du combat. */
 function benir(cibleId: string, dieu: string): void {
   const { battle, party } = g();
@@ -63,7 +63,7 @@ function bataille(acteur: Combatant, cible: Combatant, dieu: string): void {
   engage(acteur, cible);
   const order = [acteur.id, cible.id];
   banc.setState({
-    mode: 'battle', party: [acteur, cible].filter((c) => c.kind === 'heros'), scene: emptyScene('conscience'), pendingCascade: null,
+    mode: 'battle', party: [acteur, cible].filter((c) => c.camp === 'groupe'), scene: emptyScene('conscience'), pendingCascade: null,
     battle: { combatants: [acteur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
   benir(acteur.id, dieu);
@@ -92,11 +92,11 @@ describe('l’ennemi béni que conduit l’IA', () => {
     expect([defenseEnCours(g())?.attackerId, jetsDe('e'), vif('e').sinPoints ?? 0]).toEqual(['e', 1, 0]);
   });
 
-  it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.254)', (_nom, de, part) => {
+  it.each([['raté : son bombardement n’a pas lieu', 95, false], ['réussi : il part', 5, true]])('dont l’Explosion prendrait un passant nain, il passe le Test pour lui ; %s (LDB 62 l.252)', (_nom, de, part) => {
     const bombe = [{ label: 'Bombe', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [{ id: 'a-explosion', value: 5 }], uid: 'b' }] as never;
     bataille(brigand({ weapons: bombe, pos: { x: 3, y: 2 } }), heros({ pos: { x: 9, y: 2 } }), 'sigmar');
     for (const id of ['e', 'h']) vif(id).engagedWith = undefined;
-    const passant = combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, groups: ['nain'] } as never);
+    const passant = combattant({ id: 'n', camp: 'neutre', pos: { x: 9, y: 3 }, groups: ['nain'] } as never);
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, passant], order: [...s.battle!.order, 'n'] } }));
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');
@@ -128,7 +128,7 @@ describe('le héros béni', () => {
     expect(etapes('protection')).toHaveLength(1);
   });
 
-  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.773)', () => {
+  it('la seconde frappe des deux armes ne refait pas le Test de la première (LDB 10 l.769)', () => {
     const lame = (uid: string, hand: string) => ({ ...(ARME as object[])[0], uid, hand, hands: 1 });
     bataille(heros({ talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }], weapons: [lame('m', 'main'), lame('o', 'secondaire')] } as never), brigand({ groups: ['nain'] } as never), 'sigmar');
     const autre = brigand({ id: 'e2', pos: { x: 2, y: 1 }, groups: ['nain'] } as never);
@@ -175,7 +175,7 @@ describe('le héros béni', () => {
 
   it('sa fiche nomme le dieu, le Test et ce que l’échec coûte', () => {
     bataille(heros(), brigand(), 'sigmar');
-    expect(ficheDuCombattant(vif('h'), () => undefined, CAT)!.gardes).toEqual([expect.objectContaining({ libelle: 'Bénédiction de Conscience', dieu: 'Sigmar', detail: 'Avant tout geste qui enfreint un commandement (Sigmar), Test de Force Mentale Accessible (+20) ; raté, il perd son Action et le geste n’a pas lieu' })]);
+    expect(ficheDuCombattant(vif('h'), () => undefined, CAT).gardes).toEqual([expect.objectContaining({ libelle: 'Bénédiction de Conscience', dieu: 'Sigmar', detail: 'Avant tout geste qui enfreint un commandement (Sigmar), Test de Force Mentale Accessible (+20) ; raté, il perd son Action et le geste n’a pas lieu' })]);
   });
 });
 
@@ -217,7 +217,7 @@ it('au cœur 5e, un Test de Calme ; raté, le geste n’a pas lieu et l’Action
   bataille(heros(), brigand({ groups: ['nain'] } as never), 'sigmar');
   frapper('e');
   expect(etapes('protection')).toEqual([expect.objectContaining({ difficulty: 'accessible' })]);
-  expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e())!.gardes[0].detail).toBe('Avant tout geste qui enfreint un commandement (Sigmar), Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
+  expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e()).gardes[0].detail).toBe('Avant tout geste qui enfreint un commandement (Sigmar), Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
   tester(99);
   expect([attaqueEnCours(g()), g().battle!.acted, vif('h').loseNextAction]).toEqual([null, false, undefined]);
 });

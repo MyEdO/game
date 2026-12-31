@@ -73,12 +73,12 @@ export function stockageEnMap(): { stocke: Map<string, string>; stockage: () => 
   return { stocke, stockage: () => ({ getItem: (k) => stocke.get(k) ?? null, setItem: (k, v) => { stocke.set(k, v); } }) };
 }
 
-/** Les instantanés que la socket hôte `ws` a envoyés au siège 1. */
-export const instantanesAuSiege1 = (ws: FakeSocket) => ws.sent.flatMap((raw) => {
+/** Les instantanés que la socket hôte `ws` a envoyés au siège `siege`. */
+export const instantanesAuSiege = (ws: FakeSocket, siege: number) => ws.sent.flatMap((raw) => {
   if (raw === 'ping') return [];
   const env = JSON.parse(raw) as { to?: number; data?: string; z?: string };
   const texte = env.data ?? env.z?.slice(2);
-  return env.to === 1 && texte && (JSON.parse(texte) as { kind: string }).kind === 'snapshot' ? [texte] : [];
+  return env.to === siege && texte && (JSON.parse(texte) as { kind: string }).kind === 'snapshot' ? [texte] : [];
 });
 
 /** Le relay factice : une socket par joueur, routée comme la room (`server/src/room.ts`) ; `recu` : le texte clair de tout ce que

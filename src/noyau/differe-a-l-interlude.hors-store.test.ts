@@ -1,7 +1,7 @@
 /**
  * L'effet différé à l'interlude suivant (MyEdO/game#7489) : `delayedEffect` `auProchainInterlude` attend dans
  * `pendingOrders`, se joue une fois à l'ouverture sous le héros qui a payé, et y pose l'aide d'un mercenaire. LDB 75 l.5 ;
- * LDB 23 l.5, l.228-234
+ * LDB 23 l.5, l.226-232
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

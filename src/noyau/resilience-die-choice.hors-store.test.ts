@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 const C = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'X', name: 'X', kind: 'heros',
+    id: 'X', name: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
@@ -38,7 +38,7 @@ const C = (over: Partial<Combatant>): Combatant =>
 function setupForcedAttack() {
   seedBattleRng(7);
   const attacker = C({ id: 'A', label: 'Att', resilience: 2 });
-  const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } });
+  const target = C({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 1, y: 0 } });
   banc.setState({
     battle: { combatants: [attacker, target], log: [] } as never,
     ...attaquePosee({
@@ -97,7 +97,7 @@ describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forc�
   it('attaque non forcée → le dé s’applique au NATUREL, sans rien forcer', () => {
     seedBattleRng(7);
     banc.setState({
-      battle: { combatants: [C({ id: 'A', resilience: 2 }), C({ id: 'B', kind: 'ennemi' })], log: [] } as never,
+      battle: { combatants: [C({ id: 'A', resilience: 2 }), C({ id: 'B', camp: 'ennemis' })], log: [] } as never,
       ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
         result: { hit: true, attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } } as never,
@@ -118,7 +118,7 @@ describe('jetImposerLeResultat@cascade — même choix sur une INCANTATION forc�
     seedBattleRng(7);
     // Langue (Magick) 45 : la cible 45 du jet posé. LDB 46 l.22-24
     const caster = C({ id: 'A', label: 'Mage', resilience: 2, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }] });
-    const target = C({ id: 'B', label: 'Cible', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const target = C({ id: 'B', label: 'Cible', camp: 'ennemis', pos: { x: 1, y: 0 } });
     banc.setState({
       battle: { combatants: [caster, target], log: [] } as never,
       ...incantationPosee({
@@ -154,7 +154,7 @@ describe('jetImposerLeResultat@cascade — même choix sur une INCANTATION forc�
 describe('jetImposerLeResultat@cascade — même choix sur une DÉFENSE forcée', () => {
   function setupForcedDefense() {
     seedBattleRng(7);
-    const attacker = C({ id: 'E', label: 'Orque', kind: 'ennemi' });
+    const attacker = C({ id: 'E', label: 'Orque', camp: 'ennemis' });
     const defender = C({ id: 'H', label: 'Héros', resilience: 2, pos: { x: 1, y: 0 } });
     const atk = { roll: 30, target: 40, base: 40, success: verdictFixe(true), sl: drFixe(1), isDouble: false };
     banc.setState({

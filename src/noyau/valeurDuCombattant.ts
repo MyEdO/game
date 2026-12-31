@@ -1,7 +1,7 @@
 /**
  * La VALEUR d'un combattant, son danger chiffré en PX, lue sur le combattant stocké, au-dessus du profil standard de
  * l'espèce de référence ; de ses Caractéristiques et Compétences, celles que leur entrée compte (`compteALaValeur`).
- * LDB 05 l.355, l.369 ; LDB 07 l.105, l.107 ; LDB 10 l.382 ; LDB 85 l.342 ; LDB 77 l.9 ; MyEdO/game#5201 ;
+ * LDB 06 l.39, l.53 ; LDB 07 l.105, l.107 ; LDB 10 l.380 ; LDB 85 l.342 ; LDB 77 l.9 ; MyEdO/game#5201 ;
  * MyEdO/game#6552 ; MyEdO/game#6609
  */
 import type { Combatant } from '../engine/types';
@@ -17,6 +17,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { domainesRetenus, prixDuSort, sortsRetenus } from '../engine/grimoire';
 import { valeurDeLEquipement } from '../engine/items/inventaire';
 import { PA_PER_CO } from '../engine/money';
+import { caracteristiqueInexistante } from '../engine/caracteristiqueInexistante';
 import { bonus, caracDeProfil, facteurDesBlessures, maxWounds } from '../engine/characteristics';
 import { apportsDesTalents } from '../engine/talentsPossedes';
 import { effectiveSize, sizeValeur } from '../engine/size';
@@ -36,7 +37,7 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const parBlessure = prixDuTalent(c, 0) / bonus(ref.endurance ?? 0);
   // Un Talent se compte à son prix (`prixDuTalent`), jamais aussi par ce qu'il ajoute au profil. MyEdO/game#6609
   const { caracteristiques: parTalent } = apportsDesTalents(c.talents, cat);
-  const horsTalents = tableTotale(CHAR_KEYS, (k) => caracDeProfil(c, k, cat) - (parTalent[k] ?? 0));
+  const horsTalents = tableTotale(CHAR_KEYS, (k) => (caracteristiqueInexistante(c, k, cat) ? 0 : caracDeProfil(c, k, cat) - (parTalent[k] ?? 0)));
   let px = 0;
   for (const k of CHAR_KEYS) {
     if (entreeDe('characteristics', k, cat)?.compteALaValeur) px += pxDesRangs(c, 'caracteristique', Math.floor(Math.max(0, horsTalents[k] - (ref[k] ?? 0)) / pas), cat);

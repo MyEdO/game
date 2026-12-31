@@ -47,14 +47,14 @@ export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres:
 }
 
 /** Pose sur `cible` la séquelle que la scène inflige et compte sa Blessure critique, le dé de son échéance ouvert à la porte ;
- *  rend les faits de la pose. LDB 18 l.202, l.222, l.233-286 */
+ *  rend les faits de la pose. LDB 18 l.200, l.220, l.231-284 */
 export function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, localisation: location }: Extract<Effect, { type: 'inflictTrauma' }>): Applique {
   const cat = get().catalogue;
   const sequelle = traumaAvecConvalescence(trauma.id, bonusDe(cible, 'endurance', undefined, cat), location, cat);
   let faits: Applique = [];
   set((s: Jeu) => ecrireActeur(s, cible.id, (h) => {
     const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
-    faits = poserLesSequelles(blesse, [structuredClone(sequelle)]);
+    faits = poserLesSequelles(blesse, [structuredClone(sequelle)], cat);
     return blesse;
   }));
   return faits;

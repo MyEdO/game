@@ -35,22 +35,23 @@ import { fichesGardees } from '../monde/sceneNpc';
 import { coquesHorsBataille } from '../clockHooks';
 import { persistHullWounds } from '../voyageEnMer/coque';
 import {
+  daterLesDurees,
   differerReveilDuDormeur,
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
   finDEffet,
-  pionLieEchu,
   purgerLesEtats,
   removeActiveEffects,
   suivreLaSuspension,
   syncDerivedConditions,
 } from '../../engine/conditions';
+import { pionLieEchu } from '../../engine/dureeDesEtats';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../../engine/exposure';
 import type { Applique } from '../../engine/faits';
 import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
-import { severiteDExposition } from '../../engine/travelStages';
+import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
 import { jouerLesFinsDEffet } from '../combat/triggeredTest';
 import { reunirLesBourses } from '../../engine/bourse';
@@ -92,6 +93,12 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
   return expiredLog;
 }
 
+/** Date à l'heure courante, avant qu'elle avance, les durées d'horloge que les porteurs ont reçues sans elle (`daterLesDurees`). */
+export function daterLesPosesSansHeure(get: Get, set: Set): void {
+  const { gameTime } = get();
+  surLesPorteursDHorloge(get, set, (h) => daterLesDurees(h, gameTime));
+}
+
 /** Ajoute à l'âge de chaque porteur vivant les Nouvel An passés depuis la minute `depuis` (règle
  *  `vieillissement-au-nouvel-an`). */
 export function vieillirAuNouvelAn(get: Get, set: Set, depuis: number): void {
@@ -111,7 +118,7 @@ const minuitNonEntretenu = (s: Pick<Jeu, 'lastUpkeepDay'>): number => (s.lastUpk
 /** Fait vivre aux maladies le pas d'horloge parti de la minute `depuis` : celles d'une fiche suivie jusqu'au minuit que
  *  l'entretien doit encore (`minuitNonEntretenu`), celles de l'équipage collectif jusqu'à l'heure, leurs minuits et ses repas à
  *  l'escale compris. Sous `maladie-mode` éteinte, ou son temps suspendu, une fiche ne vit pas ce temps, qui ne lui sera plus dû. Ce qu'elles doivent
- *  s'ouvre à la porte (`avecLesDus`) ; les lignes attendent le prochain bilan. LDB 20 l.10-14 ; MDG 14 l.39, l.208, l.232 ; ADE3 47 l.57 */
+ *  s'ouvre à la porte (`avecLesDus`) ; les lignes attendent le prochain bilan. LDB 20 l.10-14 ; MDG 72 l.34, MDG 75 l.7, l.31 ; ADE3 47 l.57 */
 export function vivreLesMaladiesDuPas(get: Get, set: Set, depuis: number): void {
   const { gameTime, vessel, catalogue: cat } = get();
   const jusqua = Math.min(gameTime, minuitNonEntretenu(get()));
@@ -168,7 +175,7 @@ function surLesPorteursDHorloge(get: Get, set: Set, geste: (h: Combatant, place:
   }
 }
 
-/** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 04 l.349 */
+/** Au jour neuf, les objets de `h` ignorent de nouveau leur premier Dégât ; rend si l'un l'avait fait. ADE II 21 l.347 */
 function rendreLePremierDegat(h: Combatant): boolean {
   const uses = (h.items ?? []).filter((it) => it.premierDegatDuJour);
   for (const it of uses) delete it.premierDegatDuJour;
@@ -180,7 +187,7 @@ const contrecoupEchu = (a: number) => (p: CastPenalty): boolean => p.untilTime !
 /** Un État d'horloge échu à la minute `a`. LDB 72 l.18 */
 const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime != null && x.untilTime <= a;
 
-/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 08 l.484 */
+/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 51 l.246 */
 const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
 
 /** L'état qu'un sort a posé sur l'objet (`ItemInstance.etat`) échoit-il à la minute `a` ? LDB 47 l.97 ; ISS 14 l.19 */
@@ -211,8 +218,8 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
-    const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    const meteo = meteoDuLieu(get());
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || ((meteo.temps ?? meteo.temperature) !== undefined && severiteDExposition(meteo, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }
@@ -241,7 +248,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   }
   const libres = (h.items ?? []).filter(etatDObjetEchu(a));
   for (const it of libres) delete it.etat;
-  // LDB 20 l.170
+  // LDB 20 l.164
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 || rendus.length > 0 || libres.length > 0 };
 }
@@ -302,7 +309,7 @@ function purgerLesEffetsDuNavire(get: Get, set: Set): EntreeDuJournal[] {
 }
 
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
- *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
+ *  ADE II 21 l.483, l.501 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
   const { gameTime: now, catalogue: cat } = get();
   const periodes = [['premiersDuJour', dayIndex], ['premiersDeLAube', (minute: number) => matinDe(minute, cat)]] as const;
@@ -314,14 +321,14 @@ function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
   set(touchActors(get()));
 }
 
-/** MDG 15 l.160 */
+/** MDG 79 l.81 */
 function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
   const lignes = engagerLesRecueillis(get, set, (jusqua) => jusqua !== undefined && jusqua <= get().gameTime);
   get().ecrireAuJournal(lignes);
   return lignes;
 }
 
-/** MDG 14 l.238 ; LDB 47 l.93-97 */
+/** MDG 76 l.5 ; LDB 47 l.93-97 */
 function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   const { vessel, gameTime: now, catalogue: cat } = get();
   if (!vessel?.provisions) return [];
@@ -344,7 +351,7 @@ const rechargee = (it: ItemInstance): ItemInstance => {
 
 /** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`), aux `items` de chaque possession non détruite, à la pièce d'un engin
  *  et à celles du navire de campagne (MyEdO/game#7464 ; #6267), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge des héros, des bêtes et des serviteurs les effets d'une aventure (`ActiveEffect.duration.scale === 'adventure'` —
- *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
+ *  LDB 23 l.207/216/232 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18 ; les réparations de fortune du navire, DPG 28 l.25) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {

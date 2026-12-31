@@ -80,8 +80,8 @@ function monter(porteur: Porteur, guide: boolean): { P: Combatant; allie: Combat
   ouvrirLeCombat(banc, testScene(), [h1, h2], 'enc-mutants');
   lancerLeRoundDu(banc); // le Test du Round 1, dû si le spawn n'a pas mis le porteur au contact de son allié
   const b = g().battle!;
-  const [H1, H2] = b.combatants.filter((c) => c.kind === 'heros');
-  const [E1, E2, ...morts] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [H1, H2] = b.combatants.filter((c) => c.camp === 'groupe');
+  const [E1, E2, ...morts] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const m of morts) m.dead = true;
   H1.pos = { x: 4, y: 4 }; H2.pos = guide && estHeros(porteur) ? { x: 4, y: 5 } : { x: 4, y: 14 };
   E1.pos = { x: 18, y: 4 }; E2.pos = guide && !estHeros(porteur) ? { x: 18, y: 5 } : { x: 18, y: 14 };
@@ -118,7 +118,7 @@ describe('Stupide au début du Round : même Test, même perte, quel que soit le
 
   it('l’IA Stupide qui échoue au contact d’un adversaire ne frappe pas : la main passe', () => {
     const { P } = monter('ia', false);
-    const H = g().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const H = g().battle!.combatants.find((c) => c.camp === 'groupe')!;
     relu(H.id).pos = { x: P.pos!.x - 1, y: P.pos!.y };
     const blessures = relu(H.id).wounds.current;
     deDeCombat(DE.echec);
@@ -133,7 +133,7 @@ describe('Stupide au début du Round : même Test, même perte, quel que soit le
 
   it('l’allié qui vient au contact avant le tour du porteur ne le guide plus : le Test du début du Round tient', () => {
     const { P, allie } = monter('ia', false);
-    const H = g().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const H = g().battle!.combatants.find((c) => c.camp === 'groupe')!;
     deDeCombat(DE.echec);
     franchirLeRound(banc, [H.id, P.id]);
     lancerLeRoundDu(banc);
@@ -194,7 +194,7 @@ describe('Stupide au Round 1, la pause validée avant le Test d’ouverture : h�
   });
 });
 
-describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.175-187)', () => {
+describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (LDB 85 l.335 ; LDB 14 l.173-185)', () => {
   it('Empêtrée, elle ne tente pas de se libérer : l’Action est perdue', () => {
     const { P } = monter('ia', false);
     projeterLesEtats(relu(P.id), [...relu(P.id).conditions, { id: 'empetre', value: 1 }]);
@@ -212,12 +212,12 @@ describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (
     const contenu = scenario.construire(idsDeTest, CAT);
     const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
     const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId.id)?.creature?.id === 'gobelin')!;
-    Object.assign(gobelin, { side: 'allie', ai: true });
+    Object.assign(gobelin, { camp: 'groupe', ai: true });
     ouvrirLeCombat(banc, contenu.scene, contenu.party, 'enc-entrainement');
     const b = g().battle!;
     const cheval = b.combatants.find((c) => c.mountable)!;
-    const P = b.combatants.find((c) => c.aiControlled && c.kind === 'heros' && !contenu.party.some((h) => h.id === c.id))!;
-    const cible = b.combatants.filter((c) => c.kind === 'ennemi').sort((x, y) => (y.pos?.x ?? 0) - (x.pos?.x ?? 0))[0];
+    const P = b.combatants.find((c) => c.aiControlled && c.camp === 'groupe' && !contenu.party.some((h) => h.id === c.id))!;
+    const cible = b.combatants.filter((c) => c.camp === 'ennemis').sort((x, y) => (y.pos?.x ?? 0) - (x.pos?.x ?? 0))[0];
     for (const c of b.combatants) if (c !== cheval && c !== P && c !== cible) c.dead = true;
     placeCombatant(P, g().scene, { x: cheval.pos!.x + 1, y: cheval.pos!.y });
     // Le Cheval, Stupide lui aussi, ne guide pas le porteur.

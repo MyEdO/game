@@ -39,7 +39,7 @@ async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Promise<T
   const r = await fetch(adresse, { signal, cache: 'no-cache' });
   if (r.status === 404) return undefined;
   if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresse}`);
-  return r.json();
+  return (adresse.endsWith('.gz') ? new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))) : r).json();
 }
 
 /** Lit la scène de `etat` : son relevé ou son bâti calculé, ses matières, ses kits, ses décors et son relief. */
@@ -55,7 +55,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
-    const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.json`, ville?.signal) : undefined;
+    const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.json.gz`, ville?.signal) : undefined;
     if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) return { batiment: lireLeReleve(servi), dessins: servi.dessins };
     return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), ville?.signal), dessins: undefined };
   }

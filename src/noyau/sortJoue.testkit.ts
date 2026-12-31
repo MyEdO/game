@@ -1,4 +1,4 @@
-/** Un Sort du catalogue joué par la porte du jeu au banc des options : le lancer, le Round, la marche, le geste offert. LDB 46 l.93 */
+/** Un Sort du catalogue joué par la porte du jeu au banc des options : le lancer, le Round, la marche, le geste offert. LDB 46 l.96 */
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -39,7 +39,7 @@ export function lancer(combat: Combat, id: string, { cible, en, choix, de = 50, 
   });
   return { ...combat, dr };
 }
-export const E = (id: string, x: number, plus: Partial<Combatant> = {}, kind: Combatant['kind'] = 'ennemi') => ({ id, x, kind, plus });
+export const E = (id: string, x: number, plus: Partial<Combatant> = {}, camp: Combatant['camp'] = 'ennemis') => ({ id, x, camp, plus });
 export const perdues = (c: Combat, id: string) => c.qui(id).wounds.max - c.qui(id).wounds.current;
 export const zones = ({ banc }: Combat) => zonesEnJeu(banc.getState());
 export const scene = ({ banc }: Combat, plus: Partial<Scene>) => banc.setState((s) => ({ scene: { ...s.scene!, ...plus } }));

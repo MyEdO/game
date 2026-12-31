@@ -1,6 +1,6 @@
 /**
  * LA POURSUITE COMPLEXE (MyEdO/game#451), sur la règle du livre : la position de chaque coureur, les Obstacles de sa route,
- * le rattrapage, l'Obstacle créé, l'épuisement, l'entrave et la rupture du combat. AA 10 l.306-434 ; EDOC 07 l.176-182
+ * le rattrapage, l'Obstacle créé, l'épuisement, l'entrave et la rupture du combat. AA 83 l.3-48, AA 83 l.50-123 ; EDOC 043 l.41-47
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 25, force: 45, endurance: 45, initiative: 45 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'groupe', movement: 4, characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, agilite: 25, force: 45, endurance: 45, initiative: 45 }, ...over });
 
 const carte = (milieu: string): WorldMap => ({
   id: 'w', label: 'W', routes: [], regions: [{ id: 'r', label: 'Région', milieux: [milieu] }], places: [{ id: 'l', label: 'Lieu', region: { id: 'r' }, services: [] }],
@@ -95,7 +95,7 @@ function round({ dr = () => 0, adverse = () => 0, de, choisir }: { dr?: (e: Casc
 }
 const genres = (vues: CascadeStep[]) => vues.map((e) => e.kind);
 
-describe('l’ouverture (AA 10 l.306-329)', () => {
+describe('l’ouverture (AA 83 l.3-26)', () => {
   it.each([['ville', 3], ['foret', 5], ['village', 7], ['prairie', 10], ['desert', 13], [undefined, 10]] as const)('au milieu %s, on sème à %i points', (milieu, evasion) => {
     ouvrir('fleeing', [heros('a')], { milieu });
     expect(course().evasion).toBe(evasion);
@@ -120,7 +120,7 @@ describe('l’ouverture (AA 10 l.306-329)', () => {
     expect(course().positions.a).toBe(avance);
   });
 
-  it.each([[true, 0], [false, 2]] as const)('la Fuite se teste ; sans coup : %s, le Test porte %i DR de plus (AA 10 l.434)', (sansCoup, plus) => {
+  it.each([[true, 0], [false, 2]] as const)('la Fuite se teste ; sans coup : %s, le Test porte %i DR de plus (AA 83 l.123)', (sansCoup, plus) => {
     ouvrir('fleeing', [heros('a')], { plateau: { metres: { a: 0, x: 0 }, rompu: { id: 'a', rupture: { voie: 'fuite', sansCoup } } } });
     const e = etape()!;
     expect([e.kind, (e.modsDR ?? []).reduce((n, m) => n + m.dr, 0)]).toEqual(['courseRupture', plus]);
@@ -128,7 +128,7 @@ describe('l’ouverture (AA 10 l.306-329)', () => {
     expect(course().positions.a).toBe(2);
   });
 
-  it('un Test de Fuite raté que le coup reçu porte à +1 DR donne l’avance de +1 (AA 10 l.434)', () => {
+  it('un Test de Fuite raté que le coup reçu porte à +1 DR donne l’avance de +1 (AA 83 l.123)', () => {
     ouvrir('fleeing', [heros('a')], { plateau: { metres: { a: 0, x: 0 }, rompu: { id: 'a', rupture: { voie: 'fuite', sansCoup: false } } } });
     avanceEtapeCascade(banc.getState, (x) => x.target! + 10);
     expect(course().positions.a).toBe(1);
@@ -136,7 +136,7 @@ describe('l’ouverture (AA 10 l.306-329)', () => {
   });
 });
 
-describe('le Round de course (AA 10 l.328-346)', () => {
+describe('le Round de course (AA 83 l.25-42)', () => {
   it.each([[4, 2], [0, 1], [-1, 0], [-3, 0]] as const)('à %i DR, un coureur au Mouvement 4 avance de %i point', (dr, points) => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 } } });
     round({ dr: () => dr, adverse: () => -3 });
@@ -180,7 +180,7 @@ describe('le Round de course (AA 10 l.328-346)', () => {
     expect([courseEnPointsOf(banc.getState()), hasCondition(banc.getState().party[0], COND.aTerre, catalogue)]).toEqual([undefined, false]);
   });
 
-  it.each([[undefined, true], [{ action: 'none' }, false], [{ movement: 'none' }, false], [{ movement: 'crawl' }, false]] as const)('privé par un effet de %o, le poursuivant court : %s (AA 10 l.351-353)', (gating, court) => {
+  it.each([[undefined, true], [{ action: 'none' }, false], [{ movement: 'none' }, false], [{ movement: 'crawl' }, false]] as const)('privé par un effet de %o, le poursuivant court : %s (AA 83 l.47-49)', (gating, court) => {
     const activeEffects = gating ? [{ label: 'Entrave', bonus: 0, duration: { scale: 'rounds', left: 9 }, passive: [{ op: 'restriction', gating }] }] : [];
     ouvrir('pursuing', [heros('a', { activeEffects } as never)]);
     expect(courseEnPointsOf(banc.getState()) !== undefined).toBe(court);
@@ -198,7 +198,7 @@ describe('le Round de course (AA 10 l.328-346)', () => {
   });
 });
 
-describe('les Obstacles (AA 10 l.355-406)', () => {
+describe('les Obstacles (AA 83 l.50-96)', () => {
   /** `a` court vers l'Obstacle `rangee`, à un point devant lui, `x` loin derrière. */
   const vers = (rangee: string, over: Partial<Combatant> = {}, milieu?: string) =>
     ouvrir('fleeing', [heros('a', over)], { milieu, champs: { evasion: 13, positions: { a: 6, x: 0 }, obstacles: [pose(rangee, 7)] } });
@@ -297,7 +297,7 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
   });
 });
 
-describe('le rattrapage (AA 10 l.346 ; LDB 15 l.94)', () => {
+describe('le rattrapage (AA 83 l.42 ; LDB 15 l.94)', () => {
   it('le poursuivant charge une proie, ou la dépasse pour une plus lointaine', () => {
     ouvrir('pursuing', [heros('a'), heros('b')], { adversaires: [adversaireDeCourse('x', 'x'), adversaireDeCourse('y', 'y')], champs: { positions: { x: 1, y: 4, a: 0, b: 0 } } });
     const vues = round({ adverse: () => -3, choisir: (e) => (e.meta?.coureur === 'a' ? 'charger:x' : 'depasser') });
@@ -324,7 +324,7 @@ describe('le rattrapage (AA 10 l.346 ; LDB 15 l.94)', () => {
   });
 });
 
-describe('créer un Obstacle (AA 10 l.365-376)', () => {
+describe('créer un Obstacle (AA 83 l.60-69)', () => {
   it('trouvé et déployé, il barre la route des poursuivants seuls', () => {
     ouvrir('fleeing', [heros('a')], { milieu: 'village', champs: { positions: { a: 4, x: 0 } } });
     const vues = round({ dr: () => 0, adverse: () => -3, choisir: (e) => (e.kind === 'courseCreer' ? 'chercher:a' : undefined) });
@@ -356,7 +356,7 @@ describe('créer un Obstacle (AA 10 l.365-376)', () => {
   });
 });
 
-describe('l’épuisement (AA 10 l.379-421)', () => {
+describe('l’épuisement (AA 83 l.72-112)', () => {
   it('au dixième Round couru d’affilée, à pied, une Résistance ratée exténue ; s’arrêter remet le compte à zéro', () => {
     ouvrir('fleeing', [heros('a')], { champs: { positions: { a: 5, x: 0 }, foulees: { a: 9 } } });
     const vues = round({ dr: (e) => (e.kind === 'courseEpuisement' ? -1 : 0), adverse: () => -5 });
@@ -376,7 +376,7 @@ describe('l’épuisement (AA 10 l.379-421)', () => {
   });
 });
 
-describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
+describe('en selle (AA 83 l.25, AA 83 l.76 ; EDOC 043 l.41-47, EDOC 044 l.72)', () => {
   const cheval = (ownerId: string): Possession => ({ uid: 'pos-cheval', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'cheval-de-monte' } });
   const bete = () => garanti(porteurParId(banc.getState(), 'pos-cheval'), 'pos-cheval', 'monture');
   const cavalier = (champs: Partial<CourseEnPoints> = {}) => {
@@ -409,11 +409,11 @@ describe('en selle (AA 10 l.328, l.383 ; EDOC 07 l.176-182, l.253)', () => {
   });
 });
 
-describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
+describe('à l’attelage (AA 83 l.25 ; EDOC 044 l.72-105)', () => {
   /** La diligence du groupe en course, aux rênes de « a » sauf `auChoix`. */
   const cocher = ({ vehicule = true, auChoix = false } = {}) => {
     const diligence = garanti(entreeDe('vehicles', 'diligence', catalogue), 'diligence', 'véhicule');
-    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, kind: 'heros' } } : {}) } } as never);
+    banc.setState({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'diligence', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, attelage: naitreLAttelageLoue('diligence', catalogue), ...(vehicule ? { vehicle: { ...vehicleCombatant(diligence)!, camp: 'groupe' } } : {}) } } as never);
     const party = [heros('a', { skills: [{ id: 'conduite-d-attelage', advances: 1 }] as never }), heros('b')];
     banc.setState({ party } as never);
     ouvrirLaPoursuite(banc.getState, banc.setState, {
@@ -454,22 +454,85 @@ describe('à l’attelage (AA 10 l.328 ; EDOC 07 l.253-286)', () => {
     expect(banc.getState().travelPlan?.mode, 'le trajet finit à pied').toBe('pied');
   });
 
-  it('au pas, un élément cassé n’est pas un Accident ; Endommagé au départ, le véhicule va au pas (EDOC 07 l.276-284)', () => {
+  /** La diligence endommagée, au premier Round de sa course. */
+  const cocherEndommage = () => {
     cocher();
-    ecrire({ evasion: 13, auPas: ['a'] });
-    const vues = round({ dr: () => -7, adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
+    poserLEtat(vehicule(), 'vehicule-endommage', 1, catalogue);
+    ecrire({ evasion: 40, positions: { a: 5, x: 0 } });
+    round({ dr: () => 0, adverse: () => -5 });
+    ecrire({ obstacles: [pose(REGLE.obstacles[0].id, 1000)] });
+  };
+  const vehicule = (): Combatant => garanti(banc.getState().travelPlan?.vehicle, 'diligence', 'véhicule du trajet');
+  const etats = () => vehicule().conditions.map((c) => [c.id, c.roundsLeft]);
+
+  it('au pas, un élément cassé n’est pas un Accident (EDOC 044 l.95-103)', () => {
+    cocherEndommage();
+    const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: (e) => (e.table ? 85 : 1) });
     expect(acteur('b').wounds.max - acteur('b').wounds.current, 'une Blessure à chaque occupant').toBe(1);
-    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 07 l.268)')
+    expect(vues.filter((e) => e.kind === 'testDeclencheEnBande').map((e) => e.participants!.map((r) => [r.id, r.teste, r.difficulty])), 'le cocher seul tâche de ne pas tomber (EDOC 044 l.87)')
       .toEqual([[['a', { skill: { id: 'athletisme' } }, 'intermediaire']]]);
-    cocher();
-    const { travelPlan } = banc.getState();
-    poserLEtat(travelPlan!.vehicle!, 'vehicule-endommage', 1, catalogue);
-    banc.setState({ sequence: null, pendingCascade: null } as never);
-    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }, { id: 'b' }], poursuivants: [{ id: 'x' }], fiches: [adversaireDeCourse('x', 'x')], distance: 5, skill: 'conduite-d-attelage' });
-    expect(course().auPas).toEqual(['a']);
   });
 
-  it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 10 l.381-383)', () => {
+  it('endommagé, il va au pas tant que son cocher ne choisit pas de le forcer, choix rouvert à chaque Round (EDOC 044 l.99)', () => {
+    cocherEndommage();
+    const avant = course().positions.a;
+    const [choix] = round({ adverse: () => -5 });
+    expect([choix.kind, choix.defaultChoice, choix.options?.map((o) => o.key)]).toEqual(['courseAllure', 'pas', ['pas', 'forcer']]);
+    expect(choix.options![1].label).toContain('1d10 Rounds');
+    expect([course().positions.a - avant, etats()]).toEqual([1, [['vehicule-endommage', undefined]]]);
+    expect(etape()?.kind).toBe('courseAllure');
+  });
+
+  it('forcé, il court à pleine vitesse et se brise au Round que dit le dé, sans plus rien demander (EDOC 044 l.99)', () => {
+    cocherEndommage();
+    const avant = course().positions.a;
+    const vues = round({ adverse: () => -5, de: (e) => (e.de?.spec.sides === 10 ? 2 : 1), choisir: (e) => (e.kind === 'courseAllure' ? 'forcer' : undefined) });
+    expect(genres(vues)[0]).toBe('courseAllure');
+    expect(course().positions.a - avant).toBe(2);
+    expect(etats()).toEqual([['vehicule-endommage', undefined], ['vehicule-force', 1]]);
+    const casse = round({ adverse: () => -5, de: 1 });
+    expect(genres(casse)).not.toContain('courseAllure');
+    expect(lances(casse), 'lancé plus vite que la marche, Cassé est un Accident (l.276)').toEqual(ACCIDENT);
+    expect([course().attelage, course().aPied]).toEqual([undefined, ['a', 'b']]);
+    expect(banc.getState().travelPlan?.mode, 'le trajet finit à pied').toBe('pied');
+  });
+
+  /** Les dés de monde d'un Round, dans l'ordre où ils tombent. */
+  const lances = (vues: CascadeStep[]) => vues.flatMap((e) => (e.table ? ['table'] : e.de ? [`${e.de.spec.n}d${e.de.spec.sides}`] : []));
+  /** Les dés d'un Accident : le véhicule et ses deux occupants. EDOC 044 l.85-87 */
+  const ACCIDENT = ['2d10', '2d10', '2d10'];
+  const FORCER = (e: CascadeStep) => (e.kind === 'courseAllure' ? 'forcer' : undefined);
+
+  it('le véhicule que son délai brise ne tire pas en plus le Problème de l’Échec Stupéfiant du même Round (EDOC 044 l.72, l.99)', () => {
+    cocherEndommage();
+    const vues = round({ dr: (e) => (e.kind === 'courseRound' ? -7 : 0), adverse: () => -3, de: 1, choisir: FORCER });
+    expect(genres(vues)).not.toContain('courseVehicule');
+    expect(lances(vues).filter((d) => d === '2d10')).toEqual(ACCIDENT);
+  });
+
+  it('semé avant l’échéance, le délai court encore en route, et le véhicule casse au pas (EDOC 044 l.93, l.99)', () => {
+    cocherEndommage();
+    ecrire({ evasion: 7 });
+    round({ adverse: () => -5, de: 9, choisir: FORCER });
+    expect([courseEnPointsOf(banc.getState()), etats()]).toEqual([undefined, [['vehicule-endommage', undefined], ['vehicule-force', 8]]]);
+    banc.setState({ battle: null } as never);
+    banc.getState().avancerLeTemps(10);
+    draineEtapes(banc.getState, 40, () => 1);
+    expect(etats().map(([id]) => id)).toContain('vehicule-hors-d-usage');
+    expect(banc.getState().travelPlan?.mode).toBe('pied');
+  });
+
+  it('les Rounds passés en route sortent du délai que garde le véhicule possédé (EDOC 044 l.99)', () => {
+    cocher();
+    poserLEtat(vehicule(), 'vehicule-force', 1, catalogue, { duree: { roundsLeft: 8 } });
+    const possede = { uid: vehicule().id, ownerId: 'a', nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] } satisfies Possession;
+    banc.setState({ battle: null, possessions: [possede] });
+    banc.getState().avancerLeTemps(3);
+    expect(banc.getState().possessions).toMatchObject([{ conditions: [{ id: 'vehicule-force', roundsLeft: 5 }] }]);
+    expect(etats()).toEqual([['vehicule-force', 5]]);
+  });
+
+  it('chaque bête de l’attelage passe son Test de Résistance, et porte son Exténué au trajet (AA 83 l.74-76)', () => {
     cocher();
     ecrire({ foulees: { a: 30 }, positions: { a: 5, x: 0 }, evasion: 13 });
     const vues = round({ dr: (e) => (e.kind === 'courseEpuisement' ? -1 : 0), adverse: () => -3 });

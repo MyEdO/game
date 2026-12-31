@@ -103,15 +103,15 @@ describe('Rage : la Haine (LDB 85 l.282, au moins 1 Avantage)', () => {
     expect(gratuitesOffertes()).toEqual([]);
   });
 
-  it('F7 — en Avantage de groupe, elle débite la réserve du camp (AA 11 l.30-38)', () => {
+  it('F7 — en Avantage de groupe, elle débite la réserve du camp (AA 84 l.29-37)', () => {
     setRule('combat-aa-avantage-groupe', true);
     const { H } = duel('H', 0);
     const b = g().battle!;
-    b.advantagePools = { allies: 2, adversaires: 0 };
-    mirrorPools(b.advantagePools, b.combatants);
+    b.advantagePools = { groupe: 2, ennemis: 0 };
+    mirrorPools(b.advantagePools!, b.combatants);
     banc.setState({ battle: { ...b } });
     g().manoeuvrerSurSoi(HAINE);
-    expect(g().battle!.advantagePools).toEqual({ allies: 0, adversaires: 0 });
+    expect(g().battle!.advantagePools).toEqual({ groupe: 0, ennemis: 0 });
     expect(haines(reluDans(g, H))).toHaveLength(1);
   });
 

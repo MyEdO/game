@@ -1,8 +1,8 @@
 /**
  * #1064, #6639 — PARITÉ du contexte d'incantation : le PREMIER jet (`jetLancer('incantation')`) et la RELANCE
  * (`jetRelancer('incantation')`) lisent le MÊME jet naturel (`jetNaturelDIncantation`) — « N'écoutez point la
- * Sorcière » (LDB 43 l.145), attribut de Domaine (LDB 48 l.203), bonus d'ENVIRONNEMENT de Domaine
- * (Ghyran, LDB 48 l.690), ZdE non posée (LDB 47 l.28). LDB 17 l.23
+ * Sorcière » (LDB 43 l.145), attribut de Domaine (LDB 48 l.201), bonus d'ENVIRONNEMENT de Domaine
+ * (Ghyran, LDB 48 l.686), ZdE non posée (LDB 47 l.28). LDB 17 l.23
  */
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -66,7 +66,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
    *  adjacent : aucune cible désignée au jet. */
   function zoneNonPoseeSousLAura(missile: boolean) {
     const M = setup();
-    const P = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const P = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     M.pos = { x: 10, y: 10 };
     P.pos = { x: 11, y: 10 };
     P.activeEffects = [{ label: 'Aura', bonus: 0, duration: { scale: 'rounds', left: 5 }, castWard: { radiusM: 4, mod: -20 } }];

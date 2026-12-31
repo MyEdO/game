@@ -16,29 +16,29 @@ import { manoeuvreEnCours, totalDEquipage } from './equipageEnCombat.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /**
- * #26/#65 — TESTS D'ÉQUIPAGE (MDG 14) :
- *  - « Rude épreuve » : Test d'équipage de voyage (MDG 14 l.108-112, MDG 15 l.27), jamais une action de combat ;
- *    son Moral est celui du voyage (MDG 14 l.110).
- *  - SABOTAGE (MDG 14 l.45-47) : `Combatant.saboteurDR` (clampé), appliqué au total de TOUT Test d'équipage.
+ * #26/#65 — TESTS D'ÉQUIPAGE (MDG 72) :
+ *  - « Rude épreuve » : Test d'équipage de voyage (MDG 73 l.53-57, MDG 78 l.27), jamais une action de combat ;
+ *    son Moral est celui du voyage (MDG 73 l.55).
+ *  - SABOTAGE (MDG 72 l.40-42) : `Combatant.saboteurDR` (clampé), appliqué au total de TOUT Test d'équipage.
  */
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const cook = (): Combatant =>
-  combattantDeTest({ id: 'cook', label: 'Coq', kind: 'heros',
+  combattantDeTest({ id: 'cook', label: 'Coq', camp: 'groupe',
     characteristics: { ...chars, dexterite: 45 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
     skills: [{ id: 'metier', spec: 'cuisinier', characteristic: 'dexterite', advances: 20 } as SkillInstance], talents: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
 const vesselShip = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'ship', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cook'],
+  combattantDeTest({ id: 'ship', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'coracle', crewIds: ['cook'],
     pos: { x: 5, y: 5 }, conditions: [], weapons: [], ...over });
 
-describe('Rude épreuve : un Test d’équipage de VOYAGE, jamais une action de combat (MDG 14 l.108-112, MDG 15 l.27)', () => {
+describe('Rude épreuve : un Test d’équipage de VOYAGE, jamais une action de combat (MDG 73 l.53-57, MDG 78 l.27)', () => {
   it('au tour du navire en combat, aucune offre ne joue la Rude épreuve', () => {
-    const navire = vesselShip({ kind: 'heros' });
+    const navire = vesselShip({ camp: 'groupe' });
     banc.setState({
       battle: { combatants: [navire, cook()], order: ['ship'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never,
       party: [cook()], facing: { ship: 'N' },
@@ -56,14 +56,14 @@ describe('Rude épreuve : un Test d’équipage de VOYAGE, jamais une action de 
     expect(JSON.stringify(etape)).toContain('cuisinier');
   });
 
-  it('rudeEpreuveMoraleDelta : négatif passe, positif/nul → 0 (MDG 14 l.110)', () => {
+  it('rudeEpreuveMoraleDelta : négatif passe, positif/nul → 0 (MDG 73 l.55)', () => {
     expect(rudeEpreuveMoraleDelta(-4)).toBe(-4);
     expect(rudeEpreuveMoraleDelta(0)).toBe(0);
     expect(rudeEpreuveMoraleDelta(3)).toBe(0);
   });
 });
 
-describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', () => {
+describe('Sabotage des Tests d’équipage (MDG 72 l.40-42 : −1..−5 DR)', () => {
   beforeEach(() => banc.setState({ vessel: null }));
 
   it('shipSaboteurDR clampe à la fourchette RAW [-5, 0]', () => {
@@ -77,7 +77,7 @@ describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', ()
     seedBattleRng(7);
     const timonier = { ...cook(), skills: [{ ...NAVIGATION, advances: 20 } as SkillInstance] };
     banc.setState({
-      battle: { combatants: [vesselShip({ kind: 'heros', saboteurDR: -3 }), timonier], order: ['ship'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never,
+      battle: { combatants: [vesselShip({ camp: 'groupe', saboteurDR: -3 }), timonier], order: ['ship'], turn: 0, round: 1, acted: false, log: [], over: null, reachable: new Map(), movementUsed: 0 } as never,
       party: [timonier], facing: { ship: 'N' }, scene: emptyScene('scene-test', 12, 12),
     });
     banc.getState().manoeuvrerLeNavire('ship');

@@ -17,7 +17,6 @@ import type {
   RoofDefaults,
   Scene,
   SceneEntity,
-  SceneStationAnchor,
   WallSecret,
   WallSeg,
 } from '../monde/scene';
@@ -30,7 +29,7 @@ import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
-import type { Equipe } from '../../engine/relations';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
@@ -64,8 +63,6 @@ import {
   renameScene,
   renommeSceneDuProjet,
   refusDIdDeRacine,
-  addStation,
-  removeStation,
 } from '../sceneEdit/racine';
 import {
   setSceneRest,
@@ -80,7 +77,7 @@ import {
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from '../sceneEdit/projet';
 import { addMember, sceneAvecLEntite, patchMember, removeMember } from '../sceneEdit/rencontres';
 import { editEntity, assoirALaPlace, propRefPatch } from '../sceneEdit/entites';
-import { deleteSel, patchStation } from '../sceneEdit/selection';
+import { deleteSel } from '../sceneEdit/selection';
 import { dupliquerLEntite, poserUneTroupe, pasteEntity } from '../sceneEdit/copies';
 import { coucheEcrite, sansVide, patchZone, renameEffectZone } from '../sceneEdit/zonesDEffet';
 import { editEntry, renommeEntreeDuProjet, refusDIdDEntree } from '../sceneEdit/entrees';
@@ -244,8 +241,7 @@ export type Ouvrage = (typeof OUVRAGES)[number];
  *  (lieux offerts, sa qualité (`QUALITES_DE_REPOS`), un couchage de son auberge ajouté ou retiré (`couchagesDeLaScene`,
  *  `couchagesChanges`, refusée sans auberge ou sans objet), ses couchages déclarés retirés, ceux du catalogue revenant
  *  (`couchages: null`, sans objet sans couchages déclarés)), ses drapeaux de départ (`null` retire le drapeau) ; une piste de sa musique
- *  (`setSceneMusic` : `id` absent, la piste du contexte ; `null`, le silence) ; ses ancres de bataille, une ajoutée vers la Scène de
- *  Round `ajouter`, celle de rang `rang` patchée, ou celle de rang `retirer` retirée ; sa zone jouable retirée (`null` : toute
+ *  (`setSceneMusic` : `id` absent, la piste du contexte ; `null`, le silence) ; sa zone jouable retirée (`null` : toute
  *  la carte se joue, `setZoneJouable`). */
 export interface PatchDeScene {
   scalaires?: { [K in keyof ScalairesDeScene]?: ScalairesDeScene[K] | null };
@@ -257,7 +253,6 @@ export interface PatchDeScene {
   repos?: { lieux?: PatchDeZone['lieux']; qualite?: QualiteDeRepos; couchage?: ChangementDeCouchage; couchages?: null };
   drapeaux?: Record<string, boolean | null>;
   musique?: { piste: keyof NonNullable<Scene['music']>; id?: string | null };
-  stations?: { ajouter: string } | { rang: number; sceneId?: string; pos?: SceneStationAnchor['pos'] } | { retirer: number };
   zoneJouable?: null;
   /** La lisière semée hors de la zone jouable (`setLisiere`), `null` : aucune. MyEdO/game#6459 */
   lisiere?: Id<'lisiere'> | null;
@@ -285,7 +280,7 @@ export function avertissementsDeLaSession(s: SessionDEdition): Warning[] {
 const porteurDeLAvertissement = (s: SessionDEdition, w: Warning) => porteurDeLaPortee(w.scope, w.refId, projetEdite(s), idDeLaSceneEditee(s));
 
 /** L'avertissement `w` de la session `s` désigne-t-il un fautif que l'éditeur sélectionne : un défaut de plan, un ouvrage
- *  d'architecture, un point d'entrée ou une ancre de bataille (`Warning.fautif`), ou un porteur de formulaire de son
+ *  d'architecture, un point d'entrée (`Warning.fautif`), ou un porteur de formulaire de son
  *  projet (`porteurDeLAvertissement`) ? Les autres se corrigent ailleurs. */
 export const versLaFautive = (s: SessionDEdition, w: Warning): boolean =>
   !!w.plan || !!w.fautif || !!architectureSelectionForWarning(w) || porteurDeLAvertissement(s, w) !== undefined;
@@ -298,7 +293,7 @@ export function casesDuDefaut(s: SessionDEdition): { x: number; y: number; z: nu
 
 /** La session `s` amenée au fautif de l'avertissement `w` de sa scène `scene`, à sa couche : un défaut de plan, suivi,
  *  à l'outil de sélection, sa zone d'effet sélectionnée s'il en vise une ; un point d'entrée sélectionné, à sa couche ;
- *  une ancre de bataille, sans sélection : l'inspecteur de la scène, qui la pose ; un ouvrage d'architecture sélectionné à
+ *  un ouvrage d'architecture sélectionné à
  *  l'outil d'architecture ; un porteur de formulaire (`porteurDeLAvertissement`), son document ouvert, sélectionné à
  *  l'outil de sélection (`selDuPorteur`), à sa couche s'il est posé sur le plan de la scène (`selPos`, `selZ`). */
 function versLAvertissement(s: SessionDEdition, scene: Scene, w: Warning): SessionDEdition {
@@ -311,7 +306,6 @@ function versLAvertissement(s: SessionDEdition, scene: Scene, w: Warning): Sessi
     return vers(at.z, zone ? { type: 'effectZone', id: zone.id } : null, { mode: 'selection' }, planDefectKey(w.plan));
   }
   if (w.fautif) {
-    if ('station' in w.fautif) return { ...vers(0, null, { mode: 'selection' }), document: 'scene' };
     const sel: Sel = { type: 'entry', id: w.fautif.entree };
     return { ...vers(selZ(scene, sel), sel, { mode: 'selection' }), document: 'scene' };
   }
@@ -429,17 +423,9 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
   }
   for (const [cle, valeur] of Object.entries(patch.drapeaux ?? {})) sc = valeur === null ? removeSceneFlag(sc, cle) : setSceneFlags(sc, { [cle]: valeur });
   if (patch.musique) sc = setSceneMusic(sc, patch.musique.piste, patch.musique.id);
-  if (patch.stations) sc = stationsPatchees(sc, patch.stations);
   if (patch.zoneJouable === null) sc = setZoneJouable(sc, null);
   if (patch.lisiere !== undefined) sc = setLisiere(sc, patch.lisiere);
   return sc;
-}
-
-/** La scène `scene` où `p` s'écrit sur ses ancres de bataille (`PatchDeScene.stations`). */
-function stationsPatchees(scene: Scene, p: NonNullable<PatchDeScene['stations']>): Scene {
-  if ('ajouter' in p) return addStation(scene, p.ajouter);
-  if ('retirer' in p) return removeStation(scene, p.retirer);
-  return patchStation(scene, p.rang, { ...(p.sceneId === undefined ? {} : { sceneId: p.sceneId }), ...(p.pos ? { pos: p.pos } : {}) });
 }
 
 /** Ce que l'inspecteur écrit sur le corps, l'étage, la façade ou la masse de toiture sélectionnée : le type de bâtiment
@@ -515,7 +501,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: Equipe;
+  camp?: CampDeLaRencontre;
   ia?: boolean;
 }
 
@@ -1175,16 +1161,16 @@ function posteePatche(scene: Scene, id: string, patch: PatchDePoste, cat: Catalo
 }
 
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
- *  retiré ; allié, avec son pilotage par l'IA, ou ennemi. */
+ *  retiré ; à son camp, allié avec son pilotage par l'IA. */
 function membrePatche(scene: Scene, id: string, patch: PatchDeMembre, cat: Catalogue): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
   const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId.id === id);
   if (!m) return scene;
-  const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
-  const ia = allie && (patch.ia ?? m.ai);
-  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined }, cat);
+  const camp = patch.camp ?? m.camp;
+  const ia = camp === 'groupe' && (patch.ia ?? m.ai);
+  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { camp: camp === 'ennemis' ? undefined : camp, ai: ia || undefined }, cat);
 }
 
 /** Le patch `patch` de l'inspecteur en patch de segment : chaque `null` retire son champ. */

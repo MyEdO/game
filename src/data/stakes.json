@@ -9,7 +9,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.342"
+      "note": "LDB 18 l.340"
     },
     "rule": {
       "id": "faim-et-soif",
@@ -40,7 +40,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.340"
+      "note": "LDB 18 l.338"
     },
     "rule": {
       "id": "faim-et-soif",
@@ -71,7 +71,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.296"
+      "note": "LDB 18 l.294"
     },
     "rule": {
       "id": "guerison-des-blessures",
@@ -119,7 +119,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 91,
-      "note": "MDG 11 l.205"
+      "note": "MDG 53 l.62"
     },
     "rule": {
       "id": "extenue",
@@ -137,7 +137,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 131,
-      "note": "LDB 09 l.554"
+      "note": "LDB 09 l.552"
     },
     "rule": {
       "id": "survie-en-exterieur",
@@ -154,7 +154,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.330/334"
+      "note": "LDB 18 l.328/332"
     },
     "rule": {
       "id": "exposition",
@@ -185,7 +185,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.332"
+      "note": "LDB 18 l.330"
     },
     "rule": {
       "id": "exposition",
@@ -219,7 +219,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 179,
-      "note": "LDB 18 l.202/212"
+      "note": "LDB 18 l.200/210"
     },
     "rule": {
       "id": "fractures",
@@ -269,7 +269,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 188,
-      "note": "LDB 20 l.145/212-215"
+      "note": "LDB 20 l.139/206-209"
     },
     "rule": {
       "id": "symptomes-des-maladies",
@@ -288,7 +288,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 189,
-      "note": "LDB 20 l.176"
+      "note": "LDB 20 l.170"
     },
     "rule": {
       "id": "symptomes-des-maladies",
@@ -319,7 +319,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 189,
-      "note": "LDB 20 l.176"
+      "note": "LDB 20 l.170"
     },
     "rule": {
       "id": "symptomes-des-maladies",
@@ -351,7 +351,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 189,
-      "note": "LDB 20 l.200"
+      "note": "LDB 20 l.194"
     },
     "rule": {
       "id": "symptomes-des-maladies",
@@ -369,7 +369,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.220"
+      "note": "MDG 75 l.19"
     },
     "rule": {
       "id": "mal-de-mer",
@@ -403,7 +403,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 188,
-      "note": "LDB 20 l.163"
+      "note": "LDB 20 l.157"
     },
     "rule": {
       "id": "symptomes-des-maladies",
@@ -497,7 +497,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 129,
-      "note": "LDB 09 l.485"
+      "note": "LDB 09 l.483"
     },
     "rule": {
       "id": "resistance-a-l-alcool-dessoulage",
@@ -514,7 +514,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 129,
-      "note": "LDB 09 l.485"
+      "note": "LDB 09 l.483"
     },
     "rule": {
       "id": "resistance-a-l-alcool-dessoulage",
@@ -531,7 +531,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 129,
-      "note": "LDB 09 l.483"
+      "note": "LDB 09 l.481"
     },
     "rule": {
       "id": "resistance-a-l-alcool",
@@ -577,9 +577,9 @@
     "source": {
       "book": "aux-armes",
       "page": 105,
-      "note": "AA 09 l.15"
+      "note": "AA 66 l.9"
     },
-    "maison": "Une bête dont les soins sont négligés un jour n'est pas nourrie ce jour-là (AA 09 l.13) : comme un héros privé (LDB 18 l.338), elle ne récupère ni Blessures ni Exténué la nuit qui suit, jusqu'au premier jour où un soigneur la reprend ; valeur maison révisable.",
+    "maison": "Une bête dont les soins sont négligés un jour n'est pas nourrie ce jour-là (AA 66 l.7) : comme un héros privé (LDB 18 l.336), elle ne récupère ni Blessures ni Exténué la nuit qui suit, jusqu'au premier jour où un soigneur la reprend ; valeur maison révisable.",
     "rule": {
       "id": "soin-aux-animaux",
       "type": "skill"
@@ -595,7 +595,7 @@
     "source": {
       "book": "aux-armes",
       "page": 105,
-      "note": "AA 09 l.15"
+      "note": "AA 66 l.9"
     },
     "rule": {
       "id": "soin-aux-animaux",
@@ -629,7 +629,7 @@
     "source": {
       "book": "aux-armes",
       "page": 105,
-      "note": "AA 09 l.13"
+      "note": "AA 66 l.7"
     },
     "rule": {
       "id": "soin-aux-animaux",
@@ -641,12 +641,12 @@
     "type": "stakes",
     "label": "Réparation du gréement",
     "cascade": "voyage",
-    "template": "Réussi : malus de Navigation levés ({malusDeDerive} dérive, {malusHorsDeControle} hors de contrôle).",
+    "template": "Réussi : malus de Navigation levé ({malusDeDerive} en dérive, ou {malusHorsDeControle} hors de contrôle).",
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 7 l.78-82"
+      "note": "MSRC 29 l.35-39"
     },
     "rule": {
       "id": "navigation-greement",
@@ -663,7 +663,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.38"
+      "note": "MSRC 28 l.22"
     },
     "rule": {
       "id": "navigation-derive",
@@ -680,7 +680,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.39"
+      "note": "MSRC 28 l.23"
     },
     "rule": {
       "id": "navigation-louvoyage",
@@ -697,7 +697,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.40"
+      "note": "MSRC 28 l.24"
     },
     "rule": {
       "id": "navigation-chavirage",
@@ -714,7 +714,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.41"
+      "note": "MSRC 28 l.25"
     },
     "rule": {
       "id": "navigation-greement",
@@ -731,7 +731,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.40"
+      "note": "MSRC 28 l.24"
     },
     "rule": {
       "id": "navigation-chavirage",
@@ -748,7 +748,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.123-125"
+      "note": "MSRC 31 l.7-9"
     },
     "rule": {
       "id": "navigation-debris",
@@ -765,7 +765,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 31,
-      "note": "MSRC 7 l.136"
+      "note": "MSRC 31 l.19"
     },
     "rule": {
       "id": "navigation-rochers",
@@ -782,7 +782,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 25,
-      "note": "MSRC 06 l.69-85"
+      "note": "MSRC 24 l.21-36"
     },
     "rule": {
       "id": "navigation-ecluse",
@@ -799,7 +799,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 25,
-      "note": "MSRC 06 l.73"
+      "note": "MSRC 24 l.25"
     },
     "rule": {
       "id": "navigation-ecluse",
@@ -816,7 +816,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.101-105"
+      "note": "MSRC 29 l.57-61"
     },
     "rule": {
       "id": "navigation-coque-percee",
@@ -833,7 +833,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.99"
+      "note": "MSRC 29 l.55"
     },
     "rule": {
       "id": "navigation-echouage",
@@ -850,7 +850,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.121-142"
+      "note": "MDG 62 l.11-32"
     },
     "rule": {
       "id": "vitesses-maximum",
@@ -871,7 +871,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.148"
+      "note": "MDG 62 l.38"
     }
   },
   {
@@ -888,7 +888,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641"
+      "note": "MDG 69 l.5-7"
     }
   },
   {
@@ -905,7 +905,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641"
+      "note": "MDG 69 l.5-7"
     }
   },
   {
@@ -922,7 +922,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.109-111"
+      "note": "MSRC 30 l.5-7"
     }
   },
   {
@@ -939,7 +939,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.109-111"
+      "note": "MSRC 30 l.5-7"
     }
   },
   {
@@ -956,7 +956,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.109-111"
+      "note": "MSRC 30 l.5-7"
     }
   },
   {
@@ -973,7 +973,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.649"
+      "note": "MDG 69 l.15"
     }
   },
   {
@@ -990,7 +990,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 30,
-      "note": "MSRC 7 l.117"
+      "note": "MSRC 30 l.13"
     }
   },
   {
@@ -1003,7 +1003,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.95-111"
+      "note": "MDG 61 l.58-72"
     },
     "rule": {
       "id": "forcer-le-rythme",
@@ -1020,7 +1020,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 105,
-      "note": "MDG 13 l.109-111"
+      "note": "MDG 61 l.70-72"
     },
     "rule": {
       "id": "epuisement-de-l-equipage",
@@ -1037,7 +1037,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.230"
+      "note": "MDG 75 l.29"
     },
     "entryCategory": "maladies"
   },
@@ -1051,7 +1051,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.211-222"
+      "note": "MDG 75 l.10-21"
     },
     "entryCategory": "maladies"
   },
@@ -1065,7 +1065,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.209"
+      "note": "MDG 75 l.8"
     },
     "rule": {
       "id": "maladies-a-bord",
@@ -1082,7 +1082,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 l.209"
+      "note": "MDG 75 l.8"
     },
     "rule": {
       "id": "maladies-a-bord",
@@ -1103,7 +1103,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.330/334 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 08 l.90)"
+      "note": "LDB 18 l.328/332 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 052 l.43)"
     },
     "variants": [
       {
@@ -1130,7 +1130,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.469-497"
+      "note": "MDG 67 l.7-35"
     },
     "rule": {
       "id": "degager-un-navire",
@@ -1151,7 +1151,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 122,
-      "note": "MDG 14 l.63"
+      "note": "MDG 73 l.9"
     }
   },
   {
@@ -1168,7 +1168,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.88"
+      "note": "MDG 73 l.33"
     }
   },
   {
@@ -1219,7 +1219,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.82"
+      "note": "MDG 73 l.27"
     }
   },
   {
@@ -1236,7 +1236,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.82"
+      "note": "MDG 73 l.27"
     }
   },
   {
@@ -1253,7 +1253,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.100"
+      "note": "MDG 73 l.45"
     }
   },
   {
@@ -1270,7 +1270,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.122"
+      "note": "MDG 73 l.67"
     }
   },
   {
@@ -1287,7 +1287,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.94"
+      "note": "MDG 73 l.39"
     }
   },
   {
@@ -1304,7 +1304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.138"
+      "note": "MDG 79 l.59"
     }
   },
   {
@@ -1321,7 +1321,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 123,
-      "note": "MDG 14 l.110"
+      "note": "MDG 73 l.55"
     }
   },
   {
@@ -1338,7 +1338,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.353-369"
+      "note": "MDG 65 l.3-19"
     }
   },
   {
@@ -1355,7 +1355,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.375"
+      "note": "MDG 65 l.25"
     }
   },
   {
@@ -1372,7 +1372,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.512-526"
+      "note": "MDG 67 l.55-69"
     }
   },
   {
@@ -1389,7 +1389,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 104,
-      "note": "MDG 13 l.66-75"
+      "note": "MDG 61 l.30-39"
     }
   },
   {
@@ -1440,7 +1440,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
-      "note": "EDOC 8 l.182-233"
+      "note": "EDOC 054 l.3-54"
     }
   },
   {
@@ -1474,7 +1474,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 37,
-      "note": "EDOC 08 l.225 (table des Rencontres dangereuses, 1-10)"
+      "note": "EDOC 054 l.46 (table des Rencontres dangereuses, 1-10)"
     }
   },
   {
@@ -1491,7 +1491,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 37,
-      "note": "EDOC 08 l.227 (table des Rencontres dangereuses, 21-30)"
+      "note": "EDOC 054 l.48 (table des Rencontres dangereuses, 21-30)"
     }
   },
   {
@@ -1831,7 +1831,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.253 (Échec Stupéfiant du conducteur)"
+      "note": "EDOC 044 l.48 (Test par kilomètre, −10 par km déjà couru, Résistance des bêtes) et l.72 (Échec Stupéfiant du conducteur)"
     }
   },
   {
@@ -1848,7 +1848,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 27,
-      "note": "EDOC 07 l.229 (Résistance des bêtes repassées au pas) et l.253 (aggravation de leurs Échecs)"
+      "note": "EDOC 044 l.48 (Résistance des bêtes repassées au pas) et l.72 (aggravation de leurs Échecs)"
     }
   },
   {
@@ -1865,7 +1865,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "EDOC 07 l.253 (Échec Stupéfiant du conducteur), l.255 et l.259-264 (tableau)"
+      "note": "EDOC 044 l.72 (Échec Stupéfiant du conducteur), l.74 et l.78-83 (tableau)"
     }
   },
   {
@@ -1882,7 +1882,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 28,
-      "note": "MAISON (#270) : EDOC 07 l.284-286 ne nomme aucun Test — « s'il ne prend pas des mesures pour l'arrêter » en 1d10 rounds. L'enjeu énonce la conséquence CODÉE (Accident, l.255), pas une règle de la Source."
+      "note": "MAISON (#270) : EDOC 044 l.103-105 ne nomme aucun Test — « s'il ne prend pas des mesures pour l'arrêter » en 1d10 rounds. L'enjeu énonce la conséquence CODÉE (Accident, l.74), pas une règle de la Source."
     }
   },
   {
@@ -1933,7 +1933,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 25,
-      "note": "EDOC 07 l.146"
+      "note": "EDOC 043 l.11"
     }
   },
   {
@@ -1950,7 +1950,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 25,
-      "note": "EDOC 07 l.159"
+      "note": "EDOC 043 l.24"
     },
     "entryCategory": "incidentsMonture"
   },
@@ -1968,7 +1968,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 25,
-      "note": "EDOC 07 l.146, l.148-155 (tableau)"
+      "note": "EDOC 043 l.11, l.13-20 (tableau)"
     }
   },
   {
@@ -1985,7 +1985,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 25,
-      "note": "EDOC 07 l.167, l.174"
+      "note": "EDOC 043 l.32, l.39"
     }
   },
   {
@@ -2002,7 +2002,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 25,
-      "note": "EDOC 07 l.146"
+      "note": "EDOC 043 l.11"
     }
   },
   {
@@ -2019,7 +2019,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.344 (Noyade et Suffocation) ; naufrage MDG 13 l.672. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
+      "note": "LDB 18 l.342 (Noyade et Suffocation) ; naufrage MDG 70 l.23. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
     }
   },
   {
@@ -2036,7 +2036,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 79 l.164 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -2053,7 +2053,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 79 l.164 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -2070,7 +2070,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.156 (albatros, −2d10/−1d10) et l.172 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 79 l.77 (albatros, −2d10/−1d10) et l.93 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -2087,7 +2087,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.256"
+      "note": "MDG 79 l.176"
     }
   },
   {
@@ -2104,7 +2104,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.257"
+      "note": "MDG 79 l.177"
     }
   },
   {
@@ -2121,7 +2121,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.246"
+      "note": "MDG 79 l.166"
     }
   },
   {
@@ -2138,7 +2138,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
-      "note": "EDOC 8 l.50-59 (tableau Météo par saison)"
+      "note": "EDOC 052 l.5-14 (tableau Météo par saison)"
     }
   },
   {
@@ -2172,7 +2172,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31,
-      "note": "EDOC 8 l.27"
+      "note": "EDOC 050 l.9"
     }
   },
   {
@@ -2189,7 +2189,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106,
-      "note": "MDG 13 l.164-182 (tableau), l.245-271 (vents)"
+      "note": "MDG 63 l.5-23 (tableau), l.85-108 (vents)"
     }
   },
   {
@@ -2206,7 +2206,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 7 l.21-41"
+      "note": "MSRC 28 l.5-25"
     }
   },
   {
@@ -2223,7 +2223,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.131-153"
+      "note": "MDG 79 l.11 (règle) ; tableau l.52-74"
     }
   },
   {
@@ -2240,7 +2240,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.128 (règle) ; tableau l.238-261"
+      "note": "MDG 79 l.50 (règle) ; tableau l.158-181"
     }
   },
   {
@@ -2359,7 +2359,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.37"
+      "note": "AA 84 l.36"
     }
   },
   {
@@ -2444,7 +2444,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "LDB 62 l.176"
+      "note": "LDB 62 l.174"
     }
   },
   {
@@ -2478,7 +2478,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.105"
+      "note": "LDB 46 l.108"
     }
   },
   {
@@ -2495,7 +2495,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "LDB 62 l.176"
+      "note": "LDB 62 l.174"
     }
   },
   {
@@ -2529,7 +2529,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.158-160"
+      "note": "LDB 46 l.161-163"
     }
   },
   {
@@ -2593,7 +2593,7 @@
     "source": {
       "book": "aux-armes",
       "page": 84,
-      "note": "AA 07 l.117"
+      "note": "AA 46 l.49"
     }
   },
   {
@@ -2618,7 +2618,7 @@
     "type": "stakes",
     "label": "Réparations au port",
     "cascade": "voyage",
-    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine.",
+    "template": "Réussite : la coque regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail, et le constructeur continue jusqu’à la coque pleine ; les Critiques prennent ensuite leurs heures.",
     "form": "descripteur",
     "rule": {
       "id": "reparer-les-navires",
@@ -2627,7 +2627,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641"
+      "note": "MDG 69 l.5-7, MDG 70 l.41"
     }
   },
   {
@@ -2644,7 +2644,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.639-641 ; MDG 15 l.253"
+      "note": "MDG 69 l.5-7 ; MDG 79 l.173"
     }
   },
   {
@@ -2691,7 +2691,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
-      "note": "MSRC 07 l.21"
+      "note": "MSRC 28 l.5"
     },
     "rule": {
       "id": "vent-fluvial",
@@ -2831,7 +2831,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 299,
-      "note": "LDB 62 l.335"
+      "note": "LDB 62 l.333"
     }
   },
   {
@@ -2865,7 +2865,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.128-132"
+      "note": "LDB 46 l.131-135"
     }
   },
   {
@@ -2950,7 +2950,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 136,
-      "note": "LDB 10 l.364"
+      "note": "LDB 10 l.362"
     }
   },
   {
@@ -2967,7 +2967,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 123,
-      "note": "LDB 09 l.273, l.287 ; LDB 14 l.208"
+      "note": "LDB 09 l.273, l.287 ; LDB 14 l.206"
     },
     "variants": [
       {
@@ -2997,7 +2997,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 135,
-      "note": "LDB 10 l.306"
+      "note": "LDB 10 l.304"
     }
   },
   {
@@ -3014,7 +3014,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.34"
+      "note": "AA 84 l.33"
     }
   },
   {
@@ -3031,7 +3031,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.35"
+      "note": "AA 84 l.34"
     }
   },
   {
@@ -3065,7 +3065,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 134,
-      "note": "LDB 10 l.184"
+      "note": "LDB 10 l.182"
     }
   },
   {
@@ -3116,7 +3116,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 136,
-      "note": "LDB 10 l.336"
+      "note": "LDB 10 l.334"
     }
   },
   {
@@ -3264,7 +3264,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 127,
-      "note": "LDB 09 l.399"
+      "note": "LDB 09 l.397"
     }
   },
   {
@@ -3282,7 +3282,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "MDG 09 l.32-40"
+      "note": "MDG 39 l.32-40"
     }
   },
   {
@@ -3347,7 +3347,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.13-19"
+      "note": "MDG 72 l.9-15"
     }
   },
   {
@@ -3415,7 +3415,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 92,
-      "note": "ADE II 09 l.15"
+      "note": "ADE II 32 l.5"
     }
   },
   {
@@ -3432,7 +3432,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 92,
-      "note": "ADE II 09 l.21"
+      "note": "ADE II 33 l.7"
     }
   },
   {
@@ -3466,7 +3466,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 90,
-      "note": "MSRC 15 l.160-170"
+      "note": "MSRC 52 l.19-29"
     }
   },
   {
@@ -3479,7 +3479,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 13 l.22-26 (disponibilité en deux temps)"
+      "note": "MSRC 40 l.21-25 (disponibilité en deux temps)"
     },
     "rule": {
       "id": "disponibilite-des-biens",
@@ -3599,7 +3599,7 @@
     "source": {
       "book": "aux-armes",
       "page": 116,
-      "note": "AA 09 l.467"
+      "note": "AA 74 l.203"
     }
   },
   {
@@ -3613,7 +3613,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 243,
-      "note": "LDB 47 l.400"
+      "note": "LDB 47 l.398"
     }
   },
   {
@@ -3630,7 +3630,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 146,
-      "note": "VDM 11 l.288"
+      "note": "VDM 69 l.50"
     }
   },
   {
@@ -3647,7 +3647,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 83,
-      "note": "MSRC 14 l.163-165"
+      "note": "MSRC 43 l.72-74"
     }
   },
   {
@@ -3664,7 +3664,7 @@
     "source": {
       "book": "aux-armes",
       "page": 80,
-      "note": "AA 07 l.5"
+      "note": "AA 42 l.5"
     }
   },
   {
@@ -3681,7 +3681,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 169,
-      "note": "LDB 16 l.105 ; AA 07 l.7"
+      "note": "LDB 16 l.105 ; AA 42 l.7"
     }
   },
   {
@@ -3729,7 +3729,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 242,
-      "note": "LDB 47 l.311"
+      "note": "LDB 47 l.309"
     }
   },
   {
@@ -3811,7 +3811,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 104,
-      "note": "MDG 13 l.68-75, l.115-119"
+      "note": "MDG 61 l.32-39, MDG 62 l.5-9"
     }
   },
   {
@@ -3845,7 +3845,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.520-524"
+      "note": "MDG 67 l.63-67"
     }
   },
   {
@@ -3862,7 +3862,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.526-535"
+      "note": "MDG 67 l.69-78"
     }
   },
   {
@@ -3907,7 +3907,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 91,
-      "note": "MSRC 16 l.13 et l.49"
+      "note": "MSRC 54 l.5 et l.41"
     }
   },
   {
@@ -3941,7 +3941,7 @@
     "source": {
       "book": "aux-armes",
       "page": 128,
-      "note": "AA 10 l.310-346"
+      "note": "AA 83 l.7-42"
     }
   },
   {
@@ -3958,7 +3958,7 @@
     "source": {
       "book": "aux-armes",
       "page": 130,
-      "note": "AA 10 l.359-363"
+      "note": "AA 83 l.54-58"
     }
   },
   {
@@ -4026,7 +4026,7 @@
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 91,
-      "note": "NADJ 16 l.9-11"
+      "note": "NADJ 54 l.9-11"
     }
   },
   {
@@ -4102,7 +4102,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
-      "note": "MSRC 07 l.78"
+      "note": "MSRC 29 l.35"
     }
   },
   {
@@ -4134,7 +4134,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.571-580"
+      "note": "MDG 68 l.9-18"
     }
   },
   {
@@ -4151,7 +4151,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.662"
+      "note": "MDG 70 l.13"
     }
   },
   {
@@ -4168,7 +4168,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.588-599 ; EER 014 l.68-77"
+      "note": "MDG 68 l.26-37 ; EER 014 l.68-77"
     }
   },
   {
@@ -4253,7 +4253,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.355"
+      "note": "EDOC 047 l.46"
     }
   },
   {
@@ -4270,7 +4270,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.355"
+      "note": "EDOC 047 l.46"
     }
   },
   {
@@ -4287,7 +4287,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.690"
+      "note": "MDG 70 l.41"
     }
   },
   {
@@ -4304,7 +4304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.690"
+      "note": "MDG 70 l.41"
     }
   },
   {
@@ -4321,7 +4321,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.690"
+      "note": "MDG 70 l.41"
     }
   },
   {
@@ -4338,7 +4338,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4355,7 +4355,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4372,7 +4372,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4389,7 +4389,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4406,7 +4406,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4423,7 +4423,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4440,7 +4440,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 30,
-      "note": "EDOC 07 l.351-355"
+      "note": "EDOC 047 l.42-46"
     }
   },
   {
@@ -4486,7 +4486,7 @@
     "source": {
       "book": "aux-armes",
       "page": 126,
-      "note": "AA 10 l.270-277"
+      "note": "AA 79 l.44-51"
     }
   },
   {
@@ -4494,13 +4494,27 @@
     "type": "stakes",
     "label": "Critique de Structure",
     "cascade": "combat",
-    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ; un Effondrement la met à 0 Blessure.",
+    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ou s’y abrite ; à l’Effondrement, elle s’écroule, et ses Blessures restantes font les Dégâts de qui était dessus.",
     "form": "descripteur",
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
       "page": 121,
-      "note": "AA 10 l.114"
+      "note": "AA 77 l.22"
+    }
+  },
+  {
+    "id": "structure-coup-aux-siens",
+    "type": "stakes",
+    "label": "Critique de Structure — coup à qui s’y tient",
+    "cascade": "combat",
+    "template": "Échec : ce que la ligne tirée fait subir à qui se tient sur la Structure.",
+    "form": "descripteur",
+    "entryCategory": "structureCriticals",
+    "source": {
+      "book": "aux-armes",
+      "page": 121,
+      "note": "AA 77 l.24-35"
     }
   },
   {
@@ -4517,7 +4531,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 238,
-      "note": "LDB 46 l.181"
+      "note": "LDB 46 l.184"
     }
   },
   {
@@ -4534,7 +4548,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.181 ; LDB 46 l.183-189"
+      "note": "ADE II 21 l.179 ; LDB 46 l.186-192"
     }
   },
   {
@@ -4551,7 +4565,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 192,
-      "note": "VDM 14 l.94"
+      "note": "VDM 85 l.84"
     }
   },
   {
@@ -4568,7 +4582,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 192,
-      "note": "VDM 14 l.94"
+      "note": "VDM 85 l.84"
     }
   },
   {
@@ -4585,7 +4599,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.85"
+      "note": "LDB 46 l.88"
     }
   },
   {
@@ -4600,7 +4614,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 236,
-      "note": "LDB 46 l.85"
+      "note": "LDB 46 l.88"
     }
   },
   {
@@ -4670,7 +4684,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 20,
-      "note": "VDM 02 l.78-97"
+      "note": "VDM 10 l.78-97"
     }
   },
   {
@@ -4684,7 +4698,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 21,
-      "note": "VDM 02 l.84"
+      "note": "VDM 10 l.84"
     }
   },
   {
@@ -4698,7 +4712,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.382"
+      "note": "VDM 57 l.146"
     }
   },
   {
@@ -4804,9 +4818,9 @@
     }
   },
   {
-    "id": "interlude-rangee-test",
+    "id": "rangee-test",
     "type": "stakes",
-    "label": "Test d'un événement de la période",
+    "label": "Test d'un événement tiré",
     "cascade": "combat",
     "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
     "form": "descripteur",
@@ -5022,7 +5036,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.144"
+      "note": "LDB 46 l.147"
     },
     "variants": [
       {
@@ -5070,7 +5084,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 298,
-      "note": "LDB 62 l.278-280"
+      "note": "LDB 62 l.276-278"
     },
     "variants": [
       {
@@ -5102,7 +5116,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.304-308, l.314"
+      "note": "ZI 46 l.54-58, l.64"
     }
   },
   {
@@ -5119,7 +5133,7 @@
     "source": {
       "book": "aux-armes",
       "page": 140,
-      "note": "AA 13 l.29-35"
+      "note": "AA 86 l.29-35"
     }
   },
   {
@@ -5198,7 +5212,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 124,
-      "note": "LDB 09 l.308 — le moteur octroie +1 par Test réussi et plafonne au Bonus de Caractéristique ; il ne modélise PAS la condition d'interruption (« à condition que vous soyez capable d'observer vos cibles et que vous ne soyez pas interrompu ») : écart ouvert en #1141"
+      "note": "LDB 09 l.306 — le moteur octroie +1 par Test réussi et plafonne au Bonus de Caractéristique ; il ne modélise PAS la condition d'interruption (« à condition que vous soyez capable d'observer vos cibles et que vous ne soyez pas interrompu ») : écart ouvert en #1141"
     },
     "variants": [
       {
@@ -5210,7 +5224,7 @@
         "source": {
           "book": "aux-armes",
           "page": 133,
-          "note": "AA 11 l.22, l.94"
+          "note": "AA 84 l.22, l.91"
         }
       }
     ]
@@ -5229,7 +5243,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 13 l.180"
+      "note": "MSRC 40 l.176"
     }
   },
   {
@@ -5246,7 +5260,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 13 l.95"
+      "note": "MSRC 40 l.93"
     }
   },
   {
@@ -5297,7 +5311,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 08 l.128"
+      "note": "ADE II 29 l.19"
     }
   },
   {
@@ -5314,7 +5328,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 08 l.120"
+      "note": "ADE II 29 l.11"
     }
   },
   {
@@ -5331,7 +5345,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.309-322"
+      "note": "ADE II 29 l.200-213"
     }
   },
   {
@@ -5345,7 +5359,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.315-316"
+      "note": "ADE II 29 l.206-207"
     }
   },
   {
@@ -5359,7 +5373,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 90,
-      "note": "ADE II 08 l.316"
+      "note": "ADE II 29 l.207"
     }
   },
   {
@@ -5373,7 +5387,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 84,
-      "note": "ADE II 08 l.65-106"
+      "note": "ADE II 28 l.9-50"
     }
   },
   {
@@ -5387,7 +5401,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 08 l.116-118"
+      "note": "ADE II 29 l.7-9"
     }
   },
   {
@@ -5401,7 +5415,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 86,
-      "note": "ADE II 08 l.161-163"
+      "note": "ADE II 29 l.52-54"
     }
   },
   {
@@ -5415,7 +5429,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 85,
-      "note": "ADE II 08 l.122"
+      "note": "ADE II 29 l.13"
     }
   },
   {
@@ -5449,7 +5463,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.334-340 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
+      "note": "MDG 81 l.29-35 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
     }
   },
   {
@@ -5466,7 +5480,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.384-396"
+      "note": "MDG 81 l.78-90"
     }
   },
   {
@@ -5483,7 +5497,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 81 l.31"
     }
   },
   {
@@ -5500,7 +5514,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 81 l.31"
     }
   },
   {
@@ -5517,7 +5531,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 73,
-      "note": "MSRC 13 l.127"
+      "note": "MSRC 40 l.124"
     }
   },
   {
@@ -5534,7 +5548,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 13 l.158"
+      "note": "MSRC 40 l.154"
     }
   },
   {
@@ -5636,7 +5650,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.365-371"
+      "note": "MDG 81 l.59-65"
     }
   },
   {
@@ -5712,7 +5726,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 144,
-      "note": "EDO 11 l.17-21"
+      "note": "EDO 79 l.13-17"
     }
   },
   {
@@ -5740,7 +5754,7 @@
     "source": {
       "book": "aux-armes",
       "page": 9,
-      "note": "AA 02 l.109-113"
+      "note": "AA 10 l.5-9"
     }
   },
   {
@@ -5754,7 +5768,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 36,
-      "note": "LDB 05 l.484, l.514-531"
+      "note": "LDB 06 l.168, l.198-215"
     }
   },
   {
@@ -5768,7 +5782,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 39,
-      "note": "ADE II 03 l.36"
+      "note": "ADE II 18 l.9"
     }
   },
   {
@@ -5782,7 +5796,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 50,
-      "note": "ADE II 03 l.496, l.514"
+      "note": "ADE II 20 l.90, l.108"
     }
   },
   {
@@ -5796,7 +5810,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 136,
-      "note": "LDB 10 l.315"
+      "note": "LDB 10 l.313"
     }
   },
   {
@@ -5866,7 +5880,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 45,
-      "note": "VDM 03 l.499"
+      "note": "VDM 19 l.36"
     }
   },
   {
@@ -5880,7 +5894,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.387, l.421"
+      "note": "VDM 75 l.280, l.314"
     }
   },
   {
@@ -6166,7 +6180,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
-      "note": "ADE II 04 l.152-183"
+      "note": "ADE II 21 l.152-181"
     }
   },
   {
@@ -6183,7 +6197,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 54,
-      "note": "ADE II 04 l.98"
+      "note": "ADE II 21 l.98"
     }
   },
   {
@@ -6329,7 +6343,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.156"
+      "note": "LDB 46 l.159"
     },
     "rule": {
       "id": "dissipation",
@@ -6346,11 +6360,351 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 145,
-      "note": "EDO 11 l.93"
+      "note": "EDO 80 l.15"
     },
     "rule": {
       "id": "enfoncer-une-porte",
       "type": "regle"
+    }
+  },
+  {
+    "id": "etape-rencontre-bonne-compagnie",
+    "type": "stakes",
+    "label": "Bonne compagnie — profiter des voyageurs",
+    "cascade": "voyage",
+    "template": "Réussi : 5 pistoles leur échappent. Échec : ils s’en plaindront à l’arrivée, et le groupe y sera mal vu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 35,
+      "note": "EDOC 054 l.13"
+    }
+  },
+  {
+    "id": "etape-rencontre-environnement-suspect",
+    "type": "stakes",
+    "label": "Environnement suspect — tirer l’affaire au clair",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe comprend ce qui se passe ici, une rumeur. Échec : qui se cachait là le prend par surprise.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.28"
+    }
+  },
+  {
+    "id": "etape-rencontre-champ-de-bataille",
+    "type": "stakes",
+    "label": "Le champ de bataille — guetter les coupables",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe s’éclipse avant leur retour. Échec : ils reviennent, et attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-un-rival",
+    "type": "stakes",
+    "label": "Oh non, pas eux ! — la combine",
+    "cascade": "voyage",
+    "template": "Réussi : 5 pistoles de gagnées. Échec : 5 pistoles de perdues.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.31"
+    }
+  },
+  {
+    "id": "etape-rencontre-tentations",
+    "type": "stakes",
+    "label": "Tentations sur la route — le détour",
+    "cascade": "voyage",
+    "template": "Réussi : un bon repas et un État Exténué de moins. Échec : le danger surgit, et tous fuient, un État Exténué chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-route-a-peage",
+    "type": "stakes",
+    "label": "Route à péage — passer sans payer",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe passe sans être vu. Échec : les péagers le prennent, et il paie le double.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.34"
+    }
+  },
+  {
+    "id": "etape-rencontre-providence",
+    "type": "stakes",
+    "label": "La Providence — lire le présage",
+    "cascade": "voyage",
+    "template": "Réussi : le présage s’éclaire, une rumeur. Échec : il reste obscur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-ami-dans-le-besoin",
+    "type": "stakes",
+    "label": "Un ami dans le besoin — l’escorte",
+    "cascade": "voyage",
+    "template": "Réussi : la charrette repart sans mal. Échec : l’effort coûte un État Exténué à chacun. Leur gratitude attend le groupe à l’arrivée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 36,
+      "note": "EDOC 054 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-voleurs",
+    "type": "stakes",
+    "label": "Voleurs ! — veiller sur sa bourse",
+    "cascade": "voyage",
+    "template": "Réussi : le voleur repart les mains vides. Échec : il emporte des pièces, à hauteur de l’Échelon.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.47"
+    }
+  },
+  {
+    "id": "etape-rencontre-voleurs-arrivee",
+    "type": "stakes",
+    "label": "Voleurs ! — rattraper le voleur à l’arrivée",
+    "cascade": "voyage",
+    "template": "Réussi : le voleur rend les pièces. Échec : il se perd dans la foule.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.47"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-hostile",
+    "type": "stakes",
+    "label": "Même la nature vous déteste ! — s’en garder",
+    "cascade": "voyage",
+    "template": "Réussi : le danger passe à côté. Échec : 1d10 Blessures et un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.50"
+    }
+  },
+  {
+    "id": "etape-rencontre-equipement-endommage",
+    "type": "stakes",
+    "label": "Équipement essentiel endommagé — réparer",
+    "cascade": "voyage",
+    "template": "Réussi : l’équipement tiendra jusqu’au bout. Échec : la tente est perdue, si le groupe en a une, et chacun passe un Test d’Exposition.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 37,
+      "note": "EDOC 054 l.52"
+    }
+  },
+  {
+    "id": "etape-rencontre-poursuivis",
+    "type": "stakes",
+    "label": "Poursuivis ! — parlementer",
+    "cascade": "voyage",
+    "template": "Réussi : l’ennemi renonce. Échec : il attaque.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.216"
+    }
+  },
+  {
+    "id": "etape-rencontre-mauvaise-influence-ldb",
+    "type": "stakes",
+    "label": "Mauvaise influence ! — percer l’inconnu",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe l’évite à temps. Échec : une Influence corruptrice Mineure, et un État Exténué pour chacun.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.219"
+    }
+  },
+  {
+    "id": "etape-rencontre-barriere-de-peage",
+    "type": "stakes",
+    "label": "Barrière de péage — passer sans payer",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe passe sans être vu. Échec : les gardes le prennent, et il paie le double.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 268,
+      "note": "CRB 076 l.163"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-gens-du-vieux-monde",
+    "type": "stakes",
+    "label": "Gens du Vieux Monde — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.204"
+    }
+  },
+  {
+    "id": "etape-rencontre-voyageurs-marchands",
+    "type": "stakes",
+    "label": "Marchands — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 270,
+      "note": "CRB 076 l.205"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-negociants",
+    "type": "stakes",
+    "label": "Négociants — les faire parler",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : ils passent leur chemin.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.68"
+    }
+  },
+  {
+    "id": "arrivee-bonnes-adresses",
+    "type": "stakes",
+    "label": "À l’arrivée — les bonnes adresses",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe sait où se fournir, +10 à ses Tests de Disponibilité pour un jour. Échec : il demande autour de lui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 38,
+      "note": "EDOC 055 l.15"
+    }
+  },
+  {
+    "id": "arrivee-ragot",
+    "type": "stakes",
+    "label": "À l’arrivée — les bruits qui courent",
+    "cascade": "voyage",
+    "template": "Réussi : une rumeur. Échec : personne ne dit rien d’utile.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 38,
+      "note": "EDOC 055 l.15"
     }
   },
   {
@@ -6363,7 +6717,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
-      "note": "EDOC 8 l.133"
+      "note": "EDOC 053 l.7"
     },
     "rule": {
       "id": "activites-de-voyage",
@@ -6588,7 +6942,653 @@
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 121,
-      "note": "DSLF 114 l.63-76"
+      "note": "DSLF 114 l.63-75"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fete-sur-l-eau",
+    "type": "stakes",
+    "label": "Une fête sur l’eau — éviter le bateau des nobles",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau des nobles passe au large. Échec : il percute le vôtre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 37 l.95-99"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-bagarre-des-nobles",
+    "type": "stakes",
+    "label": "Une fête sur l’eau — la bagarre",
+    "cascade": "voyage",
+    "template": "Réussi : les deux nobles regagnent leur bateau les mains vides. Échec : ils emportent un de vos objets.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 37 l.95-99"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-personne-d-importance",
+    "type": "stakes",
+    "label": "Personne d’importance — nier",
+    "cascade": "voyage",
+    "template": "Réussi : le héraut passe au bateau suivant. Échec : les gardes viennent se servir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 54,
+      "note": "MSRC 37 l.141-147"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fugueuse-verite",
+    "type": "stakes",
+    "label": "Bateau-théâtre arrêté — la vérité d’Hanna",
+    "cascade": "voyage",
+    "template": "Réussi : Hanna avoue sa fugue, et les saltimbanques repartent libres. Échec : elle accuse les saltimbanques de l’avoir enlevée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 37 l.155-159"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fugueuse",
+    "type": "stakes",
+    "label": "Bateau-théâtre arrêté — l’ombre dans l’eau",
+    "cascade": "voyage",
+    "template": "Réussi : quelqu’un nage jusqu’à votre bord, et vous le voyez. Échec : vous ne remarquez rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 37 l.155-159"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-prototype-nain",
+    "type": "stakes",
+    "label": "Prototype des ingénieurs — s’écarter",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau à vapeur vous frôle. Échec : il vous percute.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 37 l.205-211"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-nains-en-colere",
+    "type": "stakes",
+    "label": "Prototype des ingénieurs — les nains en colère",
+    "cascade": "voyage",
+    "template": "Réussi : les nains grommellent et repartent. Échec : il faut leur payer les réparations.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 37 l.205-211"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-expedition",
+    "type": "stakes",
+    "label": "Expédition de retour — soigner les blessés",
+    "cascade": "voyage",
+    "template": "Réussi : Bella Siffletdecorne vous paie avec ce qui reste de la bourse. Échec : les blessés restent au plus mal.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 58,
+      "note": "MSRC 37 l.245-253"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-pelerins",
+    "type": "stakes",
+    "label": "Pèlerins — refuser sans les offenser",
+    "cascade": "voyage",
+    "template": "Réussi : la procession s’éloigne en chantant. Échec : les pèlerins vous suivent toute la nuit, et chacun reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 59,
+      "note": "MSRC 37 l.269-277"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-navire-a-la-derive",
+    "type": "stakes",
+    "label": "Navire à la dérive — le remorquer",
+    "cascade": "voyage",
+    "template": "Réussi : le navire arrive à bon port, et la récompense est versée. Échec : l’amarre cède, et le navire repart dans le courant.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 60,
+      "note": "MSRC 37 l.303"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-l-imposteur",
+    "type": "stakes",
+    "label": "Un éclusier emprunté — ses gestes",
+    "cascade": "voyage",
+    "template": "Réussi : cet homme n’a jamais manœuvré une écluse. Échec : vous passez sans rien remarquer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 26,
+      "note": "MSRC 25 l.7-11"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-accident",
+    "type": "stakes",
+    "label": "Un accident — dégager le bateau",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau se dégage, son capitaine paie à boire et l’éclusier vous rend le péage. Échec : le bateau reste coincé contre le barrage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 26,
+      "note": "MSRC 25 l.19-23"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-une-attaque",
+    "type": "stakes",
+    "label": "Une attaque — la Patrouille fluviale",
+    "cascade": "voyage",
+    "template": "Réussi : les patrouilleurs vous croient et vous laissent partir. Échec : ils vous prennent pour les pillards, et l’affaire se règle contre 5 CO.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 25 l.25-29"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-petit-supplement",
+    "type": "stakes",
+    "label": "Un péage élevé — le tarif normal",
+    "cascade": "voyage",
+    "template": "Réussi : vous remarquez que cette écluse est plus chère que les autres. Échec : vous payez le supplément sans le savoir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 25 l.31-33"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-controle",
+    "type": "stakes",
+    "label": "Un contrôle — les questions du bailli",
+    "cascade": "voyage",
+    "template": "Réussi : le bailli vous laisse passer. Échec : il fait tout vider, et vous perdez encore 2 heures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 25 l.35-45"
+    }
+  },
+  {
+    "id": "etape-rencontre-egouts-cultiste-seul",
+    "type": "stakes",
+    "label": "Un cultiste seul — le rattraper",
+    "cascade": "voyage",
+    "template": "Réussi : vous barrez la route au cultiste avant qu’il donne l’alarme. Échec : il court prévenir une patrouille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 92,
+      "note": "PDTC 63 l.55"
+    }
+  },
+  {
+    "id": "etape-rencontre-egouts-guerrier-des-clans-seul",
+    "type": "stakes",
+    "label": "Un guerrier des clans seul — le rattraper",
+    "cascade": "voyage",
+    "template": "Réussi : le rat acculé fait face. Échec : il disparaît dans un conduit.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 92,
+      "note": "PDTC 63 l.57"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tue-a-la-tache-bluff",
+    "type": "stakes",
+    "label": "Tué à la tâche — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tue-a-la-tache",
+    "type": "stakes",
+    "label": "Tué à la tâche — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-colonie-de-rats",
+    "type": "stakes",
+    "label": "Colonie de rats — garder l’équilibre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage reste debout. Échec : il trébuche et reçoit l’État À terre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.27"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tonneau",
+    "type": "stakes",
+    "label": "Chaud devant ! — ne pas les surprendre",
+    "cascade": "voyage",
+    "template": "Réussi : les deux porteurs s’éloignent, leur tonneau intact. Échec : surpris, ils le lâchent, et il explose.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.28"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-gardes-bluff",
+    "type": "stakes",
+    "label": "Gardes — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-gardes",
+    "type": "stakes",
+    "label": "Gardes — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-skavens-bluff",
+    "type": "stakes",
+    "label": "Esclaves skavens — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.30"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-skavens",
+    "type": "stakes",
+    "label": "Esclaves skavens — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.30"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-bluff",
+    "type": "stakes",
+    "label": "Esclaves — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves",
+    "type": "stakes",
+    "label": "Esclaves — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-technomage-bluff",
+    "type": "stakes",
+    "label": "Technomages — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-technomage",
+    "type": "stakes",
+    "label": "Technomages — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-du-clan-galeux-bluff",
+    "type": "stakes",
+    "label": "Esclaves du clan Galeux — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.35"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-du-clan-galeux",
+    "type": "stakes",
+    "label": "Esclaves du clan Galeux — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.35"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-poussez-vous-bluff",
+    "type": "stakes",
+    "label": "Poussez-vous ! — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-poussez-vous",
+    "type": "stakes",
+    "label": "Poussez-vous ! — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-cultistes-bluff",
+    "type": "stakes",
+    "label": "Cultistes — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-cultistes",
+    "type": "stakes",
+    "label": "Cultistes — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-fuite",
+    "type": "stakes",
+    "label": "Karak Skygg — se fondre dans la foule",
+    "cascade": "voyage",
+    "template": "À 5 DR en 5 Rounds : le Personnage se fond dans la foule. Trop tard pour l’un d’eux : la bande vous rattrape. Maladresse : il s’épuise, reçoit un État Exténué et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 141,
+      "note": "LRC 093 l.61"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-fouille-du-bailli",
+    "type": "stakes",
+    "label": "Un contrôle — la fouille",
+    "cascade": "voyage",
+    "template": "Réussi : la cargaison interdite échappe au bailli. Échec : il la saisit, et l’amende tombe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 25 l.35-45"
+    }
+  },
+  {
+    "id": "reparation-de-structure",
+    "type": "stakes",
+    "label": "Réparer une Structure",
+    "cascade": "flux",
+    "template": "Réussite : la Structure regagne {degats} Blessures. Réussite ou échec : {heures} heures de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "reparer-une-structure",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 122,
+      "note": "AA 77 l.39"
     }
   }
 ]

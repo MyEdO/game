@@ -41,7 +41,7 @@ import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/mots/flux';
-import { collapseStructure } from './combat/critique';
+import { collapseStructure } from './combat/critiqueDeStructure';
 import { runCombatFlow } from './combat/triggeredTest';
 import { comptePorteursDeSuite, jouerLesClotures } from './effets/suites';
 import { enfilerAuJournal } from './effets/journal';
@@ -87,7 +87,7 @@ export function quiDefend(s: Pick<Jeu, 'scene' | 'battle'> & Partial<CatalogueDe
 }
 
 /** L'attelage en ligne de `coque` : toutes les bêtes qui y tiennent la station d'une de ses propulsions par des bêtes, en
- *  état et au nombre que le véhicule demande ; aucune sinon. SWC 05 l.161 ; EDOC 07 l.233-243 */
+ *  état et au nombre que le véhicule demande ; aucune sinon. SWC 05 l.161 ; EDOC 044 l.52-62 */
 function attelageEnLigne({ combatants }: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): Combatant[] {
   for (const p of entreeDe('vehicles', coque.creatureId, cat)?.propulsions ?? []) {
     const station = entreeDe('propulsions', p.propulsion.id, cat)?.station?.id;
@@ -124,32 +124,32 @@ const casesDeLAllure = (scene: Scene | null, coque: Combatant, allure: number, c
 const allureTenue = (battle: Pick<BattleState, 'combatants'>, possessions: Possession[], coque: Combatant, cat: Catalogue): number =>
   Math.min(coque.conduite?.allure ?? 0, allureMaximale(battle, possessions, coque, cat));
 
-/** `coque`, lancée ou menée plus vite que le pas, le paie si son état le veut (`onAllureForcee`). EDOC 07 l.280 */
+/** `coque`, lancée ou menée plus vite que le pas, le paie si son état le veut (`onAllureForcee`). EDOC 044 l.99 */
 function forcer(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (battle && !auPasEnCombat(coque, cat)) emitCombatEvent('onAllureForcee', { get, set, battle, self: coque, sink: (e) => enfilerAuJournal(get, set, [e], coque.id) });
 }
 
-/** Ce que chaque État de `coque` lui fait payer d'une allure plus vive que le pas (`onAllureForcee`). EDOC 07 l.280 */
+/** Ce que chaque État de `coque` lui fait payer d'une allure plus vive que le pas (`onAllureForcee`). EDOC 044 l.99 */
 export const prixDeLAllure = (coque: Combatant, cat: Catalogue) =>
   coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).flatMap(({ label, effects }) =>
     (effects ?? []).flatMap(({ trigger, flow }) => (trigger === 'onAllureForcee' ? [{ etat: dataLabel(label), flow }] : [])));
 
-/** L'allure `quoi`, plus vive que le pas, dite avec son prix (`prixDeLAllure`). EDOC 07 l.280 */
-const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
+/** L'allure `quoi`, plus vive que le pas, dite avec son prix (`prixDeLAllure`). EDOC 044 l.99 */
+export const allurePayee = (coque: Combatant, quoi: PlayerText, cat: Catalogue): PlayerText =>
   prixDeLAllure(coque, cat).reduce((dit, { etat, flow }) => t('opt.conduite.forcee', { allure: dit, etat, effet: humanizeFlow(flow, [], cat) }), quoi);
 
-/** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 07 l.284 */
+/** Les États de `coque` qui ferment sa conduite (`gating.action`). EDOC 044 l.103 */
 const emballements = (coque: Combatant, cat: Catalogue) =>
   coque.conditions.flatMap(({ id }) => entreeDe('etats', id, cat) ?? []).filter(({ gating }) => gating?.action === 'none');
 
-/** `coque` à l'arrêt : nul n'a plus à la reprendre (`maison`). EDOC 07 l.284 */
+/** `coque` à l'arrêt : nul n'a plus à la reprendre (`maison`). EDOC 044 l.103 */
 function arreter(get: Get, set: Set, coque: Combatant): void {
   coque.conduite = { ...coque.conduite, allure: 0 };
   for (const { id } of emballements(coque, get().catalogue)) enfilerAuJournal(get, set, retirerLEtat(coque, id, 'tous', get().catalogue), coque.id);
 }
 
-/** Un obstacle arrête `coque`, que nul n'a reprise : elle subit la fin de l'État à cette allure (`maison`). EDOC 07 l.284 */
+/** Un obstacle arrête `coque`, que nul n'a reprise : elle subit la fin de l'État à cette allure (`maison`). EDOC 044 l.103 */
 function heurter(get: Get, set: Set, coque: Combatant): void {
   const { catalogue: cat } = get();
   for (const { id, label, aLEcheance } of emballements(coque, cat)) {
@@ -502,7 +502,7 @@ export function avancerLaCoque(get: Get, set: Set, conducteur: Combatant, op: Ex
 
 /** `coque`, lancée sans personne en état à une de ses stations, subit ce que l'effet de cette station veut d'elle vacante
  *  (`vacante`), comme à la mort de qui la tenait ; rien quand nul ne la maîtrise déjà (`emballements`). Lu au
- *  franchissement du Round (`maison`) : qui prend les rênes d'ici là l'en garde. SWC 05 l.95 ; EDOC 07 l.284 */
+ *  franchissement du Round (`maison`) : qui prend les rênes d'ici là l'en garde. SWC 05 l.95 ; EDOC 044 l.103 */
 function subirLaVacance(get: Get, set: Set, coque: Combatant): void {
   const { battle, catalogue: cat } = get();
   if (!battle || emballements(coque, cat).length) return;

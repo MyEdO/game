@@ -1,6 +1,6 @@
 /**
  * Scénario `mercenaires-a-l-interlude` (MyEdO/game#7489) : le meneur engage chaque mercenaire à son tarif, sort de la
- * taverne, et l'interlude joue ce que chacun lui doit. LDB 75 l.5 ; LDB 23 l.5, l.199-234
+ * taverne, et l'interlude joue ce que chacun lui doit. LDB 75 l.5 ; LDB 23 l.5, l.197-232
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';

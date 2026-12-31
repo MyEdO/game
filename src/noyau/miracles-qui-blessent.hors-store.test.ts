@@ -1,4 +1,4 @@
-/** Ce qu'un Talent ajoute aux Miracles, joué sur plusieurs cibles et plusieurs dés, et lu par l'IA. LDB 10 l.554 ; CRB 021 l.316 ; #5878 */
+/** Ce qu'un Talent ajoute aux Miracles, joué sur plusieurs cibles et plusieurs dés, et lu par l'IA. LDB 10 l.552 ; CRB 021 l.316 ; #5878 */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -32,7 +32,7 @@ poserLesSorts(...MIRACLES, ARCANE, PROJECTILE);
 
 const CIBLES = ['a', 'b', 'c'];
 const partie = (talents: Combatant['talents']) => {
-  const b = ouvrir('4e', [mage({ talents }), ...CIBLES.map((id, i) => pion(id, 'ennemi', 7 + i)), loin()], true);
+  const b = ouvrir('4e', [mage({ talents }), ...CIBLES.map((id, i) => pion(id, 'ennemis', 7 + i)), loin()], true);
   tourDe(b, 'mage');
   return b;
 };

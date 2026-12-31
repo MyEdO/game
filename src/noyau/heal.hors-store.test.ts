@@ -30,7 +30,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 function hero(p: Partial<Combatant>): Combatant {
   return blessuresSurLeProfil({
-    id: 'h1', label: 'Doc', kind: 'heros',
+    id: 'h1', label: 'Doc', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -136,7 +136,7 @@ describe('Guérison — flux combat', () => {
     expect(k.conditions.find((c) => c.id === 'inconscient')).toBeUndefined();
   });
 
-  it('ouvrirLaGuerison : difficulté du retrait d’Hémorragique — Intermédiaire (+0) en LDB, Accessible (+20) en variante AA (AA 07 l.9)', () => {
+  it('ouvrirLaGuerison : difficulté du retrait d’Hémorragique — Intermédiaire (+0) en LDB, Accessible (+20) en variante AA (AA 42 l.9)', () => {
     const doc = hero({ id: 'doc', pos: { x: 1, y: 1 } });
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 2 }], pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
@@ -174,7 +174,7 @@ describe('Guérison — flux combat', () => {
     expect(soinTenu(banc.getState())!.difficulty).toBe('intermediaire');
   });
 
-  it('réglage heal.mode : « ammo » proposé seulement si munition logée (LDB 62 l.250, #494)', () => {
+  it('réglage heal.mode : « ammo » proposé seulement si munition logée (LDB 62 l.248, #494)', () => {
     const doc = hero({ id: 'doc', pos: { x: 1, y: 1 } });
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } });
     setBattle([doc, t], 'doc');
@@ -190,7 +190,7 @@ describe('Guérison — flux combat', () => {
   it('jetValider@soins (ammo) succès : la munition est retirée et le plafond de soin est relevé', () => {
     const doc = hero({ id: 'doc', pos: { x: 1, y: 1 } });
     const t = hero({ id: 'al', wounds: blessuresDeBase(12, 10), conditions: [{ id: 'munition-logee', value: 1 }], pos: { x: 2, y: 1 } });
-    const ennemi = hero({ id: 'e', kind: 'ennemi', pos: { x: 9, y: 9 } }); // le combat dure au-delà de la 1re Action
+    const ennemi = hero({ id: 'e', camp: 'ennemis', pos: { x: 9, y: 9 } }); // le combat dure au-delà de la 1re Action
     setBattle([doc, t, ennemi], 'doc');
     banc.getState().ouvrirLaGuerison('al');
     reglerLeSoin(banc, 'acte', 'munition-logee');
@@ -283,7 +283,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(patient.soinRencontreUtilise).toBeUndefined(); // l'arrêt d'Hémorragie ne consomme pas la limite
   });
 
-  it('acte bleed hors combat : difficulté recalculée sur la variante AA (Aux Armes 07 l.9, hors combat inclus), Intermédiaire en LDB', () => {
+  it('acte bleed hors combat : difficulté recalculée sur la variante AA (AA 42 l.9, hors combat inclus), Intermédiaire en LDB', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = hero({ id: 'al', label: 'Saigné', conditions: [{ id: 'hemorragique', value: 2 }], skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], medic: null });
@@ -309,7 +309,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().medic).not.toBeNull();
   });
 
-  it('mode trauma : la Guérison accélère la convalescence d’une déchirure (LDB 18 l.222)', () => {
+  it('mode trauma : la Guérison accélère la convalescence d’une déchirure (LDB 18 l.220)', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 })]) }); // 26 j
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], medic: null });
@@ -324,7 +324,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(p.traumas![0].healAccelerated).toBe(true);
   });
 
-  it('mode trauma : un ÉCHEC consomme aussi le jet — la même déchirure ne se re-traite pas (LDB 18 l.222)', () => {
+  it('mode trauma : un ÉCHEC consomme aussi le jet — la même déchirure ne se re-traite pas (LDB 18 l.220)', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 4, d10: 5 })]) }); // 26 j
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], medic: null });
@@ -368,7 +368,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(p.diseases?.some((d) => d.id === 'infection-mineure')).toBe(true);
   });
 
-  it('Chirurgie ARMÉE : Test ÉTENDU INFLUENÇABLE (LDB 10 l.184 / 12 l.200) — passes (modale) jusqu’à la cible, retire le trauma (1d10 + Hémorragie/passe)', () => {
+  it('Chirurgie ARMÉE : Test ÉTENDU INFLUENÇABLE (LDB 10 l.182 / 12 l.200) — passes (modale) jusqu’à la cible, retire le trauma (1d10 + Hémorragie/passe)', () => {
     const surgeon = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
     const patient = hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(40), traumas: avecSequelles([], [tk('fracture', 'majeur', 'jambeG', { be: 4, d10: 5 })]) });
     banc.setState({ mode: 'exploration', battle: null, party: [surgeon, patient], medic: null });
@@ -568,7 +568,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(banc.getState().medic).not.toBeNull();
   });
 
-  it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {
+  it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.248, #494)', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = hero({ id: 'al', label: 'Percé', conditions: [{ id: 'munition-logee', value: 1 }], skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], medic: null });
@@ -640,7 +640,7 @@ function jouerLActe(reussi: boolean, dr: number) {
   validerLeSoin(banc);
 }
 
-describe('Aide Médicale par la Compétence Guérison (LDB 18 l.306-311 ; #4841)', () => {
+describe('Aide Médicale par la Compétence Guérison (LDB 18 l.304-309 ; #4841)', () => {
   it('Épaule luxée, 40/40, sans Bandage : l’acte s’offre au groupe ; réussi, il ouvre la rééducation sans rendre de Blessure ni user le soin de la rencontre', () => {
     aLInfirmerie(hero({ id: 'doc' }), luxe());
     expect(soinTenu(banc.getState())).toMatchObject({ mode: 'aideMedicale', test: 'guerison', difficulty: 'intermediaire', fourniture: null });

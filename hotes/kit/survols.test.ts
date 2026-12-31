@@ -24,6 +24,20 @@ const survoler = (html: string) => {
 };
 
 describe('les survols du kit', () => {
+  it('au focus, la bulle suit qui parcourt la page aux touches, jamais le focus rendu après un geste', () => {
+    survoler('<p></p>');
+    const bouton = document.body.appendChild(Object.assign(document.createElement('button'), { textContent: 'Auberge' }));
+    bouton.dataset.bulle = 'Auberge (E)';
+    const auFocus = (key: string) => {
+      bouton.blur();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      bouton.focus();
+      return !bulle.hidden;
+    };
+    expect([auFocus('e'), auFocus('Tab')]).toEqual([false, true]);
+    bouton.remove();
+  });
+
   it('posent la bulle d’un `[data-bulle]` survolé, son texte dedans', () => {
     survoler('<span data-bulle="Bonus de Force">BF</span>');
     expect([bulle.hidden, bulle.textContent, apercu.hidden]).toEqual([false, 'Bonus de Force', true]);

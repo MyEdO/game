@@ -1,4 +1,4 @@
-/** Les périls de la route : tourbillon, collision, échouage et survitesse. MDG 13 l.121-142, l.473-533 */
+/** Les périls de la route : tourbillon, collision, échouage et survitesse. MDG 62 l.11-32, MDG 67 l.11-76 */
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
@@ -12,8 +12,12 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { applierDe } from './cascade';
 import { membresHorsDifficulte, avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { duskMinute, minutesUntilNext } from '../engine/clock';
 import { entreeDeJalon } from '../engine/journal';
 import { seaBoardEventById } from '../engine/seaVoyage';
 import { findSeaHazard, penaliteDEmpetrement, type SeaHazardDef } from '../engine/seaPerils';
@@ -52,7 +56,7 @@ function avecLePeril(perilId: string, reecrire: (h: SeaHazardDef) => SeaHazardDe
   banc.recomposer(catalogueDeTest({ ...livreDe(cat), 'sea-perils.json': { ...perils, hazards: perils.hazards.map((h) => (h.id === perilId ? reecrire(h) : h)) } }));
 }
 
-describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 13 l.529-533)', () => {
+describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 67 l.72-76)', () => {
   beforeEach(freshState);
 
   it('C16 — l’entrée dans le tourbillon est son jalon : le tourbillon nommé et le DR cible de l’Évasion (#7051)', () => {
@@ -83,7 +87,7 @@ describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 
     ['tourbillon', 'intermediaire'],
     ['maelstrom', 'difficile'],
     ['rotation-lente', 'accessible'],
-  ] as const)('%s : chaque membre jette l’Évasion %s, aucun DR plat sur le total (MDG 14 l.13)', (whirlpoolId, difficulte) => {
+  ] as const)('%s : chaque membre jette l’Évasion %s, aucun DR plat sur le total (MDG 72 l.9)', (whirlpoolId, difficulte) => {
     const reference = Number(evasion('tourbillon').meta?.aggregateFlatDR ?? 0);
     freshState();
     const st = evasion(whirlpoolId);
@@ -91,7 +95,21 @@ describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 
     expect(Number(st.meta?.aggregateFlatDR ?? 0)).toBe(reference);
   });
 
-  // MSRC 12 l.66/140 ; Test de Navigation = Compétence de propulsion (MDG 13 l.17-19), Manœuvre comprise (l.119).
+  it('l’Évasion d’un tourbillon compte la Man du navire, ses Salissures et ses crabes (MDG 62 l.5-9, l.40-49 ; MDG 79 l.72)', () => {
+    const plat = (vessel: object) => {
+      freshState();
+      set({ vessel: { ...get().vessel!, ...vessel } });
+      return Number(evasion('tourbillon').meta?.aggregateFlatDR ?? 0);
+    };
+    const propre = plat({});
+    expect(plat({ modificateurs: [{ label: 'Crabes', m: -1, manDR: -1, jusqua: 'carenage' }] }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 1 } }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 5 } }) - propre).toBe(-4);
+    const man = (id: string) => entreeDe('vehicles', id, get().catalogue)?.manoeuvre ?? 0;
+    expect([man('navire-epervier'), plat({ vehicleId: 'navire-epervier' }) - plat({ vehicleId: 'bateau-de-patrouille' })]).toEqual([3, 3 - man('bateau-de-patrouille')]);
+  });
+
+  // MSRC 39 l.65/135 ; Test de Navigation = Compétence de propulsion (MDG 60 l.7-9), Manœuvre comprise (MDG 62 l.9).
   it.each([
     ['bouteur', 'Bouteur', 20],
     ['greement-de-course', 'Gréement de course', -10],
@@ -140,7 +158,10 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     expect(get().journal.filter((l) => l.sorte === 'narration' && l.texte === 'La coque frôle un récif.')).toHaveLength(1);
   });
 
-  it('un péril d’auteur `transition` INTERROMPT la traversée (comme l’embuscade)', () => {
+  it.each([
+    ['INTERROMPT la traversée (comme l’embuscade)', undefined, 'ilot'],
+    ['ne remplace pas l’interruption qui attend déjà', { kind: 'effects', effects: [] }, 'port-a'],
+  ] as const)('un péril d’auteur `transition` %s', (_, interrupt, arrivee) => {
     const port = emptyScene('scene-test', 2, 2); port.id = 'port-a'; port.label = 'Port';
     const ilot = emptyScene('scene-test', 10, 10); ilot.id = 'ilot'; ilot.label = 'Îlot';
     const perilDeTransition: WorldMap = {
@@ -154,13 +175,15 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     runSeaDay(get, set);
     // Le péril d'auteur est une ÉTAPE de monde (#1426) : son dé se joue dans la cascade du jour, comme
     // celui du péril à 100 % du cas précédent — on la déroule jusqu'à ce que la traversée s'arrête.
-    for (let i = 0; i < 30 && get().pendingCascade && !get().travelPlan!.interrupted; i++) stepCascade();
-    expect(get().travelPlan!.interrupted).toBe(true); // la traversée s’arrête sur le péril d’auteur
-    expect(get().scene!.id).toBe('ilot'); // la mer applique ses effets sur-le-champ
+    if (interrupt) set({ travelPlan: { ...get().travelPlan!, interrupted: true, interrupt } } as never);
+    for (let i = 0; i < 30 && get().pendingCascade && (interrupt || !get().travelPlan!.interrupted); i++) stepCascade();
+    // La traversée s’arrête sur le péril d’auteur ; une journée finie dans sa scène ne l'interrompt plus (MyEdO/game#6189).
+    expect([get().travelPlan!.interrupted, get().travelPlan!.interrupt]).toEqual([!interrupt, interrupt]);
+    expect(get().scene!.id).toBe(arrivee); // la mer applique ses effets sur-le-champ
   });
 });
 
-describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.473-497, zéro IC/chance en dur)', () => {
+describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 67 l.11-35, zéro IC/chance en dur)', () => {
   beforeEach(freshState);
 
   /** La Collision soudaine heurte le péril `id` (op `perilDeMer`). */
@@ -169,7 +192,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence } : e)));
   }
 
-  it('la Collision soudaine heurte un Rocher (MDG 15 l.150 « se heurte à un rocher »)', () => {
+  it('la Collision soudaine heurte un Rocher (MDG 79 l.71 « se heurte à un rocher »)', () => {
     expect(seaBoardEventById('collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
   });
 
@@ -177,7 +200,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
   const blessuresDuPeril = (libelle: string) => get().journal.flatMap((e) => (
     e.sorte === 'fait' && e.fait.genre === 'blessures' && e.source?.libelle === libelle ? [e.fait.valeur] : []));
 
-  // MDG 13 l.444, l.473-477
+  // MDG 66 l.25, MDG 67 l.11-15
   it('heurter un péril dit les Blessures que perd la coque du groupe, sous le péril ; la cargaison reste intacte', () => {
     const cargo = [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }];
     set({ vessel: { ...get().vessel!, cargo } });
@@ -226,7 +249,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
   /** Les faits d'État `id` que le journal du voyage porte. */
   const faitsDEtat = (id: string) => get().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === id ? [e.fait] : []));
 
-  it('Rocher : l’Échouage pose l’État « Échoué » sur la coque, au camp du groupe, à la source du péril ; le dégagement = Test de Force (MDG 13 l.469-471, #444)', () => {
+  it('Rocher : l’Échouage pose l’État « Échoué » sur la coque, au camp du groupe, à la source du péril ; le dégagement = Test de Force (MDG 67 l.7-9, #444)', () => {
     avecLePeril('rocher', (h) => ({ ...h, strandChancePct: 100 }));
     forceHazard('rocher');
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
@@ -239,7 +262,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(sourceDeLEtat(coque, 'echoue')).toBe('rocher');
   });
 
-  it('un péril SANS `entangleChancePct` n’ouvre aucun dé d’empêtrement ; à 0 %, il s’en ouvre un, qui ne mord pas (MDG 13 l.483, #1479)', () => {
+  it('un péril SANS `entangleChancePct` n’ouvre aucun dé d’empêtrement ; à 0 %, il s’en ouvre un, qui ne mord pas (MDG 67 l.21, #1479)', () => {
     const desOuverts = (chance: number | undefined) => {
       freshState();
       avecLePeril('debris-marins', ({ entangleChancePct: _, ...reste }) => (chance === undefined ? reste : { ...reste, entangleChancePct: chance }));
@@ -253,7 +276,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect([desOuverts(0), desOuverts(undefined)]).toEqual([{ des: [0], empetre: 0 }, { des: [], empetre: 0 }]);
   });
 
-  it('Débris marins : l’empêtrement pose l’État « Empêtré » sur la coque à la source du péril (MDG 13 l.483)', () => {
+  it('Débris marins : l’empêtrement pose l’État « Empêtré » sur la coque à la source du péril (MDG 67 l.21)', () => {
     avecLePeril('debris-marins', (h) => ({ ...h, entangleChancePct: 100 }));
     forceHazard('debris-marins');
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
@@ -265,7 +288,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     expect(faitsDEtat('empetre-navire')).toEqual([expect.objectContaining({ id: 'empetre-navire', cible: coque.id, camp: 'groupe', valeur: 1 })]);
     expect(sourceDeLEtat(coque, 'empetre-navire')).toBe('debris-marins');
   });
-  // MDG 13 l.483-489 ; MDG 12 l.124-131 ; #5338
+  // MDG 67 l.21-27 ; MDG 55 l.17-24 ; #5338
   it.each([
     { longueur: 40, taille: 'grande', manDR: -1 },
     { longueur: 60, taille: 'enorme', manDR: 0 },
@@ -311,7 +334,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
   const apply = (kind: GenreDeCascade, sl: number, success = sl >= 1) =>
     applierDe(kind)!(get, set, step(kind, sl, success), undefined, { steps: [], index: 0 });
 
-  it('mer-degagement : succès → l’État « Échoué » levé de la coque (MDG 13 l.471)', () => {
+  it('mer-degagement : succès → l’État « Échoué » levé de la coque (MDG 67 l.9)', () => {
     planWithSea();
     etatDuPeril('echoue', 'rocher');
     const coque = () => get().travelPlan!.vehicle!;
@@ -332,14 +355,14 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
   const degager = (sl: number) =>
     applierDe('liberation')!(get, set, { ...step('liberation', sl, true), extendedDrTarget: 10, meta: { etat: 'empetre-navire', hullId: get().travelPlan!.vehicle!.id } }, undefined, { steps: [], index: 0 });
 
-  it('Débris marins : l’étape ouverte porte le total que l’État demande en cible de Test étendu (MDG 13 l.489)', () => {
+  it('Débris marins : l’étape ouverte porte le total que l’État demande en cible de Test étendu (MDG 67 l.27)', () => {
     planWithSea();
     etatDuPeril('empetre-navire', 'debris-marins');
     runSeaDay(get, set);
     expect(ouvrirLEtapeEtendue('liberation')).toEqual({ cible: 10, sorte: 'etendu' });
   });
 
-  it('Débris marins : deux Tests cumulent sur l’État, et le total atteint les lève (MDG 13 l.489)', () => {
+  it('Débris marins : deux Tests cumulent sur l’État, et le total atteint les lève (MDG 67 l.27)', () => {
     planWithSea();
     etatDuPeril('empetre-navire', 'debris-marins');
     degager(6);
@@ -355,10 +378,10 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     expect(get().travelPlan!.sea!.milesToday).toBe(0);
     expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
-    expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 13 l.310)').not.toContain('equipage-orientation');
+    expect(get().pendingCascade?.participants.map((st) => st.kind), 'aucun jour de voyage, aucun repère à prendre (MDG 64 l.7)').not.toContain('equipage-orientation');
   });
 
-  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.471 ; MDG 12 l.21-35)', () => {
+  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 67 l.9 ; MDG 54 l.21-35)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-6', cargoId: 'vin', enc: 18, basePriceGold: 0 }] } });
     const plan = planWithSea();
     set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' } } });
@@ -370,7 +393,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
   });
 });
 
-describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-142)', () => {
+describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32)', () => {
   beforeEach(freshState);
 
   // Cogue : sail.m = 5 (M de conception). Légère brise + vent arrière/latéral = pctSail 0 (aucun mod de
@@ -408,11 +431,11 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const st = out?.insert?.find((s) => s.kind === 'mer-survitesse');
     expect(st).toBeTruthy();
     expect(st!.meta?.overspeedDamage).toBe(row.damage);
-    expect(st!.worldOwner, 'MDG 12 l.60 : le navire teste, le MONDE tient le dé').toBe(true);
+    expect(st!.worldOwner, 'MDG 54 l.59 : le navire teste, le MONDE tient le dé').toBe(true);
     expect(st!.actorId).toBeUndefined();
   });
 
-  it('le Test se lance sur l’Endurance du NAVIRE ± la Difficulté, tenu par le MONDE (MDG 13 l.125, MDG 12 l.60)', () => {
+  it('le Test se lance sur l’Endurance du NAVIRE ± la Difficulté, tenu par le MONDE (MDG 62 l.15, MDG 54 l.59)', () => {
     planWithSea(5);
     const st = apply('equipage-progression', 2, true)?.insert?.find((s) => s.kind === 'mer-survitesse');
     const hullE = effectiveChar(get().travelPlan!.vehicle!, 'endurance');
@@ -492,7 +515,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 11, get().catalogue)!.damage);
   });
 
-  it('navire à VAPEUR (Cogue + propulsion à vapeur), sans `modeToday` → référent M 4, pas la voile (MDG 12 l.311)', () => {
+  it('navire à VAPEUR (Cogue + propulsion à vapeur), sans `modeToday` → référent M 4, pas la voile (MDG 56 l.115)', () => {
     set({ vessel: { ...get().vessel!, vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }] } });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     const sea = { ...plan.sea!, modeToday: undefined, milesToday: 1, effMToday: 10 }; // M 4 → M+6 (sail.m 5 → M+5)
@@ -501,5 +524,38 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     expect(st).toBeTruthy();
     expect(enjeuDe(st!.stake).text).toContain('Survitesse M+6');
     expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 10, get().catalogue)!.damage);
+  });
+});
+
+describe('Une scène quittée par l’horloge sous une traversée (MyEdO/game#6190)', () => {
+  beforeEach(freshState);
+  const jusquAuSlotLibre = () => { for (let i = 0; i < 80 && get().pendingCascade; i++) { avanceEtapeCascade(get); banc.reprendreTout(); } };
+  /** Les journées comptées, les jours dénoués, la halte ouverte. */
+  const jourFini = () => [get().travelPlan!.sea!.daysAtSea, get().travelPlan!.log?.length, !!get().pendingRest];
+
+  it('une transition que l’horloge joue dans le jour ou la nuit de mer : aucune halte dans la scène d’arrivée, la reprise finit la halte ou part au jour suivant (MyEdO/game#6190)', () => {
+    const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
+    for (const deNuit of [false, true]) {
+      const vessel = get().vessel;
+      get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: carteDeMer, projet: null });
+      set({ vessel: { ...vessel!, daysToEvent: 5 } });
+      set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'commande' })! });
+      const attente = deNuit ? minutesUntilNext(get().gameTime, duskMinute()) + 60 : 30;
+      jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'delayedEffect', afterMinutes: attente, flow: { kind: 'effet', effet: { type: 'transition', scene: { id: 'ilot' } } } } }, 'minuterie'));
+      runSeaDay(get, set);
+      jusquAuSlotLibre();
+      if (deNuit) {
+        expect(jourFini(), 'prémisse : la halte du départ').toEqual([1, 1, true]);
+        expect(get().scene!.id).toBe('port-a');
+        get().fenetreValider('repos');
+        jusquAuSlotLibre();
+      }
+      expect([get().scene!.id, get().travelPlan!.interrupted, get().travelPlan!.sea!.daysAtSea, get().pendingRest, get().suspendedCascades]).toEqual(['ilot', true, 1, null, []]);
+      set({ travelRecap: null, pendingCouncil: null });
+      get().reprendreLeVoyage();
+      jusquAuSlotLibre();
+      if (deNuit) expect(get().travelPlan!.sea!.daysAtSea).toBe(2);
+      else expect(jourFini(), 'la halte que l’interruption faisait attendre').toEqual([1, 1, true]);
+    }
   });
 });

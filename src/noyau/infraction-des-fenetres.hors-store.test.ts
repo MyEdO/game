@@ -81,7 +81,7 @@ const vif = (id = 'h') => g().battle!.combatants.find((c) => c.id === id)!;
 const kinds = () => g().pendingCascade?.participants.slice(g().pendingCascade!.cursor).map((e) => e.kind) ?? [];
 
 const combattant = (p: Partial<Combatant> & { id: string }): Combatant => blessuresSurLeProfil({
-  label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+  label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [arme('epee')], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
 }) as Combatant;
 /** Ce que porte `h` : la foi de `dieu`, qui l'avertit, ou la garde de Conscience de `dieu`, qui le teste. */
@@ -108,12 +108,12 @@ function garde(): { flow: never } {
 function bataille(...tous: Combatant[]): void {
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: tous.filter((c) => c.kind === 'heros'), scene: emptyScene('fenetres', 40, 40), pendingCascade: null, gameTime: 10 * MINUTES_PER_DAY,
+    mode: 'battle', party: tous.filter((c) => c.camp === 'groupe'), scene: emptyScene('fenetres', 40, 40), pendingCascade: null, gameTime: 10 * MINUTES_PER_DAY,
     battle: { combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], crewActed: {}, zones: [], over: null } as never,
   });
 }
-const loin = () => combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } });
-const nain = (p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['nain'], ...p } as never);
+const loin = () => combattant({ id: 'loin', camp: 'ennemis', pos: { x: 30, y: 30 } });
+const nain = (p: Partial<Combatant> = {}) => combattant({ id: 'nain', camp: 'ennemis', pos: { x: 3, y: 2 }, groups: ['nain'], ...p } as never);
 /** Mène la séquence : `choix` tranche les étapes à choix, `de` les Tests de Conscience ; rend les étapes jouées. */
 function mener(choix: Record<string, string>, de = 5, arret: () => boolean = () => false): CascadeStep[] {
   const vues: CascadeStep[] = [];
@@ -130,7 +130,7 @@ const combien = (vues: CascadeStep[], kind: string) => vues.filter((e) => e.kind
 const AVERTI = /Infraction \(.+\) : .+ 2 Points de Péché/;
 
 describe('servir une pièce (LDB 31 l.39)', () => {
-  const affut = (...crewIds: string[]) => combattant({ id: 'affut', kind: 'pnj', pos: { x: 3, y: 2 }, weapons: [], postes: [hydratePoste({ engin: { id: 'mortier' }, crewIds } as never, idsDeTest('it'))] } as never);
+  const affut = (...crewIds: string[]) => combattant({ id: 'affut', camp: 'neutre', pos: { x: 3, y: 2 }, weapons: [], postes: [hydratePoste({ engin: { id: 'mortier' }, crewIds } as never, idsDeTest('it'))] } as never);
   const etat = () => [!!vif().mannedPoste, vif().weapons.filter((w) => w.mountSide || w.uid === vif('affut').postes![0].item.uid).length, vif().sinPoints ?? 0];
 
   it.each([['du bouton', () => g().servirLePoste()], ['du clic sur la pièce', () => g().cliquerLeCombattant('affut', { confirm: true })]])('le prêtre de Shallya est averti %s ; il renonce, ou persiste et le paie', (_nom, geste) => {
@@ -166,8 +166,8 @@ describe('servir une pièce (LDB 31 l.39)', () => {
   it.each<[string, Tenu, number, boolean]>([
     ['shallya', 'pretre', 5, false], ['sigmar', 'pretre', 5, true], ['shallya', 'garde', 95, false], ['shallya', 'garde', 5, true],
   ])('l’IA la sert selon le dieu et sa Conscience : %s, %s, dé %i', (dieu, tenu, de, sert) => {
-    const h = tenuPar(dieu, tenu, { kind: 'ennemi', weapons: [unarmedWeapon()], movement: 0 });
-    bataille(h, { ...affut(), kind: 'ennemi' }, combattant({ id: 'loin', pos: { x: 3, y: 9 }, weapons: [unarmedWeapon()] }));
+    const h = tenuPar(dieu, tenu, { camp: 'ennemis', weapons: [unarmedWeapon()], movement: 0 });
+    bataille(h, { ...affut(), camp: 'ennemis' }, combattant({ id: 'loin', pos: { x: 3, y: 9 }, weapons: [unarmedWeapon()] }));
     banc.setState({ facing: {}, lightLevel: 1, scene: buildScene({ id: 'glacis', label: 'Glacis', size: [20, 20], terrain: 'herbe', heroStart: [3, 9], ambientLight: 'jour' }) } as never);
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'h');
@@ -177,7 +177,7 @@ describe('servir une pièce (LDB 31 l.39)', () => {
 
 it.each([[95, 'tir'], [5, 'melee']])('l’IA que garde Shallya teste sa Conscience avant de changer d’armes (dé %i)', (de, set) => {
   const [arc, lame] = ['arc', 'arme-simple'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id }));
-  const h = tenuPar('shallya', 'garde', { kind: 'ennemi', weapons: [], items: [arc, lame], loadouts: [{ id: 'tir', main: arc.uid }, { id: 'melee', main: lame.uid }], activeLoadoutId: 'tir' });
+  const h = tenuPar('shallya', 'garde', { camp: 'ennemis', weapons: [], items: [arc, lame], loadouts: [{ id: 'tir', main: arc.uid }, { id: 'melee', main: lame.uid }], activeLoadoutId: 'tir' });
   recomputeLoadout(h, CAT);
   bataille(h, combattant({ id: 'x', pos: { x: 3, y: 2 } }));
   deDeCombat(de);
@@ -231,7 +231,7 @@ describe('l’attaque gratuite acceptée (LDB 32 l.26 ; CRB 035 l.57)', () => {
   });
 });
 
-describe('la Riposte (LDB 10 l.1037)', () => {
+describe('la Riposte (LDB 10 l.1033)', () => {
   /** `h` vient de gagner sa défense à la rapière contre le Nain. */
   function defense(tenu: Tenu): void {
     const [h, n] = [tenuPar('sigmar', tenu, { weapons: [arme('rapiere', [{ id: 'rapide' }])], talents: [talent('riposte')] as never }), nain()];
@@ -258,17 +258,17 @@ describe('la Riposte (LDB 10 l.1037)', () => {
   });
 });
 
-describe('l’arme saisie au vol (LDB 10 l.308 ; LDB 31 l.39)', () => {
+describe('l’arme saisie au vol (LDB 10 l.306 ; LDB 31 l.39)', () => {
   /** `acteur` gagne de loin son Désarmer sur l'épée de `e`, une main libre. */
   function desarmer(acteur: Combatant): void {
     const lame = itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!;
-    const e = combattant({ id: 'e', kind: acteur.kind === 'heros' ? 'ennemi' : 'heros', pos: { x: 3, y: 2 }, weapons: [], items: [{ ...lame, uid: 'lame' }], loadouts: [{ id: 'set-e', main: 'lame' }], activeLoadoutId: 'set-e' } as never);
+    const e = combattant({ id: 'e', camp: acteur.camp === 'groupe' ? 'ennemis' : 'groupe', pos: { x: 3, y: 2 }, weapons: [], items: [{ ...lame, uid: 'lame' }], loadouts: [{ id: 'set-e', main: 'lame' }], activeLoadoutId: 'set-e' } as never);
     const h = { ...acteur, items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h' } as Combatant;
     for (const c of [h, e]) recomputeLoadout(c, CAT);
     engage(h, e);
     bataille(h, e, loin());
     deDeCombat(99);
-    if (h.kind === 'heros') g().tenterDeDesarmer('e'); else runEnemyAI(banc.getState, banc.setState, 'h');
+    if (h.camp === 'groupe') g().tenterDeDesarmer('e'); else runEnemyAI(banc.getState, banc.setState, 'h');
   }
   const FORT = { characteristics: { ...CARS, 'capacite-de-combat': 90 }, weapons: [], talents: [talent('desarmer')] as never };
   const tient = () => vif().weapons.some((w) => w.uid === 'lame');
@@ -351,7 +351,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     expect([kinds(), incanter(cle), etat()]).toEqual([['infraction'], 1, attendu]);
   });
 
-  it.each([['shallya', 'arme-aethyrique', [undefined]], ['verena', 'carreau', [undefined]], ['verena', 'fauche-demon', []]])('inscrit sur un parchemin, il n’est pas lancé : ni avertissement ni Péché : %s, %s (VDM 12 l.79)', (dieu, spec, ecrits) => {
+  it.each([['shallya', 'arme-aethyrique', [undefined]], ['verena', 'carreau', [undefined]], ['verena', 'fauche-demon', []]])('inscrit sur un parchemin, il n’est pas lancé : ni avertissement ni Péché : %s, %s (VDM 74 l.27)', (dieu, spec, ecrits) => {
     const parchemin = itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, CAT)!;
     const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] } as never as Combatant;
     horsCombat(h);
@@ -370,7 +370,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     expect([incanter('persister', forme), etat()]).toEqual([portes, [1, peche, 0]]);
   });
 
-  describe('sans toucher au réglage, l’écran, la porte et la main ont la même forme (LDB 47 l.321)', () => {
+  describe('sans toucher au réglage, l’écran, la porte et la main ont la même forme (LDB 47 l.319)', () => {
     const tenue = () => lanceur().weapons[0]?.label;
     /** L'arme que la fenêtre montre choisie, et celles qu'elle offre. */
     const montree = () => { const { choisie, options } = fenetreDIncantation(g())!.forme!; return { choisie, offertes: options.map((o) => o.valeur) }; };
@@ -408,7 +408,7 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
 
     it.each([[['base', 'armes-d-hast'], 'Bâton de combat'], [['base'], 'Arme simple']])('le lanceur de l’IA prend une forme permise s’il en a une : %j', (groupes, nom) => {
       const h = mage('shallya', ...groupes);
-      bataille({ ...h, kind: 'ennemi' }, combattant({ id: 'heros', pos: { x: 20, y: 20 } }));
+      bataille({ ...h, camp: 'ennemis' }, combattant({ id: 'heros', pos: { x: 20, y: 20 } }));
       deDeCombat(5);
       castSpell(banc.getState, banc.setState, vif(), vif(), 'arme-aethyrique', null);
       expect([incanter('persister'), tenue()]).toEqual([0, expect.stringContaining(nom)]);
@@ -473,16 +473,16 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
   });
 
   it.each([['sigmar', false], ['ulric', true]])('l’IA que son dieu détourne laisse filer : %s', (dieu, frappe) => {
-    const [h, n] = [tenuPar(dieu, 'pretre', { kind: 'ennemi' }), nain({ kind: 'heros' })];
+    const [h, n] = [tenuPar(dieu, 'pretre', { camp: 'ennemis' }), nain({ camp: 'groupe' })];
     engage(h, n);
-    bataille(n, h, combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } }));
+    bataille(n, h, combattant({ id: 'loin', camp: 'ennemis', pos: { x: 30, y: 30 } }));
     deDeCombat(20);
     faireFuir(g, banc.setState, vif('nain'));
     menerLaFuite();
     expect(issue()).toEqual([frappe, 0, true, 'fuite']);
   });
 
-  it('au bord du plateau, l’offre de courir après lui avertit aussi sur le coup (AA 10 l.434)', () => {
+  it('au bord du plateau, l’offre de courir après lui avertit aussi sur le coup (AA 83 l.123)', () => {
     const [h, n] = [tenuPar('sigmar', 'pretre', { pos: { x: 2, y: 4 } }), nain({ pos: { x: 1, y: 4 } })];
     engage(h, n);
     bataille(n, h);
@@ -495,7 +495,7 @@ describe('la Fuite accorde un coup, elle ne l’impose pas (LDB 15 l.63)', () =>
 
 describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-31 ; LDB 15 l.49)', () => {
   function tour({ autre = true, groupe = 'nain', de = 20, chars = {} }: { autre?: boolean; groupe?: string; de?: number; chars?: object } = {}): void {
-    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', characteristics: { ...CARS, ...chars } });
+    const h = tenuPar('sigmar', 'pretre', { camp: 'ennemis', characteristics: { ...CARS, ...chars } });
     const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: [groupe] } as never);
     bataille(h, n, ...(autre ? [combattant({ id: 'humain', pos: { x: 12, y: 9 } })] : []));
     glacis();
@@ -513,7 +513,7 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
 
   it('l’Esquive fermée, son Avantage au plafond et ses adversaires, en Frénésie, sourds à son Charme, il se met sur la défensive', () => {
     banc = ouvrirLeBanc({ catalogue: CAT });
-    const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi', movement: 0, advantage: elanLu(4) });
+    const h = tenuPar('sigmar', 'pretre', { camp: 'ennemis', movement: 0, advantage: elanLu(4) });
     const n = combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'], psychState: [{ type: 'frenesie' }] } as never);
     bataille(h, n, combattant({ id: 'humain', pos: { x: 12, y: 9 }, psychState: [{ type: 'frenesie' }] } as never));
     glacis();
@@ -529,7 +529,7 @@ describe('le croyant de l’IA au contact d’une cible interdite (LDB 40 l.25-3
 });
 
 it('le balayage de l’IA saute qui son dieu protège, sans y perdre un enchaînement (LDB 14 l.9 ; LDB 40 l.25-31)', () => {
-  const h = tenuPar('sigmar', 'pretre', { kind: 'ennemi' });
+  const h = tenuPar('sigmar', 'pretre', { camp: 'ennemis' });
   const [touche, n, humain] = [combattant({ id: 'touche', pos: { x: 2, y: 3 } }), combattant({ id: 'nain', pos: { x: 3, y: 2 }, groups: ['nain'] } as never), combattant({ id: 'humain', pos: { x: 1, y: 2 } })];
   bataille(h, touche, n, humain);
   resumeCleaveChain(banc.getState, banc.setState, vif(), vif('touche'), { hitIds: ['touche'], n: 0, bcc: 1, fm: false }, true);
@@ -548,7 +548,7 @@ it('supprimer la panoplie en main n’arme pas la suivante sans la porte (LDB 31
   expect(etat()).toEqual(['b', 2]);
 });
 
-describe('Au contact et l’Empoignade passent la porte de leur verbe (LDB 62 l.176 ; LDB 14 l.161)', () => {
+describe('Au contact et l’Empoignade passent la porte de leur verbe (LDB 62 l.174 ; LDB 14 l.159)', () => {
   it.each([['ouvrirLAuContact'], ['ouvrirLEmpoignade']] as const)('%s : le prêtre est averti, et le Péché tombe au Test joué', (verbe) => {
     const [h, n] = [tenuPar('sigmar', 'pretre'), nain()];
     engage(h, n);
@@ -572,11 +572,11 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   const PAREE = { hit: false, attackerRoll: 64, defenderRoll: 12, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST, parryWeapon: arme('rapiere', [{ id: 'rapide' }]),
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: drFixe(5), mods: [], mode: 'parade' },
     attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: drFixe(-1), mods: [] } } as unknown as AttackResult;
-  const camps = (ia: boolean) => (ia ? { h: 'ennemi', autre: 'heros' } : { h: 'heros', autre: 'ennemi' }) as { h: Combatant['kind']; autre: Combatant['kind'] };
-  const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
+  const camps = (ia: boolean) => (ia ? { h: 'ennemis', autre: 'groupe' } : { h: 'groupe', autre: 'ennemis' }) as { h: Combatant['camp']; autre: Combatant['camp'] };
+  const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', camp: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
   /** `h`, gardé par Sigmar, au tour de `autres[0]`, son Action prise. */
   function champ(ia: boolean, de: number, garde: Partial<Combatant>, ...autres: Combatant[]): void {
-    const h = tenuPar('sigmar', 'garde', { kind: camps(ia).h, ...garde });
+    const h = tenuPar('sigmar', 'garde', { camp: camps(ia).h, ...garde });
     bataille(h, ...autres);
     banc.setState({ battle: { ...g().battle!, turn: 1, acted: true } });
     deDeCombat(de);
@@ -597,7 +597,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   const reste = () => [!!g().pendingCascade, !!defenseEnCours(g()), g().suspendedCascades.length];
   const VIDE = [false, false, 0];
   /** Un tireur au talent Tir rapide. */
-  const tireur = (id: string, y: number, garde: Partial<Combatant> = {}) => combattant({ ...garde, id, kind: 'ennemi', pos: { x: 8, y }, weapons: [ARC], items: [{ uid: 'arc', label: 'Arc', kind: 'distance', qualities: [] }], loadouts: [{ id: 's', main: 'arc' }], activeLoadoutId: 's', talents: [talent('tir-rapide')] } as never);
+  const tireur = (id: string, y: number, garde: Partial<Combatant> = {}) => combattant({ ...garde, id, camp: 'ennemis', pos: { x: 8, y }, weapons: [ARC], items: [{ uid: 'arc', label: 'Arc', kind: 'distance', qualities: [] }], loadouts: [{ id: 's', main: 'arc' }], activeLoadoutId: 's', talents: [talent('tir-rapide')] } as never);
   /** La restitution de l'Action, dernier maillon de ce qui suit le coup. */
   const SUITE = { passe: PASSE, enchainement: { mode: 'aucun' as const }, restitution: { prevActed: false } };
 
@@ -651,7 +651,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
     const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
     const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
-    const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+    const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { camp: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
     for (const c of [h, n]) recomputeLoadout(c, CAT);
     engage(h, n);
     bataille(h, n, loin());
@@ -667,7 +667,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     it.each(CAS.flatMap((c) => [1, 2].map((adversaires) => ({ ...c, adversaires }))))('%o', ({ ia, protege, de, adversaires }) => {
       banc = ouvrirLeBanc({ catalogue: cat });
       const n = cible(ia, protege);
-      const second = combattant({ id: 'second', kind: camps(ia).h, pos: { x: 4, y: 2 }, advantage: elanFixe(2) });
+      const second = combattant({ id: 'second', camp: camps(ia).h, pos: { x: 4, y: 2 }, advantage: elanFixe(2) });
       champ(ia, de, { advantage: elanFixe(2) }, n, adversaires === 2 ? second : loin());
       engage(vif(), vif('nain'));
       if (adversaires === 2) engage(vif('second'), vif('nain'));
@@ -707,7 +707,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   describe('ce que le dieu d’un prêtre conduit par l’IA retient (LDB 40 l.25-31)', () => {
-    const pretre = () => tenuPar('sigmar', 'pretre', { kind: 'ennemi' });
+    const pretre = () => tenuPar('sigmar', 'pretre', { camp: 'ennemis' });
 
     it.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('le coup dû au fuyard, cœur %s : le refus se lit au journal, une fois (LDB 15 l.63 ; CRB 035 l.57)', (_coeur, cat) => {
       banc = ouvrirLeBanc({ catalogue: cat });
@@ -758,7 +758,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     /** Le coup de `h` sur `touche` offre la frappe suivante, `nain` à portée. */
     function offrir({ slot, res, suite }: Offre, h: Combatant): void {
       banc = ouvrirLeBanc({ catalogue: cat });
-      const touche = combattant({ id: 'touche', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      const touche = combattant({ id: 'touche', camp: 'ennemis', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
       bataille(h, cible(false, true), touche);
       for (const c of ['nain', 'touche']) engage(vif(), vif(c));
       deDeCombat(5);
@@ -792,7 +792,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
   it.each([1, 2])('la Fuite devant un siège humain, sans dieu : le dernier coup se joue avant le départ, %i adversaire(s) (CRB 035 l.57)', (adversaires) => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
-    const frappeur = (id: string, x: number) => combattant({ id, kind: 'ennemi', pos: { x, y: 2 }, advantage: elanFixe(2) });
+    const frappeur = (id: string, x: number) => combattant({ id, camp: 'ennemis', pos: { x, y: 2 }, advantage: elanFixe(2) });
     bataille(frappeur('h', 2), cible(true, false), ...(adversaires === 2 ? [frappeur('second', 4)] : []), loin());
     for (const id of ['h', ...(adversaires === 2 ? ['second'] : [])]) engage(vif(id), vif('nain'));
     deDeCombat(5);
@@ -805,7 +805,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
   it('le coup qu’accorde un Test déclenché se joue avant la suite confiée au Test (CRB 035 l.57)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
-    bataille(combattant({ id: 'h', kind: 'ennemi', pos: { x: 2, y: 2 } }), cible(true, false), loin());
+    bataille(combattant({ id: 'h', camp: 'ennemis', pos: { x: 2, y: 2 } }), cible(true, false), loin());
     engage(vif(), vif('nain'));
     deDeCombat(5);
     banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1 } });
@@ -817,7 +817,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     expect([g().battle!.log.map((l) => `${l.kind}:${l.actorId}`).filter((l) => /^(attaque|peur):/.test(l)), reste()]).toEqual([['attaque:h', 'peur:nain'], VIDE]);
   });
 
-  it.each([[false, 1, 0], [true, 1, 1]])('renoncer à une cible de la volée vaut pour la volée entière : une autre à portée %s (ADE II 04 l.287 ; LDB 40 l.29-31)', (autre, avertis, choisis) => {
+  it.each([[false, 1, 0], [true, 1, 1]])('renoncer à une cible de la volée vaut pour la volée entière : une autre à portée %s (ADE II 21 l.285 ; LDB 40 l.29-31)', (autre, avertis, choisis) => {
     const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } } }] } as never;
     banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
     bataille(tenuPar('sigmar', 'pretre', { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }), cible(false, true, { pos: { x: 6, y: 2 } }), ...(autre ? [cible(false, false, { id: 'autre', pos: { x: 6, y: 3 } })] : []), loin());
@@ -831,7 +831,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   const enFile = (cibles: string[]) => ({ frappeurId: 'h', cibles, cle: 'essai', label: 'Essai', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }) as never;
 
   describe.each([[true], [false]])('nulle cible que la machine choisit pour un prêtre ne vient de sous son dieu, une autre possible : %s (LDB 40 l.25-31)', (autre) => {
-    const pretre = (p: Partial<Combatant> = {}) => tenuPar('sigmar', 'pretre', { kind: 'ennemi', ...p });
+    const pretre = (p: Partial<Combatant> = {}) => tenuPar('sigmar', 'pretre', { camp: 'ennemis', ...p });
     const permis = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
     /** `h` à son tour, son Action prise, devant `n` et, s'il en reste une autre, `p` ; tous au contact. */
     function poser(h: Combatant, n: Combatant, p: Combatant = permis()): void {
@@ -854,7 +854,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([coups('tir') > 0, !!vif().loseNextAction, vif('nain').wounds.current, refus(), g().battle!.turn >= 0, reste()]).toEqual([autre, autre, 90, [], true, VIDE]);
     });
 
-    it('la 2ᵉ frappe des deux armes, puis la suite du coup (LDB 10 l.767-773)', () => {
+    it('la 2ᵉ frappe des deux armes, puis la suite du coup (LDB 10 l.763-769)', () => {
       const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
       poser(pretre({ weapons: lames }), cible(true, true, { characteristics: { ...CARS, endurance: 10 } }));
       applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o' } } });
@@ -863,7 +863,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vif('nain').wounds.current, refus(), g().battle!.acted, reste()]).toEqual([88, [], false, VIDE]);
     });
 
-    it('la volée épargne la principale protégée tant qu’une autre est à portée (ADE II 04 l.287)', () => {
+    it('la volée épargne la principale protégée tant qu’une autre est à portée (ADE II 21 l.285)', () => {
       const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } } }] } as never;
       banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
       poser(pretre({ weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }), cible(true, true, { pos: { x: 8, y: 2 } }), permis({ pos: { x: 8, y: 3 } }));
@@ -872,7 +872,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([coups('tir'), vif('nain').wounds.current < 90, reste()]).toEqual([2, !autre, VIDE]);
     });
 
-    it('la volée dont la principale est tombée ne se détourne pas sur une protégée (ADE II 04 l.287)', () => {
+    it('la volée dont la principale est tombée ne se détourne pas sur une protégée (ADE II 21 l.285)', () => {
       const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { count: { n: 1, sides: 10 }, radiusM: 1.5 } } }] } as never;
       banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
       const tombe = combattant({ id: 'tombe', pos: { x: 8, y: 2 }, dead: true });
@@ -914,7 +914,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vise(), vif('nain').wounds.current, refus()]).toEqual([autre ? 'autre' : undefined, autre ? 90 : 88, []]);
     });
 
-    it('la Riposte, contre qui le frappe (LDB 10 l.1037)', () => {
+    it('la Riposte, contre qui le frappe (LDB 10 l.1033)', () => {
       poser(pretre({ weapons: [arme('rapiere', [{ id: 'rapide' }])], talents: [...pretre().talents!, talent('riposte')] as never }), cible(true, true));
       const assaillant = autre ? 'autre' : 'nain';
       applyAttackResult(banc.getState, banc.setState, vif(assaillant), vif(), vif(assaillant).weapons[0], PAREE, { suite: SUITE });
@@ -922,18 +922,18 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vif(assaillant).wounds.current < 90, refus(), reste()]).toEqual([autre, [], VIDE]);
     });
 
-    it('la réaction de Porte-bouclier en Dégâts (AA 13 l.84)', () => {
+    it('la réaction de Porte-bouclier en Dégâts (AA 86 l.79)', () => {
       reglerLaPartie('combat-aa-avantage-groupe', true);
       const bouclier = { ...weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, CAT)!), uid: 'bouclier' } as Weapon;
       poser(pretre({ weapons: [arme('epee'), bouclier], talents: [...pretre().talents!, talent('porte-bouclier')] as never, advantage: elanFixe(9) }), cible(true, true));
-      banc.setState({ battle: { ...g().battle!, advantagePools: { allies: 5, adversaires: 5 } } });
+      banc.setState({ battle: { ...g().battle!, advantagePools: { groupe: 5, ennemis: 5 } } });
       const assaillant = autre ? 'autre' : 'nain';
       applyAttackResult(banc.getState, banc.setState, vif(assaillant), vif(), vif(assaillant).weapons[0], { ...PAREE, parryWeapon: bouclier }, { suite: SUITE });
       terme(5);
       expect([vif(assaillant).wounds.current < 90, refus(), reste()]).toEqual([autre, [], VIDE]);
     });
 
-    it('le rebond des Attaques en chaîne (LDB 47 l.340)', () => {
+    it('le rebond des Attaques en chaîne (LDB 47 l.338)', () => {
       const touchee = combattant({ id: 'touchee', pos: { x: 6, y: 2 }, wounds: blessuresDeBase(8, 1) });
       bataille(pretre(), touchee, cible(true, true, { pos: { x: 6, y: 3 } }), ...(autre ? [permis({ pos: { x: 6, y: 4 } })] : []), loin());
       deDeCombat(5);
@@ -961,7 +961,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([defenseEnCours(g())?.defenderId, vif().chargedThisTurn, refus()]).toEqual([autre ? 'autre' : 'nain', true, []]);
     });
 
-    it('l’arme à Explosion ne vise personne dont l’aire prendrait une protégée (LDB 62 l.254)', () => {
+    it('l’arme à Explosion ne vise personne dont l’aire prendrait une protégée (LDB 62 l.252)', () => {
       const bombarde = { ...ARC, subType: undefined, qualities: [{ id: 'a-explosion', value: 5 }] } as never;
       bataille(pretre({ weapons: [bombarde] }), cible(true, true, { pos: { x: 12, y: 2 } }), permis({ pos: { x: 12, y: 3 }, wounds: blessuresDeBase(90, 5) }), ...(autre ? [permis({ id: 'isole', pos: { x: 2, y: 14 } })] : []));
       glacis();
@@ -982,8 +982,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([vise(), vif('nain').wounds.current, refus().length]).toEqual([autre ? 'autre' : undefined, 90, autre ? 0 : 1]);
     });
 
-    it('la frappe de la monture chevauchée (LDB 14 l.182)', () => {
-      const cavalier = combattant({ id: 'cavalier', kind: 'ennemi', pos: { x: 2, y: 2 }, mountId: 'h' });
+    it('la frappe de la monture chevauchée (LDB 14 l.180)', () => {
+      const cavalier = combattant({ id: 'cavalier', camp: 'ennemis', pos: { x: 2, y: 2 }, mountId: 'h' });
       bataille(pretre({ riderId: 'cavalier' }), cible(true, true), permis(autre ? {} : { pos: { x: 20, y: 20 } }), cavalier);
       glacis();
       for (const id of autre ? ['nain', 'autre'] : ['nain']) engage(vif(), vif(id));
@@ -1035,7 +1035,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([auTourSuivant(), auTourSuivant()]).toEqual(ensuite);
     });
 
-    it.each([[95, [true, false, true]], [5, [false, true, false]]] as const)('aucune Action de plus après l’échec : dé %s (ADE II 04 l.238)', (de, attendu) => {
+    it.each([[95, [true, false, true]], [5, [false, true, false]]] as const)('aucune Action de plus après l’échec : dé %s (ADE II 21 l.236)', (de, attendu) => {
       const salee = { ...qualiteDeFixture('salee-fx', {}), subType: 'arme', passive: [{ op: 'actionSupplementaire', round: 1 }] };
       banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'qualities.json': [salee] } as never, { regles: SANS_DEROUTE }) });
       const lame = { uid: 'epee', label: 'Épée', kind: 'melee', subType: 'base', hands: 1, enc: 1, damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'salee-fx' }] };
@@ -1053,7 +1053,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([apresLeTest, offerte, g().battle!.acted]).toEqual(attendu);
     });
 
-    it('une arme à Salve encore chargée ne la rend pas (AA 10 l.262)', () => {
+    it('une arme à Salve encore chargée ne la rend pas (AA 79 l.36)', () => {
       const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
       champ(false, 95, { weapons: [arme('epee'), batterie], talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3) }, cible(false, true, { conditions: [{ id: 'surpris', value: 1 }] as never }), cible(false, false, { id: 'humain', pos: { x: 8, y: 6 } }));
       const tirer = () => { applyAttackResult(banc.getState, banc.setState, vif(), vif('humain'), vif().weapons[1], { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); return g().battle!.acted; };
@@ -1064,7 +1064,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([avant, terme(95, { choixDeclenche: 'oui' }), tirer()]).toEqual([false, 1, true]);
     });
 
-    describe('l’Action prise rompt la Focalisation, la seule perte non (VDM 02 l.139)', () => {
+    describe('l’Action prise rompt la Focalisation, la seule perte non (VDM 10 l.139)', () => {
       const AU_CONTACT = { conditions: [{ id: 'surpris', value: 1 }] as never };
       const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
       const frapper = (id: string, suite: object) => applyAttackResult(banc.getState, banc.setState, vif(), vif(id), vif().weapons[0], TOUCHE, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, ...suite } });
@@ -1090,7 +1090,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         champ(false, 95, {
           talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3), spells: [SORT_A.id], focus: { spell: SORT_A.id, dr: 2 }, weapons: [arme('epee'), batterie],
           skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 }] as never,
-        }, cible(false, true, AU_CONTACT), combattant({ id: 'touche', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) }));
+        }, cible(false, true, AU_CONTACT), combattant({ id: 'touche', camp: 'ennemis', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) }));
         for (const id of ['nain', 'touche']) engage(vif(), vif(id));
         aSonTour();
         expect([jouer(), g().battle!.acted, !!vif().focus]).toEqual([1, true, true]);
@@ -1099,12 +1099,12 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       });
     });
 
-    describe('le servant d’une pièce, sans tour propre (MDG 14 l.37, l.53)', () => {
+    describe('le servant d’une pièce, sans tour propre (MDG 72 l.32, l.48)', () => {
       const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
       const bordee = () => tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'nain');
       beforeEach(() => {
-        const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
-        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 }, shipRole: 'artilleur', skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
+        const navire = combattant({ id: 'ship', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
+        bataille(navire, tenuPar('sigmar', 'garde', { camp: 'neutre', pos: { x: 5, y: 5 }, shipRole: 'artilleur', skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
         banc.setState({ facing: { ship: 'N' }, battle: { ...g().battle!, order: ['ship', 'nain', 'pj'], baseOrder: ['ship', 'nain', 'pj'], turn: 0 } });
         deDeCombat(95);
       });
@@ -1149,7 +1149,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([pendant, g().battle!.round, vif().infractionsConsenties ?? []]).toEqual([1, 2, []]);
     });
 
-    describe('l’Action de plus, et la Focalisation que les Actions du tour rompent (VDM 02 l.139 ; ADE II 04 l.238)', () => {
+    describe('l’Action de plus, et la Focalisation que les Actions du tour rompent (VDM 10 l.139 ; ADE II 21 l.236)', () => {
       const lame = { uid: 'epee', label: 'Épée', kind: 'melee', subType: 'base', hands: 1, enc: 1, damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'de-sel-et-de-saumure' }] };
       const batterie = { ...ARC, uid: 'batterie', chambered: 3, qualities: [{ id: 'salve', value: 9 }] } as never as Weapon;
       const offerte = () => actionDePlusOfferte(vif(), g().battle!, g().catalogue);
@@ -1197,7 +1197,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
           expect([ouverture, prise, offerte()]).toEqual([[true, true], [false, false], false]);
         });
 
-        it('un tir à Salve ne rend pas l’Action perdue (AA 10 l.262)', () => {
+        it('un tir à Salve ne rend pas l’Action perdue (AA 79 l.36)', () => {
           applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), batterie, { ...TOUCHE, hit: false } as AttackResult, { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
           expect(g().battle!.acted).toBe(true);
         });
@@ -1238,7 +1238,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
       const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
       const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
-      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { camp: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
       for (const c of [h, n]) recomputeLoadout(c, CAT);
       engage(h, n);
       bataille(h, n, loin());
@@ -1249,7 +1249,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
     it.each(CAS)('le balayage d’une gratuite : %o', ({ ia, protege, de }) => {
       const n = cible(ia, protege);
-      const touche = combattant({ id: 'touche', kind: camps(ia).autre, pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      const touche = combattant({ id: 'touche', camp: camps(ia).autre, pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
       champ(ia, de, {}, n, touche);
       for (const c of ['nain', 'touche']) engage(vif(), vif(c));
       aSonTour();
@@ -1266,7 +1266,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {
-    const [h, n] = [tenuPar('sigmar', 'garde', { kind: 'ennemi', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
+    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
     engage(h, n);
     bataille(h, n);
     glacis();
@@ -1277,7 +1277,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   describe('le geste du joueur, averti avant tout dé et tout coût (LDB 40 l.25-31)', () => {
-    const autre = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
+    const autre = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', camp: 'ennemis', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
     const lames = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id });
     /** Ce que le geste coûte ou fait. */
     const etat = () => {
@@ -1305,7 +1305,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
           bataille(h, loin());
         } },
       { nom: 'le Sort de zone autour du lanceur (LDB 47 l.28)', geste: () => g().incanterLeSort('h', POUSSEE), fait: () => vif('nain').conditions.length > 0, poser: autourDe(POUSSEE) },
-      { nom: 'l’Action de la monture que dirige le cavalier (AA 09 l.27)', geste: () => g().dirigerLaMonture('nain'), fait: () => vif('nain').wounds.current < 90,
+      { nom: 'l’Action de la monture que dirige le cavalier (AA 67 l.13)', geste: () => g().dirigerLaMonture('nain'), fait: () => vif('nain').wounds.current < 90,
         poser: (tenu: Tenu) => enSelle(tenuPar('sigmar', tenu, { mountId: 'monture' })) },
     ];
     /** `h` connaît `sort`, une protégée dans la zone ancrée sur lui. */
@@ -1317,7 +1317,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     }
     /** Le cavalier `c` et sa monture de guerre Nerveuse, au contact d'une protégée et d'un autre. */
     function enSelle(c: Combatant, ...presents: Combatant[]): void {
-      const monture = combattant({ id: 'monture', kind: c.kind, pos: { ...c.pos! }, riderId: 'h', characteristics: { ...CARS, 'capacite-de-combat': 90 }, traits: [{ id: 'dresse-guerre' }, { id: 'nerveux' }] as never });
+      const monture = combattant({ id: 'monture', camp: c.camp, pos: { ...c.pos! }, riderId: 'h', characteristics: { ...CARS, 'capacite-de-combat': 90 }, traits: [{ id: 'dresse-guerre' }, { id: 'nerveux' }] as never });
       bataille(c, monture, ...(presents.length ? presents : [cible(false, true)]), loin());
     }
     /** Mène à son terme ce que la porte a laissé partir ; rend les portes rouvertes. */
@@ -1347,7 +1347,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([finir(), fait(), vif().sinPoints ?? 0, reste()]).toEqual([['protection'], true, 0, VIDE]);
     });
 
-    it.each<[Tenu, number, number, number]>([['pretre', 5, 2, 0], ['garde', 5, 0, 1]])('le balayage de la monture dirigée est l’acte du cavalier : jugé et payé une fois par victime (AA 09 l.27 ; LDB 85 l.362) ; %s', (tenu, de, peche, tests) => {
+    it.each<[Tenu, number, number, number]>([['pretre', 5, 2, 0], ['garde', 5, 0, 1]])('le balayage de la monture dirigée est l’acte du cavalier : jugé et payé une fois par victime (AA 67 l.13 ; LDB 85 l.362) ; %s', (tenu, de, peche, tests) => {
       enSelle(tenuPar('sigmar', tenu, { mountId: 'monture' }), autre({ pos: { x: 3, y: 2 }, wounds: blessuresDeBase(1) }), cible(false, true, { pos: { x: 3, y: 3 } }));
       vif('monture').size = 'grande';
       deDeCombat(20);
@@ -1359,17 +1359,17 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       expect([portes, vif('nain').wounds.current < 90, vif().sinPoints ?? 0]).toEqual([tests ? ['protection'] : ['infraction'], true, peche]);
     });
 
-    it.each([[true, 'autre'], [false, undefined]])('la machine ne fait pas attaquer une protégée par la monture de son prêtre (AA 09 l.30) ; un autre au contact : %s', (avec, vise) => {
-      enSelle(tenuPar('sigmar', 'pretre', { kind: 'ennemi', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
-        cible(true, true), ...(avec ? [autre({ kind: 'heros' })] : []));
+    it.each([[true, 'autre'], [false, undefined]])('la machine ne fait pas attaquer une protégée par la monture de son prêtre (AA 67 l.15) ; un autre au contact : %s', (avec, vise) => {
+      enSelle(tenuPar('sigmar', 'pretre', { camp: 'ennemis', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
+        cible(true, true), ...(avec ? [autre({ camp: 'groupe' })] : []));
       deDeCombat(20);
       drainerLesGratuites(banc.getState, vif());
       expect([defenseEnCours(g())?.defenderId ?? (vif('autre')?.wounds.current < 90 ? 'autre' : undefined), vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([vise, 90, 0]);
     });
 
-    it('la machine ne balaie pas non plus une protégée de la monture dirigée (AA 09 l.27 ; LDB 85 l.362)', () => {
-      enSelle(tenuPar('sigmar', 'pretre', { kind: 'ennemi', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
-        autre({ kind: 'heros', pos: { x: 3, y: 2 }, wounds: blessuresDeBase(1), conditions: [{ id: 'surpris', value: 1 }] as never }), cible(true, true, { pos: { x: 3, y: 3 }, conditions: [{ id: 'surpris', value: 1 }] as never }));
+    it('la machine ne balaie pas non plus une protégée de la monture dirigée (AA 67 l.13 ; LDB 85 l.362)', () => {
+      enSelle(tenuPar('sigmar', 'pretre', { camp: 'ennemis', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
+        autre({ camp: 'groupe', pos: { x: 3, y: 2 }, wounds: blessuresDeBase(1), conditions: [{ id: 'surpris', value: 1 }] as never }), cible(true, true, { pos: { x: 3, y: 3 }, conditions: [{ id: 'surpris', value: 1 }] as never }));
       vif('monture').size = 'grande';
       deDeCombat(20);
       drainerLesGratuites(banc.getState, vif());
@@ -1392,7 +1392,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         { nom: 'la zone agrandie après le jet (LDB 47 l.28-31)', poser: jete(POUSSEE, [cible(false, true, { pos: { x: 15, y: 12 } })], () => g().jetRegler('cascade', 'surincantationZone', 1, idDeLIncantation(g()))), rejouer: () => g().jetValider('cascade'), sortir: () => {} },
         { nom: 'la zone posée sur un point (LDB 47 l.15)', poser: jete('comete-de-cassandora', [cible(false, true, { pos: { x: 16, y: 12 } })], undefined, () => castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 })),
           rejouer: () => castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 }), sortir: () => castCommitZone(banc.getState, banc.setState, { x: 12, y: 20 }) },
-        { nom: 'l’effet au choix qui la frappe (VDM 09 l.310)', poser: () => {
+        { nom: 'l’effet au choix qui la frappe (VDM 57 l.74)', poser: () => {
           banc = ouvrirLeBanc({ catalogue: aOptions([AIDER, SONNER]) });
           bataille(tenuPar('sigmar', 'pretre', mage('sort-a-options')), cible(false, true, { pos: { x: 15, y: 12 } }), loin());
           deDeCombat(20);
@@ -1452,7 +1452,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
       it.each([[95, 0], [5, 1]])('la zone que la machine lance sous la garde : la Conscience au dé %i, un Test, et son tour s’achève', (de, tombe) => {
         banc = ouvrirLeBanc({ catalogue: FACILE });
-        bataille(tenuPar('sigmar', 'garde', { ...mage(POUSSEE), kind: 'ennemi' }), cible(true, true, { pos: { x: 13, y: 12 } }));
+        bataille(tenuPar('sigmar', 'garde', { ...mage(POUSSEE), camp: 'ennemis' }), cible(true, true, { pos: { x: 13, y: 12 } }));
         glacis();
         deDeCombat(de);
         armerLaSuite(banc.getState, banc.setState, vif(), { kind: 'zone', spellId: POUSSEE, centre: { x: 12, y: 12 } }, 0);
@@ -1463,7 +1463,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
     it('la Conscience ratée de la machine, qui ne lui coûte pas l’Action, passe son tour au lieu de le rouvrir (CRB 066 l.77)', () => {
       banc = ouvrirLeBanc({ catalogue: catalogueFacile5e() });
-      const h = { ...tenuPar('sigmar', 'garde', mage(POUSSEE)), kind: 'ennemi' } as Combatant;
+      const h = { ...tenuPar('sigmar', 'garde', mage(POUSSEE)), camp: 'ennemis' } as Combatant;
       const effet = h.activeEffects![0] as { gardeDesCommandements: { flow: object } };
       effet.gardeDesCommandements.flow = { ...effet.gardeDesCommandements.flow, echec: { kind: 'sequence', etapes: [] } };
       bataille(h, cible(true, true, { pos: { x: 13, y: 12 } }));
@@ -1546,7 +1546,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         expect(sorti()).toEqual(SANS_EFFET);
       });
 
-      it.each([[false], [true]])('un laïc aussi, le jet figé par un Contre-sort : %s (LDB 46 l.156)', (fige) => {
+      it.each([[false], [true]])('un laïc aussi, le jet figé par un Contre-sort : %s (LDB 46 l.159)', (fige) => {
         enPose(false);
         if (fige) reglerLIncantation(banc.setState, { counterspellRouted: true });
         banc.jouerLaCase('renoncement-zone');
@@ -1568,7 +1568,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         expect([!!incantationEnCours(g()), g().refus?.raison.motif, g().battle!.acted]).toEqual([true, 'castCancelLocked', false]);
       });
 
-      describe('l’issue du Test du sort se joue une fois, par quelque chemin qu’il se close (MSRC 16 l.146)', () => {
+      describe('l’issue du Test du sort se joue une fois, par quelque chemin qu’il se close (MSRC 56 l.9)', () => {
         /** Les lanceurs dont l'issue du Test d'incantation s'est jouée (`issueDuTest`), dans l'ordre. */
         let closes: string[] = [];
         /** `h`, tenu par `tenu`, a jeté et réussi `sort` sur `vise` ; `ensuite` règle la fenêtre. */
@@ -1648,7 +1648,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         .toEqual([portes, frappes, choix === 'persister', choix === 'renoncer', choix === 'persister' ? 2 : 0, VIDE]);
     });
 
-    it.each<[Tenu]>([['pretre'], ['garde']])('la poussée qui le heurte contre une protégée n’est pas son geste : ni porte ni Péché (VDM 02 l.84) ; %s', (tenu) => {
+    it.each<[Tenu]>([['pretre'], ['garde']])('la poussée qui le heurte contre une protégée n’est pas son geste : ni porte ni Péché (VDM 10 l.84) ; %s', (tenu) => {
       bataille(tenuPar('sigmar', tenu, { characteristics: { ...CARS, 'capacite-de-combat': 90 } }), cible(false, true), loin());
       deDeCombat(20);
       crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', metres: 4, direction: 'E', impact: { attaque: true } } as never, 4, vif(), {} as never);
@@ -1676,7 +1676,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const VENTS = 'que-soufflent-les-quatre-vents';
     const aTerre = () => ['nain', 'autre'].filter((id) => vif(id).conditions.some((c) => c.id === 'a-terre'));
 
-    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 07 l.465) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
+    it.each<[Tenu, number, string[], number, number]>([['pretre', 5, ['nain', 'autre'], 2, 0], ['garde', 5, ['nain', 'autre'], 0, 1], ['garde', 95, ['autre'], 0, 1]])('le groupe que désigne un Sort à options se juge à sa désignation, non au lancer (VDM 45 l.230) ; %s, Conscience à %i', (tenu, de, frappes, peche, tests) => {
       banc = ouvrirLeBanc({ catalogue: FACILE });
       const autour = cible(false, true, { id: 'contre', pos: { x: 13, y: 12 } });
       bataille(tenuPar('sigmar', tenu, mage(VENTS)), cible(false, true, { pos: { x: 12, y: 9 } }), autre({ pos: { x: 9, y: 12 } }), autour);
@@ -1695,8 +1695,8 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       if (tenu === 'pretre') expect(vif().infractionsConsenties ?? []).toEqual([]);
     });
 
-    it('le groupe d’une protégée n’est pas à la machine (VDM 07 l.465)', () => {
-      bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), kind: 'ennemi' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ kind: 'heros', pos: { x: 9, y: 12 } }));
+    it('le groupe d’une protégée n’est pas à la machine (VDM 45 l.230)', () => {
+      bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), camp: 'ennemis' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ camp: 'groupe', pos: { x: 9, y: 12 } }));
       deDeCombat(20);
       applyCast(banc.getState, banc.setState, PASSE, vif(), [], { ...entreeDe('spells', VENTS, CAT)!, effects: choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.sous(choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.noeud.options.find((o) => o.id === 'groupes')!.flow) } as never, { cast: true, dispelled: false, roll: 13, target: 90, sl: 9, niRequired: 9 } as never, false);
       expect([aTerre(), vif().sinPoints ?? 0]).toEqual([['autre'], 0]);
@@ -1719,7 +1719,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     const [SONNER, RALENTIR, AIDER] = [{ id: 'sonner', label: 'Sonner', flow: op({ op: 'condition', id: { id: 'sonne' } }) }, { id: 'aveugler', label: 'Aveugler', flow: op({ op: 'condition', id: { id: 'aveugle' } }) }, { id: 'aider', label: 'Aider', flow: op({ op: 'gainAdvantage', amount: 1 }) }];
     /** Le livre du seul Sort `sort-a-options`, à l'effet au choix parmi `options`. */
     const aOptions = (options: readonly object[]) => catalogueAvec({ 'spells.json': [{ ...entreeDe('spells', 'chut', CAT)!, id: 'sort-a-options', label: 'Sort', cn: 2, range: { kind: 'distance', value: 30, unite: 'm' }, effects: { kind: 'choix', invite: 'Quel effet ?', options } }] } as never, { regles: SANS_DEROUTE });
-    it.each([['toutes réprouvées : au lancer', [SONNER, RALENTIR], 'sonner', [1, 0], 2], ['une permise : au choix de l’autre', [AIDER, SONNER], 'sonner', [0, 1], 2], ['la permise retenue : jamais', [SONNER, AIDER], 'aider', [0, 0], 0]] as const)('le Sort à effet au choix, ses options %s (VDM 09 l.310)', (_nom, options, option, portes, peche) => {
+    it.each([['toutes réprouvées : au lancer', [SONNER, RALENTIR], 'sonner', [1, 0], 2], ['une permise : au choix de l’autre', [AIDER, SONNER], 'sonner', [0, 1], 2], ['la permise retenue : jamais', [SONNER, AIDER], 'aider', [0, 0], 0]] as const)('le Sort à effet au choix, ses options %s (VDM 57 l.74)', (_nom, options, option, portes, peche) => {
       banc = ouvrirLeBanc({ catalogue: aOptions(options) });
       bataille(tenuPar('sigmar', 'pretre', mage('sort-a-options')), cible(false, true, { pos: { x: 15, y: 12 } }), loin());
       deDeCombat(20);
@@ -1746,10 +1746,10 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       /** La Comète de `h` posée en (16,12), `presents` sur le champ, menée au choix de son point, ou au bout sous la machine ; `entre` gagne le point visé avant sa chute. */
       function auPoint(h: Combatant, presents: Combatant[], entre?: string): CascadeStep | undefined {
         banc = ouvrirLeBanc({ catalogue: FACILE });
-        bataille(h, ...presents, combattant({ ...loin(), kind: h.kind === 'heros' ? 'ennemi' : 'heros' }));
+        bataille(h, ...presents, combattant({ ...loin(), camp: h.camp === 'groupe' ? 'ennemis' : 'groupe' }));
         glacis();
         deDeCombat(20);
-        if (h.kind === 'heros') {
+        if (h.camp === 'groupe') {
           incanter(COMETE);
           castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 });
           mener({ infraction: 'persister' });
@@ -1797,13 +1797,13 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       });
 
       it.each([[true, ['autre']], [false, []]])('la machine le porte à un point permis, sinon ne le guide pas ; un autre à portée : %s', (reste, frappes) => {
-        auPoint(tenuPar('sigmar', 'pretre', { ...mage(COMETE), kind: 'ennemi' }), [proche('nain', { kind: 'heros' }), ...(reste ? [autre({ kind: 'heros', pos: { x: 16, y: 10 } })] : [])]);
+        auPoint(tenuPar('sigmar', 'pretre', { ...mage(COMETE), camp: 'ennemis' }), [proche('nain', { camp: 'groupe' }), ...(reste ? [autre({ camp: 'groupe', pos: { x: 16, y: 10 } })] : [])]);
         mener({});
         expect([['nain', 'autre'].filter((id) => g().battle!.combatants.some((c) => c.id === id) && touche(id)), vif().sinPoints ?? 0, g().battle!.zones]).toEqual([frappes, 0, []]);
       });
     });
 
-    describe('le vortex, à son départ (VDM 02 l.78)', () => {
+    describe('le vortex, à son départ (VDM 10 l.78)', () => {
       const CENDRE = 'cendre-et-poussiere';
       const aLEst = (ia = false) => cible(ia, true, { pos: { x: 15, y: 12 } });
       const vortex = () => g().battle!.zones!.filter((z) => z.vortex).length;
@@ -1832,7 +1832,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
 
       it('la machine ne le lance pas sur une protégée', () => {
         banc = ouvrirLeBanc({ catalogue: FACILE });
-        bataille(tenuPar('sigmar', 'pretre', { ...mage(CENDRE), kind: 'ennemi' }), aLEst(true));
+        bataille(tenuPar('sigmar', 'pretre', { ...mage(CENDRE), camp: 'ennemis' }), aLEst(true));
         deDeCombat(20);
         applyCast(banc.getState, banc.setState, PASSE, vif(), [], entreeDe('spells', CENDRE, FACILE)!, { cast: true, roll: 13, target: 90, sl: 9, niRequired: 2 } as never, false);
         mener({});

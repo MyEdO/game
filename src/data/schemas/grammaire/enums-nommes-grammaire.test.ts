@@ -28,11 +28,11 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     weaponGroupsMelee: 'Groupes d’arme (mêlée)', weaponGroupsRanged: 'Groupes d’arme (distance)',
     winds: 'Vents de magie', cultBlessings: 'Bénédictions (dieux)',
     cultMiracles: 'Miracles (dieux)', cultChaos: 'Magie du Chaos (dieux)', seaShanties: 'Chansons de marin', careers: 'Carrières',
-    ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
+    ciblesPsy: 'Cibles psychologiques (Groupes, personnes)', vices: 'Vices',
     diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', terrainsDElection: 'Terrains d’élection', astres: 'Astres (soleil et lunes)', runes: 'Runes naines', runesMajeures: 'Runes naines maîtresses', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', metauxEtGemmes: 'Métaux et gemmes', arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', creaturesVisees: 'Créatures que vise un artefact', creatures: 'Créatures à dépecer', difficulties: 'Difficultés',
+    exposureLevels: 'Degrés d’Exposition', terrainsDElection: 'Terrains d’élection', astres: 'Astres (soleil et lunes)', runes: 'Runes naines', runesMajeures: 'Runes naines maîtresses', groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', metauxEtGemmes: 'Métaux et gemmes', arts: 'Arts (spécialisations de la Compétence)', savoirs: 'Savoirs (spécialisations de la Compétence)', arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', creaturesVisees: 'Créatures que vise un artefact', creatures: 'Créatures à dépecer', difficulties: 'Difficultés',
   }],
   ['trappings.specsSource', specsSourceDObjetSchema, { arcaneDomains: 'Domaines arcaniques', sorts: 'Sorts', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', metiers: 'Métiers', lieuxDeLaCarte: 'Routes et régions de la carte du monde', creaturesVisees: 'Créatures que vise un artefact', creatures: 'Créatures à dépecer', difficulties: 'Difficultés' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {
@@ -53,7 +53,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   }],
   ['Condition relation.is', relationOrCampSchema, {
     soi: 'soi-même', allie: 'allié (même camp)', adversaire: 'adversaire (camp ≠)',
-    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', hostile: 'hostile (ennemi)',
+    groupe: 'du groupe (joueur)', neutre: 'neutre (PNJ)', ennemis: 'des ennemis',
   }],
   ['Condition armeAdverse.is', armeAdverseSchema, {
     corps: 'contact du corps', metal: 'métal', leather: 'cuir', chaos: 'armure du Chaos', peau: 'peau',
@@ -82,6 +82,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onSauvegarde: 'En ignorant un coup par une sauvegarde', onOwnTestFailed: 'En échouant à un Test', onOwnTestPassed: 'En réussissant un Test',
     onObjetUtilise: 'En utilisant l’objet', onSortSubi: 'Quand un Sort le vise',
     onGainDeCorruption: 'En gagnant un Point de Corruption',
+    onCorruptionProvoquee: 'Quand un autre gagne un Point de Corruption de son fait',
     onAgression: 'En s’en prenant à quelqu’un', onAgresse: 'Quand on s’en prend à lui', onPort: 'En portant ou prenant en main un objet',
     onActivite: 'En accomplissant une Activité', onAugmentation: 'En augmentant une Caractéristique',
     onBoisson: 'En buvant de l’alcool', onIssueChoisie: 'Après un Test dont il a décidé l’issue',

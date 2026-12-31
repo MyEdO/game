@@ -29,7 +29,7 @@ export const ASSAILLIR: OrdreDeCampagne = { verbe: 'assaillir' };
  *  reçoit plus d'autre ce tour. MyEdO/game#7467 */
 export const OCCUPER_LE_TOUR: OrdreDeCampagne = { verbe: 'tenir', occupee: true };
 
-/** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
+/** Le tour `numero` (1 par défaut) d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
-export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
-  ({ numero: 1, debut, graine: graineDeLaPartie >>> 0, ordres: {}, trajets: {}, rencontres: [] });
+export const premierTour = (debut: number, graineDeLaPartie: number, numero = 1): TourDeCampagne =>
+  ({ numero, debut, graine: graineDeLaPartie >>> 0, ordres: {}, trajets: {}, rencontres: [] });

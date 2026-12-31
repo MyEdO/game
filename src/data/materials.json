@@ -953,17 +953,6 @@
     }
   },
   {
-    "id": "ardente-de-rhuin",
-    "type": "materials",
-    "label": "Ardente de Rhuin",
-    "domain": "objet",
-    "palette": {
-      "metal": "#ff8a3a",
-      "cuir": "#5a2410",
-      "accent": "#ffce4a"
-    }
-  },
-  {
     "id": "shyish",
     "type": "materials",
     "label": "Shyish",

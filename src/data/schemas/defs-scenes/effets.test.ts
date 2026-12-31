@@ -161,7 +161,7 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
 });
 
 describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seulement avec `hour`)', () => {
-  const parse = (v: unknown) => effectSchema.safeParse(v);
+  const parse = (v: unknown) => parserSousCatalogue(effectSchema, v, catalogueDuProcessus());
 
   it('`phase` seule : VERT', () => {
     expect(parse({ type: 'setTime', phase: 'nuit' }).success).toBe(true);
@@ -183,7 +183,7 @@ describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seule
   });
 
   it('`minute` sans `hour` : ROUGE NOMMÉ (elle n’a de sens qu’avec une heure)', () => {
-    const r = setTimeSchema.safeParse({ type: 'setTime', phase: 'nuit', minute: 30 });
+    const r = parserSousCatalogue(setTimeSchema, { type: 'setTime', phase: 'nuit', minute: 30 }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain('`minute` ne se pose qu\'avec `hour`');
   });

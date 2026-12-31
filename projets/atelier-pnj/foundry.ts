@@ -110,7 +110,7 @@ export function acteurFoundry(ent: SceneEntity, { biographie, notes }: { biograp
   const c = ficheEditee(ent, emptyNarratif(), cat);
   const grille = grilleDuPersonnage(ent);
   if (!c || !grille) return undefined;
-  const f: FicheDuPorteur = ficheDuCombattant(c, () => undefined, cat)!;
+  const f: FicheDuPorteur = ficheDuCombattant(c, () => undefined, cat);
   const items: ObjetFoundry[] = [];
   const poser = (name: string, type: string, system: Systeme): string => {
     const _id = `atelierpnj${String(items.length + 1).padStart(6, '0')}`;
@@ -125,7 +125,7 @@ export function acteurFoundry(ent: SceneEntity, { biographie, notes }: { biograp
     .filter((x) => x.acces === 'base' && !estSpecialisable('skill', x.id, cat) && !tenues.has(x.id))
     .map((x) => ({ id: x.id, spec: undefined, libelle: x.label, caracteristique: x.characteristic as CharKey, augm: 0, valeur: undefined }));
   for (const x of [...competences, ...deBase]) {
-    const total = grille.caracteristiques.find((k) => k.cle === x.caracteristique)!.total;
+    const total = grille.caracteristiques.find((k) => k.cle === x.caracteristique)!.total ?? 0;
     poser(x.libelle, 'skill', {
       description: texteDe({ categorie: 'skills', id: x.id }), advanced: v(entreeDe('skills', x.id, cat)!.acces === 'base' ? 'bsc' : 'adv'), grouped: v(x.spec ? 'isSpec' : 'noSpec'),
       characteristic: v(CARACTERISTIQUES[x.caracteristique]), advances: v(x.augm), modifier: v(x.valeur === undefined ? 0 : x.valeur - total - x.augm),

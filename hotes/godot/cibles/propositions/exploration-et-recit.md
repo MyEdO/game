@@ -64,7 +64,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   `ouvrirLeRepos(hebergementId?)`, `ouvrirLeMedecin(patientId?)` (`src/noyau/actionsDuNoyau.ts`). L'ouverture du
   carnet est un geste d'hôte. Libellés : `fouille.geste`, `usable.ramasser`, `arete.enjamberFenetre`,
   `ecran.offre.soins` (`src/i18n/messages/fr/`).
-- RAW : LDB 12 l.200 ; LDB 15 l.55 ; LDB 18 l.296-298.
+- RAW : LDB 12 l.200 ; LDB 15 l.55 ; LDB 18 l.294-296.
 - À valider : les gestes du groupe en pastilles empilées, absentes quand la situation les ferme ; le ramassage par
   le héros qui mène ; l'arête franchissable dite sur la scène, pas dans une liste.
 - À valider (#4585) : le poste d'une chose signalée a 148 px de large au moins et une tête de la hauteur d'un
@@ -122,7 +122,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
   tant qu'un héros vivant n'est pas désigné.
 - Verbe : `fenetreChoisir('designationHeros','heros', id)` (`src/noyau/campagne.ts:57-73`). Libellés
   `fenetre.designationHeros`, `verbe.designationHeros.heros` (`src/i18n/messages/fr/`).
-- RAW : EDO 02 l.89-91.
+- RAW : EDO 16 l.15-17.
 - À valider : carte puis plaque, quand le verbe désigne d'un seul geste ; le bandeau à cartes repris du combat.
 
 ## document-relu (2026-11-17, #4411)
@@ -137,7 +137,7 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 - Le carnet d'enquête, au gabarit de gestion posé sur la salle : rail « Affaires » (« Épinglés », « Un héritage à
   Bögenhafen »), boîte « Documents remis », et la page de l'affaire : l'indice « L'héritage », ses étiquettes
   « Indice » et « Nouveau », « Épingler », la dernière lecture (« L'affidavit ») et les lectures précédentes
-  (« L'héritage », manuscrite : l'italique Markdown du paquet), prose verbatim du paquet (EDO 02, Documents 3 et 4) ;
+  (« L'héritage », manuscrite : l'italique Markdown du paquet), prose verbatim du paquet (EDO 16, Documents 3 et 4) ;
   croix de sortie.
 - Monté par le gabarit `carnet` du kit (`hotes/kit/carnet.ts`) sur les zones `carnet.*` de l'hôte (`zonesDuCarnet`,
   `src/hote/ecran/carnet.ts`) : le compte « Épinglés » et celui de chaque affaire se dérivent des indices, l'affaire ouverte

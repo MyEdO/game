@@ -7,7 +7,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyMiscast } from './combat/contrecoupDuSort';
-import { instantaneAvantLeCoup, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { applyBladeTrap } from './combat/piege';
 import { startDisengage } from './rompreLeContact';
 import { displayStep, tableStep } from './rollSeam';
@@ -76,8 +77,8 @@ function combat(nb: number, seed = 7, invites: number[] = []) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.filter((c) => c.kind === 'heros');
-  const E = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.filter((c) => c.camp === 'groupe');
+  const E = b.combatants.filter((c) => c.camp === 'ennemis');
   // Les ids de héros sont ENGENDRÉS : la table de possession se compose après coup, sinon elle
   // désigne des combattants qui n'existent pas et le mode coop ne mesure plus rien.
   const ownership: Record<string, number> = {};
@@ -147,7 +148,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     expect(st.piegeLame!.defenderId).toBe(defenseur.id);
     expect(st.piegeLame!.attackerId).toBe(attaquant.id);
     expect(st.piegeLame!.parryWeaponUid).toBe('parade-1');
-    expect(st.piegeLame!.defSL, 'le DR de la défense entre dans le Test opposé (LDB 62 l.280)').toBe(2);
+    expect(st.piegeLame!.defSL, 'le DR de la défense entre dans le Test opposé (LDB 62 l.278)').toBe(2);
     expect(st.outcome!.length, 'ce que chaque voie coûte est écrit sous les options').toBeGreaterThan(0);
     expect(modalOwnerOf(banc.getState()), 'COOP : le piégeur tranche SA parade').toBe(defenseur.id);
     expect(ownsLocal(banc.getState(), defenseur.id), 'chez l’hôte, la décision n’est pas à lui').toBe(false);

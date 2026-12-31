@@ -33,9 +33,9 @@ function terrain() {
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
-  const W = b.combatants.find((c) => c.kind === 'heros' && c.label === 'W')!;
-  const A = b.combatants.find((c) => c.kind === 'heros' && c.label === 'A')!;
-  const [E, F, ...reste] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const W = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'W')!;
+  const A = b.combatants.find((c) => c.camp === 'groupe' && c.label === 'A')!;
+  const [E, F, ...reste] = b.combatants.filter((c) => c.camp === 'ennemis');
   reste.forEach((e) => (e.dead = true));
   const caseM = sceneMetresPerTile(banc.getState().scene);
   const cases = (m: number) => Math.floor(m / caseM);
@@ -56,7 +56,7 @@ const lignesDeTirSur = (cible: string, tireur: string) => () => {
   return attackModifiers(t, lire(cible), t.weapons[0]!, { kind: 'distance' }).mods.filter((l) => l.label === 'Voile de mouches');
 };
 
-/** Fins de Round réelles jusqu'à l'échéance de la durée « + » (LDB 47 l.311) : le sort de `W` attend son offre. */
+/** Fins de Round réelles jusqu'à l'échéance de la durée « + » (LDB 47 l.309) : le sort de `W` attend son offre. */
 function jusquAuGel(W: string) {
   for (let round = 0; round < 4 && !banc.getState().pendingCascade; round++) {
     const b = banc.getState().battle!;

@@ -131,8 +131,8 @@ describe('Momentum au cœur 5e, au combat', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(SANS_DEROUTE) });
     ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
     for (const m of ennemis.slice(n)) m.dead = true;
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     return { H, E: ennemis.slice(0, n) };
@@ -183,7 +183,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     expect(E.map(lu)).toEqual([1, 1]);
     expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, en Momentum').toEqual([
       esquive(H, E[0], false),
-      ...E.map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'hostile', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
+      ...E.map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'ennemis', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
     ]);
   });
 
@@ -195,7 +195,7 @@ describe('Momentum au cœur 5e, au combat', () => {
     esquiver(banc.getState, banc.setState, 'gagne');
     expect([lu(H), lu(E[0])]).toEqual([0, 0]);
     expect(banc.getState().battle!.log.slice(n, n + 2).map((l) => l.entree), 'la perte de l’adversaire, puis la réussite, sans gain').toEqual([
-      { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'hostile', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },
+      { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'ennemis', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },
       esquive(H, E[0], true),
     ]);
   });
@@ -219,7 +219,7 @@ describe('Momentum au cœur 5e, au combat', () => {
   });
 });
 
-describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () => {
+describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 65 l.9)', () => {
   /** Le Momentum du héros, à 1 avant la manche, après une manche perdue jouée avec l'option `option` : chaque option
    *  tranchée, chaque jet de la bande lancé, le camp adverse à 05 et le sien à 95. */
   function apresUneManchePerdue(option: number): number {
@@ -227,7 +227,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
     seedBattleRng(7);
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1) as Combatant[];
     banc.setState({ battle: null, party, journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    banc.getState().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' });
+    banc.getState().jouerALaTaverne(party[0].id, { gameId: 'middenball', opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'humain' });
     poserLElan(banc.getState().party[0], 1);
     const etape = () => banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor];
     while (etape().kind === 'taverneOption') avanceEtapeCascade(banc.getState, undefined, () => String(option));
@@ -257,8 +257,8 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
     const b = ouvrirLeBanc({ catalogue: cat });
     ouvrirLeCombat(b, testScene(), [heroDuDuel()], 'enc-mutants');
     const { combatants } = b.getState().battle!;
-    const H = combatants.find((c) => c.kind === 'heros')!;
-    const E = combatants.find((c) => c.kind === 'ennemi')!;
+    const H = combatants.find((c) => c.camp === 'groupe')!;
+    const E = combatants.find((c) => c.camp === 'ennemis')!;
     if (elanDeLAttaquant) {
       H.talents = [...(H.talents ?? []), { talentId: VOL_D_AVANTAGE, times: 1 }];
       poserLElan(E, elanDeLAttaquant);

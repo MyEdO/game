@@ -1,6 +1,6 @@
 /**
  * Le Test de rechargement vise la Recharge de l'arme fusionnée avec la munition qu'on charge (`weaponWithAmmo`) : une
- * arme de banc à Recharge 2, chargée d'une munition qui majore la Recharge de 2, vise 4 DR. LDB 62 l.335 ; AA 08 l.497 ;
+ * arme de banc à Recharge 2, chargée d'une munition qui majore la Recharge de 2, vise 4 DR. LDB 62 l.333 ; AA 62 l.65 ;
  * #4417
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
@@ -54,9 +54,9 @@ function tireur() {
   const arme = itemFromTrappingById(ARME, idsDeTest)!;
   const balle = itemFromTrappingById(BALLE, idsDeTest)!;
   const crochet = itemFromTrappingById(CROCHET, idsDeTest)!;
-  const H = combattantDeTest({ id: 'heros-1', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, items: [arme, balle, crochet], loadouts: [{ id: 'm', main: arme.uid }] as never, activeLoadoutId: 'm' });
+  const H = combattantDeTest({ id: 'heros-1', label: 'Tireur', camp: 'groupe', pos: { x: 0, y: 0 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }], items: [arme, balle, crochet], loadouts: [{ id: 'm', main: arme.uid }] as never, activeLoadoutId: 'm' });
   recomputeLoadout(H);
-  const E = combattantDeTest({ id: 'ennemi-1', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 } });
+  const E = combattantDeTest({ id: 'ennemi-1', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 0 } });
   const battle = {
     combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -67,7 +67,7 @@ function tireur() {
 
 describe('Test de rechargement : Recharge de l’arme fusionnée avec la munition chargée (#4417)', () => {
   it.each([
-    ['crochet', 4], // AA 08 l.497
+    ['crochet', 4], // AA 62 l.65
     ['balle', 2],
   ] as const)('arme de banc + %s : le Test vise %d DR', (munition, attendu) => {
     const uids = tireur();
@@ -77,7 +77,7 @@ describe('Test de rechargement : Recharge de l’arme fusionnée avec la munitio
   });
 });
 
-describe('Recharge sans munition : rien à encocher (LDB 62 l.99, l.335 ; #5042)', () => {
+describe('Recharge sans munition : rien à encocher (LDB 62 l.99, l.333 ; #5042)', () => {
   const viderLeCarquois = () => {
     const uids = tireur();
     const H = banc.getState().battle!.combatants[0];

@@ -9,12 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { compagnieParId } from './compagnies';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { nommerLesRetraits } from './persistance/elagage';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs/formules';
-import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { t } from '../i18n';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
 import type { RuleValue } from '../engine/policy';
@@ -34,7 +32,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
   'reglesOptionnelles.json': [
-    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false },
   ],
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Carrières humaines', source: SOURCE,
@@ -77,6 +75,11 @@ const budgetRefuse = (px: number, or: number, argent: number, cuivre: number): R
 describe('la frontière du profil de compagnie', () => {
   it('admet un profil dont recrues, période et récompense tiennent', () => {
     expect(refusDuProfil(PROFIL, CATALOGUE, null)).toBeNull();
+    const aNiveaux = catalogueDeTest({ ...livreDe(CATALOGUE), 'careerLevels.json': [{
+      id: 'chasseur-2', type: 'careerLevels', label: 'Chasseur', source: SOURCE, carriere: { id: 'chasseur' }, niveau: 2,
+      skills: [], talents: [], characteristics: [], statut: { tier: 'argent', standing: 1 }, trappings: [],
+    }] });
+    expect(refusDuProfil({ ...PROFIL, recrues: [{ carriere: 'chasseur', niveau: 2 }] }, aNiveaux, null), 'au niveau où elle entre').toBeNull();
   });
 
   it.each([
@@ -85,6 +88,7 @@ describe('la frontière du profil de compagnie', () => {
     ['carrière hors de la colonne privée', avec({ carriere: 'alchimiste', plan: undefined }), { motif: 'especeSansCarriere', espece: { id: 'humains-reiklander' }, carriere: { id: 'alchimiste' } }],
     ['plan inconnu', avec({ plan: 'chamane' }), { motif: 'planInconnu' }],
     ['plan d’une autre carrière', avec({ plan: 'alchimiste' }), { motif: 'planHorsCarriere', plan: { id: 'alchimiste' }, carriere: { id: 'chasseur' } }],
+    ['niveau absent de sa carrière', { ...PROFIL, recrues: [{ carriere: 'chasseur', niveau: 9 }] }, { motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }],
     ['PX négatifs', avec({ budget: { px: -1, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(-1, 0, 0, 0)],
     ['argent négatif', avec({ budget: { px: 0, argent: { gold: 0, silver: 0, brass: -1 } } }), budgetRefuse(0, 0, 0, -1)],
     ['PX fractionnaires', avec({ budget: { px: 300.5, argent: { gold: 0, silver: 0, brass: 0 } } }), budgetRefuse(300.5, 0, 0, 0)],
@@ -234,13 +238,13 @@ describe('le pilotage d’une compagnie', () => {
     const lire = (profils: JeuOuvert['profilsDeCompagnie']) => {
       const { partie, retraits } = rouvrirLaSauvegarde(lue, jeu(profils), () => {});
       try {
-        return [compagnieParId(partie.etat(), bande.id), retraits && nommerLesRetraits(retraits)];
+        return [compagnieParId(partie.etat(), bande.id), retraits];
       } finally {
         partie.fermer();
       }
     };
     expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
-    expect(lire({})).toEqual([bande, t('elagage.profils', { ids: 'pillards' })]);
+    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'], journal: [] }]);
   });
 });
 
@@ -256,7 +260,7 @@ describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7,
     }],
     'reglesOptionnelles.json': [
       ...LIVRE_DE_SCENE['reglesOptionnelles.json'],
-      { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
+      { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
     ],
   });
   /** Le profil d'une seule recrue engagée par la fiche `fiche`. */

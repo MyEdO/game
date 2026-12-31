@@ -41,17 +41,17 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * du moment ou je dois faire un jet, il doit apparaitre. Y'a pas de "classe spéciale" si je suis a
  * l'initiative, que je le subit, face a un adversaire ou face a ... une maladie ».
  *
- * Le Test que la rangée exige (MSRC 07 l.78 « Toute personne présente sur le pont doit faire un Test
- * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 13 l.761) naît comme UNE
+ * Le Test que la rangée exige (MSRC 29 l.35 « Toute personne présente sur le pont doit faire un Test
+ * d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré* » ; MDG 70 l.109) naît comme UNE
  * BANDE — une fenêtre, une rangée par siège — et c'est le socle qui décide de la surface, jamais
  * `applyCrewHit` avec le RNG du combat.
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-/** Un canon du catalogue à tribord, servi par `servant`. MDG 13 l.761 */
+/** Un canon du catalogue à tribord, servi par `servant`. MDG 70 l.109 */
 const canonServi = (servant: string): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, 'p1'), side: 'tribord', crewIds: [servant] });
-/** Équipements, puis « Canon détaché ». MDG 13 l.579, l.761 */
+/** Équipements, puis « Canon détaché ». MDG 68 l.17, MDG 70 l.109 */
 const CANON_DETACHE = { localisation: 70, critique: 3 };
 
 const seaMap: WorldMap = {
@@ -64,7 +64,7 @@ const seaMap: WorldMap = {
 };
 
 /** Trois PJ à bord, tenus par le siège local (cadence manuelle) — la condition de surfaçage — et
- *  ÉPINGLÉS sur le PONT : `greement-fluvial` vise la station (MSRC 07 l.78), pas « tout le monde ». */
+ *  ÉPINGLÉS sur le PONT : `greement-fluvial` vise la station (MSRC 29 l.35), pas « tout le monde ». */
 function equipage(): Combatant[] {
   return tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, station: 'pont' }));
 }
@@ -96,7 +96,7 @@ function fleuve(party: Combatant[]): void {
 const bandeDe = (steps: readonly CascadeStep[]): CascadeStep | undefined =>
   steps.find((s) => s.kind === 'testDeclencheEnBande');
 
-/** Joue l'applier RÉEL du gréement en péril (note 5, l.41) sur un Test RATÉ — c'est lui qui déclenche
+/** Joue l'applier RÉEL du gréement en péril (note 5, MSRC 28 l.25) sur un Test RATÉ — c'est lui qui déclenche
  *  le Coup Critique au gréement, donc le coup à l'équipage de la rangée `greement-fluvial`. L'étape
  *  qui le porte est MINTÉE par la porte (`monoStep`), jamais un littéral blanchi par un cast. */
 function greementEnPeril(): readonly CascadeStep[] {
@@ -118,7 +118,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
 
     const bande = bandeDe(greementEnPeril());
     expect(bande, 'aucune bande : le jet d’Initiative de la rangée est resté silencieux').toBeTruthy();
-    expect(bande!.participants!.map((p) => p.id), 'une rangée par personne exposée sur le pont (MSRC 07 l.78)')
+    expect(bande!.participants!.map((p) => p.id), 'une rangée par personne exposée sur le pont (MSRC 29 l.35)')
       .toEqual(party.map((h) => h.id));
     expect(bande!.groupOwner, 'plusieurs sièges concernés : la bande appartient au groupe').toBe(true);
     for (const row of bande!.participants!) {
@@ -152,7 +152,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
 
     const de = (id: string) => get().party.find((h) => h.id === id)!;
     for (const id of [rate.id, rate2.id]) {
-      // MSRC 07 l.78 : « subir +5 Dégâts, et gagner un État *Empêtré* » — les 5 Dégâts sont mitigés
+      // MSRC 29 l.35 : « subir +5 Dégâts, et gagner un État *Empêtré* » — les 5 Dégâts sont mitigés
       // (`ignoreTB:false` en donnée), donc c'est l'État qui marque l'échec sur un porteur à BE ≥ 5.
       expect(stacks(de(id), 'empetre'), `${id} : la branche fail n’a pas joué`).toBe(1);
       expect(de(id).wounds.current, `${id} : les Dégâts ont échappé à la mitigation`).toBeLessThanOrEqual(pvAvant.get(id)!);
@@ -162,7 +162,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
   });
 
   it('(iii) aucune fenêtre FANTÔME : une rangée sans coup à l’équipage n’insère aucune bande', () => {
-    // « Coque » (MSRC 07 l.90) ne touche personne : le bateau prend l'eau, la rangée ne porte pas de
+    // « Coque » (MSRC 29 l.47) ne touche personne : le bateau prend l'eau, la rangée ne porte pas de
     // `crewHit`. La porte ne doit pas ouvrir de fenêtre sur zéro jet.
     const party = equipage();
     fleuve(party);
@@ -178,7 +178,7 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
   it('« Canon détaché » encaissé par une coque en combat → bande poussée dans la cascade, enjeu à SA rangée', () => {
     const party = equipage();
     baseState(party);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, kind: 'heros' };
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('cogue')!)!, camp: 'groupe' };
     coque.crewIds = [party[0].id];
     coque.postes = [canonServi(party[0].id)];
     banc.setState({ battle: { combatants: [coque, ...party], order: [], log: [], over: null } } as never);
@@ -188,10 +188,10 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
     expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
   });
 
-  it('« Gouvernail » d’une barge touchée : le héros affecté à la barre encaisse 5 Dégâts moins son BE, lui seul (MSRC 07 l.86 ; #7595)', () => {
-    const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(20) }));
+  it('« Gouvernail » d’une barge touchée : le héros affecté à la barre encaisse 5 Dégâts moins son BE, lui seul (MSRC 29 l.43 ; #7595)', () => {
+    const [barreur, matelot] = ['barreur', 'matelot'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe', wounds: blessuresDeBase(20) }));
     baseState([barreur, matelot]);
-    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, kind: 'heros', crewIds: [barreur.id, matelot.id] };
+    const coque: Combatant = { ...vehicleCombatant(findVehicleById('barge-fluviale')!)!, camp: 'groupe', crewIds: [barreur.id, matelot.id] };
     banc.setState({ battle: { combatants: [coque, barreur, matelot], order: [], log: [], over: null } } as never);
     get().affecterAuRoleABord(barreur.id, 'timonier');
     const lu = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
@@ -214,7 +214,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bateau-endommage' } } } as never);
   }
 
-  it('« Coque dégradée » (MDG 13 l.728) : une fenêtre s’ouvre pour chacun de ceux du pont', () => {
+  it('« Coque dégradée » (MDG 70 l.77) : une fenêtre s’ouvre pour chacun de ceux du pont', () => {
     seedBattleRng(1);
     setDesFixes(true);
     mer(equipage());
@@ -234,7 +234,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
 describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURNALISÉ pour le reste', () => {
   /** Un marin PNJ : aucun siège ne le tient (il n'est pas du groupe) → voie inline. */
   const marin = (): Combatant => (blessuresSurLeProfil({
-    id: 'marin', name: 'Marin', label: 'Marin', kind: 'pnj',
+    id: 'marin', name: 'Marin', label: 'Marin', camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 31, agilite: 31, dexterite: 31, intelligence: 31, 'force-mentale': 31, sociabilite: 31 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

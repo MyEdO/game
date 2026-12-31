@@ -1,6 +1,6 @@
 /**
  * Le voyage fluvial (#4411) : une journée de descente du Reik, le vent capté, puis le barrage de débris qui l'arrête
- * (`../../voyage.md`, sections `voyage-fluvial*`). Vent : MSRC 7 l.23-39 ; barrage de débris : MSRC 7 l.128 ;
+ * (`../../voyage.md`, sections `voyage-fluvial*`). Vent : MSRC 28 l.7-23 ; barrage de débris : MSRC 31 l.11 ;
  * `src/noyau/riverVoyageFlow.ts` ; cadence : `voyageEnVue` (`src/noyau/voyageEnVue.ts`).
  */
 import { RESERVES } from './compagnie.ts';

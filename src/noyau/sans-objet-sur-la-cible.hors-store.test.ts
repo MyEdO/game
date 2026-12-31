@@ -2,7 +2,7 @@
  * Les ops qui se jugent sur leur seule cible (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre,
  * Compétence de la divinité) sont `opSansObjet` : l'IA ne les valorise pas sur une cible où elles n'ont rien à viser,
  * et un consommable dont l'effet n'aurait rien à changer au buveur est refusé, l'objet gardé (#6720, #4832).
- * LDB 72 l.24 ; LDB 42 l.145 ; LDB 47 l.238
+ * LDB 72 l.24 ; LDB 42 l.145 ; LDB 47 l.236
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc } from './banc.testkit';
@@ -24,7 +24,7 @@ describe('l’IA ne valorise pas une op sans objet sur sa cible (#6720)', () => 
     { op: 'deitySkillMod', mod: -10, pick: 'all', durationHours: 1 },
   ])('$op sur une cible où elle n’a rien à viser vaut 0', (o) => {
     const lanceur = combattantDeTest({ id: 'lanceur' });
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi' });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis' });
     expect(opValue(o, lanceur, cible, { refEnemy: null, horizon: 1, catalogue: catalogueDuBanc() })).toBe(0);
   });
 });
@@ -39,7 +39,7 @@ describe('un consommable sans objet sur le buveur est refusé, l’objet gardé 
     }, cat);
     const narratif = { ...emptyNarratif(), objets: [huile] };
     const objet = { ...itemFromGive({ trappingId: huile.id }, idsDeTest, undefined, objetDuNarratif(narratif, cat)), uid: 'huile-1' };
-    const h = combattantDeTest({ id: 'buveur', label: 'Buveur', kind: 'heros', items: [objet] });
+    const h = combattantDeTest({ id: 'buveur', label: 'Buveur', camp: 'groupe', items: [objet] });
     const banc = ouvrirLeBanc({ etat: { party: [h], campaignNarratif: narratif } });
     const dit = ditParLeGeste(banc, () => banc.getState().utiliserLObjet('huile-1'));
     expect(dit.journal).toEqual([]);

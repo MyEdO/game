@@ -1,7 +1,7 @@
 /**
  * Ce que le groupe apprend d'un objet se dit par un fait `objet` sur l'objet désigné (#6859) : l'identification, la
  * recherche, la Détection d'artefact et l'Évaluation, sur le flux réel, sous un catalogue de fixtures. Un objet révélé
- * n'a qu'une forme, le champ `identified` absent (#4880) ; chaque palier dit les Qualités qu'il laisse tues (#7305). ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41
+ * n'a qu'une forme, le champ `identified` absent (#4880) ; chaque palier dit les Qualités qu'il laisse tues (#7305). ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -85,15 +85,15 @@ const LIVRE = {
   'regles.json': [{ id: 'soutien', type: 'regles', label: 'Soutien (fixture)', desc: '', source, augmentationExigee: 'toujours' }],
   'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-    { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true },
-    { type: 'reglesOptionnelles', id: 'marche-evaluation-delai-jours', label: 'Délai de l’Évaluation (fixture)', ref: 'LDB 59 l.41', group: 'Marché', kind: 'param', default: 1, min: 0, max: 30 }],
+    { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'marche-evaluation-delai-jours', label: 'Délai de l’Évaluation (fixture)', citation: 'LDB 59 l.41', group: 'Marché', kind: 'param', default: 1, min: 0, max: 30 }],
 } satisfies LivreDeTest;
 const CAT = catalogueDeTest(LIVRE);
 
 /** Alma, qui sait Savoir (Magie), Recherche, Évaluation et Intuition à 10 avances, Intelligence et Initiative 40 sauf
  *  surcharge, et porte `items`. */
 const alma = (items: ItemInstance[] = [], intelligence = 40): Combatant => combattantDeTest({
-  id: 'a', label: 'Alma', kind: 'heros', characteristics: { intelligence, initiative: 40 }, items,
+  id: 'a', label: 'Alma', camp: 'groupe', characteristics: { intelligence, initiative: 40 }, items,
   skills: [
     { id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 10 },
     { id: 'recherche', characteristic: 'intelligence', advances: 10 },
@@ -144,7 +144,7 @@ const etat = (banc: Banc, uid = 'art1') => savoir(banc.getState().party.find((h)
 /** Ce que sait le groupe d'un objet, sous les seules clés que `x` change d'un objet révélé. */
 const S = (x: Partial<ReturnType<typeof savoir>> = {}) => ({ identified: undefined, particularitesTues: undefined, magicKnown: undefined, suspectedQualities: undefined, tues: [], ...x });
 
-describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 04 l.43-52)', () => {
+describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE II 21 l.43-52)', () => {
   const TOUTES = [Q0, EVIDENTE, Q1, AURA];
   const joue = (d100: number, qualities = TOUTES, intelligence = 40) => {
     const h = alma([art(qualities)], intelligence);
@@ -178,7 +178,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     rendreInconnu(seconde, undefined, CAT);
     const h = { ...alma([premiere, seconde]), loadouts: [{ id: 'deux-epees', main: premiere.uid, secondaire: seconde.uid }], activeLoadoutId: 'deux-epees' };
     const banc = intermede(h);
-    const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT)!.possessions
+    const tas = () => ficheDuCombattant(banc.getState().party[0], () => undefined, CAT).possessions
       .filter((p) => p.uid === premiere.uid || p.uid === seconde.uid).map((p) => p.nombre);
     expect(tas(), 'témoin : l’épée non identifiée fait son propre tas').toEqual([1, 1]);
     jouerLActivite(banc, IDENTIFICATION, 50, 25, seconde.uid);
@@ -240,7 +240,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     expect([banc.getState().party[0].items![0].label, etat(banc, relique.uid)]).toEqual(['Relique (fixture)', S({ particularitesTues: true, tues: [Q0] })]);
   });
 
-  it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 04 l.41)', () => {
+  it('C9a — sans Savoir (Magie), l’Activité se refuse (ADE II 21 l.41)', () => {
     const h = { ...alma([art([Q0])]), skills: [] };
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
@@ -248,7 +248,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
     expect(banc.getState().refus?.raison).toEqual({ motif: 'noSavoirMagie', qui: nomDe(h) });
   });
 
-  it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 04 l.41)', () => {
+  it('C9b — un Test de Savoir (Magie) Intermédiaire, l’Activité consommée (ADE II 21 l.41)', () => {
     const h = alma([art([Q0])]);
     const banc = intermede(h);
     pratiquer(banc.getState, 'a', IDENTIFICATION, { itemUid: 'art1' });
@@ -260,7 +260,7 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
   });
 });
 
-describe('la recherche sur un artefact, Recherche Complexe (ACE 12 l.29-42)', () => {
+describe('la recherche sur un artefact, Recherche Complexe (ACE 93 l.29-42)', () => {
   it('C10 — DR +4 : identifié, tout est su, magie connue', () => {
     const h = alma([art([Q0, ACTIVATION])]);
     const banc = intermede(h);
@@ -286,7 +286,7 @@ describe('la recherche sur un artefact, Recherche Complexe (ACE 12 l.29-42)', ()
 function marche(itemsDeA: ItemInstance[], itemsDeB: ItemInstance[] = []): { banc: Banc; a: Combatant } {
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: CAT });
   const a = { ...alma(itemsDeA), talents: [{ talentId: 'detection-d-artefact', times: 1 }] };
-  const b = combattantDeTest({ id: 'b', label: 'Bruno', kind: 'heros', items: itemsDeB });
+  const b = combattantDeTest({ id: 'b', label: 'Bruno', camp: 'groupe', items: itemsDeB });
   banc.setState({ party: [a, b], battle: null });
   return { banc, a };
 }
@@ -303,7 +303,7 @@ const deB = (banc: Banc, uid = 'art1') => banc.getState().party.find((h) => h.id
 /** Une ligne de butin hors victoire. */
 const ligneDeButin = (g: Omit<LootGear, 'uid'>): LootGear => ({ uid: 'L0', ...g }) as LootGear;
 
-describe('la Détection d’artefact, Intuition 50 (LDB 10 l.336)', () => {
+describe('la Détection d’artefact, Intuition 50 (LDB 10 l.334)', () => {
   it('C12 — DR +5, trois règles : révélé, magie connue', () => {
     const { banc, a } = marche([], [art([AURA, TRANCHANT, Q0])]);
     expect([evaluer(banc, 'art1', 5, 'detection'), savoir(deB(banc)), deB(banc).detectTriedBy]).toEqual([
@@ -325,7 +325,7 @@ describe('la Détection d’artefact, Intuition 50 (LDB 10 l.336)', () => {
   /** MUTATION : `isMagic` forcé vrai ; ou désignation par l'uid de ligne — rouge. */
   it('C14 — une ligne de butin sans magie : aucune aura, l’objet désigné par sa fiche', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Rareté (fixture)', effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
+    banc.setState({ pendingLoot: { title: fixtureText('Butin (fixture)'), gear: [ligneDeButin({ label: 'Rareté (fixture)', effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
     expect(evaluer(banc, 'L0', 5, 'detection')).toEqual([
       entreeDeFait(a, { genre: 'objet', ...A, objet: { id: RARE, nom: fixtureText('Rareté (fixture)') }, issue: 'sansAura', valeur: 0 })]);
   });
@@ -362,7 +362,7 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
   /** MUTATION : `estimation: { min: 0, max: 0 }` — rouge. */
   it('C17 — la ligne d’un objet personnalisé, sans prix de catalogue : évalué sans estimation, désigné par sa ligne', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Babiole de fixture', effect: { type: 'giveTrapping', custom: 'Babiole de fixture', identified: false } })] } });
+    banc.setState({ pendingLoot: { title: fixtureText('Butin (fixture)'), gear: [ligneDeButin({ label: 'Babiole de fixture', effect: { type: 'giveTrapping', custom: 'Babiole de fixture', identified: false } })] } });
     const faits = evaluer(banc, 'L0', 5);
     expect([faits, banc.getState().pendingLoot!.gear[0].effect!.identified]).toEqual([
       [entreeDeFait(a, faitDeConnaissance(a, { id: 'L0', nom: fixtureText('Babiole de fixture') }, { issue: 'evaluee', valeur: 1 }))], undefined]);
@@ -397,7 +397,7 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
     /** MUTATION : désignation par l'uid de la ligne — rouge. */
     it('C23 — en ligne de butin, d100 01 : la même entrée', () => {
       const { banc, a } = campagne();
-      applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'lame-6859' }, identified: false }], 'Coffre (fixture)');
+      applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'lame-6859' }, identified: false }], fixtureText('Coffre (fixture)'));
       expect(evaluer(banc, banc.getState().pendingLoot!.gear[0].uid, 1)).toEqual(attendu(a));
     });
   });

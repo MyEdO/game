@@ -1,4 +1,4 @@
-/** Qui doit toucher sa cible, d'où et à quel Test (`sortDeContact.ts`). LDB 46 l.105 ; VDM 02 l.103 ; CRB 070 l.35-37 */
+/** Qui doit toucher sa cible, d'où et à quel Test (`sortDeContact.ts`). LDB 46 l.108 ; VDM 10 l.103 ; CRB 070 l.35-37 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -10,9 +10,9 @@ const regle = (contactDeLAllie: boolean) => catalogueDeTest({
 });
 const ALLIE_TOUCHE = regle(true);
 const ALLIE_ACQUIS = regle(false);
-const L = combattantDeTest({ id: 'l', kind: 'heros' });
-const allie = combattantDeTest({ id: 'a', kind: 'heros' });
-const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi' });
+const L = combattantDeTest({ id: 'l', camp: 'groupe' });
+const allie = combattantDeTest({ id: 'a', camp: 'groupe' });
+const ennemi = combattantDeTest({ id: 'e', camp: 'ennemis' });
 const contact: SortDeContact = { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, famille: 'arcane' };
 
 describe('testDuContact', () => {

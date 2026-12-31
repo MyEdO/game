@@ -1,6 +1,6 @@
 /**
  * Une coque suit l'horloge : son air baisse sous l'eau et remonte à l'air libre, ses gens suffoquent quand il est épuisé, sa
- * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.344-346
+ * pression l'éprouve. DPG 30 l.115-119 ; LDB 18 l.342-344
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -82,8 +82,8 @@ const scene = (vehicleId: string, altitude?: number): Scene => ({
     { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: { x: 2, y: 2 } },
   ],
   encounters: [{ id: 'enc', members: [
-    { entityId: { id: 'ennemie' }, side: 'ennemi' }, { entityId: { id: 'corsaire' }, side: 'ennemi' },
-    { entityId: { id: 'coque' }, side: 'allie', navireDeCampagne: true },
+    { entityId: { id: 'ennemie' }, camp: 'ennemis' }, { entityId: { id: 'corsaire' }, camp: 'ennemis' },
+    { entityId: { id: 'coque' }, camp: 'groupe', navireDeCampagne: true },
   ] }],
 });
 
@@ -206,7 +206,7 @@ describe('en bataille, le Round compte sa minute, une fois', () => {
   });
 });
 
-describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.344-346)', () => {
+describe('l’équipage que nul combattant ne porte suffoque avec le bord (DPG 30 l.117 ; LDB 18 l.342-344)', () => {
   const inscrits = () => get().vessel!.crew ?? [];
   const enroler = (): void => set({ vessel: { ...get().vessel!, crew: [{ role: 'timonier', count: 3 }] } });
 

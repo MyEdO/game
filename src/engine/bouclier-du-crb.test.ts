@@ -1,7 +1,7 @@
 /**
  * La qualité Shield du CRB, variante 5e de Protectrice : +1 DR et PA du bouclier en Parade comme en Esquive, un seul
  * bouclier, aucun après avoir frappé de lui ; l'Esquive des tirs à toute portée dès 2 PA. Défensive tenue, une fois ; les
- * qualités du LDB absentes du CRB inertes au 5e. CRB 087 l.32-40 ; CRB 086 l.218-220 ; LDB 62 l.240, l.272-274, l.296 ;
+ * qualités du LDB absentes du CRB inertes au 5e. CRB 087 l.32-40 ; CRB 086 l.218-220 ; LDB 62 l.238, l.270-272, l.294 ;
  * #1816 ; #6163
  */
 import { describe, expect, it } from 'vitest';
@@ -175,7 +175,7 @@ describe('Bouclier sanglé (CRB 087 l.38)', () => {
   });
 });
 
-describe('Protectrice au cœur 4e (LDB 62 l.296)', () => {
+describe('Protectrice au cœur 4e (LDB 62 l.294)', () => {
   it('l’Esquive ne gagne rien du bouclier', () => {
     expect(gain(defenseur([EPEE]), defenseur([EPEE, bouclier(2)]), 'esquive', CAT_4E)).toEqual({ dr: 0, blessures: 0 });
   });
@@ -186,7 +186,7 @@ describe('Protectrice au cœur 4e (LDB 62 l.296)', () => {
   });
 });
 
-describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('Défensive tenue, cœur %s (LDB 62 l.240 ; CRB 086 l.220)', (_coeur, cat) => {
+describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('Défensive tenue, cœur %s (LDB 62 l.238 ; CRB 086 l.220)', (_coeur, cat) => {
   it('la main gauche Défensive tenue donne +1 DR à la Parade à l’épée', () => {
     expect(gain(defenseur([EPEE]), defenseur([EPEE, MAIN_GAUCHE]), 'parade', cat)).toEqual({ dr: 1, blessures: 1 });
   });
@@ -196,9 +196,9 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('Défensive tenue, cœu
   });
 });
 
-describe('Tirs contre un bouclier (CRB 087 l.36 ; LDB 62 l.296)', () => {
+describe('Tirs contre un bouclier (CRB 087 l.36 ; LDB 62 l.294)', () => {
   const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 100, qualities: [] };
-  const archer = combattantDeTest({ id: 'archer', label: 'archer', kind: 'ennemi' });
+  const archer = combattantDeTest({ id: 'archer', label: 'archer', camp: 'ennemis' });
   const modes = (b: Weapon, los: boolean, cat: Catalogue) =>
     rangedDefenseModes((id) => entreeDe('trappings', id, cat), archer, defenseur([b]), ARC, 40, los, 2, undefined, cat);
 
@@ -235,7 +235,7 @@ describe('Défensive et Déséquilibrée (CRB 086 l.220)', () => {
   });
 });
 
-describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('l’arme Défensive se lit par sa capacité, cœur %s (LDB 62 l.240 ; CRB 086 l.220)', (_coeur, cat) => {
+describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('l’arme Défensive se lit par sa capacité, cœur %s (LDB 62 l.238 ; CRB 086 l.220)', (_coeur, cat) => {
   it('la main principale n’est jamais l’arme Défensive, même plus forte', () => {
     const forte: Weapon = { ...MAIN_GAUCHE, hand: 'main', damage: { plusBF: false, flat: 20 }, uid: 'forte' };
     expect(armeDeMainPrincipale(defenseur([EPEE, forte]), cat).uid).toBe('epee');

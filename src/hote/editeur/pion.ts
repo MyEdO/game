@@ -1,9 +1,10 @@
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { carriereOuverteA } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { levelsForCareer, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import {
+  CAMPS_ADVERSES,
   capsDeLaPose,
   ficheDePersonnage,
   fichesDePersonnage,
@@ -48,9 +49,19 @@ import {
   vueDeLaScene,
   libelleDuStatut,
 } from '../../noyau/index';
-import type { SeatOccupant, GesteDEdition, PatchDEntite, Scene, SessionDEdition, EmplacementDeDotation, ParcoursDeCarriere } from '../../noyau/index';
+import type {
+  CampDeLaRencontre,
+  SeatOccupant,
+  GesteDEdition,
+  PatchDEntite,
+  Scene,
+  SessionDEdition,
+  EmplacementDeDotation,
+  ParcoursDeCarriere,
+} from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { valeurOuTiret } from '../../lib/valeurOuTiret';
 import { choix, ligne } from '../elements';
 import type { Bouton, Choix, Formulaire, Ligne } from '../elements';
 import { boutonDEdition, formulaireDuPorteur } from './champs';
@@ -114,7 +125,7 @@ function lumiere(ent: Scene['entities'][number], cat: Catalogue): (Choix | Ligne
     boutonDEdition('lumiere/plus', t('ecran.editeur.lumiere.plus'), rayon(l.radiusM + PAS_DE_RAYON)),
     choix('lumiere/ton', t('ecran.editeur.lumiere.ton'), [
       boutonDEdition('lumiere/ton/herite', t('ecran.editeur.lumiere.ton.herite'), { geste: 'entite', patch: { light: heritee } }, l.tone === undefined),
-      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: ton.id } } }, l.tone === ton.id)),
+      ...lightTones.map((ton) => boutonDEdition(`lumiere/ton/${ton.id}`, ton.label, { geste: 'entite', patch: { light: { ...ent.light, tone: { id: ton.id } } } }, l.tone?.id === ton.id)),
     ], 'liste'),
   ];
 }
@@ -221,7 +232,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 }
 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
- *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
+ *  (`ficheDePersonnage`, EDO 79 l.15), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
  *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
  *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
@@ -243,7 +254,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const parTalents = talentsDuParcours(p, cat).niveaux;
   const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
     const faute = refusDuParcours({ carrieres }, porteur, cat);
-    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    const nom = (id: string) => libelleDe('careers', id, cat);
     return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
   };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
@@ -319,7 +330,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
   const liste = (cle: 'competences' | 'talents' | 'possessions', elements: string[]) => ligne(`profil/${cle}`, t(`ecran.editeur.profil.${cle}`, { liste: elements.join(', ') || t('ecran.editeur.profil.aucun') }));
   return [
     ...(niveau ? [ligne('profil/statut', t('ecran.editeur.profil.statut', { niveau: niveau.label, statut: libelleDuStatut(niveau.statut) }))] : []),
-    ligne('profil/caracteristiques', t('ecran.editeur.profil.caracteristiques', { liste: fiche.caracteristiques.map((c) => `${c.abrege} ${c.valeur}`).join(' · '), blessures: fiche.blessures[1] })),
+    ligne('profil/caracteristiques', t('ecran.editeur.profil.caracteristiques', { liste: fiche.caracteristiques.map((c) => `${c.abrege} ${valeurOuTiret(c.valeur)}`).join(' · '), blessures: fiche.blessures[1] })),
     liste('competences', fiche.competences.map((c) => `${c.libelle} ${c.valeur}`)),
     liste('talents', fiche.talents.map((x) => (x.fois > 1 ? `${x.libelle} ×${x.fois}` : x.libelle))),
     liste('possessions', fiche.possessions.map((x) => (x.nombre > 1 ? `${x.libelle} (${x.nombre})` : x.libelle))),
@@ -333,7 +344,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
 function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const fiche = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   if (!fiche) return [];
-  const liste = (ids: readonly string[]) => ids.map((id) => entreeDe('spells', id, s.catalogue)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
+  const liste = (ids: readonly string[]) => ids.map((id) => libelleDe('spells', id, s.catalogue)).join(', ') || t('ecran.editeur.profil.aucun');
   const imprimes = sortsImprimes(fiche.porteurDeFiche, s.catalogue);
   if (imprimes) return [ligne('sorts/imprimes', t('ecran.editeur.sorts.imprimes', { liste: liste(imprimes) }))];
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];
@@ -341,7 +352,14 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
 
 const retirerLEntite = () => boutonDEdition('entite/supprimer', t('ecran.editeur.inspecteur.supprimer'), { geste: 'supprimer' });
 
-/** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, ennemi ou allié, piloté par l'IA
+/** Les camps où enrôler un membre de la rencontre `enc` : les ennemis, le groupe, les camps tiers qu'elle a, et le suivant. MyEdO/game#5210 */
+function campsOfferts({ members = [], camps = [] }: Scene['encounters'][number]): CampDeLaRencontre[] {
+  const tiers = CAMPS_ADVERSES.slice(2);
+  const dernier = Math.max(...[...members, ...camps].map(({ camp }) => tiers.findIndex((c) => c === camp)), -1);
+  return ['ennemis', 'groupe', ...tiers.slice(0, dernier + 2)];
+}
+
+/** Les rencontres du personnage `ent` de la session `s` : dans chacune, enrôlé ou non, à l'un de ses camps (`campsOfferts`), piloté par l'IA
  *  s'il est allié ; l'enrôler dans une rencontre neuve. */
 export function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   return [
@@ -352,10 +370,9 @@ export function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): 
       return choix(id, t('ecran.editeur.rencontre', { id: enc.id }), [
         boutonDEdition(`${id}/enrole`, t('ecran.editeur.rencontre.enrole'), membre({ enrole: !m }), !!m),
         ...(m ? [
-          boutonDEdition(`${id}/ennemi`, t('ecran.editeur.rencontre.ennemi'), membre({ camp: 'ennemi' }), m.side !== 'allie'),
-          boutonDEdition(`${id}/allie`, t('ecran.editeur.rencontre.allie'), membre({ camp: 'allie' }), m.side === 'allie'),
+          ...campsOfferts(enc).map((camp) => boutonDEdition(`${id}/${camp}`, enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`), membre({ camp }), (m.camp ?? 'ennemis') === camp)),
         ] : []),
-        ...(m?.side === 'allie' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
+        ...(m?.camp === 'groupe' ? [boutonDEdition(`${id}/ia`, t('ecran.editeur.rencontre.ia'), membre({ ia: !m.ai }), !!m.ai)] : []),
       ]);
     }),
     boutonDEdition('rencontre/neuve', t('ecran.editeur.rencontre.neuve'), { geste: 'membre', patch: { rencontre: null, enrole: true } }),

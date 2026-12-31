@@ -1,6 +1,6 @@
 /**
  * Le saut en combat et en exploration, aux deux cœurs, sur des fiches de fixture : la distance au DR, la Difficulté au
- * Mouvement, ce que le geste prend au Tour, où l'on tombe, et l'IA. LDB 15 l.76 ; LDB 14 l.179 ; CRB 032 l.21-23, l.39 ;
+ * Mouvement, ce que le geste prend au Tour, où l'on tombe, et l'IA. LDB 15 l.76 ; LDB 14 l.177 ; CRB 032 l.21-23, l.39 ;
  * CRB 034 l.17 ; CRB 036 l.175, l.239 ; CRB 115 l.37 ; #6790
  */
 import { describe, expect, it } from 'vitest';
@@ -44,8 +44,8 @@ const CATALOGUES: Record<Coeur, Catalogue> = { '4e': composer(LIVRE, { regles: {
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 50, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const [L, H, BORD] = [20, 7, 5];
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 3, z: 1, h: 4 }, movement: 4, characteristics: CHARS,
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 3, z: 1, h: 4 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(30), advantage: elanFixe(0), engagedWith: [], psychState: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
 }) as unknown as Combatant);
@@ -72,13 +72,13 @@ function champ(coeur: Coeur, combattants: Combatant[], scene: Scene): Champ {
   return { banc, cat, b, ici: (id) => b().combatants.find((c) => c.id === id)! };
 }
 /** Le héros `h` au bord d'un gouffre de `largeur` colonnes, un ennemi `e` loin derrière. */
-const auBord = (coeur: Coeur, largeur: number, over: object = {}, scene = gouffre(largeur)): Champ => champ(coeur, [C('heros', 'h', BORD, over), C('ennemi', 'e', L - 1)], scene);
+const auBord = (coeur: Coeur, largeur: number, over: object = {}, scene = gouffre(largeur)): Champ => champ(coeur, [C('groupe', 'h', BORD, over), C('ennemis', 'e', L - 1)], scene);
 /** Le cavalier `h` d'une monture `cheval` au bord du gouffre. */
 function enSelle(coeur: Coeur, largeur: number, monture: object = {}): Champ {
-  const h = C('heros', 'h', BORD);
-  const cheval = C('heros', 'cheval', BORD, { movement: 8, mountable: true, ...monture });
+  const h = C('groupe', 'h', BORD);
+  const cheval = C('groupe', 'cheval', BORD, { movement: 8, mountable: true, ...monture });
   mountUp(h, cheval, []);
-  return champ(coeur, [h, cheval, C('ennemi', 'e', L - 1)], gouffre(largeur));
+  return champ(coeur, [h, cheval, C('ennemis', 'e', L - 1)], gouffre(largeur));
 }
 const offre = (c: Champ) => actionGate('saut', { active: c.ici('h'), battle: c.b(), scene: c.banc.getState().scene, gameTime: 0, catalogue: c.cat });
 const zone = (c: Champ) => Object.fromEntries(computeLeapReach(c.banc.getState as never));
@@ -88,13 +88,14 @@ function sauter(c: Champ, x: number): void {
   c.banc.getState().cliquerLaCase({ x, y: 3, z: 1 }, undefined, { confirm: true });
 }
 /** Le Test ouvert, jeté au DR `dr`, et sa suite. */
-function jeter(c: Champ, dr: number): void {
-  const { target } = testOuvert(c.banc.getState())!;
-  c.banc.getState().jetLancer('cascade', idDuTest(c.banc.getState()));
-  c.banc.getState().jetImposerLeResultat('cascade', (Math.floor(target! / 10) - dr) * 10, idDuTest(c.banc.getState()));
-  c.banc.getState().jetValider('cascade');
-  draineCascade(() => c.banc.getState());
+function imposer(banc: Banc, dr: number): void {
+  const { target } = testOuvert(banc.getState())!;
+  banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
+  banc.getState().jetImposerLeResultat('cascade', (Math.floor(target! / 10) - dr) * 10, idDuTest(banc.getState()));
+  banc.getState().jetValider('cascade');
+  draineCascade(() => banc.getState());
 }
+const jeter = (c: Champ, dr: number): void => imposer(c.banc, dr);
 const refus = (c: Champ) => c.banc.getState().refus?.raison;
 
 describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà (CRB 032 l.39 ; CRB 034 l.17)', () => {
@@ -162,14 +163,14 @@ describe('5e, à pied : le Mouvement en mètres à la réussite, les DR au-delà
 describe('ce que la case d’arrivée et le Tour refusent', () => {
   const cases = [['5e', 4], ['4e', 6]] as const;
   it.each(cases)('au %s : l’arrivée occupée', (coeur, movement) => {
-    const c = champ(coeur, [C('heros', 'h', BORD, { movement }), C('ennemi', 'e', BORD + 2)], gouffre(1));
+    const c = champ(coeur, [C('groupe', 'h', BORD, { movement }), C('ennemis', 'e', BORD + 2)], gouffre(1));
     expect(offre(c)).toEqual({ ok: false, reason: { motif: 'arriveeOccupee', qui: 'h' } });
     expect(zone(c)).toEqual({});
   });
 
   it.each(cases)('au %s : un gouffre jusqu’au bord du plateau, ou sans fond, n’est pas à franchir', (coeur, movement) => {
     for (const scene of [gouffre(Infinity), gouffre(1, true)]) {
-      const c = champ(coeur, [C('heros', 'h', BORD, { movement })], scene);
+      const c = champ(coeur, [C('groupe', 'h', BORD, { movement })], scene);
       expect(offre(c)).toEqual({ ok: false, reason: { motif: 'aucunGouffre' } });
       sauter(c, BORD + 2);
       expect(c.ici('h').pos!.x).toBe(BORD);
@@ -183,9 +184,9 @@ describe('ce que la case d’arrivée et le Tour refusent', () => {
   });
 
   it.each(cases)('au %s : Engagé, il ne saute pas ; loin du bord, le saut n’est pas offert', (coeur, movement) => {
-    const engage = champ(coeur, [C('heros', 'h', BORD, { movement, engagedWith: ['e'] }), C('ennemi', 'e', BORD - 1, { engagedWith: ['h'] })], gouffre(1));
+    const engage = champ(coeur, [C('groupe', 'h', BORD, { movement, engagedWith: ['e'] }), C('ennemis', 'e', BORD - 1, { engagedWith: ['h'] })], gouffre(1));
     expect(offre(engage)).toEqual({ ok: false, reason: { motif: 'alreadyEngaged' } });
-    const loin = champ(coeur, [C('heros', 'h', BORD - 2, { movement })], gouffre(1));
+    const loin = champ(coeur, [C('groupe', 'h', BORD - 2, { movement })], gouffre(1));
     expect(offre(loin)).toEqual({ ok: false, reason: { motif: 'aucunGouffre' } });
   });
 
@@ -225,7 +226,7 @@ describe('4e, à pied (LDB 15 l.76)', () => {
     if (elan) c.banc.getState().cliquerLaCase({ x: BORD, y: 3, z: 1 }, undefined, { confirm: true });
     expect(c.ici('h').pos, 'témoin').toMatchObject({ x: BORD, y: 3 });
     sauter(c, BORD + 2);
-    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ difficulty, requireSL: 7 });
     expect(c.b()).toMatchObject({ acted: true, movementUsed: elan + 2 });
   });
 
@@ -234,18 +235,18 @@ describe('4e, à pied (LDB 15 l.76)', () => {
   });
 });
 
-describe('en selle, au Mouvement de la monture (LDB 14 l.179 ; CRB 036 l.239)', () => {
+describe('en selle, au Mouvement de la monture (LDB 14 l.177 ; CRB 036 l.239)', () => {
   it.each([['5e', false], ['4e', true]] as const)('au %s, Chevaucher ; l’Action prise : %s ; à l’échec, le couple tombe', (coeur, acted) => {
     const c = enSelle(coeur, coeur === '5e' ? 3 : 1);
     const arrivee = BORD + (coeur === '5e' ? 4 : 2);
     sauter(c, arrivee);
     expect([c.ici('h').pos!.x, c.ici('cheval').pos!.x]).toEqual([arrivee, arrivee]);
-    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: 0 });
+    expect(testOuvert(c.banc.getState())).toMatchObject({ actorId: 'h', sujet: { skill: { id: 'chevaucher' } }, requireSL: coeur === '5e' ? 0 : 5 });
     expect(c.b()).toMatchObject({ acted, moveSnapshot: null });
     const avant = [c.ici('h').wounds.current, c.ici('cheval').wounds.current];
     jeter(c, -2);
     expect([c.ici('cheval').pos!.x, c.ici('cheval').pos!.z ?? 0]).toEqual([BORD + 1, 0]);
-    expect([c.ici('h').mountId, c.ici('h').pos!.z ?? 0], 'À Terre au fond, à côté de sa monture').toEqual([undefined, 0]); // AA 09 l.124
+    expect([c.ici('h').mountId, c.ici('h').pos!.z ?? 0], 'À Terre au fond, à côté de sa monture').toEqual([undefined, 0]); // AA 69 l.19
     expect(c.ici('h').wounds.current).toBeLessThan(avant[0]);
     expect(c.ici('cheval').wounds.current).toBeLessThan(avant[1]);
   });
@@ -266,7 +267,7 @@ describe('en exploration', () => {
   const depart: Pt = { x: BORD, y: 3, z: 1 };
   function groupe(coeur: Coeur, movement: number, scene: Scene): Banc {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUES[coeur], desFixes: true });
-    banc.setState({ mode: 'exploration', scene, party: [C('heros', 'h', BORD, { movement })], partyPos: depart, dialogue: null, battle: null } as never);
+    banc.setState({ mode: 'exploration', scene, party: [C('groupe', 'h', BORD, { movement })], partyPos: depart, dialogue: null, battle: null } as never);
     return banc;
   }
 
@@ -286,9 +287,17 @@ describe('en exploration', () => {
     expect(lent.getState().refus?.raison).toEqual({ motif: 'aucunSautVersLaCase' });
   });
 
+  it.each([[0, 'tombe dans le gouffre'], [5, 'franchit']] as const)('4e, M 8 : un gouffre de 4 m demande 5 DR ; à la réussite, DR %i, il %s (LDB 15 l.76)', (dr, issue) => {
+    const banc = groupe('4e', 8, gouffre(1)), arrivee = { ...depart, x: BORD + 2 };
+    banc.getState().sauter([depart, arrivee], 1);
+    expect(testOuvert(banc.getState())).toMatchObject({ requireSL: 5, difficulty: 'intermediaire' });
+    imposer(banc, dr);
+    expect(banc.getState().partyPos).toMatchObject(issue === 'franchit' ? arrivee : { x: BORD + 1, y: 3, z: 0 });
+  });
+
   it('5e : un passage à pied se prend avant le saut ; sans lui, le chemin saute ; sans fond, il n’y en a pas', () => {
     const but = { ...depart, x: BORD + 2 };
-    const chemin = (scene: Scene) => cheminsDuGroupe(scene, depart, [C('heros', 'h', BORD)], CATALOGUES['5e']).vers(but);
+    const chemin = (scene: Scene) => cheminsDuGroupe(scene, depart, [C('groupe', 'h', BORD)], CATALOGUES['5e']).vers(but);
     const pont = gouffre(1);
     pont.layers[1].tiles[BORD + 1] = 'plancher';
     pont.layers[1].height![BORD + 1] = 4;
@@ -302,7 +311,7 @@ describe('l’IA saute par le geste du joueur', () => {
   /** Le tour de l'ennemi `e`, en `x`, le héros `h` loin de l'autre côté d'un gouffre d'une case : `e` à son premier geste,
    *  puis où il finit. */
   function tour(coeur: Coeur, over: object, x = BORD, scene = gouffre(1)) {
-    const c = champ(coeur, [C('ennemi', 'e', x, over), C('heros', 'h', L - 1, { aiControlled: true })], scene);
+    const c = champ(coeur, [C('ennemis', 'e', x, over), C('groupe', 'h', L - 1, { aiControlled: true })], scene);
     c.banc.setState({ facing: { h: 'O' } });
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
     const premier = { x: c.ici('e').pos!.x, acted: c.b().acted };
@@ -311,9 +320,9 @@ describe('l’IA saute par le geste du joueur', () => {
   }
   const AGILE = { characteristics: { ...CHARS, agilite: 95 } };
 
-  it.each([['5e', 4], ['4e', 6]] as const)('au %s : au bord, elle franchit au Test', (coeur, movement) => {
+  it.each([['5e', 4, 'au Test'], ['4e', 12, 'sans Test']] as const)('au %s, M %i : au bord, elle franchit %s', (coeur, movement, comment) => {
     const { premier, x } = tour(coeur, { ...AGILE, movement });
-    expect(premier).toEqual({ x: BORD + 2, acted: true });
+    expect(premier).toEqual({ x: BORD + 2, acted: comment === 'au Test' });
     expect(x).toBeGreaterThanOrEqual(BORD + 2);
   });
 
@@ -322,7 +331,7 @@ describe('l’IA saute par le geste du joueur', () => {
     expect(tour('5e', AGILE, BORD, gouffre(1, true)).x).toBeLessThanOrEqual(BORD);
   });
 
-  it('au 4e, M 4 : aucun saut à sa portée', () => {
-    expect(tour('4e', AGILE).x).toBeLessThanOrEqual(BORD);
+  it.each([4, 6])('au 4e, M %i : la réussite seule n’en couvre aucun, elle reste de son côté', (movement) => {
+    expect(tour('4e', { ...AGILE, movement }).x).toBeLessThanOrEqual(BORD);
   });
 });

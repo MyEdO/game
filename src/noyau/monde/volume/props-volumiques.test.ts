@@ -273,16 +273,20 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chien', 'chat', 'rat', 'cochon', 'mouton', 'ours',
       // #7264 — le chevalet des tables de Morgenseite et des quais, les éventaires du Chemin du Magicien.
       'chevalet-de-menu', 'eventaire-de-livres', 'eventaire-d-herbes', 'eventaire-de-curiosites',
+      // #5217 — les remparts et les toits crevés de Malepierre.
+      'creneaux-ebreches', 'treuil-a-cordages', 'garde-corps-de-corde',
       // #7264 — les tapis qui tiennent dans une case.
       'natte-de-jonc', 'peau-d-ours',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'cheval', 'cheval-de-selle', 'boeuf', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'tapis-d-arabie', 'tapis-aux-etoiles', 'chemin-de-couloir', 'tapis-raye', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
-      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
+      'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee', 'pan-de-toit-effondre'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'hutte-de-peaux', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
+    'pan-de-tour-d-horloge': { ns: [5, 1], eo: [1, 5] },
+    ...tableTotale(['pignon-creve-a-colombages', 'pignon-creve-d-enduit', 'pignon-creve-de-pierre'], () => ({ ns: [4, 1], eo: [1, 4] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
@@ -330,7 +334,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale([
       'lit-a-baldaquin', 'estrade-des-musiciens',
     ], () => ({ ns: [2, 2], eo: [2, 2] })),
-    // L'hôpital Saint-Bastien et la Guilde des Marchands (Livre d'Ubersreik ch. 04 l.332-354). MyEdO/game#7264
+    // L'hôpital Saint-Bastien et la Guilde des Marchands (BIU 14 l.38-63). MyEdO/game#7264
     'cuvier-d-enfants': { ns: [2, 1], eo: [1, 2] },
     'pateres-aux-petits-manteaux': { ns: [2, 1], eo: [1, 2] },
     'coffre-a-jouets': { ns: [2, 1], eo: [1, 2] },
@@ -342,7 +346,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bureau-aux-registres', 'octagramme-a-la-craie', 'maquette-de-la-facade', 'cote-des-cours',
       'balance-aux-echantillons', 'lits-d-enfants', 'etagere-aux-fromages',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
-    // Le Vieux Grenier à Grains et ses meuniers (Livre d'Ubersreik ch. 04 l.342-358). MyEdO/game#7264
+    // Le Vieux Grenier à Grains et ses meuniers (BIU 14 l.47-56). MyEdO/game#7264
     'sacs-de-farine': { ns: [2, 1], eo: [1, 2] },
     ...tableTotale([
       'bac-a-grain', 'crible-a-grain', 'tremie-d-ensachage', 'treuil-a-sacs', 'panneau-du-decret',

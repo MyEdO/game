@@ -39,7 +39,7 @@ function rencontre(heros: string[]): Banc {
 }
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
-const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
 
 /** Donne son tour à `id`, déplacé en `pos`. */
 function aSonTour(banc: Banc, id: string, pos?: Combatant['pos']): void {
@@ -86,10 +86,10 @@ describe('quitter le combat', () => {
     expect(offre(banc, 'h1')).toMatchObject({ ok: false, reason: { motif: 'horsDIssue' } });
   });
 
-  it('un effet qui interdit la fuite retient au combat : VDM 09 l.353', () => {
+  it('un effet qui interdit la fuite retient au combat : VDM 57 l.117', () => {
     const banc = rencontre(['h1', 'h2']);
     aSonTour(banc, 'h1', BORD);
-    combattant(banc, 'h1').activeEffects = [{ label: 'Sort de test', bonus: 0, duration: { rounds: 3 }, fleeForbidden: true }] as never;
+    combattant(banc, 'h1').activeEffects = [{ label: 'Sort de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, passive: [{ op: 'forbidFlee' }] }];
     expect(offre(banc, 'h1')).toMatchObject({ ok: false, reason: { motif: 'retenuAuCombat' } });
   });
 
@@ -123,7 +123,7 @@ describe('quitter le combat', () => {
     }
     draineCascade(banc.getState);
     expect(sortis(banc)).toEqual(['h1', 'h2']);
-    expect(banc.getState().battle!.over).toBe('fuite');
+    expect(banc.getState().battle!.over?.groupe).toBe('fuite');
     expect(fenetreDuJeu(banc.getState())?.cle).toBe('fuite');
     banc.getState().fenetreFermer('fuite');
     expect(banc.getState()).toMatchObject({ mode: 'exploration', battle: null });
@@ -148,13 +148,13 @@ describe('quitter le combat', () => {
     aSonTour(fuite, 'h2', BORD);
     fuite.getState().quitterLeCombat();
     draineCascade(fuite.getState);
-    expect(fuite.getState().battle!.over).toBe('fuite');
+    expect(fuite.getState().battle!.over?.groupe).toBe('fuite');
 
     const defaite = rencontre(['h1', 'h2']);
     for (const id of ['h1', 'h2']) combattant(defaite, id).dead = true;
     checkBattleOver(defaite.getState, defaite.setState);
     draineCascade(defaite.getState);
-    expect(defaite.getState().battle!.over).toBe('defaite');
+    expect(defaite.getState().battle!.over?.groupe).toBe('defaite');
   });
 
   it('le cavalier emmène sa monture', () => {
@@ -194,7 +194,7 @@ describe('quitter le combat', () => {
     banc.getState().jetLancer('cascadeEnBande', 'h1');
     expect(banc.getState().pendingCascade!.participants.find((e) => e.id === etape.id)!.participants![0].result, 'jeté à la main').toBeTruthy();
     draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('fuite');
+    expect(banc.getState().battle!.over?.groupe).toBe('fuite');
   });
 
   it('un adversaire Brisé acculé au bord sort de la rencontre', () => {

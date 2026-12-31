@@ -22,7 +22,7 @@ const GROUPE = 'groupe-de-la-composition';
 const OBJET = 'objet-de-la-composition';
 const COMPETENCE = 'competence-de-la-composition';
 const SPECIALISATION = 'specialisation-de-la-composition';
-const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée' };
+const GARDEE = { id: 'specialisation-gardee-de-la-composition', label: 'Spécialisation gardée', source: SOURCE };
 const TAILLES = { ...TAILLES_DU_BANC, source: SOURCE };
 
 /** La bibliothèque des documents du livre de test. */
@@ -31,7 +31,7 @@ const BIB = bibliothequeDe(catalogueDeTest({
   'books.json': [{ id: ID_DU_LIVRE, type: 'books', label: 'Livre de la composition', abbr: 'LDC', langue: null, folder: null }],
   'races.json': [documentDeRaceDeTest('humain', SOURCE)],
   'reglesOptionnelles.json': [
-    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', ref: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
+    { id: REGLE, type: 'reglesOptionnelles', label: 'Règle de la composition', citation: 'LDB 12 l.127', source: SOURCE, group: 'Test', kind: 'flag', default: false },
   ],
   'weaponGroups.json': [
     {
@@ -77,7 +77,7 @@ describe('composerLaComposition — une modification remplace des champs sur l�
 const BIB_A_LECTEUR = { ...BIB, ...bibliothequeDe(catalogueDeTest({
   'skills.json': [{
     id: COMPETENCE, type: 'skills', label: 'Compétence de la composition', characteristic: 'dexterite', acces: 'base', desc: 'Compétence de test',
-    specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition' }, GARDEE], source: SOURCE,
+    specs: [{ id: SPECIALISATION, label: 'Spécialisation de la composition', source: SOURCE }, GARDEE], source: SOURCE,
   }],
   'carrieres-aleatoires.json': [{
     id: 'humain', type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la composition', source: SOURCE,
@@ -101,6 +101,24 @@ describe('remplacerLesChamps — un texte demandé à la lecture ne se lit pas �
     const effective = remplacerLesChamps<object>(sousLaVariante(base, variante), { id: 'b' });
     expect(lus).toEqual([]);
     expect(effective).toEqual({ id: 'b', desc: 'variante', maison: 'maison', variants: [] });
+  });
+});
+
+describe('composer — la prose d’un livre en VO se dit à sa lecture (#7977)', () => {
+  it('la composition ne lit ni la prose ni son adresse au livre ; la lecture dit la VO une fois et rend le français tel quel', () => {
+    const lus: string[] = [];
+    const aLaDemande = (cle: string, valeur: unknown) => ({ enumerable: true, configurable: true, get: () => { lus.push(cle); return valeur; } });
+    const entree = (id: string, book: string) =>
+      Object.defineProperties({ id }, { desc: aLaDemande(`${id}.desc`, `prose de ${id}`), descRef: aLaDemande(`${id}.descRef`, { book }) });
+    const cat = composer({
+      'books.json': [{ id: 'livre-vo', langue: 'VO' }, { id: 'livre-vf', langue: 'VF' }],
+      'regles.json': [entree('vo', 'livre-vo'), entree('vf', 'livre-vf'), { id: 'muette', etapes: Object.defineProperty([], 0, aLaDemande('liste', 'un long texte')) }],
+    }, { regles: {}, proseVO: 'enClair' }, () => 'effet en clair');
+    expect(lus).toEqual([]);
+    const lire = () => ['vo', 'vf', 'muette'].map((id) => (cat['regles.json'] as unknown as { id: string; desc?: string }[]).find((e) => e.id === id)?.desc);
+    expect(lire()).toEqual(['effet en clair', 'prose de vf', undefined]);
+    const unFois = lus.length;
+    expect([lire(), lus.length]).toEqual([['effet en clair', 'prose de vf', undefined], unFois]);
   });
 });
 

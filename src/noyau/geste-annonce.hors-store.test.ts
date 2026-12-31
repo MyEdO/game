@@ -2,7 +2,7 @@
  * #4574, classe A : le geste annoncé. Le noyau dit en données qu'un acteur joue un geste (`GesteJoue`, entrée `geste`), à
  * la place de la ligne qu'il remplace ; en combat, l'évènement garde `kind`, `actorId`, `targetId` et `entite`
  * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.118 ; LDB 14 l.61 ;
- * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.298-300
+ * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.296-298
  */
 import { doctrines } from '../data';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -62,15 +62,15 @@ const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', ref: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', ref: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'combat-relancer-initiative', label: 'Relancer l’Initiative chaque Round', ref: 'LDB 13 l.43', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
-    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', ref: 'LDB 46 l.179-189', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
-    { type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer au combat', ref: 'LDB 16 l.97', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', ref: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', ref: 'VDM 02 l.5-7', group: 'Magie', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', citation: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-relancer-initiative', label: 'Relancer l’Initiative chaque Round', citation: 'LDB 13 l.43', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
+    { type: 'reglesOptionnelles', id: 'vents-tourbillonnants', label: 'Vents Tourbillonnants', citation: 'LDB 46 l.182-192', group: 'Magie', kind: 'mode', default: 'off', options: ['off', 'scene', 'round'] },
+    { type: 'reglesOptionnelles', id: 'combat-se-fatiguer', label: 'Se fatiguer au combat', citation: 'LDB 16 l.97', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'combat-frappe-mortelle', label: 'Frappe Mortelle', citation: 'LDB 14 l.9', group: 'Combat', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'magie-vdm-incantation', label: 'Incantation révisée', citation: 'VDM 10 l.5-7', group: 'Magie', kind: 'flag', default: false },
   ],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_MAGIE,
@@ -109,7 +109,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endu
 const objet = (uid: string, trappingId: string, kind: 'melee' | 'distance'): ItemInstance =>
   ({ uid, trappingId, label: trappingId, kind, qualities: [], enc: 1, equipped: true, hands: 1, damage: { plusBF: true, flat: 4 }, ...(kind === 'distance' ? { range: 50 } : {}) }) as ItemInstance;
 const combattant = (over: Partial<Combatant> & { id: string }): Combatant => combattantDeTest({
-  kind: 'heros', label: over.id, characteristics: CHARS, conditions: [], skills: [], talents: [], wounds: blessuresDeBase(12),
+  camp: 'groupe', label: over.id, characteristics: CHARS, conditions: [], skills: [], talents: [], wounds: blessuresDeBase(12),
   advantage: elanFixe(0), psychState: [], engagedWith: [], weapons: [], movement: 4, ...over,
 });
 const A = (c: Pick<Combatant, 'id' | 'label'>) => ({ id: c.id, nom: c.label });
@@ -151,7 +151,7 @@ describe('prendre la panoplie : les armes du set pris, jamais celles en main (C2
 describe('l’IA qui change de set le dit, nommé par l’action de panoplie (C3)', () => {
   it('au contact, elle prend son set de mêlée : son arme, sous l’action `panoplie`', () => {
     const ia = combattant({
-      id: 'ia', label: 'Brute', kind: 'ennemi', pos: { x: 4, y: 4 },
+      id: 'ia', label: 'Brute', camp: 'ennemis', pos: { x: 4, y: 4 },
       items: [objet('e', EPEE, 'melee'), objet('a', ARC, 'distance')],
       loadouts: [{ id: 'lo-arc', main: 'a' }, { id: 'lo-epee', main: 'e' }], activeLoadoutId: 'lo-arc',
     });
@@ -169,7 +169,7 @@ describe('l’IA qui change de set le dit, nommé par l’action de panoplie (C3
 describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4b ; LDB 15 l.35-37)', () => {
   it('la déclaration : le geste qui vise la cible, puis le fait du gain', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 4, y: 4 } });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 } });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 5, y: 4 } });
     poser(banc, [h, f], 'h');
     declarerLaCharge(g, banc.setState, h, f, 1);
     expect(g().battle!.log).toEqual([
@@ -180,7 +180,7 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
 
   it('annulée avant le jet : le fait de l’Avantage rendu', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 4, y: 4 } });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 } });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 5, y: 4 } });
     poser(banc, [h, f], 'h');
     declarerLaCharge(g, banc.setState, h, f, 1);
     const n = g().battle!.log.length;
@@ -193,10 +193,10 @@ describe('la Charge dit son gain d’Avantage, et son annulation le rend (C4, C4
   });
 });
 
-describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.25 ; LDB 62 l.298-300)', () => {
+describe('agir en premier : le geste, puis la Chance dépensée (C5 ; LDB 17 l.25 ; LDB 62 l.296-298)', () => {
   it('sans arme Rapide, la Chance paie : le geste n’est pas `rapide`', () => {
     const h = combattant({ id: 'h', label: 'Hans', fortune: 1, pos: { x: 1, y: 1 } });
-    const e = combattant({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 8, y: 8 } });
+    const e = combattant({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 8, y: 8 } });
     poser(banc, [e, h], 'h');
     banc.setState({ party: [h] });
     advanceTurn(g, banc.setState);
@@ -234,7 +234,7 @@ describe('la Course dit les cases courues ce tour, sous l’action `course` (C5b
 
   it('après 2 cases marchées, une Course de 5 cases : `cases` 5, l’évènement nommé par la Course', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 } });
-    poser(banc, [h, combattant({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 11, y: 11 } })], 'h');
+    poser(banc, [h, combattant({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 11, y: 11 } })], 'h');
     banc.setState({ battle: { ...g().battle!, movementUsed:  2 } });
     g().ouvrirLaCourse({ x: 7, y: 2 }, LIGNE);
     courir(10);
@@ -246,7 +246,7 @@ describe('la Course dit les cases courues ce tour, sous l’action `course` (C5b
 
   it('sans case atteignable, il trébuche : `cases` 0', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 } });
-    poser(banc, [h, combattant({ id: 'e', label: 'Ennemi', kind: 'ennemi', pos: { x: 11, y: 11 } })], 'h');
+    poser(banc, [h, combattant({ id: 'e', label: 'Ennemi', camp: 'ennemis', pos: { x: 11, y: 11 } })], 'h');
     banc.setState({ battle: { ...g().battle!, movementUsed:  99 } });
     g().ouvrirLaCourse({ x: 7, y: 2 }, LIGNE);
     courir(99);
@@ -254,11 +254,11 @@ describe('la Course dit les cases courues ce tour, sous l’action `course` (C5b
   });
 });
 
-describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l.183 ; LDB 62 l.278)', () => {
+describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l.183 ; LDB 62 l.276)', () => {
   it('la Parade réussie sur un double : le geste qui vise l’assaillant, puis le Critique', () => {
     const lame: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'lame' };
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 4, y: 4 }, weapons: [lame] });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 }, weapons: [lame] });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 5, y: 4 }, weapons: [lame] });
     poser(banc, [h, f], 'f');
     const jet = (roll: number, success: boolean, sl: number) => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 40, target: 40, roll, success: verdictFixe(success), sl: drFixe(sl), mods: [] });
     const res = {
@@ -281,7 +281,7 @@ describe('un Critique placé en défense se dit avant son entrée (C7 ; LDB 13 l
 describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373-374)', () => {
   it('libre face à un plus petit : la voie `plusPetits`', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 4, y: 4 }, size: 'grande', engagedWith: ['f'] });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 }, size: 'moyenne', engagedWith: ['h'] });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 5, y: 4 }, size: 'moyenne', engagedWith: ['h'] });
     poser(banc, [h, f], 'h');
     startDisengage(g, banc.setState, h);
     expect(g().battle!.log).toEqual([{ kind: 'deplacement', entree: { sorte: 'geste', acteur: A(h), geste: { verbe: 'seDesengager', voie: 'plusPetits' } }, actorId: 'h' }]);
@@ -289,7 +289,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
 
   const esquive = (issue: 'gagne' | 'perdu') => {
     const m = combattant({ id: 'm', label: 'Max', pos: { x: 4, y: 4 }, engagedWith: ['f'] });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 5, y: 4 }, engagedWith: ['m'] });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 5, y: 4 }, engagedWith: ['m'] });
     poser(banc, [m, f], 'm');
     startDisengage(g, banc.setState, m);
     esquiver(g, banc.setState, issue);
@@ -309,7 +309,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
+      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
     ]);
   });
 });
@@ -318,7 +318,7 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
   it('la Course au dé posé ouverte : l’escalade versée sur la bataille, puis le coup versé dans son `set`', () => {
     const lame: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'lame' };
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, weapons: [lame] });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 11, y: 11 }, weapons: [lame] });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 11, y: 11 }, weapons: [lame] });
     poser(banc, [h, f], 'h');
     const sc = g().scene!;
     banc.setState({ scene: { ...sc, layers: [{ ...sc.layers[0], height: Array.from({ length: 144 }, (_, i) => (Math.floor(i / 12) <= 2 ? 4 : 0)) }], walls: [{ x: 5, y: 3, side: 'N', climb: { kind: 'surface' } }] } as never });
@@ -341,7 +341,7 @@ describe('une ligne versée sous un jet saisi porte `deFixe`, quelle que soit la
   });
 });
 
-describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB 14 l.161)', () => {
+describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB 14 l.159)', () => {
   it('l’escalade sans Test d’une arête grimpable : `franchir` par l’escalade', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 5, y: 4 } });
     poser(banc, [h], 'h');
@@ -354,7 +354,7 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
 
   it('briser l’Empoignade : le geste qui vise le partenaire, puis l’Empêtré retiré', () => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 2 }, advantage: elanFixe(2), conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'f' } }] }] });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 3, y: 2 } });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 3, y: 2 } });
     setGrapple(h, f);
     poser(banc, [h, f], 'h');
     const n = g().battle!.log.length;
@@ -369,12 +369,12 @@ describe('franchir et briser disent leur geste (C9, C9b ; LDB 85 l.160-162 ; LDB
   });
 });
 
-describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.479, l.517-519 ; VDM 07 l.465)', () => {
+describe('un déplacement forcé par une op se dit par le fait `effet` de l’op (C10, C11 ; LDB 47 l.477, l.513 ; VDM 45 l.230)', () => {
   /** Joue `op` sur Fritz par le Flow de combat de Hans, sur une scène à 1 m par case ; rend la lecture de la tranche du
    *  journal, file d'attente comprise. */
   const jouer = (op: GameOp, autres: Combatant[] = []) => {
     const h = combattant({ id: 'h', label: 'Hans', pos: { x: 2, y: 4 } });
-    const f = combattant({ id: 'f', label: 'Fritz', kind: 'ennemi', pos: { x: 3, y: 4 } });
+    const f = combattant({ id: 'f', label: 'Fritz', camp: 'ennemis', pos: { x: 3, y: 4 } });
     poser(banc, [h, f, ...autres], 'h');
     banc.setState({ scene: { ...g().scene!, metresPerTile: 1 } });
     const n = g().battle!.log.length;
@@ -384,16 +384,16 @@ describe('un déplacement forcé par une op se dit par le fait `effet` de l’op
   const POUSSEE: GameOp = { op: 'push', metres: 4, direction: 'E', impact: { damage: 3, personnages: true } };
 
   it('arrêtée par un occupant à 1 m : l’op au mètre parcouru, puis les Blessures du choc', () => {
-    const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', kind: 'ennemi', pos: { x: 5, y: 4 } })]);
+    const tranche = jouer(POUSSEE, [combattant({ id: 'o', label: 'Otto', camp: 'ennemis', pos: { x: 5, y: 4 } })]);
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 1 }, valeur: 1 }, nom: 'Fritz' },
-      { sorte: 'fait', fait: { genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'ennemis', op: { op: 'push', metres: 1 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'blessures', cible: 'f', camp: 'ennemis', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Fritz' },
     ]);
   });
 
   it('sans obstacle : l’op aux 4 m parcourus', () => {
     expect(jouer(POUSSEE)()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'ennemis', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 
@@ -403,7 +403,7 @@ describe('un déplacement forcé par une op se dit par le fait `effet` de l’op
     g().cliquerLaCase({ x: 6, y: 4 });
     expect(g().battle!.combatants.find((c) => c.id === 'f')!.pos).toEqual({ x: 6, y: 4 });
     expect(tranche()).toEqual([
-      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'hostile', op: { op: 'teleport', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
+      { sorte: 'fait', fait: { genre: 'effet', cible: 'f', camp: 'ennemis', op: { op: 'teleport', metres: 4 }, valeur: 1 }, nom: 'Fritz' },
     ]);
   });
 });
@@ -440,7 +440,7 @@ describe('donner un objet se dit par le geste quand aucun fait de possession ne 
   });
 });
 
-describe('prendre une offre se dit par le geste de son preneur, sinon du groupe (C16 ; LDB 23 l.197)', () => {
+describe('prendre une offre se dit par le geste de son preneur, sinon du groupe (C16 ; LDB 23 l.195)', () => {
   // L'entrée d'offre d'interlude, qui n'avance aucune minute d'horloge (`minutesDeLOffre`).
   const prise = { offre: { temps: { activites: 1 } }, flow: EMPTY_FLOW, nom: 'Échoppe (fixture)', libelle: 'Offre (fixture)', clotures: [] };
 

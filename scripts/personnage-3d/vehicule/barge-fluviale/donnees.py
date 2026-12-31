@@ -1,7 +1,7 @@
-"""Données de la barge fluviale (fiche `barge-fluviale` de `src/data/vehicles.json`, Barge Moyenne, MSRC 07 l.176 ;
+"""Données de la barge fluviale (fiche `barge-fluviale` de `src/data/vehicles.json`, Barge Moyenne, MSRC 32 l.25 ;
 #3790) : véhicule sans base, en mètres. Illustrations (`INDEX.md` du recueil `bateaux-wfrp`) : directrice, la planche
 du Bérébéli, chaland de Josef (l.26 : profil, plan « Main Deck », intérieur de la cabine) ; la Barge Moyenne de MSRC
-(l.21). Hypothèses, qu'aucune ne donne : la tête du mât à 10 m ; la passerelle du toit du rouf à la plate-forme de poupe
+(MSRC 28 l.5). Hypothèses, qu'aucune ne donne : la tête du mât à 10 m ; la passerelle du toit du rouf à la plate-forme de poupe
 (le toit n'a pas d'échelle sur la planche) ; boucliers et lances de la planche omis (équipement de l'équipage).
 
 Parties de la planche (fiche `user-doctrine-vehicule-assemblage-de-parties`) :
@@ -20,7 +20,7 @@ Repère Blender : z vers le haut, z = 0 à la ligne de flottaison, la proue vers
 (y vers le haut) place la proue vers +z. L'origine est le centre du plan de jeu, comme l'hôte le pose.
 
 Ponts : la source unique `ponts` de la fiche (`plan_de_jeu.py`) donne l'emprise de chaque pont, la hauteur de
-chaque case, ses cloisons, portes et échelles ; une case mesure `CASE` mètres. La coque (15 m, MSRC 07 l.176) part du
+chaque case, ses cloisons, portes et échelles ; une case mesure `CASE` mètres. La coque (15 m, MSRC 32 l.25) part du
 bord avant des 16 m du plan, le rouf (f 0,40 à 0,80, planche 0,42 à 0,80) sur ses cases ; ses largeurs suivent le
 rapport du plan « Main Deck » de la planche (75 × 23 pieds). Les cases sous la cargaison bâchée ne sont pas au plan ;
 les passages latéraux du rouf (0,35 m, sous la carrure de 0,5 m d'une case) non plus.
@@ -162,10 +162,10 @@ PERCHE = {"pied": (1.72, 7.15), "tete": 5.6, "traverse": (4.6, 7.75), "rayon": 0
 PAVILLON = {"toile": (1.2, 0.8), "blason": 0.75}
 
 # Postes : où se montent les pièces d'un bord (manifeste `postes`), canons « montés à la proue, à la poupe ou sur les
-# côtés » (MSRC 12 l.185), balistes et pierriers sur pivot (MSRC 12 l.170, l.215) : (bord, abscisse en cases, plancher,
+# côtés » (MSRC 39 l.179), balistes et pierriers sur pivot (MSRC 39 l.165, l.209) : (bord, abscisse en cases, plancher,
 # x ou None). Proue : sur l'axe de sa plate-forme. Poupe : à bâbord de l'écoutille de sa plate-forme. Côtés (x None) :
 # sur le toit de la maison, ciel au-dessus, la bouche passée par-dessus son garde-corps de `RECUL` derrière son bord ;
-# chaque arme montée sur bateau (MSRC 12 l.221-232 ; la plus longue, une catapulte de 4,29 m sur 1,54 m) y tient de
+# chaque arme montée sur bateau (MSRC 39 l.215-226 ; la plus longue, une catapulte de 4,29 m sur 1,54 m) y tient de
 # travers, aucun poste du pont n'en tient deux : cargaison à l'avant, rouf au milieu, échelle et plate-forme de poupe à
 # l'arrière.
 POSTES = [("proue", 0.32, "g", 0.0), ("poupe", 7.25, "a", 1.2), ("tribord", 4.45, "r", None), ("babord", 5.55, "r", None)]

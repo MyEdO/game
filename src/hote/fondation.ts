@@ -18,6 +18,7 @@ import {
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   refusDeRenvoyer,
+  richesseDeDepartDe,
   sansCommandement,
   toBrass,
   toDate,
@@ -26,7 +27,7 @@ import {
   type Combatant,
   type Jeu as Partie, humanizeRefus,
 } from '../noyau/index';
-import { metierDe } from '../data/schemas/catalogue/libelles';
+import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { blasonDeLaFaction, bouton, entite, ligne, portraitDe, type Bouton, type Element, type Entite, type Ligne } from './elements';
@@ -62,13 +63,13 @@ function metier(h: Combatant, dominante: string | undefined, cat: Catalogue): st
   return [metierDe(h, cat) ?? h.label, autre?.toLowerCase()].filter(Boolean).join(' ');
 }
 
-/** Les recrues offertes au groupe de `etat`, celles d'un même métier et d'une même espèce ensemble (`id`), les moins chères d'abord, puis dans l'ordre de leur `nom` : ce `nom`,
+/** Les recrues offertes au groupe de `etat`, celles d'un même métier et d'une même espèce ensemble (`id`), qui l'a déjà servi (`gages`) à part, les moins chères d'abord, puis dans l'ordre de leur `nom` : ce `nom`,
  *  celle qui s'engage d'abord (`h`, son `offre`), son contrat (`contratEnMots`), et combien l'attendent (`offertes`). */
 export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & Parameters<typeof placeDuHeros>[0], dominante: string | undefined, cat: Catalogue) {
   const parMetier = new Map<string, { h: Combatant; offre: ReturnType<typeof candidatsOfferts>[number] }[]>();
   for (const offre of candidatsOfferts(etat)) {
     const { heros: h } = garanti(placeDuHeros(etat, offre.id), offre.id, 'place de la recrue');
-    const id = `${h.career ?? h.creatureId}/${h.species}`;
+    const id = `${idDuMetier(h, cat)}/${h.species}${h.gages ? '/a-servi' : ''}`;
     parMetier.set(id, [...(parMetier.get(id) ?? []), { h, offre }]);
   }
   return [...parMetier].map(([id, offertes]) => {
@@ -78,7 +79,7 @@ export function recruesParMetier(etat: Parameters<typeof candidatsOfferts>[0] & 
 }
 
 const recrues = (etat: EtatDeLaFondation, dominante: string | undefined, cat: Catalogue): Entite[] => recruesParMetier(etat, dominante, cat).map(({ id, nom, h, offre, avance, parSemaine, offertes }) => entite(`recrue/${id}`, nom, [
-  ligne('reste', t('ecran.fondation.aRecruter', { n: offertes.length })),
+  ligne('reste', h.gages ? t('ecran.fondation.aServi') : t('ecran.fondation.aRecruter', { n: offertes.length })),
   ligne('prix', avance),
   ligne('gages', t('ecran.fondation.puis', { parSemaine })),
   portraitDe(offre.id), ...ficheDe(h, cat),
@@ -115,15 +116,16 @@ export function zonesDeLaFondation(etat: EtatDeLaFondation): ZonesDeLaFondation 
 export function comptesDeLaFondation(etat: EtatDeLaFondation) {
   const cat = catalogueDu(etat), chef = chefDeBande(etat, etat.compagnieDuGroupe);
   const membres = membresDeLaCompagnieDuGroupe(etat).filter((h) => !h.dead).length, gages = gagesDuGroupe(etat);
-  const argent = chef || !etat.richesseDeDepartDeCompagnie ? bourseDeLaCompagnie(etat, etat.compagnieDuGroupe) : etat.richesseDeDepartDeCompagnie;
+  const { faction } = compagnieParId(etat, etat.compagnieDuGroupe) ?? {};
+  const argent = (!chef && richesseDeDepartDe({ richesseDeDepartDeCompagnie: etat.richesseDeDepartDeCompagnie, catalogue: cat }, faction)) || bourseDeLaCompagnie(etat, etat.compagnieDuGroupe);
   return {
     argent, gages: chef ? gagesEnMots(gages, argent) : null,
-    effectif: chef ? { membres, max: entreeDe('factions', compagnieParId(etat, etat.compagnieDuGroupe)?.faction, cat)?.effectifMax ?? membres } : null,
+    effectif: chef ? { membres, max: entreeDe('factions', faction, cat)?.effectifMax ?? membres } : null,
   };
 }
 
 /** La fiche de `h` avant qu'on le prenne (`ficheEnBref`). */
-const ficheDe = (h: Combatant, cat: Catalogue): Element[] => ficheEnBref(garanti(ficheDuCombattant(h, () => undefined, cat), h.id, 'fiche du héros à prendre'), cat);
+const ficheDe = (h: Combatant, cat: Catalogue): Element[] => ficheEnBref(ficheDuCombattant(h, () => undefined, cat), cat);
 
 /** Le chef prêt `h` en entité, sa fiche, sous le geste `prendre` qui l'engage. */
 export const chefPretALaTete = (h: Combatant, prendre: Bouton, cat: Catalogue): Entite =>

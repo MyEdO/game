@@ -3,8 +3,9 @@
  * (`LigneDeSource`), rangée dans sa colonne (`verser`), portée par la cible jusqu'à la porte des jets (`avantageDuTest`),
  * où les sources s'annulent une pour une ; le tir figé de l'IA porte les siennes par la porte de l'attaque
  * (`jeterLAttaque`) ; le rejeu « sans cette ligne » est une seule primitive (`rejeuSansLaLigne`). CRB 024 l.50-54 ;
- * LDB 14 l.106, l.116
+ * LDB 14 l.104, l.114
  */
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -72,7 +73,7 @@ describe('la rangée à sens est une source (CRB 024 l.50-54)', () => {
         rangees: [{ id: 'aide', label: 'Aide', famille: 'jet', value: 10 }],
       }],
     });
-    const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', kind: 'heros' });
+    const meneur = combattantDeTest({ id: 'meneur', label: 'Meneur', camp: 'groupe' });
     expect(() => soutienDe(meneur, { characteristic: 'force' }, ['aidant'], cat)).toThrow(/soutien.*aide/);
   });
 
@@ -89,8 +90,8 @@ describe('le tir figé de l’IA passe par la porte de l’attaque', () => {
   const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [] };
   it('il porte les sources de ses modificateurs et le drapeau du Test de combat', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
-    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'ennemi', weapons: [ARC] });
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
+    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', camp: 'ennemis', weapons: [ARC] });
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'groupe' });
     const tir = rollRangedAttacker(() => undefined, tireur, cible, ARC, d100(desEnSuite([1])), undefined, undefined, [desavantage()], 2, CAT_5E);
     expect(tir.sources?.map((s) => s.cause)).toEqual(['regles/soutien/aide']);
     expect(tir.combat).toBe(true);
@@ -143,7 +144,7 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     }
   });
 
-  it('au 4e, le tir dévié part de la cible non écrêtée (LDB 14 l.116)', () => {
+  it('au 4e, le tir dévié part de la cible non écrêtée (LDB 14 l.114)', () => {
     const policy = getTestPolicy(CAT_4E);
     const pose = jetPose(evaluateTest(6, cibleDuJetDeCombat(-14, 'intermediaire', 0, policy), undefined, policy));
     expect([pose.target, pose.success], 'la cible −14 s’écrête à 1').toEqual([1, false]);
@@ -151,16 +152,16 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     expect([devie.target, devie.success, devie.sl]).toEqual([6, true, 0]);
   });
 
-  it('au 4e, le tir dévié dans la mêlée garde les lignes de DR du tir d’origine (LDB 14 l.116)', () => {
+  it('au 4e, le tir dévié dans la mêlée garde les lignes de DR du tir d’origine (LDB 14 l.114)', () => {
     const cat = catalogueDeTest({
       ...livreDe(CAT_4E),
-      'sea-weather.json': { ...livreDe(CAT_4E)['sea-weather.json']!, visibilites: [{ id: 'voile-de-test', label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },
+      'weather.json': { ...livreDe(CAT_4E)['weather.json']!, visibilites: [{ id: idDeFixture('visibilite', 'voile-de-test'), label: 'Voile', drPenalty: -1, beyondM: 1, source: { book: 'livre-de-base', page: 1 } }] },
     });
-    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [ARC_4E] });
+    const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [ARC_4E] });
     tireur.characteristics['capacite-de-tir'] = 55;
-    const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
-    const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
-    const scene = { ...emptyScene('scene-test'), visibilite: { id: 'voile-de-test' } };
+    const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 0 }, engagedWith: ['allie'] });
+    const allie = combattantDeTest({ id: 'allie', label: 'Allié', camp: 'groupe', pos: { x: 5, y: 0 }, engagedWith: ['cible'] });
+    const scene = { ...emptyScene('scene-test'), meteo: { visibilite: { id: idDeFixture('visibilite', 'voile-de-test') } } };
     const get = (() => ({ scene, battle: { combatants: [tireur, cible, allie] }, catalogue: cat, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });

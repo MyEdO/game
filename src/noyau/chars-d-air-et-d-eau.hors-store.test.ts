@@ -1,7 +1,7 @@
 /**
  * LES CHARS QUI VOLENT ET QUI COURENT SUR L'EAU, tirés par leur bête : le voyage, la bête perdue, la chute, la conduite en
  * bataille, le naufrage. Joués sur ceux du catalogue et sur un second char volant de fixture. SWC 05 l.143-149 ;
- * EER 014 l.7-45, l.109 ; MDG 13 l.672 ; #7491
+ * EER 014 l.7-45, l.109 ; MDG 70 l.23 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -125,7 +125,7 @@ function combattre(type: string, creature: string, n = 1, { altitude, terrain = 
   const adversaire: SceneEntity = { id: 'adversaire', kind: 'personnage', label: 'adversaire', pos: { x: 38, y: 22 }, statblock: { type: 'statblock', label: 'Homme', char: { M: 4, B: 40, initiative: 30, endurance: 30, force: 30, agilite: 30 } } };
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 24], terrain, heroStart: { x: 3, y: 20 }, entities: [...siens, adversaire],
-    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, side: 'allie' as const, ...(e.id === 'char' ? navire : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, camp: 'groupe' as const, ...(e.id === 'char' ? navire : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as Parameters<typeof buildScene>[0], g().catalogue));
   if (navire.navireDeCampagne) banc.setState({ vessel: { uid: 'char', vehicleId: type, jauges: {} } });
   g().lancerLeCombat('e', undefined, { noSurprise: true });

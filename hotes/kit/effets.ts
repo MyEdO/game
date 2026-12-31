@@ -525,7 +525,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.302 */
+  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.300 */
   eblouissement: (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * 1.35 * k;
     const r = hasard(graine);
@@ -553,7 +553,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une poussière d'or lourde qui tombe comme neige, sa lueur chaude, et qui se dépose en patine. VDM 05 l.134 */
+  /** Une poussière d'or lourde qui tombe comme neige, sa lueur chaude, et qui se dépose en patine. VDM 31 l.7 */
   'poussiere-d-or': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const grains = Array.from({ length: 96 }, () => ({ dx: (r() - 0.5) * 72, d: r() * 600 - 60, t: 1 + r() * 0.9, ph: r() * 6, sol: (r() - 0.5) * 16, b: bosses(r, 5, 0.4) })), or = melange(couleur, '#d88a00', 0.4);
@@ -576,7 +576,7 @@ export const VISUELS = {
       peindre: (ctx, ms) => pluie(ctx, ms, true),
     };
   },
-  /** Une brume grise et opaque qui rampe au ras du sol. VDM 08 l.124 */
+  /** Une brume grise et opaque qui rampe au ras du sol. VDM 49 l.5 */
   'brume-rampante': (x, pied, { couleur, echelle: k, graine, sens }) => {
     const r = hasard(graine), ombre = melange(couleur, '#5e5680', 0.55), cerne = melange(ombre, ENCRE, 0.55), jour = melange(ombre, '#d8d2ea', 0.4);
     /** Des lambeaux bas, au dos en volutes, qui n'en font qu'un par rang : deux rangs derrière la figure, deux devant jusqu'à ses genoux.
@@ -609,7 +609,7 @@ export const VISUELS = {
       peindre: (ctx, ms) => ramper(ctx, ms, true),
     };
   },
-  /** Trois griffes d'ambre qui lacèrent la cible, l'éclair du contact et leurs filaments rouge orangé. LDB 48 l.88, VDM 11 l.136 */
+  /** Trois griffes d'ambre qui lacèrent la cible, l'éclair du contact et leurs filaments rouge orangé. LDB 48 l.88, VDM 67 l.9 */
   'griffes-d-ambre': (x, pied, { couleur, echelle: k, graine, sens }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -714,7 +714,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible. LDB 48 l.747 */
+  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible. LDB 48 l.743 */
   ronces: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const tiges = [0.35, 1.5, 2.7, 3.6, 4.3, 5.1, 5.8].map((a, i) => ({ ...gerbe(r, 1, { v: [17, 27], t: i < 3 ? [34, 42] : [54, 72], d: [0, 180] })[0], a, sens: Math.cos(a) > 0 ? -1 : 1, motte: Array.from({ length: 4 }, () => ({ dx: (r() - 0.5) * 13, dy: r() * 3, t: 2 + r() * 2.2, b: bosses(r, 6, 0.5) })) }));
@@ -749,7 +749,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des bandes de suaire violettes qui s'enroulent autour d'elle et se resserrent. VDM 09 l.130, LDB 48 l.501 */
+  /** Des bandes de suaire violettes qui s'enroulent autour d'elle et se resserrent. VDM 55 l.9, LDB 48 l.499 */
   suaires: (x, pied, { couleur, echelle, graine }) => {
     const k = echelle * 0.72;
     const r = hasard(graine), N = 14, QUITTE = 1060;
@@ -799,7 +799,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une fange sombre et stagnante qui sourd du sol, et ses bulles. LDB 45 l.111 */
+  /** Une fange sombre et stagnante qui sourd du sol, et ses bulles. LDB 45 l.97 */
   bourbier: (x, pied, { couleur, echelle, graine }) => {
     const k = echelle * 0.74;
     const r = hasard(graine);
@@ -849,7 +849,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 02 l.842 */
+  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 13 l.89 */
   'crocs-du-sol': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const n = 12, CLAQUE = 380, gueule = '#1a0606', chair = melange(couleur, '#3a0606', 0.35);
@@ -1689,7 +1689,7 @@ export const TRAINEES = {
     };
   },
   /** Les traces d'un combattant repoussé qui glisse : deux sillons creusés dans le sol, et les mottes qu'ils rejettent.
-   *  LDB 62 l.272-274 */
+   *  LDB 62 l.270-272 */
   glissade: (chemin, { couleur, echelle: k, graine, dureeMs }) => {
     const r = hasard(graine);
     const le = leLongDe(chemin);

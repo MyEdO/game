@@ -38,7 +38,7 @@ const base = (over: Partial<Jeu>): Jeu =>
     compagnies: [], detenus: [],
     possessions: [],
     battle: { order: [H_HOST, H_OWNER], turn: 0, combatants: [
-      { id: H_HOST, kind: 'heros' }, { id: H_OWNER, kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
+      { id: H_HOST, camp: 'groupe' }, { id: H_OWNER, camp: 'groupe' }, { id: 'e1', camp: 'ennemis' },
     ] },
     ...over,
   }) as unknown as Jeu;
@@ -96,7 +96,7 @@ describe('possession par participant (dérivée de FLOW_VERBS)', () => {
         if (estVerbeDeFenetre(v)) continue;
         const intent = NOM_DU_VERBE_DE_JET[v];
         const args = (x: string) => argsDuGeste(flux, v, x);
-        if (v === 'imposerLaRelance') { // au siège du lanceur qui la paie : ici, personne. LDB 48 l.197
+        if (v === 'imposerLaRelance') { // au siège du lanceur qui la paie : ici, personne. LDB 48 l.195
           expect([0, 1, 2].map((siege) => intentAllowedFor(s, siege, intent, args(H_OWNER))), intent).toEqual([false, false, false]);
           continue;
         }

@@ -13,7 +13,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /**
- * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 08 l.404`,
+ * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 58 l.241`,
  * `LDB 12 l.189`, `LDB 12 l.200` ; une tentative par porte, quel que soit le déclencheur, hors combat.
  */
 
@@ -49,7 +49,7 @@ function plan(portes: Porte[]): Scene {
 const seg = (p: Porte): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === p.x && w.y === p.y && w.side === p.side)!;
 /** LDB 12 l.195 */
 const heros = () => ['A', 'B'].map((label) => combattantDeTest({
-  id: label.toLowerCase(), label, kind: 'heros',
+  id: label.toLowerCase(), label, camp: 'groupe',
   skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
 }));
 

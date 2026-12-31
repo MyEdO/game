@@ -15929,6 +15929,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -29176,6 +29180,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -66454,6 +66462,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -95704,6 +95716,9 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "plaisir"
    ]
   },
   {
@@ -119787,6 +119802,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -122238,6 +122257,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   }
  ],
@@ -122257,7 +122280,9 @@
     },
     "motif": "lieu/port",
     "port": {
-     "ref": "skeggi"
+     "navalPort": {
+      "id": "skeggi"
+     }
     },
     "services": [
      {
@@ -123908,7 +123933,9 @@
     },
     "motif": "lieu/port",
     "port": {
-     "ref": "port-reaver"
+     "navalPort": {
+      "id": "port-reaver"
+     }
     },
     "market": {
      "produits": [
@@ -123972,7 +123999,9 @@
     },
     "motif": "lieu/port",
     "port": {
-     "ref": "swamp-town"
+     "navalPort": {
+      "id": "swamp-town"
+     }
     },
     "market": {
      "produits": [

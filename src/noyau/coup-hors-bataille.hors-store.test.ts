@@ -59,7 +59,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   it('Mort subite d’un figurant frappé par le héros : LDB 18 l.46', () => {
     const { banc, H } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-mort-subite': 'figurants' }));
-    const figurant = blesseDeTest(3, { id: 'figurant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
+    const figurant = blesseDeTest(3, { id: 'figurant', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, label: 'Figurant' });
     const res = frapper(banc, H, figurant, [23, 95]);
     expect(res.woundsLost!).toBeGreaterThan(3);
     expect(isOutOfAction(figurant)).toBe(true);
@@ -114,9 +114,9 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
   });
 });
 
-/** AA 07 */
+/** AA 42-46 */
 describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', () => {
-  it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 07 l.36', () => {
+  it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 45 l.15', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 1;
@@ -126,7 +126,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
     expect(H.criticalWounds).toBe(1);
   });
 
-  it('un double qui fait aussi tomber à 0 n’inflige qu’une Blessure critique : AA 07 l.42', () => {
+  it('un double qui fait aussi tomber à 0 n’inflige qu’une Blessure critique : AA 45 l.21', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 1;
@@ -137,7 +137,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
     expect(H.criticalWounds).toBe(1);
   });
 
-  it('cible déjà à 0 Blessure : la Localisation se relance (1d100), sans inverser le jet : AA 07 l.25, l.52', () => {
+  it('cible déjà à 0 Blessure : la Localisation se relance (1d100), sans inverser le jet : AA 45 l.5, l.31', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     H.wounds.current = 0;

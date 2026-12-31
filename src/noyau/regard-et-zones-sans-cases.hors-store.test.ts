@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), la Ligne de Vue, le couvert, les zones, la Dispersion et ce que le groupe voit se lisent au
- * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.142-151 ; LDB 48 l.286 ; LDB 85 l.331
+ * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.140-149 ; LDB 48 l.284 ; LDB 85 l.331
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -95,6 +95,10 @@ describe('le regard', () => {
     const ronde = en(26, 12.4, 2), pres = en(26, 4), rue = en(26, 1), derriere = en(26, 20);
     expect(vues(scene, ronde, rue, pres, derriere)).toEqual(['none', 'moyenne', 'cachée']);
     expect(vue(scene, rue, ronde)).toEqual({ blocked: false, cover: 'totale' });
+    // Qui ne se sert pas de la Structure n'en a pas le couvert, et elle arrête toujours le tir. AA 76 l.15
+    const nu = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], SANS_VOILE, cat, true);
+    expect(nu(rue, ronde)).toEqual({ blocked: false, cover: 'none' });
+    expect(nu(rue, derriere).blocked).toBe(true);
     // La courtine porte la ronde : au sol, on ne voit pas au travers.
     expect(vues(scene, rue, derriere)).toEqual(['cachée']);
   });
@@ -103,6 +107,7 @@ describe('le regard', () => {
     const nue = bati([]), avec = (id: string) => ({ ...nue, entities: [...nue.entities, decor(id, en(20, 20))] });
     const [de, vers] = [en(16, 20), en(22, 20)];
     expect(['tonneau', 'haie-vive', 'statue', 'four-a-pain'].map((id) => vues(avec(id), de, vers)[0])).toEqual(['none', 'imparfaite', 'totale', 'cachée']);
+    expect(lineOfSightCover(avec('statue'), de, vers, [], SANS_VOILE, cat, true), 'un décor n’est pas une Structure').toEqual({ blocked: false, cover: 'totale' });
     // La caisse a 0,92 m : de loin, elle cache la taille de qui est derrière ; de près, l'œil passe au-dessus.
     expect([en(8, 20), en(16, 20)].map((oeil) => vues(avec('caisse'), oeil, en(20.8, 20))[0])).toEqual(['moyenne', 'none']);
     // Un décor posé en route, qu'un corps traverse, couvre aussitôt.
@@ -123,8 +128,8 @@ describe('le regard', () => {
     const voit = () => true;
     expect(pointVise(scene, { ...en(5, 5), size: 'moyenne' }, geant, voit, cat)).toMatchObject({ size: 'monstrueuse' });
     const homme = pose(scene, en(9.4, 9.4)), derriere = pose(scene, en(10.7, 9.6));
-    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, () => 'imparfaite', cat)).toBe('none');
-    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, () => 'imparfaite', cat)).toBe('totale');
+    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, false, cat)).toBe('none');
+    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, false, cat)).toBe('totale');
   });
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {
@@ -175,7 +180,7 @@ describe('les zones', () => {
   });
 
   it('un trajet au pied des marches traverse deux murs sans s’y arrêter : il subit l’un et teste l’autre', () => {
-    const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', kind: 'ennemi' });
+    const banc = ouvrirLeBanc(), mur = wallTiles(en(0, 5), en(5, 5), 2, undefined, echelle), e = pose(scene, en(7, 5), { id: 'e', camp: 'ennemis' });
     banc.setState({ scene, mode: 'battle', battle: {
       combatants: [e], order: ['e'], baseOrder: ['e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null,
       zones: [zone(mur, { onCross: surLOccupant({ op: 'condition', id: { id: 'empoisonne' } }) }), zone(mur, { onCross: traverseeGardee({ characteristic: 'agilite', difficulty: 'intermediaire' }) })],
@@ -209,7 +214,7 @@ describe('la Dispersion', () => {
   it('d’une arme lancée, la pose près de sa cible, hors des dimensions de la scène', () => {
     const scene = bati([maison('m', [200, 10, 220, 20])]), banc = ouvrirLeBanc(), chutes: Lieu[] = [];
     const arme = weaponFromItem(itemFromTrappingById('hache-de-lancer', idsDeTest)!);
-    const [h, e] = [pose(scene, en(180, 5), { id: 'h', kind: 'heros', weapons: [arme] }), pose(scene, en(190, 5), { id: 'e', kind: 'ennemi' })];
+    const [h, e] = [pose(scene, en(180, 5), { id: 'h', camp: 'groupe', weapons: [arme] }), pose(scene, en(190, 5), { id: 'e', camp: 'ennemis' })];
     banc.setState({ scene, mode: 'battle', battle: { combatants: [h, e], order: ['h', 'e'], baseOrder: ['h', 'e'], turn: 0, round: 1, reachable: new Map(), log: [], over: null } as unknown as BattleState });
     const fin = bus.on(EVT.ANIM_FLOAT, ({ pos, kind }) => { if (kind === 'rate' && pos) chutes.push(pos); });
     seedBattleRng(20260627);
@@ -236,7 +241,7 @@ describe('la Dispersion', () => {
 
 describe('ce que voit le groupe', () => {
   const scene = bati([maison('m', M_10_20)]);
-  const heros = (p: Lieu) => pose(scene, p, { id: 'h', kind: 'heros' }), ennemi = pose(scene, en(15, 18), { id: 'e', kind: 'ennemi' });
+  const heros = (p: Lieu) => pose(scene, p, { id: 'h', camp: 'groupe' }), ennemi = pose(scene, en(15, 18), { id: 'e', camp: 'ennemis' });
   const etat = (p: Lieu, over: Partial<VisionInput> = {}) => ({
     catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null,
     partyPos: en(p.x, p.y), gameTime: 12 * 60, lightLevel: 1, explored: {}, ...over,

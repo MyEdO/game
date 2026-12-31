@@ -1,4 +1,4 @@
-/** Le passage payé en mer, à bord d'un navire marchand. LDB 51 l.178-189 ; MDG 15 l.57-76 ; MyEdO/game#7983 */
+/** Le passage payé en mer, à bord d'un navire marchand. LDB 51 l.178-189 ; MDG 78 l.56-75 ; MyEdO/game#7983 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 
 const heros = (id: string): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'heros',
+  id, label: id, camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4,

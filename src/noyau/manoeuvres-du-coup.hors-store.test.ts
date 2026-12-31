@@ -1,6 +1,6 @@
 /**
  * Les manœuvres qu'un coup d'arme déclare une fois dans l'aventure, aux deux cœurs : le Tir parfait de Fanmaris
- * (AA 12 l.9-18) et la Défense de Leitdorf (AA 12 l.28-30). MyEdO/game#7696
+ * (AA 85 l.9-18) et la Défense de Leitdorf (AA 85 l.28-30). MyEdO/game#7696
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -27,6 +27,7 @@ import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -38,8 +39,8 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 50, force: 30, endu
 const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 14 }, range: 100, qualities: [] } as unknown as Weapon;
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] } as unknown as Weapon;
 const PA = 3;
-const combattant = (kind: 'heros' | 'ennemi', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
+const combattant = (camp: 'groupe' | 'ennemis', id: string, x: number, over: object = {}): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4, characteristics: CHARS,
   weapons: [EPEE], conditions: [], skills: [], talents: [], wounds: blessuresDeBase(60), advantage: elanFixe(0), engagedWith: [], psychState: [],
   armour: { tete: PA, brasG: PA, brasD: PA, corps: PA, jambeG: PA, jambeD: PA }, ...over,
 }) as unknown as Combatant);
@@ -47,7 +48,7 @@ const combattant = (kind: 'heros' | 'ennemi', id: string, x: number, over: objec
 /** Le héros `h` accordé de `fois` manœuvres `trait`, face à l'ennemi `e` à `ecart` cases, au tour de `h`. */
 function face(coeur: Coeur, trait: string, ecart: number, h: object = {}, e: object = {}, fois = 1, catalogue: Catalogue = cat(coeur)): Banc {
   const banc = ouvrirLeBanc({ catalogue });
-  const combattants = [combattant('heros', 'h', 5, h), combattant('ennemi', 'e', 5 + ecart, e)];
+  const combattants = [combattant('groupe', 'h', 5, h), combattant('ennemis', 'e', 5 + ecart, e)];
   for (let i = 0; i < fois; i++) applyOps(combattants[0], [{ op: 'grantTrait', trait: { id: trait }, pourLaProchaineAventure: 'pendant' }], { idNeuf: idsDeTest, caster: combattants[0], auteurId: null, catalogue });
   banc.setState({ mode: 'battle', scene: emptyScene('champ', 60, 21), party: [], pendingCascade: null,
     battle: { combatants: combattants, order: ['h', 'e'], turn: 0, round: 2, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map(), acted: false, movementUsed: 0, movedPreAction: false } as never });
@@ -56,7 +57,7 @@ function face(coeur: Coeur, trait: string, ecart: number, h: object = {}, e: obj
 const lui = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const attaquer = (banc: Banc): void => {
   banc.setState({ battle: { ...banc.getState().battle!, turn: 0, acted: false }, pendingCascade: null });
-  openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
 };
 const declarer = (banc: Banc): void => { banc.getState().jetRegler('cascade', 'manoeuvre', true, idDeLAttaque(banc.getState())); };
 const lancer = (banc: Banc, ...des: number[]) => {
@@ -75,7 +76,7 @@ const offerte = (banc: Banc): string | null => surLEcran(banc)?.[0] ?? null;
 beforeEach(() => { vi.restoreAllMocks(); });
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (coeur) => {
+describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 85 l.9-18)', (coeur) => {
   const VISE = { weapons: [ARC], aiming: coeur === '5e' ? { cible: 'e' } : true };
   /** Un tir à `dr` DR, sans double, déclaré ou non, d'une arme aux Atouts `qualites`. */
   function tirer(dr: number, { declare = true, qualites = [] as string[], unites = [4, 9, 8] } = {}) {
@@ -121,10 +122,10 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     expect([apres.location, apres.attackerDetail!.sl, apres.attackerDetail!.target]).toEqual([autre, 1, res.attackerDetail!.target]);
   });
 
-  if (coeur === '4e') it('un tir dévié dans la mêlée frappe la Localisation que l’attaquant choisit, quelle que soit sa victime (LDB 14 l.116)', () => {
+  if (coeur === '4e') it('un tir dévié dans la mêlée frappe la Localisation que l’attaquant choisit, quelle que soit sa victime (LDB 14 l.114)', () => {
     const banc = face(coeur, FANMARIS, 6, VISE, { engagedWith: ['c', 'd'] }, 2);
     const battle = banc.getState().battle!;
-    const engages = ['c', 'd'].map((id, i) => combattant('heros', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
+    const engages = ['c', 'd'].map((id, i) => combattant('groupe', id, 11, { pos: { x: 11, y: 9 + 2 * i }, engagedWith: ['e'] }));
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, ...engages] } });
     attaquer(banc);
     declarer(banc);
@@ -149,7 +150,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat(coeur));
     const banc = face(coeur, FANMARIS, 6, { ...VISE, mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, { id: 'rune-maitresse-d-embrochement' }] } } }, { important: true });
     recomputeLoadout(lui(banc, 'h'));
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'e', weaponUid: 'poste', location: visee, result: null }, fixtureText('Attaque'), 'action/attaquer');
     banc.getState().jetRegler('cascade', 'imposerLeDe', true, idDeLAttaque(banc.getState()));
     declarer(banc);
     const res = lancer(banc, 97);
@@ -203,7 +204,7 @@ describe.each(COEURS)('Le Tir parfait de Fanmaris au cœur %s (AA 12 l.9-18)', (
   }
 });
 
-describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (coeur) => {
+describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 85 l.28-30)', (coeur) => {
   const AUX_PRISES = { engagedWith: ['e'], engagesDuRoundPasse: ['e'], characteristics: { ...CHARS, endurance: 5 } };
   const ESCRIMEUR = { engagedWith: ['h'], skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 30 }], talents: [{ talentId: 'riposte', times: 1 }] };
   const duel = (h: object = AUX_PRISES, e: object = ESCRIMEUR): Banc => { const banc = face(coeur, LEITDORF, 1, h, e); attaquer(banc); return banc; };
@@ -213,7 +214,7 @@ describe.each(COEURS)('La Défense de Leitdorf au cœur %s (AA 12 l.28-30)', (co
   });
 
   it('le Round passé retient ceux avec qui on reste Engagé', () => {
-    const [a, b, c] = [combattant('heros', 'a', 5, { engagedWith: ['b', 'c'], meleeThisRound: ['b'] }), combattant('ennemi', 'b', 6, { engagedWith: ['a'] }), combattant('ennemi', 'c', 7, { engagedWith: ['a'] })];
+    const [a, b, c] = [combattant('groupe', 'a', 5, { engagedWith: ['b', 'c'], meleeThisRound: ['b'] }), combattant('ennemis', 'b', 6, { engagedWith: ['a'] }), combattant('ennemis', 'c', 7, { engagedWith: ['a'] })];
     decayEngagement([a, b, c]);
     expect([a, b, c].map((x) => x.engagesDuRoundPasse)).toEqual([['b'], ['a'], undefined]);
   });

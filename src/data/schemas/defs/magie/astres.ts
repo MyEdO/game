@@ -1,6 +1,6 @@
 /**
  * Schéma de `astres.json` : les astres d'où un objet magique tire sa puissance (MyEdO/game#738). Désignés par
- * `ref('astre')` et par la source de spécialisations `astres` ; lus par la Condition `astreVisible`. ADE II 04 l.167
+ * `ref('astre')` et par la source de spécialisations `astres` ; lus par la Condition `astreVisible`. ADE II 21 l.167
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

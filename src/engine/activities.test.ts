@@ -145,7 +145,7 @@ function seq(values: number[]): RNG {
 
 /** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
+  combattantDeTest({ id: 'h', camp: 'groupe', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
   it('écarte l’Atout d’objet magique', () => {
@@ -158,7 +158,7 @@ describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LD
   });
 });
 
-describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.157-159)', () => {
+describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.155-157)', () => {
   it('invest : d100 ≤ Indice → faillite ; sinon capital + intérêts', () => {
     expect(bankWithdrawOutcome('investir', 6, 6)).toBe('perdu');
     expect(bankWithdrawOutcome('investir', 6, 7)).toBe('recu');
@@ -167,13 +167,13 @@ describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.157-159)', () 
     expect(bankWithdrawOutcome('planque', 0, 10)).toBe('perdu');
     expect(bankWithdrawOutcome('planque', 0, 11)).toBe('recu');
   });
-  it('planque liée à une Carte marine (MDG 15 l.291) : seuil de découverte 50 au lieu de 10', () => {
+  it('planque liée à une Carte marine (MDG 80 l.29) : seuil de découverte 50 au lieu de 10', () => {
     expect(bankWithdrawOutcome('planque', 50, 50)).toBe('perdu');
     expect(bankWithdrawOutcome('planque', 50, 51)).toBe('recu');
   });
 });
 
-describe('seuilDePerteBancaire — le seuil affiché est celui du jet (LDB 23 l.168-170)', () => {
+describe('seuilDePerteBancaire — le seuil affiché est celui du jet (LDB 23 l.166-168)', () => {
   it('planque 10, Carte marine 50, investissement à l’Indice borné 1-10', () => {
     const cas = [['planque', 0, 10], ['planque', 50, 50], ['investir', 6, 6], ['investir', 15, 10], ['investir', 0, 1]] as const;
     for (const [kind, rate, seuil] of cas) {
@@ -221,7 +221,7 @@ describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
 describe('craftCatalog / orderCatalog', () => {
   const objetDeclare = (id: string) => entreeDe('trappings', id, cat)!;
 
-  it('le catalogue d’Artisanat liste les objets chiffrés d’une des 4 classes, avec cible de Test (LDB 23 l.76)', () => {
+  it('le catalogue d’Artisanat liste les objets chiffrés d’une des 4 classes, avec cible de Test (LDB 23 l.74)', () => {
     const fabricables = craftCatalog(cat);
     expect(fabricables.map((o) => o.id).sort()).toEqual(['objet-commun', 'objet-exotique']);
     for (const o of fabricables) {
@@ -230,7 +230,7 @@ describe('craftCatalog / orderCatalog', () => {
       expect(o.materialsBrass, 'la part du prix que dit le barème').toBe(o.priceBrass! / 2);
     }
   });
-  it('Passer commande : la marchandise chiffrée que les boutiques ne tiennent pas, Exotique ou sans Disponibilité (LDB 23 l.180 ; LDB 59 l.21 ; VDM 12 l.42)', () => {
+  it('Passer commande : la marchandise chiffrée que les boutiques ne tiennent pas, Exotique ou sans Disponibilité (LDB 23 l.178 ; LDB 59 l.21 ; VDM 73 l.5)', () => {
     expect(orderCatalog(cat).map((o) => o.id)).toEqual(['objet-exotique', 'objet-sans-disponibilite']);
     expect(orderCatalog(cat)[1].priceBrass).toBe(toBrass(priceToMoney({ gold: 15, silver: 0, brass: 0 })));
   });
@@ -272,7 +272,7 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
-  it('metiersAppris : les Compétences avancées que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
+  it('metiersAppris : les Compétences avancées que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.74)', () => {
     const h = heros();
     const artisanat = entreeDe('activities', 'artisanat', cat)!;
     expect(metiersAppris(h, artisanat)).toEqual([]);
@@ -282,7 +282,7 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
   });
 });
 
-describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
+describe('postes d’Étape : agrégation des issues (EDOC 053 l.5)', () => {
   it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
@@ -325,7 +325,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     expect(defaultTravelRole(survivant, activitiesFor('voyage', cat), cat)).toBe('fourrage');
   });
 
-  // LDB 09 l.562-564 ; MyEdO/game#7616
+  // LDB 09 l.560-562 ; MyEdO/game#7616
   it('stageAssignmentFromRoles : à court de vivres, les mieux placés fourragent jusqu’à nourrir les bouches, les autres gardent leur rôle', () => {
     const guetteur = (id: string, survie: number) => {
       const h = mk(id);
@@ -371,13 +371,14 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     expect([2, 3].map((n) => stageAssignmentFromRoles([fourrageur(n)], activitiesFor('voyage', cat5e), cat5e, 3).A.activityId)).toEqual(['fourrage', 'guet']);
   });
 
-  // EDOC 8 l.131 ; LDB 09 l.30 ; #2588.
+  // EDOC 053 l.5 ; LDB 09 l.30 ; #2588.
   it('defaultTravelRole : un héros qui ne peut tenter aucun poste n’en reçoit aucun d’office', () => {
+    const auxEtats = catalogueDeTest({ ...livreDe(cat), 'etats.json': [{ id: 'inconscient', type: 'etats', label: 'Inconscient', desc: 'Inconscient.', marqueCouleur: '#606060', source }] });
     const ko = mk('K');
     ko.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     projeterLesEtats(ko, [...ko.conditions, { id: 'inconscient', value: 1 }]);
-    expect(defaultTravelRole(ko, activitiesFor('voyage', cat), cat)).toBeNull();
-    expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', cat), cat)).toEqual({});
+    expect(defaultTravelRole(ko, activitiesFor('voyage', auxEtats), auxEtats)).toBeNull();
+    expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', auxEtats), auxEtats)).toEqual({});
   });
 
   // Lustria 83 l.66-68 ; MyEdO/game#7616
@@ -410,7 +411,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     expect(s1[a.id].activityId).toBe('fourrage');
   });
 
-  it('un poste à compétence libre sans compétence nommée n’est pas tenu (EDOC 8 l.172)', () => {
+  it('un poste à compétence libre sans compétence nommée n’est pas tenu (EDOC 053 l.46)', () => {
     const a = mk('A'); a.travelRole = { activityId: 'pratique' };
     a.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     expect(stageAssignmentFromRoles([a], activitiesFor('voyage', cat), cat)[a.id].activityId).toBe('guet');
@@ -512,7 +513,7 @@ describe('activityAvailableAt — gate géographique `where`', () => {
   });
 });
 
-describe('entrainementOptions — Compétences/Caractéristiques HORS carrière seulement (LDB 23 l.130-136)', () => {
+describe('entrainementOptions — Compétences/Caractéristiques HORS carrière seulement (LDB 23 l.128-134)', () => {
   it('exclut les Caractéristiques DE la carrière, inclut les autres, PX déjà doublé hors carrière (LDB 07 l.91)', () => {
     const chars = entrainementOptions(heros(), cat).filter((o) => o.kind === 'caracteristique');
     expect(chars.every((o) => !o.advanced)).toBe(true);
@@ -537,7 +538,7 @@ describe('entrainementOptions — Compétences/Caractéristiques HORS carrière 
   });
 });
 
-describe('schéma des Activités de fourrage et de l’accès d’une Activité de voyage (LDB 09 l.562-564 ; EDOC 08 l.145)', () => {
+describe('schéma des Activités de fourrage et de l’accès d’une Activité de voyage (LDB 09 l.560-562 ; EDOC 053 l.19)', () => {
   const enjeu = [{ genre: 'reussite' as const, titre: 'Réussite', effet: 'de quoi manger.' }];
   const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' as const };
   const chasse = {

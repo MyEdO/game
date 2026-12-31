@@ -1,4 +1,4 @@
-/** AA 06 l.556 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; CRB 116 l.7 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -54,7 +54,7 @@ describe.each([
   });
 });
 
-// LDB 18 l.15 ; CRB 038 l.9 ; LDB 41 l.170 ; AA 06 l.556
+// LDB 18 l.15 ; CRB 038 l.9 ; LDB 41 l.170 ; AA 41 l.5
 it.each([
   { coeur: '4e', mode: 'ldb', regime: 'ldb', aZero: 'aTerreEtDecompte' },
   { coeur: '4e', mode: 'aa', regime: 'aa', aZero: 'aTerreEtDecompte' },
@@ -68,7 +68,7 @@ it.each([
   expect(jeuDeCritique(true, cat)).toBe(tablesDuCoeur);
 });
 
-// LDB 18 l.46 ; CRB 038 l.96-98 ; AA 07 l.65-67 ; #1595 c.6219992594
+// LDB 18 l.46 ; CRB 038 l.96-98 ; AA 45 l.43-45 ; #1595 c.6219992594
 it.each([
   { coeur: '4e', mode: 'ldb', exact: false, exces: true },
   { coeur: '5e', mode: 'ldb', exact: true, exces: true },
@@ -76,7 +76,7 @@ it.each([
   { coeur: '5e', mode: 'aa', exact: false, exces: false },
 ] as const)('Mort subite portée par le coup du figurant sous $coeur, choix $mode', ({ coeur, mode, exact, exces }) => {
   const cat = composer(complet, { coeur, regles: { [option]: mode } });
-  const figurant = combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: false });
+  const figurant = combattantDeTest({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: false });
   const compte = (current: number, blessures: number) => critiquesDuCoup(figurant, {
     current, blessures, prise: true, touche: true, coupCritique: null, relance: false,
   }, undefined, cat);
@@ -100,13 +100,13 @@ const guerison = (coeur: Coeur, base: Moment, variante: Moment) => {
 
 /** Les Tests que la nuit d'un dormeur blessé et en proie aux cauchemars confie à sa cascade, dans leur ordre. */
 const testsDeLaNuit = (cat: ReturnType<typeof guerison>) => {
-  const dormeur = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), nightmares: true };
+  const dormeur = { ...blesseDeTest(1, { id: 'h', camp: 'groupe' }), nightmares: true };
   const kinds: string[] = [];
   nuitDuDormeur(dormeur, (spec) => { kinds.push(spec.kind); }, { jour: 0 }, cat);
   return { kinds, blessures: dormeur.wounds.current };
 };
 
-// LDB 18 l.296 ; CRB 038 l.13 ; LDB 21 l.95
+// LDB 18 l.294 ; CRB 038 l.13 ; LDB 21 l.95
 describe('Moment de la récupération', () => {
   it.each([
     { coeur: '4e', moment: 'apresLeSommeil', kinds: ['recuperation', 'cauchemar'] },

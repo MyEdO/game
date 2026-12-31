@@ -1,4 +1,4 @@
-/** Les séquelles de monte qui s'ajoutent, et la bête forcée malgré elles, jouées par les gestes du jeu. EDOC 07 l.157-174 ; MyEdO/game#7478 */
+/** Les séquelles de monte qui s'ajoutent, et la bête forcée malgré elles, jouées par les gestes du jeu. EDOC 043 l.22-39 ; MyEdO/game#7478 */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -48,7 +48,7 @@ function installer(km: number, { etapes = false, n = 1, catalogue }: { etapes?: 
   banc = ouvrirLeBanc(catalogue && { catalogue });
   reglerLaPartie('voyage-allures', true);
   reglerLaPartie('voyage-etapes', etapes);
-  banc.setState({ party: Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i}`, kind: 'heros', label: `Héros ${i}` })) });
+  banc.setState({ party: Array.from({ length: n }, (_, i) => combattantDeTest({ id: `h${i}`, camp: 'groupe', label: `Héros ${i}` })) });
   st().chargerLeProjet({ scenes: [scene('sa'), scene('sb')], entryId: 'sa', projet: null, worldMap: carte(km, ['pied', 'monture']) });
   banc.setState({ possessions: Array.from({ length: n }, (_, i) => palefroi(i)) });
 }
@@ -60,7 +60,7 @@ const plan = () => st().travelPlan!;
 
 beforeEach(() => { installer(200); });
 
-describe('les séquelles s’ajoutent (EDOC 07 l.157-174)', () => {
+describe('les séquelles s’ajoutent (EDOC 043 l.22-39)', () => {
   it('deux séquelles prises en route coexistent, malus et allure composés, et l’arrivée lève chacune selon sa rangée', () => {
     partir('pas');
     draineCascade(banc.getState);
@@ -78,7 +78,7 @@ describe('les séquelles s’ajoutent (EDOC 07 l.157-174)', () => {
   });
 });
 
-describe('la bête déferrée (EDOC 07 l.167)', () => {
+describe('la bête déferrée (EDOC 043 l.32)', () => {
   it('forcée au trot, elle devient boiteuse et l’ordre tombe', () => {
     poser('perte-d-un-fer');
     st().forcerLaBete(BETE);
@@ -109,7 +109,7 @@ describe('la bête déferrée (EDOC 07 l.167)', () => {
   });
 });
 
-describe('la bête boiteuse (EDOC 07 l.159)', () => {
+describe('la bête boiteuse (EDOC 043 l.24)', () => {
   beforeEach(() => { poser('boiteux'); });
 
   it('ni montée ni chargée ; forcée, elle se monte et porte, à prix payé sur-le-champ hors voyage, une fois par jour', () => {
@@ -227,7 +227,7 @@ describe('la bête boiteuse (EDOC 07 l.159)', () => {
   });
 });
 
-describe('l’Étape de plus (EDOC 07 l.159)', () => {
+describe('l’Étape de plus (EDOC 043 l.24)', () => {
   it('compte une fois par trajet et coûte son jour', () => {
     installer(60, { etapes: true });
     const prevues = devisDeTrajet(st(), 'groupe', st().worldMap!.routes[0], lieuDeTest('pa'), 'pied').etapes!;

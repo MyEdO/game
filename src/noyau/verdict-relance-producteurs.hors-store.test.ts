@@ -13,7 +13,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** Chaque producteur fait naître le verdict de relance sur la cible que le compte lit, d'après son état à la
- *  naissance. AA 07 l.25 ; LDB 18 l.53, l.55 ; LDB 14 l.136 ; LDB 10 l.1037 ; MDG 14 l.128. */
+ *  naissance. AA 45 l.5 ; LDB 18 l.53, l.55 ; LDB 14 l.134 ; LDB 10 l.1033 ; MDG 73 l.73. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, qualities: [], range: 50 } as unknown as Weapon;
@@ -29,8 +29,8 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
   cible.wounds = blessuresDeBase(20, current, cible);
   cible.important = true;
   return { H, cible };
@@ -50,7 +50,7 @@ describe('le verdict de relance naît sur la cible au compte, pour chaque produc
     const res = produire(H, cible);
     expect(res.hit).toBe(true);
     expect(res.critical).toBeFalsy();
-    expect(res.critLocation !== undefined, 'AA 07 l.25').toBe(current === 0);
+    expect(res.critLocation !== undefined, 'AA 45 l.5').toBe(current === 0);
     expect(compteDuCoup(res, arme, H, cible, 0).compte.relance).toBe(current === 0);
   });
 });

@@ -16,13 +16,13 @@ const scene = {
 } as unknown as Scene;
 
 const marine = (): Combatant => (blessuresSurLeProfil({
-  id: 'm1', name: 'Wyrm', kind: 'ennemi',
+  id: 'm1', name: 'Wyrm', camp: 'ennemis',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 0, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   movement: 6, wounds: blessuresDeBase(20), weapons: [], skills: [], talents: [],
   traits: [{ id: 'creature-marine' }],
 }) as unknown as Combatant);
 
-describe('placeCombatant — drapeau positionnel offTerrain (op offTerrainMod, MDG 16 l.17)', () => {
+describe('placeCombatant — drapeau positionnel offTerrain (op offTerrainMod, MDG 82 l.17)', () => {
   it('posé HORS de l’eau, retiré DANS l’eau — re-dérivé à chaque placement (chokepoint unique)', () => {
     const c = marine();
     placeCombatant(c, scene, { x: 1, y: 0 }); // case 'sol'

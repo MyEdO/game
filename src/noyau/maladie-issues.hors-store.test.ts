@@ -1,7 +1,7 @@
 /**
  * L'issue d'une maladie portée, un fait (#4574, #6952) : sur le chemin réel de l'horloge (`avancerLeTemps`), et pour un
  * Test, par l'étape que la porte ouvre et le d100 posé par le geste « Dés fixés », chaque issue est EXACTEMENT le fait
- * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.176, l.200 ; EDOC 08 l.122
+ * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.170, l.194 ; EDOC 052 l.75
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -43,28 +43,28 @@ const aLaJambe = { kind: 'any' as const, of: [{ kind: 'location' as const, is: '
 const catalogue = catalogueDeTest({
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.340', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', citation: 'LDB 18 l.338', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', ref: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
+    type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil', citation: 'LDB 18', source: { book: 'livre-de-base', page: 181 },
     group: 'Voyage', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', ref: 'AA 09 l.15', source: { book: 'aux-armes', page: 105 },
+    type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', citation: 'AA 66 l.9', source: { book: 'aux-armes', page: 105 },
     group: 'Possessions', kind: 'param', default: 6, min: 1, max: 12,
   }, {
-    type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', ref: 'AA 09 l.13', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', citation: 'AA 66 l.7', maison: 'Fixture.',
     group: 'Possessions', kind: 'mode', default: 'off', options: ['off', 'accessible', 'intermediaire'],
   }, {
-    type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', ref: 'AA 09 l.15', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', citation: 'AA 66 l.9', maison: 'Fixture.',
     group: 'Possessions', kind: 'flag', default: false,
   }, {
-    type: 'reglesOptionnelles', id: 'campement-difficulte', label: 'Difficulté du camp', ref: 'LDB 09 l.554', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'campement-difficulte', label: 'Difficulté du camp', citation: 'LDB 09 l.552', maison: 'Fixture.',
     group: 'Voyage', kind: 'mode', default: 'accessible', options: ['accessible'],
   }, {
-    type: 'reglesOptionnelles', id: 'mer-vivres-frais-peremption-jours', label: 'Péremption des vivres frais', ref: 'MDG 14 l.238', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'mer-vivres-frais-peremption-jours', label: 'Péremption des vivres frais', citation: 'MDG 76 l.5', maison: 'Fixture.',
     group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30,
   }, {
-    type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', ref: 'LDB 08 l.93-101', maison: 'Fixture.',
+    type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', maison: 'Fixture.',
     group: 'Social', kind: 'flag', default: false,
   }],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
@@ -102,7 +102,7 @@ const catalogue = catalogueDeTest({
 
 /** Le héros du banc, Endurance 20 (BE 2), Résistance sans avance, porteur de `maladies` en phase active. */
 function bancDuMalade(maladies: { id: string; jours: number }[]): Banc {
-  const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
+  const h: Combatant = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', characteristics: { endurance: 20 }, skills: [{ id: 'resistance', advances: 0, characteristic: 'endurance' }] });
   h.diseases = maladies.map(({ id, jours }): Disease => contractDisease(id, { incubation: 'instant', duration: enJours(jours) }, catalogue)!);
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [h] } });
 }
@@ -121,7 +121,7 @@ function jourAuDe(banc: Banc, kind: string, d100: number): EntreeDuJournal[] {
   return journal;
 }
 
-describe('Test de fin d’un Persistant raté : l’aggravation, puis la contraction (LDB 20 l.200)', () => {
+describe('Test de fin d’un Persistant raté : l’aggravation, puis la contraction (LDB 20 l.194)', () => {
   it.each([
     ['échec Stupéfiant', 100, septicemie],
     ['échec', 60, purulence],
@@ -146,7 +146,7 @@ describe('Test de fin d’un Persistant raté : l’aggravation, puis la contrac
   });
 });
 
-describe('Perte d’une Localisation : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.176 ; Lustria 79 l.105)', () => {
+describe('Perte d’une Localisation : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.170 ; Lustria 79 l.105)', () => {
   it('BE 2, jambe imposée : trois Tests ratés à la jambe droite, le troisième la perd', () => {
     const banc = bancDuMalade([{ id: 'pourriture-du-banc', jours: 10 }]);
     const perteLocalisee = (echecs: number, perdue?: true): EntreeDuJournal =>
@@ -159,7 +159,7 @@ describe('Perte d’une Localisation : chaque Test raté compte ses échecs, per
   });
 });
 
-describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 16 l.134 ; LDB 20 l.176)', () => {
+describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 55 l.74 ; LDB 20 l.170)', () => {
   it.each([
     [95, 'jambeD', ['maladie-perte-localisee']],
     [50, 'corps', []],
@@ -178,7 +178,7 @@ describe('la Localisation d’une maladie se tire à la porte, sur la table de l
   });
 });
 
-describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 08 l.122)', () => {
+describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 052 l.75)', () => {
   it('première mue : `muee`, puis `contractee` de la suite', () => {
     const banc = bancDuMalade([{ id: 'mue-du-banc', jours: 10 }]);
     const journal = capterLesEntrees(banc);
@@ -197,7 +197,7 @@ describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 08 l
   });
 });
 
-describe('Test de fin que déclare la maladie : un Test par Durée écoulée, jusqu’au succès (MDG 14 l.220)', () => {
+describe('Test de fin que déclare la maladie : un Test par Durée écoulée, jusqu’au succès (MDG 75 l.19)', () => {
   it('Durée d’une heure, un jour d’un bloc : chaque échec ouvre le Test suivant, le succès guérit et clôt la chaîne', () => {
     const banc = bancDuMalade([{ id: 'roulis-du-banc', jours: 1 / 24 }]);
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
