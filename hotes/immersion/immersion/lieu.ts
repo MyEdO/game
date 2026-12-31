@@ -40,7 +40,6 @@ import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
 import type { VehiculePose } from '../vehicules';
 
-/** Le fichier `adresse` du relevé, déplié s'il est `compresse` ; aucun s'il n'est pas servi. */
 /** Lit la scène de `etat` : son relevé ou son bâti calculé, ses matières, ses kits, ses décors et son relief. */
 export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville: Ville | undefined, image: LireUneImage, respirer: Respirer, avancer: (part: number) => void) {
   const scene3d = etat.scene!;
