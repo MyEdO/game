@@ -277,7 +277,7 @@ function coupsAttenues(op: OpDe<'mitigateIncoming'>, m: Mesurage): number {
   const ote = op.mode === 'nullify' ? recu : op.mode === 'diviser' ? recu * (1 - 1 / op.par)
     : op.mode === 'plafond' ? Math.max(0, recu - op.blessures) : op.mode === 'blessures' ? Math.min(recu, m.attendu({ dice: op.dice }))
       : op.mode === 'sauvegarde' ? recu * Math.max(0, Math.min(1, (11 - m.attendu(op.trait.value as Formula)) / 10))
-        : op.mode === 'drSeul' ? recu * PART_DUNE_TOUCHE
+        : op.mode === 'drSeul' ? recu * PART_DUNE_TOUCHE : op.mode === 'sansDR' ? recu * (1 - PART_DUNE_TOUCHE)
           : Math.min(recu, m.attendu(op.amount) * PART_DUNE_TOUCHE * (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty) : 1));
   const ciblee = op.mode === 'diviser' ? !viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) : 'contre' in op && !!op.contre;
   return m.rounds * ote * (ciblee ? PART_DUNE_GARDE : 1);

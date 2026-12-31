@@ -1519,6 +1519,7 @@ export const codex = {
   'codex.op.motCleDAttaque': 'voit ses attaques comptées comme magiques',
   'codex.op.attenuationSubie': "annule les Dégâts qu'il subit{contre}",
   'codex.op.attenuationSubie.contre': ' ({quoi})',
+  'codex.op.attenuationSubie.sansDR': 'ne subit pas le DR des Dégâts{contre}',
   'codex.op.attenuationSubie.drSeul': 'ne subit que le DR, en Blessures, des Dégâts{contre}',
   'codex.op.attenuationSubie.sauvegarde': 'gagne {trait}{contre}',
   'codex.op.attenuationSubie.sauf': 'sauf {types}',

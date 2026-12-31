@@ -79,6 +79,10 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
+  /** EDO 44 l.21 */
+  variante('Sans le DR', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sansDR'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
   /** LDB 48 l.260 ; CRB 071 l.153 */
   variante('Sauvegarde', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('sauvegarde'), trait: traitInstanceSchema, contre: porteeDeLAttenuationSchema,

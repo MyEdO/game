@@ -192,7 +192,7 @@ export const MOTS_DE_LA_DUREE = {
       : o.mode === 'plafond' ? t('codex.op.attenuationSubie.plafond', { n: o.blessures })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })
       : o.mode === 'sauvegarde' ? t('codex.op.attenuationSubie.sauvegarde', { trait: formatWardSave({ ...D10_AU_MOINS, source: { kind: 'trait', id: o.trait.id }, indice: o.trait.value === undefined ? '?' : humanizeFormula(o.trait.value, cat) }, cat), contre })
-      : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : 'codex.op.attenuationSubie', { contre });
+      : t(o.mode === 'drSeul' || o.mode === 'sansDR' ? `codex.op.attenuationSubie.${o.mode}` : 'codex.op.attenuationSubie', { contre });
   },
   immunitePsy: (o, cat) => t('codex.op.immunitePsy', { noms: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : ''),
   porteeDeVoix: (o) => t('codex.op.porteeDeVoix', { n: o.facteur }),

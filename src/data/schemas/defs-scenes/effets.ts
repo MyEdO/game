@@ -290,30 +290,31 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   flag: z.string().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
-/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
- *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les
- *  deux, jamais aucune des deux. Le XOR est porté ici : `minute` n'a de sens qu'avec `hour`. */
+/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : sur une `phase` de la journée
+ *  (« passe à l'aube/…/nuit »), sur une heure précise (`heure`[`:minute`]), ou d'une durée (`dans`, en
+ *  minutes) — une seule des trois. Le choix est porté ici : `minute` n'a de sens qu'avec `heure`. */
 export const setTimeSchema = nommerChamps(z
   .strictObject({
     type: z.literal('setTime'),
     phase: idDe('phaseDuJour').optional(),
     heure: z.number().optional(),
     minute: z.number().optional(),
+    dans: z.int().min(1).optional(),
   })
   .superRefine((v, ctx) => {
     const parPhase = v.phase !== undefined;
     const parHeure = v.heure !== undefined;
-    if (parPhase === parHeure) {
+    if ([parPhase, parHeure, v.dans !== undefined].filter(Boolean).length !== 1) {
       ctx.addIssue({
         code: 'custom',
-        message: "setTime : exactement l'un de `phase` ou `hour` (jamais les deux, jamais aucun)",
+        message: "setTime : exactement l'un de `phase`, `heure` ou `dans`",
         path: parPhase ? ['heure'] : ['phase'],
       });
     }
     if (v.minute !== undefined && !parHeure) {
-      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
+      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `heure`', path: ['minute'] });
     }
-  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" } });
+  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" }, dans: { label: "durée en minutes" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -740,8 +741,10 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
   foes: listeSansCle(z.array(livingRefSchema)),
   encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
   rattrapes: executeesDe().optional(),
+  /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
+  recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
   policy: pursuitPolicySchema.optional(),
-}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, policy: { label: "décisions de poursuite" } });
+}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }).refine((e) => !e.recit || (!e.rattrapes && !e.encounter), { path: ['recit'], message: '« recit » tient lieu de rencontre et de « rattrapes ».' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, recit: { label: "ce qui se dit à l’issue" }, policy: { label: "décisions de poursuite" } });
 
 /** Ouvre les JEUX DE TAVERNE (`NADJ 54`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
  *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */

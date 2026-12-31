@@ -222,7 +222,7 @@ export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean 
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
  *  État nommé, une Caractéristique, les doses d'un objet prises ce jour, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; etat: string | string[] } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; dosesDuJour: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } } | { tire: string; de?: Formula; auMJ?: true } | number;
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -580,8 +580,10 @@ function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?
 }
 
 /** Un côté d'une comparaison lu sur son acteur : valeur d'un État (par nom), Caractéristique (+Bonus), Compétence ou champ
- *  fixe ; `undefined` sans l'acteur. */
+ *  fixe ; `undefined` sans l'acteur. Une valeur liée (`lierLesTirages`) est un nombre. */
 function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined {
+  if (typeof sel === 'number') return sel;
+  if ('tire' in sel) return valeurNonLiee(sel);
   const a = ctx[sel.who];
   if (!a) return undefined;
   if ('etat' in sel) {
@@ -608,9 +610,8 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
 
 /** La valeur de droite d'une comparaison : un nombre, ou un sujet lu sur son acteur à son `facteur`. */
 function valeurComparee(v: number | (CompareSubject & { facteur?: number }), ctx: ConditionCtx): number | undefined {
-  if (typeof v === 'number') return v;
   const lue = lireLeSujet(v, ctx);
-  return lue == null ? lue : lue * (v.facteur ?? 1);
+  return lue == null || typeof v === 'number' ? lue : lue * (v.facteur ?? 1);
 }
 
 /** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
@@ -790,7 +791,6 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'compare': {
       const lhs = lireLeSujet(cond.subject, ctx);
-      if (typeof cond.value === 'object' && 'tire' in cond.value) return valeurNonLiee(cond.value);
       const rhs = valeurComparee(cond.value, ctx);
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
@@ -975,7 +975,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
-const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
+const luDuLanceurSeul = (c: CompareSubject): boolean => typeof c === 'number' || ('who' in c && c.who === 'caster' && !('ecart' in c));
 
 /** Ce que `cond` lit de la cible : son corps, à défaut sa case seule, ou rien, quand le lanceur et le lieu suffisent à la juger. */
 export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
@@ -987,7 +987,7 @@ export function cibleLue(cond: Condition): 'corps' | 'case' | undefined {
     case 'not': return cibleLue(cond.of);
     case 'eclairage': case 'terrain': return cond.who === 'caster' ? undefined : 'case';
     case 'regarde': return cond.who ? undefined : 'corps';
-    case 'compare': return luDuLanceurSeul(cond.subject) && (typeof cond.value === 'number' || luDuLanceurSeul(cond.value)) ? undefined : 'corps';
+    case 'compare': return luDuLanceurSeul(cond.subject) && luDuLanceurSeul(cond.value) ? undefined : 'corps';
     case 'capability': case 'has': case 'visiblePassive': case 'personnageJoueur': case 'navire': case 'ouvrage': case 'immunitePsychologique': case 'profane': return cond.who === 'caster' ? undefined : 'corps';
     default: return KINDS_SANS_CORPS.has(cond.kind) ? undefined : 'corps';
   }
@@ -1868,10 +1868,11 @@ const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 
 const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
 
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
- *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
+ *  noms relus `{tire}` sans définition, et ceux que le meneur seul lit (`auMJ`) ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
  *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
-export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
+export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[]; auMJ: ReadonlySet<string> } {
   const definitions = new Map<string, Formula>();
+  const auMJ = new Set<string>();
   const lus = new Set<string>();
   const desPassages = new Set<string>();
   const enDouble = (nom: string): never => { throw new Error(`#1652 — valeur liée « ${nom} » définie deux fois dans le même Flow.`); };
@@ -1889,6 +1890,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
       if (o.de === undefined) { if (!choisies.includes(o.tire)) lus.add(o.tire); return; }
       if (definitions.has(o.tire) || choisies.includes(o.tire)) enDouble(o.tire);
       definitions.set(o.tire, o.de as Formula);
+      if (o.auMJ) auMJ.add(o.tire);
       return;
     }
     const corps = corpsRepete(o);
@@ -1902,17 +1904,17 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
   };
   visiter(flow, []);
   for (const n of desPassages) if (definitions.has(n)) throw new Error(`#1652 — valeur liée « ${n} » définie deux fois dans le même Flow.`);
-  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
+  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)), auMJ };
 }
 
-/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
+/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom, auMJ)`, demandée UNE fois et
  *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
  *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
-export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
-  const { definitions, nonLies } = tiragesDuFlow(flow);
+export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string, auMJ: boolean) => Formula): F {
+  const { definitions, nonLies, auMJ } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
   if (!definitions.size) return flow;
-  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom)]));
+  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom, auMJ.has(nom))]));
   const lier = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;

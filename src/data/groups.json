@@ -1958,5 +1958,75 @@
       "page": 50,
       "note": "EDO 36 l.35"
     }
+  },
+  {
+    "id": "petits-malins",
+    "type": "groups",
+    "label": "Petits malins",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 66,
+      "note": "EDO 46 l.23"
+    }
+  },
+  {
+    "id": "enfants",
+    "type": "groups",
+    "label": "Enfants",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 67,
+      "note": "EDO 46 l.71"
+    }
+  },
+  {
+    "id": "ceux-qui-refusent-de-l-aider",
+    "type": "groups",
+    "label": "Ceux qui ont refusé de l’aider",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 67,
+      "note": "EDO 46 l.71"
+    }
+  },
+  {
+    "id": "ceux-qui-se-croient-meilleurs-que-lui",
+    "type": "groups",
+    "label": "Ceux qui se croient meilleurs que lui",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 67,
+      "note": "EDO 46 l.89"
+    }
+  },
+  {
+    "id": "halflings-havrebas",
+    "type": "groups",
+    "label": "Halflings de la famille Havrebas",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 67,
+      "note": "EDO 46 l.103"
+    }
+  },
+  {
+    "id": "rats-de-bibliotheque",
+    "type": "groups",
+    "label": "Rats de bibliothèque",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 68,
+      "note": "EDO 46 l.138"
+    }
+  },
+  {
+    "id": "ceux-qui-l-ignorent",
+    "type": "groups",
+    "label": "Ceux qui l’ignorent",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 68,
+      "note": "EDO 46 l.149"
+    }
   }
 ]

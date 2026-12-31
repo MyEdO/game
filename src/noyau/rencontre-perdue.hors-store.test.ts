@@ -66,3 +66,16 @@ describe('la rixe de scène (LDB 18 l.30)', () => {
     expect(g().battle).toMatchObject({ coupsRetenus: true, banRanged: true });
   });
 });
+
+describe('le meneur seul (EDO 44 l.21)', () => {
+  it('ses compagnons ne se battent pas, et le combat gagné les retrouve', () => {
+    const scene = testScene();
+    const [h, ami] = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
+    banc.setState({ party: [h, ami] });
+    g().lancerLaScene({ ...scene, encounters: scene.encounters.map((e) => (e.id === 'enc-mutants' ? { ...e, seulMeneur: true as const } : e)) });
+    banc.setState({ meneurChoisi: ami.id });
+    g().lancerLeCombat('enc-mutants');
+    expect(g().battle!.combatants.filter((c) => [h.id, ami.id].includes(c.id)).map((c) => c.id)).toEqual([ami.id]);
+    expect(g().party.map((c) => c.id)).toEqual([h.id, ami.id]);
+  });
+});

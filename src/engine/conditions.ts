@@ -495,7 +495,7 @@ const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
   !!entreeDe('etats', portant, cat)?.effects?.some(({ tousLes, flow }) => {
     if (tousLes == null || flow.kind !== 'test') return false;
     const porte = flow.test.when; // lecture déclarée : la porte AUTHORÉE nomme l'État dont la pose ouvre le compte, aucun Test ne se décide ici
-    return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && 'etat' in c.subject && c.subject.etat === id);
+    return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && typeof c.subject === 'object' && 'etat' in c.subject && c.subject.etat === id);
   });
 
 /** Le verrou que `pose` met sur chacun de ses pions, `undefined` sans verrou. CRB 038 l.114, l.170, l.172 */

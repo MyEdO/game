@@ -845,6 +845,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  coop, `noyau/netOwnership.ts`), le décor `siege` (fauteuil), l'Atout d'arme `siege`
    *  (`ADE II 29 l.183`). MyEdO/game#7566 */
   siege: campSchema.optional(),
+  /** Le meneur du groupe s'y bat seul, ses compagnons regardent. EDO 44 l.21 ; NADJ 21 l.125 */
+  seulMeneur: z.literal(true).optional(),
   /** Chacun y retient ses coups, sans tir (`BattleState.coupsRetenus`). LDB 18 l.30 */
   rixe: z.literal(true).optional(),
   couvre: couvreSchema.optional(),
@@ -866,7 +868,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis');
   if (r.surprise && !r.embuscade && tiers) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'à plus de deux camps, le camp embusqueur se nomme' });
   if (r.embuscade && r.embuscade === r.surprise) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'un camp ne se surprend pas lui-même' });
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, onDefeat: { label: 'sans la victoire du groupe' }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, rixe: { label: 'rixe à coups retenus' }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, onDefeat: { label: 'sans la victoire du groupe' }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, seulMeneur: { label: 'le meneur seul' }, rixe: { label: 'rixe à coups retenus' }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 

@@ -99,7 +99,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow, tiragesDuFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -425,7 +425,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   const conditions = (): ConditionCtx => ({ ...ccDuFlow(), ...(issue !== undefined ? { issue } : {}) });
   // Un `si` de tête se branche avant de lier : seules se tirent les valeurs de la branche tenue.
   let tenu = flow;
-  while (tenu.kind === 'si') tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
+  while (tenu.kind === 'si' && !tiragesDuFlow(tenu.condition).definitions.size) tenu = (evalCondition(tenu.condition, conditions(), get().catalogue) ? tenu.alors : tenu.sinon) ?? EMPTY_FLOW;
   const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(tenu), label, ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
@@ -1251,9 +1251,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'setTime', phase: 'nuit' }),
     refusDOuverture: sansRefus,
     apply: (e, env) => {
-      // Saut EN AVANT jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
-      // `phase` ⊕ `heure` (XOR porté par `setTimeSchema`, defs-scenes/effets.ts).
+      // Saut EN AVANT d'une durée, ou jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
+      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/effets.ts).
       const s = env.get();
+      if (e.dans !== undefined) { s.avancerLeTemps(e.dans); return; }
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.heure ?? 0) * 60 + (e.minute ?? 0);
@@ -1413,7 +1414,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
     make: (cat) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureSemee(cat) }] }),
     refusDOuverture: (e, s) => refusDeLaPoursuite(s.party, e.foes),
-    apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, rattrapes: e.rattrapes, policy: e.policy }); },
+    apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, rattrapes: e.rattrapes, recit: e.recit && { rejoints: e.recit.rejoints.id, semes: e.recit.semes.id }, policy: e.policy }); },
     refs: (e, ctx) => {
       const cat = catalogueDu(ctx);
       const issues: EffectRefIssue[] = [];

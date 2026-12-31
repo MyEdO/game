@@ -51,9 +51,10 @@ const doc = document(
     tieBreak: enumNomme({
       'units-lowest': 'Dé des unités le plus bas', nul: 'Égalité maintenue', remise: 'Nouvelle mise ou abandon, puis nouvelle manche',
     } satisfies Record<DepartageDeSequence, string>).optional(),
-    /** Bonus de Caractéristique ajouté au DR de chaque manche (Bras de fer NADJ 57 l.7 : Force) — consommé
+    /** Ce qui s'ajoute au DR de chaque manche : un Bonus de Caractéristique (Bras de fer NADJ 57 l.7 : Force), ou le
+     *  Mouvement (EDO 43 l.155) — consommé
      *  par `SequenceParams.drBonus` (`src/noyau/sequenceCore.ts`). */
-    drBonus: charKeySchema.optional(),
+    drBonus: z.union([charKeySchema, enumNomme({ mouvement: 'Mouvement' })]).optional(),
     /** L'Avantage est en jeu, aux règles habituelles (NADJ 57 l.7, NADJ 65 l.9) — `options[].combatTest` dit
      *  quel Test d'un jeu à options admet le +10 (LDB 14 l.213). */
     avantage: z.boolean().optional(),
@@ -66,10 +67,16 @@ const doc = document(
     roundOps: nommerChamps(z.strictObject({
       winner: executeesDe().optional(),
       attrition: executeesDe().optional(),
+      /** EDO 43 l.156 */
+      echec: nommerChamps(z.strictObject({ dr: z.number().int().max(0), ops: executeesDe() }), { dr: { label: 'DR, ou pire' }, ops: { label: 'Effets' } }).optional(),
+      /** EDO 43 l.156 */
+      effondrement: nommerChamps(z.strictObject({ etat: idDe('etat'), charBonus: charKeySchema }), { etat: { label: 'État' }, charBonus: { label: 'Bonus de Caractéristique' } }).optional(),
       attritionEvery: z.union([nommerNoeud(z.number(), { label: 'nombre' }), nommerChamps(z.strictObject({ charBonus: charKeySchema }), { charBonus: { label: 'Bonus de Caractéristique' } })]).optional(),
     }), {
       winner: { label: 'Vainqueur' },
       attrition: { label: 'Attrition' },
+      echec: { label: 'Échec', hint: 'Effets sur qui rate le Test de la manche à ce DR, ou pire' },
+      effondrement: { label: 'Effondrement', hint: 'Qui porte plus de cet État que son Bonus s’effondre, et perd la partie' },
       attritionEvery: { label: 'Fréquence d’attrition' },
     }).superRefine((v, ctx) => refuserLesDes(v.winner, ctx, 'winner')).optional(),
     /** Effectif RAW d'un camp d'un jeu d'ÉQUIPE (Middenball l.119 : 11 par équipe) — le groupe le
@@ -264,7 +271,7 @@ const doc = document(
       label: 'Départage d’égalité',
       hint: 'Règle appliquée à une égalité de DR : dé des unités le plus bas, égalité maintenue, ou nouvelle mise à chaque égalité',
     },
-    drBonus: { label: 'Bonus de Caractéristique', hint: 'Bonus de la Caractéristique ajouté au DR de chaque manche' },
+    drBonus: { label: 'Bonus au DR', hint: 'Bonus de Caractéristique, ou Mouvement, ajouté au DR de chaque manche' },
     avantage: { label: 'Avantage en jeu', hint: 'L’Avantage se gagne et se perd par manche, aux règles habituelles' },
     esprit: { label: 'Jeu d’esprit', hint: 'Ni de pur hasard, ni d’adresse du corps' },
     cartes: { label: 'Jeu de cartes' },
@@ -282,7 +289,7 @@ const doc = document(
     },
     phases: { label: 'Mi-temps', hint: 'Découpage de la partie en mi-temps de plusieurs tours' },
     dancers: { label: 'Effectif du cercle', hint: 'Participants au cercle, dont un tiré au sort est visé' },
-    table: { label: 'Table de score', hint: 'Barème de points par plage de DR obtenu' },
+    table: { label: 'Table de score', hint: 'Barème de points par plage de DR obtenu ; au Test étendu, ce qu’une réussite ajoute au cumul' },
     volley: { label: 'Volée de lancers', hint: 'Série de lancers notée par manche (Bête, Fléchettes, Boules…)' },
     combined: { label: 'Test combiné', hint: 'Un seul jet lu deux fois : conséquence principale et secondaire' },
     throwerPenalty: { label: 'Sanction du lanceur', hint: 'Test et coût imposés au lanceur qui manque son lancer' },

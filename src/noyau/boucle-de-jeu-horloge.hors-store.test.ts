@@ -92,6 +92,12 @@ describe('Effet setTime — forcer l’heure du jour (jour/nuit via trigger, #T1
     applyEffects(banc.getState, banc.setState, [{ type: 'setTime', heure: 2 }]);
     expect(banc.getState().gameTime).toBe(dayAt(23) + 3 * 60);
   });
+  it('setTime `dans` 60 minutes → une heure plus tard, à toute heure', () => {
+    const avant = banc.getState().gameTime;
+    applyEffects(banc.getState, banc.setState, [{ type: 'setTime', dans: 60 }]);
+    expect(banc.getState().gameTime - avant).toBe(60);
+  });
+
   it('setTime sur la phase déjà courante → no-op (temps ne recule jamais)', () => {
     banc.setState({ gameTime: dayAt(22) }); // déjà au début de 'nuit'
     applyEffects(banc.getState, banc.setState, [{ type: 'setTime', phase: 'nuit' }]);

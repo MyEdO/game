@@ -178,6 +178,8 @@ export type Cloture =
   | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('../summonFlow').Summon; opts: import('../../engine/types').PorteeDInvocation }
   /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
   | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'une scène : le dialogue `rejoints`, ou `semes`, s'y ouvre. EDO 44 l.69 */
+  | { verbe: 'direLaPoursuite'; rejoints: string; semes: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
    *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
   | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }

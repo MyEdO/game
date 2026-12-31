@@ -85,6 +85,8 @@ const libelleDeLEcart = (ecart: EcartDeStatut): PlayerText => t(ecart === 'echel
 
 /** Nom du membre d'une comparaison (donnée fixe / valeur d'État / Caractéristique / Compétence) rattaché à son acteur. */
 function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): string {
+  if (typeof s === 'number') return String(s);
+  if ('tire' in s) return humanizeFormula(s, cat);
   const who = whoLabel(s.who, auteur);
   if ('etat' in s) {
     const etats = [s.etat].flat();
@@ -107,16 +109,15 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
 
 /** Comparaison NATURELLE — cas privilégié « porte / ne porte pas l'État X » quand le sujet est un État. */
 function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean, cat: Catalogue, auteur?: PlayerText): string {
-  const who = whoLabel(c.subject.who, auteur);
-  if ('etat' in c.subject && typeof c.subject.etat === 'string' && typeof c.value === 'number') {
+  if (typeof c.subject === 'object' && 'etat' in c.subject && typeof c.subject.etat === 'string' && typeof c.value === 'number') {
     const holds = (c.op === '>=' || c.op === '>') && c.value >= 1;
     const absent = (c.op === '==' && c.value === 0) || (c.op === '<' && c.value <= 1);
     if (holds || absent) {
       const carries = holds !== neg; // « porte » vrai si (seuil de présence) XOR négation
-      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.etat, cat) });
+      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: whoLabel(c.subject.who, auteur), etat: stateItal(c.subject.etat, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? `${c.value.facteur === undefined ? '' : `${c.value.facteur} × `}${t('codex.f.tire', { nom: c.value.tire })}` : subjectNoun(c.value, cat, auteur);
+  const rhs = `${typeof c.value === 'object' && 'tire' in c.value && c.value.facteur !== undefined ? `${c.value.facteur} × ` : ''}${subjectNoun(c.value, cat, auteur)}`;
   return `${subjectNoun(c.subject, cat, auteur)} ${opWord(c.op, neg)} ${rhs}`;
 }
 

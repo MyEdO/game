@@ -18,7 +18,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, opsRetenues, tiragesDuFlow, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -167,11 +167,18 @@ function titreDeLaCondition(when: Condition, ctx: ConditionCtx, cat: Catalogue):
   return nom === undefined ? undefined : dataLabel(nom);
 }
 
+/** La branche que la Condition de `flow` prend ; `undefined` quand elle attend un dé (`tiragesDuFlow`). PUR. */
+function brancheConnue({ condition, alors, sinon }: Extract<Flow, { kind: 'si' }>, ctx: ConditionCtx, cat: Catalogue): Flow | undefined {
+  const { definitions, nonLies } = tiragesDuFlow(condition);
+  if (definitions.size || nonLies.length) return undefined;
+  return evalCondition(condition, ctx, cat) ? alors : sinon;
+}
+
 /** Le Flow `flow` ouvre-t-il un combat avant tout Test ou choix, par les branches que ses Conditions prennent ? PUR. */
 function ouvreUnCombat(flow: Flow, ctx: ConditionCtx, cat: Catalogue): boolean {
   if (flow.kind === 'effet') return flow.effet.type === 'startCombat';
   if (flow.kind === 'sequence') return flow.etapes.some((e) => ouvreUnCombat(e, ctx, cat));
-  const branche = flow.kind === 'si' ? (evalCondition(flow.condition, ctx, cat) ? flow.alors : flow.sinon) : undefined;
+  const branche = flow.kind === 'si' ? brancheConnue(flow, ctx, cat) : undefined;
   return !!branche && ouvreUnCombat(branche, ctx, cat);
 }
 
@@ -249,7 +256,7 @@ export function reponsesDuNoeud(s: Jeu & Partial<CatalogueDeLaPartie>): ReponseD
 
 /**
  * Le Test que CE flux déclenche, ou rien. Le parcours suit ce qui va RÉELLEMENT s'exécuter : une
- * `sequence` dans l'ordre, un `si` par la branche que sa Condition prend, et il s'arrête au PREMIER jet
+ * `sequence` dans l'ordre, un `si` par la branche que sa Condition prend (`brancheConnue`), et il s'arrête au PREMIER jet
  * rencontré — c'est le seul que le joueur déclenche en choisissant la réponse (les branches
  * `reussite`/`echec` d'un `test` sont APRÈS le jet ; ce qu'elles contiennent n'est pas annoncé).
  * Un nœud `test` et un Test étendu s'annoncent par la décision de leur ouvreur (`resoudreFlowTest`, `engine/decisionDuTest`),
@@ -261,7 +268,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
     case 'sequence':
       return flow.etapes.reduce<TestAnnonce | undefined>((trouve, step) => trouve ?? testAnnonce(step, ctx), undefined);
     case 'si':
-      return testAnnonce(evalCondition(flow.condition, ctx.cc, catalogueDu(ctx)) ? flow.alors : flow.sinon, ctx);
+      return testAnnonce(brancheConnue(flow, ctx.cc, catalogueDu(ctx)), ctx);
     case 'test': {
       const decision = resoudreFlowTest(flow.test, ctx);
       if (!decision.joue) return undefined;

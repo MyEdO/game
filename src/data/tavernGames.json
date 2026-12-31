@@ -772,5 +772,193 @@
       "page": 95
     },
     "esprit": true
+  },
+  {
+    "id": "course-a-pied",
+    "type": "tavernGames",
+    "label": "La course à pied",
+    "skill": {
+      "id": "athletisme"
+    },
+    "difficulty": "accessible",
+    "mode": "etendu",
+    "drCible": 15,
+    "drBonus": "mouvement",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "retournement-d-ancre",
+    "type": "tavernGames",
+    "label": "Le retournement d’ancre",
+    "characteristic": "force",
+    "difficulty": "presqueImpossible",
+    "mode": "etendu",
+    "drCible": 3,
+    "scoreUnit": "tours d’ancre",
+    "scoreUnitSingular": "tour d’ancre",
+    "table": [
+      {
+        "min": 0,
+        "max": null,
+        "points": 1,
+        "label": "L’ancre se retourne"
+      }
+    ],
+    "roundOps": {
+      "echec": {
+        "dr": -4,
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      },
+      "effondrement": {
+        "etat": "extenue",
+        "charBonus": "endurance"
+      }
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "poteau-graisse",
+    "type": "tavernGames",
+    "label": "Le poteau graissé",
+    "skill": {
+      "id": "escalade"
+    },
+    "difficulty": "presqueImpossible",
+    "mode": "etendu",
+    "drCible": 8,
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "lancer-de-marteau",
+    "type": "tavernGames",
+    "label": "Le lancer de marteau",
+    "skill": {
+      "id": "projectiles",
+      "spec": "lancer"
+    },
+    "difficulty": "accessible",
+    "mode": "oppose",
+    "drBonus": "force",
+    "tieBreak": "nul",
+    "campScore": "max",
+    "roundShape": "volley",
+    "volley": {
+      "throws": 3,
+      "gain": "dr",
+      "manches": 1
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
+  },
+  {
+    "id": "tir-a-la-corde",
+    "type": "tavernGames",
+    "label": "Le tir à la corde",
+    "characteristic": "force",
+    "difficulty": "facile",
+    "mode": "oppose",
+    "drBonus": "force",
+    "team": {
+      "size": 4
+    },
+    "campScore": "sum",
+    "phases": {
+      "count": 1,
+      "rounds": 1
+    },
+    "roundShape": "team",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jeux-de-foire",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "85bb5a5702ad2576"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 59
+    }
   }
 ]
