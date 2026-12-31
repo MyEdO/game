@@ -1821,7 +1821,7 @@
     "kind": "flag",
     "default": false,
     "hint": "Dans une forteresse naine, un héros d’un autre peuple peut s’entraîner au combat, fabriquer un ouvrage et consulter un expert. Désactivée, il n’y entreprend aucune Activité.",
-    "maison": "LSS 40 l.9 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
+    "maison": "LSS 40 l.7 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
   },
   {
     "id": "argent-a-gaspiller",
@@ -1990,8 +1990,8 @@
     "id": "remaniement-plafond",
     "type": "reglesOptionnelles",
     "label": "Remaniement du contremaître : prix maximal",
-    "citation": "AA 85 l.52",
-    "maison": "AA 85 l.52 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "citation": "AA 85 l.54",
+    "maison": "AA 85 l.54 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
     "group": "Activités",
     "kind": "param",
     "default": 20,
@@ -2942,7 +2942,7 @@
     "type": "reglesOptionnelles",
     "label": "Durée d’une rumeur de ruine (jours)",
     "citation": "Lustria 84 l.9-11",
-    "maison": "Lustria 84 l.11 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
+    "maison": "Lustria 84 l.25 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
     "group": "Activités",
     "kind": "param",
     "default": 99,

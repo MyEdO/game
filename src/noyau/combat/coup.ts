@@ -369,7 +369,7 @@ export function reactionDeBouclierDeclaree(s: Jeu & Partial<CatalogueDeLaPartie>
 
 /** La frappe passive du défenseur est-elle due sur ce coup ? Test opposé de défense GAGNÉ en mêlée, plafond
  *  du Round non atteint, déclarée quand le porteur la choisit ; la machine n'en choisit aucune contre qui le dieu du
- *  défenseur protège (`enfreint`). LDB 10 l.1028, l.1033 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
+ *  défenseur protège (`enfreint`). LDB 10 l.1030, l.1033 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
  *  #1595 c.6237601266. */
 export function riposteDeclaree(s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, q: DefenseDuCoup): boolean {
   const cat = catalogueDu(s);

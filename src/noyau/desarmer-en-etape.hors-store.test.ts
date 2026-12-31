@@ -1,5 +1,5 @@
 /**
- * Désarmer du LDB, étape de la cascade (LDB 10 l.304) : le Test opposé de Corps à corps du meneur contre le Corps à corps
+ * Désarmer du LDB, étape de la cascade (LDB 10 l.306) : le Test opposé de Corps à corps du meneur contre le Corps à corps
  * de l'adversaire, figé à l'ouverture, que le meneur doit remporter (LDB 12 l.160) ; l'élan du vainqueur et du vaincu
  * (LDB 14 l.206, l.217), la conséquence par paliers de marge, puis l'Action. Le Talent, l'action et la lame sont des
  * fixtures du catalogue.
@@ -141,7 +141,7 @@ function desarmer(adverse: number, meneur: number, choix: (e: CascadeStep) => st
   return draineCascade(banc.getState, 30, poser, choix);
 }
 
-describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
+describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
   describe('l’offre', () => {
     it('s’offre au porteur du Talent contre un adversaire Engagé armé de même Taille', () => {
       duel();

@@ -234,7 +234,7 @@ describe('Flux « Chanson de marin » (Talent, MDG 39 l.32-40)', () => {
   });
 });
 
-describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle Capitaine (MDG 41 l.95-97)', () => {
+describe('« Suivez le capitaine » : captainOps sur le SEUL titulaire du rôle Capitaine (MDG 41 l.99-101)', () => {
   it('applyShantyToCrew pose le +20 Soc sur le capitaine, pas sur les autres', () => {
     seedBattleRng(3);
     const capitaine = mk('cap', { skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance] });

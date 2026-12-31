@@ -173,7 +173,7 @@ export interface VerbesDeLaBarre {
    *  LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
   tenterDeDistraire: (foeId?: IdDeCombattant) => void;
   /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
-   *  LDB 10 l.304 */
+   *  LDB 10 l.306 */
   tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
   /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
    *  parmi les éligibles (`adversairesDuCoup`). AA 84 l.33-34 */
@@ -441,7 +441,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
   /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
   quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
-  /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
+  /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.40). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
   acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;

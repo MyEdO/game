@@ -3,7 +3,7 @@
  * geste différé — décidé par l'IA (frappe, poursuivre, sort, zone, déplacer) ou frappe pilotée du joueur — part au plus
  * une fois ; un tour suspendu se reprend par SA suite, jamais par un rejeu ni par un second armement.
  *
- * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.496), dont la riposte
+ * Cas canonique : un héros en Auto-combat charge un porteur de Frappe réactive (LDB 10 l.498), dont la riposte
  * ouvre sa fenêtre sur le chargeur pendant le télégraphe de la charge. Chaque test épingle sa
  * graine et AFFIRME le chemin qu'il prend.
  */

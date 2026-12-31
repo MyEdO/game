@@ -328,7 +328,7 @@ export const TABLES = {
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
     },
     // L'élan au verdict de l'opposition figée (`departagerLElan`), la conséquence d'une victoire (`jouerLeDesarmer`), puis
-    // le coût de l'action (`payerLesActions`). LDB 10 l.304 ; LDB 12 l.160 ; LDB 14 l.206, l.217
+    // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.206, l.217
     desarmer: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const battle = garanti(get().battle, step.id, 'combat du Désarmer');
@@ -801,8 +801,8 @@ export const TABLES = {
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
-     *  Dispersion. LDB 10 l.304 */
-    // CRB 037 l.45 ; AA 85 l.56
+     *  Dispersion. LDB 10 l.306 */
+    // CRB 037 l.45 ; AA 85 l.58
     localisationDeCritique: (get, set, step) => {
       const porteur = porteurParId(get(), step.actorId ?? '');
       if (!porteur || porteur.dead) return {};
@@ -813,7 +813,7 @@ export const TABLES = {
     },
     /** La distance de l'arme désarmée est choisie, ou sa saisie : saisie, elle va au vainqueur ; sinon, au palier de la
      *  direction, l'étape `directionDuDesarmer` la suit, et sans lui elle vole à cette distance dans une direction de la
-     *  Dispersion. LDB 10 l.304 */
+     *  Dispersion. LDB 10 l.306 */
     issueDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || step.chosen === undefined) return;
@@ -851,7 +851,7 @@ export const TABLES = {
       const signal = porterLImpact(get, set, zone.id, { x, y });
       return { applique: [], ...confierLaSuiteDeLEtape(set, step, signal) };
     },
-    /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.304 */
+    /** La direction de l'arme désarmée est choisie : elle tombe à la distance et dans la direction choisies. LDB 10 l.306 */
     directionDuDesarmer: (get, set, step) => {
       const dz = step.meta?.desarmement;
       if (!dz || dz.distance === undefined || step.chosen === undefined) return;

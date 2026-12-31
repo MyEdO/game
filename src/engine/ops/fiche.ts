@@ -239,7 +239,7 @@ export const OPS_DE_LA_FICHE = {
     const duree: Duration = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const bonus = formuleDuCtx(o.bonus, sujets, ctx);
     target.activeEffects = target.activeEffects ?? [];
-    // MDG 50 l.35
+    // MDG 50 l.37-39
     if ('crewTestType' in o && o.crewTestType) target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ op: 'skillDRBonus', crewTestType: o.crewTestType, bonus }] });
     else target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0, duration: duree,

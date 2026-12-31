@@ -363,7 +363,7 @@ export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; dis
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
- *  LDB 14 l.140-149 ; CRB 036 l.257-259 ; LDB 10 l.304 */
+ *  LDB 14 l.140-149 ; CRB 036 l.257-259 ; LDB 10 l.306 */
 export interface DispersionDifferee {
   depuis: Pt;
   vers: Pt;
@@ -377,7 +377,7 @@ export interface DispersionDifferee {
 
 /** Le désarmement dont l'attaquant décide l'issue : la saisie en l'air (étape `saisieEnLAir`), ou, au Désarmer, la marge
  *  du Test opposé gagné et la distance déjà choisie (étapes `issueDuDesarmer`, `directionDuDesarmer`). CRB 021 l.195 ;
- *  LDB 10 l.304 */
+ *  LDB 10 l.306 */
 export interface DesarmementEnSuspens {
   attaquantId: string;
   porteurId: string;

@@ -2579,7 +2579,7 @@ export interface Combatant {
   casesDeCarriere?: Record<string, Record<number, CasesDuNiveau>>;
   /** Niveau de Carrière courant (défaut 1) — détermine le schéma in-carrière pour le coût. */
   careerLevel?: number;
-  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.38 : la Spécialisation
+  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.40 : la Spécialisation
    *  se choisit à l'allocation). Par carrière : slotKey → libellé concret (« Sens aiguisé (Ouïe) »).
    *  Deux slots d'une même carrière ne désignent jamais le même libellé ; les désignations sont
    *  PAR carrière (un changement de carrière rouvre les choix). Cf. engine/careerSlots.ts. */

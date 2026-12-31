@@ -672,7 +672,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     }
   });
 
-  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.304)', () => {
+  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemis', ICI.x, { traits: [] });
       c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));

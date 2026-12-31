@@ -625,9 +625,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
   'renversement-connu': (ctx) => (sourceDeLaCapacite(ctx.active, 'stealAdvantage', catalogueDu(ctx)) || sourceDeLaCapacite(ctx.active, 'stealOne', catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
   'adversaire-a-renverser': (ctx) => (aUnAdversaireARenverser(ctx.battle, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
-  /** LDB 10 l.304 */
+  /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
-  /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215 */
+  /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
   /** Un adversaire en vue à intimider (`adversairesAIntimider`). CRB 037 l.33 */

@@ -17,8 +17,10 @@
 // que l'un des deux contrôles ne dilue pas la tolérance de l'autre.
 // TROISIÈME contrôle, sans stock (#3129) : une phrase du livre que le citant met entre guillemets contre sa réf ou son
 // groupe de réfs (`« … » (<ABRÉV> NN l.X ; <ABRÉV> NN l.Y)`, `« … », <ABRÉV> NN l.X`, `<ABRÉV> NN l.X : « … »`), d'une
-// ligne à l'autre d'un commentaire compris, se lit à une ligne citée, ou à un titre qui la coiffe. Angles morts : une réf
-// sans phrase citée, une phrase entre guillemets droits, et une phrase que le chapitre n'écrit nulle part à la lettre.
+// ligne à l'autre d'un commentaire compris, se lit à une ligne citée, ou à un titre qui la coiffe. Angles morts, où la
+// réf se juge à la lecture : une réf sans phrase citée ; une phrase de moins de trois mots, entre guillemets droits ou
+// anglais, ou que le chapitre n'écrit nulle part à la lettre ; une phrase et sa réf que sépare un mot, un point ou un
+// point-virgule ; une phrase coupée par un saut de ligne dans un commentaire `#`.
 // Les deux stocks sont soldés (#583, #1898). Soldé, le stock est un fichier ABSENT, lu comme zéro entrée
 // (`lireEntreesDeSite`) : tolérance ZÉRO. Il se régénère par
 // `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-code-refs.mjs` ; un site différé y entre

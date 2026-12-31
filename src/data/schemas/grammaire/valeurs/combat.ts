@@ -243,7 +243,7 @@ const capacitesDeCombatSchema = z.lazy(() =>
     battement: z.boolean().optional(),
     /** Le Distraire que le porteur déclare au prix de son Mouvement. LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
     distraire: distraireSchema.optional(),
-    /** Le Test opposé de Corps à corps du Désarmer que le porteur déclare pour une Action. LDB 10 l.304 */
+    /** Le Test opposé de Corps à corps du Désarmer que le porteur déclare pour une Action. LDB 10 l.306 */
     desarmer: z.literal(true).optional(),
     /** La Compétence en laquelle la cible d'une Melee Attack du porteur défend quand il la feinte. CRB 021 l.262 */
     feinte: refOuSpec('skill').optional(),

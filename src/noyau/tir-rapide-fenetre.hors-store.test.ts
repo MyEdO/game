@@ -33,7 +33,7 @@ const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id ==
 const tirsDe = (id: string) => toursPerdusPosesSur(g().battle!.log, id);
 const etape = () => { const c = g().pendingCascade; return c?.participants[c.cursor]; };
 
-/** Deux héros surfacés, deux tireurs de l'IA à Bout Portant (LDB 14 l.62 : la défense est permise).
+/** Deux héros surfacés, deux tireurs de l'IA à Bout Portant (LDB 14 l.54 : la défense est permise).
  *  E1 a pris le talent deux fois : il tire d'abord (LDB 11 l.103). */
 function finDeRound(gmSeat?: number) {
   const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {

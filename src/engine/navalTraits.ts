@@ -135,7 +135,7 @@ export function shipHasNavalTrait(traits: NavalTraitRef[] | undefined, id: strin
 /** Ce qui porte des passifs navals : une liste de réfs, ou une coque en jeu, ses Traits, ses Améliorations, ses effets actifs et ce qu'il reçoit (`passifsRecus`). */
 type PorteurNaval = NavalTraitRef[] | Pick<Combatant, 'creatureId' | 'upgrades' | 'activeEffects' | 'passifsProjetes'> | undefined;
 
-/** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 50 l.35 */
+/** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 50 l.37-39 */
 const drPosesDeCoque = (e: Pick<ActiveEffect, 'drBonus'>): OpPassive[] =>
   (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.skill && !b.domaine && !b.milieux && !b.contexte && !b.surReussite ? [{ op: 'skillDRBonus' as const, skill: { ...b.skill }, bonus: b.bonus }] : []));
 

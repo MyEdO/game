@@ -1497,7 +1497,7 @@ export function rollMeleeAttacker(
   return jeterLAttaque(jet, de, cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
 }
 
-/** Le jet d'attaque de `c` à l'arme `w`, sous le contexte des deux armes quand il frappe des deux. LDB 10 l.761 ; DPG 34 l.45 */
+/** Le jet d'attaque de `c` à l'arme `w`, sous le contexte des deux armes quand il frappe des deux. LDB 10 l.769 ; DPG 34 l.45 */
 export const jetDAttaque = (c: Combatant, w: Weapon, kind: 'melee' | 'distance', cat: Catalogue): Pick<JetDeTest, 'porteur' | 'teste' | 'contexte' | 'arme'> & { teste: TestDesigne } =>
   ({ porteur: c.id, teste: attackTestOf(c, w, kind, { cat }), arme: w, ...(w.desDeuxArmes ? { contexte: 'desDeuxArmes' } : {}) });
 

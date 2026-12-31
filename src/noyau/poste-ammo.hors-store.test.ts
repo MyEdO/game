@@ -146,7 +146,7 @@ describe('Stock de munitions du poste (MDG 57 l.45-59)', () => {
 
 /**
  * La munition se fixe au CHARGEMENT — VERSANT PIÈCE : le coup d'une pièce porte SA
- * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 58 l.29 /
+ * munition (`ShipPoste.loadedAmmoUid`, posée par `loadWeapon` au Test étendu de recharge, MDG 58 l.27 /
  * LDB 62 l.333) ; en changer sur une pièce chargée la DÉCHARGE. Aucune munition n'est détruite hors tir.
  */
 describe('Munition FIXÉE AU CHARGEMENT — pièces d’artillerie', () => {

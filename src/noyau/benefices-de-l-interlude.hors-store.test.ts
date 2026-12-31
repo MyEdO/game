@@ -271,7 +271,7 @@ describe('Méthode Alcatani (AA 85 l.32-42)', () => {
     expect(niveaux(banc)).toEqual([2, 0, 2, 2]);
   });
 
-  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.419)', () => {
+  it('Exaltant multiplie les Personnages par cinq au premier rang (LDB 10 l.423)', () => {
     expect(niveaux(enseigner(quatre([...rang(2)!, { talentId: 'exaltant', times: 1 }]), true, 1))).toEqual([2, 1, 2, 2]);
   });
 

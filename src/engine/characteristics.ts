@@ -32,7 +32,7 @@ import { liveMorphRef } from './formeDEmprunt';
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
- *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 69 l.180 ; VDM 57 l.262 */
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 69 l.180 ; VDM 57 l.264 */
 export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
   if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
   return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));

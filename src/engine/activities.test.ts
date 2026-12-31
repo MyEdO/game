@@ -165,7 +165,7 @@ describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LD
   });
 });
 
-describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.155-157)', () => {
+describe('bankWithdrawOutcome — Opérations bancaires (LDB 23 l.164-170)', () => {
   it('invest : d100 ≤ Indice → faillite ; sinon capital + intérêts', () => {
     expect(bankWithdrawOutcome('investir', 6, 6)).toBe('perdu');
     expect(bankWithdrawOutcome('investir', 6, 7)).toBe('recu');

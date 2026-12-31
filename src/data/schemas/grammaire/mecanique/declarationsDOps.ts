@@ -420,7 +420,7 @@ export const DECLARATIONS_D_OPS = {
   { op: { label: "opération" }, spells: { label: 'Sorts' }, prieres: { label: 'Bénédictions et Miracles' }, domains: { label: 'Domaines des Sorts', texte: { regime: "technique" } }, chaos: { label: 'Sorts du Chaos' }, essai: { label: 'par une tentative gratuite de l’auteur' } }),
   /** `severite` : ce que le jet du Tableau des Critiques ajoute, ou le prix en CO de l'objet que la composition de l'Activité
    *  a choisi (`giveTrapping.aComposer`), figé par `flowDeLActivite`. `entree` : la Blessure que la règle nomme, sans jet.
-   *  CRB 037 l.45 ; AA 85 l.56 ; ZI 47 l.55 ; AA 83 l.87 */
+   *  CRB 037 l.45 ; AA 85 l.58 ; ZI 47 l.55 ; AA 83 l.87 */
   blessureCritique: nommerChamps(z.strictObject({
     op: z.literal('blessureCritique'),
     lieu: enumNomme({ jambe: 'à la jambe', membre: 'à un bras ou une jambe', corps: 'au corps', tete: 'à la tête', aleatoire: 'à une Localisation aléatoire' }),
@@ -2368,7 +2368,7 @@ export const DECLARATIONS_D_OPS = {
     faux: z.literal(true).optional(), ...champsDeCible,
   }, { op: { label: "opération" }, revele: { label: 'ce qu’elle révèle', hint: 'D’une personne : son métier ou sa nature, sa meilleure Caractéristique, la plus basse. D’un lieu : ses établissements, les factions présentes, qui le tient' }, faux: { label: 'mensonge', hint: 'Rien ne le dit au joueur' }, ...META_DE_CIBLE }),
   /** Op du MONDE (`noyau/pretDeTalent.ts`) : le héros visé prête un rang du Talent `talent` pour la prochaine aventure à un
-   *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 85 l.40 ; LDB 10 l.419 */
+   *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 85 l.40 ; LDB 10 l.423 */
   preterUnTalent: declarerPayload({ op: z.literal('preterUnTalent'), talent: ref('talent') }, { op: { label: "opération" }, talent: { label: 'Talent prêté' } }),
   /** Lève du porteur l'effet durable `effet`, le seul qui désigne `surLeSort` ou `groupe` quand il est dit, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
    *  `sauf`, ou tout effet que le Sort `sort` lui a posé. CRB 047 l.89 ; ZI 47 l.85 ; CRB 042 l.95 ; RM 48 l.261, l.273 */

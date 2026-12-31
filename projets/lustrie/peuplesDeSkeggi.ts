@@ -1,5 +1,5 @@
 /** LES PEUPLES DE SKEGGI SOUS LE CŒUR 5E (MyEdO/game#7827) : ceux que ses débuts et ses héros prêts demandent et que le
- *  livre de base 5e laisse à leurs suppléments, compatibles avec lui (CRB 116 l.9). */
+ *  livre de base 5e laisse à leurs suppléments, compatibles avec lui (CRB 116 l.7). */
 
 const humain = {
   type: 'especesCrb', movement: 4, fate: 4, fortune: 3,

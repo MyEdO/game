@@ -374,9 +374,9 @@ const poursuitUnArtefact: LueDeLaComposition = (...lu) => enCreation(...lu) && !
 const aPlanifier: LueDeLaComposition = joue('planifierLInvention');
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 75 l.255 */
 const aSpecialiser: LueDeLaComposition = (d, _h, cat) => d.flow !== undefined && objetASpecialiser(d.flow, cat) !== undefined;
-/** L'objet que donne le Flow de l'Activité, à composer avec ses Atouts (`objetAComposer`). AA 85 l.52 */
+/** L'objet que donne le Flow de l'Activité, à composer avec ses Atouts (`objetAComposer`). AA 85 l.54 */
 const aComposer: LueDeLaComposition = (d) => objetAComposer(d) !== undefined;
-/** Celui-là se compose sous un plafond, avec ses Atouts. AA 85 l.52 */
+/** Celui-là se compose sous un plafond, avec ses Atouts. AA 85 l.54 */
 const sousPlafond: LueDeLaComposition = (d) => 'plafond' in (objetAComposer(d) ?? {});
 /** Une cible de l'Activité composée : l'Activité que `lue` retient, chacune de `liste` sur son héros, sa valeur et son nom. */
 interface CibleDeLaComposition<T> {
@@ -433,7 +433,7 @@ const COMMANDE = aCout({
 const OBJET_AU_NOIR = aCout({
   lue: aComposer, liste: (_h, def, _s, _c, cat) => objetsAuNoir(objetAComposer(def), cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.prix) }),
 });
-/** AA 85 l.52 */
+/** AA 85 l.54 */
 const OBJET_COMPOSE = aCout({
   lue: sousPlafond, liste: (h, _activite, _s, c, cat) => craftCatalog(cat, h.size).flatMap((o) => { const compose = objetCompose(h, o.id, c.atouts, cat); return compose ? [{ ...o, compose }] : []; }),
   valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: { gold: o.compose.prix, silver: 0, brass: 0 } }),
@@ -573,7 +573,7 @@ const qualite = (id: string, cat: Catalogue, refus: RaisonDuRefus | null = null)
 interface OffreDeQualites { lue: LueDeLaComposition; offertes: (c: CompositionDActivite, cat: Catalogue, h: Combatant, def: ActivityDef) => readonly string[] }
 /** L'Artisanat vise les Atouts, les Défauts, les capacités magiques (`capacitesDeLOuvrage`) et les matières (`matieresDeLObjet`) ; une gravure, une des runes
  *  apprises, l'objet choisi (`runesApprises`) ; une commande, celles que son artisan sait forger (`capacitesACommander`) ; l'objet à composer, les Atouts seuls.
- *  LDB 23 l.93 ; ADE II 21 l.25-36, l.83 ; AA 85 l.52 ; ZI 48 l.11-21, l.55-65 ; DPG 33 l.7 */
+ *  LDB 23 l.93 ; ADE II 21 l.25-36, l.83 ; AA 85 l.54 ; ZI 48 l.11-21, l.55-65 ; DPG 33 l.7 */
 const QUALITES_OFFERTES: readonly OffreDeQualites[] = [
   { lue: aEngager, offertes: (c, cat) => { const { atouts, defauts } = qualitesDArtisanat(cat); return [...atouts, ...defauts, ...capacitesDeLOuvrage(c.ouvrage, cat, c.atouts), ...matieresDeLObjet(entreeDe('trappings', c.ouvrage, cat), cat)]; } },
   { lue: aGraver, offertes: (c, cat, h) => (c.cibles.itemUid !== undefined && !c.atouts.length ? runesApprises(h, cat) : []) },
@@ -848,7 +848,7 @@ export const OUVERTS_DU_CHOIX = {
     talent: reglage('interlude', 'talent', valeursDeLaCible('talent', TALENT), (s, pid, cat) => composee(s, pid, TALENT.lue, cat)?.c.cibles.talentId ?? null),
     // LDB 23 l.130-134
     entrainement: reglage('interlude', 'entrainement', valeursDeLaCible('entrainement', ENTRAINEMENT), (s, pid, cat) => composee(s, pid, ENTRAINEMENT.lue, cat)?.c.entrainement ?? null),
-    // LDB 23 l.72-76 ; CRB 048 l.163 ; VDM 75 l.255 ; AA 85 l.52
+    // LDB 23 l.72-76 ; CRB 048 l.163 ; VDM 75 l.255 ; AA 85 l.54
     ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', COMMANDE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),
       ...valeursDeLaCible('ouvrage', OBJET_COMPOSE)(s, pid, cat), ...valeursDeLaCible('ouvrage', OBJET_AU_NOIR)(s, pid, cat),

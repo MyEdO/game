@@ -157,7 +157,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.304
+    // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;

@@ -57086,7 +57086,7 @@
       "id": "mort"
     },
     "famille": "arcane",
-    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.29). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.29)."
+    "maison": "Le lanceur choisit où et comment il ouvre le réceptacle ; mal ouvert, le fantôme de la victime n’obéit à personne. Valeur maison révisable (VDM 57 l.29). Une Imparfaite de Télépathie brise le réceptacle, que l’âme ait servi d’intermédiaire ou non (VDM 57 l.31)."
   },
   {
     "id": "apercu-de-la-mort",
@@ -80748,7 +80748,7 @@
         "jungle"
       ]
     },
-    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23) ; tout arbre rend ce qu’un autre a reçu, l’espèce des arbres n’étant pas suivie (ISS 11 l.31), #6255."
+    "maison": "Valeur maison : un arbre vivant est à portée de main dans un site de forêt (ISS 11 l.23) ; tout arbre rend ce qu’un autre a reçu, l’espèce des arbres n’étant pas suivie (ISS 11 l.25), #6255."
   },
   {
     "id": "fermentation",

@@ -206,7 +206,7 @@ export interface CascadeStepMeta {
   acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../../engine/disease').TempsDu['sur'];
-  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 85 l.58 */
   severite?: number;
   /** La Blessure critique que la règle nomme, sans jet. AA 83 l.87 */
   entree?: string;

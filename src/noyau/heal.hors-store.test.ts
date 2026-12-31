@@ -339,7 +339,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(availableHealModes(p)).not.toContain('traumatisme'); // l'acte n'est plus proposé
   });
 
-  it('soin de Blessures : un jet RATÉ consomme le soin de la rencontre (LDB 09 l.233 : « un jet »)', () => {
+  it('soin de Blessures : un jet RATÉ consomme le soin de la rencontre (LDB 09 l.260 : « un jet »)', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const al = hero({ id: 'al', label: 'Blessé', wounds: blessuresDeBase(12, 4), skills: [] });
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al], medic: null });

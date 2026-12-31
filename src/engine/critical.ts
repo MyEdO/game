@@ -408,7 +408,7 @@ export type TirageDuCritique = {
 export interface ModulationDuCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 45 l.15. */
   overkill?: number;
-  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.56 */
+  /** Ce que la règle qui impose la Blessure ajoute au jet du tableau. AA 85 l.58 */
   severite?: number;
 }
 
