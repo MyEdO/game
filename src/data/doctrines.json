@@ -7,7 +7,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 10,
-      "quand": {
+      "when": {
         "kind": "always"
       }
     },
@@ -34,7 +34,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 50,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -98,7 +98,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 20,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -173,7 +173,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 30,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -239,7 +239,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 40,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -286,7 +286,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 60,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {
@@ -333,7 +333,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 70,
-      "quand": {
+      "when": {
         "kind": "any",
         "of": [
           {
@@ -372,7 +372,7 @@
     "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
     "choix": {
       "priorite": 80,
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {

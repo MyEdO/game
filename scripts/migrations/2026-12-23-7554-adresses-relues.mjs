@@ -21,7 +21,7 @@ import { lireChapitre } from '../source/lecteur-fs.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PASSAGES = {
   'src/data/careers.json': {
-    'mendiant-5e': { b0: 3, b1: 9, sum: 'c4eb20e90fa1251a' },
+    'mendiant-5e': { b0: 1, b1: 10, sum: '3096337335271ae0' },
     milicien: { b0: 1, b1: 8, sum: 'd26b1c0575ce309a' },
     'milicien-5e': { b0: 1, b1: 8, sum: 'd26b1c0575ce309a' },
   },

@@ -147,7 +147,7 @@ describe('pickDoctrine — classification par signaux DATA (pas de nom en dur)',
 });
 
 describe('le choix d’une doctrine est de la donnée (MyEdO/game#5607)', () => {
-  const choisie = (nom: string, priorite: number, quand: NonNullable<DoctrineData['choix']>['quand']): DoctrineData => ({ ...doctrineDeTest(nom), choix: { priorite, quand } });
+  const choisie = (nom: string, priorite: number, when: NonNullable<DoctrineData['choix']>['when']): DoctrineData => ({ ...doctrineDeTest(nom), choix: { priorite, when } });
   const TOUJOURS = choisie('toujours', 1, { kind: 'always' });
   const avec = (...livre: DoctrineData[]) => catalogueDeTest({ ...livreDe(catalogueDuProcessus()), 'doctrines.json': livre });
   const loup = (traits: string[]) => mk('loup', 'ennemis', { x: 0, y: 0 }, { traits: traits.map((id) => ({ id }) as never), characteristics: { ...CHARS, intelligence: 14 }, weapons: [MELEE] });

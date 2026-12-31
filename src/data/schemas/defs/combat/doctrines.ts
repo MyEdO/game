@@ -47,10 +47,10 @@ const poidsSchema = z.record(grandeurSchema, z.number());
  *  Le porteur est `caster` ; l'adversaire que lit `unAdversaire`, `target`. */
 const choixSchema = nommerChamps(z.strictObject({
   priorite: z.number().int().positive(),
-  quand: conditionDe({ 'condition.unAdversaire': 'admis' }),
+  when: conditionDe({ 'condition.unAdversaire': 'admis' }),
 }), {
   priorite: { label: 'Priorité', hint: 'La plus haute est essayée la première' },
-  quand: { label: 'Quand' },
+  when: { label: 'Quand' },
 });
 
 /** Les poids d'une doctrine, un par grandeur du cœur discrétionnaire. */
@@ -79,7 +79,7 @@ const doc = document(
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
       const choix = (v as { choix?: z.output<typeof choixSchema> }[]).flatMap((d) => (d.choix ? [d.choix] : []));
       if (new Set(choix.map((c) => c.priorite)).size < choix.length) ctx.addIssue({ code: 'custom', message: `${file} : deux doctrines ont la même priorité, leur ordre ne se décide pas.` });
-      if (!choix.some((c) => c.quand.kind === 'always')) ctx.addIssue({ code: 'custom', message: `${file} : aucune doctrine ne se choisit « Toujours » ; un combattant sans signal n’en aurait aucune.` });
+      if (!choix.some((c) => c.when.kind === 'always')) ctx.addIssue({ code: 'custom', message: `${file} : aucune doctrine ne se choisit « Toujours » ; un combattant sans signal n’en aurait aucune.` });
     }),
   },
 );

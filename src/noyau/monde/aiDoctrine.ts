@@ -32,5 +32,5 @@ export function pickDoctrine(enemy: Combatant, heroes: readonly Combatant[] = []
     get adversaires() { return heroes.flatMap((h) => buildActorView(h, cat) ?? []); },
   };
   const choix = collectionDuCatalogue('doctrines', cat).flatMap((d) => (d.choix ? [{ id: d.id, ...d.choix }] : [])).sort((a, b) => b.priorite - a.priorite);
-  return garanti(choix.find((d) => evalCondition(d.quand, ctx, cat)), enemy.id, 'doctrine choisie').id;
+  return garanti(choix.find((d) => evalCondition(d.when, ctx, cat)), enemy.id, 'doctrine choisie').id;
 }

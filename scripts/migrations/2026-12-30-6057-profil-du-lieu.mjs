@@ -3,6 +3,7 @@
  * MIGRATION (#6057) — `lieux-services.json` : la sorte qui montre le port du lieu, son marché ou l'auberge de sa scène le
  * dit par `profil`.
  *
+ * ENTRÉES : `src/data/lieux-services.json` (la seule donnée lue et écrite).
  * REJOUABLE : une sorte qui porte `profil` reste telle. FAIL-FAST : une sorte absente arrête tout, avant écriture.
  *
  *   node scripts/migrations/2026-12-30-6057-profil-du-lieu.mjs
