@@ -7,6 +7,7 @@ import bargeDuSelProjet from './barge-du-sel/barge-du-sel-projet.json';
 import ceSontTesFuneraillesProjet from './ce-sont-tes-funerailles/ce-sont-tes-funerailles-projet.json';
 import colisMortelProjet from './colis-mortel/colis-mortel-projet.json';
 import leRetourDuFreuxPecheurProjet from './le-retour-du-freux-pecheur/le-retour-du-freux-pecheur-projet.json';
+import troublesEnDoubleProjet from './troubles-en-double/troubles-en-double-projet.json';
 import diligenceProjet from './diligence/diligence-projet.json';
 import ceQuiFrappeProjet from './ce-qui-frappe/ce-qui-frappe-projet.json';
 import lEnferDeferleSurHalltProjet from './l-enfer-deferle-sur-hallt/l-enfer-deferle-sur-hallt-projet.json';
@@ -37,6 +38,9 @@ export const colisMortelCampaign: BuiltinCampaign = campagneDuPaquet(colisMortel
 /** « Le Retour du Freux-pêcheur », aventure de quelques nuits : Ubersreik, la route de Bögenhafen, un village et une auberge en ruine. #5922 */
 export const leRetourDuFreuxPecheurCampaign: BuiltinCampaign = campagneDuPaquet(leRetourDuFreuxPecheurProjet, 'le-retour-du-freux-pecheur-projet.json');
 
+/** « Troubles en double », aventure de deux ou trois jours : une auberge d’Ubersreik et un manoir de la Colline. #5922 */
+export const troublesEnDoubleCampaign: BuiltinCampaign = campagneDuPaquet(troublesEnDoubleProjet, 'troubles-en-double-projet.json');
+
 /** Les campagnes du jeu, dans l'ordre de la bibliothèque et de « Ouvrir » de l'éditeur (#367). Ajouter une campagne =
  *  un item ICI, jamais un chemin parallèle. */
 export const campagnes: readonly BuiltinCampaign[] = [
@@ -50,4 +54,5 @@ export const campagnes: readonly BuiltinCampaign[] = [
   lEnferDeferleSurHalltCampaign,
   colisMortelCampaign,
   leRetourDuFreuxPecheurCampaign,
+  troublesEnDoubleCampaign,
 ];
