@@ -1,0 +1,13 @@
+{
+  "model": "decor--cuve-en-fermentation.glb",
+  "model_sha256": "bd153ede251de75a7dff2dcae2a9c1c6de44f9c637bc0a9b103503754f77f9f5",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

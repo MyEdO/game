@@ -6,6 +6,7 @@ import { champDuSol } from '../champDuSol';
 import { type TerrainPeint, matiereDuSol } from '../matiereDuSol';
 import { imagesDuVolume } from '../matieres';
 import { NATURES, prairie } from '../prairie';
+import { rendreSesTableaux } from '../lotDuBati';
 import { solDeLaVille } from '../sol';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from '../herbes';
 import { volDesOiseaux } from '../volDesOiseaux';
@@ -41,6 +42,7 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
   for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
   const sol = new Mesh(poserLeSol(solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, lit).translate(0, -0.02, 0)), sous);
   sol.receiveShadow = true;
+  rendreSesTableaux(sol.geometry);
   ensemble.add(sol);
   ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
   const pre = prairie(champ, (x, z) => altitude?.rue(x, z) ?? 0, origine, milieu.atmosphere);

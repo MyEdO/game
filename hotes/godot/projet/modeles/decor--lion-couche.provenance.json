@@ -1,0 +1,13 @@
+{
+  "model": "decor--lion-couche.glb",
+  "model_sha256": "25508fbe3019329e7602ab5792d42cc116ce556aeb923c861c0e6c241a9af6b1",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

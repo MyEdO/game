@@ -690,6 +690,14 @@ const ATTENDU = {
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/construire-une-page.mjs',
     'scripts/web/construire-une-page.test.mjs',
+    // +2 le 2026-12-30 (#7949) : le banc de la visite ensachée pose sa page et sa sortie sous un `mkdtempSync` d'os.tmpdir(),
+    // retiré par `rmSync`, et ses fichiers comprimés sous `os.tmpdir()/visite-ensachee/` ; l'arbre n'est jamais écrit.
+    'scripts/web/ensacher-une-visite.mjs',
+    'scripts/web/ensacher-une-visite.test.mjs',
+    // +2 le 2026-12-31 (#7949) : le banc des textures compressées pose son dossier et son cache sous un `mkdtempSync` d'os.tmpdir(),
+    // retiré par `rmSync` ; le vrai cache vit sous `node_modules/.cache/`, l'arbre n'est jamais écrit.
+    'scripts/web/textures-compressees.mjs',
+    'scripts/web/textures-compressees.test.mjs',
     // +2 le 2026-12-30 (#8044) : le banc du rangement des communs bâtit son mini-site sous un `mkdtempSync`
     // d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/communs.mjs',

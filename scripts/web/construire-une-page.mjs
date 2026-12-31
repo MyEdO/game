@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
 import { declarationsDeVille } from './declarationsDeVille.mjs';
-import { complements } from './complements.mjs';
+import { complements, transcodeur } from './complements.mjs';
 import { maisonsServies } from './maisons-servies.mjs';
 import { proseSource } from '../source/prose-source-plugin.mjs';
 import { assetsDuListage, chargerAssets } from '../../hotes/godot/asset/charger.mjs';
@@ -221,7 +221,7 @@ export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLo
   const vues = join(KIT, '../pions/immersion/vues');
   cpSync(vues, join(sortie, 'vues'), { recursive: true, filter: (source) => source === vues || source.endsWith('.json') });
   deposerLesVillesDImmersion(sortie, villes);
-  const vehicules = new Set();
+  const vehicules = new Set(JSON.parse(readFileSync(join(KIT, '../../src/data/props.json'), 'utf8')).flatMap((p) => p.vehicule?.id ?? []));
   for (const { source, base } of villes) {
     if (!source) continue;
     const destination = join(sortie, base);
@@ -302,7 +302,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   const [{ output }] = await build({
     ...optionsDeVite(racine),
     base: './',
-    plugins: [proseSource(), maisonsServies(racine), ...complements(), pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), maisonsServies(racine), ...complements(), transcodeur(), pointDEntree(resolve(racine, entree)), ...greffons],
     // Un fil de fond ne garde du dépôt que ce que son module emploie. #7374
     worker: { format: 'es', plugins: () => [proseSource()], rolldownOptions: { treeshake: { moduleSideEffects: false } } },
     build: {

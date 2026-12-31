@@ -34,13 +34,13 @@
       "matiere": "prop--corde"
     },
     {
-      "nom": "ombre",
-      "palette": "accent",
-      "matiere": "prop--ombre"
+      "nom": "eau",
+      "palette": "vitre",
+      "matiere": "prop--eau-dormante"
     }
   ],
   "glb": {
-    "sha256": "10d2adae0d665599f4c819362ab21faf9adfc894543a2d76027dd71b00c9abdf",
-    "octets": 210832
+    "sha256": "a62508d5ce584996ae9748042b1db0e61da20cca928b419268722fc94641e3f1",
+    "octets": 210860
   }
 }

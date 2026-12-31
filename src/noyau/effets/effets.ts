@@ -48,8 +48,6 @@ import { revealClue, discreditClue } from '../monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../../engine/crewMorale';
 import { jaugesNeuves } from '../../engine/jauges';
 import { varierLaJaugeDuNavire, clampSaboteurDR, effectifNominal } from '../shipCrew';
-import { harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from '../../engine/harvest';
-import { harvestProfileFor } from '../recolteDeLaCreature';
 import { applySummon, attendLeGroupe } from '../summonFlow';
 import { avecLesDus } from '../maladiesALaPorte';
 import { applyContraction } from '../../engine/disease';
@@ -100,8 +98,9 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
+import { retirerLeGabarit } from '../gabaritRetire';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
 import { ouvrirLIntrigue } from '../../engine/intrigues';
@@ -110,10 +109,10 @@ import { porterLeNavire } from '../shipManeuver';
 import { bus, EVT } from '../bus';
 import { libererLesPnjsHeberges } from '../cascade';
 import { exposureWaveBand } from '../nightBands';
-import { idDansLaSequence, openChoice, openSequence, stepDetail } from '../rollSeam';
+import { idDansLaSequence, openChoice, openSequence } from '../rollSeam';
 import { refusDeLaPoursuite, startGroundPursuit } from '../pursuitFlow';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { premierOffert, sorteSemee } from '../../data/schemas/catalogue/semences';
 import { designeGaranti } from '../ligneDeJet';
 import { campOf } from '../../engine/relations';
@@ -206,6 +205,7 @@ import {
   A_GAGES,
   engagerLExpert,
   creatureSemee,
+  gabaritSeme,
   apprentiDuSort,
   gardeSemee,
   ciblesDuSouffle,
@@ -258,49 +258,6 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
     };
   });
   return undefined;
-}
-
-/** Récolte « Précieuses Entrailles » (ZI) d'une créature vaincue (écran de victoire) : un nœud Flow
- *  `test` de Savoir (Bêtes) → `giveTrapping` — la réussite donne les pièces fraîches à pleine quantité,
- *  l'échec une quantité réduite (un cran de Taille en moins). Les pièces, une unité par point d'Encombrement, gardent leur
- *  créature (`ItemInstance.spec`) et la minute de leur récolte, et portent la valeur de marché de leur lot, conservées
- *  (`giveTrapping.price`). */
-export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string) {
-  const cat = get().catalogue;
-  const pv = garanti(get().pendingVictory, creatureId, 'écran de victoire (`refusDuChoix`)');
-  const c = garanti(entreeDe('creatures', creatureId, cat), creatureId, 'créature à dépecer');
-  const p = garanti(harvestProfileFor(creatureId, cat), creatureId, 'profil de récolte');
-  const name = c.label; // affichage depuis le record (résolu par id)
-  const size = harvestSizeOf(c, cat);
-  const [{ difficulty, ...conserver }, ...autrement] = testsDeConservation(c, cat);
-  /** Les pièces prélevées au DR `dr` du jet, à conserver aussitôt si le groupe en a le matériel et le veut ; aucune quand la
-   *  quantité tombe à 0. ZI 46 l.64, l.127-129 */
-  const pieces = (dr: number): Flow => {
-    const { enc, total } = harvestYield(p, size, dr, 'conserve', cat);
-    const lot = (recolte: 'fraiche' | 'conservee'): Flow =>
-      flowFromEffects([{ type: 'giveTrapping', objet: { id: cat['recolte.json'].piece.id, spec: creatureId }, count: enc, price: total, recolte }]);
-    const [oui, non] = ouiOuNon(testFlow<Effect>({ ...conserver, difficulty, ...(autrement.length ? { ou: autrement } : {}), label: t('eff.conservation') }, lot('conservee'), EMPTY_FLOW), lot('fraiche'));
-    return enc > 0 ? {
-      kind: 'choix', invite: t('eff.conserver', { objet: name }), icon: 'objet/divers',
-      options: [
-        { ...oui, price: { montant: { brass: 0 }, objets: cat['recolte.json'].conservation.materiel.map((id) => ({ objet: { id }, count: enc })), payeur: 'groupe' } },
-        non,
-      ],
-    } : EMPTY_FLOW;
-  };
-  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 46 l.64 */
-  const parDegre = (dr: number): Flow => (harvestYield(p, size, dr, 'conserve', cat).enc === 0
-    ? EMPTY_FLOW
-    : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
-  const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 46 l.64
-  const [{ skill }, ...ou] = testsDeRecolte(c, cat);
-  set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
-  jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
-    { skill, ...(ou.length ? { ou } : {}), difficulty: 'intermediaire', label: titre, stake: combatStakeRef('recolte-creature', { values: { encPlein: harvestYield(p, size, 0, 'conserve', cat).enc } }, cat) },
-    pieces(0),
-    parDegre(0),
-  ), titre));
 }
 
 /** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`, et `reconstitutions` de la rencontre) dont l'échéance est atteinte.
@@ -766,6 +723,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },
+  },
+  retirerGabarit: {
+    group: 'Narration', label: libelleEffet('retirerGabarit'), icon: 'interface/retirer',
+    make: (cat) => ({ type: 'retirerGabarit', entite: { id: '' }, gabarit: { id: gabaritSeme(cat) } }),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.entite.id) ? null : { motif: 'entiteAbsente', id: e.entite.id }),
+    apply: (e, env) => retirerLeGabarit(env.get, env.set, e.entite.id, e.gabarit.id),
   },
   engagerAGages: {
     group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',

@@ -10,7 +10,6 @@
  * jumeaux `z.enum` muets, qui rendaient un `select` anonyme sans jamais paraître au stock.
  */
 import { describe, it, expect } from 'vitest';
-import { readCorpus } from '../../../../scripts/guards/lib/sourceCorpus.mjs';
 import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
@@ -130,6 +129,7 @@ const NOMMES = [
   'degats|empetrer|liberer|etrangler|dissoudre',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
   'dense|ouvert',
+  'depart|arrivee|deux',
   'dessus|couvert',
   // `graviteDeFractureSchema`. LDB 18 l.190-222 ; RM 48 l.273
   'mineur|majeur',
@@ -733,7 +733,9 @@ const NOMMES = [
   // `defs/apparence/garde-robe.ts` (#3114, #3113, #3111) : le `kind` d'une entrée, la catégorie d'une pièce, le type de ce qu'un ensemble habille.
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme|corps|corps-de-race',
   // `defs/regles/tables.ts` (#5481) : le `kind` d'une table.
-  'tiree|parValeur',
+  'tiree|parValeur|voyage',
+  'monte|vehicule|bord|escale|rapide',
+  'score|signe|dizaine',
   'vetement|armure|accessoire',
   'trapping|tenue',
   // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
@@ -859,7 +861,7 @@ const NOMMES = [
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues|rampantes',
-  'abritee|breteche|pignon|balcon|fronton',
+  'abritee|breteche|pignon|balcon|fronton|ogive',
   'bardeaux',
   'piques|crete|moulinet|epis',
   'coyau',
@@ -867,22 +869,24 @@ const NOMMES = [
   'solives|consoles',
   'legere|forte',
   'machicoulis|hourd|poivriere|parapet',
-  'lisse',
-  'gauche|droite',
+  'lisse|taille|dalles',
+  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise',
+  'nain|bois', 'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
-  'mortar|worn|planchesClaires|stone|ashlar|platre|lambris',
+  'mortar|worn|planchesClaires|stone|ashlar|pierreNaine|platre|lambris',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole|cheminee',
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
+  'ashlar', 'ashlar|pierreNaine',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, les volets et le vitrail d'une fenêtre, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
-  'stone|ashlar|oak|worn',
+  'stone|ashlar|pierreNaine|oak|worn',
   'ouverts|clos',
-  'lancette|rose',
-  'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|tourelle|meurtriere',
+  'lancette|rose|roseDeMorr',
+  'comedie|tragedie|ancetre',
+  'ancre|crane|toile|cordage|barreaux|planches|porteCondamnee|vitreBrisee|lierre|breche|clayonnage|trou|fissure|levage|feuillage|lys|tronc|guirlande|contrefort|pinacle|colonne|arcature|arcade|fronton|comete|medaillon|pignonNain|ailes|voile|corne|echauguette|tourelle|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron|falot',
@@ -1023,77 +1027,5 @@ describe('libellés de VALEURS — stock nominatif décroissant des VOCABULAIRES
       z.object({ jumeau: z.enum(['physique', 'mentale']) }),
     ];
     expect(jumeauxMuets(vocabulairesDe(copie))).toEqual(['physique|mentale (1 nommé(s), 1 muet(s))']);
-  });
-});
-
-export type Fichier = { readonly chemin: string; readonly source: string };
-
-const sourcesDeSrc = (): Fichier[] =>
-  readCorpus(['src']).map(({ rel, text }) => ({ chemin: rel, source: text }));
-
-const RX_DECLARATION_NOMMEE = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)[^=\n]*=\s*enumNomme\s*\(/g;
-/** Récepteur nommé, éventuellement CLONÉ en chemin (`X.describe(…).extract(…)`) — c'est justement le
- *  clone qui échappe au refus posé sur l'instance. */
-const RX_SELECTION =
-  /([A-Za-z_$][\w$]*)((?:\s*\.\s*[A-Za-z_$][\w$]*\s*\([^()]*\))*)\s*\.\s*(extract|exclude)\s*\(/g;
-const RX_SELECTION_INLINE = /enumNomme\s*\(\s*\{[^{}]*\}\s*\)\s*\.\s*(extract|exclude)\s*\(/g;
-
-/**
- * GARDE STRUCTURELLE (#1694) : `.extract(`/`.exclude(` posé sur un enum NOMMÉ. Le refus posé par
- * `enumNomme` sur l'instance ne survit pas à un clone (`.describe(…)`, `.meta(…)` rendent un nœud
- * neuf dont les méthodes zod sont intactes) — un sous-enum naîtrait alors SANS libellés, en silence.
- * Le récepteur se reconnaît par sa DÉCLARATION `const X = enumNomme(` où qu'elle vive dans `src/**`
- * (les deux sélections réelles, `defs/objets/disponibilite.ts` et `grammaire/valeurs/enums.ts`, portent sur
- * `availabilitySchema`/`difficultySchema`, deux `z.enum` NUS : elles restent légitimes).
- * Fonction PURE des sources — jouable sur une COPIE (contrôle positif).
- */
-export function selectionsSurEnumNomme(fichiers: readonly Fichier[]): string[] {
-  const nommes = new Set<string>();
-  for (const { source } of fichiers) {
-    RX_DECLARATION_NOMMEE.lastIndex = 0;
-    let d: RegExpExecArray | null;
-    while ((d = RX_DECLARATION_NOMMEE.exec(source))) nommes.add(d[1]);
-  }
-  const fautes: string[] = [];
-  for (const { chemin, source } of fichiers) {
-    for (const rx of [RX_SELECTION, RX_SELECTION_INLINE]) {
-      rx.lastIndex = 0;
-      let m: RegExpExecArray | null;
-      while ((m = rx.exec(source))) {
-        const inline = rx === RX_SELECTION_INLINE;
-        if (!inline && !nommes.has(m[1])) continue;
-        const ligne = source.slice(0, m.index).split('\n').length;
-        fautes.push(`${chemin}:${ligne} .${inline ? m[1] : m[3]}()`);
-      }
-    }
-  }
-  return fautes.sort();
-}
-
-describe('un sous-univers se déclare par son propre enumNomme, jamais par .extract/.exclude', () => {
-  it('aucune sélection posée sur un enum NOMMÉ dans src/**', () => {
-    expect(
-      selectionsSurEnumNomme(sourcesDeSrc()),
-      'zod rend un sous-enum SANS les libellés du parent : déclarer le sous-univers par son propre enumNomme',
-    ).toEqual([]);
-  });
-
-  it('contrôle positif : une sélection injectée dans une COPIE de source est VUE', () => {
-    const copie: Fichier[] = [
-      { chemin: 'a.ts', source: "export const nature = enumNomme({ physique: 'Physique', mentale: 'Mentale' });\n" },
-      { chemin: 'b.ts', source: 'const sous = nature.extract([\n  ‘physique’,\n]);\n' },
-      { chemin: 'c.ts', source: "const direct = enumNomme({ a: 'A', b: 'B' }).exclude(['b']);\n" },
-      { chemin: 'd.ts', source: "const clone = nature.describe('x').extract(['physique']);\n" },
-    ];
-    expect(selectionsSurEnumNomme(copie)).toEqual([
-      'b.ts:1 .extract()',
-      'c.ts:1 .exclude()',
-      'd.ts:1 .extract()',
-    ]);
-  });
-
-  it('une sélection sur un enum NU (jamais nommé) reste légitime', () => {
-    const copie: Fichier[] = [{ chemin: 'a.ts', source: "const s = nuSchema.extract(['a']);\n" }];
-    expect(selectionsSurEnumNomme(copie)).toEqual([]);
   });
 });

@@ -80,8 +80,8 @@ type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | n
 const POSITIONS_OUVERTES = [
   'advancementCosts.json::[]', 'crew-morale.json::.encadrement.paliers[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
-  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
-  'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
+  'naval-progression.json::.entries[]', 'options-de-creation.json::[].rangees[].age', 'sea-cargo.json::.vente.prixDOffre[]',
+  'sea-navigation.json::.orientation.changementDeCap.entries[]',
   'sea-navigation.json::.orientation.reperes[]', 'sea-navigation.json::.phares.voirLaLumiere[]',
   'sea-navigation.json::.poursuite.drDeltas[]', 'sea-navigation.json::.vitesseMax.table[]',
   'sea-navigation.json::.zones[].reperes[]',
@@ -333,7 +333,7 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
   it('B — les bornes d’un RÉGLAGE et celles d’un TIRAGE sont DISJOINTES', () => {
     // Discriminant STRUCTUREL, celui que le lexique déclare (`bornes.coPresence`) : une borne de
     // réglage vit avec sa valeur par défaut ou son pas. Mesuré 2026-08-31 : `kind` seul ne
-    // discrimine pas (`oups.json` et `sea-events.json` le portent aussi).
+    // discrimine pas (`oups.json` et `tables.json` le portent aussi).
     const estBorne = (s: Site) => s.cles.includes('default') || s.cles.includes('step');
     const bornes = M.deuxBornes.filter(estBorne);
     const tirages = M.deuxBornes.filter((s) => !estBorne(s));

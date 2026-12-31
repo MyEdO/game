@@ -82,7 +82,7 @@ MATERIAUX = {
 DECORS_DU_GLB = {"enclume": ("enclume", "enclume-du-destin")}
 """Les décors de `src/data/props.json` que porte un même GLB ; un GLB absent d'ici porte le seul décor de son nom."""
 
-BUDGET_TRIANGLES = {"enclume": 700, "foyer-de-forge": 5400, "forge-froide": 5200, "cuve-brasserie": 2400, "marmite": 2500,
+BUDGET_TRIANGLES = {"enclume": 1200, "foyer-de-forge": 5400, "forge-froide": 5200, "cuve-brasserie": 2400, "marmite": 2500,
                     "roue-dentee": 2600, "scie-chevalet": 900, "rack-armes": 1100, "rack-lances": 1700, "wagonnet-de-mine": 3400}
 
 ANGLE_LISSE = {"bois": 40, "ecorce": 40, "fer": 35, "acier": 30, "pierre": 30, "cuir": 40, "eau": 30, "corde": 50,
@@ -122,7 +122,7 @@ ENCLUME = {
     # rayon du bois (fraction du sien) ; `frette` : sa place (part de la hauteur du billot), sa hauteur (fraction de
     # celle-ci), son épaisseur (fraction du rayon du billot).
     "rayon": 0.95,
-    "rondin": {"cotes": 12, "profil": ((0.0, 0.94), (0.04, 1.0), (0.96, 1.0), (1.0, 0.94)), "coupe": (0.03, 0.93)},
+    "rondin": {"cotes": 26, "profil": ((0.0, 0.94), (0.04, 1.0), (0.96, 1.0), (1.0, 0.94)), "coupe": (0.03, 0.93)},
     "frette": (0.86, 0.07, 0.05),
     # Table, du talon à la naissance de la bigorne : (part de sa longueur, part de sa demi-largeur, part de son
     # épaisseur ôtée par dessous, chanfrein en fraction de son épaisseur).

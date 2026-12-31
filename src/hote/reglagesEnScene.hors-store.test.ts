@@ -3,9 +3,10 @@ import { expect, it } from 'vitest';
 import { OPTIONAL_RULES } from '../noyau/index';
 import { stockageEnMemoire } from '../lib/stockage.testkit';
 import { jouerUnReglage, reglagesEnScene } from './reglages';
-import { reglesDuStockage } from './reglesMaison';
+import type { JeuQuiSeRegle } from './reglesMaison';
 
-const lus = (s: ReturnType<typeof stockageEnMemoire>) => reglagesEnScene(s, reglesDuStockage(s), null, {});
+const JEU: JeuQuiSeRegle = { id: 'essai', composition: { regles: {} } };
+const lus = (s: ReturnType<typeof stockageEnMemoire>) => reglagesEnScene(s, JEU, null);
 const regle = (s: ReturnType<typeof stockageEnMemoire>, id: string) => lus(s).familles.flatMap((f) => f.regles).find((r) => r.id === id)!;
 
 it('chaque règle est dans la famille de son groupe, une fois', () => {
@@ -20,19 +21,19 @@ it('une règle changée le dit, garde à lire sa valeur de départ, et y revient
   const s = stockageEnMemoire();
   const { depart } = regle(s, 'penurie-d-eau');
   expect([regle(s, 'penurie-d-eau').changee, depart.lecture]).toEqual([false, 'Non']);
-  jouerUnReglage(s, reglesDuStockage(s), { type: 'regle', args: ['penurie-d-eau', true] }, null);
+  jouerUnReglage(s, JEU, { type: 'regle', args: ['penurie-d-eau', true] }, null);
   expect([regle(s, 'penurie-d-eau').changee, regle(s, 'penurie-d-eau').depart.lecture]).toEqual([true, 'Non']);
-  jouerUnReglage(s, reglesDuStockage(s), depart.remettre, null);
+  jouerUnReglage(s, JEU, depart.remettre, null);
   expect(regle(s, 'penurie-d-eau').changee).toBe(false);
 });
 
 it('une règle que le jeu ouvert règle part de sa valeur, non de celle du livre, et y revient', () => {
-  const s = stockageEnMemoire(), duJeu = { 'penurie-d-eau': true };
-  const lue = () => reglagesEnScene(s, { ...duJeu, ...reglesDuStockage(s) }, null, duJeu).familles.flatMap((f) => f.regles).find((r) => r.id === 'penurie-d-eau')!;
+  const s = stockageEnMemoire(), duJeu: JeuQuiSeRegle = { id: 'assoiffe', composition: { regles: { 'penurie-d-eau': true } } };
+  const lue = () => reglagesEnScene(s, duJeu, null).familles.flatMap((f) => f.regles).find((r) => r.id === 'penurie-d-eau')!;
   expect(lue()).toMatchObject({ changee: false, depart: { lecture: 'Oui', duLivre: false } });
-  jouerUnReglage(s, reglesDuStockage(s), { type: 'regle', args: ['penurie-d-eau', false] }, null);
+  jouerUnReglage(s, duJeu, { type: 'regle', args: ['penurie-d-eau', false] }, null);
   expect(lue().changee).toBe(true);
-  jouerUnReglage(s, reglesDuStockage(s), lue().depart.remettre, null);
+  jouerUnReglage(s, duJeu, lue().depart.remettre, null);
   expect(lue().changee).toBe(false);
 });
 

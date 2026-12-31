@@ -5,11 +5,12 @@ import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { betesQuiPeuventLePorter, mountProfileForCreature, type MountInjury } from '../engine/mountTravel';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { OpDeLaBete } from '../engine/famillesDOps';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
+import { rangeeDeVoyage } from '../engine/travelTables';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -78,9 +79,9 @@ function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: I
  *  déjà. Une séquelle dont le forçage coûte fait tomber l'ordre de la forcer. EDOC 043 l.22-39 */
 export function poserLaSequelle(get: Get, set: Set, p: Bete, incident: MountInjury): EntreeDuJournal[] {
   if (p.mountInjuries?.includes(incident)) return [];
-  const redemande = !!entreeDe('incidentsMonture', incident, get().catalogue)?.mount?.siForcee;
+  const redemande = !!rangeeDeVoyage('monte', incident, get().catalogue)?.mount?.siForcee;
   set({ possessions: get().possessions.map((x) => (x.uid === p.uid && x.nature === 'bete' ? { ...x, mountInjuries: [...(x.mountInjuries ?? []), incident], ...(redemande && { forcage: sansLOrdre(x.forcage) }) } : x)) });
-  return [entreeDeDonnee({ category: 'incidentsMonture', id: incident }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)) })];
+  return [entreeDeDonnee({ category: 'effectTableRows', id: incident }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)) })];
 }
 
 /** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 043 l.22-39 */

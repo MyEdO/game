@@ -406,11 +406,13 @@ export const estUnTalentDePriere = (id: string, cat: Catalogue = catalogueDuProc
   isPrayerFamily(entreeDe('talents', id, cat)?.combat?.castingKind);
 
 /** Les dieux que la carrière `carriere` offre : les spécialisations de ses Talents de Prière « (Au choix) »
- *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, chacun une fois. LDB 10 l.109 ; LDB 10 l.623 */
+ *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, que chacun d'eux prend (`diviniteDuTalentDePriere`), une fois.
+ *  LDB 10 l.109 ; LDB 10 l.623 ; Lustria 35 l.103 */
 export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set(levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
-    'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? poolDuJoker('talent', ref, cat) : []
-  )))];
+  const offres = levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
+    'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? [{ id: ref.id, dieux: poolDuJoker('talent', ref, cat) }] : []
+  ));
+  return [...new Set(offres.flatMap(({ dieux }) => dieux))].filter((dieu) => offres.every(({ id, dieux }) => dieux.includes(diviniteDuTalentDePriere(id, dieu, cat))));
 }
 
 /** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`

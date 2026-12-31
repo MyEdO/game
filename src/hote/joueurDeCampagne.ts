@@ -15,6 +15,7 @@ import {
   entreeDe,
   fabriqueLocale,
   ficheDuPorteur,
+  EMPTY_FLOW,
   flowFromEffects,
   fxDuLieu,
   hashSeed,
@@ -102,6 +103,7 @@ import {
   type ChoixDuPersonnage,
   type HerosPret,
 } from './herosPrets';
+import type { Composition } from '../data/schemas/catalogue/catalogue';
 import type { PartieAuGroupe } from './partie';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
@@ -219,11 +221,11 @@ const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyer
 
 /** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), le niveau de
  *  difficulté où elle s'ouvre (`niveau`, absent : celui de la sauvegarde, sinon le jeu tel quel), et la
- *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
+ *  sauvegarde qu'elle reprend, ou la graine, les règles maison, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
  *  en tête, et les hommes que sa semaine 0 lui a prêtés, qui se présentent parmi ses premières recrues. */
 export type LancementDePartie = { depart?: string; niveau?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
-  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[] }
+  | { reprise?: undefined; graine: number; regles?: Composition['regles']; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[] }
 );
 
 /** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde, les batailles que
@@ -232,7 +234,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const persister = roster && ((heros: Combatant, cat: Catalogue) => mettreAJourLeRoster(roster, cat, heros));
   const { niveau } = lancement;
   const ouverte = lancement.reprise ? campagne.recharger(niveau === undefined ? lancement.reprise : { ...lancement.reprise, data: { ...lancement.reprise.data, niveau } }, persister)
-    : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions, niveau, persister);
+    : campagne.ouvrir(lancement.graine, { regles: lancement.regles, coeur: lancement.coeur, humaines: lancement.factions, niveau, persisterLeHeros: persister });
   const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null, ...(roster ? { roster: { de: roster, avis: null } } : {}) };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!lancement.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
@@ -268,7 +270,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const entrer = (poser: (coup: CoupJoue) => void, lieu = lieuDuDepart()): CoupJoue => {
     const { scene: { id: entreeDuLieu } } = lieu;
     const scene = etat().campaignDoc!.scenes.find((x) => x.id === entreeDuLieu)!;
-    const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
+    const entree = jouerLeResultat(o, o.partie.entrer({ scene, lieu: lieu.id }), null);
     poser(entree);
     return entree;
   };
@@ -277,9 +279,8 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const aUnPatron = () => etat().successionDuPatron !== null;
   let prets: ChefPret[] | undefined;
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
-  const jouerLeFlow = (flow: Parameters<typeof o.partie.jouerLeFlowDeScene>[0]['flow'], panneau: PanneauDeLHote) =>
-    jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow }), panneau);
-  const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) => jouerLeFlow(flowFromEffects(effets), panneau);
+  const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
+    jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
   /** La rencontre en attente, aux dés du monde, que personne ne voit : jouée dans un fil de fond de `fond`, avec celles qui la suivent, elle
    *  cède la promesse de son rapport ; sans lui, jouée ici, elle cède à chaque reprise (`jouerAuLoin`). Puis rend le coup du monde.
    *  MyEdO/game#7689 ; MyEdO/game#7989 */
@@ -450,10 +451,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const lieu = lieuDuDepart(origine?.lieu?.id);
       const entree = entrer(poser, lieu);
       campagne.jouerLOuverture(o);
-      const arrivee = lieuDuGroupe(etat())?.id !== lieu.id ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
-      const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
-      if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
-      poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
+      poser(jouerLeResultat(o, o.partie.jouerLArrivee(origine?.flow ?? EMPTY_FLOW), entree.panneau));
     },
     /** Ce qu'est le héros en une ligne : son Espèce, son métier (`metierDe`), son Statut. MyEdO/game#7827 */
     quiEst: (h: Combatant) => [h.species && individuDeLEspece(h.species, etat().catalogue), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),

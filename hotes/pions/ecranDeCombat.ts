@@ -123,7 +123,6 @@ import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { musique } from './musique';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, refermeLeMenu, repriseDuMenu, type OptionsTenues } from './pause';
@@ -147,7 +146,7 @@ export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plate
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {
-  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.vue]);
+  const source = parLeMonde ? jeton(c) : JSON.stringify([c.camp, c.portee, c.forme, c.monture, c.vue]);
   if (sourcesDesFigurines.get(el) === source) return;
   const dessin = parLeMonde ? source : figurine(c, c.camp);
   const svg = el.querySelector(':scope > svg.figurine');
@@ -924,14 +923,14 @@ function demanderDeQuitter(ouverte: boolean) {
   } : undefined, $('.pause'));
 }
 
-/** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
+/** Joue le réglage `reglage` pressé dans les options de la pause, une préférence persistée au stockage de l'écran (`jouerUnReglage`), un
  *  geste refusé restant sans effet : la cadence changée reprend la rencontre de la source vivante, sa reprise jouée dans
  *  la partie ; le mixage et la vitesse du calque suivent, les options se redessinent. */
 function regler(reglage: Appel) {
   const r = enCours!;
   const v = r.vivant;
   try {
-    const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
+    const reprise = jouerUnReglage(r.stockage, null, reglage, v?.partie.partie ?? null);
     if (v && reprise) jouerDansLaPartie(() => suivreLeResultat(v, reprise));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;

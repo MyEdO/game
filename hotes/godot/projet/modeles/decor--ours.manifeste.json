@@ -11,7 +11,7 @@
     {
       "nom": "poil",
       "palette": "corps",
-      "matiere": "prop--crin"
+      "matiere": "prop--pelage-blanc"
     },
     {
       "nom": "museau",
@@ -27,10 +27,20 @@
       "nom": "collier",
       "palette": "vet2",
       "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-use"
+    },
+    {
+      "nom": "griffe",
+      "palette": "accent",
+      "matiere": "prop--corne"
     }
   ],
   "glb": {
-    "sha256": "fba26dbe31c18f6a280b4c5e387ac52bf064cbe4f48d0586eabd20cf71463773",
-    "octets": 28172
+    "sha256": "4e77ed8791b0eb60999fb140faddb093f7bb9b22007cf237bebd7dfc84043b9e",
+    "octets": 4108216
   }
 }

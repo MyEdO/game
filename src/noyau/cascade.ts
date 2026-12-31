@@ -145,7 +145,7 @@ import { voyageursDuMeta } from './voyageursDuTrajet';
 import { jouerLeJetDeLEtape, TOUT_RESOUDRE } from './combatAuto';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
-import { noterAuProcesVerbal } from './voyageCadence';
+import { noterAuProcesVerbal, traverseeCommandee } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
 import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
@@ -2689,19 +2689,19 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
 
 /** Le pilote rend-il la main à l'étape `st`, sous son `arret` ? */
 function arreteLePilote(get: Get, st: CascadeStep, arret: NonNullable<ReprisePilote['arret']>): boolean {
-  if (arret === 'vraisChoix') return attendUnVraiChoix(get, st);
+  if (arret === 'vraisChoix' || (arret === 'ordres' && !traverseeCommandee(get()))) return attendUnVraiChoix(get, st);
   return (arret === 'tenues' || st.meta?.horsOrdres === true) && surfaceDesEtapes(get, [st]) !== 'I';
 }
 
 /**
  * LA JOURNÉE DE ROUTE (#3534) — terre, fleuve et mer : ses étapes se jouent d'un trait par le pilote immédiat,
- * qui ne s'arrête qu'aux vrais choix (`attendUnVraiChoix`) ; `commandee` (traversée sous ordres) : aux seules étapes
- * tenues qu'aucun ordre ne commande (`'horsOrdres'`). Le
+ * qui ne s'arrête qu'aux vrais choix (`attendUnVraiChoix`) ; `commandable` : selon les ordres du trajet, qui changent en
+ * cours de journée (arrêt `'ordres'`, `travelFlow.suivreLesOrdres`). Le
  * jour allé au bout, son dénouement est la clôture de la cascade (`clotureDeCascade`), la même que celle d'une
  * journée reprise après un arrêt.
  */
-export function jouerLaJournee(get: Get, set: Set, steps: CascadeStep[], ctx: ContexteDuPilote, commandee: boolean): void {
-  const c: ContexteDuPilote = { ...ctx, arret: commandee ? 'horsOrdres' : 'vraisChoix' };
+export function jouerLaJournee(get: Get, set: Set, steps: CascadeStep[], ctx: ContexteDuPilote, commandable: boolean): void {
+  const c: ContexteDuPilote = { ...ctx, arret: commandable ? 'ordres' : 'vraisChoix' };
   const r = piloteImmediat(get, set, steps, c, 0, steps.length, {});
   if (!r?.clos) return;
   clotureDeCascade({ title: ctx.title, purpose: ctx.purpose, ...r.collectees, participants: r.steps, seq: r.seq, cursor: r.steps.length, piloteImmediat: repriseDe(c) });

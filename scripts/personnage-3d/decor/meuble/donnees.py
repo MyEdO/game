@@ -97,7 +97,7 @@ MATERIAUX = {
 
 BUDGET_TRIANGLES = {"table": 1400, "table-2x1": 1400, "chaise": 2000, "banc": 1200, "tabouret": 1300, "armoire": 2400,
                     "bureau": 2000, "bureau-2x1": 2200, "etagere": 2300, "lit": 2200, "lit-double": 2600,
-                    "lits-superposes": 3400, "paillasse": 1700,
+                    "lits-superposes": 6000, "paillasse": 3200,
                     "comptoir-droit": 2400, "comptoir-angle": 2300, "etabli": 2000, "etabli-2x1": 2100,
                     "siege": 2400, "fauteuil-loge": 2400, "canape": 2000, "coiffeuse": 2600,
                     "table-ronde-4-tabourets": 6000, "table-murale-2-tabourets": 3400}
@@ -302,6 +302,8 @@ MATELAS = {"arrondi": 0.14, "par_coin": 3, "profil": ((0.0, 0.10), (0.12, 0.0), 
 OREILLER = {"arrondi": 0.55, "par_coin": 3, "profil": ((0.0, 0.50), (0.20, 0.12), (0.50, 0.0), (0.80, 0.12), (1.0, 0.50)), "bombe": 0.22}
 COUVERTURE = {"arrondi": 0.08, "par_coin": 3, "profil": ((0.0, 0.06), (0.10, 0.0), (0.84, 0.0), (0.95, 0.05), (1.0, 0.14)), "bombe": 0.0}
 RABAT = {"arrondi": 0.40, "par_coin": 2, "profil": ((0.0, 0.0), (0.86, 0.0), (0.96, 0.04), (1.0, 0.12)), "bombe": 0.0}
+# Drap défait d'une couchette : hauteur de ses plis et chute de ses pans (m), ondes de son pied, pas en long et en travers.
+DRAP = (0.007, 0.09, 9.0, 16, 22)
 
 # Lit : `rangs` du cadre, du matelas, de l'oreiller, de la couverture et du chevet dans la recette.
 # `poteau` : demi-côté (fraction de la demi-épaisseur du chevet) ; `tete`, `pied` : profil des poteaux.

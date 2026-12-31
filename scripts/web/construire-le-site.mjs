@@ -4,7 +4,8 @@
 // `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`), et l'image de chaque
 // plateau de combat une fois sous `images-des-plateaux/` (`deposerLesPlateaux`, par le navigateur épinglé) ; la ville
 // d'Ubersreik y reçoit le relevé de son bâti (`releves-du-bati.mjs`) ; ce que plusieurs pages portent va une fois sous `communs/`
-// (`communs.mjs`), et le poids du site se dit à la fin, dossier par dossier. #5804 #5971 #5792 #7374 #8044
+// (`communs.mjs`), où ses textures se compressent (`textures-compressees.mjs`), et le poids du site se dit à la fin, dossier par
+// dossier. #5804 #5971 #5792 #7374 #8044
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
@@ -79,6 +80,7 @@ if (import.meta.main) {
   }
   execFileSync(process.execPath, [join(ICI, 'releves-du-bati.mjs'), join(SORTIE, 'ubersreik'), join(DEPOT, 'projets/ubersreik')], { stdio: 'inherit' });
   rangerLesCommuns(SORTIE);
+  execFileSync(process.execPath, [join(ICI, 'textures-compressees.mjs'), join(SORTIE, 'communs/textures')], { stdio: 'inherit' });
   const enMo = (octets) => Math.round(octets / 1e6), poids = peserLeSite(SORTIE), total = enMo(poids.reduce((somme, [, octets]) => somme + octets, 0));
   console.log(poids.map(([dossier, octets]) => `${String(enMo(octets)).padStart(6)} Mo  ${dossier}`).join('\n'));
   console.log(`${total > POIDS_PERMIS_MO ? '::warning title=Site trop lourd::' : ''}Le site pèse ${total} Mo, ${POIDS_PERMIS_MO} au plus sur GitHub Pages.`);

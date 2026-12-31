@@ -1,0 +1,13 @@
+{
+  "model": "decor--enseigne-au-chat-de-cuivre.glb",
+  "model_sha256": "0b6dc8b734f09cb23490084c89fa68a5e57c627c918c8d29eadf2815c67e5cc0",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

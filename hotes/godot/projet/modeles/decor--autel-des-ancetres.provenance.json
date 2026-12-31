@@ -1,0 +1,13 @@
+{
+  "model": "decor--autel-des-ancetres.glb",
+  "model_sha256": "fd65145408d72f3052746a315d08826ac2a9fde47ed015d9c1349c251f85e6bd",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

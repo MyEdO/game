@@ -18,7 +18,7 @@ from gabarit import VERSANTS
 from maille import poutre, tube
 
 DECORS = ("puits", "fontaine", "abreuvoir", "autel", "sarcophage", "tombe", "colonne-brisee", "colonne", "arcade",
-          "portail-de-tombeau", "calvaire", "borne-milliaire", "auge", "chevalement-de-mine")
+          "portail-de-tombeau", "calvaire", "borne-milliaire", "chevalement-de-mine")
 
 
 def dalle(m, pied, demi, hauteur, profil, mat):
@@ -79,15 +79,15 @@ def ovale(centre, du, dv, O, a):
     return points
 
 
-def bouche(D, G, pieces, P, a):
-    """Le mur rond de `P` (`mur`, `maconnerie`) et sa bouche d'ombre en contrebas (`bouche`)."""
+def bouche(D, G, pieces, P, a, fond):
+    """Le mur rond de `P` (`mur`, `maconnerie`) et, en contrebas (`bouche`), son `fond` : l'eau d'un puits, l'ombre d'une mine."""
     mur = G.primitives[P["mur"]]
     centre, rayon, hauteur = rond(mur)
     sol = centre - HAUT * (hauteur / 2)
     mur_rond(pieces["pierre"], sol, mur["sides"], rayon, hauteur, P["maconnerie"], D["TAILLE"], a)
     dessous, dessus, part = P["bouche"]
-    tournee(pieces["ombre"], sol + HAUT * (hauteur * dessous), sol + HAUT * (hauteur * dessus), X, Y, rayon * part,
-            CYLINDRE, mur["sides"], "ombre")
+    tournee(pieces[fond], sol + HAUT * (hauteur * dessous), sol + HAUT * (hauteur * dessus), X, Y, rayon * part,
+            CYLINDRE, mur["sides"], fond)
 
 
 def douves(bois, fer, pied, rayon, haut, S):
@@ -114,10 +114,10 @@ def anse(fer, bord, rayon, r_tete, r_fer, S, cotes):
 
 
 def puits(D, G, pieces, a):
-    """Un puits d'après `PUITS` : mur rond et margelle, bouche d'ombre, poteaux, charpente et ardoises de son toit,
+    """Un puits d'après `PUITS` : mur rond et margelle, eau en contrebas, poteaux, charpente et ardoises de son toit,
     treuil à manivelle, seau pendu à sa corde."""
     P, bois, fer = D["PUITS"], pieces[MAT], pieces["fer"]
-    bouche(D, G, pieces, P, a)
+    bouche(D, G, pieces, P, a, "eau")
 
     poteaux = [pave(G.primitives[rang]) for rang in P["poteaux"]]
     _, (cote, _, haut_p) = poteaux[0]
@@ -598,21 +598,11 @@ def margelle(m, c, dehors, dedans, lit, tete, arete, mat):
     m.ajouter(sommets, faces, mat)
 
 
-def auge(D, G, pieces, a):
-    """Une auge de pierre d'après `AUGE` : corps en retrait, margelle."""
-    A, m = D["AUGE"], pieces["pierre"]
-    c, (lx, ly, lz) = pave(G.primitives[A["cuve"]])
-    dalle(m, c - HAUT * (lz / 2), (lx / 2, ly / 2), lz, A["corps"], "pierre")
-    (b, (_, ey, ez)), _, (_, (ex, _, _)), _ = (pave(G.primitives[rang]) for rang in A["bords"])
-    margelle(m, c, (lx / 2, ly / 2), (lx / 2 - ex, ly / 2 - ey), c.z + lz / 2 - lz * A["prise"], b.z + ez / 2,
-             min(ex, ey) * A["arete"], "pierre")
-
-
 def chevalement(D, G, pieces, a):
     """Un chevalement de mine d'après `CHEVALEMENT` : mur rond et sa bouche d'ombre, quatre poteaux, leurs entraits,
     leurs liens, molette ferrée entre deux paliers, corde à deux brins, cuffat au bout de l'un."""
     C, bois, fer, corde = D["CHEVALEMENT"], pieces[MAT], pieces["fer"], pieces["corde"]
-    bouche(D, G, pieces, C, a)
+    bouche(D, G, pieces, C, a, "ombre")
     for rang in C["poteaux"]:
         profile(bois, G.primitives[rang], "h", POTEAU, MAT)
     for rang in (*C["entraits"], C["entretoise"]):
@@ -661,7 +651,7 @@ def chevalement(D, G, pieces, a):
 
 BATIR = {"puits": puits, "fontaine": fontaine, "abreuvoir": abreuvoir, "autel": autel, "sarcophage": sarcophage,
          "tombe": tombe, "colonne-brisee": colonne, "colonne": colonne_entiere, "arcade": arcade,
-         "portail-de-tombeau": portail, "calvaire": calvaire, "borne-milliaire": borne, "auge": auge,
+         "portail-de-tombeau": portail, "calvaire": calvaire, "borne-milliaire": borne,
          "chevalement-de-mine": chevalement}
 
 

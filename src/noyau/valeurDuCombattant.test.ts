@@ -168,6 +168,15 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc', 'conservation'] })).toBe(100 + 50);
   });
 
+  it('sorts qu’aucun Talent n’ouvre, d’un lanceur par Trait ou d’un Démon : au barème de leur famille, sans sort offert', () => {
+    // Magie mineure 50 par tranche de BFM 3 : trois à 50, le quatrième encore à 50, le cinquième à 100. Arcane 100. Bénédiction sans barème.
+    expect(valeur({ spells: ['alerte', 'bruits', 'choc', 'conservation'] })).toBe(4 * 50);
+    expect(valeur({ spells: ['alerte', 'bruits', 'choc', 'conservation', 'flechette'] })).toBe(4 * 50 + 100);
+    expect(valeur({ spells: ['cauteriser', 'benediction-de-bataille'] })).toBe(100);
+    // Un Talent ouvre les siens à son prix, et le reste suit sa famille.
+    expect(valeur({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'cauteriser'] })).toBe(100 + 100);
+  });
+
   it('carrières : passages de Niveau et changement de carrière', () => {
     expect(valeur({ careerHistory: { [CARRIERES[0]]: 2, [CARRIERES[1]]: 1 }, career: CARRIERES[1], careerLevel: 1 })).toBe(100 + 100);
   });

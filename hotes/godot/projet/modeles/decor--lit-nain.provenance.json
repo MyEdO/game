@@ -1,0 +1,13 @@
+{
+  "model": "decor--lit-nain.glb",
+  "model_sha256": "f98b7d32098d11818c5ff0afaa679372d631fe6b12b0b3fdb3b4122da8e46070",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

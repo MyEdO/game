@@ -1,6 +1,6 @@
 import { estObjet } from '../../../lib/objet.mjs';
 import { DATASET_DE_L_ESPACE, type CleDeDataset, type DatasetDeCategorie } from '../_cles-de-dataset.generated';
-import { cleNichee, libelleDeLElement, lireCleDEspace, pasDeLaSuite, suivreLeChemin, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
+import { cleNichee, libelleDeLElement, lireCleDEspace, pasDeLaSuite, pasParId, suivreLeChemin, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { espaceDe, type FeuilleDeSpec, type FeuilleDId, type TypeEntite } from '../grammaire/ref';
 import { LIBELLE_AU_LABEL } from '../grammaire/sourcesDeSpecs';
 import { VOCABULAIRES, type NomDeVocabulaire } from '../grammaire/vocabulaires';
@@ -34,8 +34,7 @@ function entreesDuType(type: TypeEntite, cat: Catalogue): readonly ChoixDeCatalo
   const { fichier, niche } = lireCleDEspace(espaceDe(type));
   const nom = vocabulaireDuFichier(fichier) as NomDeVocabulaire | undefined;
   if (nom !== undefined) return Object.entries(VOCABULAIRES[nom]).map(([id, label]) => ({ id, label }));
-  const pas = pasDeLaSuite(niche ?? '');
-  const lues = pas.every((p): p is { champ: string } => 'champ' in p) ? suivreLeChemin(Reflect.get(cat, fichier), pas) : undefined;
+  const lues = pasDeLaSuite(niche ?? '').some((p) => 'rang' in p) ? undefined : suivreLeChemin(Reflect.get(cat, fichier), pasParId(niche ?? ''));
   const entrees = Array.isArray(lues) ? lues.filter(estObjet) : [];
   return [...idsDe(type, cat)].map((id) => ({
     id,

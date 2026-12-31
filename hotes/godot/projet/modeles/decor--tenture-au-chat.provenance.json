@@ -1,0 +1,13 @@
+{
+  "model": "decor--tenture-au-chat.glb",
+  "model_sha256": "3b0abbe15f7428e1bbb8eb39539fcec440311563ccc5e9cd1f37196cfed9d428",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

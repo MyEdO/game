@@ -98,6 +98,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   allegeance: 'Passé au camp du lanceur',
   tourImpose: 'Geste imposé au tour',
   detourneDeLAuteur: 'Détourné de l’auteur',
+  inattaquable: 'À l’abri des attaques de ces Groupes',
   retraitDiffere: 'État gardé à son premier retrait',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   refusDeServir: 'Des hommes d’un lieu refusent de servir',

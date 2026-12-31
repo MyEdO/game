@@ -131,6 +131,8 @@ export type Cloture =
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'accueil du groupe dans sa scène, ses PNJ nés (`entreeEnScene.accueillirEnScene`). #7589 */
   | { verbe: 'accueillirEnScene' }
+  /** Le Flow `flow` que vaut au groupe son arrivée, puis les déclencheurs de sa case (`entreeEnScene.jouerLArrivee`). MyEdO/game#7875 */
+  | { verbe: 'jouerLArrivee'; flow?: Flow }
   /** Les renforts `ids`, leur Initiative déterminée, prennent leur rang (`combat/initiativeDeCombat.ts`). MyEdO/game#5211 */
   | { verbe: 'rangerLesRenforts'; ids: readonly string[] }
   /** Le combat demandé pendant les naissances de la scène (`confierAuxNaissances`). #7589 */

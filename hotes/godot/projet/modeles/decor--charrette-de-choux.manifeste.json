@@ -24,18 +24,18 @@
       "matiere": "prop--laiton-dore"
     },
     {
-      "nom": "chou",
+      "nom": "chou-pale",
       "palette": "vegetal",
       "matiere": "prop--roseau"
     },
     {
-      "nom": "feuille",
+      "nom": "chou",
       "palette": "accent",
       "matiere": "prop--feuillage"
     }
   ],
   "glb": {
-    "sha256": "fcffdcf59cd5befb3c8e915dfc161d3b80f75c87793defdebaddb49f1d82bd3d",
-    "octets": 348840
+    "sha256": "437f60c4296c1adad456f9d1302e836fe04850758bb39338630d74d94385b071",
+    "octets": 1022464
   }
 }

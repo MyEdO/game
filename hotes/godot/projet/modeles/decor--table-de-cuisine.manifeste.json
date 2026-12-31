@@ -37,10 +37,15 @@
       "nom": "chou",
       "palette": "accent",
       "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "chou-pale",
+      "palette": "vegetal",
+      "matiere": "prop--roseau"
     }
   ],
   "glb": {
-    "sha256": "20ae99e15ed40a7fe5da33ec8ac62978906236ca78f2eb91f567812ae25f5910",
-    "octets": 96116
+    "sha256": "b71e3228bbfc6f8d0f1df5b3e6b1a014fe2e824d5f8cce1686090c5ec44ae651",
+    "octets": 145244
   }
 }

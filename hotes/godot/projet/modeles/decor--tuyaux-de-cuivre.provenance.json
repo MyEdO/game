@@ -1,0 +1,13 @@
+{
+  "model": "decor--tuyaux-de-cuivre.glb",
+  "model_sha256": "23b317f907972e109c6f23da8ee50d46f54d0ee11dbee4a4e027d90a62b4e8af",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

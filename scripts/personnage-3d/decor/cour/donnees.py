@@ -2,7 +2,7 @@
 `soue-a-cochons` et `portail-de-cour` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette
 (`gabarit.py`), dans son repère (x à l'est, le front de la recette vers -y, z vers le haut).
 
-- `latrines` : une cabane de planches mal jointes sous un toit en pente ; sa porte à écharpe, son croissant percé, deux
+- `latrines` : une cabane de planches mal jointes sous un toit en pente ; sa porte à écharpe, son jour percé dans la planche du milieu, deux
   pentures, un loquet, une marche.
 - `appentis-a-chevaux` : une litière, un fond et trois cloisons de planches entre six poteaux, une sablière, un versant
   d'ardoises ; deux mangeoires et leur foin.
@@ -16,19 +16,18 @@ REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
 BOIS = {"bois": ("bois", "bois-mort")}
 FER = {"fer": ("metal", "fer-noirci")}
-OMBRE = {"ombre": ("accent", "ombre")}
 PAILLE = {"paille": ("vegetal", "paille")}
 ARDOISE = {"ardoise": ("corps", "prop-ardoise")}
 MATERIAUX = {
-    "latrines": {**BOIS, **FER, **OMBRE},
+    "latrines": {**BOIS, **FER},
     "appentis-a-chevaux": {**BOIS, **PAILLE, **ARDOISE},
-    "soue-a-cochons": {**BOIS, **PAILLE, **OMBRE},
+    "soue-a-cochons": {**BOIS, **PAILLE},
     "portail-de-cour": {**BOIS, **FER, **ARDOISE},
 }
 
 BUDGET_TRIANGLES = {"latrines": 3200, "appentis-a-chevaux": 8000, "soue-a-cochons": 4000, "portail-de-cour": 4200}
 
-ANGLE_LISSE = {"bois": 30, "fer": 40, "ombre": 30, "paille": 50, "ardoise": 30}
+ANGLE_LISSE = {"bois": 30, "fer": 40, "paille": 50, "ardoise": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 
 RETRAIT = 0.0005
@@ -56,8 +55,7 @@ VERSANT = {"rangs": 7, "recouvrement": 0.28, "nombre": (15, 14), "ecart": 0.16, 
            "bascule": 0.55}
 VERSANT_ETROIT = {**VERSANT, "rangs": 3, "epaisseur": 0.0045}
 
-LATRINES = {"cabine": 0, "toit": 1, "porte": 2, "pentures": (3, 4), "loquet": 5, "marche": 6, "lune": 7, "planches": 4, "traverse": 0.055,
-            "croissant": (0.075, 0.6, 9)}
+LATRINES = {"cabine": 0, "toit": 1, "porte": 2, "pentures": (3, 4), "loquet": 5, "marche": 6, "lune": 7, "planches": 5, "traverse": 0.055, "jour": 0.08}
 APPENTIS = {"litiere": 0, "toit": 1, "fond": 2, "cloisons": (3, 4, 5), "poteaux": (6, 7, 8, 9, 10, 11), "sabliere": 12,
             "mangeoires": (13, 14), "foin": (15, 16), "chevrons": 6, "chevron": 0.04,
             "brins": {"nombre": 70, "longueur": (0.06, 0.16), "largeur": 0.012, "epaisseur": 0.2, "pose": (0.8, 0.95)},

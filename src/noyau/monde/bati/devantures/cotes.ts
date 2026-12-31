@@ -5,7 +5,8 @@ import { baiesDeTaudis } from '../baiesDeTaudis';
 import { delabrer } from '../delabrement';
 import { poserLesAppuis } from '../encorbellement';
 import { couleur, lotDe, N, type Plan, W } from '../lot';
-import type { Onglet } from '../menuiserie';
+import { profilVuDehors, type Onglet } from '../menuiserie';
+import { maconnerieNaine } from '../pierreNaine';
 import { auCote, poserLesAjouts } from './ajouts';
 import type { PosteDesDevantures, SceneDuReleve } from './poste';
 import { streetFront } from './rue';
@@ -33,6 +34,14 @@ function ongletsDeRive(anneau: Plan[], aveugles: Set<number>): Onglet[] {
   });
 }
 
+/** Les travées d'un mur long de `l`, et l'abscisse de sa porte d'office. */
+const traveesDe = (l: number, serrees: boolean) => {
+  const count = Math.max(1, Math.round(l / 8.6)), span = l / count, bays = Math.max(1, Math.round(span / (serrees ? 2.87 : 3.67)));
+  return { count, span, bays, doorX: l / 2 - (span * (Math.floor(bays / 2) + 0.5)) / bays };
+};
+/** La porte d'office d'une maison naine, puis des autres : sa largeur et sa hauteur (m). */
+const PORTE_NAINE = [2.08, 2.285] as const, PORTE_D_OFFICE = [1.68, 2.795] as const;
+
 export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: SceneDuReleve, entreeTracee: boolean) {
   const { atelier, menuiserie } = poste;
   const { box, panel } = atelier;
@@ -59,7 +68,23 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     const ancrer = niveaux ? (y: number, niveau?: number) =>
       placer((niveau === undefined ? niveaux.find((n) => y >= n.bas && y < n.haut) : niveaux[niveau])?.anneau ?? ring) : undefined;
     placer(ring);
-    if (onglets) {
+    const nain = type === 'dawi' && !annexe && len >= 1.53 && !maison.delabrement ? maconnerieNaine(atelier) : undefined;
+    nain?.frise(len, h, couleur(maison.pierre));
+    const pris = nain ? ajouts.filter(estHabillageDeMur).map((p) => ({ x: p.x, ...encombrementDHabillage(p, maison) })) : [];
+    const compose = ajouts.some((ajout) => ajout.type === 'porteDeFacade' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
+    if (nain) {
+      const l = niveaux ? placer(niveaux[0].anneau) : len, office = !compose && !entreeTracee && l > 3.1 && floors > 1;
+      nain.pied(l, office ? [...pris, { x: traveesDe(l, true).doorX, demi: PORTE_NAINE[0] / 2 + 0.18, bas: 0, haut: PORTE_NAINE[1] }] : pris, couleur(maison.pierre), seed + j);
+      placer(ring);
+    }
+    if (nain && len > 3.4 && !niveaux && !maison.gabarit) {
+      const haut = Math.min(h - 1, maison.story * 0.92);
+      for (const s of [-1, 1] as const) if (!pris.some((p) => p.bas < haut + 0.4 && s * p.x + p.demi > len / 2 - 1)) nain.contrefort(len, s, haut, couleur(maison.pierre), seed + j);
+    }
+    const couvert = nain?.couvreMur(profilVuDehors(len, comble.profil([u, v], [U, V])), couleur(maison.pierre)) ?? false;
+    if (onglets && couvert) {
+      if (court) continue;
+    } else if (onglets) {
       menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed, {
         debut: onglets[j], fin: onglets[(j + 1) % ring.length], planches: maison.couverture === 'planchesARecouvrement',
       });
@@ -94,7 +119,6 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
       }
     }
     if (niveaux) placer(ring);
-    const compose = ajouts.some((ajout) => ajout.type === 'porteDeFacade' || ajout.type === 'portail' || ajout.type === 'partiesDuChantier');
     const toile = !ajouts.some((ajout) => ajout.type === 'auvent');
     const travees = () => {
       const count = Math.max(1, Math.round(len / 8.35)), span = len / count;
@@ -116,7 +140,7 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
       continue;
     }
     if (len < 2.74) continue;
-    if (!onglets && !maison.couronne && len > (militaire ? 2.74 : 3.1)) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed,
+    if (!onglets && !couvert && !maison.couronne && len > (militaire ? 2.74 : 3.1)) menuiserie.verge(len, comble.profil([u, v], [U, V]), h, color, seed,
       militaire ? 0.46 : 0.823, maison.sansFenetres || maison.fenetresManuelles, militaire, maison.fenetres);
     if (compose || maison.parement) continue;
     if (len > 4.5 && floors > 1 && enRue && baie.has(j) && !maison.sansFenetres) {
@@ -134,21 +158,17 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     };
     if (militaire || type === 'villas' || type === 'dawi') {
       const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : couleur(maison.pierre);
-      const [appareil, moulure] = villa ? ['ashlar', 'ashlar'] : ['stone', 'brick'];
-      box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
-      box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);
+      const appareil = villa ? 'ashlar' : 'stone', moulure = 'ashlar';
+      if (!nain) box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
+      if (!nain) box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);
       montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, appareil, tint));
       for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, moulure, tint);
-      const travees = (l: number) => {
-        const count = Math.max(1, Math.round(l / 8.6)), span = l / count, bays = Math.max(1, Math.round(span / (villa || dwarf ? 2.87 : 3.67)));
-        return { count, span, bays };
-      };
+      const travees = (l: number) => traveesDe(l, villa || dwarf);
       const pied = longueur(0);
       if (!entreeTracee && pied > 3.1 && floors > 1) {
-        const { span, bays } = travees(pied);
-        const doorX = pied / 2 - (span * (Math.floor(bays / 2) + 0.5)) / bays;
+        const { doorX } = travees(pied);
         const debut = atelier.pieces.length;
-        const largeur = dwarf ? 2.08 : 1.68, hauteur = dwarf ? 2.285 : 2.795;
+        const [largeur, hauteur] = dwarf ? PORTE_NAINE : PORTE_D_OFFICE;
         for (const s of [-1, 1]) box(doorX + s * (largeur / 2 + 0.09), hauteur / 2, 0.107, 0.18, hauteur, 0.29, moulure, tint);
         box(doorX, hauteur + 0.115, 0.132, dwarf ? 2.63 : 2.31, 0.23, 0.46, appareil, tint);
         if (dwarf) {
@@ -188,15 +208,14 @@ export function dressLanes(poste: PosteDesDevantures, emprise: Emprise, scene: S
     if (warehouse) {
       if (niveaux) placer(ring);
       box(0, h - 0.53, 0.76, 0.26, 0.31, 2.07, 'oak', W);
-      box(0, h - 1.42, 1.65, 0.042, 1.72, 0.042, 'flat', N);
+      box(0, h - 1.42, 1.65, 0.042, 1.72, 0.042, 'iron', N);
       if (niveaux) placer(niveaux[0].anneau);
       box(0, 1.63, 0.092, 2.79, 3.26, 0.24, 'oak', O);
       for (const b of [-1, 1]) box(0.66 * b, 1.6, 0.245, 1.24, 3.15, 0.11, 'oak', W);
-      for (const b of [0.53, 2.84]) box(0, b, 0.332, 2.76, 0.154, 0.134, 'flat', N);
+      for (const b of [0.53, 2.84]) box(0, b, 0.332, 2.76, 0.154, 0.134, 'iron', N);
       continue;
     }
     if (slum) continue;
     if (toile && type === 'marchand' && pied > 6 && j % 2 === 0) awning(poste, -pied * 0.167, 2.94, 0.13, Math.min(4.5, pied * 0.49), st % 2 ? 0x4e6864 : 0x96402d, maison.auvents);
-    if (j % 2 === 0) panel('ivy', 0xe2c893, -0.397 * pied, 0.012, 0.157, 1.29, h * 0.31);
   }
 }

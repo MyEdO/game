@@ -13,6 +13,11 @@ import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
+import { poserLeGroupe } from './marcheDuGroupe';
+import { jouerFlowEntier } from './effets/marche';
+import { runFlow } from './effets/effets';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { PendingCascade } from './pendings/cascade';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -107,9 +112,21 @@ function arriverEnScene(get: Get, set: Set, neuve: boolean): () => void {
   return () => { if (!attend) accueillirEnScene(get, set); };
 }
 
+/** Joue ce que vaut au groupe son arrivée là où il se tient : le Flow `flow`, puis les déclencheurs de sa case. Une séquence
+ *  ouverte ou parquée, dont l'accueil de la scène, passe devant : l'arrivée se joue à la clôture de la dernière. */
+export function jouerLArrivee(get: Get, set: Set, flow?: Flow): void {
+  const { pendingCascade, suspendedCascades: [derniere, ...parquees] } = get();
+  const avecLArrivee = (c: PendingCascade): PendingCascade => ({ ...c, apresSequence: [...(c.apresSequence ?? []), { verbe: 'jouerLArrivee', ...(flow ? { flow } : {}) }] });
+  if (derniere) return set({ suspendedCascades: [avecLArrivee(derniere), ...parquees] });
+  if (pendingCascade) return set({ pendingCascade: avecLArrivee(pendingCascade) });
+  if (!flow) return void poserLeGroupe(get, set, get().partyPos);
+  jouerFlowEntier(runFlow(get, set, flow));
+  jouerLArrivee(get, set);
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
-  clotures: { accueillirEnScene },
+  clotures: { accueillirEnScene, jouerLArrivee: (get, set, { flow }) => jouerLArrivee(get, set, flow) },
 } satisfies FragmentDeTables;
 
 /** Ce que la partie garde d'une scène construite `id` d'une entrée précédente, retiré : ses PNJ renaissent, sans fiche ni

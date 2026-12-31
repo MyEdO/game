@@ -182,6 +182,14 @@ export function lireJobsRest({ depot = DEPOT, id, attempt, appel }) {
   }
 }
 
+/** Les jobs du dernier essai de la dernière course `evenement` de `ci.yml` sur `commit`, `[]` sans course. */
+export function jobsDeLaDerniereCourse({ commit, evenement, appel }) {
+  const courses = lireCoursesRest({ commit, evenement, appel })
+  if (!courses.ok) return courses
+  const [course] = triees(courses.entrees.map(projeterCourseRest))
+  return course ? lireJobsRest({ id: course.databaseId, attempt: course.attempt, appel }) : { ok: true, jobs: [] }
+}
+
 /** Les noms des jobs ROUGES (`ROUGES`) et ANNULÉS (`ANNULEE`) d'une liste de jobs (forme `gh run view --json jobs`). PUR. */
 export function jobsJuges(jobs) {
   const noms = (garde) => (jobs ?? []).filter((j) => garde(String(j?.conclusion ?? ''))).map((j) => String(j.name))

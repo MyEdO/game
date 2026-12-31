@@ -9,28 +9,48 @@
   },
   "surfaces": [
     {
-      "nom": "ble",
+      "nom": "osier",
       "palette": "cuir",
-      "matiere": "prop--paille"
+      "matiere": "prop--osier"
     },
     {
-      "nom": "papier",
-      "palette": "vet2",
-      "matiere": "prop--papier"
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
     },
     {
-      "nom": "laque",
+      "nom": "rouge",
       "palette": "accent",
-      "matiere": "prop--cire-a-cacheter"
+      "matiere": "prop--toile-ecarlate"
+    },
+    {
+      "nom": "canard",
+      "palette": "vet1",
+      "matiere": "prop--toile-bleu-vert"
+    },
+    {
+      "nom": "ocre",
+      "palette": "cuir",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "brique",
+      "palette": "accent",
+      "matiere": "prop--toile-rouge"
     },
     {
       "nom": "nuit",
       "palette": "vet1",
       "matiere": "prop--toile-bleue"
+    },
+    {
+      "nom": "laine",
+      "palette": "corps",
+      "matiere": "prop--laine"
     }
   ],
   "glb": {
-    "sha256": "f56f577c691848c9361b6522bd01065eeb3838c76999b5256e7a8f2622743885",
-    "octets": 52264
+    "sha256": "2b5a54bef9d4401236963885d9b66fa3aee6bb0f61282b0747f12ff538e2769f",
+    "octets": 143316
   }
 }

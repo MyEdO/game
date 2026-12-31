@@ -1,6 +1,6 @@
 """Données des bêtes de la rue, du marché et de l'arène (#7264) : un GLB par décor de `modele.BETES`, bâti dans
 l'enveloppe convexe des primitives de sa recette de `src/data/props.json` (`gabarit.py`). Une bête immobile, sans rig ni clip, la tête à l'ouest
-au cap d'identité comme l'oie et la poule de la campagne. Proportions d'adaptation : les positions en parts de
+au cap d'identité. Proportions d'adaptation : les positions en parts de
 `demi`, les demi-côtés (m) de la boîte de la bête posée au sol ; les rayons en parts de sa demi-longueur.
 
 - `chien` : un mâtin de rue debout, le museau long, les oreilles tombantes, la queue haute.
@@ -9,37 +9,183 @@ au cap d'identité comme l'oie et la poule de la campagne. Proportions d'adaptat
 - `cheval` : un cheval de trait bai au repos, la crinière, la queue et les sabots noirs.
 - `cheval-de-selle` : le cheval gris du cavalier de la porte, la jambe avant levée, sa selle de cuir, son tapis rouge, sa
   bride et ses rênes (Livre d'Ubersreik, illustration de la p. 15).
-- `boeuf` : un bœuf de labour, le dos droit, les cornes en lyre courte, un toupet au bout de la queue.
+- `paire-de-trait` : deux chevaux de trait côte à côte, un bai et un gris, sous leurs colliers, leurs traits tendus jusqu'au palonnier.
+- `boeuf` : un bœuf de labour, le poitrail bas sous son fanon, les hanches saillantes, le mufle large et nu, les cornes en croissant, l'onglon fendu.
 - `cochon` : un porc brun au ventre bas, les oreilles tombées sur les yeux.
-- `mouton` : une brebis à tête noire, la toison ronde.
-- `ours` : un ours brun à quatre pattes, le garrot bossu, un collier de fer au cou."""
+- `cochon-qui-fouille`, `porc-noir` : le même porc le groin dans la boue, et un verrat noir.
+- `truie-et-porcelets`, `porcelets` : une truie couchée sur le flanc que tettent ses petits, et trois porcelets qui fouillent.
+- `oies-au-pre` : trois oies, l'une au guet, les autres le bec dans l'herbe ;
+- `mouton`, `moutons-au-pre` : une brebis à la toison bouclée ; et trois bêtes de laines différentes, deux qui broutent.
+- `poule`, `oie` : une poule rousse à crête rouge qui picore des yeux la rue, et une oie blanche au manteau gris, le cou haut.
+- `ours` : un ours brun à quatre pattes, le garrot bossu, son poil en mèches, une muselière de cuir, un collier de fer au cou et sa chaîne."""
+
+import math
 
 REFERENCES = ("proportions d'adaptation, aucune illustration relevée",)
 
 MATERIAUX = {
-    "chien": {"poil": ("corps", "fourrure"), "truffe": ("accent", "ombre")},
-    "chat": {"poil": ("corps", "crin"), "truffe": ("accent", "ombre")},
-    "rat": {"poil": ("corps", "crin"), "truffe": ("accent", "ombre"), "peau": ("vet1", "peau-morte")},
-    "cheval": {"robe": ("corps", "cuir-tanne"), "crins": ("accent", "crin")},
-    "cheval-de-selle": {"robe": ("corps", "plume"), "crins": ("accent", "laine"), "cuir": ("cuir", "cuir-use"),
+    "chien": {"poil": ("corps", "pelage-blanc"), "truffe": ("accent", "ombre")},
+    "chat": {"poil": ("corps", "pelage-blanc"), "truffe": ("accent", "ombre")},
+    "rat": {"poil": ("corps", "pelage-blanc"), "truffe": ("accent", "ombre"), "peau": ("vet1", "peau-morte")},
+    "cheval": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin")},
+    "cheval-de-selle": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cuir": ("cuir", "cuir-use"),
                         "tapis": ("vet1", "toile-ecarlate")},
-    "boeuf": {"robe": ("corps", "fourrure"), "crins": ("accent", "crin"), "cornes": ("vet1", "os")},
-    "cochon": {"robe": ("corps", "peau-morte"), "truffe": ("accent", "ombre")},
-    "mouton": {"toison": ("corps", "plume"), "crins": ("accent", "crin")},
-    "ours": {"poil": ("corps", "crin"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
-             "collier": ("vet2", "fer-noirci")},
+    "boeuf": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cornes": ("vet1", "os")},
+    "cochon": {"robe": ("corps", "couenne"), "truffe": ("accent", "ombre")},
+    **{id_: {"robe": ("corps", "couenne"), "truffe": ("accent", "ombre")} for id_ in ("cochon-qui-fouille", "porc-noir", "truie-et-porcelets", "porcelets")},
+    "paire-de-trait": {"robe": ("corps", "pelage-blanc"), "crins": ("accent", "crin"), "cuir": ("cuir", "cuir-use"), "bois": ("bois", "bois-chene")},
+    "mouton": {"toison": ("corps", "toison"), "robe": ("vet2", "toison"), "truffe": ("accent", "ombre")},
+    "oies-au-pre": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
+    "moutons-au-pre": {"toison": ("corps", "toison"), "robe": ("vet2", "toison"), "truffe": ("accent", "ombre")},
+    "poule": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "corne"), "crete": ("vet2", "toile-ecarlate"), "truffe": ("accent", "ombre")},
+    "oie": {"plume": ("corps", "pelage-blanc"), "corne": ("vet1", "terre-cuite"), "truffe": ("accent", "ombre")},
+    "ours": {"poil": ("corps", "pelage-blanc"), "museau": ("vet1", "peau-morte"), "truffe": ("accent", "ombre"),
+             "collier": ("vet2", "fer-noirci"), "cuir": ("cuir", "cuir-use"), "griffe": ("accent", "corne")},
 }
-BUDGET_TRIANGLES = {"chien": 1500, "chat": 1500, "rat": 900, "cheval": 1800, "cheval-de-selle": 2600, "boeuf": 1800, "cochon": 1500,
-                    "mouton": 1500, "ours": 1800}
-ANGLE_LISSE = {"poil": 75, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "tapis": 60,
-               "collier": 40}
+FINES = ("oreille", "queue", "aile", "meche")
+"""Les pièces d'une peau trop fines pour sa soudure, posées sur elle."""
+def brebis(laine, dos, dessous, face, museau):
+    """La robe d'une brebis : sa `laine`, plus claire au `dos`, crottée au `dessous`, et sa `face`, comme ses pattes, au `museau` sombre."""
+    return {"toison": {"maillon": 0.02, "fond": laine, "grain": 0.16, "boucles": (0.034, 21), "taches": (((0.1, 0, -0.35), (0.9, 1.3, 0.28), dessous, 0.5), ((0.1, 0, 0.95), (0.8, 0.8, 0.35), dos, 0.5))},
+            "robe": {"maillon": 0.018, "fond": face, "grain": 0.14, "taches": (((-0.92, 0, 0.32), (0.07, 1, 0.13), museau, 0.4), ((0.05, 0.5, -1.0), (0.8, 0.8, 0.3), dessous, 0.5))}}
+
+
+BREBIS = brebis("#cfc4ab", "#e6decb", "#8f7e63", "#c3b39b", "#6b574b")
+NOIRAUDE = brebis("#c4b89e", "#dbd1ba", "#85745a", "#332a26", "#1d1816")
+BISE = brebis("#8a7a66", "#a59580", "#5f5141", "#4a3c33", "#2a211d")
+# Robes d'une bête, par matériau peint (`modele.peindre`) : le `maillon` de sa peau soudée (part de sa demi-longueur), le
+# `fond`, le `grain` du poil, ses `boucles` (hauteur, serrage) si elle frise, et les `taches` (centre et rayons en parts
+# de `demi`, le travers en valeur absolue ; couleur ; largeur du bord).
+ROBES = {
+    "chien": {"poil": {"maillon": 0.028, "fond": "#a8763f", "grain": 0.35, "taches": (
+        ((0.0, 0, 0.55), (0.75, 1.0, 0.42), "#3a2a1e", 0.35), ((-0.55, 0, 0.75), (0.22, 0.9, 0.5), "#6b4a2c", 0.4),
+        ((-0.1, 0, -0.35), (0.6, 0.75, 0.32), "#d9c3a0", 0.4), ((-0.55, 0, 0.12), (0.16, 0.9, 0.38), "#e8dcc6", 0.3),
+        ((-0.92, 0, 0.55), (0.2, 1.2, 0.2), "#2a201a", 0.3), ((-0.63, 0.75, 0.75), (0.1, 0.4, 0.3), "#33241a", 0.4),
+        ((-0.4, 0.52, -1.0), (0.2, 0.6, 0.28), "#e8dcc6", 0.3), ((0.42, 0.52, -1.0), (0.2, 0.6, 0.2), "#e8dcc6", 0.3),
+        ((0.87, 0, 0.98), (0.12, 1, 0.2), "#e8dcc6", 0.4))}},
+    "chat": {"poil": {"maillon": 0.028, "fond": "#8c7a62", "grain": 0.5, "taches": tuple(
+        ((x, 0, 0.55), (0.035, 2.0, 0.6), "#3b3128", 0.7) for x in (-0.3, -0.16, -0.02, 0.12, 0.26, 0.4)) + (
+        ((0.8, 0, 0.5), (0.03, 1, 0.5), "#3b3128", 0.6), ((-0.74, 0, 0.3), (0.12, 1.4, 0.16), "#e6dccb", 0.4),
+        ((-0.46, 0, 0.0), (0.16, 0.9, 0.35), "#e6dccb", 0.4), ((-0.55, 0.45, -1.0), (0.2, 0.6, 0.3), "#e6dccb", 0.3),
+        ((0.27, 0.5, -1.0), (0.2, 0.6, 0.25), "#e6dccb", 0.3))}},
+    "rat": {"poil": {"maillon": 0.028, "fond": "#4a3f36", "grain": 0.5, "taches": (
+        ((0, 0, -1.0), (1.2, 1.4, 0.7), "#8a7b6a", 0.5),)}},
+    "cheval": {"robe": {"maillon": 0.018, "fond": "#6a4029", "grain": 0.16, "taches": (
+        ((0.1, 0, 0.6), (0.7, 0.9, 0.28), "#4e2a16", 0.5), ((0.05, 0, -0.18), (0.55, 0.8, 0.2), "#a06a3e", 0.5),
+        ((-0.35, 0.5, -0.85), (0.16, 0.8, 0.42), "#1f1815", 0.35), ((0.5, 0.5, -0.85), (0.2, 0.8, 0.42), "#1f1815", 0.35),
+        ((-0.92, 0, 0.5), (0.14, 1.2, 0.16), "#2c1c14", 0.4), ((-0.8, 0, 0.82), (0.05, 0.22, 0.12), "#e9e2d4", 0.3))}},
+    "cheval-de-selle": {"robe": {"maillon": 0.018, "fond": "#b4b0a8", "grain": 0.2, "taches": (
+        ((0.45, 0, 0.35), (0.35, 1.4, 0.45), "#8b8a88", 0.6), ((-0.3, 0, 0.2), (0.25, 1.4, 0.4), "#94928f", 0.6),
+        ((0.05, 0, -0.18), (0.55, 0.8, 0.25), "#d8d4ca", 0.5), ((-0.35, 0.5, -0.8), (0.2, 0.8, 0.42), "#4a4846", 0.4),
+        ((0.5, 0.5, -0.8), (0.2, 0.8, 0.42), "#4a4846", 0.4), ((-0.92, 0, 0.5), (0.14, 1.2, 0.18), "#5a5552", 0.4))}},
+    "boeuf": {"robe": {"maillon": 0.02, "fond": "#6a3f27", "grain": 0.28, "taches": (
+        ((-0.52, 0, 0.3), (0.3, 1.2, 0.5), "#4a2a1b", 0.6), ((0.05, 0, -0.34), (0.55, 0.8, 0.22), "#b99b78", 0.5),
+        ((0.12, 0.9, -0.05), (0.2, 0.7, 0.26), "#cdbfa6", 0.16), ((0.5, 0.5, 0.52), (0.13, 0.6, 0.2), "#cdbfa6", 0.16),
+        ((-0.5, 0, -0.2), (0.12, 0.5, 0.2), "#cdbfa6", 0.2), ((-0.75, 0, 0.62), (0.06, 0.16, 0.12), "#d8ccb6", 0.25),
+        ((-0.39, 0.5, -0.8), (0.12, 0.6, 0.3), "#38241a", 0.4), ((0.55, 0.5, -0.8), (0.14, 0.6, 0.3), "#38241a", 0.4),
+        ((-0.92, 0, 0.2), (0.075, 1, 0.13), "#c9b698", 0.35), ((-0.965, 0, 0.13), (0.04, 1, 0.075), "#3c2e2b", 0.3))}},
+    "cochon": {"robe": {"maillon": 0.028, "fond": "#cdbcb0", "grain": 0.3, "taches": (
+        ((0.42, 0.2, 0.6), (0.3, 0.9, 0.5), "#3a2a26", 0.18), ((-0.2, 0.95, 0.1), (0.11, 0.5, 0.22), "#3a2a26", 0.18), ((-0.42, 0, 0.62), (0.13, 0.7, 0.3), "#3a2a26", 0.18),
+        ((0.05, 0, -0.3), (0.7, 1.0, 0.25), "#94796a", 0.5), ((-0.84, 0, -0.03), (0.08, 0.6, 0.14), "#a98478", 0.4),
+        ((0.1, 0.55, -0.9), (0.9, 0.8, 0.5), "#5d4a3c", 0.5))}},
+    "mouton": BREBIS,
+    "poule": {"plume": {"maillon": 0.05, "fond": "#8a4a22", "grain": 0.55, "taches": (
+        ((-0.62, 0, 0.35), (0.22, 1.2, 0.5), "#c07a34", 0.5), ((0.1, 0, -0.3), (0.5, 1.0, 0.28), "#5c3018", 0.5),
+        ((0.85, 0, 0.75), (0.28, 2, 0.5), "#1f1a1c", 0.35), ((0.3, 1.0, 0.1), (0.3, 0.6, 0.2), "#6a3518", 0.5))}},
+    "oie": {"plume": {"maillon": 0.04, "fond": "#e6e2d6", "grain": 0.22, "taches": (
+        ((0.25, 0.7, -0.25), (0.5, 0.7, 0.2), "#8d8a84", 0.4), ((0.7, 0, -0.12), (0.2, 1.4, 0.12), "#5f5c58", 0.4),
+        ((-0.05, 0, -0.62), (0.6, 1.2, 0.16), "#cfc7b4", 0.5))}},
+    "ours": {"poil": {"maillon": 0.028, "fond": "#4a3020", "grain": 0.35, "meches": {"densite": 0.95, "long": 0.075, "large": 0.011, "leve": 0.3}, "taches": (
+        ((0.1, 0, 0.75), (0.8, 1.0, 0.35), "#6b4a30", 0.5), ((0.1, 0, -0.3), (0.7, 0.8, 0.25), "#2a1b13", 0.5),
+        ((-0.4, 0.6, -0.9), (0.25, 0.8, 0.5), "#241812", 0.5), ((0.5, 0.6, -0.9), (0.25, 0.8, 0.5), "#241812", 0.5),
+        ((-0.82, 0, 0.3), (0.16, 0.6, 0.2), "#8a6a4a", 0.4))}},
+}
+# Les robes d'un troupeau (`TROUPEAUX`) : celle du porc, d'une autre teinte ou d'autres taches.
+PORC = {"maillon": 0.028, "fond": "#d0bfb3", "grain": 0.3, "taches": (
+    ((0.05, 0, -0.3), (0.7, 1.0, 0.25), "#94796a", 0.5), ((-0.84, 0, -0.03), (0.08, 0.6, 0.14), "#a98478", 0.4),
+    ((0.1, 0.55, -0.9), (0.9, 0.8, 0.55), "#5d4a3c", 0.5), ((0.5, 0.7, 0.05), (0.26, 0.7, 0.36), "#77604f", 0.6))}
+NOIR = {"maillon": 0.028, "fond": "#2b2523", "grain": 0.4, "taches": (
+    ((0.1, 0, -0.3), (0.7, 1.0, 0.3), "#3d332d", 0.5), ((-0.84, 0, -0.03), (0.08, 0.6, 0.14), "#5c4640", 0.4),
+    ((0.1, 0.55, -0.95), (0.8, 0.8, 0.45), "#4e3b2e", 0.4))}
+PORCELET = {**PORC, "maillon": 0.045, "fond": "#dccbc0", "taches": PORC["taches"][1:3]}
+TACHETE = {**PORCELET, "taches": (((0.3, 0.3, 0.4), (0.22, 0.9, 0.5), "#3a2a26", 0.25), *PORCELET["taches"])}
+# Par décor qui n'est pas une bête seule : ses bêtes [(forme, robe, lieu (x, front) en m, cap en degrés, taille, couchée sur le flanc)].
+TROUPEAUX = {
+    "cochon-qui-fouille": (("COCHON_QUI_FOUILLE", {"robe": PORC}, (0, 0), 0, 1.12, False),),
+    "porc-noir": (("COCHON", {"robe": NOIR}, (0, 0), 0, 1.22, False),),
+    "truie-et-porcelets": (("COCHON", {"robe": PORC}, (0, -0.22), 0, 1.3, True), *(("COCHON", robe, lieu, cap, 0.36, False) for robe, lieu, cap in (
+        ({"robe": PORCELET}, (-0.14, 0.2), -84), ({"robe": TACHETE}, (0.03, 0.22), -92), ({"robe": NOIR}, (0.2, 0.19), -97), ({"robe": PORCELET}, (0.62, 0.42), -35), ({"robe": PORCELET}, (-0.5, 0.52), 205)))),
+    "porcelets": (("COCHON_QUI_FOUILLE", {"robe": PORCELET}, (-0.3, 0.12), 15, 0.4, False), ("COCHON", {"robe": TACHETE}, (0.24, -0.2), 160, 0.42, False),
+                  ("COCHON_QUI_FOUILLE", {"robe": PORCELET}, (0.28, 0.3), 250, 0.38, False)),
+    "moutons-au-pre": (("MOUTON_QUI_BROUTE", NOIRAUDE, (-0.55, 0.25), 20, 1, False), ("MOUTON", BREBIS, (0.5, -0.35), 200, 1.06, False), ("MOUTON_QUI_BROUTE", BISE, (0.55, 0.5), 105, 0.92, False)),
+    "oies-au-pre": (("OIE_QUI_PICORE", ROBES["oie"], (-0.35, 0.3), 25, 1, False), ("OIE", ROBES["oie"], (0.42, -0.3), 205, 1.05, False), ("OIE_QUI_PICORE", ROBES["oie"], (0.3, 0.55), 130, 0.92, False)),
+    "paire-de-trait": (("CHEVAL_DE_TRAIT", ROBES["cheval"], (-0.52, 0), 90, 1.08, False), ("CHEVAL_DE_TRAIT", ROBES["cheval-de-selle"], (0.52, 0.04), 90, 1.1, False)),
+}
+BUDGET_TRIANGLES = {"moutons-au-pre": 150000, "oies-au-pre": 60000, **{id_: 20000 for id_ in ROBES}, "ours": 60000, "cochon-qui-fouille": 20000, "porc-noir": 20000, "truie-et-porcelets": 60000, "porcelets": 36000, "paire-de-trait": 110000, "cheval": 50000, "cheval-de-selle": 60000, "boeuf": 30000, "mouton": 50000}
+ANGLE_LISSE = {"poil": 75, "plume": 75, "corne": 60, "crete": 60, "truffe": 60, "peau": 75, "robe": 75, "crins": 70, "cornes": 75, "toison": 75, "museau": 75, "cuir": 60, "bois": 60, "tapis": 60,
+               "collier": 40, "griffe": 60}
 RETRAIT = 0.0005
 
 # Bête (`geometrie.bete`) : `demi`, les demi-côtés de sa boîte (long, travers, haut) ; par matériau, ses `pieces`, des
 # sections (position ; rayons en travers, dans l'épaisseur) et leur pointe ; `paires` : celles que porte chaque côté.
+POULE = {
+    "demi": (0.205, 0.095, 0.205),
+    "plume": {"paires": ("aile", "cuisse"), "pieces": {
+        "tronc": ((((-0.60, 0, 0.08), 0.18, 0.22), ((-0.36, 0, -0.04), 0.36, 0.40), ((-0.05, 0, -0.08), 0.43, 0.43), ((0.25, 0, 0.0), 0.36, 0.36),
+                   ((0.5, 0, 0.16), 0.2, 0.24)), (0.66, 0, 0.32)),
+        "cou": ((((-0.40, 0, 0.04), 0.27, 0.31), ((-0.56, 0, 0.3), 0.19, 0.21), ((-0.62, 0, 0.56), 0.125, 0.14)), None),
+        "tete": ((((-0.55, 0, 0.62), 0.1, 0.11), ((-0.64, 0, 0.67), 0.135, 0.135), ((-0.77, 0, 0.64), 0.09, 0.09)), (-0.84, 0, 0.62)),
+        "queue": ((((0.36, 0, 0.12), 0.12, 0.2), ((0.56, 0, 0.44), 0.075, 0.27), ((0.72, 0, 0.72), 0.05, 0.25), ((0.86, 0, 0.88), 0.03, 0.13)), (0.95, 0, 0.94)),
+        "aile": ((((-0.36, 0.72, 0.02), 0.05, 0.14), ((-0.1, 0.86, -0.02), 0.07, 0.25), ((0.22, 0.8, 0.02), 0.06, 0.2), ((0.44, 0.6, 0.1), 0.035, 0.1)), (0.62, 0.42, 0.16)),
+        "cuisse": ((((0.02, 0.36, -0.3), 0.15, 0.18), ((0.05, 0.42, -0.5), 0.085, 0.1)), (0.04, 0.42, -0.66)),
+    }},
+    "corne": {"paires": ("patte", "doigt_a", "doigt_b", "doigt_c", "ergot"), "pieces": {
+        "bec": ((((-0.79, 0, 0.645), 0.05, 0.05), ((-0.88, 0, 0.62), 0.035, 0.035)), (-0.97, 0, 0.57)),
+        "patte": ((((0.04, 0.42, -0.56), 0.032, 0.032), ((0.03, 0.42, -0.94), 0.028, 0.028)), None),
+        "doigt_a": ((((0.04, 0.42, -0.95), 0.028, 0.024), ((-0.12, 0.42, -0.965), 0.024, 0.02)), (-0.25, 0.42, -0.985)),
+        "doigt_b": ((((0.03, 0.44, -0.95), 0.026, 0.024), ((-0.08, 0.62, -0.965), 0.022, 0.02)), (-0.17, 0.76, -0.985)),
+        "doigt_c": ((((0.03, 0.4, -0.95), 0.026, 0.024), ((-0.08, 0.24, -0.965), 0.022, 0.02)), (-0.17, 0.1, -0.985)),
+        "ergot": ((((0.03, 0.42, -0.95), 0.024, 0.022), ((0.1, 0.42, -0.965), 0.02, 0.018)), (0.17, 0.42, -0.985)),
+    }},
+    "crete": {"paires": ("barbillon",), "pieces": {
+        "crete_a": ((((-0.5, 0, 0.74), 0.02, 0.05), ((-0.53, 0, 0.84), 0.018, 0.045)), (-0.5, 0, 0.93)),
+        "crete_b": ((((-0.6, 0, 0.78), 0.022, 0.06), ((-0.62, 0, 0.88), 0.018, 0.05)), (-0.6, 0, 0.985)),
+        "crete_c": ((((-0.71, 0, 0.74), 0.02, 0.055), ((-0.73, 0, 0.83), 0.018, 0.045)), (-0.73, 0, 0.93)),
+        "barbillon": ((((-0.76, 0.1, 0.56), 0.02, 0.035), ((-0.76, 0.13, 0.46), 0.022, 0.045)), (-0.75, 0.12, 0.36)),
+        "joue": ((((-0.68, -0.29, 0.62), 0.04, 0.05), ((-0.68, 0.29, 0.62), 0.04, 0.05)), None),
+    }},
+    "truffe": {"paires": ("oeil",), "pieces": {"oeil": ((((-0.68, 0.25, 0.7), 0.02, 0.022), ((-0.70, 0.31, 0.7), 0.014, 0.016)), None)}},
+}
+OIE = {
+    "demi": (0.38, 0.145, 0.405),
+    "plume": {"paires": ("aile", "cuisse"), "pieces": {
+        "tronc": ((((-0.62, 0, -0.18), 0.14, 0.17), ((-0.42, 0, -0.32), 0.29, 0.31), ((-0.05, 0, -0.38), 0.35, 0.33), ((0.32, 0, -0.33), 0.29, 0.27),
+                   ((0.62, 0, -0.2), 0.16, 0.13)), (0.9, 0, -0.06)),
+        "cou": ((((-0.46, 0, -0.2), 0.2, 0.22), ((-0.62, 0, 0.06), 0.115, 0.125), ((-0.6, 0, 0.36), 0.085, 0.09), ((-0.55, 0, 0.66), 0.08, 0.085), ((-0.6, 0, 0.82), 0.085, 0.09)), None),
+        "tete": ((((-0.55, 0, 0.84), 0.08, 0.085), ((-0.65, 0, 0.85), 0.1, 0.105), ((-0.78, 0, 0.8), 0.07, 0.075)), None),
+        "queue": ((((0.5, 0, -0.26), 0.2, 0.07), ((0.78, 0, -0.14), 0.18, 0.04)), (0.97, 0, -0.04)),
+        "aile": ((((-0.4, 0.68, -0.26), 0.04, 0.12), ((-0.1, 0.86, -0.3), 0.055, 0.21), ((0.3, 0.78, -0.24), 0.05, 0.17), ((0.62, 0.5, -0.16), 0.035, 0.09)), (0.86, 0.22, -0.08)),
+        "cuisse": ((((0.04, 0.42, -0.58), 0.12, 0.14), ((0.05, 0.45, -0.72), 0.06, 0.07)), None),
+    }},
+    "corne": {"paires": ("patte", "palme_a", "palme_b"), "pieces": {
+        "bec": ((((-0.8, 0, 0.8), 0.06, 0.06), ((-0.9, 0, 0.75), 0.05, 0.035), ((-0.97, 0, 0.73), 0.04, 0.02)), None),
+        "patte": ((((0.05, 0.45, -0.7), 0.028, 0.03), ((0.02, 0.45, -0.95), 0.026, 0.028)), None),
+        "palme_a": ((((0.05, 0.45, -0.96), 0.03, 0.022), ((-0.08, 0.45, -0.972), 0.07, 0.016), ((-0.18, 0.45, -0.98), 0.095, 0.01)), (-0.24, 0.45, -0.985)),
+        "palme_b": ((((0.04, 0.45, -0.965), 0.02, 0.016),), (0.13, 0.45, -0.98)),
+    }},
+    "truffe": {"paires": ("oeil",), "pieces": {"oeil": ((((-0.69, 0.2, 0.87), 0.014, 0.015), ((-0.7, 0.25, 0.87), 0.01, 0.011)), None)}},
+}
+OIE_QUI_PICORE = {**OIE,
+    "plume": {**OIE["plume"], "pieces": {**OIE["plume"]["pieces"],
+        "cou": ((((-0.46, 0, -0.2), 0.2, 0.22), ((-0.72, 0, -0.08), 0.115, 0.125), ((-0.96, 0, -0.26), 0.085, 0.09), ((-1.1, 0, -0.52), 0.08, 0.085), ((-1.13, 0, -0.64), 0.085, 0.09)), None),
+        "tete": ((((-1.12, 0, -0.62), 0.08, 0.085), ((-1.16, 0, -0.73), 0.1, 0.095), ((-1.2, 0, -0.84), 0.07, 0.065)), None)}},
+    "corne": {**OIE["corne"], "pieces": {**OIE["corne"]["pieces"],
+        "bec": ((((-1.2, 0, -0.86), 0.06, 0.055), ((-1.22, 0, -0.93), 0.05, 0.035), ((-1.23, 0, -0.98), 0.04, 0.02)), None)}},
+    "truffe": {"paires": ("oeil",), "pieces": {"oeil": ((((-1.16, 0.2, -0.75), 0.014, 0.015), ((-1.165, 0.25, -0.755), 0.01, 0.011)), None)}},
+}
 CHIEN = {
     "demi": (0.48, 0.13, 0.35),
-    "poil": {"cotes": 9, "paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
+    "poil": {"paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
         "tronc": ((((-0.52, 0, 0.16), 0.09, 0.13), ((-0.45, 0, 0.12), 0.17, 0.24), ((-0.28, 0, 0.08), 0.21, 0.29),
                    ((-0.02, 0, 0.13), 0.19, 0.24), ((0.24, 0, 0.21), 0.15, 0.18), ((0.44, 0, 0.20), 0.16, 0.20),
                    ((0.56, 0, 0.18), 0.09, 0.12)), None),
@@ -56,14 +202,14 @@ CHIEN = {
                      ((0.47, 0.52, -0.93), 0.034, 0.04)), None),
         "pied": ((((0.50, 0.52, -0.93), 0.045, 0.045), ((0.41, 0.52, -0.94), 0.05, 0.04)), (0.36, 0.52, -0.97)),
     }},
-    "truffe": {"cotes": 6, "paires": ("oeil",), "pieces": {
+    "truffe": {"paires": ("oeil",), "pieces": {
         "nez": ((((-0.93, 0, 0.62), 0.035, 0.03), ((-0.97, 0, 0.62), 0.032, 0.03)), (-0.995, 0, 0.61)),
         "oeil": ((((-0.71, 0.30, 0.79), 0.016, 0.016), ((-0.735, 0.34, 0.79), 0.016, 0.016)), None),
     }},
 }
 CHAT = {
     "demi": (0.30, 0.07, 0.20),
-    "poil": {"cotes": 9, "paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
+    "poil": {"paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
         "tronc": ((((-0.50, 0, 0.12), 0.08, 0.10), ((-0.40, 0, 0.08), 0.15, 0.18), ((-0.15, 0, 0.10), 0.18, 0.21),
                    ((0.12, 0, 0.16), 0.18, 0.21), ((0.32, 0, 0.12), 0.16, 0.20), ((0.44, 0, 0.10), 0.08, 0.11)), None),
         "cou": ((((-0.38, 0, 0.16), 0.12, 0.14), ((-0.52, 0, 0.34), 0.11, 0.12), ((-0.60, 0, 0.44), 0.11, 0.11)), None),
@@ -79,14 +225,14 @@ CHAT = {
                      ((0.34, 0.50, -0.90), 0.034, 0.04)), None),
         "pied": ((((0.37, 0.50, -0.91), 0.045, 0.04), ((0.27, 0.50, -0.92), 0.045, 0.036)), (0.22, 0.50, -0.96)),
     }},
-    "truffe": {"cotes": 6, "paires": ("oeil",), "pieces": {
+    "truffe": {"paires": ("oeil",), "pieces": {
         "nez": ((((-0.82, 0, 0.38), 0.022, 0.018),), (-0.855, 0, 0.375)),
         "oeil": ((((-0.745, 0.36, 0.52), 0.020, 0.024), ((-0.775, 0.36, 0.51), 0.018, 0.022)), None),
     }},
 }
 RAT = {
     "demi": (0.26, 0.045, 0.06),
-    "poil": {"cotes": 9, "paires": ("oreille", "cuisse"), "pieces": {
+    "poil": {"paires": ("oreille", "cuisse"), "pieces": {
         "tronc": ((((-0.52, 0, -0.10), 0.07, 0.075), ((-0.38, 0, -0.10), 0.12, 0.135), ((-0.18, 0, 0.0), 0.15, 0.175),
                    ((0.02, 0, 0.0), 0.15, 0.18), ((0.16, 0, -0.20), 0.09, 0.11)), (0.24, 0, -0.50)),
         "tete": ((((-0.46, 0, -0.10), 0.08, 0.085), ((-0.62, 0, -0.05), 0.095, 0.10), ((-0.78, 0, -0.18), 0.06, 0.06)),
@@ -94,11 +240,11 @@ RAT = {
         "oreille": ((((-0.54, 0.28, 0.10), 0.03, 0.025), ((-0.55, 0.50, 0.42), 0.045, 0.02)), (-0.56, 0.62, 0.72)),
         "cuisse": ((((0.06, 0.55, -0.20), 0.05, 0.10), ((0.02, 0.70, -0.62), 0.035, 0.06)), None),
     }},
-    "truffe": {"cotes": 6, "paires": ("oeil",), "pieces": {
+    "truffe": {"paires": ("oeil",), "pieces": {
         "nez": ((((-0.93, 0, -0.32), 0.018, 0.018),), (-0.985, 0, -0.36)),
         "oeil": ((((-0.68, 0.42, 0.14), 0.016, 0.016), ((-0.71, 0.44, 0.14), 0.014, 0.014)), None),
     }},
-    "peau": {"cotes": 6, "paires": ("main", "pied"), "pieces": {
+    "peau": {"paires": ("main", "pied"), "pieces": {
         "queue": ((((0.18, 0, -0.40), 0.035, 0.035), ((0.40, 0, -0.80), 0.028, 0.028), ((0.70, 0.35, -0.86), 0.020, 0.020)),
                   (0.99, 0.0, -0.92)),
         "main": ((((-0.36, 0.55, -0.55), 0.022, 0.025), ((-0.38, 0.60, -0.90), 0.018, 0.018)), (-0.46, 0.60, -0.97)),
@@ -107,7 +253,7 @@ RAT = {
 }
 CHEVAL = {
     "demi": (1.15, 0.3, 1.0),
-    "robe": {"cotes": 9, "paires": ("oreille", "avant", "arriere"), "pieces": {
+    "robe": {"paires": ("oreille", "arcade", "joue", "poitrail", "epaule", "hanche", "avant", "arriere"), "pieces": {
         "tronc": ((((-0.5, 0, 0.16), 0.08, 0.14), ((-0.44, 0, 0.15), 0.17, 0.24), ((-0.28, 0, 0.15), 0.205, 0.265),
                  ((0, 0, 0.15), 0.22, 0.25), ((0.28, 0, 0.17), 0.215, 0.24), ((0.5, 0, 0.2), 0.215, 0.25),
                  ((0.64, 0, 0.22), 0.16, 0.19), ((0.7, 0, 0.24), 0.07, 0.1)), None),
@@ -117,21 +263,28 @@ CHEVAL = {
                 ((-0.87, 0, 0.54), 0.055, 0.075), ((-0.93, 0, 0.43), 0.05, 0.06),
                 ((-0.945, 0, 0.4), 0.035, 0.045)), None),
         "oreille": ((((-0.65, 0.18, 0.88), 0.02, 0.03),), (-0.645, 0.24, 0.995)),
-        "avant": ((((-0.33, 0.26, 0.34), 0.05, 0.07), ((-0.35, 0.4, 0.12), 0.085, 0.125),
-                 ((-0.37, 0.5, -0.22), 0.055, 0.075), ((-0.37, 0.5, -0.45), 0.045, 0.05),
-                 ((-0.37, 0.5, -0.8), 0.032, 0.038), ((-0.38, 0.5, -0.9), 0.04, 0.045)), None),
-        "arriere": ((((0.52, 0.26, 0.38), 0.06, 0.09), ((0.52, 0.42, 0.14), 0.115, 0.165),
-                   ((0.47, 0.5, -0.12), 0.08, 0.14), ((0.55, 0.5, -0.38), 0.045, 0.065),
-                   ((0.53, 0.5, -0.8), 0.032, 0.04), ((0.52, 0.5, -0.9), 0.04, 0.045)), None),
+        "arcade": ((((-0.715, 0.25, 0.81), 0.022, 0.022), ((-0.758, 0.28, 0.75), 0.017, 0.019)), None),
+        "joue": ((((-0.665, 0.2, 0.76), 0.04, 0.08), ((-0.73, 0.2, 0.66), 0.034, 0.068), ((-0.81, 0.14, 0.54), 0.022, 0.034)), None),
+        "poitrail": ((((-0.47, 0.28, 0.16), 0.08, 0.12), ((-0.52, 0.25, -0.02), 0.062, 0.075)), None),
+        "epaule": ((((-0.27, 0.52, 0.34), 0.05, 0.09), ((-0.35, 0.64, 0.08), 0.066, 0.135), ((-0.38, 0.56, -0.07), 0.05, 0.08)), None),
+        "hanche": ((((0.38, 0.4, 0.32), 0.05, 0.05), ((0.5, 0.5, 0.3), 0.07, 0.085), ((0.6, 0.36, 0.28), 0.05, 0.07)), None),
+        "avant": ((((-0.33, 0.3, 0.3), 0.06, 0.11), ((-0.35, 0.42, 0.06), 0.082, 0.12), ((-0.365, 0.5, -0.16), 0.058, 0.078), ((-0.37, 0.5, -0.33), 0.04, 0.05),
+                 ((-0.374, 0.5, -0.43), 0.046, 0.052), ((-0.37, 0.5, -0.53), 0.032, 0.038), ((-0.37, 0.5, -0.72), 0.03, 0.036), ((-0.372, 0.5, -0.8), 0.041, 0.046),
+                 ((-0.388, 0.5, -0.87), 0.034, 0.037), ((-0.4, 0.5, -0.92), 0.043, 0.047)), None),
+        "arriere": ((((0.52, 0.28, 0.36), 0.07, 0.12), ((0.53, 0.42, 0.12), 0.112, 0.17), ((0.48, 0.5, -0.1), 0.084, 0.135), ((0.5, 0.5, -0.26), 0.055, 0.08),
+                   ((0.568, 0.5, -0.39), 0.042, 0.06), ((0.552, 0.5, -0.5), 0.034, 0.043), ((0.535, 0.5, -0.72), 0.031, 0.038), ((0.532, 0.5, -0.8), 0.043, 0.048),
+                   ((0.516, 0.5, -0.87), 0.035, 0.039), ((0.505, 0.5, -0.92), 0.044, 0.048)), None),
     }},
-    "crins": {"cotes": 6, "paires": ("oeil", "sabot", "sabot-arriere"), "pieces": {
+    "crins": {"paires": ("oeil", "sabot", "sabot-arriere", "meche", "meche-courte"), "pieces": {
         "criniere": ((((-0.2, 0, 0.42), 0.02, 0.03), ((-0.37, 0, 0.58), 0.03, 0.05), ((-0.52, 0, 0.74), 0.03, 0.05),
                     ((-0.62, 0, 0.9), 0.028, 0.045)), (-0.74, 0, 0.86)),
         "queue": ((((0.68, 0, 0.3), 0.04, 0.045), ((0.78, 0, 0.18), 0.05, 0.055), ((0.82, 0, -0.15), 0.06, 0.065),
                  ((0.81, 0, -0.45), 0.045, 0.05)), (0.8, 0, -0.66)),
+        "meche": ((((0.7, 0.08, 0.27), 0.02, 0.024), ((0.79, 0.15, 0.1), 0.028, 0.034), ((0.84, 0.18, -0.2), 0.03, 0.036), ((0.82, 0.12, -0.52), 0.02, 0.028)), (0.8, 0.06, -0.8)),
+        "meche-courte": ((((0.72, 0.04, 0.28), 0.018, 0.02), ((0.83, 0.07, 0.08), 0.026, 0.028), ((0.875, 0.08, -0.22), 0.026, 0.028)), (0.85, 0.14, -0.6)),
         "oeil": ((((-0.745, 0.27, 0.77), 0.014, 0.016), ((-0.765, 0.315, 0.765), 0.013, 0.015)), None),
-        "sabot": ((((-0.385, 0.5, -0.9), 0.045, 0.05), ((-0.385, 0.5, -0.998), 0.055, 0.062)), None),
-        "sabot-arriere": ((((0.515, 0.5, -0.9), 0.045, 0.05), ((0.515, 0.5, -0.998), 0.055, 0.062)), None),
+        "sabot": ((((-0.402, 0.5, -0.91), 0.046, 0.051), ((-0.412, 0.5, -0.998), 0.057, 0.066)), None),
+        "sabot-arriere": ((((0.503, 0.5, -0.91), 0.046, 0.051), ((0.493, 0.5, -0.998), 0.057, 0.066)), None),
     }},
 }
 LEVEE = {
@@ -141,20 +294,30 @@ LEVEE = {
 }
 
 
+def brouter(nom, stations):
+    """La tête, le cou et ce qu'ils portent, ployés autour du garrot jusqu'à l'herbe ; le reste comme il était."""
+    if nom not in ("cou", "toupet", "tete", "arcade", "joue", "oreille", "oeil", "narine", "bouche"): return stations
+    c, s, k = math.cos(1.25), math.sin(1.25), 0.42 / 0.58
+    def ployer(p):
+        x, z = p[0] + 0.36 - 0.27 * min(max((-0.36 - p[0]) / 0.24, 0), 1), (p[2] - 0.3) * k
+        return (-0.36 + x * c - z * s, p[1], 0.3 + (x * s + z * c) / k)
+    return tuple((ployer(p), ru, rv) for p, ru, rv in stations)
+
+
 def un_cote(stations, cote):
     return tuple(((x, cote * y, z), ru, rv) for (x, y, z), ru, rv in stations)
 
 
 CHEVAL_DE_SELLE = {
     "demi": CHEVAL["demi"],
-    "robe": {**CHEVAL["robe"], "paires": ("oreille", "arriere"), "pieces": {
+    "robe": {**CHEVAL["robe"], "paires": tuple(nom for nom in CHEVAL["robe"]["paires"] if nom != "avant"), "pieces": {
         **{nom: p for nom, p in CHEVAL["robe"]["pieces"].items() if nom != "avant"},
         "appui": (un_cote(LEVEE["appui"], -1), None), "levee": (un_cote(LEVEE["levee"], 1), None)}},
-    "crins": {**CHEVAL["crins"], "paires": ("oeil", "sabot-arriere"), "pieces": {
+    "crins": {**CHEVAL["crins"], "paires": ("oeil", "sabot-arriere", "meche", "meche-courte"), "pieces": {
         **{nom: p for nom, p in CHEVAL["crins"]["pieces"].items() if nom != "sabot"},
         "sabot": (un_cote(CHEVAL["crins"]["pieces"]["sabot"][0], -1), None),
         "sabot-leve": ((((-0.375, 0.5, -0.62), 0.045, 0.05), ((-0.325, 0.5, -0.685), 0.055, 0.06)), None)}},
-    "cuir": {"cotes": 10, "paires": ("quartier", "etriviere", "rene", "montant"), "pieces": {
+    "cuir": {"paires": ("quartier", "etriviere", "rene", "montant"), "pieces": {
         "siege": ((((-0.2, 0, 0.55), 0.05, 0.03), ((-0.16, 0, 0.48), 0.1, 0.045), ((-0.02, 0, 0.43), 0.135, 0.04),
                    ((0.1, 0, 0.45), 0.14, 0.045), ((0.17, 0, 0.55), 0.1, 0.028)), None),
         "quartier": ((((-0.04, 0.55, 0.44), 0.05, 0.11), ((-0.05, 0.83, 0.26), 0.022, 0.13), ((-0.06, 0.9, 0.06), 0.016, 0.1)), None),
@@ -163,95 +326,148 @@ CHEVAL_DE_SELLE = {
         "sangle": ((((-0.115, 0, 0.15), 0.2185, 0.2585), ((-0.055, 0, 0.15), 0.2235, 0.2585)), None),
         "poitrail": ((((-0.5, 0, 0.2), 0.165, 0.05), ((-0.4, 0, 0.215), 0.205, 0.05), ((-0.2, 0, 0.23), 0.219, 0.05)), None),
         "museliere": ((((-0.835, 0, 0.605), 0.0675, 0.0875), ((-0.858, 0, 0.565), 0.0635, 0.0835)), None),
-        "tetiere": ((((-0.675, 0, 0.835), 0.089, 0.124), ((-0.7, 0, 0.8), 0.089, 0.124)), None),
+        "tetiere": ((((-0.675, 0, 0.835), 0.095, 0.13), ((-0.7, 0, 0.8), 0.095, 0.13)), None),
         "montant": ((((-0.71, 0.33, 0.79), 0.012, 0.014), ((-0.85, 0.24, 0.58), 0.01, 0.014)), None),
         "rene": ((((-0.87, 0.25, 0.52), 0.007, 0.009), ((-0.55, 0.32, 0.47), 0.007, 0.009), ((-0.22, 0.16, 0.62), 0.007, 0.009)), None),
     }},
-    "tapis": {"cotes": 12, "paires": (), "pieces": {
+    "tapis": {"paires": (), "pieces": {
         "tapis": ((((-0.24, 0, 0.25), 0.212, 0.175), ((-0.05, 0, 0.245), 0.224, 0.166), ((0.12, 0, 0.245), 0.225, 0.166),
                    ((0.26, 0, 0.25), 0.221, 0.172)), None),
     }},
 }
+# Le même cheval sous le harnais : son collier de trait, ses deux traits jusqu'au palonnier, sa dossière et sa bride.
+CHEVAL_DE_TRAIT = {
+    **CHEVAL,
+    "cuir": {"paires": ("trait", "montant", "rene"), "pieces": {
+        "collier": ((((-0.375, 0, 0.255), 0.10, 0.20), ((-0.392, 0, 0.275), 0.158, 0.272), ((-0.43, 0, 0.325), 0.15, 0.262),
+                     ((-0.45, 0, 0.35), 0.09, 0.17)), None),
+        "dossiere": ((((-0.05, 0, 0.15), 0.234, 0.268), ((0.0, 0, 0.15), 0.235, 0.268)), None),
+        "trait": ((((-0.42, 0.56, 0.24), 0.008, 0.016), ((-0.2, 0.93, 0.14), 0.008, 0.016), ((0.5, 0.97, 0.02), 0.008, 0.016),
+                   ((0.86, 0.95, -0.2), 0.008, 0.016), ((1.16, 0.95, -0.38), 0.008, 0.016)), None),
+        "museliere": CHEVAL_DE_SELLE["cuir"]["pieces"]["museliere"],
+        "tetiere": CHEVAL_DE_SELLE["cuir"]["pieces"]["tetiere"],
+        "montant": CHEVAL_DE_SELLE["cuir"]["pieces"]["montant"],
+        "rene": ((((-0.87, 0.25, 0.52), 0.007, 0.009), ((-0.6, 0.36, 0.5), 0.007, 0.009), ((-0.025, 0.2, 0.41), 0.007, 0.009)), None),
+    }},
+    "bois": {"paires": (), "pieces": {"palonnier": ((((1.17, -1.05, -0.38), 0.022, 0.026), ((1.17, 0, -0.38), 0.03, 0.036), ((1.17, 1.05, -0.38), 0.022, 0.026)), None)}},
+}
 BOEUF = {
     "demi": (1.15, 0.36, 0.8),
-    "robe": {"cotes": 9, "paires": ("oreille", "avant", "arriere"), "pieces": {
-        "tronc": ((((-0.56, 0, 0.22), 0.1, 0.17), ((-0.48, 0, 0.2), 0.19, 0.28), ((-0.28, 0, 0.2), 0.235, 0.32),
-                 ((0.02, 0, 0.17), 0.265, 0.32), ((0.32, 0, 0.2), 0.25, 0.3), ((0.54, 0, 0.28), 0.21, 0.245),
-                 ((0.66, 0, 0.34), 0.13, 0.16), ((0.7, 0, 0.36), 0.05, 0.07)), None),
-        "cou": ((((-0.42, 0, 0.34), 0.13, 0.24), ((-0.58, 0, 0.46), 0.11, 0.19),
-               ((-0.68, 0, 0.54), 0.09, 0.14)), None),
-        "tete": ((((-0.64, 0, 0.68), 0.06, 0.07), ((-0.7, 0, 0.63), 0.11, 0.12), ((-0.8, 0, 0.46), 0.095, 0.11),
-                ((-0.89, 0, 0.26), 0.07, 0.075), ((-0.935, 0, 0.16), 0.065, 0.05)), None),
-        "oreille": ((((-0.67, 0.28, 0.62), 0.03, 0.02), ((-0.66, 0.55, 0.6), 0.035, 0.03)), (-0.65, 0.75, 0.54)),
-        "queue": ((((0.69, 0, 0.48), 0.025, 0.025), ((0.76, 0, 0.2), 0.02, 0.02),
-                 ((0.77, 0, -0.25), 0.018, 0.018)), None),
-        "avant": ((((-0.35, 0.3, 0.42), 0.06, 0.09), ((-0.37, 0.44, 0.1), 0.1, 0.145),
-                 ((-0.38, 0.5, -0.3), 0.06, 0.08), ((-0.38, 0.5, -0.5), 0.05, 0.055),
-                 ((-0.38, 0.5, -0.88), 0.04, 0.045)), None),
-        "arriere": ((((0.54, 0.28, 0.54), 0.06, 0.1), ((0.55, 0.42, 0.2), 0.13, 0.18),
-                   ((0.5, 0.5, -0.12), 0.085, 0.14), ((0.58, 0.5, -0.42), 0.05, 0.07),
-                   ((0.56, 0.5, -0.88), 0.04, 0.045)), None),
+    "robe": {"paires": ("oreille", "arcade", "joue", "epaule", "hanche", "avant", "arriere"), "pieces": {
+        "tronc": ((((-0.57, 0, 0.12), 0.08, 0.14), ((-0.49, 0, 0.13), 0.18, 0.28), ((-0.34, 0, 0.19), 0.22, 0.335),
+                 ((-0.1, 0, 0.15), 0.25, 0.335), ((0.15, 0, 0.13), 0.268, 0.335), ((0.35, 0, 0.17), 0.25, 0.3),
+                 ((0.52, 0, 0.26), 0.21, 0.255), ((0.65, 0, 0.32), 0.15, 0.19), ((0.715, 0, 0.36), 0.07, 0.09)), None),
+        "cou": ((((-0.4, 0, 0.3), 0.15, 0.26), ((-0.52, 0, 0.4), 0.115, 0.215), ((-0.62, 0, 0.5), 0.092, 0.16),
+               ((-0.69, 0, 0.56), 0.082, 0.115)), None),
+        "fanon": ((((-0.74, 0, 0.32), 0.026, 0.04), ((-0.65, 0, 0.17), 0.03, 0.085), ((-0.54, 0, 0.0), 0.04, 0.125),
+                 ((-0.42, 0, -0.12), 0.06, 0.1)), None),
+        "tete": ((((-0.66, 0, 0.7), 0.08, 0.055), ((-0.712, 0, 0.62), 0.104, 0.1), ((-0.772, 0, 0.5), 0.094, 0.11),
+                ((-0.842, 0, 0.35), 0.062, 0.084), ((-0.9, 0, 0.235), 0.06, 0.066), ((-0.938, 0, 0.16), 0.072, 0.06),
+                ((-0.966, 0, 0.11), 0.056, 0.044)), None),
+        "chignon": ((((-0.668, -0.2, 0.71), 0.035, 0.03), ((-0.672, 0, 0.755), 0.05, 0.042), ((-0.668, 0.2, 0.71), 0.035, 0.03)), None),
+        "arcade": ((((-0.715, 0.27, 0.62), 0.026, 0.028), ((-0.765, 0.29, 0.53), 0.02, 0.024)), None),
+        "joue": ((((-0.69, 0.15, 0.47), 0.042, 0.085), ((-0.77, 0.16, 0.35), 0.034, 0.062), ((-0.86, 0.1, 0.21), 0.026, 0.034)), None),
+        "epaule": ((((-0.29, 0.46, 0.44), 0.05, 0.08), ((-0.36, 0.6, 0.16), 0.072, 0.135), ((-0.4, 0.54, -0.08), 0.066, 0.1)), None),
+        "hanche": ((((0.4, 0.46, 0.5), 0.05, 0.045), ((0.52, 0.46, 0.5), 0.05, 0.05), ((0.67, 0.22, 0.46), 0.05, 0.05)), None),
+        "oreille": ((((-0.68, 0.3, 0.6), 0.024, 0.018), ((-0.67, 0.56, 0.58), 0.05, 0.03), ((-0.665, 0.72, 0.54), 0.036, 0.024)), (-0.66, 0.87, 0.48)),
+        "queue": ((((0.69, 0, 0.52), 0.03, 0.03), ((0.745, 0, 0.4), 0.024, 0.024), ((0.768, 0, 0.05), 0.018, 0.018),
+                 ((0.768, 0, -0.28), 0.015, 0.015)), None),
+        "avant": ((((-0.37, 0.46, 0.08), 0.085, 0.13), ((-0.388, 0.5, -0.18), 0.06, 0.083), ((-0.39, 0.5, -0.36), 0.045, 0.054),
+                 ((-0.394, 0.5, -0.47), 0.05, 0.055), ((-0.386, 0.5, -0.6), 0.033, 0.039), ((-0.386, 0.5, -0.76), 0.033, 0.039),
+                 ((-0.388, 0.5, -0.83), 0.043, 0.048), ((-0.4, 0.5, -0.9), 0.038, 0.042)), None),
+        "arriere": ((((0.53, 0.34, 0.44), 0.08, 0.13), ((0.55, 0.45, 0.18), 0.12, 0.185), ((0.5, 0.5, -0.08), 0.092, 0.15),
+                   ((0.515, 0.5, -0.27), 0.06, 0.09), ((0.588, 0.5, -0.43), 0.044, 0.062), ((0.575, 0.5, -0.56), 0.034, 0.045),
+                   ((0.556, 0.5, -0.76), 0.034, 0.041), ((0.55, 0.5, -0.83), 0.043, 0.048), ((0.538, 0.5, -0.9), 0.038, 0.042)), None),
     }},
-    "crins": {"cotes": 6, "paires": ("oeil", "sabot", "sabot-arriere"), "pieces": {
-        "mufle": ((((-0.925, 0, 0.19), 0.066, 0.052), ((-0.965, 0, 0.1), 0.052, 0.042)), None),
-        "toupet": ((((0.77, 0, -0.22), 0.03, 0.03), ((0.77, 0, -0.42), 0.035, 0.035)), (0.77, 0, -0.6)),
-        "oeil": ((((-0.75, 0.29, 0.57), 0.014, 0.016), ((-0.765, 0.345, 0.565), 0.013, 0.015)), None),
-        "sabot": ((((-0.385, 0.5, -0.87), 0.045, 0.05), ((-0.385, 0.5, -0.998), 0.052, 0.058)), None),
-        "sabot-arriere": ((((0.555, 0.5, -0.87), 0.045, 0.05), ((0.555, 0.5, -0.998), 0.052, 0.058)), None),
+    "crins": {"paires": ("oeil", "narine", "onglon", "onglon-dehors", "onglon-arriere", "onglon-arriere-dehors", "ergot", "ergot-arriere"), "pieces": {
+        "toupet": ((((0.768, 0, -0.2), 0.016, 0.016), ((0.771, 0, -0.3), 0.024, 0.026), ((0.774, 0.01, -0.42), 0.029, 0.032), ((0.77, -0.02, -0.54), 0.024, 0.027), ((0.764, 0.02, -0.62), 0.014, 0.016)), (0.76, 0, -0.7)),
+        "oeil": ((((-0.752, 0.27, 0.525), 0.025, 0.026), ((-0.77, 0.345, 0.515), 0.02, 0.021)), None),
+        "narine": ((((-0.945, 0.11, 0.175), 0.014, 0.014), ((-0.984, 0.13, 0.15), 0.013, 0.012)), None),
+        **{nom: ((((x, y, -0.885), 0.015, 0.03), ((x - 0.005, y, -0.94), 0.018, 0.037), ((x - 0.01, y, -0.998), 0.019, 0.044)), None)
+           for nom, x, y in (("onglon", -0.4, 0.445), ("onglon-dehors", -0.4, 0.555), ("onglon-arriere", 0.538, 0.445), ("onglon-arriere-dehors", 0.538, 0.555))},
+        "ergot": ((((-0.352, 0.5, -0.835), 0.02, 0.01), ((-0.348, 0.5, -0.855), 0.016, 0.008)), (-0.35, 0.5, -0.875)),
+        "ergot-arriere": ((((0.586, 0.5, -0.835), 0.02, 0.01), ((0.59, 0.5, -0.855), 0.016, 0.008)), (0.588, 0.5, -0.875)),
     }},
-    "cornes": {"cotes": 6, "paires": ("corne",), "pieces": {
-        "corne": ((((-0.69, 0.2, 0.74), 0.028, 0.028), ((-0.7, 0.62, 0.8), 0.024, 0.024),
-                 ((-0.73, 0.82, 0.88), 0.018, 0.018)), (-0.79, 0.84, 0.995)),
+    "cornes": {"paires": ("corne",), "pieces": {
+        "corne": ((((-0.676, 0.2, 0.71), 0.034, 0.034), ((-0.684, 0.46, 0.745), 0.031, 0.031), ((-0.71, 0.68, 0.775), 0.024, 0.024),
+                 ((-0.755, 0.8, 0.84), 0.016, 0.016)), (-0.8, 0.8, 0.95)),
     }},
 }
+def pattes(avant, arriere, y, gros, haut, truffe="onglon"):
+    """Les membres du bœuf portés à une autre bête : l'épaule en `avant` et la fesse en `arriere` (parts de `demi`), l'écart `y` à l'axe, l'os `gros` fois celui du bœuf, le genou et le
+    jarret relevés ou baissés par `haut` ; puis ses onglons fendus et ses ergots."""
+    z = lambda h: -1 + (h + 1) * haut if h < 0 else -1 + haut + h
+    porter = lambda stations, dx: tuple(((px + dx, py * y / 0.5, z(pz)), ru * gros, rv * gros) for (px, py, pz), ru, rv in stations)
+    peau, corne = BOEUF["robe"]["pieces"], BOEUF["crins"]["pieces"]; dx = {"avant": avant + 0.38, "arriere": arriere - 0.53}
+    membres = {nom: (porter(peau[nom][0], dx[nom]), None) for nom in dx}
+    sabots = {nom: (porter(corne[nom][0], dx["arriere" if "arriere" in nom else "avant"]), None) for nom in corne if nom.startswith(("onglon", "ergot"))}
+    return membres, sabots
+
+
+PATTES_DU_PORC, ONGLONS_DU_PORC = pattes(-0.33, 0.5, 0.55, 0.95, 0.86)
 COCHON = {
     "demi": (0.65, 0.21, 0.38),
-    "robe": {"cotes": 9, "paires": ("oreille", "avant", "arriere"), "pieces": {
+    "robe": {"paires": ("oreille", "avant", "arriere"), "pieces": {
         "tronc": ((((-0.5, 0, 0.22), 0.12, 0.15), ((-0.4, 0, 0.2), 0.22, 0.27), ((-0.15, 0, 0.17), 0.275, 0.33),
                  ((0.15, 0, 0.16), 0.285, 0.345), ((0.45, 0, 0.2), 0.25, 0.31), ((0.66, 0, 0.24), 0.16, 0.2),
                  ((0.73, 0, 0.26), 0.06, 0.08)), None),
         "tete": ((((-0.36, 0, 0.24), 0.2, 0.25), ((-0.52, 0, 0.2), 0.2, 0.235), ((-0.64, 0, 0.12), 0.155, 0.175),
-                ((-0.74, 0, 0.03), 0.1, 0.11), ((-0.83, 0, -0.02), 0.08, 0.085),
-                ((-0.86, 0, -0.03), 0.072, 0.077)), None),
-        "oreille": ((((-0.5, 0.26, 0.6), 0.06, 0.02), ((-0.57, 0.46, 0.68), 0.085, 0.022)), (-0.72, 0.58, 0.46)),
+                ((-0.735, 0, 0.02), 0.098, 0.105), ((-0.82, 0, -0.03), 0.078, 0.08),
+                ((-0.855, 0, -0.04), 0.09, 0.088), ((-0.872, 0, -0.045), 0.086, 0.084)), None),
+        "bajoue": ((((-0.46, 0, -0.06), 0.14, 0.12), ((-0.6, 0, -0.14), 0.11, 0.1), ((-0.7, 0, -0.16), 0.06, 0.05)), None),
+        "oreille": ((((-0.49, 0.3, 0.5), 0.07, 0.024), ((-0.53, 0.46, 0.6), 0.098, 0.022), ((-0.59, 0.57, 0.52), 0.085, 0.018), ((-0.64, 0.61, 0.38), 0.05, 0.014)), (-0.68, 0.6, 0.24)),
         "queue": ((((0.71, 0, 0.42), 0.02, 0.02), ((0.8, 0, 0.52), 0.018, 0.018),
                  ((0.85, 0, 0.36), 0.016, 0.016)), (0.8, 0.04, 0.24)),
-        "avant": ((((-0.33, 0.36, 0.26), 0.05, 0.07), ((-0.34, 0.52, -0.08), 0.095, 0.115),
-                 ((-0.34, 0.55, -0.45), 0.055, 0.06), ((-0.34, 0.55, -0.9), 0.04, 0.045)), None),
-        "arriere": ((((0.48, 0.34, 0.38), 0.05, 0.09), ((0.48, 0.5, 0.02), 0.11, 0.15),
-                   ((0.46, 0.55, -0.4), 0.06, 0.09), ((0.52, 0.55, -0.62), 0.045, 0.05),
-                   ((0.51, 0.55, -0.9), 0.04, 0.045)), None),
+        **PATTES_DU_PORC,
     }},
-    "truffe": {"cotes": 6, "paires": ("oeil", "narine", "onglon", "onglon-arriere"), "pieces": {
+    "truffe": {"paires": ("oeil", "narine", *ONGLONS_DU_PORC), "pieces": {
         "oeil": ((((-0.655, 0.27, 0.36), 0.016, 0.018), ((-0.672, 0.34, 0.35), 0.014, 0.016)), None),
-        "narine": ((((-0.85, 0.09, -0.02), 0.016, 0.022), ((-0.875, 0.09, -0.03), 0.014, 0.02)), None),
-        "onglon": ((((-0.34, 0.55, -0.88), 0.046, 0.052), ((-0.34, 0.55, -0.998), 0.05, 0.058)), None),
-        "onglon-arriere": ((((0.51, 0.55, -0.88), 0.046, 0.052), ((0.51, 0.55, -0.998), 0.05, 0.058)), None),
+        "narine": ((((-0.87, 0.1, -0.03), 0.016, 0.024), ((-0.888, 0.1, -0.035), 0.014, 0.021)), None),
+        **ONGLONS_DU_PORC,
     }},
 }
+COCHON_QUI_FOUILLE = {**COCHON, "robe": {**COCHON["robe"], "pieces": {**COCHON["robe"]["pieces"],
+    "tete": ((((-0.36, 0, 0.2), 0.2, 0.25), ((-0.52, 0, 0.06), 0.2, 0.235), ((-0.64, 0, -0.16), 0.155, 0.175),
+            ((-0.73, 0, -0.44), 0.1, 0.11), ((-0.79, 0, -0.66), 0.08, 0.085),
+            ((-0.81, 0, -0.73), 0.072, 0.077)), None),
+    "oreille": ((((-0.55, 0.24, 0.34), 0.05, 0.022), ((-0.63, 0.4, 0.38), 0.08, 0.022), ((-0.71, 0.5, 0.3), 0.06, 0.018)), (-0.79, 0.56, 0.06)),
+}}, "truffe": {**COCHON["truffe"], "pieces": {**COCHON["truffe"]["pieces"],
+    "oeil": ((((-0.7, 0.27, 0.06), 0.016, 0.018), ((-0.715, 0.34, 0.04), 0.014, 0.016)), None),
+    "narine": ((((-0.815, 0.09, -0.74), 0.016, 0.022), ((-0.83, 0.09, -0.77), 0.014, 0.02)), None),
+}}}
+PATTES_DU_MOUTON, ONGLONS_DU_MOUTON = pattes(-0.34, 0.47, 0.48, 0.82, 0.98)
 MOUTON = {
     "demi": (0.58, 0.21, 0.42),
-    "toison": {"cotes": 10, "paires": (), "pieces": {
-        "tronc": ((((-0.52, 0, 0.36), 0.14, 0.18), ((-0.42, 0, 0.3), 0.27, 0.32), ((-0.15, 0, 0.25), 0.345, 0.385),
-                 ((0.18, 0, 0.25), 0.355, 0.39), ((0.48, 0, 0.28), 0.32, 0.35), ((0.68, 0, 0.3), 0.2, 0.24),
-                 ((0.76, 0, 0.3), 0.08, 0.1)), None),
-        "cou": ((((-0.38, 0, 0.42), 0.2, 0.26), ((-0.54, 0, 0.6), 0.17, 0.2),
-               ((-0.62, 0, 0.72), 0.13, 0.14)), None),
-        "queue": ((((0.7, 0, 0.36), 0.06, 0.06), ((0.8, 0, 0.15), 0.06, 0.06)), (0.82, 0, -0.12)),
+    "toison": {"paires": ("epaule", "cuisse"), "pieces": {
+        "tronc": ((((-0.5, 0, 0.3), 0.14, 0.18), ((-0.42, 0, 0.27), 0.25, 0.3), ((-0.15, 0, 0.23), 0.32, 0.355),
+                 ((0.18, 0, 0.23), 0.335, 0.36), ((0.48, 0, 0.27), 0.3, 0.325), ((0.66, 0, 0.32), 0.2, 0.22),
+                 ((0.74, 0, 0.33), 0.08, 0.1)), None),
+        "cou": ((((-0.38, 0, 0.38), 0.2, 0.25), ((-0.52, 0, 0.54), 0.15, 0.18), ((-0.6, 0, 0.68), 0.125, 0.14), ((-0.635, 0, 0.74), 0.112, 0.125)), None),
+        "toupet": ((((-0.6, 0, 0.86), 0.09, 0.05), ((-0.68, 0, 0.9), 0.075, 0.045)), None),
+        "epaule": ((((-0.32, 0.42, 0.2), 0.1, 0.16), ((-0.34, 0.5, -0.06), 0.075, 0.1)), None),
+        "cuisse": ((((0.46, 0.4, 0.22), 0.12, 0.2), ((0.48, 0.5, -0.06), 0.085, 0.13)), None),
+        "fouet": ((((0.68, 0, 0.36), 0.07, 0.07), ((0.74, 0, 0.16), 0.065, 0.06), ((0.75, 0, -0.04), 0.045, 0.045)), None),
     }},
-    "crins": {"cotes": 8, "paires": ("oreille", "avant", "arriere"), "pieces": {
-        "tete": ((((-0.58, 0, 0.8), 0.09, 0.09), ((-0.68, 0, 0.75), 0.115, 0.13), ((-0.81, 0, 0.58), 0.08, 0.095),
-                ((-0.91, 0, 0.43), 0.055, 0.06)), None),
-        "oreille": ((((-0.64, 0.36, 0.8), 0.03, 0.045), ((-0.66, 0.64, 0.74), 0.03, 0.05)), (-0.68, 0.88, 0.64)),
-        "avant": ((((-0.34, 0.48, -0.05), 0.07, 0.08), ((-0.34, 0.5, -0.5), 0.045, 0.05),
-                 ((-0.34, 0.5, -0.998), 0.042, 0.05)), None),
-        "arriere": ((((0.46, 0.48, 0), 0.08, 0.1), ((0.5, 0.5, -0.45), 0.045, 0.055),
-                   ((0.48, 0.5, -0.85), 0.038, 0.045), ((0.48, 0.5, -0.998), 0.042, 0.05)), None),
+    "robe": {"paires": ("oreille", "arcade", "joue", "avant", "arriere"), "pieces": {
+        "tete": ((((-0.56, 0, 0.72), 0.085, 0.1), ((-0.64, 0, 0.76), 0.1, 0.115), ((-0.72, 0, 0.68), 0.088, 0.105), ((-0.8, 0, 0.53), 0.063, 0.08),
+                ((-0.865, 0, 0.4), 0.05, 0.058), ((-0.9, 0, 0.32), 0.044, 0.044), ((-0.915, 0, 0.28), 0.03, 0.03)), None),
+        "arcade": ((((-0.67, 0.27, 0.77), 0.024, 0.024), ((-0.72, 0.29, 0.7), 0.018, 0.02)), None),
+        "joue": ((((-0.64, 0.16, 0.56), 0.036, 0.07), ((-0.74, 0.15, 0.44), 0.03, 0.05)), None),
+        "oreille": ((((-0.65, 0.3, 0.78), 0.024, 0.02), ((-0.655, 0.44, 0.79), 0.044, 0.022), ((-0.665, 0.57, 0.765), 0.042, 0.018), ((-0.675, 0.68, 0.72), 0.024, 0.012), ((-0.68, 0.72, 0.7), 0.01, 0.006)), None),
+        **PATTES_DU_MOUTON,
+    }},
+    "truffe": {"paires": ("oeil", "narine", *ONGLONS_DU_MOUTON), "pieces": {
+        "oeil": ((((-0.715, 0.28, 0.68), 0.02, 0.022), ((-0.73, 0.36, 0.675), 0.015, 0.017)), None),
+        "narine": ((((-0.895, 0.09, 0.36), 0.01, 0.012), ((-0.92, 0.11, 0.345), 0.009, 0.01)), None),
+        "bouche": ((((-0.9, -0.12, 0.29), 0.006, 0.006), ((-0.925, 0, 0.27), 0.006, 0.006), ((-0.9, 0.12, 0.29), 0.006, 0.006)), None),
+        **ONGLONS_DU_MOUTON,
     }},
 }
+MOUTON_QUI_BROUTE = {**MOUTON, **{mat: {**MOUTON[mat], "pieces": {nom: (brouter(nom, stations), pointe and brouter(nom, ((pointe, 0, 0),))[0][0]) for nom, (stations, pointe) in MOUTON[mat]["pieces"].items()}}
+                                  for mat in ("toison", "robe", "truffe")}}
 OURS = {
     "demi": (0.98, 0.36, 0.62),
-    "poil": {"cotes": 10, "paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
+    "poil": {"paires": ("oreille", "avant", "main", "arriere", "pied"), "pieces": {
         "tronc": ((((-0.52, 0, 0.26), 0.14, 0.18), ((-0.42, 0, 0.24), 0.26, 0.32), ((-0.22, 0, 0.28), 0.32, 0.37),
                  ((0.08, 0, 0.18), 0.33, 0.37), ((0.38, 0, 0.18), 0.33, 0.36), ((0.62, 0, 0.14), 0.27, 0.3),
                  ((0.78, 0, 0.1), 0.15, 0.18), ((0.84, 0, 0.08), 0.06, 0.08)), None),
@@ -270,15 +486,26 @@ OURS = {
                    ((0.6, 0.6, -0.82), 0.08, 0.09)), None),
         "pied": ((((0.63, 0.6, -0.85), 0.085, 0.08), ((0.5, 0.6, -0.87), 0.085, 0.07)), (0.39, 0.6, -0.94)),
     }},
-    "museau": {"cotes": 8, "paires": (), "pieces": {
+    "museau": {"paires": (), "pieces": {
         "museau": ((((-0.76, 0, 0.3), 0.09, 0.09), ((-0.89, 0, 0.22), 0.07, 0.065),
                   ((-0.94, 0, 0.2), 0.055, 0.05)), None),
     }},
-    "truffe": {"cotes": 6, "paires": ("oeil",), "pieces": {
+    "truffe": {"paires": ("oeil",), "pieces": {
         "nez": ((((-0.93, 0, 0.245), 0.035, 0.03),), (-0.985, 0, 0.22)),
         "oeil": ((((-0.79, 0.3, 0.47), 0.015, 0.016), ((-0.805, 0.345, 0.46), 0.014, 0.014)), None),
     }},
-    "collier": {"cotes": 10, "paires": (), "pieces": {
-        "collier": ((((-0.54, 0, 0.36), 0.195, 0.255), ((-0.6, 0, 0.37), 0.182, 0.232)), None),
+    "collier": {"paires": (), "pieces": {
+        "collier": ((((-0.54, 0, 0.36), 0.215, 0.275), ((-0.6, 0, 0.37), 0.202, 0.252)), None),
     }},
+    "cuir": {"paires": ("montant",), "pieces": {
+        "bout": ((((-0.865, 0, 0.235), 0.082, 0.08), ((-0.9, 0, 0.217), 0.077, 0.073)), None),
+        "sangle": ((((-0.735, 0, 0.385), 0.168, 0.172), ((-0.765, 0, 0.365), 0.158, 0.162)), None),
+        "montant": ((((-0.74, 0.415, 0.38), 0.006, 0.018), ((-0.82, 0.3, 0.3), 0.006, 0.018), ((-0.885, 0.215, 0.225), 0.006, 0.016)), None),
+        "nuque": ((((-0.885, 0, 0.34), 0.016, 0.006), ((-0.8, 0, 0.56), 0.018, 0.006), ((-0.7, 0, 0.72), 0.018, 0.006), ((-0.58, 0, 0.77), 0.018, 0.006)), None),
+    }},
+    # Griffes : le bout de chaque pied, leur `nombre`, leur `ecart` (m) du milieu au bord, leur longueur et leur rayon (m).
+    "griffe": {"pattes": ((-0.52, 0.6, -0.9), (0.43, 0.6, -0.9)), "nombre": 5, "ecart": 0.05, "long": 0.06, "gros": 0.0095},
+    # Chaîne : son `depart` au collier, ses points au `sol` (m), le `pas` de ses maillons, leur demi-longueur et le rayon de leur fer (m).
+    "chaine": {"depart": (-0.57, 0, 0.0), "sol": ((-0.5, 0.05, 0.3), (-0.42, 0.12, 0.022), (-0.1, 0.02, 0.022), (0.25, 0.1, 0.022), (0.6, 0.0, 0.022), (0.85, 0.06, 0.022)),
+               "pas": 0.05, "grand": 0.032, "fer": 0.0065},
 }

@@ -41,7 +41,7 @@ import {
 import { combatantAtTile, combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
-import { champAttendSaFenetre } from './targetingHolder';
+import { champTenu } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
@@ -137,7 +137,7 @@ export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): 
     const target = inBattleId(battle, combatant.id);
     return !!shooter && !!target && peutPrendrePourCible(shooter, target, get().catalogue);
   }
-  if (champAttendSaFenetre(get())) return false;
+  if (champTenu(get())) return false;
   const active = inBattleId(battle, battle.order[battle.turn]);
   if (!active) return false;
   const mode = currentTargetingMode(get);
