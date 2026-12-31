@@ -50,7 +50,7 @@ export function prismeVertical(contour: readonly Plan[]): PlanDeCoupe[] {
   });
 }
 
-const aire = (pts: readonly V3[]) => norme(normaleDeNewell(pts)) / 2;
+export const aire = (pts: readonly V3[]) => norme(normaleDeNewell(pts)) / 2;
 export const normale = (pts: readonly V3[]): V3 => {
   const n = normaleDeNewell(pts), l = norme(n) || 1;
   return [n[0] / l, n[1] / l, n[2] / l];

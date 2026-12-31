@@ -32,13 +32,13 @@ export const ouvrirLesQuartiers = async (im: Immersion, dessins: NonNullable<Lie
     else portesDe.set(p.emprise, [p]);
   }
   const siennesDe = im.morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
-  const lireLe = (rang: number, vue: 'ebauche' | 'detail') => lire(`${im.releve}/dessins/${dessins[rang][vue]}`);
   im.quartiers = dessinerAutour('y' in im.reglages.depart ? im.enReleve(im.reglages.depart) : { x: im.reglages.depart.x, y: im.reglages.depart.z }, {
     boites: siennesDe.map((siennes) => boiteDe(siennes.flatMap((e) => e.contour.map(im.enReleve)))),
     travaux: LECTURES,
-    ebaucher: async (i) => im.dessinerLesLots((await lireLe(i, 'ebauche')).lots),
-    async detailler(i) {
-      const { lots, vantaux } = await lireLe(i, 'detail'), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
+    porteesM: im.porteesM,
+    async dessiner(i, vue) {
+      const { lots, vantaux } = await lire(`${im.releve}/dessins/${dessins[i][vue]}`), ouvrages = new Map(vantaux), dessin = await im.dessinerLesLots(lots);
+      if (vue !== 'detail') return dessin;
       const effacer = await im.battants?.monter(siennesDe[i].flatMap((e) => portesDe.get(e.id) ?? []).map((p) => ({ ...p, vantail: ouvrages.get(p.id) })));
       return { ...dessin, oublier() { effacer?.(); dessin.oublier(); } };
     },

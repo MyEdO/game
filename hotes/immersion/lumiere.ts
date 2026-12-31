@@ -1,7 +1,26 @@
 /** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
 import {
-  Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
-  RepeatWrapping, ShaderChunk, SRGBColorSpace, Vector3, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
+  Color,
+  DepthTexture,
+  DirectionalLight,
+  EquirectangularReflectionMapping,
+  FogExp2,
+  HemisphereLight,
+  LessEqualCompare,
+  LinearFilter,
+  MathUtils,
+  PCFShadowMap,
+  type PerspectiveCamera,
+  RedFormat,
+  RepeatWrapping,
+  type Scene,
+  ShaderChunk,
+  SRGBColorSpace,
+  type Texture,
+  UnsignedIntType,
+  Vector3,
+  type WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
 import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
 import type { Atmosphere, InstantDuCiel } from './atmosphere';
@@ -83,9 +102,18 @@ function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction:
   };
 }
 
+/** Les texels d'un côté de l'ombre du soleil, et sur un appareil léger. */
+const OMBRE = { cote: 4096, leger: 2048 };
+/** Ce qui reçoit l'ombre du soleil : sa profondeur, et la couleur que WebGL veut avec elle, d'un seul octet. */
+function cibleDeLOmbre(cote: number): WebGLRenderTarget {
+  const profondeur = new DepthTexture(cote, cote, UnsignedIntType, undefined, undefined, undefined, LinearFilter, LinearFilter);
+  profondeur.compareFunction = LessEqualCompare;
+  return new WebGLRenderTarget(cote, cote, { format: RedFormat, depthTexture: profondeur });
+}
+
 /** `panorama` : l'image du ciel (`sky.png`), chargée. */
 export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, panorama: Texture,
-  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>, { refleter }: Pick<Cellules, 'refleter'>) {
+  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>, { refleter }: Pick<Cellules, 'refleter'>, leger = false) {
   rendu.shadowMap.enabled = true;
   rendu.shadowMap.type = PCFShadowMap;
   rendu.shadowMap.autoUpdate = false;
@@ -101,7 +129,8 @@ export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosph
   soleil.castShadow = true;
   soleil.shadow.autoUpdate = false;
   soleil.shadow.needsUpdate = true;
-  soleil.shadow.mapSize.setScalar(Math.min(4096, rendu.capabilities.maxTextureSize));
+  soleil.shadow.mapSize.setScalar(Math.min(leger ? OMBRE.leger : OMBRE.cote, rendu.capabilities.maxTextureSize));
+  soleil.shadow.map = cibleDeLOmbre(soleil.shadow.mapSize.x);
   soleil.shadow.bias = -0.00008;
   const TERRE = new Color(0x897165), hemi = new HemisphereLight(0xcadaf4, TERRE);
   const direction = new Vector3(0, 1, -1).normalize();

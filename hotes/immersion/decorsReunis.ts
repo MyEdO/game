@@ -32,6 +32,9 @@ export const DECORS = {
   dansLeReflet: 0.03,
 };
 
+/** Les indices d'un modèle et de ses ébauches, par sommet, mesurés sur les décors d'Ubersreik. */
+const INDICES_PAR_SOMMET = 3.1;
+
 /** Un dessin d'un décor, de `deM` à `aM` mètres de l'œil. */
 export interface DessinDuDecor extends Visee { geometrie: BufferGeometry; matiere: Material; deM: number; aM: number }
 /** Un décor posé. */
@@ -163,8 +166,8 @@ function valeursDe(a: BufferAttribute | InterleavedBufferAttribute): BufferAttri
 }
 
 const boite = new Box3();
-/** Les dessins d'un décor qui partagent les mêmes sommets, chacun sa suite d'indices. */
-interface Modele { tirages: (visee: Visee) => readonly Tirage[]; suites: WeakMap<BufferGeometry, Suite>; rendre(): void; tenu: number }
+/** Des sommets versés une fois, à toutes les matières qui les peignent ; chaque géométrie y a sa suite d'indices. */
+interface Modele { tirages: (matiere: Material, visee: Visee) => readonly Tirage[]; suites: WeakMap<BufferGeometry, Suite>; rendre(): void; tenu: number }
 
 /** Réunit des décors dans `groupe`, qui ne bouge pas. */
 export function reunirLesDecors(rendu: WebGLRenderer, cellules: Cellules, groupe: Group) {
@@ -174,13 +177,14 @@ export function reunirLesDecors(rendu: WebGLRenderer, cellules: Cellules, groupe
   const matrice = new Matrix4(), sphere = new Sphere();
   let oeil: Vector3 | undefined, coupe = 0, somme = 0, dernierRang = 0;
 
-  /** Verse les `geometries` de mêmes sommets que peint `matiere`. */
-  function verser(cle: string, geometries: readonly BufferGeometry[], matiere: Material): Modele {
+  const communeDe = (m: Material) => { const signature = signatureDe(m); return matieres.get(signature) ?? matieres.set(signature, m).get(signature)!; };
+  /** Verse les `geometries` de mêmes sommets. */
+  function verser(cle: string, geometries: readonly BufferGeometry[]): Modele {
     const [{ attributes }] = geometries, sommets = attributes.position.count;
     const attributs = Object.entries(attributes).sort(([a], [b]) => a.localeCompare(b)).map(([nom, a]) => ({ nom, a, valeurs: valeursDe(a) }));
     const champs = attributs.map(({ nom, a, valeurs }): Champ => ({ nom, par: a.itemSize, genre: GENRES.get(valeurs.constructor)!, octets: valeurs.BYTES_PER_ELEMENT as Champ['octets'], normalise: a.normalized }));
-    const famille = JSON.stringify(champs), signature = signatureDe(matiere), commune = matieres.get(signature) ?? matieres.set(signature, matiere).get(signature)!;
-    const reserves = familles.get(famille) ?? familles.set(famille, creuserDesReserves(rendu, champs, (reserve) => dessinsDUneReserve((m, visee) => {
+    const famille = JSON.stringify(champs);
+    const reserves = familles.get(famille) ?? familles.set(famille, creuserDesReserves(rendu, champs, INDICES_PAR_SOMMET, (reserve) => dessinsDUneReserve((m, visee) => {
       const tirage = new Tirage(reserve, m, visee, table, cellules);
       tirages.push(tirage);
       groupe.add(tirage);
@@ -191,24 +195,24 @@ export function reunirLesDecors(rendu: WebGLRenderer, cellules: Cellules, groupe
     for (const [i, t] of triangles.entries()) { suites.set(geometries[i], { indice: n, indices: t.length }); indices.set(t, n); n += t.length; }
     const { occupe, dessin, rendre } = reserves.verser({ sommets, valeurs: attributs.map(({ valeurs }) => valeurs), indices });
     for (const g of geometries) suites.get(g)!.indice += occupe.indice;
-    return { tirages: (visee) => dessin(commune, visee), tenu: 0, suites, rendre() { rendre(); modeles.delete(cle); } };
+    return { tirages: dessin, tenu: 0, suites, rendre() { rendre(); modeles.delete(cle); } };
   }
-  /** Le modèle de chaque dessin ; ceux qui ne diffèrent que de leurs triangles partagent leurs sommets. */
+  /** Le modèle de chaque dessin ; ceux qui ne diffèrent que de leurs triangles ou de leur matière partagent leurs sommets. */
   function modelesDe(dessins: readonly DessinDuDecor[]) {
     const groupes = new Map<string, DessinDuDecor[]>(), rang = (o: object) => { const r = rangs.get(o) ?? ++dernierRang; rangs.set(o, r); return r; };
     for (const d of dessins) {
-      const cle = [rang(d.geometrie.getAttribute('position')), rang(d.matiere)].join();
+      const cle = Object.values(d.geometrie.attributes).map(rang).join();
       const siens = groupes.get(cle);
       if (siens) siens.push(d);
       else groupes.set(cle, [d]);
     }
-    return [...groupes].flatMap(([groupe, siens]) => {
-      const [{ matiere }] = siens, geometries = [...new Set(siens.map(({ geometrie }) => geometrie))], cle = [groupe, ...geometries.map(rang)].join();
-      const modele = modeles.get(cle) ?? modeles.set(cle, verser(cle, geometries, matiere)).get(cle)!;
+    return [...groupes].flatMap(([sommets, siens]) => {
+      const geometries = [...new Set(siens.map(({ geometrie }) => geometrie))], cle = [sommets, ...geometries.map(rang)].join();
+      const modele = modeles.get(cle) ?? modeles.set(cle, verser(cle, geometries)).get(cle)!;
       modele.tenu++;
-      return siens.map(({ geometrie, peint, ombre, deM, aM }) => {
+      return siens.map(({ geometrie, matiere, peint, ombre, deM, aM }) => {
         if (!geometrie.boundingSphere) geometrie.computeBoundingSphere();
-        return { modele, suite: modele.suites.get(geometrie)!, tirages: modele.tirages({ peint, ombre }), sphere: geometrie.boundingSphere!, deM, aM };
+        return { modele, suite: modele.suites.get(geometrie)!, tirages: modele.tirages(communeDe(matiere), { peint, ombre }), sphere: geometrie.boundingSphere!, deM, aM };
       });
     });
   }

@@ -572,6 +572,7 @@ export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiD
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
+export { VUES_DU_BATI, type VueDuBati } from './monde/bati/vues';
 export { MOTIF_DE_LOQUE_M } from './monde/bati/loques';
 export { axeDuPortail } from './monde/bati/clotures';
 export { maisonsConfondues } from './monde/batiment/verifications';
