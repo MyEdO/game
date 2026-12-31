@@ -1,0 +1,13 @@
+{
+  "model": "decor--pile-de-bois-d-oeuvre.glb",
+  "model_sha256": "81006efce03b10245d400972d6822772bd0fe5e4b4b10f54c0efc2ba6c2255d2",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

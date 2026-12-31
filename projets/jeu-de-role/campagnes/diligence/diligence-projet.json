@@ -29069,7 +29069,7 @@
      "adapteDe": {
       "book": "ennemi-dans-l-ombre",
       "page": 65,
-      "note": "EDO 44 l.120 · 45 l.3"
+      "note": "EDO 44 l.120 · EDO 45 l.3"
      }
     }
    },
@@ -57696,44 +57696,7 @@
           "y": 16,
           "side": "E"
          },
-         "offset": 0.5,
-         "width": 0.45
-        },
-        {
-         "id": "fenetre-14-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 18,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-16-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 22,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 26,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 30,
-          "side": "E"
-         }
+         "offset": 0.5
         }
        ]
       },
@@ -57750,18 +57713,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-17-0"
-       ],
-       "features": [
-        {
-         "id": "pignon-principal",
-         "kind": "gable",
-         "edge": {
-          "x": 28,
-          "y": 12,
-          "side": "E"
-         },
-         "width": 0.85
-        }
        ]
       },
       {
@@ -57864,44 +57815,6 @@
         "zone-17-0",
         "zone-U-z0",
         "zone-j-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-9-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 15,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 18,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 21,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 25,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -57973,35 +57886,6 @@
        "roomZoneIds": [
         "zone-3-0",
         "zone-B-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-27-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 33,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-31-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 37,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-34-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 40,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -58029,15 +57913,6 @@
         "zone-A-z0"
        ],
        "features": [
-        {
-         "id": "fenetre-6-0-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 6,
-          "side": "N"
-         }
-        },
         {
          "id": "girouette-portier",
          "kind": "faitage",
@@ -58139,35 +58014,6 @@
        "roomZoneIds": [
         "zone-K-z0",
         "zone-S-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-6-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-8-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 16,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-11-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 19,
-          "y": 13,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -58229,35 +58075,6 @@
        "roomZoneIds": [
         "zone-R-z0",
         "zone-U-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-23-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 31,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-27-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 35,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 37,
-          "y": 13,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -58415,35 +58232,6 @@
         "zone-E-z0",
         "zone-F-z0",
         "zone-e-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-6-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 35,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-16-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 24,
-          "y": 35,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-22-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 35,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -58611,53 +58399,6 @@
         "zone-K-z0",
         "zone-L-z0",
         "zone-P-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-4-9-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 15,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-13-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 19,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-17-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 23,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 26,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-23-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 29,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -58793,35 +58534,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-17-0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-18-11-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 26,
-          "y": 17,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-18-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 26,
-          "y": 21,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-18-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 26,
-          "y": 25,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -58934,26 +58646,6 @@
         "zone-H-z0",
         "zone-I-z0",
         "zone-j-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-25-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 33,
-          "y": 27,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-28-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 36,
-          "y": 27,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59045,35 +58737,6 @@
        "roomZoneIds": [
         "zone-P-z0",
         "zone-S-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 15,
-          "y": 32,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-10-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 32,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-13-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 21,
-          "y": 32,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59124,17 +58787,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-r-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 15,
-          "y": 42,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59246,44 +58898,6 @@
        "roomZoneIds": [
         "zone-3-0",
         "zone-E-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-14-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 42,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-20-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 28,
-          "y": 42,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-24-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 32,
-          "y": 42,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-28-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 36,
-          "y": 42,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59319,26 +58933,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-X-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-14-22-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 28,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 30,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -59454,44 +59048,6 @@
         "zone-c-z1",
         "zone-d-z1",
         "zone-t-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-8-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 14,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-13-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 19,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 21,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 38,
-          "y": 25,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -59541,24 +59097,6 @@
        ],
        "appearance": "auberge-relais-imperiale",
        "features": [
-        {
-         "id": "fenetre-15-6-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 23,
-          "y": 12,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-18-6-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 26,
-          "y": 12,
-          "side": "N"
-         }
-        },
         {
          "id": "epi-de-faite-nord",
          "kind": "faitage",
@@ -59619,17 +59157,6 @@
        "roomZoneIds": [
         "zone-O-z1",
         "zone-Y-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-11-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 19,
-          "y": 13,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59691,35 +59218,6 @@
        "roomZoneIds": [
         "zone-T-z1",
         "zone-t-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-24-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 32,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-27-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 35,
-          "y": 13,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 37,
-          "y": 13,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -59827,53 +59325,6 @@
         "zone-Q-z1",
         "zone-Y-z1",
         "zone-q-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-4-8-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 14,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 18,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-16-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 22,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 26,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 12,
-          "y": 30,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -59936,15 +59387,6 @@
        ],
        "features": [
         {
-         "id": "fenetre-16-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 24,
-          "y": 27,
-          "side": "N"
-         }
-        },
-        {
          "id": "epi-de-faite-sud",
          "kind": "faitage",
          "edge": {
@@ -60005,35 +59447,6 @@
         "zone-a-z1",
         "zone-b-z1",
         "zone-c-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-24-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 32,
-          "y": 27,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-26-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 34,
-          "y": 27,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 37,
-          "y": 27,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -60064,26 +59477,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-O-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-20-23-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 28,
-          "y": 29,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-21-23-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 29,
-          "y": 29,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -60144,35 +59537,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-X-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 15,
-          "y": 32,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-10-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 32,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-13-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 21,
-          "y": 32,
-          "side": "N"
-         }
-        }
        ]
       }
      ],
@@ -78290,7 +77654,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 33,
-        "note": "EDO 20 l.5-7 · 21 l.17 · 22 l.5"
+        "note": "EDO 20 l.5-7 · EDO 21 l.17 · EDO 22 l.5"
        },
        "choix": [
         {
@@ -80590,7 +79954,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 35,
-        "note": "EDO 23 l.13-15 · 24 l.13"
+        "note": "EDO 23 l.13-15 · EDO 24 l.13"
        },
        "choix": [
         {
@@ -80655,7 +80019,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 35,
-        "note": "EDO 23 l.13-15 · 24 l.13"
+        "note": "EDO 23 l.13-15 · EDO 24 l.13"
        },
        "choix": [
         {
@@ -92556,7 +91920,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 36,
-        "note": "EDO 24 l.29 · 26 l.9"
+        "note": "EDO 24 l.29 · EDO 26 l.9"
        },
        "relu": "*Josef vous ressert avant que vous ayez fini.*",
        "choix": [
@@ -93085,7 +92449,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 38,
-        "note": "EDO 26 l.73 · 28 l.95"
+        "note": "EDO 26 l.73 · EDO 28 l.95"
        },
        "choix": [
         {
@@ -95117,7 +94481,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 42,
-        "note": "EDO 28 l.112-114 · 26 l.83"
+        "note": "EDO 28 l.112-114 · EDO 26 l.83"
        },
        "choix": [
         {
@@ -95412,7 +94776,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 38,
-        "note": "EDO 26 l.73 · 21 l.26"
+        "note": "EDO 26 l.73 · EDO 21 l.26"
        },
        "choix": [
         {
@@ -96196,7 +95560,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 32,
-        "note": "EDO 21 l.30 · 26 l.11"
+        "note": "EDO 21 l.30 · EDO 26 l.11"
        },
        "choix": [
         {
@@ -107800,7 +107164,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.97 · 33 l.20"
+        "note": "EDO 32 l.97 · EDO 33 l.20"
        },
        "choix": [
         {
@@ -107936,7 +107300,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.97-99 · 33 l.16"
+        "note": "EDO 32 l.97-99 · EDO 33 l.16"
        },
        "choix": [
         {
@@ -107959,7 +107323,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 50,
-        "note": "EDO 36 l.9 · 33 l.14-18"
+        "note": "EDO 36 l.9 · EDO 33 l.14-18"
        },
        "choix": [
         {
@@ -108198,7 +107562,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.105 · 36 l.23"
+        "note": "EDO 32 l.105 · EDO 36 l.23"
        },
        "choix": [
         {
@@ -109185,7 +108549,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 50,
-        "note": "EDO 36 l.27 · 33 l.16"
+        "note": "EDO 36 l.27 · EDO 33 l.16"
        },
        "choix": [
         {
@@ -111247,7 +110611,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 46,
-        "note": "EDO 32 l.43 · 36 l.27"
+        "note": "EDO 32 l.43 · EDO 36 l.27"
        },
        "choix": [
         {
@@ -112126,7 +111490,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.99 · 34 l.12"
+        "note": "EDO 32 l.99 · EDO 34 l.12"
        },
        "choix": [
         {
@@ -468892,7 +468256,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.97 · 33 l.20"
+        "note": "EDO 32 l.97 · EDO 33 l.20"
        },
        "choix": [
         {
@@ -468977,7 +468341,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.97-99 · 33 l.16"
+        "note": "EDO 32 l.97-99 · EDO 33 l.16"
        },
        "choix": [
         {
@@ -469000,7 +468364,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 50,
-        "note": "EDO 36 l.9 · 33 l.14-18"
+        "note": "EDO 36 l.9 · EDO 33 l.14-18"
        },
        "choix": [
         {
@@ -469239,7 +468603,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.105 · 36 l.23"
+        "note": "EDO 32 l.105 · EDO 36 l.23"
        },
        "choix": [
         {
@@ -470226,7 +469590,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 50,
-        "note": "EDO 36 l.27 · 33 l.16"
+        "note": "EDO 36 l.27 · EDO 33 l.16"
        },
        "choix": [
         {
@@ -470453,7 +469817,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 47,
-        "note": "EDO 32 l.99 · 34 l.12"
+        "note": "EDO 32 l.99 · EDO 34 l.12"
        },
        "choix": [
         {
@@ -490836,7 +490200,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 53,
-        "note": "EDO 39 l.5 · 75 l.159"
+        "note": "EDO 39 l.5 · EDO 75 l.159"
        },
        "choix": [
         {
@@ -540321,7 +539685,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 55,
-        "note": "EDO 41 l.5 · 42 l.5-9"
+        "note": "EDO 41 l.5 · EDO 42 l.5-9"
        },
        "choix": [
         {
@@ -540337,7 +539701,7 @@
            "adapteDe": {
             "book": "ennemi-dans-l-ombre",
             "page": 55,
-            "note": "EDO 41 l.5 · 42 l.5"
+            "note": "EDO 41 l.5 · EDO 42 l.5"
            },
            "vers": {
             "lieu": {
@@ -540382,7 +539746,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 56,
-        "note": "EDO 43 l.15-19 · 46 l.125"
+        "note": "EDO 43 l.15-19 · EDO 46 l.125"
        },
        "choix": [
         {
@@ -540516,7 +539880,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 56,
-        "note": "EDO 43 l.21 · 46 l.125"
+        "note": "EDO 43 l.21 · EDO 46 l.125"
        },
        "choix": [
         {
@@ -540938,7 +540302,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 58,
-        "note": "EDO 43 l.62-64 · 46 l.127"
+        "note": "EDO 43 l.62-64 · EDO 46 l.127"
        },
        "choix": [
         {
@@ -541879,7 +541243,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 61,
-        "note": "EDO 43 l.143 · 44 l.24"
+        "note": "EDO 43 l.143 · EDO 44 l.24"
        },
        "choix": [
         {
@@ -542718,7 +542082,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 63,
-        "note": "EDO 44 l.75-77 · 46 l.63"
+        "note": "EDO 44 l.75-77 · EDO 46 l.63"
        },
        "choix": [
         {
@@ -542784,7 +542148,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 63,
-        "note": "EDO 44 l.77 · 46 l.63"
+        "note": "EDO 44 l.77 · EDO 46 l.63"
        },
        "choix": [
         {
@@ -547358,7 +546722,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 64,
-        "note": "EDO 44 l.91-95 · 46 l.95"
+        "note": "EDO 44 l.91-95 · EDO 46 l.95"
        },
        "choix": [
         {
@@ -547449,7 +546813,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 64,
-        "note": "EDO 44 l.112 · 46 l.95"
+        "note": "EDO 44 l.112 · EDO 46 l.95"
        },
        "choix": [
         {
@@ -547821,7 +547185,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 64,
-        "note": "EDO 44 l.106 · 46 l.109"
+        "note": "EDO 44 l.106 · EDO 46 l.109"
        },
        "choix": [
         {
@@ -549874,7 +549238,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.11-13 · 46 l.9-11"
+        "note": "EDO 44 l.11-13 · EDO 46 l.9-11"
        },
        "choix": [
         {
@@ -550086,7 +549450,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.23 · 46 l.11"
+        "note": "EDO 44 l.23 · EDO 46 l.11"
        },
        "choix": [
         {
@@ -550109,7 +549473,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.23 · 46 l.29"
+        "note": "EDO 44 l.23 · EDO 46 l.29"
        },
        "choix": [
         {
@@ -550764,7 +550128,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.11 · 46 l.29"
+        "note": "EDO 44 l.11 · EDO 46 l.29"
        },
        "choix": [
         {
@@ -550862,7 +550226,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.21-23 · 46 l.29"
+        "note": "EDO 44 l.21-23 · EDO 46 l.29"
        },
        "choix": [
         {
@@ -550972,7 +550336,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 44 l.24-26 · 46 l.29"
+        "note": "EDO 44 l.24-26 · EDO 46 l.29"
        },
        "choix": [
         {
@@ -551254,7 +550618,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 62,
-        "note": "EDO 43 l.35 · 44 l.30"
+        "note": "EDO 43 l.35 · EDO 44 l.30"
        },
        "choix": [
         {
@@ -552111,7 +551475,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 63,
-        "note": "EDO 44 l.42 · 42 l.32"
+        "note": "EDO 44 l.42 · EDO 42 l.32"
        },
        "choix": [
         {
@@ -852437,7 +851801,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 71,
-        "note": "EDO 47 l.7 · 49 l.7"
+        "note": "EDO 47 l.7 · EDO 49 l.7"
        },
        "choix": [
         {
@@ -869497,7 +868861,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 77,
-        "note": "EDO 51 l.100 · 48 l.13 · 54 l.28"
+        "note": "EDO 51 l.100 · EDO 48 l.13 · EDO 54 l.28"
        },
        "speakerId": {
         "id": "gardien-du-temple"
@@ -871130,7 +870494,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 77,
-        "note": "EDO 51 l.98 · 54 l.28"
+        "note": "EDO 51 l.98 · EDO 54 l.28"
        },
        "choix": [
         {
@@ -886243,7 +885607,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 77,
-        "note": "EDO 51 l.52 · l.27 · 54 l.45"
+        "note": "EDO 51 l.52 · l.27 · EDO 54 l.45"
        },
        "speakerId": {
         "id": "franz-baumann-dans-la-chambre"
@@ -886284,7 +885648,7 @@
        "adapteDe": {
         "book": "ennemi-dans-l-ombre",
         "page": 77,
-        "note": "EDO 51 l.92 · 54 l.36"
+        "note": "EDO 51 l.92 · EDO 54 l.36"
        },
        "speakerId": {
         "id": "franz-baumann-dans-la-chambre"
@@ -907914,44 +907278,7 @@
           "y": 10,
           "side": "E"
          },
-         "offset": 0.5,
-         "width": 0.45
-        },
-        {
-         "id": "fenetre-14-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 12,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-16-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 16,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 20,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 24,
-          "side": "E"
-         }
+         "offset": 0.5
         }
        ]
       },
@@ -907968,18 +907295,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-17-0"
-       ],
-       "features": [
-        {
-         "id": "pignon-principal",
-         "kind": "gable",
-         "edge": {
-          "x": 20,
-          "y": 6,
-          "side": "E"
-         },
-         "width": 0.85
-        }
        ]
       },
       {
@@ -908082,44 +907397,6 @@
         "zone-17-0",
         "zone-U-z0",
         "zone-j-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-9-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 9,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 12,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 15,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 19,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -908191,35 +907468,6 @@
        "roomZoneIds": [
         "zone-3-0",
         "zone-B-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-27-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 27,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-31-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 31,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-34-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 34,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -908245,17 +907493,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-A-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-6-0-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 6,
-          "y": 0,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -908347,26 +907584,6 @@
        "roomZoneIds": [
         "zone-K-z0",
         "zone-S-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 7,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-11-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 11,
-          "y": 7,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -908428,35 +907645,6 @@
        "roomZoneIds": [
         "zone-R-z0",
         "zone-U-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-23-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 23,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-27-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 27,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 29,
-          "y": 7,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -908614,35 +907802,6 @@
         "zone-E-z0",
         "zone-F-z0",
         "zone-e-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-6-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 6,
-          "y": 29,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-16-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 16,
-          "y": 29,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-22-29-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 29,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -908810,53 +907969,6 @@
         "zone-K-z0",
         "zone-L-z0",
         "zone-P-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-4-9-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 9,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-13-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 13,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-17-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 17,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 20,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-23-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 23,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -908992,35 +908104,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-17-0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-18-11-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 11,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-18-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 15,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-18-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 19,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -909133,26 +908216,6 @@
         "zone-H-z0",
         "zone-I-z0",
         "zone-j-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-25-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 25,
-          "y": 21,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-28-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 28,
-          "y": 21,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -909244,35 +908307,6 @@
        "roomZoneIds": [
         "zone-P-z0",
         "zone-S-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 7,
-          "y": 26,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-10-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 10,
-          "y": 26,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-13-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 13,
-          "y": 26,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -909323,17 +908357,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-r-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 7,
-          "y": 36,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -909445,44 +908468,6 @@
        "roomZoneIds": [
         "zone-3-0",
         "zone-E-z0"
-       ],
-       "features": [
-        {
-         "id": "fenetre-14-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 36,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-20-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 20,
-          "y": 36,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-24-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 24,
-          "y": 36,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-28-36-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 28,
-          "y": 36,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -909518,26 +908503,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-X-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-14-22-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 22,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-14-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 14,
-          "y": 24,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -909653,44 +908618,6 @@
         "zone-c-z1",
         "zone-d-z1",
         "zone-t-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-30-8-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 8,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-13-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 13,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-15-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 15,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-30-19-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 30,
-          "y": 19,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -909738,27 +908665,7 @@
          "side": "N"
         }
        ],
-       "appearance": "auberge-relais-imperiale",
-       "features": [
-        {
-         "id": "fenetre-15-6-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 15,
-          "y": 6,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-18-6-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 18,
-          "y": 6,
-          "side": "N"
-         }
-        }
-       ]
+       "appearance": "auberge-relais-imperiale"
       },
       {
        "id": "facade-nord-z1-2",
@@ -909809,35 +908716,6 @@
        "roomZoneIds": [
         "zone-O-z1",
         "zone-Y-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-6-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 6,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-9-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 9,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-11-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 11,
-          "y": 7,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -909899,44 +908777,6 @@
        "roomZoneIds": [
         "zone-T-z1",
         "zone-t-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-22-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 22,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-24-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 24,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-27-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 27,
-          "y": 7,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-7-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 29,
-          "y": 7,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -910044,53 +908884,6 @@
         "zone-Q-z1",
         "zone-Y-z1",
         "zone-q-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-4-8-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 8,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-12-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 12,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-16-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 16,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-20-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 20,
-          "side": "E"
-         }
-        },
-        {
-         "id": "fenetre-4-24-e",
-         "kind": "window-band",
-         "edge": {
-          "x": 4,
-          "y": 24,
-          "side": "E"
-         }
-        }
        ]
       },
       {
@@ -910150,17 +908943,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-g-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-16-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 16,
-          "y": 21,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -910213,35 +908995,6 @@
         "zone-a-z1",
         "zone-b-z1",
         "zone-c-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-24-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 24,
-          "y": 21,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-26-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 26,
-          "y": 21,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-29-21-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 29,
-          "y": 21,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -910272,26 +909025,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-O-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-20-23-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 20,
-          "y": 23,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-21-23-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 21,
-          "y": 23,
-          "side": "N"
-         }
-        }
        ]
       },
       {
@@ -910352,35 +909085,6 @@
        "appearance": "auberge-relais-imperiale",
        "roomZoneIds": [
         "zone-X-z1"
-       ],
-       "features": [
-        {
-         "id": "fenetre-7-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 7,
-          "y": 26,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-10-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 10,
-          "y": 26,
-          "side": "N"
-         }
-        },
-        {
-         "id": "fenetre-13-26-n",
-         "kind": "window-band",
-         "edge": {
-          "x": 13,
-          "y": 26,
-          "side": "N"
-         }
-        }
        ]
       }
      ],
@@ -913151,9 +911855,9 @@
      "area": {
       "kind": "rect",
       "x": 1,
-      "y": 3,
-      "w": 23,
-      "h": 34
+      "y": 33,
+      "w": 9,
+      "h": 4
      },
      "z": 0,
      "tiles": [
@@ -914801,10 +913505,11 @@
        "x": 22,
        "y": 22
       }
-     ]
+     ],
+     "z": 0
     },
     {
-     "label": "Pièce",
+     "label": "Cour",
      "presentation": "interior",
      "id": "zone-3-0",
      "area": {
@@ -914813,7 +913518,8 @@
       "y": 33,
       "w": 13,
       "h": 3
-     }
+     },
+     "z": 0
     }
    ],
    "restZones": [],
@@ -950184,6 +948890,7 @@
      "id": "altdorf-konigsplatz"
     },
     "motif": "lieu/capitale",
+    "enceinte": "rempart",
     "taille": 4,
     "octroi": {
      "id": "droit-d-entree"
@@ -950599,6 +949306,12 @@
      "id": "la-diligence"
     },
     "km": 10,
+    "points": [
+     {
+      "x": 28.5,
+      "y": 67
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -950696,6 +949409,16 @@
      "id": "croisee-des-chemins"
     },
     "km": 30,
+    "points": [
+     {
+      "x": 33,
+      "y": 63
+     },
+     {
+      "x": 34,
+      "y": 60.5
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -950757,6 +949480,20 @@
      "id": "route-principale"
     },
     "km": 35,
+    "points": [
+     {
+      "x": 38.5,
+      "y": 58
+     },
+     {
+      "x": 40.5,
+      "y": 54
+     },
+     {
+      "x": 42.5,
+      "y": 53
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -950868,6 +949605,32 @@
      "id": "auberge-des-sept-rayons"
     },
     "km": 115,
+    "points": [
+     {
+      "x": 48,
+      "y": 48.5
+     },
+     {
+      "x": 52,
+      "y": 43
+     },
+     {
+      "x": 58,
+      "y": 40.5
+     },
+     {
+      "x": 62,
+      "y": 34
+     },
+     {
+      "x": 67,
+      "y": 31.5
+     },
+     {
+      "x": 69.5,
+      "y": 28
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -950923,6 +949686,10 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "canal-de-weissbruck"
+    },
+    "courantNegligeable": true,
     "billets": {
      "barge-fluviale": {
       "price": {
@@ -950940,6 +949707,9 @@
     },
     "perilDie": 0,
     "provenances": {
+     "courant": {
+      "maison": "le chaland quitte Altdorf en suivant le courant du Reik (EDO 30 l.5), déjà compté dans la vitesse posée"
+     },
      "perilDie": {
       "source": {
        "book": "ennemi-dans-l-ombre",
@@ -951004,6 +949774,7 @@
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "billets": {
      "barge-fluviale": {
       "price": {
@@ -951021,6 +949792,9 @@
     },
     "perilDie": 0,
     "provenances": {
+     "courant": {
+      "maison": "un canal creusé, à écluses (EDO 31 l.5-15)"
+     },
      "perilDie": {
       "source": {
        "book": "ennemi-dans-l-ombre",
@@ -951089,6 +949863,10 @@
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "weissbruck"
+    },
+    "courantNegligeable": true,
     "billets": {
      "barge-fluviale": {
       "price": {
@@ -951106,6 +949884,9 @@
     },
     "perilDie": 0,
     "provenances": {
+     "courant": {
+      "maison": "le chaland remonte la Bögen (EDO 32 l.9), déjà compté dans la vitesse posée"
+     },
      "perilDie": {
       "source": {
        "book": "ennemi-dans-l-ombre",

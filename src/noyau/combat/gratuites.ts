@@ -73,7 +73,8 @@ import { tirerALaVapeur } from '../airVoyageFlow';
 import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
-import { moveReachFor, pullToward } from '../monde/path';
+import { reachable } from '../monde/path';
+import { pullToward } from '../monde/projection';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
@@ -226,7 +227,6 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   const riposte = !fuitSansRiposte(mover, cat);
   if (riposte) {
     campGain(get, foe, 1, 'fuiteAdverse');
-    foe.gainedAdvThisRound = true;
     for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
   }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
@@ -318,7 +318,7 @@ export function rejoindreAuContact(get: Get, set: SetFn, mover: Combatant, targe
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !mover.pos || auContact(scene, mover, target, cat)) return;
   const geom = mountOf(battle, mover) ?? mover;
-  const dest = bestAdjacentReachable(moveReachFor(geom, scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
+  const dest = bestAdjacentReachable(reachable(scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
   if (!dest) return;
   placerLeCouple(battle, scene, mover, dest, cat);
   set({ battle: { ...battle } });
@@ -547,7 +547,7 @@ export function compterLaSurchauffe(c: Combatant, weapon: Weapon, round: number 
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
  *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
- *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266, l.294-296 ; ADE I 41 l.80 */
+ *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266, l.294-296 ; ADE I 41 l.82 */
 export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Weapon, log: EntreeDuJournal[], coup?: { cible: Combatant; res: Pick<AttackResult, 'hit' | 'munition'> }): DepenseDuTir {
   const { catalogue: cat, campaignNarratif, battle } = get();
   const resoudre = objetDuNarratif(campaignNarratif, cat);
@@ -559,7 +559,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   }
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = loadedAmmo(resoudre, tireur, weapon, cat);
-  // ADE I 41 l.80
+  // ADE I 41 l.82
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
   compterLaSurchauffe(tireur, weapon, battle?.round);
@@ -652,7 +652,6 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
   const gain = elan ? campGain(get, chargeur, elan, 'charge') : null;
   if (enGroupe && adv) chargeur.elanDeCharge = true;
   if (adv || duTrait) {
-    chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;

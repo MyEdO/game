@@ -523,8 +523,12 @@ describe('la bataille entre deux joueurs', () => {
     expect(Math.min(...px(bandes[gagnante])), 'les PX de la victoire au vainqueur, ceux de la survie aux deux : CRB 076 l.129, l.137').toBeGreaterThan(Math.max(0, ...px(bandes[vaincue])));
     expect(rendues[vaincue].filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac), 'aux vaincus, ce que nul n’a pu porter').toEqual(restent);
 
-    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens, `ennemis` pour ceux d'en face. */
-    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => (e.sorte === 'fait' && siens.flat().includes(e.fait.cible) ? { ...e, fait: { ...e.fait, camp: siens[rang].includes(e.fait.cible) ? 'groupe' : 'ennemis' } } : e);
+    /** L'entrée vue du siège de rang `rang` : `groupe` pour les siens et ce qu'ils invoquent, `ennemis` pour ceux d'en face. Le rapport dit le camp vu du rang 0. */
+    const vueDe = (rang: number, e: EntreeDuJournal): EntreeDuJournal => {
+      if (e.sorte !== 'fait' || !['groupe', 'ennemis'].includes(e.fait.camp ?? '')) return e;
+      const duRang0 = siens.flat().includes(e.fait.cible) ? siens[0].includes(e.fait.cible) : e.fait.camp === 'groupe';
+      return { ...e, fait: { ...e.fait, camp: duRang0 === (rang === 0) ? 'groupe' : 'ennemis' } };
+    };
     // Chaque siège lit le camp d'une ligne à son point de vue : une ligne de la bataille se reconnaît sans lui.
     const sansCamp = (e: EntreeDuJournal) => dit(e.sorte === 'fait' ? { ...e, fait: { ...e.fait, camp: 'neutre' } } : e);
     const joue = new Set(rapport.journal.map(sansCamp));

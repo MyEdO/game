@@ -54,8 +54,8 @@ export type AttaqueDue = {
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
   harpoonRopeCut?: boolean;
-  /** Tir rapide (talent, LDB 10) : cette attaque est une INTERRUPTION hors de l'ordre (déclarée à
-   *  `pendingRoundStart`, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
+  /** Tir rapide (LDB 11 l.97-103) : cette attaque est une INTERRUPTION hors de l'ordre (jouée avant
+   *  les tours, tireur NON-actif). La résolution du coup applique le tir mais ne fait PAS avancer le
    *  tour ; il épuise le tour NORMAL du tireur (`loseNextAction` + `loseNextMovement`). */
   interrupt?: boolean;
   /** « Retenir ses coups » (AA 45 l.37-39) : déclaré AVANT le jet — maîtriser sans tuer. En
@@ -137,7 +137,7 @@ export interface PendingSiegeAim {
 /** Les zones du Sort `spellId` que son lanceur `casterId` déplace attendent leur case (op `deplacerLaZone`) ; `zoneId` : la seule de
  *  celles qu'il vient de poser qui attend la sienne. LDB 47 l.158 ; LDB 48 l.100 */
 export interface PendingZoneADeplacer { casterId: string; spellId: string; zoneId?: string }
-/** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / 85 l.299) : après une
+/** Balayage en attente (Frappe Mortelle d'un HÉROS plus grand, LDB 14 l.9 / LDB 85 l.362) : après une
  *  touche de mêlée, le joueur enchaîne sur d'autres adversaires adjacents (jusqu'à BCC), par une
  *  attaque de plein droit. `count` = enchaînements déjà résolus ; `hitIds` = cibles déjà frappées ce balayage. */
 export interface PendingCleave {

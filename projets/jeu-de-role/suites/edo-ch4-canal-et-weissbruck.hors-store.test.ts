@@ -42,7 +42,7 @@ describe('d’Altdorf au canal (EDO 29 et EDO 30)', () => {
     repondre('fin');
   };
 
-  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (29 l.11-15 ; 30 l.5-15)', () => {
+  it('la compagnie s’éveille à bord, apprend le meurtre, renonce au procès et part sans payer sa place (EDO 29 l.11-15 ; EDO 30 l.5-15)', () => {
     lever();
     expect([dialogue(), get().dialogue?.nodeId, get().partyPos.y >= 22]).toEqual(['edo-ch4-meurtre', 'n', true]);
     suivre('laquelle', 'nous', 'juge');
@@ -83,7 +83,7 @@ describe('l’écluse de Lethov et la patrouille (EDO 31)', () => {
     expect(dialogue()).toBe('edo-ch4-patrouille');
   };
 
-  it('le soir, le canal se raconte ; la nuit passe à l’auberge, et la patrouille arrive au matin (31 l.5-33)', () => {
+  it('le soir, le canal se raconte ; la nuit passe à l’auberge, et la patrouille arrive au matin (EDO 31 l.5-33)', () => {
     aLEcluse();
     expect([dialogue(), heureDuJour()]).toEqual(['edo-ch4-ecluse', 18]);
     suivre('avancer', 'dieu', 'jeter', 'retour', 'canal', 'retour', 'fin', 'fin');
@@ -108,7 +108,7 @@ describe('l’écluse de Lethov et la patrouille (EDO 31)', () => {
     expect([dialogue(), entite('sergent-glucker')]).toEqual(['edo-ch4-patrouille-passee', undefined]);
   });
 
-  it('trois jours de pluie jusqu’à Weissbruck, une couchette à bord chaque nuit (31 l.9, l.33)', () => {
+  it('trois jours de pluie jusqu’à Weissbruck, une couchette à bord chaque nuit (EDO 31 l.9, l.33)', () => {
     auMatin();
     suivre('attendre', 'saluer', 'partir');
     expect([get().worldMapOpen, objectifs()]).toEqual([true, ['edo-ch4-weissbruck']]);
@@ -116,7 +116,7 @@ describe('l’écluse de Lethov et la patrouille (EDO 31)', () => {
     expect([trajet.heures > 48 && trajet.heures < 72, trajet.nuits, get().scene?.id]).toEqual([true, ['bord', 'bord'], WEISSBRUCK]);
   });
 
-  it('attaquée, la patrouille rompt au sixième Round et le groupe est recherché (31 l.19-21)', () => {
+  it('attaquée, la patrouille rompt au sixième Round et le groupe est recherché (EDO 31 l.19-21)', () => {
     auMatin();
     suivre('attaquer', 'charger');
     jouerLesRounds(9);
@@ -143,7 +143,7 @@ const accoster = (flags: Record<string, true> = {}, de = 1) => {
 const josef = () => { aller(33, 25); parler('josef-a-weissbruck'); };
 
 describe('Weissbruck (EDO 32)', () => {
-  it('l’homme à l’arbalète se reconnaît d’Altdorf, par la mémoire ou par un Test (32 l.11)', () => {
+  it('l’homme à l’arbalète se reconnaît d’Altdorf, par la mémoire ou par un Test (EDO 32 l.11)', () => {
     accoster();
     expect([dialogue(), heureDuJour()]).toEqual(['edo-ch4-reconnu', 20]);
     accoster({}, 100);
@@ -152,7 +152,7 @@ describe('Weissbruck (EDO 32)', () => {
     expect(dialogue()).toBe('edo-ch4-reconnu');
   });
 
-  it('de l’Or noir à la Trompette, qui s’approche entend le plan : 10 PX et trois hommes à leurs postes (32 l.13-43 ; 35 l.9)', () => {
+  it('de l’Or noir à la Trompette, qui s’approche entend le plan : 10 PX et trois hommes à leurs postes (EDO 32 l.13-43)', () => {
     accoster(); repondre('fin');
     expect([objectifs(), entite('adolphus-a-la-porte')]).toEqual([['edo-ch4-homme-trapu'], undefined]);
     aller(21, 8); parler('tavernier-de-l-or-noir'); suivre('salle', 'fin');
@@ -164,7 +164,7 @@ describe('Weissbruck (EDO 32)', () => {
     expect([gagnes(avant), objectifs(), entite('adolphus-a-table'), entite('willie-au-guet')?.pos]).toEqual([[10, 10], ['edo-ch4-nuit'], undefined, { x: 22, y: 22 }]);
   });
 
-  it('vu, l’homme trapu sort par-derrière ; qui le suit le voit préparer ses pots (32 l.41, l.59)', () => {
+  it('vu, l’homme trapu sort par-derrière ; qui le suit le voit préparer ses pots (EDO 32 l.41, l.59)', () => {
     accoster(); repondre('fin');
     aller(8, 13); repondre('approcher', 100);
     expect(dialogue()).toBe('edo-ch4-regard');
@@ -181,7 +181,7 @@ describe('Weissbruck (EDO 32)', () => {
     expect([dialogue(), sort(), get().flags['edo-ch4-attaque-finie']]).toEqual(['edo-ch4-trompette-perdue', 'fugitif', true]);
   });
 
-  it('Gurt parle trop, Willie aussi (32 l.43 ; 36 l.27)', () => {
+  it('Gurt parle trop, Willie aussi (EDO 32 l.43 ; EDO 36 l.27)', () => {
     accoster(); repondre('fin');
     aller(8, 13); suivre('attendre', 'fin');
     aller(27, 12); parler('gurt-a-l-or-noir'); repondre('menacer');
@@ -202,7 +202,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(heureDuJour()).toBe(2);
   };
 
-  it('endormis, ils sortent de la fumée ; l’amarre tranchée, le bateau est au large au sixième Round (32 l.89, l.97)', () => {
+  it('endormis, ils sortent de la fumée ; l’amarre tranchée, le bateau est au large au sixième Round (EDO 32 l.89, l.97)', () => {
     nuit('dormir');
     expect(dialogue()).toBe('edo-ch4-nuit-dormir');
     repondre('sortir');
@@ -217,7 +217,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(entite('homme-de-main-a-weissbruck')?.pos).toEqual({ x: 26, y: 25 });
   });
 
-  it('dénouée, l’amarre laisse le temps d’abattre l’homme trapu : pansé, il parle ; achevé, sa lettre se lit (33 l.5-18 ; 36 l.9)', () => {
+  it('dénouée, l’amarre laisse le temps d’abattre l’homme trapu : pansé, il parle ; achevé, sa lettre se lit (EDO 33 l.5-18 ; EDO 36 l.9)', () => {
     nuit('veiller');
     repondre('couvrir', 100);
     expect(surpris()).toEqual([true, true]);
@@ -238,7 +238,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(get().dialogue?.nodeId).toBe('societe');
   });
 
-  it('attendus de pied ferme, ils ne surprennent personne ; livré à Josef, le chasseur de primes s’en va (34 l.11)', () => {
+  it('attendus de pied ferme, ils ne surprennent personne ; livré à Josef, le chasseur de primes s’en va (EDO 34 l.11)', () => {
     nuit('attendre', true);
     repondre('attaquer');
     expect(surpris()).toEqual([false, false]);
@@ -247,7 +247,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect([sort(), entite('adolphus-a-weissbruck')]).toEqual(['captif', undefined]);
   });
 
-  it('les gaillards lancent leur pot d’huile, puis sortent leur massue (32 l.91)', () => {
+  it('les gaillards lancent leur pot d’huile, puis sortent leur massue (EDO 32 l.91)', () => {
     nuit('attendre', true); repondre('attaquer'); naitreDOffice(banc.getState);
     for (let round = 0; round < 4 && !get().battle!.over; round++) for (const h of GAILLARDS) {
       lancerLeRoundDu(banc);
@@ -256,7 +256,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(GAILLARDS.map((h) => [combattant(h).items?.some((i) => i.trappingId === 'pot-d-huile-enflammee'), combattant(h).weapons[0].trappingId])).toEqual(GAILLARDS.map(() => [false, 'massue']));
   });
 
-  it('qui étouffe se débarrasse de sa toux en y passant son Action (32 l.89)', () => {
+  it('qui étouffe se débarrasse de sa toux en y passant son Action (EDO 32 l.89)', () => {
     nuit('dormir'); repondre('sortir'); naitreDOffice(banc.getState);
     const h = get().party[1].id;
     const extenue = () => combattant(h).conditions.find((c) => c.id === 'extenue')?.value ?? 0;
@@ -275,7 +275,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect([dialogue(), sort(), get().party.every((h) => h.wounds.current > 0)]).toEqual(['edo-ch4-defaite', 'fugitif', true]);
   });
 
-  it('partis le soir même, ils sont rejoints au mouillage (32 l.65-93)', () => {
+  it('partis le soir même, ils sont rejoints au mouillage (EDO 32 l.65-93)', () => {
     accoster(); repondre('fin'); josef(); repondre('partir');
     expect([get().scene?.id, heureDuJour()]).toEqual([MOUILLAGE, 23]);
     aller(18, 11);
@@ -286,7 +286,7 @@ describe('l’attaque du Bérébéli (EDO 32 l.87-105, EDO 33)', () => {
     expect(dialogue()).toBe('edo-ch4-largue');
   });
 
-  it('un gaillard pris dit le nom de Kuftsos ; au matin, le chapitre se clôt et le Bérébéli remonte la Bögen jusqu’au soir (36 l.27 ; 34 l.5-13 ; EDOC, page 49)', () => {
+  it('un gaillard pris dit le nom de Kuftsos ; au matin, le chapitre se clôt et le Bérébéli remonte la Bögen jusqu’au soir (EDO 36 l.27 ; EDO 34 l.5-13 ; EDOC, page 49)', () => {
     accoster({ 'edo-ch3-tatouage-vu': true }); repondre('fin'); josef(); suivre('dormir', 'sortir');
     jouerLesRounds(30, 'trancher');
     get().fenetreFermer('victoire'); draineCascade(banc.getState);

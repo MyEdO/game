@@ -15,7 +15,7 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import type { CellSide } from './monde/scene';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { edgeKey, facadeFeatureViz } from './monde/facades';
+import { VIGNETTES_D_ORNEMENT, edgeKey } from './monde/facades';
 import { cretesDesFacades } from './monde/volume/creneaux';
 import { facadeStructureAppearance } from './monde/volume/structures';
 import { sommetDuPignon } from './monde/volume/toits';
@@ -837,7 +837,7 @@ export function auditFaitages(scene: Scene, cat: Catalogue = catalogueDuProcessu
   for (const body of scene.architecture ?? [])
     for (const section of body.facades)
       for (const feature of section.features ?? []) {
-        if (facadeFeatureViz(section.appearance, feature.kind)?.base !== 'faite') continue;
+        if (VIGNETTES_D_ORNEMENT[feature.kind].base !== 'faite') continue;
         const { x, y, side } = feature.edge;
         const z = feature.edge.z ?? section.z;
         if (sommetDuPignon(scene, { x, y, side, z }, cat)) continue;

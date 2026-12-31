@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** La page du Compendium jouée au clic (MyEdO/game#5004) : une fiche corrigée part au dépôt, un refus se lit et garde la
- *  saisie, et sans dépôt rien ne s'édite. */
+ *  saisie, et sans dépôt rien ne s'édite ; sous la composition d'un projet, son livre s'écrit (MyEdO/game#5218). */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -19,11 +19,11 @@ const projetsServis = (): Depot['paquets'] => listerProjetsLivres().map((fichier
 });
 
 /** La page ouverte sur la doctrine « Embuscade », et les écritures que le dépôt a reçues, auxquelles il répond `refus`. */
-function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paquets'] = []) {
+function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paquets'] = [], composition?: Depot['composition']) {
   const page = document.createElement('main');
   document.body.replaceChildren(page);
   const ecrits: Parameters<Depot['ecrire']>[] = [];
-  const servi: Depot = { manifeste: {}, paquets, chapitre: async () => null, ecrire: async (...e) => { ecrits.push(e); return refus; } };
+  const servi: Depot = { manifeste: {}, paquets, composition, chapitre: async () => null, ecrire: async (...e) => { ecrits.push(e); return refus; } };
   monterLeCompendium(page, depot ? servi : null);
   const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
   const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
@@ -38,7 +38,7 @@ function ouvrir(depot: boolean, refus: string | null = null, paquets: Depot['paq
     clic('[data-id="enregistrer"]');
     await new Promise((r) => setTimeout(r));
   };
-  return { page, $, ecrits, corriger };
+  return { page, $, ecrits, corriger, clic };
 }
 
 describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
@@ -64,5 +64,26 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(ecrits).toEqual([[FICHIER, lu.replace('"label": "Embuscade"', '"label": "Guet-apens"'), hash32(lu)]]);
     expect($('[data-id="enregistrer"]'), 'l’atelier fermé').toBeNull();
     expect($('[data-piece="liste-du-compendium"] [data-id="embuscade"]')?.textContent).toContain('Guet-apens');
+  }, 60_000);
+
+  it('sous la composition d’un projet, l’entrée de son livre se corrige puis se supprime au livre, celle de la base se refuse', async () => {
+    const [doctrine] = JSON.parse(readFileSync(`src/data/${FICHIER}`, 'utf8')) as object[];
+    const sienne = { ...doctrine, id: 'doctrine-du-livre', label: 'Doctrine du livre' };
+    const { $, ecrits, clic } = ouvrir(true, null, [], { livre: { [FICHIER]: [sienne] } });
+    expect($('[data-id="modifier"]')!.outerHTML).toContain('Cette entrée est de la base');
+    clic('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]');
+    clic('[data-id="modifier"]');
+    const saisie = $('[data-id="valeur/label"] input') as HTMLInputElement;
+    saisie.value = 'Relue';
+    saisie.dispatchEvent(new Event('change', { bubbles: true }));
+    clic('[data-id="enregistrer"]');
+    await new Promise((r) => setTimeout(r));
+    expect(ecrits.map(([fichier, texte]) => [fichier, JSON.parse(texte)])).toEqual([['composition.json', { livre: { [FICHIER]: [{ ...sienne, label: 'Relue' }] } }]]);
+    expect($('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]')?.textContent).toContain('Relue');
+    clic('[data-id="modifier"]');
+    clic('[data-id="supprimer"]');
+    await new Promise((r) => setTimeout(r));
+    expect(JSON.parse(ecrits[1]![1])).toEqual({ livre: {} });
+    expect($('[data-piece="liste-du-compendium"] [data-id="doctrine-du-livre"]')).toBeNull();
   }, 60_000);
 });

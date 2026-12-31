@@ -52,6 +52,7 @@ import { jouerLeTourDeCampagne } from '../hote/tour';
 import { choisirSansJoueur } from '../hote/rencontre';
 import { regardDe } from './vueDesBandes';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
+import { refermer } from './stateFields';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
@@ -251,7 +252,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
 
   it('elle passe chez elle sans y perdre la semaine : à un lieu qu’elle tient, puis à son camp ; ni ailleurs, ni une fois le lieu perdu ; le tour la ramène', () => {
     const g = groupe(chaine({ [C]: LIGUE }));
-    const passer = (lieu: IdDeLieu) => { jeuBranche()!.set({ refus: null, lieuOuvert: false }); etat().passerChezSoi(g, lieu); return [lieuDe(g), etat().refus?.raison.motif ?? null]; };
+    const passer = (lieu: IdDeLieu) => { jeuBranche()!.set({ ...refermer('refus'), lieuOuvert: false }); etat().passerChezSoi(g, lieu); return [lieuDe(g), etat().refus?.raison.motif ?? null]; };
     expect(passer(D), 'ni à elle, ni son camp').toEqual([A, 'ordreNonOffert']);
     expect([passer(C), etat().lieuOuvert], 'elle y arrive comme à tout lieu').toEqual([[C, null], true]);
     expect([etat().tourDeCampagne!.numero, bande(g).camp, new Set(offre().map((o) => o.verbe))]).toEqual([1, A, new Set(['tenir'])]);

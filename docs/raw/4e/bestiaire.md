@@ -39,6 +39,7 @@
 - [Gabarits de trolls — TT 10](#gabarits-de-trolls--tt-10)
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 - [Gabarits d'esprits des bois (Salzenmund)](#gabarits-desprits-des-bois-salzenmund)
+- [Pestigors et gardes de manoir (AU3)](#pestigors-et-gardes-de-manoir-au3)
 - [Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)](#où-vivent-les-morts-sans-repos-ldb-lrc-ade-i-eerc-ew-tnp) — `LDB 56 l.24`, `ADE I 28 l.81`, `EW 05 l.31`, `TNP 03 l.9`
 - [Skavens et cultistes de Middenheim et de Karak Skygg (PDTC, LRC)](#skavens-et-cultistes-de-middenheim-et-de-karak-skygg-pdtc-lrc)
 
@@ -56,7 +57,7 @@ Le chapitre 76 sert d'introduction au bestiaire WFRP4. Les créatures présenté
 
 > « La façon la plus simple de le faire est d'utiliser les Traits de créature ; toutes les créatures possèdent un ou plusieurs Traits de créature standard, mais d'autres peuvent être ajoutés si besoin est, et peuvent être mêlés à des Compétences et des Talents, à votre convenance. » — `LDB 76 l.9-11`
 
-Les **Traits Facultatifs** listés à côté de chaque créature représentent certains des Traits les plus courants de l'espèce. On peut cependant appliquer **n'importe quel Trait** à n'importe quelle créature si cela correspond au jeu voulu (`LDB 76 l.16-19`).
+Les **Traits Facultatifs** listés à côté de chaque créature représentent certains des Traits les plus courants de l'espèce. On peut cependant appliquer **n'importe quel Trait** à n'importe quelle créature si cela correspond au jeu voulu (`LDB 76 l.11`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiaireintroduction-au-bestiaire)
 
@@ -64,7 +65,7 @@ Les **Traits Facultatifs** listés à côté de chaque créature représentent c
 
 ## Localisation des créatures non humaines
 
-**Source RAW** : `LDB 76 l.22-45`
+**Source RAW** : `LDB 76 l.15-29`
 
 ### Règle
 
@@ -95,7 +96,7 @@ En principe, déterminer une **Localisation** pour une créature non humaine est
 
 ## Localisations alternatives
 
-**Source RAW** : `LDB 76 l.28-35` (tableaux)
+**Source RAW** : `LDB 76 l.23-29` (tableaux)
 
 ### Règle
 
@@ -117,7 +118,7 @@ En principe, déterminer une **Localisation** pour une créature non humaine est
 | 20–00 | Corps | 10–79 | Pattes |
 | | | 80–00 | Abdomen |
 
-> Verbatim : `LDB 76 l.28-35`.
+> Verbatim : `LDB 76 l.23-29`.
 
 Ces deux tables remplacent la table humanoïde standard pour les morphologies concernées. Toutes les autres créatures — quadrupèdes, oiseaux, créatures à tentacules — utilisent le **tableau humanoïde réétiquetté** (membres antérieurs = bras, membres postérieurs = jambes, ailes = bras).
 
@@ -170,7 +171,7 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 
 ## Structure d'un profil de créature
 
-**Source RAW** : `LDB 76 l.44-46` (Schéma des Profils du Bestiaire), `EDO 79 l.11` (profil d'un PNJ)
+**Source RAW** : `LDB 76 l.39-45` (Schéma des Profils du Bestiaire), `EDO 79 l.11` (profil d'un PNJ)
 
 ### Règle
 
@@ -211,8 +212,8 @@ L'italique signale l'inclusion, il n'en est pas la condition : *Très fort* est 
 **Traits de créature** (LDB 85) : voir [Index des Traits de créature](#index-des-traits-de-créature) et `combat.md` § traits — toutes les définitions sont dans `LDB 85` ; seules les règles *systémiques* (Taille, Blessures, Localisations) sont dupliquées ici.
 
 **Sources RAW** :
-- `LDB 76 l.44-46` — schéma complet des champs d'un profil.
-- `LDB 76 l.46` (`spawn.ts`) — « – » du schéma = caractéristique inexistante → 0.
+- `LDB 76 l.39-45` — schéma complet des champs d'un profil.
+- `LDB 76 l.43` (`spawn.ts`) — « – » du schéma = caractéristique inexistante → 0.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairestructure-d-un-profil-de-creature)
 
@@ -850,6 +851,18 @@ Le Malicieux et le Désespoir portent des Compétences imprimées sous leur Cara
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairegabarits-d-esprits-des-bois-salzenmund)
 
+## Pestigors et gardes de manoir (AU3)
+
+**Source RAW** : `AU3 25 l.205-215`, `AU3 24 l.115-127` (VO)
+
+Les profils sont au catalogue (`src/data/creatures.json` : `pestigor`, `garde-de-manoir-noble`). Un pestigor est un Homme-bête de Nurgle :
+
+> « These are filthy, bloated beasts with matted fur and countless suppurating wounds. » — `AU3 25 l.205`
+
+Les gardes d'un manoir noble tournent par patrouilles de quatre :
+
+> « Each patrol has a guard with a crossbow and silver horn, which they blow to alert the household if necessary. » — `AU3 24 l.115`
+
 ## Où vivent les morts sans repos (LDB, LRC, ADE I, EERC, EW, TNP)
 
 **Source RAW** : `LDB 56 l.24`, `LRC 079 l.58`, `ADE I 28 l.81`, `ADE I 31 l.28-34`, `EERC 115 l.25-27`, `EW 05 l.31`, `TNP 03 l.9`, `TNP 04 l.43`
@@ -921,9 +934,9 @@ Les profils sont au catalogue (`src/data/creatures.json`). Une règle les accomp
 | Topic | Source | État |
 |---|---|---|
 | Introduction bestiaire | `LDB 76 l.4-19` | ✅ verbatim cité |
-| Localisation créatures non humaines | `LDB 76 l.22-45` | ✅ tables verbatim |
+| Localisation créatures non humaines | `LDB 76 l.15-29` | ✅ tables verbatim |
 | Traits Standard | `LDB 76 l.31-35` | ✅ liste verbatim |
-| Structure du profil | `LDB 76 l.44-46` | ✅ |
+| Structure du profil | `LDB 76 l.39-45` | ✅ |
 | Traits Facultatifs | `LDB 76 l.45` + spawn.ts | ✅ |
 | 7 catégories de Taille | `LDB 85 l.343-344` | ✅ table verbatim |
 | Blessures par Taille | `LDB 85 l.391-406` | ✅ table verbatim |

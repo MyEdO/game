@@ -13,7 +13,7 @@ import { META_CHARGE, tableTiree } from './schemas/grammaire/document';
 import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
-import { type Season } from '../engine/travelStages';
+import type { Season } from '../engine/saisons';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
 import type * as obsessions from './schemas/defs/personnages/obsessions';
 import type * as miscast from './schemas/defs/magie/miscast';
@@ -62,9 +62,9 @@ const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'elfe-sylvain': { die: { n: 1, sides: 100 }, ref: 'LDB 05 l.210' },
   gnome: { die: { n: 1, sides: 100 }, ref: 'NADJ 50 l.24, LDB 05 l.210' },
   ogre: { die: { n: 1, sides: 100 }, ref: 'ADE II 08 l.25, LDB 05 l.210' },
-  middenheim: { die: { n: 1, sides: 100 }, ref: 'Middenheim 53 l.13, LDB 05 l.210' },
-  middenland: { die: { n: 1, sides: 100 }, ref: 'Middenheim 53 l.13, LDB 05 l.210' },
-  nordland: { die: { n: 1, sides: 100 }, ref: 'Middenheim 53 l.13, LDB 05 l.210' },
+  middenheim: { die: { n: 1, sides: 100 }, ref: 'MCLB 53 l.13, LDB 05 l.210' },
+  middenland: { die: { n: 1, sides: 100 }, ref: 'MCLB 53 l.13, LDB 05 l.210' },
+  nordland: { die: { n: 1, sides: 100 }, ref: 'MCLB 53 l.13, LDB 05 l.210' },
   norse: { die: { n: 1, sides: 100 }, ref: 'MDG 35 l.11' },
   'variantes-cavalier': { die: { n: 1, sides: 100 }, ref: 'AA 10 l.13-24' },
   'variantes-chevalier': { die: { n: 1, sides: 100 }, ref: 'AA 10 l.13-24' },

@@ -632,19 +632,19 @@ Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un 
 
 ### Preuves
 
-La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 41 l.67-97`).
+La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 41 l.71-101`).
 > « Les Chansons de marins ne sont pas des actes de vénération en tant que tels et aucun pouvoir divin ne se manifeste quand quelqu'un les entonne. Elles sont subtiles et nécessitent la participation de l'équipage du navire […] pour fonctionner. »
 > — `MDG 41 l.73`
 
 | Chanson | Effet RAW |
 |---|---|
-| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 41 l.73`). |
-| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 41 l.77`). |
-| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 41 l.81`). |
-| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 41 l.85`). |
-| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 41 l.89`). |
-| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 41 l.93`). |
-| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 41 l.97`). |
+| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 41 l.77`). |
+| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 41 l.81`). |
+| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 41 l.85`). |
+| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 41 l.89`). |
+| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 41 l.93`). |
+| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 41 l.97`). |
+| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 41 l.101`). |
 
 Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres dieux peuvent inspirer des Chansonniers (le culte elfique de **Mathlann** est une possibilité évidente) (`MDG 41 l.55-65`).
 

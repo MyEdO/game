@@ -1,6 +1,6 @@
 /**
  * LES ORNEMENTS DU BÂTI POSÉS PAR LE VOLUME (#4471) : les décors de façade (`FacadeSection.features`, vignette
- * `facadeFeatureViz`), les souches des foyers à conduit (`PropData.conduit`) et les décors d'identité de bâtiment
+ * `VIGNETTES_D_ORNEMENT`), les souches des foyers à conduit (`PropData.conduit`) et les décors d'identité de bâtiment
  * (`buildingFeatures`) sortent du volume du monde (`posesDesDecors`)
  * avec leur décor, leur ancre, leur cap, leur pied et la nappe de toit qui les porte (`ornementsDuBati`) ; un décor
  * porté par une nappe a ses faces dans cette nappe (`toitsDuMonde`), qui se lève avec lui (`toitsLeves`,
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { heightAt, wallEnds, type FacadeFeature, type Scene } from '../scene';
 import { posesDesDecors, toitsDuMonde, toitsLeves, toutesLesNappes, volumeDuMonde, type PoseDeDecor } from './volume';
 import { fieldHeightAt, formeDeLaNappe, gableEnds, nappeDeCorps, resolveNappes } from './toits';
-import { FACADE_APPEARANCE_IDS, facadeFeatureViz } from '../facades';
+import { FACADE_APPEARANCE_IDS, VIGNETTES_D_ORNEMENT } from '../facades';
 import { buildingFeatures } from '../buildings';
 import { WALL_H_M } from '../iso';
 import { scenePlanDefects } from '../../planDefects';
@@ -19,7 +19,7 @@ import { edgeKey } from '../facades';
 import { ancreDuDecor } from '../footprint';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import {
-  EPI, FACADE, FEATURES, FOYER_DE_LA_CHAPELLE, FOYER_DEHORS, laRue, NAPPE_DE_LA_CHAPELLE,
+  EPI, FEATURES, FOYER_DE_LA_CHAPELLE, FOYER_DEHORS, laRue, NAPPE_DE_LA_CHAPELLE,
 } from './ornements.testkit';
 
 const poseDe = (scene: Scene, cle: string): PoseDeDecor => {
@@ -45,7 +45,7 @@ describe('les ornements de façade', () => {
   it('chacun sort du volume au décor de sa vignette, ancré à l’offset de son arête, tourné vers la rue', () => {
     for (const f of FEATURES) {
       const pose = poseDe(scene, `architecture/chapelle:rue:${f.id}`);
-      expect(pose.prop, f.id).toBe(facadeFeatureViz(FACADE, f.kind)!.prop);
+      expect(pose.prop, f.id).toBe(VIGNETTES_D_ORNEMENT[f.kind].prop);
       expect(pose.ancre, f.id).toEqual(surLArete(f.edge, f.offset!));
       expect(pose.case, f.id).toEqual({ x: f.edge.x, y: f.edge.y, z: 0 });
       expect(pose.cap, f.id).toBe('S');
@@ -53,7 +53,7 @@ describe('les ornements de façade', () => {
   });
 
   it('posé au sol, il se hausse de la surélévation de sa vignette, sans nappe', () => {
-    const viz = facadeFeatureViz(FACADE, enseigne.kind)!;
+    const viz = VIGNETTES_D_ORNEMENT[enseigne.kind];
     expect(viz.base).not.toBe('toit');
     const pose = poseDe(scene, `architecture/chapelle:rue:${enseigne.id}`);
     expect(pose.piedM).toBeCloseTo(heightAt(scene, enseigne.edge.x, enseigne.edge.y, 0) + (viz.liftM ?? 0), 9);
@@ -85,7 +85,7 @@ describe('les ornements de faîte', () => {
       it(`sur une façade ${apparence}, l’épi coiffe le sommet du pignon que borde son arête, offset ${offset ?? 'absent'} ignoré`, () => {
         const faite: FacadeFeature = { ...EPI, ...(offset === undefined ? {} : { offset }) };
         const scene = avecLeFaite(apparence, 1, faite);
-        const viz = facadeFeatureViz(apparence, faite.kind)!;
+        const viz = VIGNETTES_D_ORNEMENT[faite.kind];
         const pose = poseDe(scene, cleDuFaite(1, faite));
         expect(pose.prop).toBe(viz.prop);
         expect(pose.ancre).toEqual({ x: sommet.x, y: sommet.y });

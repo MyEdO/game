@@ -1,6 +1,6 @@
 /** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`), changement de scène (`quitterLaScene`) et entrée
  *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
-import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre } from './monde/registreDesScenes';
+import { auxBatisDuLieu, registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene } from './monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
@@ -30,7 +30,7 @@ import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
 import { sceneApresLeCombat } from './monde/zones';
-import { resetFields } from './stateFields';
+import { resetFields, refermer } from './stateFields';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { lieuDeLaScene } from './worldMap';
 import { refusDesCompagniesDeDepart } from './tourDeCampagne/departs';
@@ -73,11 +73,11 @@ const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c
 
 /** Les instances de scène `instances` une fois la scène `quittee` quittée, sans place de héros : son delta contre sa scène
  *  auteur (`mutationDeLaScene`), retiré quand elle n'en a pas. PUR. #707 */
-export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Jeu['scene'], cat: Catalogue): Jeu['sceneInstances'] {
+export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Jeu['scene'], carte: Jeu['worldMap'], cat: Catalogue): Jeu['sceneInstances'] {
   if (!quittee) return instances;
   const { [quittee.id]: _passee, ...autres } = instances;
   const auteur = sceneAuteurDuRegistre(quittee.id);
-  const mutation = auteur && mutationDeLaScene(sansLesGensDuBord(quittee), auteur, cat);
+  const mutation = auteur && mutationDeLaScene(sansLesGensDuBord(quittee), auxBatisDuLieu(auteur, carte, cat), cat);
   return mutation ? { ...autres, [quittee.id]: mutation } : autres;
 }
 
@@ -86,7 +86,7 @@ export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Je
 function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
   if (get().scene) return;
   for (let c = get().pendingCascade; c; c = get().pendingCascade) {
-    set({ pendingCascade: null });
+    set(refermer('pendingCascade'));
     reprendreLePilote(get, set, { ...c, piloteImmediat: {} });
     resumeSuspendedCascade(get, set);
   }
@@ -180,7 +180,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const poserLesInvocations = emmenerLesInvocations(get, set);
     const quittee = get().scene;
     const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
-    const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
+    const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().worldMap, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
     // courant n'atteint pas).
@@ -304,7 +304,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // (`poserLeDepart`) avant que le groupe ne la rencontre (`accueilDuGroupe`, #7489), puis chaque héros placé pose ses
       // biens (MyEdO/game#5484) et son Entreprise de départ (MyEdO/game#5481).
       if (worldMap !== undefined) {
-        set({ worldMap });
+        set({ worldMap, scene: auxBatisDuLieu(get().scene!, worldMap, cat) });
         get().poserLeDepart(entry.id);
       }
       accueillir();

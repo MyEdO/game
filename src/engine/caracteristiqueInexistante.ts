@@ -4,7 +4,7 @@
  * (`caracteristiqueInexistante`). Seule couture de ce fait. LDB 77 l.107 ;
  * LDB 85 l.142 ; CRB 115 l.70 ; MyEdO/game#5912
  */
-import type { Characteristics, CharKey, Combatant } from './types';
+import { CHAR_KEYS, type Characteristics, type CharKey, type Combatant } from './types';
 import { cleDeProgression, especeDuModele } from './modeleDeProgression';
 import { profilDuPorteur } from './statblock';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -28,3 +28,12 @@ export function sansCaracteristique(c: PorteurDeProfil, char: CharKey, cat: Cata
 export const caracteristiqueInexistante = (c: PorteurDeProfil & { characteristics: Characteristics } & Partial<Pick<Combatant, 'liveTraits'>>, char: CharKey, cat: Catalogue): boolean =>
   c.characteristics[char] === 0 && sansCaracteristique(c, char, cat)
   && !c.liveTraits?.some((t) => typeof t.value === 'number' && entreeDe('traits', t.id, cat)?.bonusDeCaracteristiqueAppris?.[char] !== undefined);
+
+/** `profil` à 0 sur chaque Caractéristique que l'individu n'a pas : celles que le tirage de sa naissance en Personnage laisse
+ *  à 0 (`charsRolled`), sinon celles que son profil d'origine `origine` n'a pas (`sansCaracteristique`) et que ni
+ *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.107 ; EERC 027 l.17 ; ZI 13 l.17-19 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
+export const sansLesInexistantes = <P extends Partial<Record<CharKey, number>>>(profil: P, origine: PorteurDeProfil, { fixees, charsRolled }: { fixees?: Partial<Record<CharKey, number>>; charsRolled?: Characteristics }, cat: Catalogue): P => {
+  const out = { ...profil };
+  for (const k of CHAR_KEYS) if (out[k] && (charsRolled ? !charsRolled[k] : fixees?.[k] === undefined && sansCaracteristique(origine, k, cat))) out[k] = 0;
+  return out;
+};

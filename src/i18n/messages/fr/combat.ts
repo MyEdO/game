@@ -119,15 +119,9 @@ export const combat = {
   'turn.testDAgirOptionMouvement': 'Le Mouvement (perdre l’Action)',
   // #1318 V8c₅ — « Se fatiguer » (règle optionnelle, LDB 16 l.97), `noyau/combat/roundHooks.ts`.
   // ── Phase C : narration de manœuvres de créature (noyau/combatManeuvers). ──
-  'souffle.enjeu.pa': ', PA ignorées',
-  'souffle.enjeu.paDe': ', PA ignorés : {pa}',
-  'souffle.enjeu.puis': ', puis {suites}',
-  'souffle.enjeu.et': ' et ',
-  'souffle.enjeu.etat': 'État {etat}',
-  'souffle.enjeu.parTranche': ' par tranche de {n} Blessures subies (minimum 1)',
-  'souffle.enjeu.difficulte': ' ({difficulte})',
-  'souffle.enjeu.equipement': 'toutes les Armures et Armes portées subissent 1 Dégât',
-  'souffle.enjeu.fumee': 'la zone se remplit de fumée qui bloque les Lignes de vue pendant autant de Rounds que le Bonus d’Endurance du souffleur',
+  'manv.enjeu.sansEffet': 'rien',
+  'manv.enjeu.fumee': ' Dans tous les cas, la zone se remplit de fumée qui bloque les Lignes de vue pendant {rounds} {unite}{suffocation}.',
+  'manv.enjeu.suffocation': ' ; qui s’y trouve {effet}',
   'fx.resists': 'Résiste',
   'fx.dodge': 'Esquive',
   // ── Phase C : narration des actions de combat (noyau/combat/gestes). ──
@@ -242,8 +236,8 @@ export const combat = {
   'if.marcheRegionInconnue': 'Mauvaise récolte : la région du groupe est inconnue. La hausse des prix des aliments ne peut pas être appliquée.',
   'if.noPurseEvent': 'Aucun événement ne ponctionne les bourses du groupe.',
   'if.eventLine': '{name} — Événement : {label}.',
-  'if.inversion.garder': 'Garder {roll}',
-  'if.inversion.inverser': 'Inverser en {roll}',
+  'if.inversion.garder': 'Garder {roll} : {evenement}',
+  'if.inversion.inverser': 'Inverser en {roll} : {evenement}',
   'if.regionalLine': 'Événement régional ({roll}) : {label}.',
   'if.purseLoss': 'La bourse de {name} perd {pct} % ({money}).',
   'if.activitesDeLaPeriode': '{name} : Activités {n} ({event}).',
@@ -394,9 +388,6 @@ export const combat = {
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.108-121, MDG 57 l.45-59).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',
-  'ammo.arc': 'Flèches',
-  'ammo.arbalete': 'Carreaux',
-  'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
   // ── #1318 V8c₅ — CRITIQUE DE STRUCTURE de siège (`engine/structureCritical.ts`, AA 77 l.20-35). La ligne
   // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.

@@ -75,10 +75,10 @@ describe('Navigation & rame (MSRC 27 l.5-11)', () => {
     expect(riverDayKm(48, 25, 1)).toBe(60); // vent arrière +25 %
     expect(riverDayKm(48, -25, 1)).toBe(36); // vent contraire −25 %
     expect(riverDayKm(48, 0, 0.8)).toBeCloseTo(38.4); // Agilité ratée
-    expect(riverDriftKm(48, catVent)).toBe(12);
-    expect(riverDriftKm(100, catVent, 20)).toBe(45); // hors de contrôle, vent arrière +20 % (note 5)
-    expect(riverDriftKm(100, catVent, -25)).toBe(0); // hors de contrôle, vent contraire −25 %
-    expect(riverDriftKm(100, catVent, -40)).toBe(0);
+    expect(riverDriftKm(48, 'aval', catVent)).toBe(12);
+    expect(riverDriftKm(100, 'aval', catVent, 20)).toBe(45); // hors de contrôle, vent arrière +20 % (note 5)
+    expect(riverDriftKm(100, 'aval', catVent, -25)).toBe(0); // hors de contrôle, vent contraire −25 %
+    expect(riverDriftKm(100, 'aval', catVent, -40)).toBe(0);
   });
 
   it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (MSRC 28 l.22 dérive −10, MSRC 28 l.25 hors de contrôle −20)', () => {

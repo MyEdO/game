@@ -139,7 +139,7 @@
     "type": "primitives.manifest",
     "label": "extendedTestStep/EtenduAcheveParUnFait/redigerLEntree",
     "fichier": "src/engine/journal.ts",
-    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/tests.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
+    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/testEtendu.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
     "perimetre": "recharge, Peur, passe de chirurgie et de rééducation, Focalisation, dissipation",
     "verrou": "src/noyau/etendu-au-journal.hors-store.test.ts"
   },
@@ -839,9 +839,9 @@
   {
     "id": "memoParIdentite",
     "type": "primitives.manifest",
-    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps",
+    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps/parId",
     "fichier": "src/lib/memoParIdentite.ts",
-    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
+    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `parId` l'élément d'un id dans une liste indexée une fois, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
@@ -857,9 +857,9 @@
   {
     "id": "catalogue",
     "type": "primitives.manifest",
-    "label": "composer/bibliothequeDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
+    "label": "composer/bibliothequeDe/documentsDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
     "fichier": "src/data/schemas/catalogue/catalogue.ts",
-    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre pour les lectures de publication du Codex ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
+    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre, pour recomposer ; `documentsDe(cat)` les rend livre compris, ceux que lisent le Codex, ses renvois et son atelier ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
     "perimetre": "toute règle qui lit la base en argument, et ses suites ; le pont vers la base vivante est `catalogueDuProcessus()` (`src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/data/schemas/catalogue/catalogue.test.ts ; src/data/catalogueDuProcessus.test.ts ; src/noyau/codex/registre-en-valeur.test.ts"
   },
@@ -1634,8 +1634,8 @@
     "label": "tableauMarkdown/nomEtId",
     "fichier": "scripts/docs/lib/tableauMarkdown.mjs",
     "concept": "table Markdown rendue d'un en-tête et de lignes de cellules (sans échappement ni alignement), et libellé `nom (id)` d'une entrée de catalogue",
-    "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogues de projet (`projets/roguelite/catalogue.ts`, `projets/lustrie/catalogue.ts`)",
-    "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts, projets/lustrie/suites/catalogue.test.ts"
+    "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogue de projet (`projets/roguelite/catalogue.ts`)",
+    "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts"
   },
   {
     "id": "distanceAuSegment",

@@ -103,7 +103,7 @@ import { perdreLesSoins } from '../effets/soins';
 /**
  * SURPRISE NAVALE (couche Mer) traduite en AVANTAGE DE POSITION — PAS de tour gratuit (une coque n'a ni Action ni
  * psychologie ; l'État Surpris LDB 16 ne s'y transpose pas → arbitrage sobre, maison). L'assaillant NON repéré a eu le
- * temps de se PLACER : chaque coque ambusher se rapproche à ~portée MOYENNE du canon (75 m, MDG 57 l.37) de sa
+ * temps de se PLACER : chaque coque ambusher se rapproche à ~portée MOYENNE du canon (75 m, MDG 57 l.40) de sa
  * cible et vire pour amener son bord le plus armé EN BATTERIE. Repérés (Perception réussie, `noSurprise`) → non appelée :
  * placement authoré (~150 m, aucun avantage). Mute pos + facing.
  */
@@ -114,7 +114,7 @@ function applyNavalSurprisePosition(get: Get, set: Set, surpris: CampDeLaRencont
   const victims = battle.combatants.filter((c) => estNavire(c, cat) && bandeDe(c) === surpris && c.pos);
   if (!ambushers.length || !victims.length) return;
   const mpt = sceneMetresPerTile(scene);
-  const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 57 l.37)
+  const gap = Math.max(1, Math.round(75 / mpt)); // ~portée moyenne du canon (MDG 57 l.40)
   const facing = { ...get().facing };
   for (const amb of ambushers) {
     const victim = victims.reduce((a, b) => (distanceAuSol(scene, corpsDe(amb)!, corpsDe(b)!, cat) < distanceAuSol(scene, corpsDe(amb)!, corpsDe(a)!, cat) ? b : a));
@@ -516,7 +516,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Enrolem
   }
   for (const c of entrants) {
     const bord = vehiculeDeBord(combatants, c, cat);
-    if (bord?.pos) c.pos = { ...bord.pos };
+    if (bord?.pos) placeCombatant(c, scene, bord.pos, cat, { combatants });
   }
   // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
   for (const v of entrants.filter(isVehicle)) {
@@ -524,7 +524,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Enrolem
     poserLAltitude(combatants, v, duVol ?? v.altitude ?? 0);
   }
   // `placeCombatant` stampe `pos.h`, le relief que lisent la distance verticale et le tir en contrebas.
-  for (const c of entrants) if (c.pos) placeCombatant(c, scene, c.pos, cat);
+  for (const c of entrants) if (c.pos) placeCombatant(c, scene, c.pos, cat, { combatants });
   const station = { idNeuf: get().forgerUnId, catalogue: cat };
   for (const c of entrants) sortie.push(...accorderLaStation(combatants, c, station));
 }

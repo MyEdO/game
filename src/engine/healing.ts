@@ -548,7 +548,7 @@ function ouvrirLeSoin(target: Combatant, bandages: boolean, success: boolean, ca
   target.soinRencontreUtilise = true;
   const log: Applique = [];
   if (bandages || success) log.push(...panserLaPlaie(target));
-  // CRB 042 l.57 et 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
+  // CRB 042 l.57 et CRB 100 l.44. Le Bandage s’ajoute aux seuls PB effectifs, avant le contrôle du réveil.
   if (bandages && regimeDesBlessures(cat).regime === 'crb') {
     for (const etat of actesDeSoin(cat)) {
       if (!estActeDuCorps(etat) && retraitParSoins(etat, cat)?.bandage && pionsRetirables(target, etat, false, cat) > 0) log.push(...retirerLEtat(target, etat, 1, cat));

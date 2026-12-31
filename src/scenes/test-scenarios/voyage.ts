@@ -250,7 +250,7 @@ const construireCarte = (): CarteEcrite => ({
   routes: [
     {
       id: 'r-piste',
-      a: { id: 'p-village' }, b: { id: 'p-hameau' },
+      a: { id: 'p-village' }, b: { id: 'p-hameau' }, points: [{ x: 37, y: 55 }, { x: 47, y: 43 }, { x: 60, y: 39 }],
       km: 24, // 1 jour plein à M4 (6 h/jour RAW) — nuit de camp garantie au-delà
       modes: ['pied'],
       perils: [{
@@ -264,7 +264,7 @@ const construireCarte = (): CarteEcrite => ({
     },
     {
       id: 'r-grandroute',
-      a: { id: 'p-village' }, b: { id: 'p-bourg' },
+      a: { id: 'p-village' }, b: { id: 'p-bourg' }, points: [{ x: 38, y: 69 }, { x: 54, y: 72 }],
       km: 30,
       modes: ['pied', 'diligence'],
       perilDie: 0,
@@ -275,7 +275,7 @@ const construireCarte = (): CarteEcrite => ({
       // LONG voyage (96 km à M4 = 4 jours / 3 nuits à pied) : récupération nocturne, rations qui fondent,
       // faim de Greta, postes d'Étapes répétés — relais d'auberges en chemin (ou belle étoile, au choix).
       id: 'r-longue',
-      a: { id: 'p-hameau' }, b: { id: 'altdorf' },
+      a: { id: 'p-hameau' }, b: { id: 'altdorf' }, points: [{ x: 79, y: 30 }, { x: 84, y: 23 }],
       km: 96,
       modes: ['pied', 'diligence'],
       inns: true,

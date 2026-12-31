@@ -1,0 +1,4 @@
+import { appendFileSync } from 'node:fs'
+
+const { ACTIONS_RESULTS_URL, ACTIONS_RUNTIME_TOKEN, GITHUB_ENV } = process.env
+appendFileSync(GITHUB_ENV, `WFRP_FILE_SERVICE=${ACTIONS_RESULTS_URL}\nWFRP_FILE_JETON=${ACTIONS_RUNTIME_TOKEN}\n`)

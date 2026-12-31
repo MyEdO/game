@@ -238,7 +238,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
     expect(composants(c).map((it) => it.sortLie)).toEqual(Array.from({ length: 10 }, (_, i) => sorts[i % sorts.length]));
   });
 
-  it('Middenheim 31 l.139 : Kanker Flett apparaît avec ses composants et son équipement de fiche', () => {
+  it('MCLB 31 l.140 : Kanker Flett apparaît avec ses composants et son équipement de fiche', () => {
     const decor = testScene();
     const scene = avecRencontres({ ...decor, entities: decor.entities.filter((e) => e.kind === 'heroStart') }, [{
       id: 'kanker', enemies: [{ creature: { id: 'kanker-flett' }, pos: { x: 16, y: 11 } }],

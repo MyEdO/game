@@ -17,7 +17,7 @@ import { applyEffects, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } f
 import { checkTriggers } from './effets/declencheurs';
 import { MAIN_RENDUE } from './effets/marche';
 import { ouvrirChute } from './effets/ops';
-import { previsualiserLeTest } from './effets/branches';
+import { detailDeBranche, previsualiserLeTest } from './effets/branches';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
@@ -102,6 +102,16 @@ it('la probabilité de l’aperçu lit les bandes du Test de la partie', () => {
     const apercu = previsualiserLeTest(banc.getState(), ['h'], { test: { characteristic: 'force', difficulty: 'intermediaire' } });
     return [apercu?.ligne.target, apercu?.chances];
   })).toEqual([[2, 0.05], [2, 0.02], [2, 0.05]]);
+});
+
+it('le détail d’une branche ne dit que ce que les règles de la table laissent possible', () => {
+  const siLaRegle = { kind: 'regle', rule: { id: 'test-bandes-auto' }, value: 'normal' } satisfies ConditionCondCtx;
+  const effet = (id: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id }, value: 1 }] } });
+  const flow: Flow = { kind: 'si', condition: siLaRegle, alors: effet('a-terre'), sinon: { kind: 'si', condition: { kind: 'all', of: [siLaRegle, classe] }, alors: effet('a-terre') } };
+  const seul = (id: string) => detailDeBranche(effet(id), a).detail;
+  expect(seul('a-terre')).toBeTruthy();
+  expect([a, b].map((cat) => detailDeBranche(flow, cat).detail)).toEqual([seul('a-terre'), undefined]);
+  expect(detailDeBranche({ kind: 'si', condition: { kind: 'all', of: [siLaRegle, classe] }, alors: effet('a-terre') }, a).detail).not.toBe(seul('a-terre'));
 });
 
 it('le si du Flow lit la classe et la vidange du contexte vivant avant de trancher', () => {

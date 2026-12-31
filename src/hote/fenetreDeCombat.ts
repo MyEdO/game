@@ -34,7 +34,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { listeEt, t } from '../i18n';
-import { faitsDuJet } from './ecran/fenetreDeJet';
+import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
 import { type ZonesDeLEcran } from './ecran/zones';
@@ -80,9 +80,8 @@ const consequences = (etat: Partie, p: Projection): Puce[] =>
  *  opposé quand le jet de la rangée, seul, dirait le contraire, en `defense` le sort du coup. */
 function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean, defense = false): Element[] {
   if (!j?.oppose) return [];
-  const { gagnante, drNet } = j.oppose;
-  const ecart = Math.abs(drNet);
-  const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
+  const { gagnante } = j.oppose;
+  const net = drNetVuDe('drNet', j.oppose, rang);
   if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
   const gagne = gagnante === rang;
   return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(`ecran.oppose.${gagne ? 'gagne' : 'perd'}${defense ? '.defense' : ''}`)), gagne ? 'reussite' : 'echec')])];
@@ -260,7 +259,7 @@ function jets(etat: Partie, p: Projection, corps: readonly Element[], titre: str
     ...(marche ? marchandage(marche, corps, tombe) : []),
     ...cumuls(etat, lues),
     ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
-    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
+    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || (genre === 'reussite' ? t('ecran.jet.reussite') : genre === 'echec' || genre === 'echecCritique' ? t('ecran.jet.echec') : ''), effet)))] : []),
     ...corps.filter((e) => e.type === 'entite' && sous('enjeu')(e)),
     ...consequences(etat, p),
     ...opposition(p.jets[0], duel ? (premier === fige ? 0 : 1) : p.jets[0]?.lignes.findIndex((l) => l.qui === premier.combattant) ?? 0, premier.ton === 'reussite'),

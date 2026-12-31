@@ -24,7 +24,7 @@ export function suivreLaNuit(matiere: MeshStandardMaterial, { night }: Pick<Atmo
     s.uniforms.night = night;
     s.fragmentShader = `uniform float night;\n${ALLUMAGE}\n${s.fragmentShader}`
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float brule=${abritee ? '1.' : 'allumage(night)'},rasant=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.);
+        float brule=${abritee ? '1.' : 'allumage(night)'},rasant=pow(max(0.,1.-abs(dot(normalize(vNormal),normalize(vViewPosition)))),2.);
         diffuseColor.a=min(.9,diffuseColor.a+.4*rasant+.05*brule);
         totalEmissiveRadiance*=brule*(.05+.16*rasant);`);
   };

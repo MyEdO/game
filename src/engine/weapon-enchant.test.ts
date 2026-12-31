@@ -224,7 +224,7 @@ it('un Talent qui altère les armes chiffre la sévérité de ses Critiques sur 
   const cat = catalogueDeTest({
     'trappings.json': [MAINS_NUES_DE_TEST],
     'talents.json': [{
-      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1, test: null,
+      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1,
       source: { book: 'livre-de-base', page: 144 },
       passive: [{ op: 'augmentWeapon', severiteDesCritiques: { bonusOf: 'sociabilite' } }],
     }],

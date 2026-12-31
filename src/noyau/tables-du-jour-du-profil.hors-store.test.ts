@@ -8,6 +8,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { rencontresDuJour, tableDuJourDuProfil } from './rencontresDeVoyage';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
@@ -63,7 +64,7 @@ function poser(r: MapRoute, mode: TravelPlan['mode'] = 'pied', cadence = false):
   banc.setState({ party: [combattantDeTest({ id: 'h', label: 'h', camp: 'groupe' })], worldMap, travelPlan: { mode } as TravelPlan });
   return r;
 }
-const tablesTirees = (r: MapRoute) => rencontresDuJour(get, 'groupe', r, 'jour').map((e) => e.table?.tableId);
+const tablesTirees = (r: MapRoute) => rencontresDuJour(get, 'groupe', 0, r, 'jour').map((e) => e.table?.tableId);
 
 describe('la table du jour est celle du lieu', () => {
   it.each([
@@ -99,11 +100,28 @@ describe('la table que nomme la route (MapRoute.rencontres ; MSRC 37 l.5)', () =
     ['celle du profil', route({ ...nommee, voie: { id: 'fluvial' } }), false],
     ['le dé de l’Étape', route(nommee), true],
   ])('tient lieu de %s, au dé du jour', (_quoi, r, cadence) => {
-    const [de, ...reste] = rencontresDuJour(get, 'groupe', poser(r, 'pied', cadence), 'jour');
+    const [de, ...reste] = rencontresDuJour(get, 'groupe', 0, poser(r, 'pied', cadence), 'jour');
     expect(reste).toEqual([]);
     expect(de.meta?.tablesDuJour).toEqual([PARTOUT]);
   });
   it('dé éteint, rien ne se tire', () => {
     expect(tablesTirees(poser(route({ ...nommee, perilDie: 0 })))).toEqual([]);
+  });
+});
+
+describe('la ville dont sort une compagnie en route au tour (CRB 076 l.183)', () => {
+  it.each([
+    ['le premier jour, d’une ville', 0, 3, ['vie-urbaine', 'rencontres-de-route']],
+    ['le deuxième jour, d’une ville', 1, 3, ['rencontres-de-route']],
+    ['le premier jour, d’un village', 0, 2, ['rencontres-de-route']],
+  ])('%s', (_cas, jour, taille, tables) => {
+    const r = poser(route({ region: undefined })), { worldMap, party, compagnieDuGroupe: compagnie } = get();
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [], '5e'));
+    banc.setState({
+      party: party.map((h) => ({ ...h, progression: '5e' as const })),
+      worldMap: { ...worldMap!, places: worldMap!.places.map((p) => ({ ...p, taille })) },
+      tourDeCampagne: { trajets: { [compagnie]: { route: r.id, mode: 'pied', depuis: { lieu: r.a.id }, vers: { lieu: r.b.id } } } } as never,
+    });
+    expect(rencontresDuJour(get, { compagnie }, jour, r, 'jour').map((e) => e.meta?.tablesDuJour)).toEqual(tables.map((t) => [t]));
   });
 });

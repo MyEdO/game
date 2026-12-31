@@ -1,10 +1,11 @@
 import type { Combatant, ItemInstance, Weapon, WeaponDamageSpec, QualityInstance, ShipPoste, AuthoredShipPoste } from '../types';
-import { bonus, bonusDeForce, effectiveChar } from '../characteristics';
+import { bonusDe, bonusDeForce } from '../characteristics';
 import { effectiveWeaponRange } from '../weaponDamage';
 import { groupeAPoudre, groupeLance } from '../weaponGroup';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../../data/schemas/catalogue/marqueurs';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { t } from '../../i18n';
@@ -25,16 +26,16 @@ import { objetAuProfilEffectif } from './profilEffectif';
 /** Famille générique de munitions. LDB 14 l.140 ; LDB 62 l.74-76, l.99, l.101, l.106-129. */
 export function ammoFamily(subType: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
   const s = subType ?? ''; // `subType` = id de Groupe
-  if (groupeLance(s, cat) || s === 'entraves') return '';
+  if (groupeLance(s, cat) || porteLeMarqueur('weaponGroup', 'sansMunition', s, cat)) return '';
   if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
   // AA 78 l.17 ; MDG 57 l.45-59
-  if (groupeDeSiege(s, cat) || s === 'munition-de-siege') return 'artillerie';
+  if (groupeDeSiege(s, cat) || porteLeMarqueur('weaponGroup', 'munitionDeSiege', s, cat)) return 'artillerie';
   return s;
 }
 
 /** Libellé JOUEUR de la munition attendue par une arme à distance (hint d'achat/chargement quand le
  *  carquois du tireur ET le coffre du poste sont vides) : la munition REPRÉSENTATIVE de l'ARME
- *  (`defaultAmmo`, résolu par id) si connue, sinon celle de la famille générique (`ammoFamily`) —
+ *  (`defaultAmmo`, résolu par id) si connue, sinon celle de son Groupe (`GroupeDArme.nomDesMunitions`), sinon celle de la famille générique (`ammoFamily`) —
  *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 57 l.45-59), d'où le
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
 export function ammoFamilyLabel(
@@ -47,13 +48,12 @@ export function ammoFamilyLabel(
     const label = resolveTrapping(defaultAmmo)?.label;
     if (label) return dataLabel(label);
   }
+  const groupe = entreeDe('weaponGroups', subType, cat);
+  if (groupe?.kind === 'weapon' && groupe.nomDesMunitions) return dataLabel(groupe.nomDesMunitions);
   let cle: MsgKey;
   switch (ammoFamily(subType, cat)) {
     case 'artillerie': cle = 'ammo.artillerie'; break;
     case 'poudre-ingenierie': cle = 'ammo.poudreIngenierie'; break;
-    case 'arc': cle = 'ammo.arc'; break;
-    case 'arbalete': cle = 'ammo.arbalete'; break;
-    case 'fronde': cle = 'ammo.fronde'; break;
     default: cle = 'ammo.generic';
   }
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé de la famille de munition.
@@ -198,7 +198,7 @@ const profilSousLaMunition = (w: Weapon, munition: Pick<ItemInstance, 'qualities
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
+  if (w.porteeDuBonus) return bonusDe(c, w.porteeDuBonus, undefined, cat);
   const munition = munitionDuCoup(resolveTrapping, c, w, cat);
   return effectiveWeaponRange(munition ? profilSousLaMunition(w, munition) : w, munition?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
@@ -327,7 +327,7 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration`, 1 au moins (`majoration` si l'arme ne
  *  l'a pas, rien d'une négative : VDM 21 l.95) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. Les retraits de la munition (`removedQualities`) s'ajoutent à ceux de
- *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.121, l.333 ; AA 62 l.64-65 ; ADE I 41 l.80,
+ *  l'arme ; un Atout payant ne vaut que choisi (`atoutChoisi`). LDB 62 l.121, l.333 ; AA 62 l.64-65 ; ADE I 41 l.82,
  *  ADE I 41 l.99 ; DPG 25 l.64 */
 export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus(), atoutChoisi: string | undefined = undefined): Weapon {
   const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);

@@ -26,7 +26,7 @@ describe('un État échu ou soigné se dit par son fait', () => {
     ]);
   });
 
-  it('le soin d’Hémorragie réussi au DR 2 retire trois pions, dits par leur fait (LDB 09 l.260)', () => {
+  it('le soin d’Hémorragie réussi au DR 2 retire trois pions, dits par leur fait (LDB 09 l.261)', () => {
     const c = blesseDeTest(5, { conditions: [{ id: 'hemorragique', value: 3 }] });
     expect(resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false, roll: 20 }, cat, 3, auxDes(aucunDe, cat), 0))
       .toEqual([entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'hemorragique', valeur: -3 }), extenue(c, 'hemorragique')]);

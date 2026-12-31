@@ -25,7 +25,8 @@ const SOLDE = (OFFRE.flow.kind === 'sequence' ? OFFRE.flow.etapes : []).flatMap(
 
 describe('les ports du sud', () => {
   it('Torgeir les fait connaître, son knarr y mène en cinq jours, et la ville s’ouvre au péage payé, pour huit jours', () => avec(partie.prets[0].id, (j, s) => {
-    const { parler, clore } = conteur(j, s, 'envie_riche');
+    const { flow, parler, clore } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }] } as never);
     const connus = () => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
     const sabineVend = () => { parler(QUAI, 'sabine'); return enScene(s())!.conversation!.reponses.length > 1; };
     expect(connus()).not.toContain('port-reaver');
@@ -55,7 +56,7 @@ describe('les ports du sud', () => {
     for (let semaine = 0; semaine < 2; semaine++) drainerCeQuiArrete(j.o, () => partie.jouerLeTour(j.o));
     j.o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] } as never);
     expect(sabineVend(), 'deux semaines plus tard').toBe(false);
-  }), 90_000);
+  }, 3), 90_000);
 
   it('Torgeir vend un knarr : deux aventuriers le chargent au quai de la Playa, y prennent les lances d’Aldegonde, livrent et vendent à Port Reaver, sans passage à payer (MyEdO/game#8024)', () => {
     let x = verserAuGroupe(rechargerAvec(leGroupeALaTour(2), (data) => avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: 'playa' as never } }))), 200);

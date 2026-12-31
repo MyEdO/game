@@ -101,6 +101,35 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     }
   });
 
+  /** Le Chasseur, sa seule fronde en main et dans ses sets, face à un adversaire à `cases` cases. */
+  function aLaSeuleFronde(cases: number) {
+    const id = setup();
+    const b = banc.getState().battle!;
+    const ael = b.combatants.find((c) => c.id === id)!;
+    ael.loadouts = ael.loadouts!.filter((lo) => ael.items!.find((i) => i.uid === lo.main)?.kind === 'distance');
+    ael.activeLoadoutId = ael.loadouts[0].id;
+    recomputeLoadout(ael, CAT);
+    expect(weaponsOf(id), 'chemin : la fronde seule en main').toEqual(['distance']);
+    const [foe, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis' && !c.dead);
+    autres.forEach((c) => { c.dead = true; });
+    foe.pos = { x: ael.pos!.x + cases, y: ael.pos!.y };
+    return { id, ael, foe };
+  }
+  const enMainDe = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.weapons;
+
+  // NADJ 21 l.131 ; LDB 14 l.41, l.153
+  it.each<[string, (de: ReturnType<typeof aLaSeuleFronde>) => void, number, boolean]>([
+    ['sous des armes à distance bannies', () => banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } }), 4, true],
+    ['Engagé', ({ ael, foe }) => { ael.engagedWith = [foe.id]; foe.engagedWith = [ael.id]; }, 1, true],
+    ['libre de tirer', () => {}, 4, false],
+  ])('sans arme de mêlée, %s : à mains nues quand son arme ne peut plus tirer, sinon son arme (#547)', (_, poser, cases, nues) => {
+    const de = aLaSeuleFronde(cases);
+    poser(de);
+    runEnemyAI(banc.getState, banc.setState, de.id);
+    expect(enMainDe(de.id).some(isUnarmed)).toBe(nues);
+    expect(weaponsOf(de.id).includes('distance')).toBe(!nues);
+  });
+
   it('set de tir à deux mains, main qui interdit les deux mains, hors contact → ne lève pas et garde la mêlée', () => {
     const id = setup();
     const ael = banc.getState().battle!.combatants.find((c) => c.id === id)!;

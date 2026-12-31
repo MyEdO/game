@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey, pushAway, pullToward } from './path';
+import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey } from './path';
+import { pushAway, pullToward } from './projection';
 import { catalogueDuBanc } from '../banc.testkit';
 import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 import { buildScene } from '../mapSpec';

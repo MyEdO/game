@@ -1146,7 +1146,7 @@ describe('régime d’une réf à spécialisation — un porteur qui DÉSIGNE re
 
   it('une entrée spécialisable nue : une Condition l’interroge, un porteur d’EMPLACEMENT l’exige spécialisée, sauf celle qui se tient sans (LDB 09 l.36-40, l.250)', () => {
     const source = { book: LIVRE_EXTRAIT.id, page: 118 };
-    const talent = (id: string, champs: object = {}) => ({ id, type: 'talents', label: id, max: 1, test: null, specs: [{ id: 'une-spe', label: 'Une spé' }], source, ...champs });
+    const talent = (id: string, champs: object = {}) => ({ id, type: 'talents', label: id, max: 1, specs: [{ id: 'une-spe', label: 'Une spé' }], source, ...champs });
     const cat = catalogueAvec({ 'books.json': [LIVRE_EXTRAIT] as never, 'talents.json': [talent('groupe'), talent('admis-nu', { sansSpecialisation: true })] as never });
     const admet = (regime: 'question' | 'specOuChoixFacultatifs', valeur: object) => parserSousCatalogue(refOuSpec('talent', undefined, regime), valeur, cat).success;
     for (const regime of ['question', 'specOuChoixFacultatifs'] as const)

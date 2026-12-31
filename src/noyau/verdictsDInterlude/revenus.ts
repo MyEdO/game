@@ -23,6 +23,7 @@ import type { StatutDesGains } from '../../engine/social';
 import { fromBrass, toBrass, desReunis, gainDeStatut } from '../../engine/money';
 import { partDuGain } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
+import { prendLesRevenus } from '../../engine/effetsDActivite';
 import { activitesDeLOuvrage, materiauxDeLOuvrage } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { conditionCtxDe, refusDeBourse } from '../bourseFlow';
@@ -66,7 +67,7 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
   const h = herosDe(s, heroId);
   const obliges = h ? modificateursDuGenre(s, heroId, 'revenusObliges').filter((m) => viseLaClasse(m, h, catalogueDu(s))) : [];
   if (!st || !h || isOutOfAction(h, catalogueDu(s)) || !obliges.length) return undefined;
-  const def = activiteDeLEdition(h, 'income', catalogueDu(s));
+  const def = activiteDeLEdition(h, 'revenus', catalogueDu(s));
   if (refusDAccesDuPreneur(s, def, h)) return undefined;
   const parSource = obliges.some((m) => m.parLEntreprise);
   const toutes = obliges.some((m) => m.toutes);
@@ -192,16 +193,16 @@ export function blocageDeRevenus(s: EtatDInterlude, heroId: string, activiteId?:
 /** La voie choisie des Revenus : une Source de l'Entreprise, ou une identité d'emprunt. ADE3 06 l.40 ; CRB 021 l.576 */
 export type VoieDesRevenus = Pick<CiblesChoisies, 'sourceId' | 'identite'>;
 
-/** Refus d'entreprendre les Revenus, ou l'Activité à `income` `def`, par la voie choisie : celui de toute Activité, le blocage de l'Événement,
- *  puis, sans Tests propres à `def`, la Source de revenu choisie `sourceId` (`refusDeLaSource`) ou, sans elle, une
+/** Refus d'entreprendre les Revenus, ou l'Activité `def` qui les compte, par la voie choisie : celui de toute Activité, le blocage de l'Événement,
+ *  puis, de l'Activité des Revenus (`prendLesRevenus`), la Source de revenu choisie `sourceId` (`refusDeLaSource`) ou, sans elle, une
  *  possession requise manquante (`possessionRequiseManquante`), ou aucune
  *  compétence de gain, Source ouverte (`sourcesOuvertes`) ni identité d'emprunt (`identitesDuTalent`). Leur coût est celui de `def` (`coutDeLActivite`, l'offre
  *  comprise), une Activité sans elle. Verdict UNIQUE du geste, de l'entrée et du volet. LDB 22, LDB 23 l.5 ;
  *  Lustria 88 l.49-51 ; ADE3 06 l.40 ; ADE3 09 l.47, l.119 ; DPG 20 l.25 */
-export function refusDeRevenus(s: EtatDInterlude, heroId: string, def?: Pick<ActivityDef, 'id' | 'test' | 'endeavours' | 'consultationLibre' | 'temps'>, { sourceId, identite }: VoieDesRevenus = {}): RaisonDuRefus | null {
+export function refusDeRevenus(s: EtatDInterlude, heroId: string, def?: Pick<ActivityDef, 'id' | 'flow' | 'consultationLibre' | 'temps'>, { sourceId, identite }: VoieDesRevenus = {}): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const refus = refusDeLaGeole(s, heroId) ?? refusDActivite(s, heroId, def?.id, def ? coutDeLActivite(s, heroId, def, { sourceId }) : 1, true) ?? blocageDeRevenus(s, heroId, def?.id, identite);
-  if (refus || !h || def?.test) return refus;
+  if (refus || !h || (def && !prendLesRevenus(def))) return refus;
   if (sourceId !== undefined) return refusDeLaSource(s, h, sourceId);
   const requises = possessionRequiseManquante(h, catalogueDu(s));
   if (requises) return { motif: 'possessionRequiseManquante', qui: nomDe(h), objets: requises.map((id) => ({ id })) };
@@ -225,7 +226,7 @@ function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource):
   if (sourcesEnRepos(s, garanti(entrepriseDuHeros(s, h.id), h.id, 'Entreprise du héros')).includes(sourceId)) return { motif: 'sourceEnRepos', source: dataLabel(source.label) };
   if (!sourcesOuvertes(s, h.id, sourcesDesAutres(s, h.id)).some((x) => x.id === sourceId)) return { motif: 'sourceSansPiece', source: dataLabel(source.label) };
 
-  return activiteDuVerbe(h, 'income', catalogueDu(s)) && voiesDeLaSource(h, source, catalogueDu(s)).length ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
+  return activiteDuVerbe(h, prendLesRevenus, catalogueDu(s)) && voiesDeLaSource(h, source, catalogueDu(s)).length ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
 }
 
 /** Refus d'engager ou de poursuivre (`chantier`) l'ouvrage à DR fixe `o` de `def` : le Métier qu'exige son outillage

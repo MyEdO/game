@@ -1,4 +1,4 @@
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -33,7 +33,7 @@ import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { spawnEnemy } from '../monde/spawn';
 import type { FlowTest, ConditionCtx, Condition } from '../../engine/flowCore';
-import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
+import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
 import { blessuresAttendues } from '../monde/aiSpellValue';
 import { rollStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, dieStep, jouerLaSequence, composerLeJet } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -121,10 +121,23 @@ export function ouvrirLeTestDuFlow(
   return true;
 }
 
+/** Ce qui reste à juger de la Condition `c` une fois lues les règles optionnelles de la table : `true` ou `false` si elles la tranchent. */
+function selonLesRegles(c: Condition, cat: Catalogue): Condition | boolean {
+  if (c.kind === 'regle') return regleActive(c.rule.id, cat) === c.value;
+  if (c.kind !== 'all') return c;
+  const reste = c.of.map((x) => selonLesRegles(x, cat)).filter((x) => x !== true);
+  return !reste.includes(false) && (reste.length === 0 || { ...c, of: reste as Condition[] });
+}
+
 /** Ce que fait une branche de choix, en prose joueur : la conséquence chiffrée (valeurs liées déjà tirées) se
- *  lit avant de trancher. MDG 79 l.165 */
+ *  lit avant de trancher, sous les règles de la table (`selonLesRegles`). MDG 79 l.165 */
 export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
-  const detail = f ? humanizeFlowSentence(f, [], cat) : '';
+  const jouee = f && reecrireFlow(f, (n): Flow => {
+    if (n.kind !== 'si') return n;
+    const condition = selonLesRegles(n.condition, cat);
+    return condition === true ? n.alors : condition === false ? n.sinon ?? EMPTY_FLOW : { ...n, condition };
+  });
+  const detail = jouee ? humanizeFlowSentence(jouee, [], cat).replace(/\*/g, '') : '';
   return detail ? { detail } : {};
 };
 

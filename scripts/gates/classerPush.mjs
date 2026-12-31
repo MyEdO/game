@@ -78,8 +78,8 @@ export const CI_SEULEMENT_DE_GATE = {
     gates: ['personnage-3d:tests', 'atelier-des-villes:construire'],
   },
   [COMMANDE_NAVIGATEUR_EPINGLE]: {
-    raison: 'navigateur épinglé de `malepierre:recette` et de `lustrie:recette`, sautable avec les gates qu’il sert dans son job',
-    gates: ['malepierre:recette', 'lustrie:recette'],
+    raison: 'navigateur épinglé de `malepierre:recette`, sautable avec elle dans son job',
+    gates: ['malepierre:recette'],
   },
 }
 

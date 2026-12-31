@@ -3,6 +3,7 @@
  * monde au-dessus des lieux et des routes, imbriqué par `parent`.
  */
 import { z } from 'zod';
+import { parId } from '../../../lib/memoParIdentite';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
 import { contourSchema, decorSchema } from './decor';
@@ -44,9 +45,8 @@ export const planDeVilleSchema = nommerChamps(z.strictObject({
 /** La région `depart` puis ses régions parentes dans `regions`, de la plus interne à la plus large. La marche s'arrête
  *  avant la première région déjà vue : une imbrication fautive (`fautesDImbrication`) la boucle. */
 export function ligneeDeRegion<R extends { id: string; parent?: { id: string } }>(regions: readonly R[], depart: R | undefined): R[] {
-  const parId = new Map(regions.map((r) => [r.id, r]));
   const lignee: R[] = [];
-  for (let r = depart; r !== undefined && !lignee.some((v) => v.id === r?.id); r = r.parent && parId.get(r.parent.id)) lignee.push(r);
+  for (let r = depart; r !== undefined && !lignee.some((v) => v.id === r?.id); r = r.parent && parId(regions, r.parent.id)) lignee.push(r);
   return lignee;
 }
 
@@ -69,7 +69,7 @@ export function villesParentesDe<R extends { id: string; parent?: { id: string }
 }
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 011 l.13,
- *  EDOC 012 l.7, EDOC 013 l.5, EDOC 014 l.5 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
+ *  EDOC 012 l.7, EDOC 013 l.5, EDOC 014 l.5 ; BIU 21 l.7 ; MyEdO/game#5490 */
 export const regionSchema = nommerChamps(z.strictObject({
   id: idDeRegionSchema,
   label: z.string().min(1),

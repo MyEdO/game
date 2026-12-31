@@ -1,4 +1,4 @@
-/** LDB 63 l.19-21 ; ADE II 21 l.341-369 ; DPG 33 l.19, 34 l.119 */
+/** LDB 63 l.19-21 ; ADE II 21 l.341-369 ; DPG 33 l.19, DPG 34 l.119 */
 import type { Combatant, HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';

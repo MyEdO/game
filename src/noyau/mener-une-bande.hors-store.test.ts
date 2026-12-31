@@ -3,6 +3,7 @@
  * que le héros tienne son établissement, où qu'il soit ; la suite des Revenus d'une carrière (`suiteDesRevenus`) se joue une fois l'Activité dépensée, et peut en ôter
  * sur-le-champ ; un héros n'en tient qu'un, où que ce soit (`partout`). Carrières, sorte, Activités, carte et héros DÉCLARÉS par la suite. DSLF 099 l.23-51 ; DSLF 100 l.5-9
  */
+import { prendLesRevenus } from '../engine/effetsDActivite';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { clore, pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
@@ -50,7 +51,8 @@ const CATALOGUE = catalogueAvec({
   'lieux-services.json': [{ id: BANDE, type: 'lieux-services', label: 'Bande de fixture', icon: 'objet/dague', source,
     niveaux: [{ price: { montant: { brass: 0 }, payeur: 'heros' }, source }], bienDeHeros: true, entretien: [GAGNER, FORMER] }],
   'activities.json': [
-    activite(GAGNER, { difficulty: 'accessible', resolver: 'income', issues: [{ on: 'reussite', resolver: 'income', payoutPct: 100 }, { on: 'echec', resolver: 'income', payoutPct: 50 }],
+    activite(GAGNER, { temps: { activites: 1 },
+      flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'revenus', pct: 100 } }, echec: { kind: 'effet', effet: { type: 'revenus', pct: 50 } } },
       when: { kind: 'not', of: { kind: 'effetDurable', id: 'camp-menace' } }, refus: { texte: 'Le camp est menacé', adapteDe: { book: source.book, page: source.page } } }),
     activite(FORMER, { temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'batir', sortes: [BANDE] } },
       when: { kind: 'not', of: partout }, refus: { texte: 'Refus de former', adapteDe: { book: source.book, page: source.page } } }),
@@ -151,7 +153,7 @@ describe('les Revenus que la période oblige à prendre (ADE3 09 l.31)', () => {
 
 describe('l’Activité de gain d’une édition', () => {
   it.each([['4e', undefined], ['5e', '5e']] as const)('en %s, se trouve bien qu’elle se refuse à certains', (_, progression) => {
-    expect(activiteDuVerbe({ progression }, 'income', CATALOGUE)).toMatchObject({ resolver: 'income' });
+    expect(activiteDuVerbe({ progression }, prendLesRevenus, CATALOGUE)).toBeDefined();
   });
 });
 

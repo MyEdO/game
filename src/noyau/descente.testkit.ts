@@ -21,7 +21,7 @@ export function aguerrir(c: Combatant, skillId: string, advances: number, spec?:
 export function equipageDeBarge(withSavoir = false): Combatant[] {
   const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   aguerrir(gunnar, 'ramer', 50);
-  aguerrir(gunnar, 'voile', 45, 'chaland');
+  aguerrir(gunnar, 'voile', 35, 'chaland');
   aguerrir(gunnar, 'metier', 40, 'construction-de-bateaux');
   const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
   const lise = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise', seed: 13, id: 'r-lise' });
@@ -31,7 +31,7 @@ export function equipageDeBarge(withSavoir = false): Combatant[] {
 }
 
 const route = (km: number, extra: Partial<MapRouteTrace> = {}): MapRoute => ({
-  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0, ...extra,
+  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, aval: { id: lieuDeTest('B') }, courantNegligeable: true, inns: true, perilDie: 0, ...extra,
 });
 
 export function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {

@@ -113,6 +113,26 @@
     "hint": "Dans un Test étendu, un Round réussi ajoute au moins +1 au total cumulé (même à DR 0) et un Round raté en retire au moins 1."
   },
   {
+    "id": "test-etendu-rupture",
+    "type": "reglesOptionnelles",
+    "label": "Test étendu rompu",
+    "citation": "CRB 076 l.113",
+    "maison": "Le livre fait échouer un Test étendu dont le total tombe sous 0 et laisse au MJ « the consequences of failure and what, if anything, was accomplished » (CRB 076 l.113). Par défaut, rien n’est accompli : la tentative est perdue, une nouvelle repart de 0.",
+    "group": "Tests",
+    "kind": "mode",
+    "default": "perdu",
+    "coeur": "5e",
+    "options": [
+      "perdu",
+      "acquis"
+    ],
+    "libelles": {
+      "perdu": "Tout est perdu",
+      "acquis": "L’acquis reste"
+    },
+    "hint": "Un Test étendu échoue quand son total tombe sous 0. « Tout est perdu » : une nouvelle tentative repart de 0. « L’acquis reste » : elle reprend au total d’avant le Test raté."
+  },
+  {
     "id": "test-metier-int",
     "type": "reglesOptionnelles",
     "label": "Métier (Savoir) à l’Intelligence",
@@ -268,7 +288,7 @@
     "id": "combat-sur-la-defensive",
     "type": "reglesOptionnelles",
     "label": "Sur la Défensive",
-    "citation": "LDB 13 l.118",
+    "citation": "LDB 13 l.108-110",
     "source": {
       "book": "livre-de-base",
       "page": 158
@@ -276,7 +296,7 @@
     "group": "Combat",
     "kind": "flag",
     "default": true,
-    "hint": "Action « Sur la Défensive » : +20 aux Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
+    "hint": "Action « Sur la Défensive » : choisissez une Compétence, bonus à ses Tests de défense jusqu’au prochain tour. Désactiver retire cette Action."
   },
   {
     "id": "combat-deviation-critique",
@@ -452,6 +472,18 @@
     "default": true,
     "coeur": "4e",
     "hint": "Un combattant peut charmer ses adversaires, par une Action ou en se défendant : ceux qu’il gagne ne l’attaquent plus de ce Round. Les animaux, les démons, les peaux-vertes et les créatures sans raison y sont insensibles. Désactiver retire le Charme du combat."
+  },
+  {
+    "id": "combat-ordres-aux-effrayes",
+    "type": "reglesOptionnelles",
+    "label": "Ordres à qui a peur",
+    "citation": "LDB 09 l.207, l.287",
+    "maison": "LDB 09 l.207 et l.287 laissent au MJ de permettre d’« attaquer » par Intimidation ou Dressage qui a peur, en lui dictant un ordre : permis par défaut. Valeur maison révisable.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un combattant peut ordonner à ceux qui ont peur de lui de lâcher leur arme ou de partir, par Intimidation, et à un animal de fuir, par Dressage. Rater un ordre d’Intimidation lève la peur. Désactiver retire ces ordres du combat."
   },
   {
     "id": "combat-croisee-melee-difficulte",
@@ -632,6 +664,26 @@
     "default": false,
     "coeur": "5e",
     "hint": "Une attaque de corps à corps, ou à bout portant, contre une cible sans défense la tue."
+  },
+  {
+    "id": "combat-maladresse",
+    "type": "reglesOptionnelles",
+    "label": "Maladresse",
+    "citation": "CRB 036 l.80",
+    "maison": "Le livre laisse le choix entre l’arme lâchée, par défaut, et le Tableau (CRB 036 l.80) : le réglage le porte. Une attaque sans arme qui puisse tomber (naturelle, à mains nues, un engin servi) tire toujours le Tableau.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "arme-lachee",
+    "coeur": "5e",
+    "options": [
+      "arme-lachee",
+      "tableau"
+    ],
+    "libelles": {
+      "arme-lachee": "Arme lâchée",
+      "tableau": "Oops! Table"
+    },
+    "hint": "Ce que cause une Maladresse au combat : l’arme tombe au sol et la ramasser prend l’Action, ou un dé se lance sur le Tableau."
   },
   {
     "id": "structure-soin-magique",
@@ -1842,7 +1894,7 @@
     "kind": "flag",
     "default": false,
     "hint": "Dans une forteresse naine, un héros d’un autre peuple peut s’entraîner au combat, fabriquer un ouvrage et consulter un expert. Désactivée, il n’y entreprend aucune Activité.",
-    "maison": "LSS 40 l.9 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
+    "maison": "LSS 40 l.7 pose le refus de toute Activité (« by default ») et laisse ces exceptions au MJ (« GMs can make exceptions ») : elles sont fermées par défaut."
   },
   {
     "id": "argent-a-gaspiller",
@@ -2011,8 +2063,8 @@
     "id": "remaniement-plafond",
     "type": "reglesOptionnelles",
     "label": "Remaniement du contremaître : prix maximal",
-    "citation": "AA 85 l.52",
-    "maison": "AA 85 l.52 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
+    "citation": "AA 85 l.54",
+    "maison": "AA 85 l.54 limite « normalement » l’objet à 20 CO et laisse au MJ de lever cette limite : le plafond est laissé au réglage, à 20 par défaut.",
     "group": "Activités",
     "kind": "param",
     "default": 20,
@@ -2818,12 +2870,12 @@
     "type": "reglesOptionnelles",
     "label": "Rencontres du jour",
     "citation": "CRB 076 l.183",
-    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison.",
+    "maison": "CRB 076 l.183 laisse le tirage au MJ (« You may roll ») sans cadence : le dé quotidien d10 et la face de la route (LDB 51 l.208) sont maison, comme le jour de la ville traversée, celui où le groupe en part.",
     "group": "Voyage",
     "kind": "flag",
     "default": true,
     "coeur": "5e",
-    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook."
+    "hint": "Chaque jour de trajet, un d10 sur la face de la route fait survenir une rencontre, tirée sur la table de la route ou de la rivière du Core Rulebook. Le premier jour d’un trajet qui part d’une ville, un second d10 tire de même sur la table de la vie urbaine."
   },
   {
     "id": "voyage-etapes-supplementaires",
@@ -2852,6 +2904,31 @@
     "max": 4,
     "step": 1,
     "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "site-preparation",
+    "type": "reglesOptionnelles",
+    "label": "Expédition préparée",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "maison": "Lustria 84 l.11 laisse le MJ ajouter au dé pour « a good map, native guide, magical vision, or similar preparation », sans dire quand ni combien. Valeur maison révisable (#6500) : la carte est celle d’un chemin qui mène au site, dressée en route, ou d’une région où il se tient ; le guide sait la Lustrie (Savoir (Lustrie) appris) ; la vision est celle d’un Oracle (Lustria 82 l.264). Chacun compte une fois.",
+    "hint": "La carte d’un chemin qui y mène ou de sa région, dressée en route, un compagnon qui a appris le Savoir de la Lustrie et un Oracle ajoutent chacun un bonus au dé qui dit ce qu’est devenue une cité-temple inconnue. Elle vaut aussi pour les compagnies menées par le jeu."
+  },
+  {
+    "id": "site-preparation-bonus",
+    "type": "reglesOptionnelles",
+    "label": "Bonus de chaque préparation",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 10,
+    "min": 5,
+    "max": 30,
+    "step": 5,
+    "maison": "Le livre ne chiffre pas le modificateur. +10 par préparation, une rangée environ de la table : les trois réunies ne donnent pas d’office une cité vivante. Valeur maison révisable (#6500).",
+    "hint": "Le bonus de chaque préparation quand « Expédition préparée » est active. Sans effet si elle est éteinte."
   },
   {
     "id": "voyage-etapes-groupe-lent",
@@ -2938,7 +3015,7 @@
     "type": "reglesOptionnelles",
     "label": "Durée d’une rumeur de ruine (jours)",
     "citation": "Lustria 84 l.9-11",
-    "maison": "Lustria 84 l.11 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
+    "maison": "Lustria 84 l.25 dit un renseignement « centuries out-of-date » sans borner celui qu’on garde : trois mois impériaux de 33 jours, valeur maison (MyEdO/game#7128).",
     "group": "Activités",
     "kind": "param",
     "default": 99,
@@ -3143,7 +3220,8 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque nuit de camp, chacun des campeurs qui peut tenter et que rien n’abrite encore fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien. Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "coeur": "4e",
+    "hint": "À chaque nuit de camp, chacun des campeurs qui peut tenter et que rien n’abrite encore fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien. Un succès procure un abri et une ration au testeur, plus une par DR à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "fourrage-outils",
@@ -3929,6 +4007,31 @@
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   },
   {
+    "id": "colere-des-cites",
+    "type": "reglesOptionnelles",
+    "label": "Colère des cités",
+    "citation": "Lustria 87 l.15",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": false,
+    "hint": "Entre deux aventures, dans sa colonie, un groupe qui garde un objet que réclament les Hommes-Lézards tire après les Événements : de 1 à 10 sur 1d100, la ruine de la colonie s’annonce. Désactivée : seule la table des Événements l’annonce.",
+    "maison": "Lustria 87 l.15 fait tomber la ruine au hasard des Événements, sans regarder ce que le groupe a pris. Le tirage et sa chance de 10 % sont une adaptation, MyEdO/game#7026."
+  },
+  {
+    "id": "expedition-suivie",
+    "type": "reglesOptionnelles",
+    "label": "Expédition financée suivie",
+    "citation": "Lustria 88 l.78-87",
+    "maison": "Lustria 88 l.78 fait jouer l’expédition financée hors champ, son issue tirée sur 1d100. La confier à une compagnie qui joue dans le monde, et lui faire rendre la valeur de ses trouvailles, jusqu’à un multiple de la mise, est une adaptation ; le multiple proposé, 10, est celui du Jackpot, MyEdO/game#7026.",
+    "group": "Entre deux aventures",
+    "kind": "param",
+    "default": 0,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "hint": "Une expédition financée est confiée à une compagnie du monde sur le départ : rentrée, elle rend à qui l’a financée la valeur de ses trouvailles, jusqu’à ce multiple de la mise ; si elle renonce, ce qu’il reste de la mise ; perdue, rien. 0 : l’issue se tire sur la table du livre, comme lorsqu’aucune compagnie n’est sur le départ. 10 est la valeur maison proposée."
+  },
+  {
     "id": "chaudiere-manquee",
     "type": "reglesOptionnelles",
     "label": "Chaudière : Test manqué",
@@ -4048,6 +4151,20 @@
     "kind": "flag",
     "default": false,
     "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils du livre de Cothique. Désactivée, garde ceux du Zoo impérial et de Lustria."
+  },
+  {
+    "id": "hauteur-de-vol",
+    "type": "reglesOptionnelles",
+    "label": "Hauteur de vol d’une créature",
+    "citation": "LDB 85 l.433-437 ; CRB 115 l.108-110",
+    "maison": "Le livre laisse au MJ la hauteur dont tombe la créature qui commence son tour en vol et ne peut plus voler. Ce réglage la fixe, en mètres, avec celle où elle se tient en l’air.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 30,
+    "step": 1,
+    "hint": "Hauteur en mètres où se tient une créature qui reste en vol à la fin de son Mouvement, et dont elle tombe si elle ne peut plus voler au début de son tour."
   },
   {
     "id": "profils-de-lustria",

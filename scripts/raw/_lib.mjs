@@ -384,8 +384,8 @@ export const looseReDe = (alt) => new RegExp(`\\b(${alt}) (?:ch\\.)?(\\d+)\\b`, 
 // `LIVRE NN l.X` et `LIVRE ch.NN l.X` — le groupe livre reste OBLIGATOIRE.
 // Suffixe : `-fin` (plage) · `+n…` (points) · `/n…` (forme COMPACTE `l.298/315/369`, #1318, dont
 // chaque numéro se rend, `refNums`). Le `(?!\d)(?!\s*l\.)` (nombre ENTIER, puis pas de ` l.` derrière — sans le garde
-// de chiffre la regex se rabattrait sur `/2` de `/20 l.72`) distingue `/315` (ligne du MÊME chapitre) de `/20 l.72` (réf
-// MULTI-CHAPITRES `LDB 18 l.298/20 l.72`, où `20` est un CHAPITRE — jamais une ligne du 18).
+// de chiffre la regex se rabattrait sur le premier chiffre de `/NN l.Y`) distingue `/315` (ligne du MÊME chapitre) de `/NN l.Y` (réf
+// MULTI-CHAPITRES d'une fiche, `<ABRÉV> NN l.X/NN l.Y`, où le second `NN` est un CHAPITRE, jamais une ligne du premier).
 const suffixeDe = (marque) => `(?:[-+]\\d+|/\\d+(?!\\d)(?!\\s*${marque}\\.))*`
 export const SUFFIXE_DE_LIGNE = suffixeDe('l')
 export const refReDe = (alt) =>
@@ -425,6 +425,14 @@ export function ancresDuSuffixe(line, suffix = '') {
   }
   return ancres
 }
+
+/** Les `ancres` d'une réf qui ne citent que du blanc dans les `lignes` du chapitre ; une ancre qui en déborde est une
+ *  réf morte, pas une ligne vide (#1457, #5092).
+ * @param {readonly string[]} lignes
+ * @param {readonly (readonly [number, number])[]} ancres
+ */
+export const ancresVides = (lignes, ancres) =>
+  ancres.filter(([lo, hi]) => hi <= lignes.length && lignes.slice(lo - 1, hi).every((l) => l.trim() === ''))
 
 // Tous les numéros de ligne EXPLICITEMENT cités par une réf : `l.10` → [10] · `l.10-25` → [10,25]
 // (bornes) · `l.10+17` → [10,17] · `l.298/315/369` → [298,315,369] (forme COMPACTE, #1318).

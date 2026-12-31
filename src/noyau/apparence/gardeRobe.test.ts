@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dessinDeLArme,
   dessinDeLaPiece,
+  dessinDuBouclier,
   dessinDuCorps,
   emblemeDuPorteur,
   emplacementDePiece,
@@ -109,5 +111,42 @@ describe('les coupes d’une pièce par allure (#6485)', () => {
     expect(dessinDeLaPiece({ id: TUNIQUE }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { voute: COUPE_VOUTEE } });
     expect(dessinDeLaPiece({ id: 'garde-robe-temoin-tunique-unie' }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { voute: COUPE_VOUTEE } });
     expect(dessinDeLaPiece({ id: 'garde-robe-temoin-tunique-brodee' }, cat)).toEqual({ rang: 20, dessins: { torse: DESSIN_DU_CORPS }, allures: { brute: COUPE_BRUTE } });
+  });
+});
+
+describe('le dessin d’une arme et d’un bouclier (#6442)', () => {
+  const armeEn = (trait: string) => `<svg viewBox="-40 -90 80 135"><path d="${trait}"/></svg>`;
+  const [COMMUN, UNE_MAIN, FOURREAU, BRUTALE, UMBO] = ['M0 0V-40', 'M0 0V-20', 'M0 0V-38', 'M0 0V-30', 'M0 0h2'].map(armeEn) as [string, string, string, string, string];
+  const garde = catalogueDeTest({
+    'garde-robe.json': [
+      { type: 'garde-robe', id: 'dessin-d-arme', kind: 'arme', label: 'Arme témoin', port: 'lame', longueur: 40, svg: COMMUN, svgAUneMain: UNE_MAIN, svgAuFourreau: FOURREAU, factures: { brutale: { svg: BRUTALE } } },
+      { type: 'garde-robe', id: 'dessin-de-bouclier', kind: 'bouclier', label: 'Bouclier témoin', svg: COMMUN, umbo: UMBO, points: { embleme: { x: 0, y: 0 } }, tailleDeLEmbleme: 12 },
+    ],
+    'apparences.json': [
+      { type: 'apparences', id: 'forme-d-arme', label: 'Forme d’arme', dessin: { id: 'dessin-d-arme', type: 'arme' } },
+      { type: 'apparences', id: 'forme-de-bouclier', label: 'Forme de bouclier', dessin: { id: 'dessin-de-bouclier', type: 'bouclier' } },
+      { type: 'apparences', id: 'forme-sans-dessin', label: 'Forme sans dessin' },
+    ],
+  });
+  const [ARME, BOUCLIER] = [{ id: 'forme-d-arme' }, { id: 'forme-de-bouclier' }];
+
+  it('rend l’arme en main et rangée, au dessin des mains qui la tiennent et à la facture de sa race', () => {
+    const tenue = { port: 'lame', longueur: 40 };
+    expect(dessinDeLArme(ARME, {}, garde)).toEqual({ ...tenue, svg: COMMUN, rangee: FOURREAU });
+    expect(dessinDeLArme(ARME, { mains: 1 }, garde)).toEqual({ ...tenue, svg: UNE_MAIN, rangee: FOURREAU });
+    expect(dessinDeLArme(ARME, { mains: 2 }, garde)).toEqual({ ...tenue, svg: COMMUN, rangee: FOURREAU });
+    expect(dessinDeLArme(ARME, { facture: 'brutale' }, garde)).toEqual({ ...tenue, svg: BRUTALE, rangee: BRUTALE });
+    expect(dessinDeLArme(ARME, { facture: 'rongee' }, garde)).toEqual({ ...tenue, svg: COMMUN, rangee: FOURREAU });
+  });
+
+  it('rend le bouclier, son umbo et la place de son emblème', () => {
+    expect(dessinDuBouclier(BOUCLIER, garde)).toEqual({ svg: COMMUN, umbo: UMBO, points: { embleme: { x: 0, y: 0 } }, tailleDeLEmbleme: 12 });
+  });
+
+  it('une variante sans dessin montre celui de sa forme ; une forme n’a que le dessin de sa nature', () => {
+    expect(dessinDeLArme({ id: 'forme-sans-dessin', racine: ARME.id }, {}, garde)).toEqual(dessinDeLArme(ARME, {}, garde));
+    expect(dessinDeLArme(BOUCLIER, {}, garde)).toBeUndefined();
+    expect(dessinDuBouclier(ARME, garde)).toBeUndefined();
+    expect(dessinDeLArme({ id: 'forme-sans-dessin' }, {}, garde)).toBeUndefined();
   });
 });

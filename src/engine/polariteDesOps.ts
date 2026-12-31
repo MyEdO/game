@@ -98,7 +98,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
   crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
   weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre', teinter: 'neutre',
-  sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
+  moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
   traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', serrureDuGraveur: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
   teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',
   dette: 'neutre', identiteDEmprunt: 'neutre', prixFeint: 'neutre', horsDuMonde: 'neutre', feuDuDecor: 'neutre', reveler: 'neutre', concevoir: 'neutre', jauge: 'neutre', avancerLaCoque: 'neutre', conduire: 'neutre', prendreLaSelle: 'neutre', remonterEnSurface: 'neutre', subirUnProbleme: 'hostile',
@@ -111,6 +111,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',
   effetsDeclenches: 'neutre', aura: 'neutre', delayed: 'neutre', zone: 'neutre', effetDurable: 'neutre', rollThreshold: 'neutre',
   charMod: (op, cat) => signe(montantSigne({ amount: op.mod || (op.plus ?? 0) }, cat)),
+  bonusMod: (op) => signe(op.amount),
   testMod: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   ap: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),
@@ -226,11 +227,14 @@ function effetParRelation(flow: SpellData['effects']): boolean {
 }
 
 /** Le sort tel que le vit qui se tient dans sa zone : sa lumière, ses passifs, ce qu'elle joue à sa traversée, à chaque Round ou sur qui la voit, son tourbillon et l'arrêt d'une
- *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`). LDB 48 l.250, l.284, l.556 ; CRB 071 l.177 ; VDM 51 l.136 */
+ *  barrière à deux sens comptent comme des effets à la cible, sur ceux que la zone trie (`who`) ; de même la garde qu'il pose autour de son lanceur (`domeWard`, `arrowWard`). LDB 47 l.354, l.408 ; LDB 48 l.250, l.284, l.556 ; CRB 071 l.177 ; VDM 51 l.136 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : []));
+  const vecues = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' ? vecuDansLaZone(o) : o.op === 'domeWard' || o.op === 'arrowWard' ? [surUnAutre([o])] : []));
   return vecues.length && spell.effects ? { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...vecues] } } : spell;
 }
+
+/** `ops` jouées sur la cible, si elle n'est pas le lanceur. */
+const surUnAutre = (ops: GameOp[]): Flow => ({ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops } } });
 
 /** Ce que joue la zone `o` sur qui s'y tient ; rien d'une zone qui n'y fait rien. */
 function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
@@ -239,7 +243,7 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   const { when: si, test } = o.barriere ?? {};
   const arret: Flow | undefined = retenu && test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: retenu } : retenu;
   // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
-  const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusM }])[0] }] : [];
+  const clarte: Flow[] = typeof o.lumiere === 'object' ? [surUnAutre([{ op: 'light', radiusM: o.lumiere.radiusM }])] : [];
   const etapes: Flow[] = [
     ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []), ...(o.quiLEntend ? [o.quiLEntend] : []), ...(o.vortex?.dirige?.effects ? [o.vortex.dirige.effects] : []),
     ...(o.tourbillon ? surLui([{ op: 'perilDeMer', tourbillon: o.tourbillon }]) : []),

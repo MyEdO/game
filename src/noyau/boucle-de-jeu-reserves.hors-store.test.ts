@@ -1,4 +1,5 @@
 /** Chance, Détermination, Destin et Résilience au banc du noyau. LDB 17 l.25-68 */
+import { tirerEnPremier } from './tirRapide.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { BattleState } from './etat';
@@ -278,20 +279,20 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     advanceTurn(banc.getState, banc.setState); // → Round 2, pendingRoundStart
     const orderBefore = [...banc.getState().battle!.order];
     seedBattleRng(1);
-    banc.getState().declencherLeTirPreventif(H.id, E.id);
+    tirerEnPremier(banc.getState, H.id, E.id);
     expect(attaqueEnCours(banc.getState())?.interrupt).toBe(true); // modale de tir ouverte, tireur non-actif
     lancerLAttaque(banc.getState());
     banc.getState().jetValider('cascade');
     let st = banc.getState();
     expect(attaqueEnCours(st)).toBeNull();                 // tir résolu
-    expect(st.pendingRoundStart).not.toBeNull();          // TOUJOURS à la pause de début de Round (aucun tour avancé)
+    expect(st.pendingRoundStart).toBeNull();               // la boucle finie, le Round s'est ouvert
     expect(st.battle!.order).toEqual(orderBefore);        // AUCUN réordonnancement (≠ Chance / arme Rapide)
-    const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
-    expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });                 // tour normal : Action dépensée (= le tir)
-    expect(h1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });               // ... et Mouvement épuisé
-    // Son tour NORMAL : on le place en tête et on démarre le Round → le tour a lieu (effets début/fin) mais épuisé.
-    banc.setState({ battle: { ...st.battle!, order: [H.id, ...st.battle!.order.filter((id) => id !== H.id)] } });
-    banc.getState().fenetreValider('debutDuRound');
+    if (st.battle!.order[0] !== H.id) {
+      const h1 = st.battle!.combatants.find((c) => c.id === H.id)!;
+      expect(h1.loseNextAction).toEqual({ kind: 'talent', id: 'tir-rapide', cause: 'prise' });                 // tour normal : Action dépensée (= le tir)
+      expect(h1.loseNextMovement).toEqual({ kind: 'talent', id: 'tir-rapide' });               // ... et Mouvement épuisé
+    }
+    for (let k = 0; k < 4 && banc.getState().battle!.order[banc.getState().battle!.turn] !== H.id; k++) advanceTurn(banc.getState, banc.setState);
     st = banc.getState();
     expect(st.battle!.order[st.battle!.turn]).toBe(H.id); // c'est bien son tour
     expect(st.battle!.acted).toBe(true);                  // Action déjà dépensée

@@ -24,13 +24,12 @@ import { gagesHebdo } from '../../../src/engine/gages';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
-import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 import { detenteur } from '../../../src/lib/detenteur.testkit';
 import { tableTotale } from '../../../src/lib/tableTotale';
-import { verserAuGroupe } from './skeggi.testkit';
+import { RATION, verserALaCompagnie, verserAuGroupe } from './skeggi.testkit';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 5;
@@ -78,10 +77,10 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   return d;
 }
 
-/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations et de quoi écrire au sac (`InitialisationDuRecrute`) : son
+/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations, un sac de couchage et de quoi écrire au sac (`InitialisationDuRecrute`) : son
  *  id. MyEdO/game#7221 */
 function leverLeHeros(x: Partie, carriere: string, rang = 0): string {
-  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere, rang), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
+  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere, rang), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'sac-de-couchage' }, n: 1 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
   const { party } = x.partie.etat();
   return party[party.length - 1].id;
 }
@@ -216,10 +215,13 @@ function fouillesDuSite(x: Partie, heros: string) {
   }
 }
 
-/** L'expédition de l'employeur suivie par `AU_SITE` jusqu'à la visite d'un site qui a ses défenses, ses `fouilles` lues du Pilleur. */
+/** L'expédition de l'employeur, muni de quoi payer ses gens jusqu'au site, suivie par `AU_SITE` jusqu'à la visite d'un site qui a ses
+ *  défenses, ses `fouilles` lues du Pilleur. LDB 75 l.5 */
 function suivreAuSite(graine: number) {
-  const { x, heros, ids, cie } = embaucher(graine, AU_SITE);
-  unTourAuxGages(x, ids, cie);
+  const { x: embauchee, heros, ids, cie } = embaucher(graine, AU_SITE);
+  unTourAuxGages(embauchee, ids, cie);
+  const x = verserALaCompagnie(embauchee, cie, 100);
+  ouvertes.splice(ouvertes.indexOf(embauchee), 1, x);
   suivreLEmployeur(x, ids, cie, () => x.partie.etat().tourDeCampagne!.rencontres.length > 0);
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
@@ -240,8 +242,8 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 45));
-const auSite = detenteur(laPremiere(suivreAuSite, 9));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 51));
+const auSite = detenteur(laPremiere(suivreAuSite, 10));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */

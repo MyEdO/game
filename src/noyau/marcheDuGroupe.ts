@@ -4,11 +4,11 @@ import {
   setDoorOpen,
   toggleDoorIn,
   type Scene,
-  basculerLesVolets,
 } from './monde/scene';
+import { basculerLesVolets } from './monde/fermetures';
 import { releaseSeat, RANG_MENEUR, memeCase } from './monde/seating';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
-import { ecrireActeur, poserCapDuGroupe, meneurDuMonde, capDuGroupe, estDebout, inBattleId } from './monde/combatants';
+import { ecrireActeur, poserCapDuGroupe, meneurDeboutDuMonde, meneurDuMonde, capDuGroupe, estDebout, inBattleId, niMortNiATerre } from './monde/combatants';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { bus, EVT } from './bus';
@@ -18,7 +18,7 @@ import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
 import { cheminsDuGroupe, groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest, solsDuGroupe } from './monde/exploreNav';
 import { atterrissagesDeSaut, dUnPas, pasAutour, type MoveEnv, type Pt } from './monde/path';
-import { planJump } from './monde/jumpMove';
+import { planJump, rattrapeurDuSaut } from './monde/jumpMove';
 import { chebyshev, porteeEnCases } from '../engine/grid';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
@@ -56,6 +56,7 @@ import type { IdDePorte } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Combatant } from '../engine/types';
+import { refermer } from './stateFields';
 
 /** L'épaisseur (m) du seuil d'une porte bâtie : celle d'un mur de zone. LDB 48 l.284 */
 const EPAISSEUR_D_UN_SEUIL_M = 1;
@@ -63,7 +64,7 @@ const EPAISSEUR_D_UN_SEUIL_M = 1;
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
  *  pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
 export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, pt: Pt): boolean =>
-  !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s), solsDuGroupe(s.scene, s.party, catalogueDu(s)));
+  !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s), solsDuGroupe(s.scene, s.partyPos, s.party, catalogueDu(s)));
 
 /** Une barrière sans Test arrête-t-elle l'un du groupe entre sa place et `pt` (`barrierePassee`) ? */
 export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
@@ -73,7 +74,7 @@ export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
  *  les téléports d'outil ; il traverse les zones de son trajet (`applyZoneCrossings`). `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`), ou une barrière l'en sépare (`barreAuGroupe`). */
 export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boolean {
   const { scene, mode, partyPos, party, catalogue } = get();
-  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue, solsDuGroupe(scene, party, catalogue))) return false;
+  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue, solsDuGroupe(scene, partyPos, party, catalogue))) return false;
   if (barreAuGroupe(get(), pt)) { refuserGeste(get, set, { motif: 'horsDePas' }); return false; }
   const from = partyPos; // case quittée → oriente le meneur le long du pas
   // MARCHER, C'EST SE LEVER : le meneur assis qui fait un pas quitte sa place. Libéré AVANT
@@ -99,9 +100,9 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   const pi = get().pendingInteract;
   if (pi) {
     const target = scene.entities.find((e) => e.id === pi.id);
-    if (!target) set({ pendingInteract: null });
+    if (!target) set(refermer('pendingInteract'));
     else if (memeCase(pt, pi.at)) {
-      set({ pendingInteract: null });
+      set(refermer('pendingInteract'));
       // Ce que l'arrivée a ouvert (`checkTriggers`) tient la main : l'interaction armée tombe.
       if (!marcheOuverte(get())) return true;
       // L'offre VISÉE au clic si le décor n'en portait qu'une ; sinon l'arbitrage de proximité
@@ -285,7 +286,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const etat = get();
       if (!etat.scene || etat.mode !== 'exploration') return;
       if (!pasDuGroupe(etat, pt)) {
-        const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue, solsDuGroupe(etat.scene, etat.party, etat.catalogue)).find((n) => n.x === pt.x && n.y === pt.y);
+        const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue, solsDuGroupe(etat.scene, etat.partyPos, etat.party, etat.catalogue)).find((n) => n.x === pt.x && n.y === pt.y);
         return void refuserGeste(get, set, etage ? { motif: 'autreEtage', etage: etage.z ?? 0 } : { motif: 'horsDePas' });
       }
       poserLeGroupe(get, set, pt, true);
@@ -314,7 +315,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const cur = capDuGroupe(s) ?? 'S';
       // Cap MONDE du pas = regard tourné de 0/2/4/6 crans (2 crans = 90° par cadran relatif).
       const worldDir = rotateDir8(cur, { avant: 0, droite: 2, arriere: 4, gauche: 6 }[rel]);
-      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue, solsDuGroupe(scene, s.party, s.catalogue)))) return;
+      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue, solsDuGroupe(scene, s.partyPos, s.party, s.catalogue)))) return;
       // Un pas ≠ avant ne doit pas tourner le regard : `deplacerLeGroupe` a posé le cap du groupe le long du
       // pas → on restaure le cap d'origine (l'avance, elle, aligne naturellement regard et déplacement).
       if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
@@ -328,7 +329,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         refuserGeste(get, set, { motif: 'sautHorsDeLaCaseDuGroupe' });
         return false;
       }
-      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, party, catalogue), catalogue).some((a) => memeCase(a, cur))) {
+      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, partyPos, party, catalogue), catalogue).some((a) => memeCase(a, cur))) {
         refuserGeste(get, set, { motif: 'aucunSautVersLaCase' });
         return false;
       }
@@ -340,7 +341,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         if (Math.sign(a.x - b.x) === jdx && Math.sign(a.y - b.y) === jdy && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1) runUp++;
         else break;
       }
-      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party, catalogue), runUp, catalogue);
+      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party, catalogue), runUp, catalogue, undefined, rattrapeurDuSaut(party.filter((c) => niMortNiATerre(c) && c !== meneurDeboutDuMonde(get())), catalogue));
       if (plan.kind === 'none') {
         refuserGeste(get, set, { motif: 'sansReceptionDuSaut' });
         return false;

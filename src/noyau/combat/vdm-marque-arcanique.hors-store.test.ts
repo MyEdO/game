@@ -44,6 +44,7 @@ import { constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { emitCombatEvent } from '../combatEvents';
 import { menerLeCouple } from './crochets';
 import { menerAuBout } from './approche';
+import { contexteEnMelee } from './choixDeDefense';
 import { defenseDeLaFenetre } from './defense';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
@@ -631,7 +632,8 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       marquer(H, 'bete', 1);
       const { battle } = banc.getState();
       const pnj = { ...live(H.id), id: 'pnj-marque', camp: 'ennemis' as const, characteristics: { ...live(H.id).characteristics, 'force-mentale': fm } };
-      return defenseDeLaFenetre(banc.getState(), { ...battle!.combatants.find((c) => c.camp !== 'groupe')!, creatureId }, pnj, pnj, undefined).competenceSubstituee;
+      const attaquant = { ...battle!.combatants.find((c) => c.camp !== 'groupe')!, creatureId };
+      return defenseDeLaFenetre(banc.getState(), pnj, pnj, contexteEnMelee(banc.getState(), pnj, attaquant, attaquant.weapons.find((w) => w.type === 'melee')), undefined).competenceSubstituee;
     };
     expect([doffice('loup', 95), doffice('loup', 1), doffice('mutant', 95)]).toEqual([{ characteristic: 'force-mentale' }, undefined, undefined]);
   });

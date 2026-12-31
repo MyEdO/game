@@ -850,7 +850,7 @@ describe('l’éditeur de carte au poste, l’architecture', () => {
     expect(rez.vue.zones['editeur.inspecteur'].find((el) => el.id === 'corps/etages')).toMatchObject({ texte: '2 étages' });
   });
 
-  it('une façade posée sur l’arête appuyée : son apparence, une ouverture à sa sorte, à sa position, retirée', () => {
+  it('une façade posée sur l’arête appuyée : son apparence, un ornement à sa sorte, à sa position, retiré', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const jouer = (edition: unknown) => editer({ edition });
     const presser = (b: Bouton) => editer(b.jeu);
@@ -865,11 +865,11 @@ describe('l’éditeur de carte au poste, l’architecture', () => {
     const apparence = (inspecteur(posee).find((el) => el.id === 'facade/apparence') as Choix).valeurs.find((v) => !v.presse)!;
     expect(boutonDe(presser(apparence), apparence.id).presse).toBe(true);
 
-    const ouverte = presser(boutonDe(posee, 'baie/ajouter'));
-    const sorte = inspecteur(ouverte).find((el) => el.id.startsWith('baie/') && el.id.endsWith('/sorte')) as Choix;
+    const orne = presser(boutonDe(posee, 'ornement/ajouter'));
+    const sorte = inspecteur(orne).find((el) => el.id.startsWith('ornement/') && el.id.endsWith('/sorte')) as Choix;
     const id = sorte.id.slice(0, -'/sorte'.length);
-    expect(inspecteur(ouverte).find((el) => el.id === `${id}/position`)).toMatchObject({ texte: 'Position : 50 % de l’arête (défaut)' });
-    const decalee = presser(boutonDe(ouverte, `${id}/position/plus`));
+    expect(inspecteur(orne).find((el) => el.id === `${id}/position`)).toMatchObject({ texte: 'Position : 50 % de l’arête (défaut)' });
+    const decalee = presser(boutonDe(orne, `${id}/position/plus`));
     expect(inspecteur(decalee).find((el) => el.id === `${id}/position`)).toMatchObject({ texte: 'Position : 55 % de l’arête' });
     const autre = sorte.valeurs.find((v) => !v.presse)!;
     expect(boutonDe(presser(boutonDe(decalee, autre.id)), autre.id).presse).toBe(true);
@@ -1831,7 +1831,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     presser('outil/zone'); presser('zone/room'); tirerPar([[0, 0], [1, 1], [2, 2]]);
     presser('outil/architecture'); cliquerLaCase(0, 0); presser('batir/corps'); presser('batir/etage');
     expect(e.vue.couche, 'l’étage bâti s’édite').toBe(1);
-    presser('couche/0'); presser('architecture/facade'); cliquerLeCote([2, 0], [2, -1]); presser('baie/ajouter');
+    presser('couche/0'); presser('architecture/facade'); cliquerLeCote([2, 0], [2, -1]); presser('ornement/ajouter');
 
     presser('outil/stair'); presser('etage/1'); tirerPar([[4, 1], [5, 1], [6, 1], [7, 1]]);
     expect(e.vue.zones['editeur.options'].filter((l) => l.type === 'ligne').map((l) => (l as Ligne).texte)).toEqual(['Tracé : 4 cases', '0 m → 4 m · cotes 1 · 2 · 3 · 4 m']);
@@ -1853,7 +1853,7 @@ describe('l’éditeur de carte au poste, une scène bâtie de bout en bout', ()
     expect(neuve.walls!.filter((w) => w.window).map((w) => [w.x, w.y, w.side])).toEqual([[ox + 2, oy + 3, 'N']]);
     const [corps] = neuve.architecture!;
     expect(corps.storeys.map((st) => st.z), 'un corps de deux étages').toEqual([0, 1]);
-    expect(corps.facades!.flatMap((f) => f.features ?? []).map((f) => f.kind), 'une façade et son ouverture').toEqual(['gable']);
+    expect(corps.facades!.flatMap((f) => f.features ?? []).map((f) => f.kind), 'une façade et son ornement').toEqual(['sign']);
     expect(neuve.effectZones!.map((z) => [z.presentation, z.area]), 'la pièce').toEqual([['interior', { kind: 'rect', ...ici(0, 0), w: 3, h: 3 }]]);
     expect(neuve.entities.map((en) => [en.kind, en.pos, en.facing])).toEqual([['prop', ici(5, 4), 'E'], ['heroStart', ici(3, 5), undefined]]);
     expect(neuve.triggers.map((tr) => [tr.rect, tr.flow]), 'le déclencheur tiré, au flux vide').toEqual([[{ ...ici(6, 4), w: 3, h: 3 }, { kind: 'sequence', etapes: [] }]]);
@@ -2144,7 +2144,7 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     expect(scene.triggers[0].flow).toEqual({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'transition', scene: { id: valeurDe(offertes[0]) } } }] });
   });
 
-  it('la musique, les groupes du lieu et l’apparence d’une ouverture s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
+  it('la musique, les groupes du lieu et le décor d’un ornement s’écrivent par leurs écrivains dédiés, le message de départ sur plusieurs lignes au formulaire tiré du schéma de la scène, vidé, retiré avec sa provenance ; enregistrés, rouverts du dépôt, ils sont relus et la validation ne dit aucune erreur', { timeout: 120_000 }, () => {
     const { editer } = auPoste();
     let e = editer({ ouvrir: servi.id, projet: servi });
     const jouer = (edition: unknown) => (e = editer({ edition }));
@@ -2191,12 +2191,12 @@ describe('l’éditeur de carte au poste, le formulaire tiré du schéma (#3606)
     presser('batir/corps');
     presser('architecture/facade');
     jouer({ geste: 'appui', point: { case: { x: 2, y: 2 }, f: { x: 2, y: 1.55 } } });
-    presser('baie/ajouter');
-    const baie = inspecteur().find((el) => el.id.startsWith('baie/') && el.id.endsWith('/apparence'))!.id;
-    expect(boutonDe(e, `${baie}/defaut`).presse, 'sans apparence, le défaut du rendu').toBe(true);
-    choisir(baie);
-    const apparence = liste(baie).find((b) => b.presse)!;
-    expect(apparence.id).not.toBe(`${baie}/defaut`);
+    presser('ornement/ajouter');
+    const decor = inspecteur().find((el) => el.id.startsWith('ornement/') && el.id.endsWith('/apparence'))!.id;
+    expect(boutonDe(e, `${decor}/defaut`).presse, 'sans apparence, le défaut du rendu').toBe(true);
+    choisir(decor);
+    const apparence = liste(decor).find((b) => b.presse)!;
+    expect(apparence.id).not.toBe(`${decor}/defaut`);
     expect(validation()).toMatch(sansErreur);
 
     const enregistree = editer(boutonDe(e, 'enregistrer').jeu);

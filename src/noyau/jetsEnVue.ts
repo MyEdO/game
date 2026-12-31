@@ -38,10 +38,9 @@ import type {
   LigneDeDR,
   LigneDeSource,
   ModLine,
-  RaisonDeLEntree,
-  RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
+import type { RaisonDeLEntree, RaisonDuRetrait } from '../engine/raisonsDePresence';
 import { locationLabel, sommeDesModificateursDR } from '../engine/types';
 import { localisationTouchee } from '../engine/localisationDuCoup';
 import { garanti } from '../lib/garanti';

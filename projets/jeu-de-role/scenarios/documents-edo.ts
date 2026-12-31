@@ -5,7 +5,7 @@
  * FIXTURE (prose maison, sans source) dont deux stades croisent les Documents 8 et 9
  * (`IndiceStade.documentId`) — terrain de la recette du Carnet.
  */
-import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import {
   buildScene,
   emptyNarratif,
@@ -14,11 +14,11 @@ import {
   type DialogueChoice,
   type DialogueNode,
   type Catalogue,
+  type DocumentNarratif,
+  type NarratifBlock,
   type Scene,
 } from '../../../src/noyau';
-import type { DocumentNarratif, NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 
 const LIASSE = 'liasse';
 const INDICE = 'ind-billets-de-teugen';
@@ -129,7 +129,7 @@ function construireScene(documents: readonly DocumentNarratif[], cat: Catalogue)
   }, cat);
 }
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'documents-edo',
   order: 27,
   category: 'scenarios',
@@ -141,8 +141,9 @@ export const scenario: TestScenario = {
     'à la liasse ; deux stades d’un indice de fixture croisent les Documents 8 et 9 (`IndiceStade.documentId`) ' +
     'et sont révélés au Carnet par `revealClue`.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => {
+  heros: ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire', 'voleur', 'repurgateur'],
+  construire: (_heros, cat) => {
     const { documents } = paquetDuJeu(diligenceCampaign).narratif;
-    return { party: tousLesHerosDeScenario(idNeuf), scene: construireScene(documents, cat), narratif: construireNarratif(documents) };
+    return { scene: construireScene(documents, cat), narratif: construireNarratif(documents) };
   },
-};
+});

@@ -6,6 +6,7 @@
  * seule, son coût à part (PX ou prix), la bourse et les montants en `Money`, l'Événement par son id, chaque dépôt par
  * son héros, son genre, son montant et ce que rend un investissement. LDB 23 l.64-76, l.93, l.130-134, l.155-168
  */
+import { joue } from '../engine/effetsDActivite';
 import { describe, it, expect } from 'vitest';
 import { bancDeLInterlude } from './interlude.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -15,7 +16,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
+import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog, type ActivityDef } from '../engine/activities';
 import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude/tirage';
 import { ACTIVITIES } from '../data';
@@ -24,8 +25,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 
-/** L'id de l'Activité que résout `resolver`. */
-const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolver === resolver)!.id;
+/** L'id de l'Activité que `qui` reconnaît. */
+const activiteDe = (qui: (a: ActivityDef) => boolean): string => ACTIVITIES.find(qui)!.id;
 
 /** L'interlude ouvert du héros de carrière `carriere` (`bancDeLInterlude`), sa vue et la dernière ligne du journal. */
 function forge(carriere = 'artisan') {
@@ -109,17 +110,18 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     const { banc, id, vue } = forge();
     const h = () => banc.getState().party[0];
     const valeurs = (axe: string) => vue().composition.find((c) => c.axe === axe)!.valeurs;
-    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe('learnTalent'), id);
+    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe(joue('apprendreLeTalent')), id);
     const talents = learnableTalents(h());
     expect(talents.length, 'des Talents à apprendre').toBeGreaterThan(0);
     expect(valeurs('talent').map((v) => [v.libelle, v.cout]), 'chaque Talent, son coût en PX').toEqual(talents.map((o) => [o.label, { px: o.xpCost }]));
-    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe('entrainement'), id);
+    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe(joue('sEntrainer')), id);
     const options = entrainementOptions(h());
     expect(valeurs('entrainement').map((v) => [v.geste.args[2], v.libelle, v.cout]), 'chaque Entraînement, son coût en PX').toEqual(options.map((o) => [cleDEntrainement(o), o.label, { px: o.xpCost }]));
   });
 
   it('chaque sort à mémoriser nommé seul, son coût en PX (Altdorf, recherche universitaire)', () => {
     const h = withBourseMoney(herosDeScenario(idsDeTest, 'sorcier'), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
+    h.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 });
     const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude', ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
     banc.actions.ouvrirLInterlude(1);
     draineCascade(banc.getState);

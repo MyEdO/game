@@ -306,7 +306,7 @@ export const PIECES = {
     return `${sexe ? teteDeListe(rubrique({ texte: esc(sexe.libelle) }), `<div class="plaques">${sexe.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, taille: 'petite' })).join('')}</div>`) : ''}
       ${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') }), tirages)}${nom ? ligneEcrite(nom, '', d) : ''}`;
   },
-  /** Sous la rubrique et la note de la place, le geste qui tire le physique ; chaque trait tiré, son jet au dé, son
+  /** Sous la rubrique de la place, et sa note quand un dé le tire, le geste qui tire le physique ; chaque trait tiré, son jet au dé, son
    *  nom et le dé de sa table, sa valeur. */
   physique: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const tirer = els.find((e): e is Bouton => e.type === 'bouton');
@@ -314,8 +314,10 @@ export const PIECES = {
       const du = parId(x.page?.elements, 'puce', 'de');
       return `<div class="mesure">${desDe(du?.valeur)}${ligne({ libelle: `${esc(x.libelle)} ${glose({ texte: esc(du?.libelle ?? '') })}`, valeur: esc(x.valeur ?? ''), variante: 'empilee' })}</div>`;
     };
-    return `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') }), tirer ? plaqueAuDe(tirer, d) : '')}
-        <div class="physique">${els.filter((e): e is Puce => e.type === 'puce').map(trait).join('')}</div>`;
+    const traits = els.filter((e): e is Puce => e.type === 'puce');
+    const seTire = tirer !== undefined || traits.some((x) => parId(x.page?.elements, 'puce', 'de') !== undefined);
+    return `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: seTire ? esc(p.note ?? '') : '' }), tirer ? plaqueAuDe(tirer, d) : '')}
+        <div class="physique">${traits.map(trait).join('')}</div>`;
   },
   /** Le porteur présenté : son portrait, son nom, son espèce, sa carrière et sa classe, son
    *  physique ; ses Blessures ; ses réserves ; son signe, son Statut, sa bourse. */

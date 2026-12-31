@@ -7,7 +7,11 @@
 import { itemCapability } from './capabilities';
 import { objetSourceDeLArme } from './weaponLoad';
 import type { Weapon, Combatant, HitLocation } from './types';
-import { bonusDeForce, effectiveArmourAt, forceDuPorteur } from './characteristics';
+import {
+  bonusDeForce,
+  effectiveArmourAt,
+  forceDuPorteur,
+} from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP, ignoreLArmure, paIrreductiblesA } from './armourBypass';
 import {

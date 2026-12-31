@@ -862,7 +862,7 @@ describe('buildScene — architecture authorée', () => {
       architecture: [{
         id: 'corps', style: { id: 'maison' },
         storeys: [{ id: 'corps-z0', z: 0, parts: [{ id: 'nef', foot: { x: 1, y: 1, w: 4, h: 3 } }], roomZoneIds: ['salle'] }],
-        facades: [{ id: 'facade-sud', z: 0, edges: [{ x: 1, y: 3, side: 'N' as const }], appearance: 'mur-a-ossature-en-bois', features: [{ id: 'pignon', kind: 'gable' as const, edge: { x: 1, y: 3, side: 'N' as const } }] }],
+        facades: [{ id: 'facade-sud', z: 0, edges: [{ x: 1, y: 3, side: 'N' as const }], appearance: 'mur-a-ossature-en-bois', features: [{ id: 'enseigne', kind: 'sign' as const, edge: { x: 1, y: 3, side: 'N' as const } }] }],
         masses: [{ id: 'toit-nef', z: 0, footprint: [{ x: 1, y: 1, w: 4, h: 3 }, { x: 4, y: 4, w: 1, h: 1 }], niveaux: 1, profilDuToit: 'gable' as const, ridge: 'x' as const, pitchDeg: 42, material: { id: 'tuile' } }],
       }],
       zoneMap: { z0: ['........', '.SSSS...', '.SSSS...', '.SSSS...', '....S...', '........', '........', '........'] },

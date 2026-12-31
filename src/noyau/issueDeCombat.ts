@@ -26,6 +26,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables } from './tablesPosees';
+import { refermer } from './stateFields';
 
 export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   return {
@@ -33,7 +34,7 @@ export function creerActionsDIssueDeCombat(get: Get, set: Set) {
       const etat = get();
       if (!etat.cargoRaid) return;
       const { patch, pct, pertes } = applyLandCargoRaid(etat, outcome, etat.catalogue);
-      set({ ...patch, cargoRaid: false });
+      set({ ...patch, ...refermer('cargoRaid') });
       if (pertes.length) {
         const source = { libelle: t(outcome === 'fuite' ? 'store.cargoRaidFled' : 'store.cargoRaidBroken') };
         get().ecrireAuJournal(pertes.flatMap((p) => faitsDeCargaison(get(), p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source)));
@@ -82,7 +83,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const over = get().battle?.over?.groupe;
       if (over && over !== 'victoire') { // l'adversaire l'emporte, un joueur : son butin, puis le groupe quitte le terrain (MyEdO/game#6358)
         const { gear = [], destinataires } = garanti(get().pendingVictory, over, 'victoire de l’adversaire');
-        set({ pendingVictory: null });
+        set(refermer('pendingVictory'));
         livrerLeButin(get, set, gear, destinataires);
         return quitterLeTerrain(get, set, over);
       }
@@ -95,7 +96,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       const kills = (pv?.defeated ?? []).reduce((n, d) => n + d.count, 0);
       const inMassBattleCombat = !!get().massBattle?.combatScene;
       const corps = get().battle?.combatants;
-      set({ pendingVictory: null, battle: null, mode: 'exploration' });
+      set({ ...refermer('pendingVictory'), battle: null, mode: 'exploration' });
       livrerLeButin(get, set, gear, pv?.destinataires, corps);
       // #9 : téléport/dialogue de onVictory APRÈS la sortie de la victoire. S'il ouvre un dé (#1508), le teardown de combat
       // (couture UNIVERSELLE, noyau/cascade.ts) est la CLÔTURE qui le suit.
@@ -143,7 +144,7 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
     butin: () => {
       const pl = get().pendingLoot;
       const leftover = pl?.gear ?? [];
-      set({ pendingLoot: null });
+      set(refermer('pendingLoot'));
       livrerLeButin(get, set, leftover, {}, [], pl?.title);
     },
   } satisfies Partial<SortiesDeFenetre>;

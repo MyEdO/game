@@ -22,6 +22,7 @@
 - [Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)](#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie)
 - [Maladies et parasites aquatiques — MSRC 53-56](#maladies-et-parasites-aquatiques--msrc-53-56)
 - [Pourriture de Nurgle — LRCC 65](#pourriture-de-nurgle--lrcc-65)
+- [Vérole des goules — AU3 26](#vérole-des-goules--au3-26)
 - [Maladies propres à un lieu — MCLB 44, LRCC 17, DSLF 113](#maladies-propres-à-un-lieu--mclb-44-lrcc-17-dslf-113)
 - [Maladies de la Lustrie — Lustria 79](#maladies-de-la-lustrie--lustria-79)
 - [Symptômes de la Lustrie — Lustria 79](#symptômes-de-la-lustrie--lustria-79)
@@ -690,7 +691,7 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 
 ---
 
-### Trait Contagieux (Type) (`EDO 82 l.51-52`)
+### Trait Contagieux (Type) (`EDO 82 l.59-61`)
 
 > La créature héberge la maladie indiquée, et elle peut la transmettre au toucher. Dans ce cas, la victime doit tester s'il y a Contraction, mais le **Test est de 2 niveaux plus difficile que la normale**. Si la maladie est contractée, son **incubation est changée en « Instantanée »**.
 
@@ -955,13 +956,13 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Symptômes :** spéciaux (progression en trois phases décrites ci-dessous).
 
-**Phase 1 — Colonisation buccale** (`MSRC 55 l.13`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
+**Phase 1 — Colonisation buccale** (`MSRC 55 l.21-23`) : Le ver s'enfonce dans les tissus mous de la bouche ou de la gorge, sécrétant un liquide anesthésiant. Tant qu'il demeure, pénalité de **−10 à tous les Tests**.
 - Chaque jour : Test de **Perception Intermédiaire (+0)** pour détecter la présence du ver.
 - **Retrait (Médecin/Personnage qualifié)** : Test de **Guérison Accessible (+20)**. Les non-qualifiés : Test de **Dextérité Intermédiaire (+0)** ; avec miroir si auto-traitement (−10). Échec → État *Hémorragique*.
 
-**Phase 2 — Migration cérébrale** (`MSRC 55 l.14-16`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
+**Phase 2 — Migration cérébrale** (`MSRC 55 l.25`) : Au bout d'une semaine sans extraction, le ver se dirige vers le cerveau. Détection : Test de **Perception Accessible (+20)** (sang s'écoulant de la bouche). Retrait désormais : Test de **Guérison Complexe (−10)** + Talent **Chirurgie** requis.
 
-**Phase 3 — Ponte irréversible** (`MSRC 55 l.17-23`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
+**Phase 3 — Ponte irréversible** (`MSRC 55 l.27-40`) : Après trois jours supplémentaires sans extraction, le retrait tue l'hôte. Chaque jour, Test d'**Endurance Accessible (+20)** ; sur un échec : 1d10 + DR négatifs sur le tableau suivant.
 
 | Résultat modifié (1d10) | Effet |
 |---|---|
@@ -1113,6 +1114,29 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 **Un seul Test par jour** : plusieurs sources le même jour valent un Test, à la plus dure d'entre elles (`LRCC 65 l.59`, « un Test à la fin de chaque jour d'exposition »).
 
 **Implémentation** (#3040) : entrée `pourriture-de-nurgle` de `src/data/maladies.json`. Les sources qu'elle nomme décalent la Difficulté (`expositionQuotidienne`), la flaque de bile est une exposition de scène (`exposeDisease`, `difficultyShift: 1`) ; la règle `porte-peste-du-corps` fait jaillir le Porte-Peste du corps, à la prochaine scène du groupe quand la mort survient en route. L'équipage collectif, sans fiche, ne la contracte pas (valeur maison).
+
+---
+
+## Vérole des goules — AU3 26
+
+**Source RAW** : `AU3 26 l.23-33` (VO)
+
+### Règle
+
+#### Maladies › Vérole des goules
+
+- **Contraction** : Test de Résistance Accessible (+20), au contact d'un malade ou s'il tousse près de toi (1 Test par heure). (AU3 26 l.27)
+- **Incubation** : aucune. (AU3 26 l.29)
+- **Durée** : 1d10 + 3 jours. (AU3 26 l.31)
+- **Symptômes** : *Toxine*, *Toux et éternuements*, *Persistant*, *Malaise*, *Démangeaisons*. (AU3 26 l.33)
+
+### Preuves
+
+> « If you fail an **Average (+20) Endurance** Test when contact is made with an infected individual or fail the same Test when an infected individual coughs near you (at a rate of about one Test per hour of exposure). » — `AU3 26 l.27`
+
+> « **Symptoms:** Blight, Coughs and Sneezes, Lingering, Malaise, Pox. » — `AU3 26 l.33`
+
+**Implémentation** : entrée `verole-des-goules` de `src/data/maladies.json`.
 
 ---
 

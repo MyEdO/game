@@ -287,7 +287,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
       minutes: apresGroupe.minutes + 4 * 60,
     });
 
-    seedBattleRng(7);
+    seedBattleRng(1); // du vent : en calme plat, la barge dérive vers Altdorf. MSRC 28 l.22
     get().partirEnVoyage(ROUTE, 'barge-fluviale', { cadence: 'jourParJour' });
     expect(get().travelPlan?.vehicle?.navireDeCampagneUid).toBe(uid);
     expect(get().vessel?.escale).toBeUndefined();
@@ -390,7 +390,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#2545)', () => {
   beforeEach(launch);
 
-  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage (MSRC 31 l.11) :
+  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage que le bélier entame (MSRC 31 l.11) :
    *  rend chaque fenêtre de JET rencontrée ; les décisions tranchées s'accumulent dans `decisions`. */
   function descendre(cadence: VoyageCadence, decisions: string[] = []): string[] {
     drainCascade(); // l'entrée de scène du lanceur (affichage, aucun jet)
@@ -401,7 +401,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       const cur = p?.participants[p.cursor];
       if (p && cur?.options && cur.chosen == null) {
         decisions.push(cur.kind);
-        avanceEtapeCascade(get, undefined, () => 'forcer');
+        avanceEtapeCascade(get, undefined, ({ options }) => options?.find((o) => o.key === 'forcer' && !o.refus)?.key ?? 'deblayer'); // EDO 80 l.17
         continue;
       }
       if (p) { fenetres.push(p.purpose); break; }
@@ -417,8 +417,8 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       : { ...r, riverPerils: (r.riverPerils ?? []).map((pe) => (pe.perilId === 'barrage' ? { ...pe, chance: 100 } : pe)) })) } });
   }
 
-  it('graine 5, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
-    seedBattleRng(5);
+  it('graine 6, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
+    seedBattleRng(6);
     barragePose();
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
     const puits = get().ecrireAuJournal;
@@ -442,7 +442,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const expositions = desDExposition.filter((e) => e.contexte?.id === 'seuil' && e.contexte.verdict === 'exposition').length;
     expect(expositions).toBeGreaterThan(0);
     expect(jets.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e)).length).toBe(expositions * get().party.length);
-    // MSRC 12 l.7, MSRC 13 l.3 ; #2588 (issuecomment-6124973279).
+    // MSRC 27 l.7, l.11 ; #2588 (issuecomment-6124973279).
     expect(jets.filter((e) => jetDe({ characteristic: 'agilite' }).asymmetricMatch(e)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 

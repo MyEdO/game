@@ -12,17 +12,18 @@ import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentit
  * seule source de vérité est l'identité de la réf observée, et la version des datasets (`versionDesDatasets`), que
  * l'identité ne dit pas : une écriture au catalogue remplace le contenu d'un dataset sans changer son binding, et toute
  * valeur retenue avant elle est oubliée. UN SEUL patron — ne pas en recréer un second à côté. En développement, la clé
- * est gelée à son entrée (`gelerProfond`).
+ * est gelée à son entrée (`gelerProfond`). Une valeur jugée sous un catalogue reçu ne se date que des documents
+ * (`dater` à `versionDeLaBibliotheque`).
  */
-export function memoByRef<K extends object, V>(build: (key: K) => V): (key: K) => V {
+export function memoByRef<K extends object, V>(build: (key: K) => V, dater: () => number = versionDesDatasets): (key: K) => V {
   const construire = (key: K): V => {
     if (GELER_LA_DONNEE) gelerProfond(key);
     return build(key);
   };
-  let version = versionDesDatasets();
+  let version = dater();
   let memo = memoParIdentite(construire);
   return (key: K) => {
-    const courante = versionDesDatasets();
+    const courante = dater();
     if (courante !== version) {
       memo = memoParIdentite(construire);
       version = courante;
@@ -40,6 +41,6 @@ export function memoByRef<K extends object, V>(build: (key: K) => V): (key: K) =
  * zoom…) touche généralement TOUS les éléments mémoïsés à la fois, donc en garder plusieurs par
  * élément n'éviterait aucun recalcul et ferait seulement enfler la mémoire.
  */
-export function memoByRefDeps<K extends object, V>(): (key: K, deps: readonly unknown[], build: () => V) => V {
-  return memoParIdentiteEtDeps<K, V>(memoByRef);
+export function memoByRefDeps<K extends object, V>(dater?: () => number): (key: K, deps: readonly unknown[], build: () => V) => V {
+  return memoParIdentiteEtDeps<K, V>((build) => memoByRef(build, dater));
 }

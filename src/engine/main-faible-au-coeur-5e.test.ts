@@ -17,7 +17,7 @@ import { weaponFromItem } from './items/lots';
 import { ligneDe } from './modLine.testkit';
 import { bonusDOpposition, bouclierQuiCompte, protectriceQuiCompte } from './qualities/dispatch';
 import { refDeRegle } from './reglesChiffrees';
-import type { Combatant, ModificateursDuTest, Weapon } from './types';
+import { sommeDesModificateursDR, type Combatant, type ModificateursDuTest, type Weapon } from './types';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 304 } as const;
 const GROUPE = 'groupe-de-fixture';
@@ -35,8 +35,8 @@ const fixtures = (offHandPenalty: { perLevel: number; zeroAt: number }): Omit<Li
   'weaponGroups.json': [groupe(GROUPE), groupe(GROUPE_DEFENSIF, [{ id: 'defensive' }])],
   'qualities.json': [{ id: PARADE, type: 'qualities', label: 'Parade de fixture', polarite: 'atout', subType: 'arme', desc: '', source: SOURCE, capabilities: { parade: true } }],
   'talents.json': [
-    { id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, test: null, desc: '', specs: [], source: SOURCE, combat: { offHandPenalty } },
-    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE, combat: { paradeADeuxArmes: ['dague'] } },
+    { id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, desc: '', specs: [], source: SOURCE, combat: { offHandPenalty } },
+    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, desc: '', specs: [], source: SOURCE, combat: { paradeADeuxArmes: ['dague'] } },
   ],
   'trappings.json': [{
     id: DAGUE, type: 'trappings', label: 'Dague de fixture', accord: 'feminin', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE) }, enc: 0,
@@ -92,13 +92,13 @@ describe('Variante 5e d’une arme de bouclier (CRB 086 l.74 ; CRB 087 l.34, l.6
 
   it('au cœur 5e, la targe compte en bouclier de 1 PA, reçoit la Défensive une fois (+1 DR) et pare sans main faible', () => {
     const w = targe(CAT_5E);
-    expect({ pa: bouclierQuiCompte(tenant(w), undefined, 'melee', CAT_5E)?.pa, dr: bonusDOpposition(tenant(w), 'parade', undefined, 'melee', CAT_5E), parade: enParade(porteur(), w, CAT_5E) })
+    expect({ pa: bouclierQuiCompte(tenant(w), undefined, 'melee', CAT_5E)?.pa, dr: sommeDesModificateursDR(bonusDOpposition(tenant(w), 'parade', undefined, 'melee', CAT_5E)), parade: enParade(porteur(), w, CAT_5E) })
       .toEqual({ pa: 1, dr: 1, parade: undefined });
   });
 
   it('au cœur 4e, la targe reste celle du LDB', () => {
     const w = targe(CAT_4E);
-    expect({ pa: protectriceQuiCompte(w, undefined, 'melee', CAT_4E)?.pa, dr: bonusDOpposition(tenant(w), 'parade', undefined, 'melee', CAT_4E), parade: enParade(porteur(), w, CAT_4E) })
+    expect({ pa: protectriceQuiCompte(w, undefined, 'melee', CAT_4E)?.pa, dr: sommeDesModificateursDR(bonusDOpposition(tenant(w), 'parade', undefined, 'melee', CAT_4E)), parade: enParade(porteur(), w, CAT_4E) })
       .toEqual({ pa: 1, dr: 1, parade: -20 });
   });
 });

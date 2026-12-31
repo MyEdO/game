@@ -86,8 +86,8 @@ const cat = catalogueDeTest({
   'mutations.json': mutations,
   'skills.json': [{ id: 'charme', type: 'skills', label: 'Charme', characteristic: 'sociabilite', acces: 'base', source }],
   'talents.json': [
-    { id: 'attirant', type: 'talents', label: 'Attirant', max: { bonusOf: 'sociabilite' }, test: null, source },
-    { id: 'ambidextre', type: 'talents', label: 'Ambidextre', max: 2, test: null, source },
+    { id: 'attirant', type: 'talents', label: 'Attirant', max: { bonusOf: 'sociabilite' }, source },
+    { id: 'ambidextre', type: 'talents', label: 'Ambidextre', max: 2, source },
   ],
   'obsessions.json': {
     id: 'obsessions', type: 'obsessions', label: 'Cibles du test', die: { n: 2, sides: 6 },

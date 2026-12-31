@@ -267,9 +267,9 @@ export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string, origi
  *  l'exporter en fichier, chacune par l'id de son héros ; choisir un fichier d'export à importer (`importer`). */
 export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true };
 
-/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, les sauvegardes à reprendre, le salon à
+/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, sa ville à visiter en 3D, les sauvegardes à reprendre, le salon à
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
-export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
+export type EntreeDeLAccueil = 'jouer' | 'observer' | 'visiter' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
 /** Ce qu'un joueur fait à la table d'une partie en ligne (`table.ts`) : choisir sa faction, ouvrir la fondation des bandes,
  *  revenir à la partie qu'il joue, retoucher sa bande fondée, entrer dans la cité, revoir la carte ou sa bande une fois ses
@@ -287,9 +287,10 @@ export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' |
  *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
- *  table d'une partie en ligne et le siège qu'il vise, le combat
+ *  table d'une partie en ligne et le siège qu'il vise, qui prend la suite du groupe anéanti (`heritier`, vrai : en reprenant ce que sa
+ *  compagnie tenait), le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true } | { rejouerLeCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true };
 
 /**
  * Un geste d'un clic.
@@ -633,9 +634,9 @@ export const puceDuPret = (pret: NonNullable<FicheDuPorteur['pret']>): Puce => (
   ] },
 });
 
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */
+/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix, en Faveur due ou en marchandise. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : formatMoney(cout.prix) }));
+  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : 'fret' in cout ? t('ecran.enMarchandise', { n: cout.fret.enc, nom: cout.fret.nom }) : formatMoney(cout.prix) }));
 
 /** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
 export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>

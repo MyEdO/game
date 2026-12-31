@@ -327,7 +327,7 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   const pas = mode === 'etendu' ? pasDePeur(0, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, ep.indice, sansPeur, cat) : undefined;
   const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: pas?.calmeDR, surmontee: pas?.surmontee, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
   const phobie = mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get(), null).find((n) => n.id === ep.sourceId)) : null;
-  const propre = !r.success && ep.echec ? applyOps(hero, ep.echec, { idNeuf: get().forgerUnId, auteurId: null, issue: issueDeTest(r, { requis: 0 }, cat), label: ep.sourceName, catalogue: cat }) : [];
+  const propre = !r.success && ep.echec ? applyOps(hero, ep.echec, { idNeuf: get().forgerUnId, auteurId: null, issue: issueDeTest(r, { requis: 0 }, cat), source: { kind: 'psychologie', id: ep.kind }, label: ep.sourceName, catalogue: cat }) : [];
   return [...applique, ...propre, ...(phobie ? [phobie] : []), ...gesteDAccueil(get, hero, ep, r.success)];
 }
 

@@ -60,7 +60,7 @@ export function lignesJouablesDeTest(race: Id<'race'>) {
         ...(n.id === `${ids.suite}-3` ? { augmentationsDeCaracteristique: 5 } : {}),
       })),
       'skills.json': competences.map((id) => ({ id, type: 'skills' as const, label: id, characteristic: 'intelligence' as const, acces: 'base' as const, specs: [], source: SOURCE })),
-      'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents' as const, label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+      'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents' as const, label: talentDe(n.id), max: 1, specs: [], source: SOURCE })),
     } satisfies LivreDeTest,
   };
 }
@@ -80,7 +80,7 @@ export function poserLaCarriereDeTest(nom: string, statuts: readonly Status[] = 
   const competence = idDeFixture('skill', `${nom}-competence`);
   const talent = idDeFixture('talent', `${nom}-talent`);
   poserLeDataset('skills', (livre) => [...livre, { id: competence, type: 'skills', label: `${nom} compétence`, characteristic: 'sociabilite', acces: 'base', specs: [], source: SOURCE }]);
-  poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, test: null, specs: [], source: SOURCE }]);
+  poserLeDataset('talents', (livre) => [...livre, { id: talent, type: 'talents', label: `${nom} talent`, max: 1, specs: [], source: SOURCE }]);
   poserLeDataset('careers', (livre) => [...livre, { id: carriere, type: 'careers', label: nom, class: { id: livre[0].class.id }, source: SOURCE }]);
   poserLeDataset('careerLevels', (livre) => [...livre, ...statuts.map((status, i) => ({
     id: `${carriere}-${i + 1}`, type: 'careerLevels' as const, label: nom, carriere: { id: carriere }, niveau: i + 1, skills: [{ id: competence }], talents: [{ id: talent }],

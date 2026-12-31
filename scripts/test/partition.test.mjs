@@ -108,7 +108,7 @@ test('lourdsDAbord (#5041) : la tête du plus long au plus court, puis les autre
 
 test('jugerLeTravail (#5041) : la lenteur de la machine ne compte pas, ce qui dépasse est nommé', () => {
   const tete = { a: 40_000, b: 50_000, c: 60_000 }
-  const refusDe = (durees, k = 1) => jugerLeTravail(durees, k, [], tete, { commun: 60 }).refus.map((r) => r.split(' : ')[0])
+  const refusDe = (durees) => jugerLeTravail(durees, [], tete, { commun: 60 }).refus.map((r) => r.split(' : ')[0])
   assert.deepEqual(refusDe({ a: 60_000, b: 75_000, c: 90_000, neuf: 130_000 }), [])
   assert.deepEqual(refusDe({ a: 40_000, b: 50_000, c: 130_000 }), ['c'])
   assert.deepEqual(refusDe({ a: 40_000, b: 50_000, c: 60_000, neuf: 95_000 }), ['neuf'])
@@ -117,12 +117,19 @@ test('jugerLeTravail (#5041) : la lenteur de la machine ne compte pas, ce qui d�
 
 test('jugerLeTravail (#8108) : un budget dépassé dans la suite entière se nomme, d’une seule partie', () => {
   const tete = { a: 60_000, 'projets/x/a': 60_000, 'projets/x/b': 60_000 }
-  const refusDe = (durees, budgets, suite = Object.keys(tete)) => jugerLeTravail(durees, 3, suite, tete, budgets).refus.map((r) => r.split(' : ')[0])
+  const refusDe = (durees, budgets, suite = Object.keys(tete)) => jugerLeTravail(durees, suite, tete, budgets).refus.map((r) => r.split(' : ')[0])
   assert.deepEqual(refusDe({ 'projets/x/a': 60_000 }, { 'projets/x': 2 }), [], 'le budget du commun, joué ailleurs, se juge ailleurs')
   assert.deepEqual(refusDe({ 'projets/x/a': 60_000 }, { 'projets/x': 1.9 }), ['projets/x'], 'ce que jouent les autres parties compte')
   assert.deepEqual(refusDe({ 'projets/x/a': 60_000 }, { 'projets/x': 1 }, ['projets/x/a']), [], 'un fichier retiré de la suite ne compte plus')
-  assert.deepEqual(refusDe({ 'projets/x/a': 60_000, 'projets/x/court': 2_000 }, { 'projets/x': 2.05 }), ['projets/x'], 'un fichier trop court pour la tête vaut pour ceux des autres parties')
+  const courts = ['court', 'ailleurs', 'encore'].map((f) => `projets/x/${f}`)
+  assert.deepEqual(refusDe({ 'projets/x/a': 60_000, 'projets/x/court': 2_000 }, { 'projets/x': 2.09 }, [...Object.keys(tete), ...courts]), ['projets/x'], 'un fichier trop court pour la tête vaut pour ceux des autres parties')
+  assert.deepEqual(refusDe({ 'projets/x/a': 60_000, 'projets/x/court': 2_000 }, { 'projets/x': 2.11 }, [...Object.keys(tete), ...courts]), [])
   assert.deepEqual(refusDe({ a: 60_000, 'projets/neuf/a': 1_000 }, { commun: 1 }), ['projets/neuf'], 'un projet sans budget')
+})
+
+test('jugerLeTravail (#8108) : d’une relance d’un seul fichier court, ce que les autres essais ont joué ne se projette pas', () => {
+  const suite = ['neuf']
+  assert.deepEqual(jugerLeTravail({ neuf: 2_500 }, suite, { a: 60_000 }, { commun: 1 }).refus, [])
 })
 
 test('BUDGETS_DE_LA_SUITE (#8108) : leur somme tient dans le travail admis pour la suite', () => {

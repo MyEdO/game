@@ -76,7 +76,7 @@ beforeEach(() => {
 
 describe('Middenball — les camps, le tour, la somme (NADJ 65 l.7-9)', () => {
   it('l’entrée de données porte la règle : 11 par camp, deux options de Test, somme, but à 25, 2×3 tours', () => {
-    expect(MIDDENBALL.team?.size, '« deux équipes de 11 joueurs » (NADJ 65 l.9)').toBe(11);
+    expect(MIDDENBALL.team?.size, '« deux équipes de 11 joueurs » (NADJ 65 l.7)').toBe(11);
     expect(MIDDENBALL.options?.map((o) => [o.test.skill, o.test.difficulty])).toEqual([
       [{ id: 'corps-a-corps', spec: 'bagarre' }, 'accessible'], // « Corps à corps (Bagarre) Accessible (+20) »
       [{ id: 'athletisme' }, 'intermediaire'], // « ou d'Athlétisme Intermédiaire (+0) »

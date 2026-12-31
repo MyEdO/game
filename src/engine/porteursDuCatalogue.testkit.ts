@@ -52,6 +52,6 @@ export const livreDesPorteurs = (passive: PassifDeCatalogue) => {
     'etats.json': [{ ...entree, type: 'etats', marqueCouleur: '#808080' }],
     'psychology.json': [{ ...entree, ...CHAMPS_DE_L_ENTREE.psychologies, type: 'psychology', marqueCouleur: '#808080', rendu: null }],
     'symptoms.json': [{ ...entree, type: 'symptoms' }],
-    'talents.json': [{ ...entree, type: 'talents', max: 1, test: null }],
+    'talents.json': [{ ...entree, type: 'talents', max: 1 }],
   } satisfies LivreDeTest;
 };

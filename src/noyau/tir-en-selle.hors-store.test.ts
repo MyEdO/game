@@ -1,4 +1,5 @@
 /** Les côtés où tire un cavalier, au cap de sa monture, sous les deux cœurs. AA 67 l.25 */
+import { tirerEnPremier } from './tirRapide.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -156,7 +157,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   describe('le Tir rapide, hors de son tour (AA 67 l.25)', () => {
     /** Le couple attend, et seuls restent les adversaires `restent`. */
     const attendre = (camp: 'groupe' | 'ennemis', restent: Dir8[]) => {
-      selle(camp, { ...arc, uid: 'arc', loaded: true } as Weapon);
+      selle(camp, { ...pistolet('main'), uid: 'pistolet', qualities: [{ id: 'pistolet' }], loaded: true } as Weapon); // CRB 021 l.254
       cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
       banc.setState((s) => {
         const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));
@@ -181,9 +182,10 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     it('le joueur se voit refuser la cible hors des côtés permis', () => {
       attendre('groupe', ['S', 'N']);
       banc.setState({ pendingRoundStart: {} as never });
-      banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-S');
+      tirerEnPremier(banc.getState, cavalier.id, 'cible-S');
       expect(attaqueEnCours(banc.getState())).toBeNull();
       expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTirEnSelle' });
+      expect(banc.getState().preemptAiming, 'la visée reste armée').toBe(cavalier.id);
       banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-N');
       expect(attaqueEnCours(banc.getState())).toMatchObject({ targetId: 'cible-N', interrupt: true });
     });

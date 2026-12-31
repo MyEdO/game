@@ -65,7 +65,8 @@ import {
 import { bonusDe } from '../engine/characteristics';
 import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, isDoubleRoll } from '../engine/tests';
+import { isDoubleRoll } from '../engine/tests';
+import { extendedTestSteps } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, type PorteurAVoies } from './rollSeam';
@@ -85,7 +86,7 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { degreDuCiel, lignesDuCiel, refDuDegre, severiteDExposition } from '../engine/ciel';
-import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
+import { abriterDeLExposition, abritesParLaTente, exposureFirstFailChars, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { priceToMoney, toBrass } from '../engine/money';
 import { dayIndex } from '../engine/clock';
@@ -358,7 +359,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
   const batchParts: [BatchParticipant[], BatchParticipant[]] = [[], []];
   const milieux = plan ? milieuxDeLEtape(get(), plan.routeId, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie) : [];
   const subi = abriTrouve(stage.results) ? undefined : weather;
-  const sousTente = partyHasTent(effectifDesVoyageurs(get(), voyageurs));
+  const sousTente = abritesParLaTente(effectifDesVoyageurs(get(), voyageurs));
   const enRoute = stage.results.slice(0, stage.auCamp ?? 0);
   const drAuCamp = plan && enPleineNature(get().worldMap, plan.routeId, plan.contourne, cat)?.activites?.drAuCamp;
   const deuxFois: LigneDeDR[] = drAuCamp === undefined ? [] : [{ label: t('tp.enRouteEtAuCamp'), dr: drAuCamp, famille: 'jet', ref: { category: 'reglesOptionnelles', id: 'voyage-en-pleine-nature' } }];
@@ -371,7 +372,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
       const pMod = lignesDuCiel({ temps: subi }, { ck: effectiveSkillCharKey(hero, test, undefined, cat) }, cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
     };
-    const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) ?? voiesSousUneTente(def, sousTente) }, cat);
+    const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) ?? voiesSousUneTente(def, sousTente.includes(hero.id)) }, cat);
     return specs.length ? [{ hero, posting, def, spec: specs[0], specs, bande: rang ? 1 as const : 0 as const, jumelee: poste.jumeau !== undefined }] : []; // poste non tenu (`postingTenu`, EDOC 053 l.46)
   }));
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
@@ -495,16 +496,16 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
 
 type RefTemperature = NonNullable<ReturnType<typeof degreDuCiel<'temps'>>['temperature']>;
 
-/** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe fourni ou non (`abri`, `null` hors
+/** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe donné aux `abrites` (`null` hors
  *  d'une Étape) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 052 l.43 ; LDB 18 l.324-332 */
 function expositionDeLEtape(
-  heros: readonly Combatant[], temperature: RefTemperature | undefined, abri: boolean | null, id: string, cat: Catalogue,
+  heros: readonly Combatant[], temperature: RefTemperature | undefined, abrites: readonly string[] | null, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
   const def = temperature && degreDuCiel('temperature', temperature.id, cat);
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
-    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abri === null ? null : { abri },
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abrites && { abrites },
     temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(def.exposure) } }, cat),
   }, cat);
 }
@@ -520,7 +521,7 @@ export function buildExposureSteps(
   if (!def || !!def.aLOuverture !== (moment === 'ouverture') || !ouvertParSaRegle(def, cat)) return { bande: [], applique: [] };
   const effectif = effectifDesVoyageurs(state, voyageurs);
   const heros = stage.livingIds.flatMap((id) => effectif.filter((h) => h.id === id && !h.dead));
-  return expositionDeLEtape(heros, temperature, partyHasTent(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
+  return expositionDeLEtape(heros, temperature, abritesParLaTente(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
 }
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
@@ -531,7 +532,7 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
   const stage = duLieu ? undefined : garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
   if (stage && (dispenseParLePleinAir(stage) || severiteDExposition({ temps: stage.weather }, cat) === 'clement')) return [];
   const chercheurs = heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((x) => !x.dead);
-  const { bande, applique } = expositionDeLEtape(chercheurs, duLieu ?? (stage && degreDuCiel('temps', stage.weather, cat).temperature), stage ? false : null, idDansLaSequence(get, 'etapeExposition'), cat);
+  const { bande, applique } = expositionDeLEtape(chercheurs, duLieu ?? (stage && degreDuCiel('temps', stage.weather, cat).temperature), stage ? [] : null, idDansLaSequence(get, 'etapeExposition'), cat);
   if (applique.length) get().ecrireAuJournal(applique);
   for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];
@@ -561,8 +562,9 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
   const fourrages = new Map<string, number>();
   const prises: { chasseur: string; activityId: string; prise: GameOp; sl: number }[] = [];
   for (const r of results) {
-    if (r.resolver !== 'forage' || depuis >= auCamp) continue;
-    const fourrage = fourrageDe(garanti(activityById(r.activityId, s.catalogue), r.activityId, 'Activité de fourrage'));
+    const def = activityById(r.activityId, s.catalogue);
+    if (!def?.fourrage || depuis >= auCamp) continue;
+    const fourrage = fourrageDe(def);
     if (r.gibier === undefined) fourrages.set(r.activityId, (fourrages.get(r.activityId) ?? 0) + forageYield(r, fourrage, s.catalogue));
     else if (r.success) prises.push({ chasseur: r.actorId, activityId: r.activityId, prise: priseDeChasse(fourrage, r.gibier, s.catalogue), sl: r.sl });
   }
@@ -703,7 +705,7 @@ export function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, 
   const cartes: Applique = [];
   for (const carte of bilan.cartes) {
     // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
-    const cumul = carte.done ? carte.cible : carte.echoue ? 0 : carte.total; // CRB 076 l.113
+    const cumul = carte.done ? carte.cible : carte.total;
     ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, extendedProgress: { ...e.extendedProgress, [carte.id]: cumul }, ...(carte.moindreDR === undefined ? {} : { moindreDR: { ...e.moindreDR, [carte.id]: carte.moindreDR } }), ...(carte.auteur === undefined ? {} : { auteurs: { ...e.auteurs, [carte.id]: carte.auteur } }) }));
     const acheve = carte.acheveur ? appliquerLAchevement(get, set, carte.acheveur, carte.cible, carte.moindreDR ?? 0) : [];
     const activite = { sorte: 'etendu', test: 'activite', objet: carte.objet, cumul, cible: carte.cible } as const;

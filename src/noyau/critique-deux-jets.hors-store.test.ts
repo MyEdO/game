@@ -35,7 +35,7 @@ const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
 const INVERSIBLE = 'de-blessure-grave';
 const livre = {
-  'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
+  'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
   'qualities.json': [{
     id: AU_PLUS_BAS, type: 'qualities', label: AU_PLUS_BAS, polarite: 'defaut', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { critiqueAuPlusBas: true } }],

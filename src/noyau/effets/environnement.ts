@@ -43,6 +43,8 @@ export interface EffectEnv {
   cuvee?: PorteurDuFlow['cuvee'];
   /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
   activite?: PorteurDuFlow['activite'];
+  /** Ce que l'Activité d'interlude de ce lot a choisi (`PorteurDuFlow.composition`). LDB 23 l.5 */
+  composition?: PorteurDuFlow['composition'];
   /** Ce que vise ce lot en bataille, dont se lit la coque d'une feuille du navire (`PorteurDuFlow.coque`). HEPG 46 l.137, l.175 */
   coque?: PorteurDuFlow['coque'];
   /** Le contexte de la feuille de combat ou de Sort que ce lot joue au navire (`PorteurDuFlow.ctx`). HEPG 46 l.137, l.175 */
@@ -77,6 +79,7 @@ export function makeEffectEnv(get: Get, set: SetFn, issue?: IssueDeTest, label?:
     ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     ...(porteur?.objet !== undefined ? { objet: porteur.objet } : {}),
+    ...(porteur?.composition !== undefined ? { composition: porteur.composition } : {}),
     ...(porteur?.coque !== undefined ? { coque: porteur.coque } : {}),
     ...(porteur?.ctx !== undefined ? { ctx: porteur.ctx } : {}),
     ...(porteur?.ouvrage !== undefined ? { ouvrage: porteur.ouvrage } : {}),

@@ -7,7 +7,7 @@ import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/gra
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RaisonDuRefus } from './journal';
 import { garanti } from '../lib/garanti';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** `deRoute` : l'article est une fourniture qu'un voyage consomme chaque jour, ration ou Bandage. */

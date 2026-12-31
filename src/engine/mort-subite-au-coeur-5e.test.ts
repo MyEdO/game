@@ -16,8 +16,8 @@ const livre = {
     id, type: 'etats' as const, label: id, nonCumulable: id !== 'hemorragique', marqueCouleur: '#6a6a90', source,
   })),
   'talents.json': [
-    { id: 'protection', type: 'talents', label: 'Protection de test', max: 1, test: null, source, combat: { exclutMortSubite: true } },
-    { id: 'chanceux', type: 'talents', label: 'Sans protection', max: 1, test: null, source },
+    { id: 'protection', type: 'talents', label: 'Protection de test', max: 1, source, combat: { exclutMortSubite: true } },
+    { id: 'chanceux', type: 'talents', label: 'Sans protection', max: 1, source },
   ],
 } satisfies LivreDeTest;
 

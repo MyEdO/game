@@ -4,7 +4,7 @@
  */
 import { garanti } from '../../lib/garanti';
 import { etapeEnAttente } from '../cascade';
-import { attaqueDeLEtape, avecLAttaque, offreDeFrappe } from '../etapeDAttaque';
+import { attaqueDeLEtape, avecLAttaque, chargeDuCoup, offreDeFrappe } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
@@ -26,20 +26,21 @@ export const offreEnAttente = ({ pendingCascade }: Pick<Jeu, 'pendingCascade'>, 
 export const frappeSuivante = (s: Pick<Jeu, 'pendingCascade'>): CascadeStep | null =>
   offreEnAttente(s) ?? etapeEnAttente({ ...s, suspendedCascades: [] }, (st) => !!attaqueDeLEtape(st)?.cleave);
 
-/** L'étape `etape` joue l'attaque `attaque`, où que vive sa séquence. */
-function poserSurLEtape(set: SetFn, etape: CascadeStep, attaque: AttaqueEnCours): void {
+/** L'étape `etape` joue l'attaque `attaque`, à son enjeu (`chargeDuCoup`), où que vive sa séquence. */
+function poserSurLEtape(get: Get, set: SetFn, etape: CascadeStep, attaque: AttaqueEnCours): void {
+  const { stake } = chargeDuCoup(attaque, get().catalogue);
   const dans = (pc: PendingCascade): PendingCascade =>
-    (pc.participants.includes(etape) ? { ...pc, participants: pc.participants.map((st) => (st === etape ? avecLAttaque(st, attaque) : st)) } : pc);
+    (pc.participants.includes(etape) ? { ...pc, participants: pc.participants.map((st) => (st === etape ? { ...avecLAttaque(st, attaque), stake } : st)) } : pc);
   set((s) => ({ pendingCascade: s.pendingCascade && dans(s.pendingCascade), suspendedCascades: s.suspendedCascades.map(dans) }));
 }
 
 /** L'attaque en cours se règle : `regler` rend ce qui en change. */
 export function reglerLAttaque(get: Get, set: SetFn, patch: Partial<AttaqueEnCours>): void {
   const etape = garanti(etapeDeLAttaque(get()), 'attaque', 'étape de l’attaque réglée');
-  poserSurLEtape(set, etape, { ...garanti(attaqueDeLEtape(etape), etape.id, 'attaque réglée'), ...patch } as AttaqueEnCours);
+  poserSurLEtape(get, set, etape, { ...garanti(attaqueDeLEtape(etape), etape.id, 'attaque réglée'), ...patch } as AttaqueEnCours);
 }
 
 /** La frappe `attaque` se déclare sur l'offre que le coup précédent a poussée (`reconcilierLOffre`). */
 export function declarerSurLOffre(get: Get, set: SetFn, attaque: AttaqueDue): void {
-  poserSurLEtape(set, garanti(offreEnAttente(get(), attaque.attackerId), attaque.attackerId, 'offre de frappe suivante'), attaque);
+  poserSurLEtape(get, set, garanti(offreEnAttente(get(), attaque.attackerId), attaque.attackerId, 'offre de frappe suivante'), attaque);
 }

@@ -41,7 +41,7 @@ import {
   valeurDeLObjet,
   enMetal,
 } from '../items/inventaire';
-import { aRetenir, bourseARetenir } from '../items/saisie';
+import { aRetenir, bourseARetenir, EFFET_DU_DEPOT } from '../items/saisie';
 import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -63,7 +63,7 @@ import {
 import { armeADetruire, ciblesTombees, desDeclaresDe, munitionDesQualites } from '../faitsDOp';
 import { reprendreLObjet } from '../repair';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { casesDeMain } from '../items/lots';
+import { armeTenueDe, casesDeMain } from '../items/lots';
 import { isWearable, seMetEnUsage } from '../items/port';
 import { objetSourceDeLArme } from '../weaponLoad';
 import { daterLesIngredients } from '../brassage';
@@ -341,8 +341,8 @@ export const OPS_DES_OBJETS = {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: magiques.length }, objetsRetenus: magiques, ...(source ? { source } : {}) }, sortie, cat);
     }
     if (depot.length) {
-      const dejaSaisi = removeActiveEffects(target, (e) => e.effectId === 'affaires-saisies', [], cat).flatMap((e) => e.objetsRetenus ?? []);
-      applyActiveEffect(target, { label: libelleDeValeur(effetDurableSchema, 'affaires-saisies'), bonus: 0, duration: { scale: 'permanent' }, effectId: 'affaires-saisies', objetsRetenus: [...dejaSaisi, ...depot] }, sortie, cat);
+      const dejaSaisi = removeActiveEffects(target, (e) => e.effectId === EFFET_DU_DEPOT, [], cat).flatMap((e) => e.objetsRetenus ?? []);
+      applyActiveEffect(target, { label: libelleDeValeur(effetDurableSchema, EFFET_DU_DEPOT), bonus: 0, duration: { scale: 'permanent' }, effectId: EFFET_DU_DEPOT, objetsRetenus: [...dejaSaisi, ...depot] }, sortie, cat);
     }
   },
   // LDB 40 l.85
@@ -504,8 +504,9 @@ export const OPS_DES_OBJETS = {
       if (cuvee) objet.preparee = { ...cuvee.preparee };
       if (cuvee?.concoction !== undefined) objet.concoction = cuvee.concoction;
       if (o.etat) objet.etat = { id: o.etat.id };
-      daterLesIngredients(objet, ctx.now ?? 0, cat);
+      daterLesIngredients(objet, ctx.now, cat);
       if (o.replique) objet.replique = true;
+      if (ctx.now !== undefined && entreeDe('trappings', o.objet?.id, cat)?.joursDeGarde !== undefined) objet.preparee = { le: ctx.now, ...(ctx.issue ? { issue: ctx.issue } : {}) }; // CRB 031 l.50, l.54, l.72
       if (o.etat) objet.etat = { id: o.etat.id };
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 104 l.102
@@ -618,7 +619,7 @@ export const OPS_DES_OBJETS = {
   disarm: (o, { target, ctx, cat, resoudreTrapping, sortie, emettre, absorber, lecteurDe }, rang) => {
     // L'arme que vise le coup (`armeVisee`), sinon la main RÉSOLUE depuis la localisation du coup courant (convention
     // DROITIER, `handAmputated`) ; `corps`/absente : AA 46 l.75.
-    const visee = ctx.armeVisee;
+    const visee = ctx.armeVisee && armeTenueDe(ctx.armeVisee, target.weapons);
     const declares = desDeclaresDe(o, target, ctx);
     const tenue = visee
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)

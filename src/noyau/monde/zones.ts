@@ -141,6 +141,8 @@ export interface BattleZone {
   passiveDesPris?: OpPassive[];
   /** La plus grande distance (m) où la vue porte à travers elle. Lustria 35 l.127-135 */
   vueMaxM?: number;
+  /** Le combattant que la zone ne touche pas : le souffleur dans la fumée de son Souffle. LDB 85 l.331 ; CRB 115 l.50 */
+  indemne?: string;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
@@ -261,9 +263,9 @@ type OpDeZone = Extract<GameOp, { op: 'zone' }>;
 const tientSur = (cond: Condition | undefined, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean =>
   !cond || evalCondition(cond, combatConditionCtx(c, { caster, catalogue: cat }), cat);
 
-/** La zone `z`, posée par `caster`, concerne-t-elle `c` (`qui`) ? Tout le monde sans `qui`. SEUL lecteur de la barrière, de
+/** La zone `z`, posée par `caster`, concerne-t-elle `c` (`qui`) ? Tout le monde sans `qui`, hors son `indemne`. SEUL lecteur de la barrière, de
  *  la traversée, du Round et des passifs. LDB 48 l.385-391 ; EDOC 103 l.64 */
-export const zoneTargets = (z: Pick<BattleZone, 'qui'>, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean => tientSur(z.qui, c, caster, cat);
+export const zoneTargets = (z: Pick<BattleZone, 'qui' | 'indemne'>, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean => z.indemne !== c.id && tientSur(z.qui, c, caster, cat);
 
 /** Le poseur de la zone `z` parmi `combatants`. */
 export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: readonly Combatant[]): Combatant | undefined =>
@@ -490,7 +492,7 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
 export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<SceneDeLaPartie, 'zonesPosees'> | null }): BattleZone[] =>
   sansLesVapeursChassees(s.battle?.zones ?? s.scene?.zonesPosees ?? []);
 
-/** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.27 */
+/** `zones` sans les vapeurs que touche une zone qui les chasse ; `zones` même quand il n'en est rien. ISS 12 l.21 */
 export function sansLesVapeursChassees(zones: BattleZone[]): BattleZone[] {
   const vents = zones.filter((z) => z.chasse === 'vapeurs');
   if (!vents.length) return zones;

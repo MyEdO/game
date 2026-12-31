@@ -14,8 +14,8 @@ import { aPorteeDe } from '../../../src/noyau/monde/exploreNav';
 import { startOf } from '../../../src/noyau/monde/scene';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { diligenceCampaign } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -113,7 +113,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
 
   it('du relais à la porte du Loup, les gestes du groupe posent les drapeaux et la clôture solde les deux objectifs', () => {
     const objectifs = () => get().objectives.map((o) => o.id);
-    expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
+    expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
     banc.getState().fenetreValider('ouverture');
     expect(get().scene?.id).toBe('la-diligence');
 
@@ -187,7 +187,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
 describe('ch.1 — chaque producteur se joue au geste ou au pas du groupe, sur des cases atteignables', () => {
   const get = () => banc.getState();
   beforeEach(() => {
-    expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
+    expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
     banc.getState().fenetreValider('ouverture');
   });
   const entrer = (id: string) => {

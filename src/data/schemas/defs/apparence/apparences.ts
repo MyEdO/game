@@ -5,7 +5,8 @@
  *
  * Une entrée SANS `shape` est une RACINE : elle identifie la forme et fournit son apparence par défaut.
  * Elle peut définir le `maniement`, le `rendu` du coup (#5821) et fixer la forme à la naissance. Le profil et les Atouts de l'objet
- * sont définis dans `trappings.json`. Une entrée AVEC `shape` est une VARIANTE de cette racine avec ses
+ * sont définis dans `trappings.json`. Son `dessin` est la ligne de `garde-robe.json` que montre la figurine (#6442) ; une variante
+ * sans `dessin` montre celui de sa racine. Une entrée AVEC `shape` est une VARIANTE de cette racine avec ses
  * étiquettes de naissance. Ses `qualities` sont des Qualités d'ASPECT (`aspect`, `qualities.json`).
  *
  * Le marqueur `shape` (paramètre `espace.marqueurs`) ouvre la sous-liste des variantes : les RACINES
@@ -14,9 +15,9 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, ref, refs, refTypee } from '../../grammaire/ref';
 import { RACINE_D_APPARENCE } from '../../grammaire/sousListes';
-import { maniementSchema } from '../../grammaire/valeurs/enums';
+import { enumNomme, maniementSchema } from '../../grammaire/valeurs/enums';
 
 export const file = 'apparences.json';
 export const famille = 'entite';
@@ -38,6 +39,7 @@ const doc = document(
     maniement: maniementSchema.optional(),
     rendu: ref('rendu').optional(),
     formeFixeeALaNaissance: z.literal(true).optional(),
+    dessin: refTypee(enumNomme({ arme: 'Arme', bouclier: 'Bouclier' }), { arme: { type: 'gardeRobe', sousListe: 'arme' }, bouclier: { type: 'gardeRobe', sousListe: 'bouclier' } }).optional(),
   },
   {
     shape: { label: 'Forme', hint: 'Racine dont cette entrée est une variante — absente, l’entrée EST une forme et son apparence par défaut' },
@@ -50,6 +52,7 @@ const doc = document(
       label: 'Forme fixée à la naissance',
       hint: 'Après la création de l’objet, son apparence peut changer au sein de la même forme racine',
     },
+    dessin: { label: 'Dessin', hint: 'Le dessin de l’arme ou du bouclier sur la figurine (`garde-robe.json`) ; absent d’une variante, celui de sa forme' },
   },
   {
     codex: {

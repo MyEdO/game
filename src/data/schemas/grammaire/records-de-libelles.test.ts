@@ -25,7 +25,7 @@
  * mentale: 'Mentale' }` et sa forme TABLE) cessent d'être vues ; un Record de cette forme
  * échapperait au détecteur. Cette règle écarte aussi les tables clé→clé mesurées au design
  * (`MANEUVER_ICON`, `SPEC_SOURCE_KEY`, `ALLURE_KEY`, `CRIT_TABLE_IDS`,
- * `OLD_CHARKEY_TO_NEW`, `RESOLVER_OWNER`, `STAGE_OUTCOME_AGG`, `HEADING_TO_DIR8`, `opposite`,
+ * `OLD_CHARKEY_TO_NEW`, `STAGE_OUTCOME_AGG`, `HEADING_TO_DIR8`, `opposite`,
  * `HARVEST_SIZE_BY_CATEGORY`, `CATEGORY_BY_SOURCE_KIND`).
  *
  * COUVERTURE DU DÉTECTEUR (dite, pas devinée) : littéraux à valeurs de chaîne écrits en clair dans

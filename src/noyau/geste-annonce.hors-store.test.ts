@@ -1,7 +1,7 @@
 /**
  * #4574, classe A : le geste annoncé. Le noyau dit en données qu'un acteur joue un geste (`GesteJoue`, entrée `geste`), à
  * la place de la ligne qu'il remplace ; en combat, l'évènement garde `kind`, `actorId`, `targetId` et `entite`
- * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.118 ; LDB 14 l.61 ;
+ * (`evDuGeste`). Un gain d'Avantage calculé au geste est émis, et son annulation aussi. LDB 13 l.106, l.108-110 ; LDB 14 l.61 ;
  * LDB 15 l.35-37 ; LDB 17 l.25, l.59 ; LDB 62 l.296-298
  */
 import { doctrines } from '../data';
@@ -62,7 +62,7 @@ const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.118', group: 'Combat', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'combat-sur-la-defensive', label: 'Sur la Défensive', citation: 'LDB 13 l.108-110', group: 'Combat', kind: 'flag', default: true },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage-bi', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195', group: 'Combat', kind: 'flag', default: false, coeur: '4e' },
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20, coeur: '4e' },
     { type: 'reglesOptionnelles', id: 'combat-cadavre-recent', label: 'Cadavre récent', citation: 'LDB 85 l.17', maison: 'fixture', group: 'Combat', kind: 'flag', default: false },
@@ -92,7 +92,7 @@ const catalogue = catalogueDeTest({
     entries: [{ id: 'atteinte-corps', label: 'Atteinte de la fixture', min: 1, max: 100, desc: 'Atteinte de fixture.', source: SOURCE, ops: [] }],
   }],
   'etats.json': ['empetre', 'surpris'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source: SOURCE })),
-  'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: { book: 'livre-de-base', page: 1 } }],
+  'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: { book: 'livre-de-base', page: 1 } }],
   'characteristics.json': [reserve('determination', [depense('immuniserALaPsychologie', '4e')]), reserve('chance', [depense('promouvoir', '4e')])],
   'trappings.json': [MAINS_NUES_DE_TEST, arme(EPEE, 'melee'), arme(DAGUE, 'melee'), arme(ARC, 'distance')],
   'actions.json': [
@@ -117,7 +117,7 @@ const act = (id: string): EffectSource => ({ kind: 'action', id });
 const O = (trappingId: string) => ({ id: trappingId, nom: trappingId });
 
 describe('un geste d’action du joueur : l’évènement garde son entité (C1)', () => {
-  it('Sur la Défensive : l’évènement `defensive` du geste `joue`, nommé par son action (LDB 13 l.118)', () => {
+  it('Sur la Défensive : l’évènement `defensive` du geste `joue`, nommé par son action (LDB 13 l.108-110)', () => {
     const h = combattant({ id: 'h', label: 'Hans' });
     poser(banc, [h], 'h');
     g().prendreLaDefensive();
@@ -303,7 +303,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
     ]);
   });
 
@@ -311,7 +311,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'ennemis', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'm' },
     ]);
   });
 });

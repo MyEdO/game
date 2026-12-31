@@ -33,7 +33,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { corruptionTarget } from '../corruptionFlow';
 import { retenirLeSort } from '../../engine/grimoire';
 import { refusDesSortsChoisis, sortsImprimes } from '../../engine/sortsDuPnj';
-import { dialoguesDeLaScene, poserLesVolets, setDoorOpen, setDoorRevealed, setDoorTentee, verrouillerLaPorte } from '../monde/scene';
+import { poserLesVolets, verrouillerLaPorte } from '../monde/fermetures';
+import { dialoguesDeLaScene, setDoorOpen, setDoorRevealed, setDoorTentee } from '../monde/scene';
 import { idsDesActeurs } from '../monde/acteurDeScene';
 import { possesses } from '../../engine/skills';
 import { ECHEC_SANS_JET } from '../../engine/tests';
@@ -125,7 +126,7 @@ import { designeGaranti } from '../ligneDeJet';
 import { campOf } from '../../engine/relations';
 import { touchActors } from '../combatOrParty';
 import { batailleEnCours } from '../objectifDeBataille';
-import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
+import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, porteurParId, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
 import { garanti } from '../../lib/garanti';
@@ -155,6 +156,7 @@ import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suite
 import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
 import { direLeSoinPerdu, soinRompu } from './soins';
+import { handlersDInterlude } from './interlude';
 import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
@@ -231,6 +233,7 @@ import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { refermer } from '../stateFields';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
@@ -442,20 +445,21 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
       if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
       const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
       const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
-      const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
+      const nomme = porteur === undefined && node.test.testeur !== undefined ? porteurParId(get(), node.test.testeur) : undefined;
+      const parmi = testeursAdmis(nomme ? [nomme] : porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
       // LDB 09 l.30 ; CRB 020 l.17
       if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) {
         if (node.test.secret) get().ecrireAuJournal(entreeDuJetCache(nomDe(porteurEnJeu), designeGaranti(node.test, porteurEnJeu.id)));
         return { kind: 'sequence', etapes: [node.echec, after] };
       }
-      const teneurs = porteurEnJeu ? [porteurEnJeu] : (porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
+      const teneurs = porteurEnJeu ? [porteurEnJeu] : (nomme ? [nomme] : porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
       const dispense = dispenseDuFlow(get(), teneurs, node.test, cc);
       if (dispense) {
         get().ecrireAuJournal([dispense]);
         return { kind: 'sequence', etapes: [node.reussite, after] };
       }
-      const qui = seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {};
+      const qui = seul !== undefined ? { actorId: seul } : nomme && parmi?.length ? { actorId: nomme.id } : parmi ? { parmi } : {};
       if (node.test.secret) {
         const reussi = jouerLeTestSecret(get, node.test, cc, { ...qui, ...(porteur !== undefined ? { porteur } : {}) });
         return reussi === undefined ? after : { kind: 'sequence', etapes: [reussi ? node.reussite : node.echec, after] };
@@ -528,6 +532,7 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
 export const EFFECT_HANDLERS: EffectHandlerMap = {
+  ...handlersDInterlude(),
   // ── Narration ──────────────────────────────────────────────────────────
   journal: {
     group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
@@ -1225,9 +1230,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       // Saut EN AVANT d'une durée, ou jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
-      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/effets.ts).
+      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/horloge.ts).
       const s = env.get();
-      if (e.dans !== undefined) { s.avancerLeTemps(e.dans); return; }
+      if (e.dans !== undefined) return void jouerFlowEntier(s.avancerLeTemps(e.dans));
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.heure ?? 0) * 60 + (e.minute ?? 0);
@@ -1272,7 +1277,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (_e, env) => {
       const prev = env.get().previousScene;
       if (prev) {
-        env.set({ previousScene: null });
+        env.set(refermer('previousScene'));
         env.get().quitterLaScene(prev.id, undefined, prev.pos);
       }
     },

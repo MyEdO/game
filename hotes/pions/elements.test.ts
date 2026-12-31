@@ -228,10 +228,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(haut(() => page.afficher(lieu({ 'fenetre.titre': [{ ...titre, texte: 'Le port' }] }))), 'un autre lieu').toBe(0);
   });
 
-  it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
+  it('au lieu, les gestes de la page restent à l’écran (#7025)', () => {
     const { racine, page, lieu } = pageDuLieu();
-    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { gestes: '<button data-page>Sortir</button>' } });
-    expect(racine.querySelector('.lieu-ouvert')!.textContent).toContain('Tenir la côte · Envoyez vos colons.');
+    page.afficher({ ...lieu(), auLieu: { gestes: '<button data-page>Sortir</button>' } });
     expect(racine.querySelector('.lieu-ouvert [data-page]')).not.toBeNull();
   });
 
@@ -332,10 +331,11 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.chose-ouverte [data-id="renvoi"]');
     /** Où la ligne de la possession `uid` la dit. */
     const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
-    /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
+    /** La première possession de la fiche dont le geste `gid` se joue, choisie ; celle qui l'est déjà le reste. */
     const choisir = (gid: string): string => {
       for (const { uid } of o.partie.etat().party[0].items!) {
-        e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === uid)[0]);
+        const vu = e.panneau();
+        if (!(vu && 'fiche' in vu && vu.fiche?.objet === uid)) e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === uid)[0]);
         if (geste(gid) && !geste(gid)!.hasAttribute('disabled')) return uid;
       }
       throw new Error(`aucune possession à ${gid}`);

@@ -21,7 +21,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
 import { zoneCovers, zonesEnJeu } from './monde/zones';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items/usure';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import {
@@ -592,7 +592,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, suite: SuiteD
   // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
   // mutation) que la séquence en cours exclut.
   const avant = hero.corruption ?? 0;
-  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  hero.corruption = Math.max(0, avant - bonusDe(hero, 'force-mentale', undefined, cat));
   const debit = hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
   if (imposee) {
     const venue = suiteDeLaMutation(get, set, hero, mutationOfRow(imposee, undefined, cat), { heroId: hero.id, ...suite, ligne: { id: imposee } }, []);
@@ -705,7 +705,9 @@ export const TABLES = {
       if (step.chosen !== RENIER) return { applique: applyMutation(get, set, hero, suiteDe(due), undefined, due.mutation) };
       const perte = varierLIndice(hero, 'perteDeResilience', -1, get().catalogue);
       set(touchActors(get()));
-      return { applique: perte.map((fait) => entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') })) };
+      const applique = perte.map((fait) => entreeDeFait(hero, fait, { libelle: t('cor.renounceTitle') }));
+      if (get().battle) get().ecrireAuJournal(applique);
+      return { applique };
     },
     /** ÉTAPE 1 : la LIGNE tirée (`result.id`, l'autorité — jamais un re-lookup sur le dé) donne la nature,
      *  qui désigne la table de Corruption → l'étape 2 est INSÉRÉE juste après. */

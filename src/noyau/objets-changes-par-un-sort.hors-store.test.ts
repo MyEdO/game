@@ -291,7 +291,7 @@ describe('l’objet pris en main, gardé hors du monde, inaperçu', () => {
     expect(biens(banc, 'mage').map((i) => i.horsDuMonde)).toEqual([undefined]);
     expect(objetsAPrix(lu(banc, 'mage'), banc.getState().catalogue)).toHaveLength(1);
   });
-  it('« Coffre en bois » ne rend l’objet qu’à une seconde incantation : ISS 11 l.31', () => {
+  it('« Coffre en bois » ne rend l’objet qu’à une seconde incantation : ISS 11 l.25', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0, JOYAUX())]);
     lancer(banc, 'mage', 'coffre-en-bois', { option: 'ranger', vise: 'epee' });
     banc.getState().rangerLObjet('epee', null);

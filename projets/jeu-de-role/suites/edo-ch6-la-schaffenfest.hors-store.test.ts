@@ -230,8 +230,9 @@ describe('les étals (EDO 43 l.5-76)', () => {
   });
 
   it('le crieur ouvre chaque jeu de la foire', () => {
+    const auxJeux = catalogueDuBanc({ 'jeux-de-taverne': true });
     for (const jeu of ['course-a-pied', 'retournement-d-ancre', 'poteau-graisse', 'lancer-de-marteau', 'tir-a-la-corde']) {
-      aLaFoire({ 'edo-ch6-pilori-vu': true }); banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
+      aLaFoire({ 'edo-ch6-pilori-vu': true }); banc.recomposer(auxJeux);
       aller(33, 26); parler('crieur-des-jeux'); repondre(jeu);
       expect(get().tavernGames?.jeu?.id, jeu).toBe(jeu);
     }

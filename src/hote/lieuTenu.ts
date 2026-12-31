@@ -31,6 +31,7 @@ import {
   type Voie,
 } from './domaineEnScene';
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
+import { domainesDeLaPartie, lignesDesMenaces, type ColonieEnVue, type DomaineEnVue, type EtablissementEnVue } from './domaines';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';
 
@@ -60,11 +61,14 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
   const geste: Geste = (id, libelle, g, refus) =>
     ({ ...boutonDuNoyau(id, { ...g, libelle }, cat), refus: g.refus && (g.refus.motif === 'lieuNonCommande' ? t('ecran.lieuTenu.nonCommande') : refus ?? humanizeRefus(g.refus, cat)) });
   const { travaux, constructions, commandement, commandes } = lieu;
+  const ici = domainesDeLaPartie(etat).find((d) => d.ici);
+  const { colonie } = ici ?? {};
   return auServiceOuvert({ titre: dire('ecran.lieuTenu.titre', { lieu: lieu.nom }), faits: [
     sousDuLieu(lieu), commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))) })
       : lieu.enPropre ? t('ecran.lieuTenu.tient')
         : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant'),
   ] }, [
+    ...(ici && colonie ? [{ id: 'colonie', nom: t('ecran.lieuTenu.service.colonie'), contenu: () => laColonie(ici, colonie) }] : []),
     ...(lieu.postes.length || lieu.enRang.length ? [{ id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) }] : []),
     ...(travaux ? [{ id: 'travaux', nom: t('ecran.lieuTenu.service.travaux'), contenu: () => lesTravaux(lieu, travaux, geste) }] : []),
     ...(constructions ? [{ id: 'constructions', nom: t('ecran.lieuTenu.service.constructions'), contenu: () => lesConstructions(lieu, constructions, tenue, geste) }] : []),
@@ -72,6 +76,28 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
     { id: 'habitants', nom: t('ecran.lieuTenu.service.habitants'), contenu: () => lesHabitants(lieu, geste) },
   ], tenue.service);
 }
+
+/** La colonie : ce qu'elle a en stock, ce que demande sa croissance, ses structures, et ce qui la menace. Lustria 86 l.30-40, l.64 */
+const laColonie = ({ faits, etablissements }: DomaineEnVue, { ravitaillement, stocks, paliers, menaces }: ColonieEnVue): ServiceDuDomaine => {
+  const comptes: CompteDuDomaine[] = [
+    ...stocks.map((s): CompteDuDomaine => ({ id: `stock/${s.libelle}`, nom: s.libelle, valeur: s.valeur })),
+    { id: 'ravitaillement', nom: t('ecran.lieuTenu.ravitaillement'), valeur: nombre(ravitaillement) },
+    ...paliers.flatMap(({ libelle, mesure }): CompteDuDomaine[] => (mesure
+      ? [{ id: `palier/${libelle}`, nom: libelle, mesure: { nom: t('ecran.lieuTenu.structures'), dit: t('ecran.jauge', { courant: mesure[0], max: mesure[1] }), jauge: mesure } }] : [])),
+  ];
+  const pareils = (e: EtablissementEnVue) => etablissements.filter((x) => x.nom === e.nom && !x.vacant === !e.vacant);
+  return {
+    debout: [], comptes,
+    feuille: {
+      titre: t('ecran.lieuTenu.service.colonie'), sous: compte('nBaties', etablissements.length),
+      blocs: [
+        ...lignesDesMenaces({ menaces }),
+        ...etablissements.filter((e) => pareils(e)[0] === e).map((e) => puce(`etablissement/${e.id}`, pareils(e).length > 1 ? t('ecran.arrivee.plusieurs', { nom: e.nom, n: pareils(e).length }) : e.nom, e.vacant ? t('ecran.lieuTenu.vacante') : t('ecran.lieuTenu.enFonction'))),
+        ...faits.filter((f) => !comptes.some((c) => c.nom === f.libelle)).map((f, i) => puce(`fait/${i}`, f.libelle, f.valeur)),
+      ],
+    },
+  };
+};
 
 type Geste = (id: string, libelle: string, g: Pick<Fermable, 'geste' | 'refus'>, refus?: string) => Bouton;
 
@@ -82,7 +108,7 @@ const nomDeTroupe = (x: Troupe, toutes: readonly Troupe[]): string => (toutes.fi
   ? t('ecran.lieuTenu.troupe', { poste: t(`ecran.lieuTenu.lePoste.${x.homme.poste}`), profil: x.profil }) : t(`ecran.lieuTenu.lePoste.${x.homme.poste}`));
 const chefDit = ({ poste, chef }: Poste) => (poste === 'milice' ? t('ecran.lieuTenu.miliceAuLieu') : chef ? chef.nom ?? t('ecran.lieuTenu.sansChef') : t(`ecran.lieuTenu.metier.${poste}`));
 /** Ce que ses défenses vaudront au lieu assiégé. */
-const auSiege = ({ travaux }: Lieu): CompteDuDomaine[] => (travaux ? [{ id: 'siege', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(travaux.puissance), sous: t('ecran.lieuTenu.auSiege') }] : []);
+const auSiege = ({ travaux }: Lieu): CompteDuDomaine[] => (travaux && travaux.puissance !== null ? [{ id: 'siege', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(travaux.puissance), sous: t('ecran.lieuTenu.auSiege') }] : []);
 
 /** Ce que la garnison du lieu ne touche pas de sa solde. ADE II 27 l.42 */
 const soldeDue = ({ solde }: Lieu): Ligne[] => (solde === null ? []
@@ -123,14 +149,28 @@ function lesHommes(lieu: Lieu, geste: Geste): ServiceDuDomaine {
   };
 }
 
-/** Les travaux de défense d'un lieu clos : ce qu'ils lui valent, celui où l'on met des hommes, quand il finit. EERC 103 l.11-41 */
+type Ouvrage = NonNullable<Lieu['travaux']>['ouvrages'][number];
+/** Ce que vaut au lieu l'ouvrage `o` : la Puissance d'une défense, le fret ou le ravitaillement d'une récolte. */
+const gainDe = ({ puissance, recolte }: Ouvrage): string => avecSigne(recolte === null ? puissance! : recolte.sorte === 'fret' ? recolte.enc : recolte.n);
+/** Ce que l'ouvrage `o` rapporte, dit en une phrase. */
+function effetDe({ puissance, mecontente, recolte, journees }: Ouvrage): string {
+  if (recolte?.sorte === 'fret') return t('ecran.lieuTenu.effetFret', { n: nombre(journees), enc: nombre(recolte.enc), fret: recolte.nom });
+  if (recolte) return t('ecran.lieuTenu.effetRavitaillement', { n: nombre(recolte.bras), ravitaillement: nombre(recolte.n) });
+  return mecontente ? t('ecran.lieuTenu.effetMecontente', { puissance: String(puissance), de: formatDice(mecontente.effet.dice), jauge: mecontente.jauge }) : t('ecran.lieuTenu.effet', { puissance: String(puissance) });
+}
+/** Ce que demande l'ouvrage `o` : les journées qui lui restent, ou les bras d'une équipe. */
+const demandeDe = ({ recolte, reste, parJour, mecontente }: Ouvrage) => (recolte?.sorte === 'ravitaillement'
+  ? suite(t('ecran.lieuTenu.ravitaillement'), t('ecran.lieuTenu.parEquipe', { n: nombre(recolte.bras) }))
+  : suite(recolte && recolte.nom, compte('aFaire', reste), parJour !== null && t('ecran.lieuTenu.parJour', { n: nombre(parJour) }), mecontente && t('ecran.lieuTenu.mecontente')));
+
+/** Les travaux du lieu : ce qu'ils lui valent, celui où l'on met des hommes, quand il finit ou ce que rend l'équipe. EERC 103 l.11-41 ; Lustria 88 l.19 */
 function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): ServiceDuDomaine {
   const poste = posteDe(lieu, x.troupe), auTravail = poste.auTravail + x.ecart;
-  const voie = (o: typeof x.ouvrages[number]): Bouton => ({
-    ...geste(o.id, o.nom, o.affecter, o.choisi && x.ecart === 0 ? t('ecran.lieuTenu.equipeEnPlace') : undefined), presse: o.choisi, prix: avecSigne(o.puissance),
-    exige: o.reste <= 0 ? t('ecran.lieuTenu.fini', { n: nombre(o.journees) })
-      : suite(compte('aFaire', o.reste), o.parJour !== null && t('ecran.lieuTenu.parJour', { n: nombre(o.parJour) }), o.mecontente && t('ecran.lieuTenu.mecontente')),
-    detail: o.reste <= 0 ? null : o.mecontente ? t('ecran.lieuTenu.effetMecontente', { puissance: String(o.puissance), de: formatDice(o.mecontente.effet.dice), jauge: o.mecontente.jauge }) : t('ecran.lieuTenu.effet', { puissance: String(o.puissance) }),
+  const choisi = x.ouvrages.find((o) => o.choisi)?.recolte ?? null;
+  const voie = (o: Ouvrage): Bouton => ({
+    ...geste(o.id, o.nom, o.affecter, o.choisi && x.ecart === 0 ? t('ecran.lieuTenu.equipeEnPlace') : undefined), presse: o.choisi, prix: gainDe(o),
+    exige: o.reste <= 0 ? t('ecran.lieuTenu.fini', { n: nombre(o.journees) }) : demandeDe(o),
+    detail: o.reste <= 0 ? null : effetDe(o),
   });
   const troupes = lieu.aSesOrdres.length ? lieu.aSesOrdres : [x.troupe];
   /** Les hommes de `y` restés à leur poste. */
@@ -141,15 +181,16 @@ function lesTravaux(lieu: Lieu, x: NonNullable<Lieu['travaux']>, geste: Geste): 
       ...troupes.map((y): FigureDuDomaine => ({ id: y.id, nom: nomDeTroupe(y, troupes), sous: suite(nombre(restes(y)), t('ecran.lieuTenu.auPoste')), figures: foule(y.homme.id, y.nombre).slice(-Math.max(1, foule(y.homme.id, restes(y)).length)), tenu: troupes.length > 1 ? y.id === x.troupe.id : null })),
     ],
     comptes: [
-      ...x.ouvrages.filter((o) => o.faites > 0).slice(0, 2).map((o): CompteDuDomaine => ({ id: o.id, nom: o.ouvrage, valeur: avecSigne(o.puissance), mesure: { nom: t('ecran.lieuTenu.fait'), dit: t('ecran.jauge', { courant: o.faites, max: o.journees }), jauge: [o.faites, o.journees] } })),
+      ...x.ouvrages.filter((o) => o.faites > 0).slice(0, 2).map((o): CompteDuDomaine => ({ id: o.id, nom: o.ouvrage, valeur: gainDe(o), mesure: { nom: t('ecran.lieuTenu.fait'), dit: t('ecran.jauge', { courant: o.faites, max: o.journees }), jauge: [o.faites, o.journees] } })),
       ...auSiege(lieu),
     ],
     feuille: {
-      titre: t('ecran.lieuTenu.travauxDeDefense'), sous: t('ecran.lieuTenu.uneJournee'), note: t('ecran.lieuTenu.noteDesTravaux'),
+      titre: t(x.ouvrages.some((o) => o.recolte) ? 'ecran.lieuTenu.service.travaux' : 'ecran.lieuTenu.travauxDeDefense'), sous: t('ecran.lieuTenu.uneJournee'), note: t('ecran.lieuTenu.noteDesTravaux'),
       blocs: [
         choix('voies', t('ecran.lieuTenu.leTravail'), x.ouvrages.map(voie)),
-        ...(x.max > 0 ? [curseur('hommes', t('ecran.lieuTenu.auTravail'), [x.hommes, 0, x.max], { type: PREPARER, args: ['hommes'] })] : []),
-        ...(x.jours === null ? [] : [puce('fin', t('ecran.lieuTenu.finiDans'), compte('jours', x.jours), compte('hommes', x.equipe))]),
+        ...(x.max > 0 ? [curseur('hommes', t(x.troupe.homme.poste === 'milice' ? 'ecran.lieuTenu.habitantsAuTravail' : 'ecran.lieuTenu.auTravail'), [x.hommes, 0, x.max], { type: PREPARER, args: ['hommes'] })] : []),
+        ...(x.jours === null ? [] : [puce('fin', choisi?.sorte === 'fret' ? t('ecran.lieuTenu.fretDans', { enc: nombre(choisi.enc), fret: choisi.nom }) : t('ecran.lieuTenu.finiDans'), compte('jours', x.jours), compte('hommes', x.equipe))]),
+        ...(choisi?.sorte === 'ravitaillement' ? [puce('ravitaillement', t('ecran.lieuTenu.ravitaillement'), avecSigne(Math.floor(x.equipe / choisi.bras) * choisi.n), compte('hommes', x.equipe))] : []),
       ],
     },
   };

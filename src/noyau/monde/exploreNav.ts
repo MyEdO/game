@@ -15,6 +15,7 @@ import { mouvementDeSaut, porteesDuSaut, slowestMovement } from '../../engine/mo
 import { planJump } from './jumpMove';
 import { niMortNiATerre } from './combatants';
 import { solsOuvertsA } from './combatGeometry';
+import { eauxOuvertes, eauxProfondes, saitNager } from '../../engine/nage';
 import { zonesEnJeu } from './zones';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -137,23 +138,28 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
   return slowestMovement(party.filter(niMortNiATerre), (c) => mouvementDeSaut(c, cat));
 }
 
-/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient, le groupe marchant d'un seul pas ; aucun : `undefined`. LDB 42 l.33 ; VDM 51 l.154 */
-export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
-  const siens = party.filter((h) => !h.dead).map((h) => new Set(solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat)));
+/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient depuis `de`, le groupe marchant d'un seul pas, les eaux où il
+ *  nage (`saitNager`), où on le tire à terre ou qu’il doit quitter comprises ; aucun : `undefined`. LDB 09 l.372 ; CRB 032 l.47 ; LDB 42 l.33 ; VDM 51 l.154 */
+export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
+  const eaux = eauxProfondes(cat), dansLEau = !!eaux?.has(tileAt(scene, de.x, de.y, de.z ?? 0, cat));
+  const siens = party.filter((h) => !h.dead).map((h) =>
+    new Set([...solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat), ...(dansLEau || !niMortNiATerre(h) || saitNager(h, cat) ? eaux ?? [] : [])]));
   const terrainDe = (sol: string): string => { const { x, y, z } = tileFromKey(sol); return Number.isNaN(x) ? sol : tileAt(scene, x, y, z ?? 0, cat); };
   const communs = [...new Set(siens.flatMap((s) => [...s]))].filter((sol) => siens.every((s) => s.has(sol) || s.has(terrainDe(sol))));
   return communs.length ? new Set(communs) : undefined;
 }
 
 /**
- * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
+ * OPTIONS DE CHEMIN du groupe hors combat depuis `de` — dérivation UNIQUE, consommée par l'aperçu de survol comme
  * par le clic : la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
  * prend en chemin ; ses sols ouverts sont ceux de tous (`solsDuGroupe`). PUR.
  */
-export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[], cat: Catalogue): PathOpts {
-  const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, party, cat);
+export function optionsDeCheminDuGroupe(scene: Scene, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts {
+  const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, de, party, cat);
+  // À chacun son élément : l'eau coûte à celui qui y nage. LDB 09 l.374 ; CRB 032 l.47
+  const nage = eauxOuvertes([], cat);
   return {
-    ...(swim ? { swim } : {}),
+    ...(swim ? { swim, ...(nage ? { nage } : {}) } : {}),
     blocked: new Set(), jump: porteesDuSaut(mouvement, echelleDe(scene), cat).max,
     sautPermis: (de, vers) => planJump(scene, de, vers, mouvement, 0, cat).kind !== 'none',
   };
@@ -169,7 +175,7 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
   const mouvement = mouvementDuGroupe(party, cat);
-  const opts = optionsDeCheminDuGroupe(scene, party, cat);
+  const opts = optionsDeCheminDuGroupe(scene, partyPos, party, cat);
   return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, [...opts.swim ?? []].sort().join(), cat], () => {
     const { libre, reussi, max } = porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat);
     const paliers = [...new Set([0, ...[libre, reussi, max].filter((cases) => cases > 1)])];

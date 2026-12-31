@@ -4,8 +4,8 @@ import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { campagnes } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';
@@ -18,7 +18,7 @@ let banc: Banc;
 const redige = () => banc.getState().journal.map(texteRedige).join('\n');
 beforeEach(() => {
   banc = ouvrirLeBanc({ etat: { party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) } });
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(LOUP), quai.id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, LOUP, quai.id)).toBeNull();
 });
 
 const get = () => banc.getState();

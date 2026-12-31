@@ -6,7 +6,7 @@
 import { sousLeBanc } from './save.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
-import { tickDurations } from '../../engine/conditions';
+import { poserLEtat, tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { damageArmour } from '../../engine/items/usure';
 import { emptyArmour } from '../../engine/items/charge';
@@ -385,6 +385,12 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const narratif = { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>;
     const campaignDoc = { scenes: [emptyScene('scene-du-paquet', 4, 4)], narratif, startSceneId: 'scene-du-paquet', projet: null };
     expect(chargerLaSave(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), campaignDoc }), 'x')).etat.campaignNarratif).toEqual(narratif);
+  });
+
+  it('la partie ouverte ne partage rien avec la save : reprise deux fois, elle rend deux fois le même état', () => {
+    const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [combattantDeTest({ id: 'h1', camp: 'groupe', label: 'Un' })] }), 'x');
+    poserLEtat(chargerLaSave(save).etat.party[0], 'extenue', 1, catalogueDuBanc());
+    expect(chargerLaSave(save).etat.party[0].conditions).toEqual([]);
   });
 });
 

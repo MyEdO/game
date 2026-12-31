@@ -21,6 +21,7 @@ import { checkBattleOver, constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { ramenerAuLanceur } from '../summonFlow';
 import { ouvrirLeDeplacementDesVortex } from './vortex';
 import { proposerLaPoursuite } from '../poursuiteDuDesengage';
+import { deciderDuVol } from './vol';
 import { OUPS, ouvrirLeTour, publierLaTransition } from './oups';
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import { nomDe } from '../../engine/nom';
@@ -64,6 +65,7 @@ import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
+import { refermer } from '../stateFields';
 
 
 /** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget
@@ -109,6 +111,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // La Charge ne vaut que pour le tour où elle a lieu (Cornes LDB 85, Épuisante LDB 62 l.317) :
   // consommée au passage au combattant suivant (filet de sécurité, l'IA la consomme aussi en chemin).
   const prevActive = inBattleId(battle, battle.order[battle.turn]);
+  if (prevActive && aiDriven(get(), prevActive) && !isOutOfAction(prevActive, get().catalogue)) deciderDuVol(get, prevActive);
   if (prevActive) effacerLesTelegraphes(get, set, prevActive.id); // les télégraphes de l'acteur sortant appartiennent au tour qui s'achève
   // Dernière porte d'irrévocabilité du déplacement (`noteApproachMove`) :
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
@@ -163,7 +166,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   }
   const [{ acteur, rang }] = file;
   set({ battle: { ...battle, tourEnCours: undefined, actionsImmediates: { reprise, file: file.map(({ entree }) => entree) } } });
-  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
+  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, partiEnVol: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
   journaliser(get, set, [], 'detail', { extra: [evDuGeste('detail', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })] });
   bus.emit(EVT.SCENE_DIRTY);
   maybeRunEnemyTurn(get, set);
@@ -421,7 +424,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   // tout le groupe) ; le Round 1 garde sa pause (ready-check de la coop), comme le mode manuel/Rapide chaque Round.
   const enchaine = get().net.mode === 'local' ? cadenceAutoCombat() : !(b.handRaisedBy?.length);
   if (b.round > 1 && enchaine) {
-    set({ battle: reset, pendingRoundStart: null });
+    set({ battle: reset, ...refermer('pendingRoundStart') });
     lancerLeRound(get, set);
     return;
   }
@@ -429,12 +432,12 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   set({ battle: { ...reset, turn: -1, handRaisedBy: [] }, pendingRoundStart: { round: b.round } });
 }
 
-/** Lance le Round que la pause tenait : la pause se ferme et toute visée Tir rapide armée retombe, puis les tirs
+/** Lance le Round que la pause tenait : la pause se ferme, ses participants au Tir rapide figés, puis les tirs
  *  d'interruption, et `ouvrirLeRound` au bout de leur boucle (LDB 11 l.97-103). Rien ne suit ici : la
  *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
 export function lancerLeRound(get: Get, set: SetFn): void {
-  set({ pendingRoundStart: null, preemptAiming: null });
+  set(refermer('pendingRoundStart', 'preemptAiming'));
   jouerFlowEntier(runPreemptShots(get, set) ? MAIN_RENDUE : undefined);
 }
 
@@ -445,6 +448,7 @@ export function lancerLeRound(get: Get, set: SetFn): void {
  *  décidé que sa suite PARQUÉE ; resté sans suite hors du jeu de son geste (`tourEnJeu`), il se re-décide, borné. */
 export function maybeRunEnemyTurn(get: Get, set: SetFn) {
   if (!detientLAutoriteDuJeu(get())) return;
+  if (!combatAdvanceBlocked(get()) && reprendreLesTirsRapides(get, set)) return;
   if (combatAdvanceBlocked(get(), { roundStart: true })) return;
   const battle = get().battle!;
   const active = activeCombatant(battle);

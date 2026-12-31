@@ -33,7 +33,7 @@ const instrument: NonNullable<LivreDeTest['trappings.json']>[number] = {
 };
 const livre = (racine: typeof lame) => catalogueDeTest({
   'trappings.json': [instrument, { ...instrument, id: 'autre-objet-prive' }],
-  'talents.json': [{ id: DEUX_ARMES, type: 'talents', label: 'Deux armes', max: 1, test: null, combat: { attackModes: ['dual-wield'] }, source }],
+  'talents.json': [{ id: DEUX_ARMES, type: 'talents', label: 'Deux armes', max: 1, combat: { attackModes: ['dual-wield'] }, source }],
   'traits.json': [{ id: 'arme', type: 'traits', label: 'Arme', specsSource: 'weaponsMelee', bfInclus: true, source }],
   'apparences.json': [...racines, { id: VARIANTE, type: 'apparences', label: 'Forme privée', shape: { id: racine } }],
 });
@@ -41,7 +41,7 @@ const a = livre(lame);
 const b = livre(hampe);
 const objetsDe = (cat: Catalogue) => (id: string) => entreeDe('trappings', id, cat);
 
-describe('armesDEntite — Indice formulé lu sur le profil du statbloc (Middenheim 39 l.18)', () => {
+describe('armesDEntite — Indice formulé lu sur le profil du statbloc (MCLB 39 l.18)', () => {
   const traits: TraitPose[] = [{ id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] }, arg: 'Épée' }];
 
   it('le statbloc d’éditeur porte la Force qui résout « BF +4 »', () => {
