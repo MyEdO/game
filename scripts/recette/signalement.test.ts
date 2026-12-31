@@ -8,14 +8,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { areneDuCombat } from './combat';
-import { partiesRetenues, retenirLesGestes } from './memoireDesGestes';
-import { ouvrirLeLancement } from './partie';
-import { rejouerLeSignalement } from '../../scripts/recette/signalement';
-import { corpsDuTexte, signaler, texteDuSignalement, type Signalement } from './signalement';
-import { JEU_DE_TEST } from '../noyau/banc.testkit';
-import { snapshotSave, type SaveGame } from '../noyau/index';
-import { heros } from '../noyau/herosDeRencontre.testkit';
+import { areneDuCombat } from '../../src/hote/combat';
+import { partiesRetenues, retenirLesGestes } from '../../src/hote/memoireDesGestes';
+import { ouvrirLeLancement } from '../../src/hote/partie';
+import { rejouerLeSignalement } from './signalement';
+import { corpsDuTexte, signaler, texteDuSignalement, type Signalement } from '../../src/hote/signalement';
+import { JEU_DE_TEST } from '../../src/noyau/banc.testkit';
+import { snapshotSave, type SaveGame } from '../../src/noyau/index';
+import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 
 const MESSAGE = 'La carte reste vide.';
 const IMAGE = Buffer.from('une image');

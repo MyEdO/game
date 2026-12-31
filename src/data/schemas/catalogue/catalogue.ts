@@ -6,7 +6,15 @@ import type { Catalogue, CollectionDuDataset } from '../_catalogue.generated';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
-import { entreeEffective, remplacerLesChamps, sousLaVariante, varianteActive, type AVariantes, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
+import {
+  entreeEffective,
+  remplacerLesChamps,
+  sousLaVariante,
+  varianteActive,
+  type AVariantes,
+  type LectureDeRegle,
+  type VarianteReglee,
+} from '../../../engine/variantes';
 import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { garanti } from '../../../lib/garanti';
