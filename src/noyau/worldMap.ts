@@ -982,6 +982,9 @@ export function routesEtat(
     .map((r) => ({ route: r, ouverte: ctx == null || refusDAcces(r, ctx) === null }));
 }
 
+/** Les routes de la carte `map` dont le lieu `placeId` est un bout, dans un sens ou dans l'autre. PUR. */
+export const routesDuLieu = (map: Pick<WorldMap, 'routes'>, placeId: IdDeLieu): MapRoute[] => map.routes.filter((r) => r.a.id === placeId || r.b.id === placeId);
+
 /** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
  *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
@@ -991,7 +994,7 @@ export function routesEtat(
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
-    routes: map.routes.filter((r) => r.a.id === p.id || r.b.id === p.id).map((r) => r.id),
+    routes: routesDuLieu(map, p.id).map((r) => r.id),
     regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
   }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>

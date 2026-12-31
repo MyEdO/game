@@ -37,10 +37,12 @@ import {
 import { battleCondSchema, battleOutcomeScaleSchema, battleOutcomeTargetSchema, outcomeOnSchema } from '../../../data/schemas/grammaire/issuesDActivite';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
 import { opRows } from '../opRows';
+import { humanizeCondition } from '../mots/conditions';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import { sectionsDesFlows } from '../flowsDesChamps';
 import { file as fichierGenerateurs } from '../../../data/schemas/defs/regles/generateurs';
 import { file as fichierMethodesDIntrigue } from '../../../data/schemas/defs/regles/methodes-d-intrigue';
+import { valeurSansActeur } from '../../../engine/formule';
 import { avecSigne } from '../../../lib/avecSigne';
 import { availabilitySchema, drunkennessOutcomeSchema, equipeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -360,7 +362,13 @@ export const CATEGORIES_TABLES = {
   },
   tablesDeSites: {
     label: 'codex.fiche.tablesDeSites', group: 'tables',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('tablesDeSites', cat).map((t) => {
+      const fiche = ficheDeTableDeRefs(t, t, 'rangeesDeSite', cat);
+      return { ...fiche, sections: () => sections(...fiche.sections(), t.modificateurs && {
+        title: tr('codex.fiche.modificateurs'), layout: 'list',
+        rows: t.modificateurs.map((m) => ({ t: 'kv', k: m.label, v: `${avecSigne(valeurSansActeur(m.mod, cat))} (${humanizeCondition(m.when, ETATS_DU_CODEX, false, cat)})` }) as CodexRow),
+      }) };
+    }),
   },
   rangeesDeSite: {
     ordre: 'livre', label: 'codex.fiche.rangeesDeSite', group: 'tables',

@@ -9,7 +9,7 @@
  */
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -29,6 +29,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
 import { effectiveChar } from '../engine/characteristics';
+import { evalCondition } from '../engine/flowCore';
+import { valeurSansActeur } from '../engine/formule';
 import { isOutOfAction } from '../engine/conditions';
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type RaisonDuRefus } from '../engine/journal';
@@ -78,8 +80,8 @@ import { flowFromEffects } from './monde/flow';
 import { sceneDuLieu } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
-import { partagerLeGain } from './bourseFlow';
+import { designeLeLieu, lieuDuGroupe, regionsDe, routesDuLieu, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
+import { conditionCtxDe, partagerLeGain, trajetEnLecture } from './bourseFlow';
 import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -172,10 +174,20 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
   return derniere ? s.reglageDuTour?.fouille?.vainqueur ?? 0 : 0;
 }
 
-/** Ce que les membres debout de la compagnie `compagnie` ajoutent au dé de la table de sites qu'elle ouvre (op passive
- *  `decalageDeSite`). Salzenmund 65 l.44 */
-const decalageDuDeDeSite = (s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number =>
-  membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', s.catalogue)).reduce((n, o) => n + o.mod, 0);
+/** Ce que la compagnie `compagnie` ajoute au dé de la table de sites `table` qu'elle ouvre au lieu `lieu` : ses membres debout
+ *  (op passive `decalageDeSite`), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
+ *  des routes qui y mènent, régions du lieu comprises (`hasItem.duTrajet`), une fois. PUR. Salzenmund 65 l.44 ; Lustria 84 l.11 ; MyEdO/game#6500 */
+function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, table: EntreeDuDataset<'tablesDeSites'>, lieu: MapPlace | undefined): number {
+  const cat = s.catalogue;
+  const desMembres = membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', cat)).reduce((n, o) => n + o.mod, 0);
+  if (!table.modificateurs) return desMembres;
+  const ctx = conditionCtxDe(s, compagnie), monde = garanti(ctx.monde, compagnie, 'monde de la compagnie au site');
+  const parRoute = lieu && s.worldMap ? routesDuLieu(s.worldMap, lieu.id).map((r) => {
+    const trajet = trajetEnLecture(s.worldMap, r.id);
+    return { ...ctx, monde: { ...monde, trajet: { ...trajet, regions: [...trajet.regions, ...regionsDe(s.worldMap, { lieu: lieu.id })] } } };
+  }) : [];
+  return table.modificateurs.filter(({ when }) => [ctx, ...parRoute].some((c) => evalCondition(when, c, cat))).reduce((n, { mod }) => n + valeurSansActeur(mod, cat), desMembres);
+}
 
 /** Refus d'agir au site : le lieu qu'une autre bande joue (`refusDuLieuOccupe`), ou une fouille en cours de jet dans la
  *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : aucun. PUR. */
@@ -483,15 +495,16 @@ function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
 /** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`
  *  et à celui de la compagnie qui l'ouvre (`decalageDuDeDeSite`), s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
 function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta & { compagnie?: IdDeCompagnie }, modificateur = 0): void {
-  const { label } = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
-  const mod = modificateur + decalageDuDeDeSite(get(), meta.compagnie ?? get().compagnieDuGroupe);
+  const tiree = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
+  const compagnie = meta.compagnie ?? get().compagnieDuGroupe;
+  const mod = modificateur + decalageDuDeDeSite(get(), compagnie, tiree, lieuDuGroupe(get(), compagnie));
   const etape = tableStep({
-    id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(label), icon: 'navigation/des', worldOwner: true,
+    id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(tiree.label), icon: 'navigation/des', worldOwner: true,
     table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(mod ? { mod } : {}) },
     stake: stakeRef('flux', 'site-decouverte', undefined, get().catalogue),
     meta,
   });
-  if (etape) jouerALaVisite(get, set, etape, dataLabel(label), meta.compagnie !== undefined);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(tiree.label), meta.compagnie !== undefined);
 }
 
 /** La rangée du site inconnu `ici` (`siteIci`) dont court une rumeur fausse (`rumeurSurLeSite`), sans dé : la première de sa table,
@@ -567,7 +580,7 @@ export interface PerilDeLaFouille { objet: Id<'trapping'>; sansBataille: number;
 export function perilDeLaFouille(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, compagnie: IdDeCompagnie): PerilDeLaFouille | null {
   const table = seFouilleDOffice(s) ? entreeDe('tablesDeSites', lieu.site?.table?.id, s.catalogue) : undefined;
   if (!table) return null;
-  const rangees = tableOuverte(table.entries), faces = facesDuDe(deDeLaTableTiree(table)), mod = decalageDuDeDeSite(s, compagnie);
+  const rangees = tableOuverte(table.entries), faces = facesDuDe(deDeLaTableTiree(table)), mod = decalageDuDeDeSite(s, compagnie, table, lieu);
   const perils = rangees.map((r) => r.fouilles.flatMap((id) => {
     const def = activityById(id, s.catalogue);
     return def && expositionDe(def) ? def.reussite!.flatMap((o) => (o.op === 'giveTrapping' && o.objet && 'id' in o.objet ? [o.objet.id as Id<'trapping'>] : [])) : [];

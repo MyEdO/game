@@ -2818,6 +2818,31 @@
     "hint": "Les Étapes ajoutées à chaque trajet quand « Étapes supplémentaires » est active : 2 ou plus. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
+    "id": "site-preparation",
+    "type": "reglesOptionnelles",
+    "label": "Expédition préparée",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "maison": "Lustria 84 l.11 laisse le MJ ajouter au dé pour « a good map, native guide, magical vision, or similar preparation », sans dire quand ni combien. Valeur maison révisable (#6500) : la carte est celle d’un chemin qui mène au site, dressée en route, ou d’une région où il se tient ; le guide sait la Lustrie (Savoir (Lustrie) appris) ; la vision est celle d’un Oracle (Lustria 82 l.264). Chacun compte une fois.",
+    "hint": "La carte d’un chemin qui y mène ou de sa région, dressée en route, un compagnon qui a appris le Savoir de la Lustrie et un Oracle ajoutent chacun un bonus au dé qui dit ce qu’est devenue une cité-temple inconnue. Elle vaut aussi pour les compagnies menées par le jeu."
+  },
+  {
+    "id": "site-preparation-bonus",
+    "type": "reglesOptionnelles",
+    "label": "Bonus de chaque préparation",
+    "citation": "Lustria 84 l.11",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 10,
+    "min": 5,
+    "max": 30,
+    "step": 5,
+    "maison": "Le livre ne chiffre pas le modificateur. +10 par préparation, une rangée environ de la table : les trois réunies ne donnent pas d’office une cité vivante. Valeur maison révisable (#6500).",
+    "hint": "Le bonus de chaque préparation quand « Expédition préparée » est active. Sans effet si elle est éteinte."
+  },
+  {
     "id": "voyage-etapes-groupe-lent",
     "type": "reglesOptionnelles",
     "label": "Étapes supplémentaires (groupe lent)",
