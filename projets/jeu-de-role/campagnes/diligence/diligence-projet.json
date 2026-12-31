@@ -85637,7 +85637,7 @@
      "creature": {
       "id": "cheval-de-monte"
      },
-     "label": "Un cheval de la patrouille",
+     "label": "Cheval de patrouille",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -85677,7 +85677,7 @@
      "creature": {
       "id": "cheval-de-monte"
      },
-     "label": "Un cheval de la patrouille",
+     "label": "Cheval de patrouille",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -85715,7 +85715,7 @@
      "creature": {
       "id": "cheval-de-monte"
      },
-     "label": "Un cheval de la patrouille",
+     "label": "Cheval de patrouille",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -85750,7 +85750,7 @@
      "creature": {
       "id": "cheval-de-monte"
      },
-     "label": "Un cheval de la patrouille",
+     "label": "Cheval de patrouille",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -92789,7 +92789,7 @@
      "facing": "E",
      "individu": "bengt",
      "presetId": "edo-bengt-gurt-et-willie",
-     "label": "Un gaillard du port",
+     "label": "Gaillard du port",
      "dialogueId": {
       "id": "edo-ch4-trompette"
      },
@@ -92807,7 +92807,7 @@
      "facing": "N",
      "individu": "gurt",
      "presetId": "edo-bengt-gurt-et-willie",
-     "label": "Un gaillard du port",
+     "label": "Gaillard du port",
      "dialogueId": {
       "id": "edo-ch4-trompette"
      },
@@ -92825,7 +92825,7 @@
      "facing": "N",
      "individu": "willie",
      "presetId": "edo-bengt-gurt-et-willie",
-     "label": "Un gaillard du port",
+     "label": "Gaillard du port",
      "dialogueId": {
       "id": "edo-ch4-trompette"
      },
@@ -122468,7 +122468,7 @@
      },
      "facing": "O",
      "presetId": "edo-horreur-rose",
-     "label": "Ce qui est tombé du ciel",
+     "label": "La chose rose",
      "dialogueId": {
       "id": "edo-ch9-foule-quais"
      },
@@ -141300,7 +141300,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un pied de chaise",
+     "label": "Homme au barreau",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141317,7 +141317,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141334,7 +141334,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141351,7 +141351,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141368,7 +141368,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141385,7 +141385,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141402,7 +141402,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141419,7 +141419,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141436,7 +141436,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -141487,7 +141487,7 @@
      },
      "facing": "E",
      "presetId": "edo-sergent-de-bogenhafen",
-     "label": "Un sergent du Guet",
+     "label": "Sergent du Guet",
      "dialogueId": {
       "id": "edo-ch9-ronde"
      },
@@ -141572,7 +141572,7 @@
      },
      "facing": "S",
      "presetId": "edo-horreur-rose",
-     "label": "Ce qui est tombé du ciel",
+     "label": "La chose rose",
      "dialogueId": {
       "id": "edo-ch9-foule-dreieckeplatz"
      },
@@ -180721,7 +180721,7 @@
      "creature": {
       "id": "homme-du-guet"
      },
-     "label": "Un homme du Guet",
+     "label": "Homme du Guet",
      "appearance": {
       "sex": "M",
       "species": "humains-reiklander",
@@ -180751,7 +180751,7 @@
      "creature": {
       "id": "jeune-recrue-du-guet"
      },
-     "label": "Une recrue du Guet",
+     "label": "Recrue du Guet",
      "appearance": {
       "sex": "M",
       "species": "humains-reiklander",
@@ -180775,7 +180775,7 @@
      "creature": {
       "id": "jeune-recrue-du-guet"
      },
-     "label": "Une recrue du Guet",
+     "label": "Recrue du Guet",
      "appearance": {
       "sex": "F",
       "species": "humains-reiklander",
@@ -180799,7 +180799,7 @@
      "creature": {
       "id": "jeune-recrue-du-guet"
      },
-     "label": "Une recrue du Guet",
+     "label": "Recrue du Guet",
      "appearance": {
       "sex": "M",
       "species": "humains-reiklander",
@@ -181672,7 +181672,7 @@
      },
      "facing": "O",
      "presetId": "edo-citadin",
-     "label": "Un habitant de Bögenhafen",
+     "label": "Habitant de Bögenhafen",
      "combat": {
       "hiddenUntilCombat": true
      },
@@ -181689,7 +181689,7 @@
      },
      "facing": "O",
      "presetId": "edo-citadin",
-     "label": "Un habitant de Bögenhafen",
+     "label": "Habitant de Bögenhafen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -181703,7 +181703,7 @@
      },
      "facing": "O",
      "presetId": "edo-citadin",
-     "label": "Un habitant de Bögenhafen",
+     "label": "Habitant de Bögenhafen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -181717,7 +181717,7 @@
      },
      "facing": "O",
      "presetId": "edo-citadin",
-     "label": "Un habitant de Bögenhafen",
+     "label": "Habitant de Bögenhafen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -181731,7 +181731,7 @@
      },
      "facing": "O",
      "presetId": "edo-citadin",
-     "label": "Un habitant de Bögenhafen",
+     "label": "Habitant de Bögenhafen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -181854,7 +181854,7 @@
      },
      "facing": "O",
      "presetId": "edo-guerrier",
-     "label": "Un garde du corps",
+     "label": "Garde du corps",
      "dialogueId": {
       "id": "edo-ch6-bousculade"
      },
@@ -243485,6 +243485,9 @@
      "pos": {
       "x": 12,
       "y": 8
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -243496,6 +243499,9 @@
      "pos": {
       "x": 18,
       "y": 7
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -243507,6 +243513,9 @@
      "pos": {
       "x": 12,
       "y": 12
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -243518,6 +243527,9 @@
      "pos": {
       "x": 19,
       "y": 12
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -243874,7 +243886,7 @@
      "creature": {
       "id": "jeune-recrue-du-guet"
      },
-     "label": "Une recrue du Guet",
+     "label": "Recrue du Guet",
      "appearance": {
       "sex": "M",
       "species": "humains-reiklander",
@@ -243893,7 +243905,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un pied de chaise",
+     "label": "Homme au barreau",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243910,7 +243922,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243927,7 +243939,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243944,7 +243956,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243961,7 +243973,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243978,7 +243990,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -243995,7 +244007,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -244012,7 +244024,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -244029,7 +244041,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -244080,7 +244092,7 @@
      },
      "facing": "E",
      "presetId": "edo-sergent-de-bogenhafen",
-     "label": "Un sergent du Guet",
+     "label": "Sergent du Guet",
      "dialogueId": {
       "id": "edo-ch9-ronde"
      },
@@ -284954,6 +284966,9 @@
      "pos": {
       "x": 4,
       "y": 4
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -284965,6 +284980,9 @@
      "pos": {
       "x": 8,
       "y": 4
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -284976,6 +284994,9 @@
      "pos": {
       "x": 4,
       "y": 8
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -304183,7 +304204,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un pied de chaise",
+     "label": "Homme au barreau",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304204,7 +304225,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304221,7 +304242,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304238,7 +304259,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304255,7 +304276,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304272,7 +304293,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304289,7 +304310,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304306,7 +304327,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304323,7 +304344,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -304406,7 +304427,7 @@
      },
      "facing": "E",
      "presetId": "edo-sergent-de-bogenhafen",
-     "label": "Un sergent du Guet",
+     "label": "Sergent du Guet",
      "dialogueId": {
       "id": "edo-ch9-ronde"
      },
@@ -351638,7 +351659,7 @@
      "creature": {
       "id": "chien-de-garde"
      },
-     "label": "Un chien de garde des Teugen",
+     "label": "Chien des Teugen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351654,7 +351675,7 @@
      "creature": {
       "id": "chien-de-garde"
      },
-     "label": "Un chien de garde des Teugen",
+     "label": "Chien des Teugen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351670,7 +351691,7 @@
      "creature": {
       "id": "chien-de-garde"
      },
-     "label": "Un chien de garde des Teugen",
+     "label": "Chien des Teugen",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351686,7 +351707,7 @@
      "creature": {
       "id": "soldat"
      },
-     "label": "Un garde du corps en cotte de mailles",
+     "label": "Garde des Teugen",
      "dialogueId": {
       "id": "edo-ch8-gardes-de-teugen"
      },
@@ -351708,7 +351729,7 @@
      "creature": {
       "id": "soldat"
      },
-     "label": "Un garde du corps en cotte de mailles",
+     "label": "Garde des Teugen",
      "dialogueId": {
       "id": "edo-ch8-gardes-de-teugen"
      },
@@ -351727,7 +351748,7 @@
      "creature": {
       "id": "soldat"
      },
-     "label": "Un garde du corps en cotte de mailles",
+     "label": "Garde des Teugen",
      "dialogueId": {
       "id": "edo-ch8-gardes-de-teugen"
      },
@@ -351746,7 +351767,7 @@
      "creature": {
       "id": "soldat"
      },
-     "label": "Un garde du corps en cotte de mailles",
+     "label": "Garde des Teugen",
      "dialogueId": {
       "id": "edo-ch8-gardes-de-teugen"
      },
@@ -351765,7 +351786,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351781,7 +351802,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351797,7 +351818,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351813,7 +351834,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351829,7 +351850,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351845,7 +351866,7 @@
      "creature": {
       "id": "serviteur"
      },
-     "label": "Un valet avec un gourdin",
+     "label": "Valet au gourdin",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -351878,7 +351899,7 @@
      "facing": "E",
      "presetId": "edo-franz-steinhager",
      "individu": "franz-steinhager",
-     "label": "Franz Steinhäger, un paquet sous le bras",
+     "label": "Franz Steinhäger",
      "dialogueId": {
       "id": "edo-ch8-franz-au-paquet"
      },
@@ -351895,7 +351916,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un garde du corps de Franz",
+     "label": "Garde de Franz",
      "dialogueId": {
       "id": "edo-ch8-franz-au-paquet"
      },
@@ -351912,7 +351933,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un garde du corps de Franz",
+     "label": "Garde de Franz",
      "dialogueId": {
       "id": "edo-ch8-franz-au-paquet"
      },
@@ -352247,7 +352268,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un pied de chaise",
+     "label": "Homme au barreau",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352264,7 +352285,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352281,7 +352302,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352298,7 +352319,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352315,7 +352336,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352332,7 +352353,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352349,7 +352370,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352366,7 +352387,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -352383,7 +352404,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -403679,6 +403700,9 @@
      "pos": {
       "x": 17,
       "y": 3
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -403690,6 +403714,9 @@
      "pos": {
       "x": 21,
       "y": 5
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -403701,6 +403728,9 @@
      "pos": {
       "x": 17,
       "y": 6
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -404666,7 +404696,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404683,7 +404713,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404700,7 +404730,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404717,7 +404747,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404734,7 +404764,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404751,7 +404781,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404768,7 +404798,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404785,7 +404815,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur qui ne débarde pas",
+     "label": "Un débardeur désœuvré",
      "dialogueId": {
       "id": "edo-ch8-huit"
      },
@@ -404802,7 +404832,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un pied de chaise",
+     "label": "Homme au barreau",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404819,7 +404849,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404836,7 +404866,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404853,7 +404883,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404870,7 +404900,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404887,7 +404917,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404904,7 +404934,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404921,7 +404951,7 @@
      },
      "facing": "N",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -404938,7 +404968,7 @@
      },
      "facing": "E",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme avec un gourdin",
+     "label": "Homme au gourdin",
      "dialogueId": {
       "id": "edo-ch8-message"
      },
@@ -405047,7 +405077,7 @@
      },
      "facing": "N",
      "presetId": "edo-sergent-de-bogenhafen",
-     "label": "Un sergent du Guet",
+     "label": "Sergent du Guet",
      "dialogueId": {
       "id": "edo-ch9-georges"
      },
@@ -405514,7 +405544,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405531,7 +405561,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405548,7 +405578,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405565,7 +405595,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405582,7 +405612,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405599,7 +405629,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405616,7 +405646,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405633,7 +405663,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405650,7 +405680,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405667,7 +405697,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405684,7 +405714,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405701,7 +405731,7 @@
      },
      "facing": "S",
      "presetId": "edo-coupe-jarret",
-     "label": "Un débardeur au gourdin",
+     "label": "Débardeur au gourdin",
      "dialogueId": {
       "id": "edo-ch9-decouverts"
      },
@@ -405719,7 +405749,7 @@
      "facing": "N",
      "presetId": "edo-gideon",
      "individu": "gideon",
-     "label": "Ce qui était Gideon",
+     "label": "Le faux Gideon",
      "dialogueId": {
       "id": "edo-ch9-visage"
      },
@@ -405739,7 +405769,7 @@
      },
      "facing": "E",
      "presetId": "edo-horreur-rose",
-     "label": "Ce qui est tombé du ciel",
+     "label": "La chose rose",
      "dialogueId": {
       "id": "edo-ch9-foule-ostendamm"
      },
@@ -459848,7 +459878,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme de Konrad",
+     "label": "Homme de Konrad",
      "dialogueId": {
       "id": "edoc-brecht-homme"
      }
@@ -459862,7 +459892,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un homme de Konrad",
+     "label": "Homme de Konrad",
      "dialogueId": {
       "id": "edoc-brecht-homme"
      }
@@ -467310,6 +467340,9 @@
      "pos": {
       "x": 7,
       "y": 21
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -467321,6 +467354,9 @@
      "pos": {
       "x": 11,
       "y": 21
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -467332,6 +467368,9 @@
      "pos": {
       "x": 7,
       "y": 25
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -467343,6 +467382,9 @@
      "pos": {
       "x": 11,
       "y": 25
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -467378,6 +467420,9 @@
      "pos": {
       "x": 14,
       "y": 27
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -467389,6 +467434,9 @@
      "pos": {
       "x": 5,
       "y": 27
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -481084,7 +481132,7 @@
      "facing": "S",
      "presetId": "edo-gerhardt-schutz",
      "individu": "gerhardt-schutz",
-     "label": "Gerhardt Schutz, le gardien",
+     "label": "Gerhardt Schutz",
      "important": true,
      "dialogueId": {
       "id": "edo-ch8-gerhardt"
@@ -481207,7 +481255,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un garde du corps de Franz",
+     "label": "Garde de Franz",
      "dialogueId": {
       "id": "edo-ch8-garde-de-franz"
      }
@@ -481221,7 +481269,7 @@
      },
      "facing": "O",
      "presetId": "edo-coupe-jarret",
-     "label": "Un garde du corps de Franz",
+     "label": "Garde de Franz",
      "dialogueId": {
       "id": "edo-ch8-garde-de-franz"
      }
@@ -494282,7 +494330,7 @@
      },
      "facing": "O",
      "presetId": "edo-amibe-des-egouts",
-     "label": "Quelque chose de luisant",
+     "label": "Une chose luisante",
      "combat": {
       "hiddenUntilCombat": true
      },
@@ -494302,7 +494350,7 @@
      "creature": {
       "id": "rat-geant"
      },
-     "label": "Un rat de la taille d’un chien",
+     "label": "Un rat énorme",
      "couvre": [
       "EDO-07#pnj16",
       "EDO-07#renc6"
@@ -541905,7 +541953,7 @@
      "creature": {
       "id": "grand-felin"
      },
-     "label": "Un grand chat rayé",
+     "label": "Grand chat rayé",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -541921,7 +541969,7 @@
      "creature": {
       "id": "grand-felin"
      },
-     "label": "Un grand chat rayé",
+     "label": "Grand chat rayé",
      "combat": {
       "hiddenUntilCombat": true
      }
@@ -558504,6 +558552,9 @@
      "pos": {
       "x": 8,
       "y": 11
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -558515,6 +558566,9 @@
      "pos": {
       "x": 12,
       "y": 9
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -558526,6 +558580,9 @@
      "pos": {
       "x": 15,
       "y": 13
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -574215,6 +574272,9 @@
      "pos": {
       "x": 18,
       "y": 26
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -574226,6 +574286,9 @@
      "pos": {
       "x": 29,
       "y": 26
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -581230,6 +581293,9 @@
      "pos": {
       "x": 7,
       "y": 9
+     },
+     "usable": {
+      "assise": true
      }
     },
     {
@@ -581470,7 +581536,7 @@
      "creature": {
       "id": "happeur-carnivore"
      },
-     "label": "Quelque chose, dans la fosse",
+     "label": "La bête du fond",
      "couvre": [
       "EDOC-11#pnj9",
       "EDOC-11#renc14"
@@ -588709,7 +588775,7 @@
      "id": "statue-de-taal",
      "kind": "prop",
      "decor": {
-      "id": "poteau-sculpte"
+      "id": "statue"
      },
      "pos": {
       "x": 17,

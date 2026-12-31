@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
-import { JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, ciblesDeLIncantation } from './combat/incantation';
@@ -57,7 +57,7 @@ const pion = (id: string, camp: Combatant['camp'], x: number, items: ItemInstanc
 };
 /** Le banc du cœur 5e, `tous` au groupe, ou en combat, la main au premier. */
 function ouvrir(tous: Combatant[], enCombat = false): Banc {
-  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), jeu: JEU_DE_TEST_5E, desFixes: true });
+  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 40, 11), metresPerTile: 1 }, gameTime: 720, journal: [], pendingCascade: null, partyPos: { x: 0, y: 5 },

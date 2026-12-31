@@ -318,7 +318,7 @@ const doc = document(
             message: 'Un Spécial modifie un Test : le jeu doit se résoudre par un Test.',
           });
         }
-        if (jeu.roundShape === 'thrower') {
+        if (jeu.roundShape === 'thrower' || jeu.table) {
           const table = jeu.table ?? [];
           // NADJ 64 l.7 ; LDB 12 l.160.
           const ecarts = ecartsDeCouverture(table, 0, 'ouverte', (ligne) => `la rangée ${table.indexOf(ligne) + 1}`);
