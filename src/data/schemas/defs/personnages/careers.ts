@@ -45,9 +45,9 @@ const doc = document(
     })).optional(),
     /** MyEdO/game#5215 */
     factions: refs('faction').optional(),
-    /** ADE I 40 l.11-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
+    /** ADE I 40 l.11-23 ; MCLB 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
     aLaPlaceDe: ref('career').optional(),
-    /** Middenheim 54 l.11 ; AA 24 l.23 ; ADE I 40 l.11 */
+    /** MCLB 54 l.11 ; AA 24 l.23 ; ADE I 40 l.11 */
     especesALaPlaceDe: refs('species').optional(),
     /** AA 24 l.25 */
     talentALaPlaceDe: specRef('talent').optional(),
@@ -67,10 +67,10 @@ const doc = document(
     sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 61 l.177 */
     ascension: z.literal(true).optional(),
-    /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
+    /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`pratiquer`, `noyau/interlude/pratique.ts`).
      *  Salzenmund 71 l.69 */
     avantLesRevenus: sceneFlowSchema.optional(),
-    /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
+    /** Ce qui suit les Revenus que le héros tire de sa carrière, joué le gain crédité (`toucherLesRevenus`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
     /** HEPG 35 l.23 */

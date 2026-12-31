@@ -1,5 +1,5 @@
 /* Le chrome du combat à l'ancien kit, sur le plateau des pions (`hotes/pions/pions.css`) : ses scènes fixes, ses ronds du zoom,
-   la fenêtre du bas, la carte figée d'une page et le jet qu'elle montre. */
+   la fenêtre du bas et le jet qu'elle montre. */
 .combat-ecran #ordre .rangs .rang { cursor: pointer; }
 /* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
    scène fixe (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
@@ -30,8 +30,6 @@
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause) { visibility: hidden; }
 .carte-du-monde .cartouche { stroke-width: 1; vector-effect: non-scaling-stroke; }
 .carte-du-monde .cartouche.ville { fill: var(--carte-parchemin); stroke: var(--carte-encre); }
-/* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
-.carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
 .camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
 .camp-du-jet .portrait { width: 74px; height: 92px; }
 .camp-du-jet .nom-propre { white-space: normal; }

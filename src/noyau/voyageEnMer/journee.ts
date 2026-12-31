@@ -4,18 +4,18 @@
  * `ouvrirLeRepos`, entretien quotidien `runDailyUpkeep`, recap), la RÉSOLUTION du jour est navale.
  *
  * Une route MARITIME (`MapRoute.voie`) se voyage sur le NAVIRE DE CAMPAGNE (`state.vessel`) ; sa
- * distance `km` est en MILLES (les tables RAW sont en milles — ch.15 l.57-78). La journée en mer :
- *  1. MÉTÉO du jour (ch.13 l.164) + direction du vent (rose, l.250) — témoin, au recap ;
- *  2. vent « Affaler les voiles » (l.288) → Test d'équipage d'AFFALER (modale, #65) — échec :
+ * distance `km` est en MILLES (les tables RAW sont en milles — MDG 78 l.54-77). La journée en mer :
+ *  1. MÉTÉO du jour (MDG 63 l.5) + direction du vent (rose, MDG 63 l.89) — témoin, au recap ;
+ *  2. vent « Affaler les voiles » (MDG 63 l.126-128) → Test d'équipage d'AFFALER (modale, #65) — échec :
  *     Critique au Gréement ; tant que ça souffle, ancre ou dérive à 25 % ;
- *  3. Test d'équipage de PROGRESSION (modale, #65) : milles du jour = 18 × M effectif (vent ch.13
- *     l.276, Salissures l.152, Clinfoc ch.12 l.256), ±10 %/DR (ch.15 l.78) ;
+ *  3. Test d'équipage de PROGRESSION (modale, #65) : milles du jour = 18 × M effectif (vent
+ *     MDG 63 l.116-122, Salissures MDG 62 l.42-49, Clinfoc MDG 56 l.61), ±10 %/DR (MDG 78 l.77) ;
  *  4. arrivée à portée du SIGNAL du port (`MapPlace.port.signal`, phare ou clocher) → Test d'équipage de
- *     PERCEPTION (modale, #65 — « voir la lumière d'un phare », l.337 ; clocher, l.351) : réussite → bonus
- *     d'Orientation (l.335, l.351) ;
- *  5. Test d'équipage d'ORIENTATION quotidien (modale, #65 — « un Test par jour de voyage », l.311)
+ *     PERCEPTION (modale, #65 — « voir la lumière d'un phare », MDG 64 l.31 ; clocher, MDG 64 l.47) : réussite → bonus
+ *     d'Orientation (MDG 64 l.31, l.47) ;
+ *  5. Test d'équipage d'ORIENTATION quotidien (modale, #65 — « un Test par jour de voyage », MDG 64 l.7)
  *     → Repères / Changement de cap (retard %, quart de tour, demi-tour) ;
- *  6. CRISE en cours (Poursuite ch.13 l.354 / Tourbillon l.514) : un Test d'équipage par manche
+ *  6. CRISE en cours (Poursuite MDG 65 l.25 / Tourbillon MDG 67 l.57) : un Test d'équipage par manche
  *     (modales POURSUITE / MANŒUVRE, #65) jusqu'à l'issue ;
  *  7. INFESTATION de la cale (`vessel.infestation`, op `infestation`) : Test d'équipage étendu
  *     d'EXTERMINATION DES NUISIBLES (modale, #65 — 1d10 h par Test, MDG 73 l.43-49) + son Flow de nuit ;
@@ -139,6 +139,7 @@ import {
 import { tirageDeLEvenementDePort, accosterLeNavire } from './escale';
 import { buildBarrelSteps, buildSeasicknessSteps, buildScurvySteps } from './vivres';
 import type { SeaRecapChrome } from './etat';
+import { refermer } from '../stateFields';
 
 /** En présence d'incidents, ou d'un État que l'équipage combat d'abord, la Progression est construite sur la coque qu'ils
  *  laissent. MDG 68 l.24 ; MDG 79 l.11, l.63 */
@@ -756,7 +757,7 @@ export function openPortAt(get: Get, set: Set, to: MapPlace, route?: string): vo
  *  d'Humeur (gate porté par `jouerLEvenementDePort`). Enchaîne le tirage puis la transition de scène. */
 export function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   const p = garanti(get().pendingShoreLeave, String(allow), 'relâche à terre');
-  set({ pendingShoreLeave: null });
+  set(refermer('pendingShoreLeave'));
   log(get, set, [entreeDeGeste(null, { verbe: 'accorderLaRelache', accordee: allow })]);
   const vessel = get().vessel;
   if (vessel) set({ vessel: noterLeConstat(vessel, constatDeLaRelache(allow), get().catalogue) });

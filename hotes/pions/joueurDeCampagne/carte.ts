@@ -17,6 +17,8 @@ import { COMMANDES } from '../../kit/commandes';
 import { barreDuProjet } from './barre';
 import { semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';
 
+/** Une ligne du journal que la scène du groupe dit : ni la date d'un jour, ni ce que son récit tait. */
+export const deScene = (l: Ligne): boolean => !l.horsRecit && !l.id.startsWith('journal/jour/');
 /** Les lignes `lignes`, une ligne redite d'affilée dite une fois, avec son compte. */
 export const sansRepetition = (lignes: readonly Ligne[]): Ligne[] => lignes
   .reduce<{ ligne: Ligne; n: number }[]>((dites, ligne) => {

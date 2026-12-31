@@ -315,9 +315,9 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
     expect(deplacerSommetDeRegion(r, 'r', 1, { x: 55, y: 15 }).regions![0].contour).toEqual([{ x: 10, y: 10 }, { x: 55, y: 15 }, { x: 30, y: 40 }]);
   });
 
-  it('supprimerRegion efface la région des lieux et des routes qui la désignent et rattache ses sous-régions à sa parente', () => {
+  it('supprimerRegion rattache à sa parente les lieux, les routes et les sous-régions qui la désignent', () => {
     expect(supprimerRegion(m, 'fief')).toEqual({
-      ...carte([lieu('a', 10), dans(lieu('b', 60), 'domaine')], [route('ab', 'a', 'b')]),
+      ...carte([dans(lieu('a', 10), 'province'), dans(lieu('b', 60), 'domaine')], [dans(route('ab', 'a', 'b'), 'province')]),
       regions: [region('province'), region('domaine', 'province')],
     });
   });
@@ -326,7 +326,7 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
     const sansProvince = supprimerRegion(m, 'province');
     expect(sansProvince.regions).toEqual([region('fief'), region('domaine', 'fief')]);
     const vide = supprimerRegion(supprimerRegion(sansProvince, 'fief'), 'domaine');
-    expect(vide).toEqual(carte([lieu('a', 10), lieu('b', 60)], [route('ab', 'a', 'b')]));
+    expect(vide, 'les lieux et les routes sans région').toEqual(carte([lieu('a', 10), lieu('b', 60)], [route('ab', 'a', 'b')]));
   });
 
   it('supprimerLieu retire le départ de la carte qui le désigne, et garde celui d’un autre lieu', () => {

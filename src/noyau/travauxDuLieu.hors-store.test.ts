@@ -16,6 +16,10 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { gardeDuLieu, hommesDuLieuEntier, refusDAffecter, type Affectation } from './garde';
 import { refusDIndemniser } from './humeurDesLieux';
 import { puissanceDesTravaux } from './travauxDuLieu';
+import { ravitaillementApporte } from './recoltes';
+import { fretDuLieu } from './etatsDesLieux';
+import { joursParSemaine } from '../engine/clock';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   RESUMEES,
   SOLDAT,
@@ -89,7 +93,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
     });
   });
 
-  it('un lieu attaqué rappelle ses équipes, qui le défendent ; la sauvegarde garde ses travaux', () => {
+  it('un lieu attaqué arrête ses travaux : ses équipes le défendent, et qui en revient y retourne ; la sauvegarde les garde', () => {
     const o = enSaison(partie({ [D]: milice(20, garnison(30)) }, { enceintes: [D] }), 'ete');
     fermer(o, () => {
       const l = poserSous(o, 'Ligue', noms(1, 'l'), D, LIGUE, undefined);
@@ -106,8 +110,8 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       r.partie.fermer();
       expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
       donnerLAssaut(o, l);
-      expect(equipe(o, D, DOUVES)).toBe(0);
-      expect(auLieu(o, D, 'milice') + auLieu(o, D, 'garnison')).toBeGreaterThan(20);
+      const survivants = auLieu(o, D, 'milice') + equipe(o, D, DOUVES);
+      expect([survivants > 0 && survivants <= 20, equipe(o, D, DOUVES)]).toEqual([true, survivants]);
     });
   });
 
@@ -134,6 +138,48 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       tour(o);
       expect([equipe(o, D, PORTES), equipe(o, D, DOUVES), auLieu(o, D, 'milice')]).toEqual([0, 0, 130]);
     });
+  });
+});
+
+describe('les récoltes d’une colonie (Lustria 86 l.30 ; Lustria 88 l.19)', () => {
+  const ABATTAGE = 'abattage', CHASSE = 'chasse';
+  /** Le banc où le groupe tient A, une colonie ouverte de quatre-vingts miliciens. */
+  const colonie = () => {
+    const o = enSaison(partie({ [A]: milice(80) }, { sous: deJours(1), lieux: { [A]: { croissance: { id: 'colonie' as never } } } }), 'ete', deJours(1));
+    jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never, { op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupeDe(o) } } } as never);
+    o.partie.etat().ouvrirLeLieu();
+    return o;
+  };
+  const boisDe = (o: PartieAuGroupe) => fretDuLieu(o.partie.etat(), A, 'bois-mer' as never);
+
+  it('l’abattage rend son Bois au lieu, recommence, et n’est ni corvée ni affaire de saison', () => {
+    const o = colonie();
+    fermer(o, () => {
+      affecter(o, 80, poste(A), au(ABATTAGE));
+      tour(o, groupeDe(o));
+      expect([boisDe(o), journees(o, A, ABATTAGE), equipe(o, A, ABATTAGE)]).toEqual([0, 80, 80]);
+      tour(o, groupeDe(o));
+      expect([boisDe(o), journees(o, A, ABATTAGE), equipe(o, A, ABATTAGE)]).toEqual([10, 64, 80]);
+      expect(popularite(o, A)?.notes ?? []).toEqual([]);
+    });
+  });
+
+  it('la chasse nourrit le lieu tant que l’équipe y est, une fois par équipe pleine', () => {
+    const o = colonie();
+    fermer(o, () => {
+      const parSemaine = joursParSemaine(catalogueDuProcessus()), bras = Math.ceil(96 / parSemaine);
+      affecter(o, bras * 2 - 1, poste(A), au(CHASSE));
+      expect(ravitaillementApporte(o.partie.etat())[A]).toBe(1);
+      affecter(o, 1, poste(A), au(CHASSE));
+      expect(ravitaillementApporte(o.partie.etat())[A]).toBe(2);
+      affecter(o, bras * 2, au(CHASSE), poste(A));
+      expect(ravitaillementApporte(o.partie.etat())[A]).toBeUndefined();
+    });
+  });
+
+  it('hors d’une colonie, une récolte se refuse', () => {
+    const o = tenue(milice(80, guet(4)));
+    fermer(o, () => expect(refus(o, 1, poste(A), au(CHASSE))).toBe('horsDeLaColonie'));
   });
 });
 

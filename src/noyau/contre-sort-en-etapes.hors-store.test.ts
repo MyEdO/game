@@ -65,7 +65,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
     qualities: [], price: null, source: { book: 'archives-de-l-empire-2', page: 66 }, passive: [{ op: 'testMod', amount: 3, unite: 'dr', contexte: 'dissipation' }],
   }],
   'talents.json': [
-    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, test: null, specsSource: 'arcaneDomains',
+    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, specsSource: 'arcaneDomains',
       source: { book: 'livre-de-base', page: 140 }, combat: { castingKind: 'arcane' } },
     { id: TALENT_LIE, type: 'talents', label: 'Talent lié à Langue (Magick) de test', max: 1,
       test: { raw: 'Langue (Magick) quand vous faites une Incantation', matches: [{ skill: { id: 'langue', spec: 'magick' } }] },
@@ -118,7 +118,8 @@ function declarer(choix: string): void {
   g().jetValider('cascade');
 }
 
-const derniereEntree = () => { const log = g().battle!.log; return log[log.length - 1]; };
+/** La dernière ligne du journal, hors l'élan que gagne ou perd un camp du Test opposé. */
+const derniereEntree = () => [...g().battle!.log].reverse().find(({ entree }) => !(entree.sorte === 'fait' && entree.fait.genre === 'avantage'));
 const bandeDuContreSort = (): CascadeStep => g().pendingCascade!.participants.find((st) => st.kind === 'contre-sort')!;
 
 describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
@@ -154,6 +155,16 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
     g().jetValider('cascade');
     expect(incantationEnCours(g())!.result).toMatchObject({ dispelled: true, cast: false });
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'ilyanwe', targetId: 'chamane' });
+  });
+
+  it('la posture défensive tenue sur Langue (Magick) compte à la rangée, une autre Compétence non (LDB 13 l.108-110 ; LDB 46 l.159)', () => {
+    const cible = (defensiveStance?: Combatant['defensiveStance']): number => {
+      ouvrir({ ...lanceur('ilyanwe', 'groupe', 40, 10), ...(defensiveStance ? { defensiveStance } : {}) }, { roll: 50, target: 50, sl: 0 });
+      declarer('solo');
+      return bandeDuContreSort().participants![0].target!;
+    };
+    const [sans, esquive, langue] = [cible(), cible({ id: 'esquive' }), cible({ id: 'langue', spec: 'magick' })];
+    expect([esquive - sans, langue - sans]).toEqual([0, 20]);
   });
 
   it('« Contrer seul » qui échoue : l’incantation prend le DR du Test opposé', () => {

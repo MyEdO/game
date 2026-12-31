@@ -15,6 +15,7 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, nomDeNoeud }
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
 import { changerDeBlocSchema } from './alliance';
+import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -76,7 +77,7 @@ import { specPoseeEnJeu } from '../catalogue/marqueurs';
 import { fautesDesDesImposes } from '../catalogue/effectTables';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { graviteSchema } from '../grammaire/justice';
-import { LIEUX_DU_PROJET, REGIONS_DU_PROJET, ROUTES_DU_PROJET } from '../grammaire/route';
+import { LIEUX_DU_PROJET, sujetDeCarteSchema } from '../grammaire/route';
 import {
   acteurDeSceneSchema,
   customStatblockSchema,
@@ -174,12 +175,6 @@ export const scheduleShape = {
 // ── Les variantes ───────────────────────────────────────────────────────────────────────────────
 
 export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
-
-/** Ce que décrit une carte trouvée : une région ou une route de la carte du projet. EDOC 053 l.37 ; MyEdO/game#6581 */
-const sujetDeCarteSchema = z.union([
-  nommerNoeud(nommerChamps(z.strictObject({ region: ref(REGIONS_DU_PROJET) }), { region: { label: 'région', texte: { regime: 'technique' } } }), { label: 'Une région' }),
-  nommerNoeud(nommerChamps(z.strictObject({ route: ref(ROUTES_DU_PROJET) }), { route: { label: 'route', texte: { regime: 'technique' } } }), { label: 'Une route' }),
-]);
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
  *  (`narratif.objets`) ou du catalogue ; `custom` = objet HORS-base (nom libre — trinket/quête) sans
@@ -661,7 +656,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, 85 l.27-51 ;
+/** Franchit la garde ou les poursuivants d'un site que tient l'Activité `activite`, vaincus. Lustria 84 l.44-51, Lustria 85 l.27-51 ;
  *  MyEdO/game#7442 */
 export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.literal('franchirLaGarde'), activite: ref('activity') }), { type: { label: "type" }, activite: { label: "défense ou poursuite" } });
 
@@ -943,6 +938,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
 /** `Effect` — l'union des variantes. ANNOTÉE par le type manuscrit : la récursion mutuelle avec
@@ -1030,6 +1026,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
 );

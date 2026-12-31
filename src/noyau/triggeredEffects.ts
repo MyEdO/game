@@ -9,6 +9,9 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { typesDeLArme } from '../engine/typesDeDegats';
+import { opsHorsDeLEchec } from './verdictsDInterlude/cibles';
+import type { ActivityDef } from '../engine/activities';
 import { posteDeLaBataille } from './monde/shipPostes';
 import { voileDuLieu } from './meteoDuLieu';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
@@ -55,7 +58,6 @@ import type { PassiveMod } from '../engine/ops/passifs';
 import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
-import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { libelleDeLEntite } from './codex/mots/noms';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -124,7 +126,6 @@ import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceDuChoix, surfaceDuJet } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { resolveInlineFlowTest } from './testSansFenetre';
-import { getTestPolicy } from '../engine/testPolicy';
 import { tuSi, type CodexTarget } from '../engine/ruleRefs';
 import { jaugesTenues } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
@@ -153,7 +154,6 @@ import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
 import { activeSymptoms, lancerLesDureesEnAttente } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import { matchOutcomes } from '../engine/activities';
 import { isFumble } from '../engine/oups';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { tablesPosees } from './tablesPosees';
@@ -162,7 +162,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType, selonCible } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
-import { issueDeMarge, type IssueDeTest } from '../engine/issueDeTest';
+import { type IssueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { niveauDuTalent, traitsPortes } from '../engine/talentsPossedes';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
@@ -368,14 +368,16 @@ function sourceDeLaFoi(actor: Combatant, cat: Catalogue): TriggerSource[] {
  *  LDB 40 l.50, l.95 ; ACE 93 l.15 */
 function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
   const activite = garanti(entreeDe('activities', 'penitence', cat), 'penitence', 'Activité');
-  const { paliers } = getTestPolicy(cat);
+  const enchainement = garanti(activite.flow?.kind === 'test' ? activite.flow : undefined, activite.id, 'Test');
   // Sans Pénitence due, rien à achever.
-  const ops = (sl: number) => matchOutcomes(activite, { issue: issueDeMarge(sl), roll: null }, cat).flatMap((b) => b.ops ?? []).filter(({ op }) => op !== 'penitenceAchevee');
-  const issue = (sl: number): TriggeredEffect['flow'] => flowDeSesOps(ops(sl));
-  const seuils = [0, paliers.normal, paliers.impressionnant, paliers.stupefiant];
-  const reussite = seuils.slice(1).filter((sl, i) => !memeJsonCanonique(ops(sl), ops(seuils[i]))).reduce<TriggeredEffect['flow']>(
-    (dessous, value) => ({ kind: 'si', condition: { kind: 'slThreshold', op: '>=', value }, alors: issue(value), sinon: dessous }), issue(0));
-  return { kind: 'test', test: { ...garanti(activite.test, activite.id, 'Test'), label: activite.label }, reussite, echec: EMPTY_FLOW };
+  const absoudre = (f: NonNullable<ActivityDef['flow']>): TriggeredEffect['flow'] => {
+    if (f.kind === 'sequence') return { ...f, etapes: f.etapes.map(absoudre) };
+    if (f.kind === 'si') return { kind: 'si', condition: f.condition, alors: absoudre(f.alors), ...(f.sinon ? { sinon: absoudre(f.sinon) } : {}) };
+    return flowDeSesOps(opsHorsDeLEchec(f).filter(({ op }) => op !== 'penitenceAchevee'));
+  };
+  // lecture déclarée : le Test offert reprend celui que l'Activité écrit, décidé à son ouverture
+  const { skill, difficulty } = enchainement.test;
+  return { kind: 'test', test: { skill, difficulty, label: activite.label }, reussite: absoudre(enchainement.reussite), echec: EMPTY_FLOW };
 }
 
 /** Les pénitences de `actor` : chaque acte de son culte achève les Pénitences qu'il doit, ou, sans aucune due, lui offre de se
@@ -601,10 +603,10 @@ function targetsFor(get: Get, actor: Combatant, { trigger, on, source }: Trigger
     const vehicule = vehiculeDeLActeur(battle?.combatants ?? [], actor, cat);
     return { cibles: vehicule && !etatAZeroTenu(vehicule, cat) ? [vehicule] : [] };
   }
-  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.27
+  if (on === 'invocation') { // LSS 55 l.49 ; ADE3 64 l.29
     return { cibles: [...(battle?.combatants ?? []), ...invocationsEnScene(get())].filter((c) => c.summon?.byId === actor.id && (source?.kind === 'sort' || source?.kind === 'priere') && c.summon.spellId === source.id && (ctx.actif?.lancement === undefined || c.summon.lancement === ctx.actif.lancement) && (trigger !== 'onInvocation' || c.id === victim?.id)) };
   }
-  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 57 l.33
+  if (on === 'porteurs') { // HEPG 42 l.197 ; VDM 57 l.31
     return { cibles: acteursEnJeu(get()).filter((c) => source?.kind === 'sort' && [...c.activeEffects ?? [], ...c.conditions.flatMap((x) => x.pionsLies ?? [])].some((e) => isFromSpell(e, source.id, actor.id))) };
   }
   if (typeof on === 'object' && 'near' in on) return ceuxDeLAire(get, actor, on, source, ctx, cat);
@@ -779,8 +781,8 @@ export interface TriggerCtx {
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
  *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
-export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType'> {
-  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
+export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType' | 'typesDesDegats'> {
+  return { typesDesDegats: typesDeLArme(weapon, cat), matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
 }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue
@@ -881,7 +883,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` et `onMortDUnAffecte` : ne réagit qu'à l'État de l'événement (Mâchoires → 'sonne').
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
-  if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
+  if (eff.psychType && eff.psychType !== (ctx.etatPsychologique ?? ctx.test?.psych)) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   if (eff.characteristic && (!ctx.test || effectiveSkillCharKey(actor, ctx.test.teste, undefined, get().catalogue) !== eff.characteristic)) return aucune;
   if (eff.enDefense && !ctx.test?.enDefense && ctx.test?.contexte !== 'dissipation') return aucune;
@@ -907,7 +909,7 @@ export function ciblesDeLEffet(
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
     // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
-    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.344 ; VDM 57 l.33
+    // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.344 ; VDM 57 l.29-31
     && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && !(eff.on === 'porteurs' && !t.dead) && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceDuChoix` — le siège qui le tient, quel qu'il soit, hors cadence Auto ; fin de

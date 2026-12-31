@@ -114,6 +114,16 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
     expect([bourses(lu), toBrass(partyMoneyTotal(getState))]).toEqual([[400, 1300, 1300, 1000], 400]);
   });
 
+  it('sans la règle, la solde d’un membre à gages sort de la bourse de qui l’emploie ; les autres gens à gages ne couvrent que ce qui y manque', () => {
+    const lu = bande(1000, SANS_LA_REGLE);
+    const { getState, setState } = lu.banc;
+    const payer = (id: string, sous: number) => payerUnHerosDeLaCompagnie(getState, setState, getState().compagnieDuGroupe, id, fromBrass(sous), 'gages');
+    payer('a2', 300);
+    expect(bourses(lu)).toEqual([700, 1300, 1000, 1000]);
+    payer('a3', 900);
+    expect(bourses(lu)).toEqual([0, 1100, 1900, 1000]);
+  });
+
   it('un gain met au pot la part du chef et celle du lieutenant, et donne une demi-part à l’homme ; sans la règle, une part', () => {
     const lu = bande(0);
     mouvementDeLaBourseDuGroupe(lu.banc.getState, lu.banc.setState, 601);

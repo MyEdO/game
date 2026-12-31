@@ -48,15 +48,14 @@ import { figerLeJet } from './combat/jetDuTestDeclenche';
 import { applyCast } from './combat/resolutionDuSort';
 import { armeDeLaParade } from './combat/oups';
 import { testMaladroit } from '../engine/oups';
-import { attackEnv, defenseEnv } from './combat/environnement';
+import { attackEnv } from './combat/environnement';
+import { contexteEnMelee, defenseChoisie } from './combat/choixDeDefense';
 import { ciblesDeLIncantation, objetsQueViseLeSort } from './combat/incantation';
-import { departagerLElan } from './combat/crochets';
 import { ecrireLaMaladresse } from './combat/passive';
 import { effectiveSpellOf, drDeSurincantation } from './combat/surincantation';
 import { ligneDeDefense } from './combat/apercu';
 import { combatConditionCtx, projectileFrappe } from './combat/flowEval';
 import { faitsDuLieu } from './faitsDuLieu';
-import { defenseDeMelee, substitutionDe } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
@@ -137,12 +136,11 @@ function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combat
     ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}),
   });
   if (genre === 'simple') return duLanceur();
-  const choisie = defenseDeMelee(cible, undefined, cat, get().battle?.combatants ?? []), { mode } = choisie, sub = substitutionDe(cible, choisie, cat); // EDOC 047 l.5
-  const parryWeapon = defaultParryWeapon(cible, cat);
-  const vsWeapon = arme ?? unarmedWeapon(undefined, cat);
-  const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, sub?.competence, cat), 'défense contre le contact');
-  const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: parryWeapon } : {}) } as const;
-  const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon), sub }, cat);
+  const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
+  const { mode, sub } = defenseChoisie(cible, cat, contre, get().battle?.combatants); // EDOC 047 l.5
+  const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, sub?.competence, cat), 'défense contre le contact');
+  const deLaDefense = { enDefense: true, ...(mode === 'parade' ? { arme: contre.parryWeapon } : {}) } as const;
+  const enDefense = ligneDeDefense(cible, { ...contre, mode, sub }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
     aT: figerLeJet(cible, { ...defense, ...deLaDefense }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
@@ -280,8 +278,8 @@ export const TABLES = {
       jouerLeLancer(get, set, { ...lancerRetenu, opposedOutcome });
       return {};
     },
-    /** Le verdict du contact : l'élan du Test opposé de Corps à corps, l'incantation retenue qui reprend (`jouerLeLancer`),
-     *  puis les Maladresses des deux jets. LDB 46 l.108 ; LDB 12 l.160 ; LDB 14 l.13, l.19, l.206 */
+    /** Le verdict du contact : l'incantation retenue qui reprend (`jouerLeLancer`),
+     *  puis les Maladresses des deux jets. LDB 46 l.108 ; LDB 12 l.160 ; LDB 14 l.13, l.19 */
     contactDuSort: (get, set, step) => {
       const { lancerRetenu, cibleDuSort, armeDuContact, opposed } = step.meta ?? {};
       if (!lancerRetenu || !cibleDuSort || !estJete(step.result)) return {};
@@ -291,14 +289,12 @@ export const TABLES = {
       const cibleJette = step.actorId === cible.id;
       const jete = { roll: step.result.roll, success: verdictNaturel(step.result, getTestPolicy(cat)) };
       const [jetDuLanceur, testeDuLanceur] = cibleJette && opposed ? [opposed.aT, opposed.test] : [jete, step.teste];
-      const melee = testeDuLanceur && 'skill' in testeDuLanceur && testeDuLanceur.skill?.id === weaponSkillId('melee');
-      const elan = opposed && melee ? departagerLElan(get, cibleJette ? cible : lanceur, cibleJette ? lanceur : cible, step.result) : [];
       const contact = { touche: cibleJette ? !step.result.success : step.result.success, jet: jetDuLanceur.roll };
       jouerLeLancer(get, set, { ...lancerRetenu, contacts: { ...lancerRetenu.contacts, [cible.id]: contact } });
       const arme = armeDuContact ? lanceur.weapons.find((w) => w.uid === armeDuContact) : unarmedWeapon(undefined, cat);
       maladresseAuContact(get, set, lanceur, jetDuLanceur, testeDuLanceur, arme);
       if (opposed) maladresseAuContact(get, set, cible, cibleJette ? jete : opposed.aT, cibleJette ? step.teste : opposed.test, armeDeLaParade(cible, defaultParryWeapon(cible, cat), cat));
-      return { applique: elan.map((e) => e.entree) };
+      return {};
     },
     // CRB 071 l.65
     localisationDuSort: (get, set, step) => {

@@ -1,4 +1,0 @@
-/* Le décor derrière un écran de l'ancien kit, rogné à la vue ; ses couleurs sont celles des paysages du kit. */
-.decor-d-ecran { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-.decor-d-ecran > svg { display:block; width:100%; height:100%; }
-@media (max-width: 899px) { .decor-d-ecran { position:fixed; } }

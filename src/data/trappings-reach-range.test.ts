@@ -151,7 +151,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
       [
         // Tiret en colonne Disponibilité (LDB 62 l.28) : le livre n'imprime AUCUNE valeur.
         'mains-nues',
-        // Hors table d'équipement : malepierre (LDB 45 l.99-105, ch.46 l.167-176 — le livre ne lui
+        // Hors table d'équipement : malepierre (LDB 45 l.99-105, LDB 46 l.167-176 — le livre ne lui
         // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 48 l.109-119, prose seule),
         // carte marine (MDG 80 l.27 — produite par une Activité, sa valeur est PAR INSTANCE).
         'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine',

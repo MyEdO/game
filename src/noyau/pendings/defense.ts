@@ -22,7 +22,7 @@ export interface DefenseDue {
   /** La Compétence substituée à Corps à corps (`mode: 'substituee'`), figée à l'ouverture ou au choix de l'option ; sa valeur
    *  se relit au jet (`defenseSubOf`). LDB 09 l.105, l.207, l.287 ; CRB 021 l.262 ; DPG 28 l.23 */
   competenceSubstituee?: SujetSubstitue;
-  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, 62 l.305 :
+  /** Modes de réaction OFFERTS : contre un tir (LDB 14 l.40/44, LDB 62 l.294 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
    *  (CRB 021 l.63 : Esquive seule). Absent = Parade/Esquive libres. `distanceTiles` sert au breakdown Projectiles
    *  (finishRanged). */
@@ -34,10 +34,8 @@ export interface DefenseDue {
   /** Contexte d'OPPOSITION de l'attaque figée, transporté À L'IDENTIQUE de l'appel inline
    *  (`resolveAttack` → `resolveMelee`/`finishMelee`) : sans lui, la MÊME attaque n'infligerait pas les
    *  mêmes Dégâts selon qu'elle traverse ou non la fenêtre.
-   *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `withhold` = « Retenir ses coups »
-   *  (AA 45 l.37-39) ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.181 ; CRB 115 l.220). */
+   *  `env` = modificateurs de scène/situation du breakdown d'attaque ; `dmgProxy` = ce qui change les Dégâts sans toucher au jet (`dmgProxyDuCoup`, LDB 14 l.181 ; CRB 115 l.220). */
   env?: LigneDeModificateur[];
-  withhold?: boolean;
   dmgProxy?: AttackOptions['dmgProxy'];
   /** Difficulté FIGÉE du jet d'attaque (#1153 L4), jeté avec un contexte (flanc, dos, distance) que l'étape ne rejoue pas. */
   atkCompo?: AttackComposition;

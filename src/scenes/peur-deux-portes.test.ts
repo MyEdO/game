@@ -1,10 +1,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fearSourceFor, agressifEnvers, sourceCombattant } from '../engine/psychology';
-import { psychDRAdjust } from '../engine/combat';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combat/psychologie';
 import { testScene } from './test-fixture';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -70,9 +70,9 @@ describe('Peur — les DEUX portes du RAW (Trait LDB 85 l.264-266 / Taille LDB 8
   it('−1 DR (LDB 21 l.27) contre la source portée, fût-elle un allié, tant que la Peur n’est pas surmontée', () => {
     const skel = mk('skel', 'groupe', { causesPeur: 2 });
     const necro = mk('necro', 'groupe', { psychState: [{ type: 'peur', sourceId: 'skel', indice: 2, calmeDR: 0 }] as never });
-    expect(psychDRAdjust(necro, skel)).toBe(-1);
+    expect(sommeDesModificateursDR(psychDRAdjust(necro, skel))).toBe(-1);
     const vaincue = mk('necro2', 'groupe', { psychState: [{ type: 'peur', sourceId: 'skel', indice: 2, calmeDR: 2, surmontee: true }] as never });
-    expect(psychDRAdjust(vaincue, skel)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(vaincue, skel))).toBe(0);
   });
 
   it('FIN DE ROUND : le Test étendu de Calme est dû face au squelette ALLIÉ ; le squelette ne teste pas contre soi', () => {

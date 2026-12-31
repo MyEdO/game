@@ -95,7 +95,7 @@ export function peutSacrifierLAvantage(ctx: CtxDeFuite, cat: Catalogue): boolean
 export const ACROBATIES: RefDesignee = { id: 'representation', spec: 'acrobaties' };
 
 /** Le Test de Représentation (Acrobaties) est-il offert à `mover` au lieu de l'Esquive (`possesses`, sous
- *  `desengagementParAcrobaties`). CRB 035 l.49 ; CRB 020 l.185 */
+ *  `desengagementParAcrobaties`). CRB 035 l.49 ; CRB 020 l.187 */
 export const acrobatiesOffertes = (mover: Combatant, cat: Catalogue): boolean =>
   regleDElanJoue('desengagementParAcrobaties', cat) && possesses(mover, ACROBATIES, cat);
 

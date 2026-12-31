@@ -13,6 +13,7 @@
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
 import { memoParIdentite } from '../../lib/memoParIdentite';
+import { findArcanePhenomenonById } from '../../data/schemas/catalogue/arcanePhenomena';
 import type { RuleValue } from '../../engine/policy';
 import { jaugeDuCatalogue } from '../../engine/jauges';
 import { CONDITIONS_DE_REDDITION } from '../../engine/siegeDUnePlace';
@@ -20,6 +21,7 @@ import type { Coeur } from '../../engine/modeleDeProgression';
 import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Objective } from '../etat';
+import type { InterludeState } from '../interlude/etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { avecLesZonesPosees } from '../monde/zones';
 import { pruneSeatAssignments } from '../monde/seating';
@@ -647,7 +649,7 @@ const etatsPosesDuLieuSchema = z.partialRecord(etatPoseAuLieuSchema, z.int().non
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
  *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un chantier dont la sorte ne se bâtit pas, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
+ *  annoncée, un chantier dont la sorte ne se bâtit pas, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif, une région corrompue absente de la carte ou d'une nature qui n'est pas une corruption, une terre (`etatsPosesDuLieuSchema`) ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
@@ -668,6 +670,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
     || refuse(data.marchandagesDesLieux, (e) => z.record(z.string(), z.strictObject({ jour: jourSchema.max(dayIndex(data.gameTime)), achat: z.number(), vente: z.number() })).safeParse(e).success)
+    || Object.entries(data.regionsCorrompues ?? {}).some(([region, nature]) => !data.worldMap?.regions?.some((r) => r.id === region) || findArcanePhenomenonById(nature, cat)?.kind !== 'corruption')
     || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
@@ -747,22 +750,26 @@ const bienDInterludeSchema = z.strictObject({
 
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
- *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
+ *  interlude (`InterludeState.inversion`), un héros de l'intermède ou de la période `periode` qu'il poursuit ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
  *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`), et les tables
  *  que le groupe a tirées (`tablesTirees`).
- *  Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
-function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  const inversion = data.interlude?.inversion;
-  if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
-  const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees } = data.interlude ?? {};
+ *  La période entre deux aventures garde les mêmes. Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
+function evenementsDInterludeRefuses(itl: DonneesDeSave['interlude'] | DonneesDeSave['entreDeuxAventures'], cat: Catalogue, periode?: DonneesDeSave['entreDeuxAventures']): boolean {
+  const inversion = itl?.inversion;
+  if (inversion !== undefined && ![itl, periode].some((x) => Object.prototype.hasOwnProperty.call(x?.perHero ?? {}, inversion))) return true;
+  const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }: Partial<Pick<InterludeState, 'bienEnJeu' | 'biensTires' | 'contactEnJeu' | 'contactsTires' | 'tablesTirees'>> = itl ?? {};
   if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }).success) return true;
-  return Object.values(data.interlude?.perHero ?? {}).some((st) => {
+  return Object.values(itl?.perHero ?? {}).some((st) => {
+    if (!z.array(z.string()).optional().safeParse(st?.sejours).success) return true;
     const ev = st?.evenement;
     if (!ev) return false;
     if (!entreeDe('effectTables', ev.tableId, cat)) return true;
     return !Number.isInteger(ev.roll) || ev.roll < 1 || ev.roll > facesDuDe(effectTableDie(ev.tableId, cat));
   });
 }
+
+/** La période entre deux aventures (`EtatDeJeu.entreDeuxAventures`) s'est-elle ouverte à une minute qui n'est pas passée. MyEdO/game#7026 */
+const periodeRefusee = ({ entreDeuxAventures: periode, gameTime }: DonneesDeSave): boolean => !!periode && !(Number.isInteger(periode.ouverte) && periode.ouverte <= gameTime);
 
 /** Les états d'Étape de `data` sont-ils refusés : celui du plan du groupe (`travelPlan`) par la forme de ses champs
  *  (`champsDeLEtatDEtape`), lui ou celui d'un trajet du tour incohérent (`etatDEtapeIncoherent`) à l'effectif de sa
@@ -871,7 +878,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 
 /** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
  *  de `FaitDuTour`, à son numéro de tour, à une `origine` entière sur un départ, une arrivée, une issue et
- *  les trois faits d'une expédition, sur eux seuls, et au grief qui cause une levée, sur elle seule. MyEdO/game#7008,
+ *  les trois faits d'une expédition, sur eux seuls, et au grief ou à la prétention qui cause une levée, sur elle seule. MyEdO/game#7008,
  *  MyEdO/game#7014, MyEdO/game#6501 */
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
@@ -880,8 +887,9 @@ const faitsDuTourSchema = z.array(z.strictObject({
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
+    pretention: z.strictObject({ lieu: designeSchema, tenante: designeSchema }).optional(),
   }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre))
-    .refine(({ genre, grief }) => grief === undefined || genre === 'levee'),
+    .refine(({ genre, grief, pretention }) => (grief === undefined && pretention === undefined) || genre === 'levee'),
 }));
 
 /** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
@@ -975,7 +983,7 @@ const scenesAdmises = memoParIdentite((_cat: Catalogue) => new Map<number, strin
  *  (`tirageDuGenerateurSchema`), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
  *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), la cargaison d'un porteur (`cargaisonsRefusees`), les pièces du navire (`piecesRefusees`), une rumeur (`rumeursRefusees`), le grief qui a levé une compagnie
- *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), le repaire dont elle est une équipe (`Compagnie.pilotage.equipe`) hors de sa forme (MyEdO/game#7728), la minute depuis laquelle elle ne tient rien
+ *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), une prétention (`Compagnie.pilotage.pretention`) hors de sa forme ou dont un lieu ne résout pas, le repaire dont elle est une équipe (`Compagnie.pilotage.equipe`) hors de sa forme (MyEdO/game#7728), la minute depuis laquelle elle ne tient rien
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
@@ -1003,7 +1011,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     || !z.record(z.string(), z.int().nonnegative()).safeParse(data.tresors ?? {}).success) return true;
   if (!parserSousCatalogue(accordsSchema, data.accords, cat).success || !parserSousCatalogue(pourparlersSchema, data.pourparlers, cat).success) return true;
   if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu, cat) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || piecesRefusees(data, cat) || rumeursRefusees(data, cat)
-    || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
+    || evenementsDInterludeRefuses(data.interlude, cat, data.entreDeuxAventures) || evenementsDInterludeRefuses(data.entreDeuxAventures, cat) || periodeRefusee(data) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
@@ -1057,6 +1065,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;
+    if (!z.array(idDeLieuSchema).optional().safeParse(compagnie.lieuxPerdus).success || compagnie.lieuxPerdus?.some((lieu) => !resolu({ lieu }))) return true;
+    if (!parserSousCatalogue(z.record(z.string().min(1), effectifDuLieuSchema).optional(), compagnie.travaux, cat).success) return true;
     if (!z.string().min(1).optional().safeParse(compagnie.sert).success || !francheSchema(data.gameTime).safeParse(compagnie.franche).success) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     if (!z.int().nonnegative().optional().safeParse(compagnie.epargne).success) return true;
@@ -1076,6 +1086,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
     const grief = compagnie.pilotage?.grief;
     if (grief !== undefined && (!z.strictObject({ objet: z.string().min(1), site: z.string() }).safeParse(grief).success || !resolu({ lieu: grief.site }))) return true;
+    const pretention = compagnie.pilotage?.pretention;
+    if (pretention !== undefined && (!z.strictObject({ lieu: z.string(), site: z.string() }).safeParse(pretention).success || !resolu({ lieu: pretention.lieu }) || !resolu({ lieu: pretention.site }))) return true;
     const equipe = compagnie.pilotage?.equipe;
     if (equipe !== undefined && !z.strictObject({ lieu: z.string(), etablissement: z.string(), poste: z.string().min(1) }).safeParse(equipe).success) return true;
     const libreDepuis = compagnie.pilotage?.libreDepuis;
@@ -1139,14 +1151,14 @@ export interface SaveChargee {
 }
 
 /**
- * Charge `lue` (au `FORMAT_SAVE`, `lireSave`), ses ids jugés sous `cat` : élaguée (#1463 LD.1), posée sur l'état initial
- * du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
+ * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, ses ids jugés sous `cat` : élaguée
+ * (#1463 LD.1), posée sur l'état initial du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
-  const { save, retraits } = elaguerSave(lue, cat);
+  const { save, retraits } = elaguerSave(structuredClone(lue), cat);
   const data = save.data;
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }

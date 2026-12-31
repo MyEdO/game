@@ -19,14 +19,12 @@ export interface Couche {
   readonly paquetsDOutillage?: Readonly<Record<string, readonly string[]>>;
   /** Pour un projet, les affichages qu'il déclare, importés de droit. */
   readonly affichages?: readonly string[];
-  /** Pour un projet, les zones qu'il ouvre au-delà des droits d'un projet, chacune nommée par son ticket. */
-  readonly ouvertures?: Readonly<Record<string, number>>;
 }
 
 /** Les droits d'un projet : ceux des hôtes, sans `scenes`. */
 export const DROITS_D_UN_PROJET: Couche;
 
-/** La ligne du projet de dossier `dossier` : les droits d'un projet, ses affichages et ses ouvertures historiques.
+/** La ligne du projet de dossier `dossier` : les droits d'un projet et ses affichages.
  *  `outillage` donne les modules hors des zones que lit chacun de ses outillages. */
 export function ligneDeProjet(
   dossier: string,

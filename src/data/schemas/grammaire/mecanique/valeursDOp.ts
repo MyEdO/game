@@ -1,10 +1,10 @@
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { CHAMP_DU_DR } from '../../../../engine/formule';
-import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
-import type { MetaDesChamps } from '../meta';
+import { nommerChamps, nommerNoeud, metaDesChamps, variante, type MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetDurableSchema, familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
+import type { TableDeCibles } from '../valeurs/enums';
 import { armourBypassCategorieSchema, matiereDObjetSchema, matiereViseeSchema } from '../valeurs/armure';
 import { objetDonneSchema } from '../valeurs/objets';
 import { sexeSchema } from '../valeurs/apparence';
@@ -14,13 +14,11 @@ import { difficultySchema } from '../valeurs/difficulte';
 import { effetSigneSchema } from '../valeurs/des';
 import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formuleAuDRSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
-import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
 import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
-import type { Catalogue } from '../../catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
 import { aUneHorloge, messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
@@ -144,6 +142,10 @@ export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: 
       ctx.addIssue({ code: 'custom', path: [champ], message: `État « ${id} » : « finDeRencontre » est une durée, EXCLUSIVE de « ${champ} ».` });
     }
   }
+  if (v.jusquALaFinDuProchainTour === true) {
+    if (v.carried !== true) ctx.addIssue({ code: 'custom', path: ['jusquALaFinDuProchainTour'], message: `État « ${id} » : « jusquALaFinDuProchainTour » est l’échéance d’un État « carried ».` });
+    if (!uneSeuleEcheance(v as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
+  }
   if (v.carried === true) {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
       if (v[champ] == null) continue;
@@ -230,32 +232,28 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
 /** La nature d'un objet : ce que dit sa fiche, sa cueillette, `cru`, cueilli ou chassé que nul état n'assainit ni n'altère, ou `alimentOuVetement`. DSLF 119 l.9 ; LRCC 23 l.399 */
 export const natureDObjetSchema = enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', cru: 'aliment cueilli ou chassé, encore cru', alimentOuVetement: 'aliment ou vêtement' });
 
-/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.244 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
+/** Les objets d'une cible qu'un sort peut viser ; `deValeur` : ceux qui ont un prix. LDB 48 l.421 ; VDM 33 l.84, l.177 ; VDM 51 l.246 ; CRB 071 l.444 ; VDM 69 l.269 ; LDB 47 l.228 ;
  *  DSLF 018 l.49 ; VDM 12 l.340 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
   nature: natureDObjetSchema.optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
-  enEtat: ref('etatDObjet').optional(),
-  sousEffet: effetDurableSchema.optional(),
+  enEtat: ref('etatDObjet').optional(), sousEffet: effetDurableSchema.optional(),
   deValeur: z.literal(true).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
   count: enumNomme({ tous: 'tous' }).optional(),
-  sol: z.literal(true).optional(),
-  decor: z.literal(true).optional(),
+  sol: z.literal(true).optional(), decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
   facultatif: z.literal(true).optional(),
 }), {
-  dans: { label: 'Où' },
-  nature: { label: 'Nature' },
+  dans: { label: 'Où' }, nature: { label: 'Nature' },
   deValeur: { label: 'De valeur', hint: 'Seulement ce qui a un prix' },
   count: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
   matiere: { label: 'Matière' },
   magique: { label: 'Magique', hint: 'Oui : les objets magiques seuls ; non : jamais un objet magique ; vide : les deux' },
-  enEtat: { label: 'Dans l’état' },
-  sousEffet: { label: 'Sous l’effet durable' },
+  enEtat: { label: 'Dans l’état' }, sousEffet: { label: 'Sous l’effet durable' },
   encMax: { label: 'Encombrement maximal' },
   unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
   sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
@@ -286,23 +284,23 @@ export const quantiteDuTestSchema = nommerChamps(z.strictObject({ aLaReussite: z
   parDR: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
 });
 
+/** La nuit au camp : la Difficulté de son Test selon la rudesse du temps, `clement` absent la laissant à la table, et, au
+ *  camp d'un seul lieu pour tous, les campeurs sans matériel que le Test compense. LDB 09 l.552 ; CRB 030 l.31 */
+export const campSchema = nommerChamps(z.strictObject({
+  difficulties: nommerChamps(z.strictObject({ clement: difficultySchema.optional(), difficile: difficultySchema, extreme: difficultySchema }), {
+    clement: { label: 'Temps clément', hint: 'Absent : la règle optionnelle « Camp : Difficulté du Test de Survie en extérieur »' },
+    difficile: { label: 'Temps difficile' },
+    extreme: { label: 'Temps extrême' },
+  }),
+  materielCompense: quantiteDuTestSchema.optional(),
+}), {
+  difficulties: { label: 'Difficulté', hint: 'La Difficulté du Test de Survie en extérieur selon la rudesse du temps' },
+  materielCompense: { label: 'Matériel compensé', hint: 'Un seul Test trouve l’abri de tous, et compense à tant de campeurs la tente ou le sac de couchage qui leur manque ; vide : chaque campeur fait son Test, qui abrite et nourrit une personne par DR' },
+});
+
 /** Le terrain d'un `testMod` que nomme l'argument de l'instance du Trait. CRB 115 l.292 */
 export const terrainDeLArgument = nommerChamps(z.strictObject({ choix: z.literal(true) }), {
   choix: { label: 'terrain de l’argument' },
-});
-
-/** La distance d'un saut au Mouvement : le Mouvement en mètres à la réussite, `parDR` au-delà, jusqu'à `plafond` fois le
- *  Mouvement ; et les Mouvements qui changent sa Difficulté d'un cran. CRB 032 l.23, l.39 */
-export const sautAuMouvementSchema = nommerChamps(z.strictObject({
-  parDR: perSLSchema,
-  plafond: z.number().int().min(1),
-  plusDurJusqua: z.number().int().nonnegative(),
-  plusFacileDes: z.number().int().positive(),
-}), {
-  parDR: { label: 'Par DR', hint: 'Les mètres que chaque DR ajoute au Mouvement' },
-  plafond: { label: 'Plafond', hint: 'La plus longue distance, en Mouvements' },
-  plusDurJusqua: { label: 'Plus difficile jusqu’à', hint: 'Le Mouvement jusqu’auquel le Test est plus difficile d’un cran' },
-  plusFacileDes: { label: 'Plus facile dès', hint: 'Le Mouvement à partir duquel le Test est plus facile d’un cran' },
 });
 
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.248 ; LDB 74 l.41 ;
@@ -350,8 +348,7 @@ export const substitutionDeCaracteristiqueSchema = nommerChamps(z.strictObject({
   de: charKeySchema,
   par: charKeySchema,
 }), {
-  de: { label: 'Caractéristique remplacée' },
-  par: { label: 'Caractéristique testée' },
+  de: { label: 'Caractéristique remplacée' }, par: { label: 'Caractéristique testée' },
 });
 /** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
  *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
@@ -705,7 +702,12 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
-/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.204 */
+/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.56 ; CRB 100 l.60 */
+export const faisceauDeLampeSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), arcDeg: z.number().positive().max(360) }), {
+  radiusM: { label: 'Portée (m)' }, arcDeg: { label: 'Arc (degrés)' },
+});
+
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.208 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
@@ -733,6 +735,7 @@ export const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ct
   if (o.domains && o.contexte !== 'incantation' && o.contexte !== 'dissipation') refuser('domains', '`domains` borne un `testMod` de contexte `incantation` ou `dissipation`');
   if (o.siVise && (o.contexte !== 'dissipation' || o.unite !== 'dr')) refuser('siVise', '`siVise` borne un `testMod` en DR de contexte `dissipation`');
   if (o.saufContexte && o.contexte) refuser('saufContexte', '`contexte` et `saufContexte` s’excluent');
+  if (o.saufContexte && o.unite !== undefined && o.unite !== 'dr') refuser('unite', '`saufContexte` borne un `testMod` en pourcentage ou en DR');
 });
 
 export const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
@@ -807,7 +810,7 @@ export type LiensChampsDOps<O, V, P, F, D, FS = F, DA = D> = {
   flow: () => z.ZodType<F>;
   /** Le Flow d'un conteneur imbriqué joué par `runFlow` : celui de la famille de scène (`REGIMES_DE_SCENE`). #5650 #5663 */
   flowJoueEnScene: () => z.ZodType<FS>;
-  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.25 */
+  /** Le Flow d'une op que joue le walker de combat (`applyLeafOps`), ouvert aux ops de ses crochets. EDOC 103 l.60 ; VDM 69 l.31 */
   flowDuWalker: () => z.ZodType<F>;
   /** Le Flow de la traversée d'une zone, dont la durée est celle de ce que ses ops posent (`dureeEtSortDeLaZone`, `noyau/monde/zones.ts`). VDM 63 l.198-204 */
   flowDeTraversee: () => z.ZodType<F>;
@@ -879,7 +882,7 @@ export type ExpertConnu = z.output<typeof expertConnuSchema>;
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient
  *  (`bienDuHeros`) : `pct` pour cent de son coût de référence (`cout`), de l'intérêt de son niveau (`interet`), ou du
  *  dernier coût payé pour l'établissement (`dernierCout`). ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
-const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
+export const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
   deLEntreprise: nommerChamps(z.strictObject({
     base: enumNomme({ cout: 'coût de référence', interet: 'intérêt du niveau de l’Entreprise', dernierCout: 'dernier coût payé' }),
     pct: z.number().int().min(1).max(1000),
@@ -905,11 +908,6 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
 }).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' })
   .refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' })
   .refine((p) => p.potDeVin === undefined || p.montant !== undefined, { path: ['potDeVin'], message: 'Un pot-de-vin se négocie sur un montant.' }), { ...metaDesChampsDuPrix, potDeVin: { label: 'pot-de-vin, que le Suborneur négocie' } });
-/** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
-export const prixDActiviteSchema = z.union([
-  nommerNoeud(prixSchema, { label: 'Un montant' }),
-  nommerNoeud(nommerChamps(z.strictObject({ montant: montantDeLEntrepriseSchema, payeur: z.literal('heros') }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } }), { label: 'Une part de ce qu’a coûté l’établissement' }),
-]);
 /** Le prix d'un nœud `choix`. */
 export type PrixDuChoix = z.output<typeof prixDuChoixSchema>;
 /** Le montant d'un prix de nœud `choix`. */

@@ -201,9 +201,9 @@ export const MOTS_DE_LA_DUREE = {
     mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount ?? 0 } : { value: o.amount ?? 0 }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
     contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
   })) + milieuDit(o),
-  sbBonus: (o, cat) => {
+  bonusMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
+    return t(perte ? 'codex.op.bonusMod.perd' : 'codex.op.bonusMod', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
   },
   mitigateIncoming: (o, cat) => {
     const contre = porteeDeLAttenuation('contre' in o ? o.contre : undefined, cat);
@@ -249,7 +249,7 @@ export const MOTS_DE_LA_DUREE = {
     + (o.relanceDeChance ? t('codex.op.issueDuTest.relanceDeChance') : '')
     + (o.diseases ? t('codex.op.modificateurDeTest.contre', { traits: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '') + (o.saufContexte ? t('codex.op.modificateurDeTest.exclusion', { contexte: libelleDeValeur(contexteDeTestSchema, o.saufContexte) }) : '') + echeance(o, cat) + usageDit(o),
   deuxJets: (o, cat) => t('codex.op.deuxJets') + porteeDuPassif(o, [], cat),
-  severiteSubie: (o) => t('codex.op.severiteSubie', { mod: avecSigne(o.amount) }),
+  severiteSubie: (o) => t(o.coupCritique ? 'codex.op.severiteSubie.coupCritique' : 'codex.op.severiteSubie', { mod: avecSigne(o.amount) }),
   psychDevient: (o, cat) => t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) }),
   retraitDiffere: (o, cat) => t('codex.op.retraitDiffere', { etat: refLabel('etats', o.etat, undefined, cat) }),
   gainMultiplie: (o, cat) => o.blessuresDe ? t('codex.op.gainMultiplie.blessures', { etat: refLabel('etats', o.blessuresDe, undefined, cat), facteur: o.facteur }) : o.etat ? t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur }) : o.exposition ? t(`codex.op.gainMultiplie.exposition.${o.exposition}`, { facteur: o.facteur }) : t('codex.op.gainMultiplie.soin', { facteur: o.facteur }),

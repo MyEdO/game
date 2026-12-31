@@ -30,6 +30,7 @@ import { type IssueDeTest, issueDeMarge } from '../../engine/issueDeTest';
 import { markAttacked } from '../../engine/engagement';
 import type { LancerDuSort, SortSurLaCible, ToucheDeProjectile } from '../pendings/coup';
 import type { RebondDeChaine } from '../pendings/critique';
+import { sortSEnPrendA } from '../infraction';
 import { dansUnEvenement } from './triggeredTest';
 import {
   type PasseDuLancer,
@@ -415,7 +416,7 @@ export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lanc
   const projectile = isMagicMissile(spell);
   const lignes: EntreeDuJournal[] = [...resistance];
   for (const c of cibles) {
-    if (projectile) markAttacked(caster, c);
+    if (projectile || sortSEnPrendA(caster, c, spell, cat)) markAttacked(caster, c); // LDB 85 l.383
     const objetVise = objetEnJeu(spell, objetsQueViseLeSort(get(), caster, c, spell, { issue: issueDeMarge(res.sl), drDIncantation: res.sl, drDOption: lancer.drDOption }));
     const touche: LancerDuSort = { ...lancer, res, ...(coeur?.cibles.includes(c) ? { coeur: structuredClone(coeur.effets) } : {}) }; // #2097
     lignes.push(...(projectile ? toucherParLeLancer(get, set, caster, c, touche, portee, objetVise, c === cibles[0] ? rebondDeclare(get, caster, touche, cibles, c) : undefined) : appliquerLeLancerSurCible(get, set, caster, c, touche, portee, { objetVise })));

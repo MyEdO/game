@@ -24,7 +24,7 @@ const scene = () => emptyScene('s', 10, 10);
 const C = (over: Partial<Combatant>): Combatant =>
   combattantDeTest({ id: 'x', camp: 'groupe', label: 'X', conditions: [], skills: [], characteristics: {}, wounds: blessuresDeBase(10), items: [], movement: 4, advantage: elanFixe(0), ...over });
 
-describe('Surprise — établissement & comportement (LDB 13 l.52-81 / 16 l.130-136)', () => {
+describe('Surprise — établissement & comportement (LDB 13 l.52-81 / LDB 16 l.130-136)', () => {
   it('applySurprise : le camp embusqué qui perd le Test opposé Perception vs Discrétion → Surpris', () => {
     setCadence('rapide'); // héros auto-résolu inline (pas de cascade différée à piloter)
     seedBattleRng(1);

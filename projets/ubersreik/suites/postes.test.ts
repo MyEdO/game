@@ -15,7 +15,7 @@ interface Etape { x: number; z: number; poste?: boolean; solM?: number; assise?:
 const cat = catalogueDuProcessus(), ville = lireVille(document, cat), { enScene } = reperesDuReleve(ville.scene);
 const maisonA = indexDeBoites(ville.secteurs.flatMap(({ id, emprises }) => emprises.map(({ contour }) => [boiteDe(contour), { secteur: id, contour }] as const)), 10);
 const parSecteur = new Map<string, { habitant: string; p: { x: number; y: number } }[]>();
-for (const { id, horaires } of habitants as { id: string; horaires: { tournee: (string | Etape)[] }[] }[]) for (const e of horaires.flatMap((h) => h.tournee)) {
+for (const { id, horaires } of habitants as { id: string; horaires: { tournee?: (string | Etape)[] }[] }[]) for (const e of horaires.flatMap((h) => h.tournee ?? [])) {
   if (typeof e === 'string' || !e.poste || e.assise || e.solM !== undefined) continue;
   const p = enScene({ x: e.x, y: e.z });
   maisonA(p, p, ({ secteur, contour }) => {

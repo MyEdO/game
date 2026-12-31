@@ -14,7 +14,7 @@ button.plaque { flex: none; }
 .pan>.fond{padding:15px 19px 14px}
 .pan>.fond.bois{padding:14px 16px}
 .pan:has(>.onglets)>.fond{padding-top:26px}
-.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub,.pan .tire+.rub{margin-top:10px}
+.pan .lignes+.rub,.pan .deux+.rub,.pan .tire+.rub{margin-top:10px}
 /* le carton : ses places au fond, le texte qui défile entre le titre et les gestes du pied */
 .carton > .fond { position: relative; padding: 0; overflow: hidden; }
 .place-carton { position: absolute; min-width: 0; }

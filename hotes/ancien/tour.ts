@@ -285,16 +285,6 @@ function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | unde
   }, (k) => ` data-menu="${esc(cases[k].id)}"`)}</div>`;
 }
 
-/** Les emplacements rapides d'un héros à sa fiche (`fiche.rapides`), les cases de la barre du tour (`rapidesDuTour`) :
- *  chacune se presse pour s'ouvrir au volet, l'ouverte en lumière ; la libre est celle sans dessin. */
-export const rapidesDeLaFiche = (cases: readonly Bouton[], d: DessinsDeLHote): string =>
-  casesRapides(cases.map((e) => (e.icone ? e.libelle : '')), (k) => {
-    const e = cases[k];
-    return plaque('', `${gesteDuBouton(e)} aria-pressed="${e.presse}" aria-label="${e.icone ? esc(e.libelle) : MOTS_DU_COMBAT.libre(k + 1)}"`, {
-      icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), vide: !e.icone, survol: e.presse, titre: e.presse || e.apercu ? '' : esc(e.detail ?? MOTS_DU_COMBAT.garnir),
-    });
-  });
-
 /** Ce qu'on range dans un emplacement rapide (`g`, `garnitureDuRapide` de l'hôte), ouvert au-dessus de lui : ses lignes, ses
  *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme ; ce qui ne se joue pas à cet instant,
  *  éteint, se presse quand même. MyEdO/game#7778 */

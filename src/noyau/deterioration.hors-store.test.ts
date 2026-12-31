@@ -51,8 +51,9 @@ import { garanti } from '../lib/garanti';
 import { faitsAnnonces } from './cascade';
 import { jetSeul } from './testEtendu.testkit';
 import { ouvrirMarchandage } from './merchantFlow';
-import { openCatalogActivity } from './interlude/catalogue';
-import { activityById } from '../engine/activities';
+import { avecLaPosition } from './compagnies';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 const MAINTENANT = 5000 * MINUTES_PER_DAY;
@@ -399,7 +400,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     ['nectar-de-vitalite', 1, 5, 'regeneration'],
     ['potion-d-invisibilite', 5, 5, 'invisible'],
     ['potion-de-focalisation', 0, 5, 'focalisation'],
-    ['potion-de-puissance', 5, 5 * H, 'sbBonus'],
+    ['potion-de-puissance', 5, 5 * H, 'bonusMod'],
     ['potion-de-vol', 5, 5, 'vol'],
     ['tonifiant-de-lucidite', H, 5 * H, 'intelligence'],
   ] as const)('%s', (id, delai, duree, mot) => {
@@ -460,10 +461,10 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   it('la Potion de puissance ajoute 2 aux Bonus de Force et d’Endurance', () => {
     const banc = boire('potion-de-puissance', [100]);
     draineCascade(banc.getState, 50, () => 5);
-    const bf = bonusDe(lui(banc), 'force');
+    const lus = () => (['force', 'endurance'] as const).map((k) => bonusDe(lui(banc), k));
+    const avant = lus();
     passer(banc, 5);
-    const absorbe = attenuationsSubies(lui(banc), 'degats').reduce((n, { op }) => n + resolveFormula(op.amount, lui(banc)), 0);
-    expect([bonusDe(lui(banc), 'force') - bf, absorbe]).toEqual([2, 2]);
+    expect(lus().map((b, i) => b - avant[i])).toEqual([2, 2]);
   });
 
   it('la Panacea soigne au bout de son délai : Blessures, États, fracture et maladie, chacune à son Test', () => {
@@ -677,11 +678,11 @@ describe('ce qui retient un Test hors combat (VDM 75 l.86, l.211, l.391)', () =>
   it('une Activité : le Calme raté la fait manquer', () => {
     const issues = [5, 90].map((calme) => {
       const banc = subir('mineure', 77, { heros: { sinPoints: 1, skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] } });
-      banc.setState({ screen: 'interlude' });
+      faireConnaitreUnLieu(banc);
+      banc.setState((s) => ({ screen: 'interlude', ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
       banc.actions.ouvrirLInterlude(1);
       draineCascade(banc.getState, 50, () => 5);
-      const def = garanti(activityById('penitence', banc.getState().catalogue), 'Activité', 'essai');
-      openCatalogActivity(banc.getState, banc.setState, 'A', def, {});
+      pratiquer(banc.getState, 'A', 'penitence');
       return [mener(banc, calme), lui(banc).sinPoints ?? 0];
     });
     expect(issues).toEqual([[['priere', 'calme'], 0], [['priere', 'calme'], 1]]);

@@ -39,6 +39,7 @@ import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
 import type { DrsDuCtx } from './formule';
 import type { Conservation, EtatDeRecolte } from './harvest';
+import type { RaisonDuRetrait } from './raisonsDePresence';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
 /**
@@ -391,7 +392,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
   qualities: QualityInstance[];
-  /** AA 48 l.59-67 ; ADE I 41 l.80 */
+  /** AA 48 l.59-67 ; ADE I 41 l.82 */
   atoutOptionnel?: string;
   /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
   critiqueChoisi?: true;
@@ -405,7 +406,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   revientEnMain?: true;
   /** La Portée de tir est le Bonus de cette Caractéristique du porteur, en mètres (`porteeDeTir`). DPG 34 l.39 */
   porteeDuBonus?: CharKey;
-  /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 41 l.80 */
+  /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 41 l.82 */
   atoutsPayants?: QualityInstance[];
   /** Le coup que porte cette arme n'est jamais un Coup Critique (`attackWeaponOf`). DPG 21 l.203 */
   sansCritique?: true;
@@ -496,7 +497,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   valeurDeTest?: number;
   /** La valeur que le porteur compte au moins au Test d'attaque de cette arme (`grantNaturalWeapon.valeur`). TT 11 l.382 */
   valeurAuMoins?: number;
-  /** Uid de l'objet PORTÉ dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, prothèse-arme : Crochet),
+  /** Uid de l'objet porté ou tenu dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, `profilsAjoutes`),
    *  posé par `recomputeLoadout` : une arme dérivée n'est pas une arme tenue que l'on lâche. */
   derivedFromItem?: string;
   /** Traits CONFÉRÉS aux touches de l'attaque par le Trait d'attaque dont l'arme naît (`TraitInstance.confere`,
@@ -518,7 +519,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
    *  par défaut (ADE II 29 l.124 : « Toutes les machines de guerre... utilisent... Projectiles [Machine
    *  de guerre], à l'exception du bélier, qui utilise Force »). DÉRIVÉ (jamais un id en dur) de la SEULE arme
-   *  de mêlée du Groupe `machine-de-guerre` (`warMachineResolveChar`, engine/items/lots.ts) — absent = résolution
+   *  de mêlée d'un Groupe `meleeParLaForce` (`warMachineResolveChar`, engine/items/lots.ts) — absent = résolution
    *  normale par `kind` (`combatValue`). Runtime-only : aucun champ JSON correspondant (schéma figé). */
   resolveChar?: CharKey;
   /** Machine de guerre ADE II tirée en Équipe INCOMPLÈTE (ADE II 29 l.124) — 3ᵉ courbe de sous-effectif,
@@ -797,6 +798,8 @@ export interface OuvrageDeCoque { dr?: number; repere?: true; essaiLe?: number }
  *  sa valeur. CRB 024 l.58-75 */
 export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
+  /** Ajoutée au jet par l'échange de coups (`departagerLeCoup`), qu'une re-dérivation compte à neuf. LDB 12 l.160 */
+  echange?: true;
 }
 
 /** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */
@@ -986,7 +989,7 @@ export interface ActiveEffect {
   corruptionEase?: number;
   /** La parade des gains de Corruption (op `corruptionExposure.parade`), lue par `paradeDeLaCorruption`. HEPG 48 l.33 */
   corruptionParade?: ParadeDeCorruption;
-  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 27 l.258 */
+  /** Les décors que CET effet contient et la Difficulté du Test qu'engendre leur exposition (op `corruptionExposure.contenue`). VDM 27 l.254 */
   corruptionContenue?: { cibles: readonly string[]; difficulty: Difficulty };
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
@@ -1174,7 +1177,7 @@ export interface ActiveEffect {
   /** Aucun État ni aucune Maladie n'agit sur le porteur (op `ignoreStatePenalties.toutEffet`). TT 11 l.310 */
   sansEffetDEtat?: true;
   /** N'ignore que les N PIRES pénalités d'État (op `ignoreStatePenalties{count}` — « Les dames de
-   *  L'Anguille » : « peut ignorer un État », MDG 41 l.93). Lu par combatTestPenalty/testStatePenalty. */
+   *  L'Anguille » : « peut ignorer un État », MDG 41 l.97). Lu par combatTestPenalty/testStatePenalty. */
   ignoreStatesCount?: number;
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 39-47) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
@@ -1230,7 +1233,7 @@ export interface ActiveEffect {
    *  (engine/skills). ADE3 17 l.33 */
   penalitesDeStatutIgnorees?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
-   *  ensemble », MDG 41 l.73 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
+   *  ensemble », MDG 41 l.77 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
   /** Détermination (LDB 17 l.59) : immunité PSYCHOLOGIQUE temporaire (la source est IGNORÉE, pas vaincue).
    *  Durée portée par `duration` (Rounds) → décrémentée/expirée par le système de Durée unifié. */
@@ -1468,7 +1471,8 @@ export interface Trauma {
    *  `nez-dore`/`cache-oeil`/`oeil-de-verre`/`dents-en-bois`) — matchée contre `ItemInstance.trappingId`.
    *  `cancels: 'all'` annule toute la pénalité (Merveille d'ingénierie : « ignorer complètement la
    *  perte… d'une jambe » ; Nez doré ; Œil de verre…) ; `'movement'` rétablit le déplacement seul
-   *  (Fausse jambe : « ignorer 1 Point de Mouvement perdu »). L'Esquive se réapprend SÉPARÉMENT pour 200 PX
+   *  (Fausse jambe : « ignorer 1 Point de Mouvement perdu ») ; `'deuxMains'` l'usage des deux mains seul, la pénalité
+   *  rachetée (Crochet). L'Esquive se réapprend SÉPARÉMENT pour 200 PX
    *  (LDB 73) : `ItemInstance.prosthesisTrained` (posé par `entrainerLaProthese`, noyau/partyFlow.ts) élève l'effet
    *  de CETTE prothèse à `'all'` pour `prosthesisCancels` (trauma.ts), sans changer `cancels` en donnée. */
   prosthesis?: import('zod').z.input<typeof import('../data/schemas/defs/combat/traumas').protheseSchema>[];
@@ -1513,12 +1517,6 @@ export interface Trauma {
    *  absente) impose le nœud `test` de sauvegarde (la branche empruntée porte ses ops). Stampé par
    *  `stampCriticalEscalation`, lu par `fireCritTriggers` au point unique de résolution des critiques. */
   critTrigger?: { location?: HitLocation; whileCondition: string; test: CritTestNode };
-  /** Amputation DIFFÉRÉE à la fin de la rencontre (LDB 18, « Coupure à l'orteil » l.171 : « Une fois la
-   *  rencontre terminée… ») : le/les Test(s) FABRIQUÉS par `resolveCritique` pour un
-   *  `amputation.timing === 'postEncounter'`, ENJEU POSÉ — ARMÉS ici (même patron de nœud persisté que
-   *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
-   *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
-  pendingAmputation?: import('./flowCore').Flow;
   /** Rangs rachetés sur la perte anatomique de la main principale. LDB 18 l.261 ; CRB 038 l.280 */
   reeducationMainSecondaire?: 1 | 2 | 3 | 4;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
@@ -1608,9 +1606,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   weaponGroup?: string;
   /** Munition REPRÉSENTATIVE de l'arme (cf. `Weapon.defaultAmmo`) — propagé à l'arme dérivée. */
   defaultAmmo?: string;
-  /** Arme DÉRIVÉE conférée tant que l'objet est équipé (`TrappingData.derivedWeapon`, armée à la naissance
-   *  par `armeDeLaDonnee`). */
-  derivedWeapon?: Weapon;
+  /** L'arme que l'objet est aussi (`TrappingData.derivedWeapon`, son profil propre armé à la naissance par
+   *  `armeDeLaDonnee`) : lue par `armeDeriveeDe`. */
+  derivedWeapon?: Weapon | { id: string };
   /** #2967 */
   apparence?: string;
   /** L'emplacement de la garde-robe où son porteur le range hors des mains ; absent, celui de son trapping. #3441 */
@@ -1654,6 +1652,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   mesures?: { pour?: { id: string; taille: import('./size').SizeCategory }; essais: Record<string, EssaiDArmure>; ouvrage?: number };
   /** La visière de ce casque est ouverte (capacité `visiere` de ses Qualités). ADE3 25 l.34 */
   visiereOuverte?: true;
+  /** Ce que ses obturateurs font de cette lampe (op `light`, `faisceau`) ; absent : ouverts. LDB 74 l.56 ; CRB 100 l.60 */
+  reglageDeLampe?: Exclude<import('../data/schemas/grammaire/valeurs/objets').ReglageDeLampe, 'ouverte'>;
   /** Le mécanisme de fermeture de cette pièce est bloqué. ADE3 27 l.28 */
   mecanismeBloque?: true;
   /** Le Talent dont vient cet objet fait à la hâte, qui se perd à l'ouverture de l'intermède suivant. CRB 021 l.149 */
@@ -1718,7 +1718,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   prosthesisMoveTrained?: boolean;
   /** Points de pénalité RACHETÉS sur cette prothèse par les paliers gradués déjà achetés (LDB 73 l.19,
    *  Crochet : « 100 PX pour chaque tranche de 5, soustraite de la pénalité ») — cumul des `reduces`
-   *  des paliers acquis (`TrappingData.prosthesisTraining`), lu par `amputationCombatPenalty`. */
+   *  des paliers acquis (`TrappingData.prosthesisTraining`), lu par `rachatDeLaProthese` ; en DR sous des
+   *  paliers `reduitDR` (CRB 098 l.26). */
   prosthesisReduced?: number;
   /** Arme INVOQUÉE temporaire (op `grantWeapon`) : objet ordinaire mais TENU d'office (injecté en
    *  tête de `c.weapons` par recomputeLoadout) et retiré à l'expiration du Sort. */
@@ -1726,8 +1727,10 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
    *  `synchroniserLesPiecesRecoltees`. ZI 46 l.123-135 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation : sa minute, l'état qu'avait son composant (ZI 47 l.15-33), et d'une cuvée brassée ses DR et sa voie (VDM 75 l.48-94) ; des ingrédients de potion, la minute où ils furent réunis (VDM 75 l.259) */
-  preparee?: { le: number; etat?: Conservation; dr?: number; voie?: string };
+  /** Une préparation : la minute où elle fut faite, l'état du composant dont elle le fut (ZI 47 l.15-33), l'issue du Test qui l'a
+   *  faite, que lit son usage (`flowDUsage`, CRB 031 l.50, l.54, l.72-83), et d'une cuvée brassée ses DR et sa voie
+   *  (VDM 75 l.48-94) ; des ingrédients de potion, la minute où ils furent réunis (VDM 75 l.259) */
+  preparee?: { le: number; etat?: Conservation; issue?: import('./issueDeTest').IssueDeTest; dr?: number; voie?: string };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */
@@ -1738,7 +1741,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Une copie, que refuse le marchand dont c'est la marchandise. VDM 33 l.270-276 */
   replique?: true;
   /** L'objet est rangé hors du monde par le sort `sort`, comme chaque objet qu'il contient : ni poids, ni prise, ni usage tant qu'on ne
-   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.244 ; ISS 11 l.29-31 ; DSLF 018 l.51 */
+   *  l'en retire pas ; perdu passé la minute `jusquA`, ou `rendu` ; sous `parLeSort`, ce sort seul le rend. VDM 51 l.246 ; ISS 11 l.25 ; DSLF 018 l.49 */
   horsDuMonde?: { sort: string; jusquA?: number; rendu?: true; parLeSort?: true };
   /** Nul ne perçoit l'objet, jusqu'à la minute `jusquA` ou à demeure (`inapercu.cibleObjet`). LDB 42 l.201 */
   inapercu?: { jusquA?: number };
@@ -1753,7 +1756,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   /** Un vivre cueilli ou chassé dans la nature. DSLF 079 l.25 */
   sauvage?: true;
   /** Contenant (sac/sac à dos, LDB 64) : capacité de rangement en Enc (« Contenu »). Propagé de TrappingData.container. */
-  container?: { capacity: number };
+  container?: import('../data/schemas/trappings.types').TrappingData['container'];
   /** Rangé DANS un contenant (uid de l'ItemInstance porteur d'un `container`) : son Enc est absorbé par le
    *  contenant (LDB 64 l.5) → ne compte pas au total porté. Absent = en vrac / porté / tenu. */
   inside?: string;
@@ -1899,35 +1902,6 @@ export type CauseDuDeces =
 /** Une mort constatée : sa cause, et la minute de jeu où le balayage l'a notifiée (`constaterLesMisesHorsDeCombat`). VDM 39 l.29 */
 export type Deces = CauseDuDeces & { a?: number };
 
-/** La raison d'une sortie vivante de la rencontre (`sortirDeLaRencontre`). LDB 17 l.31 ; #215 ; #237 */
-export type RaisonDuRetrait =
-  /** #215 */
-  | 'reddition'
-  /** #237 */
-  | 'prise'
-  /** LDB 17 l.31 */
-  | 'destin'
-  /** MDG 70 l.23 ; #237 */
-  | 'naufrage'
-  /** NADJ 21 l.125-127 ; #471 */
-  | 'firstBlood'
-  /** MDG 79 l.58 ; #215 */
-  | 'repousse'
-  /** MSRC 43 l.72-74 ; LDB 13 l.19 ; CRB 033 l.19 */
-  | 'fuite'
-  /** LDB 46 l.96 ; LDB 47 l.29 */
-  | 'finDInvocation'
-  /** LDB 19 l.87-89 */
-  | 'damnation'
-  /** MDG 79 l.65 */
-  | 'retourABord'
-  /** LDB 15 l.94 */
-  | 'poursuite'
-  /** VDM 45 l.25 ; VDM 57 l.148-154 */
-  | 'horsDuMonde'
-  /** EER 014 l.109 */
-  | 'perche';
-
 /** Ce que l'incantation donne à son op `summon` : sa durée en Rounds (`null` : aucune échéance par Round), sa fin à l'horloge
  *  (`gameTime`), la divinité de la Prière (absente : le culte du lanceur), le libellé du sort et son id (absent pour un trait). LDB 40 l.84 */
 export interface PorteeDInvocation extends DrsDuCtx {
@@ -1939,23 +1913,6 @@ export interface PorteeDInvocation extends DrsDuCtx {
   /** Le lancer qui invoque (`OpsCtx.lancement`). */
   lancement?: string;
 }
-
-/** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
-export type RaisonDeLEntree =
-  /** LDB 50 l.43 */
-  | 'invocation'
-  /** Middenheim 38 p.115 */
-  | 'reconstitution'
-  /** MDG 79 l.62, l.68 */
-  | 'abordage'
-  /** MSR 21 l.39 */
-  | 'renfort'
-  /** MDG 79 l.65 */
-  | 'assailli'
-  /** LDB 15 l.94 */
-  | 'rejoint'
-  /** VDM 45 l.25 ; VDM 57 l.153 */
-  | 'retour';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
  *  payé sur sa richesse de départ, en sous de cuivre, le créancier qui prête le reste du coût, et la Compétence que sert son
@@ -2078,6 +2035,8 @@ export interface Combatant {
    *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops/passifs.ts`). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
+  /** Dans une eau profonde où il nage ou se noie (`estEauProfonde`), re-dérivé à chaque pose, comme `offTerrain`. CRB 032 l.47 */
+  dansLEau?: true;
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne
    *  tient donc aucune case de son empreinte (`casesTenues`, `combatantAtTile`). Posé par `placeCombatant` à CHAQUE
    *  placement, comme `offTerrain`. */
@@ -2111,7 +2070,7 @@ export interface Combatant {
    *  qui AGIT SEUL via la machinerie d'IA (`aiDriven`), sans affordance joueur — pour les défenseurs PNJ
    *  (archers, équipage d'une pièce de rempart) que le joueur ne doit pas micro-gérer. */
   aiControlled?: boolean;
-  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (85 l.143-144). */
+  /** Psychologie (LDB 21) : Indice de Peur/Terreur INSPIRÉ (statbloc) ; Immunité Psychologie (LDB 85 l.179). */
   causesPeur?: number;
   causesTerreur?: number;
   psychImmune?: boolean;
@@ -2316,11 +2275,11 @@ export interface Combatant {
   motivation?: IdsParEspace['motivations.json'];
   /** Les mentions de ses dotations (`DotationDeMention`), posées par `doterLePorteur` ; absent si aucune. #4053 */
   mentions?: MentionDuPorteur[];
-  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte
-   *  (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
+  /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte (`poserLEntrepriseDeDepart`). ADE3 06 l.20 */
   entrepriseDeDepart?: EntrepriseDeDepart;
-  /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé —
-   *  multilangue-safe) ; résolu à l'affichage par `findStarById`. */
+  /** Le personnage prêt de la campagne (`HerosPret`) que ce héros est, par id : mort, il ne s'offre plus (`Jeu.personnagesTenus`). MyEdO/game#7026 */
+  personnage?: string;
+  /** Signe astral (« Naissance sous les Étoiles », ADE II) — `id` STABLE du signe (≠ libellé — multilangue-safe) ; résolu à l'affichage par `findStarById`. */
   star?: string;
   /** Détails supplémentaires (âge, taille, yeux, cheveux, ambitions — LDB 05 étape 6). */
   details?: HeroDetails;
@@ -2335,6 +2294,9 @@ export interface Combatant {
   critEntriesSuffered?: string[];
   /** Occurrences encore ouvertes, y compris pendant une épreuve différée. CRB 038 l.76 */
   critiquesEnCours?: { id: string; enResolution?: true }[];
+  /** Les amputations dues à la fin de la rencontre : leur Test, enjeu posé, de la Blessure critique `critiqueId` ou de l'occurrence
+   *  `regenerable`, que `prendreAmputationsDifferees` consomme. LDB 18 l.171 ; CRB 038 l.188 */
+  amputationsDues?: { label: string; location: HitLocation; flow: import('./flowCore').Flow; critiqueId?: string; regenerable?: string }[];
   /** La blessure a été PANSÉE DANS le combat courant — soin de Blessures réussi sous Bandages
    *  (`resolveWoundsHeal`), ou op `preventInfection` (cataplasme de guérison, Cautériser) : LDB 09 l.260,
    *  LDB 72 l.20. Empêche la contraction d'Infection Mineure en fin de combat. Transitoire (par rencontre). */
@@ -2364,7 +2326,7 @@ export interface Combatant {
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
   nightmares?: boolean;
-  /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.303 */
+  /** Les pertes de Caractéristique qui se regagnent (`charDamage.regain`), `reste` à regagner. LRCC 23 l.301 */
   caracteristiquesPerdues?: { characteristic: CharKey; reste: number; regain: import('../data/schemas/grammaire/valeurs/des').RegainDeCaracteristique }[];
   /** La minute où finit le soin qu'il donne ou reçoit, ou sa prière (`ScheduledEffect.interruptible`), levée par toute Blessure perdue. LDB 43 l.20, l.97 */
   soinJusqua?: number;
@@ -2434,11 +2396,12 @@ export interface Combatant {
   /** Le plus fort Degré d'Exposition des décors près desquels ce combattant a commencé un tour de la rencontre,
    *  Test à la fin de celle-ci. LDB 19 l.40 ; MyEdO/game#5215 */
   corruptionExposure?: ExposureLevel;
-  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 27 l.258 */
+  /** La Difficulté du Test de `corruptionExposure`, que des décors contenus seuls lui valent (`ActiveEffect.corruptionContenue`). VDM 27 l.254 */
   corruptionContenue?: Difficulty;
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
-  /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
-  nextActionPenalty?: number;
+  /** La bande des Oups ! dont son Action subit les effets au Round `round` (`OupsEntry.ops`), posés à l'ouverture de son Tour
+   *  (`poserLeMalusDeLAction`). LDB 14 l.26 ; CRB 036 l.88 */
+  malusDeLAction?: { round: number; bande: string };
   /** L'entité qui lui retire sa prochaine Action, consommée à l'ouverture de son tour (Oups! 71-80, op `loseTurn`, Tir rapide,
    *  Soutien), et si cette Action est prise par un autre geste ou perdue. VDM 10 l.139 */
   loseNextAction?: NonNullable<Combatant['loseNextMovement']> & { cause: 'prise' | 'perdue' };
@@ -2505,7 +2468,7 @@ export interface Combatant {
   /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
    *  d'unicité, comme `slainNotified`. #5578 */
   zeroNotifie?: boolean;
-  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE2 13 l.110 */
+  /** Il vient de regagner des Blessures, qu'un effet porté attend (`onBlessuresRegagnees`) : lu et levé par le balayage. ADE II 13 l.107 */
   blessuresRegagnees?: true;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
@@ -2592,7 +2555,7 @@ export interface Combatant {
   casesDeCarriere?: Record<string, Record<number, CasesDuNiveau>>;
   /** Niveau de Carrière courant (défaut 1) — détermine le schéma in-carrière pour le coût. */
   careerLevel?: number;
-  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.38 : la Spécialisation
+  /** Désignations des emplacements « (Au choix) » des carrières (LDB 09 l.40 : la Spécialisation
    *  se choisit à l'allocation). Par carrière : slotKey → libellé concret (« Sens aiguisé (Ouïe) »).
    *  Deux slots d'une même carrière ne désignent jamais le même libellé ; les désignations sont
    *  PAR carrière (un changement de carrière rouvre les choix). Cf. engine/careerSlots.ts. */
@@ -2607,7 +2570,8 @@ export interface Combatant {
    *  cases qu'il occupe là où il se serre, stampé de même (`serreEn`). Absent = son empreinte entière. */
   pos?: { x: number; y: number; z?: number; h?: number; cote?: number };
   /** Hauteur de vol du corps au-dessus du sol, en PIEDS ; absente ou 0 = au sol. Portée par un véhicule et par chacun de
-   *  ses occupants, écrite par `poserLAltitude`, jamais versée dans `pos.h`. LDB 85 l.437 */
+   *  ses occupants (`poserLAltitude`), et par qui vole de ses ailes entre deux tours, son couple avec lui (`poserLeVol`) ; jamais versée
+   *  dans `pos.h`. LDB 85 l.433-437 ; CRB 115 l.108 */
   altitude?: number;
   /** D'un véhicule : les usages pris de son matériel de bord, par objet (`materielDeBord`). EER 014 l.79 */
   materielUse?: Readonly<Record<string, number>>;
@@ -2637,9 +2601,11 @@ export interface Combatant {
   /** Ce qu'il reste, dans la rencontre, de l'influence de chaque action qui détourne d'attaquer le combattant : essayée ce
    *  Round, essayée au Round passé, ou sans plus d'incidence (`engine/influence`). LDB 09 l.108, l.219 */
   influencesDeRencontre?: Partial<Record<import('../data/schemas/grammaire/ref').Id<'action'>, 'ceRound' | 'roundPasse' | 'sansIncidence'>>;
-  /** « Sur la défensive » : l'id de la Compétence choisie, dont les Tests de défense gagnent la rangée `sur-la-defensive` jusqu'au
-   *  début de son prochain Tour (`lignesDeLaGarde`). LDB 13 l.110 ; CRB 034 l.43 */
-  defensiveStance?: string;
+  /** Les actions qu'il a cessé de craindre dans la rencontre, par leur auteur `de` ; `ceRound` : ce Round-ci
+   *  (`engine/influence`). LDB 09 l.287 */
+  neCraintPlus?: { de: string; action: import('../data/schemas/grammaire/ref').Id<'action'>; ceRound?: true }[];
+  /** La Compétence choisie « Sur la défensive » (`ligneDeLaPosture`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  defensiveStance?: RefDesignee;
   /** Maniement de deux armes (LDB 10 l.763-769) : pénalité à TOUTES ses défenses jusqu'au début de son
    *  prochain Tour, lue sur la capacité du talent (`CombatFeature.dualStrikeDefense`). */
   dualStrikeDefensePenalty?: number;
@@ -2682,6 +2648,9 @@ export interface Combatant {
   /** L'attaque naturelle (`attackKind`) par laquelle ce combattant TIENT chaque adversaire Empoigné, par id de l'adversaire (posée
    *  par `setGrapple`, levée avec la prise) : un tentacule en Empoignade se résout par sa gratuite. LDB 85 l.405 */
   prisesParMembre?: Partial<Record<string, string>>;
+  /** Les adversaires dont l'Empoignade s'est nouée (`empoigner`) depuis l'ouverture de son dernier Tour : il n'a pas commencé
+   *  ce Tour Empoigné avec eux. LDB 14 l.159 */
+  prisesDepuisSonTour?: string[];
   /** Apparence visuelle RÉSOLUE (cosmétique, ignorée par le moteur ; lue directement par le rendu pour
    *  un PJ rendu depuis son propre inventaire). Référence de TYPE seulement → élidée à la compilation. */
   appearance?: import('./authoringAppearance').Appearance;
@@ -2763,8 +2732,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; `incantationBlessante`, `blesser` LDB 19 l.163 ; amateurs ACE 93 l.60-62 ;
  *  `dissipation` ADE II 21 l.477 ; `poison` ADE II 21 l.481 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO 81 l.38 ; `contraction` ADE II 21 l.492 ; `document` ADE II 21 l.496 ;
  *  `contact` LDB 10 l.737, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.175 ;
- *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.276, VDM 69 l.196 ;
+ *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.177 ;
+ *  `localiser` VDM 69 l.251 ; `empetre` VDM 69 l.237 ; `frenesie` VDM 97 l.114 ; `secondeVue` VDM 27 l.278, VDM 69 l.196 ;
  *  `pisteDeBlesse` MDG 53 l.34 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.786, CRB 021 l.113 ;
  *  `aLOuie` VDM 31 l.21, VDM 61 l.23 ; `auToucher` VDM 55 l.19 ; `objetEnMetal` VDM 31 l.27 ; `foule` LDB 10 l.518, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.769 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 104 l.90 ;
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;

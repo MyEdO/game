@@ -1,5 +1,5 @@
-/** Ce qu'une façade montre de loin : la seule face du dehors de ses bois. MyEdO/game#7374 */
-import { boite, normale, normaleDehors, scal, unitaire, type Emprise3 } from './angles';
+/** Ce qu'une façade montre de loin : la seule face du dehors de ses bois, puis ses seules faces larges. MyEdO/game#7374 */
+import { aire, boite, normale, normaleDehors, norme, scal, unitaire, type Emprise3 } from './angles';
 import type { FaceDeBati, PieceDeBati, PointDeBati } from './atelier';
 
 /** L'épaisseur (m) au-delà de laquelle un bois est une saillie, qui se voit de côté. */
@@ -32,4 +32,18 @@ export function facesAuLoin(p: PieceDeBati, e: Emprise3 | undefined): FaceDeBati
     return m && Math.abs(scal(m, n)) > DE_FACE && avance[i] > scal(c, n);
   });
   return dehors.length ? dehors : p.faces;
+}
+
+/** La largeur (m) sous laquelle une face vue de l'horizon tient en un pixel ou deux. */
+const FACE_D_HORIZON_M = 0.2;
+/** La part de sa surface qu'une pièce montre en faces larges quand elle est un plan en relief ; en deçà, elle est faite de facettes. */
+const PART_D_UN_PLAN = 0.6;
+const largeur = ({ pts }: FaceDeBati) => aire(pts) / Math.max(...pts.flatMap((a, i) => pts.slice(i + 1).map((b) => norme([a[0] - b[0], a[1] - b[1], a[2] - b[2]]))));
+/** Celles des `faces` d'une pièce qui se voient encore de l'horizon : une colonne ou une statue, d'un bloc ; ni un fil, ni le relief
+ *  posé sur un mur. */
+export function facesALHorizon({ prim, faces }: Pick<PieceDeBati, 'prim' | 'faces'>): FaceDeBati[] {
+  const larges = faces.filter((f) => largeur(f) >= FACE_D_HORIZON_M), surface = (celles: readonly FaceDeBati[]) => celles.reduce((n, f) => n + aire(f.pts), 0);
+  if ((prim !== 'cyl' && prim !== 'sculpture') || surface(larges) >= PART_D_UN_PLAN * surface(faces)) return larges;
+  const n = unitaire(normale(faces.reduce((a, b) => (aire(b.pts) > aire(a.pts) ? b : a)).pts)), profondeurs = n ? faces.flatMap((f) => f.pts.map((p) => scal(p, n))) : [0];
+  return profondeurs.reduce((a, b) => Math.max(a, b)) - profondeurs.reduce((a, b) => Math.min(a, b)) < FACE_D_HORIZON_M ? larges : faces;
 }

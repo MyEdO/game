@@ -1,5 +1,5 @@
 /** L'intrigue du bourgmestre d'Ubersreik (MyEdO/game#7489) : l'intrigant amène Ernst Maler à soutenir un aspirant Maître de
- *  Guilde. BIU 04 l.27 ; BIU 13 l.65, l.68 ; BIU 14 l.20 */
+ *  Guilde. BIU 04 l.29 ; BIU 13 l.65, l.68 ; BIU 14 l.20 */
 import { describe } from 'vitest';
 import { verifierLIntrigueDuPaquet } from '../../../src/noyau/intrigueAuLieu.testkit';
 import { contenu, ubersreik } from '../contenu';

@@ -42,7 +42,7 @@ import { applyEffects } from './effets/effets';
 import { registerScene } from './monde/registreDesScenes';
 import { startOf } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
-import { tomberLesRuines } from './developpement';
+import { tomberLesRuines } from './ruines';
 
 /** Les semaines de travail d'affilée du premier test : plus que le plafond d'Activités d'un interlude (CRB 048 l.5). */
 const SEMAINES = 5;
@@ -96,7 +96,7 @@ const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 
 /** Le Talent de fixture qui ajoute une Couronne à tout Revenus. CRB 021 l.736 */
-const RENTE = { id: 'rente-du-poste', type: 'talents' as const, label: 'Rente du poste', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, combat: { revenus: { reussite: { couronnes: 1 }, echec: { couronnes: 1 } } } };
+const RENTE = { id: 'rente-du-poste', type: 'talents' as const, label: 'Rente du poste', source: { book: 'livre-de-base', page: 1 }, max: 1, combat: { revenus: { reussite: { couronnes: 1 }, echec: { couronnes: 1 } } } };
 
 /** Le banc du tour d'une semaine du cœur `c` : `HEROS` engagé au groupe, `PNJ` dans la compagnie pilotée `Poste`, posés à
  *  `lieu`, chacun `brass` sous de cuivre en bourse, à la carrière et au Niveau du cœur ; la guilde et la ligue, hostiles,

@@ -14,7 +14,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
-import { franchirLeTour } from './combat/passageDuTour';
+import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
@@ -161,6 +161,41 @@ describe('fin de durée — son journal suit le fait de fin d’effet, la file d
     expect(fin).toEqual(FIN(h, 'Fin de durée'));
     expect(estExtenue(suite)).toBe(true);
     expect(banc.getState().pendingLogQueue).toEqual([]);
+  });
+});
+
+// #5900
+describe('une durée d’horloge court de l’heure de la partie, quel que soit l’effet qui la pose', () => {
+  const MIDI = 12 * 60;
+  const UNE_HEURE: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10, durationHours: 1 }] } };
+  const TEST: Extract<Flow, { kind: 'test' }> = { ...TEST_DE_FIN as Extract<Flow, { kind: 'test' }>, reussite: UNE_HEURE, echec: UNE_HEURE };
+
+  it.each<{ cas: string; poser: (b: ReturnType<typeof ouvrirLeCombat>) => Combatant }>([
+    { cas: 'le Test de fin de Round d’un héros, répondu à sa fenêtre', poser: ({ heros }) => {
+      applyOps(heros, [{ op: 'effetsDeclenches', effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: TEST }] }], { auteurId: null, label: 'Mal du banc', idNeuf: idsDeTest, defaultDurationRounds: 3 });
+      openRoundEndCascade(banc.getState, banc.setState);
+      expect(etapesDe(heros.id)).toHaveLength(1);
+      avanceEtapeCascade(banc.getState);
+      return heros;
+    } },
+    { cas: 'le Flow de fin d’un effet, sous une Condition d’heure', poser: ({ ennemi }) => {
+      poserLaFin(ennemi, { kind: 'si', condition: { kind: 'time', window: { afterHour: 12 } }, alors: UNE_HEURE }, { defaultDurationRounds: 1 });
+      franchirUnRound();
+      return ennemi;
+    } },
+  ])('$cas', ({ poser }) => {
+    const combat = ouvrirLeCombat();
+    banc.setState({ gameTime: MIDI });
+    const porteur = poser(combat);
+    const vif = () => banc.getState().battle!.combatants.find((c) => c.id === porteur.id)!;
+    const poses = () => (vif().activeEffects ?? []).filter((e) => e.duration.scale === 'clock');
+    const { gameTime } = banc.getState();
+    expect(poses().map((e) => e.duration)).toEqual([{ scale: 'clock', until: gameTime + 60 }]);
+    purgeClockEffects(banc.getState, banc.setState);
+    expect(poses(), 'elle tient après une maintenance').toHaveLength(1);
+    banc.setState({ gameTime: gameTime + 60 });
+    purgeClockEffects(banc.getState, banc.setState);
+    expect(poses(), 'elle finit à terme').toHaveLength(0);
   });
 });
 

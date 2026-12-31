@@ -29,7 +29,33 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Animalistic Legs",
+              "col": "Effect",
+              "sum": "526730471217d65e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.88"
+        }
+      }
+    ]
   },
   {
     "id": "pattes-d-animaux-edoc",
@@ -135,7 +161,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Corpulent",
+              "col": "Effect",
+              "sum": "357a79ee21a111ad"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.89"
+        }
+      }
+    ]
   },
   {
     "id": "doigts-distendus",
@@ -166,7 +218,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Distended Digits",
+              "col": "Effect",
+              "sum": "cf16b4d21e212b1f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.90"
+        }
+      }
+    ]
   },
   {
     "id": "emacie",
@@ -202,7 +280,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Emaciated",
+              "col": "Effect",
+              "sum": "d0a25ff6d9b6a1b5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.91"
+        }
+      }
+    ]
   },
   {
     "id": "oeil-enorme",
@@ -235,6 +339,41 @@
         },
         "mod": 10,
         "sense": "vue"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Enormous Eye",
+              "col": "Effect",
+              "sum": "92256190dd742913"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.92"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "sens-aiguise",
+              "spec": "vue"
+            }
+          }
+        ]
       }
     ]
   },
@@ -269,7 +408,33 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Extra Leg Joints",
+              "col": "Effect",
+              "sum": "08ba6bd1c4fb2096"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.93"
+        }
+      }
+    ]
   },
   {
     "id": "bouche-supplementaire",
@@ -295,7 +460,33 @@
       "page": 184
     },
     "localisations": 1,
-    "sousLaTenue": true
+    "sousLaTenue": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Extra Mouth",
+              "col": "Effect",
+              "sum": "0c6d58013babbb10"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.94"
+        }
+      }
+    ]
   },
   {
     "id": "tentacule-epais",
@@ -328,7 +519,42 @@
       "book": "livre-de-base",
       "page": 184
     },
-    "sousLaTenue": true
+    "sousLaTenue": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Fleshy Tentacle",
+              "col": "Effect",
+              "sum": "4e46bc444cd90007"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.95"
+        },
+        "passive": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "tentacules",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "peau-brillante",
@@ -366,6 +592,25 @@
       {
         "when": {
           "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Glowing Skin",
+              "col": "Effect",
+              "sum": "eb5c5904029636ed"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.96"
         },
         "passive": [
           {
@@ -417,7 +662,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Inhuman Beauty",
+              "col": "Effect",
+              "sum": "808d39b317ad1d9c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.97"
+        }
+      }
+    ]
   },
   {
     "id": "visage-inverse",
@@ -451,7 +722,40 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Inverted Face",
+              "col": "Effect",
+              "sum": "307dbd4cd5e734db"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.98"
+        },
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "sociabilite",
+            "mod": -20
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "peau-d-acier",
@@ -486,7 +790,39 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Iron Skin",
+              "col": "Effect",
+              "sum": "d709bfd6dfaef2bf"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.99"
+        },
+        "passive": [
+          {
+            "op": "ap",
+            "amount": 2
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "langue-pendante",
@@ -519,7 +855,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Lolling Tongue",
+              "col": "Effect",
+              "sum": "9deafd4babd6fc66"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.100"
+        }
+      }
+    ]
   },
   {
     "id": "plumes-eparses",
@@ -546,7 +908,33 @@
     },
     "sousLaTenue": true,
     "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278).",
-    "localisations": 2
+    "localisations": 2,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Patchy Feathers",
+              "col": "Effect",
+              "sum": "1a595005a964fb1c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.101"
+        }
+      }
+    ]
   },
   {
     "id": "court-sur-pattes",
@@ -576,7 +964,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Short Legs",
+              "col": "Effect",
+              "sum": "369b6cf587c3d430"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.102"
+        }
+      }
+    ]
   },
   {
     "id": "ecailles-epineuses",
@@ -607,7 +1021,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Thorny Scales",
+              "col": "Effect",
+              "sum": "24a407022106f7ad"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.104"
+        }
+      }
+    ]
   },
   {
     "id": "cornes-asymetriques",
@@ -646,7 +1086,46 @@
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Uneven Horns",
+              "col": "Effect",
+              "sum": "7e54420ef79b381d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.105"
+        },
+        "passive": [
+          {
+            "op": "ap",
+            "localisation": "tete",
+            "amount": 1
+          },
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "cornes"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "suintement-de-pus",
@@ -706,7 +1185,52 @@
       "page": 184
     },
     "sousLaTenue": true,
-    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92)."
+    "maison": "Une tenue portée la cache, capuche ou foulard compris. Valeur maison révisable (EDOC 084 l.92).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "corruption-limits",
+              "secOcc": 1,
+              "row": "Whiskered Snout",
+              "col": "Effect",
+              "sum": "b3e5ecbfde6eb3f2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.107"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "sens-aiguise",
+              "spec": "odorat"
+            }
+          },
+          {
+            "op": "testMod",
+            "skills": [
+              {
+                "id": "pistage"
+              }
+            ],
+            "amount": 2,
+            "unite": "dr"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "choix-du-mj",
@@ -767,7 +1291,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Awful Cravings",
+              "col": "Effect",
+              "sum": "facf3a20b66b50f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.117"
+        }
+      }
+    ]
   },
   {
     "id": "bete-interieure",
@@ -808,7 +1358,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Beast Within",
+              "col": "Effect",
+              "sum": "b3d7fe4f06f2ce1a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.118"
+        }
+      }
+    ]
   },
   {
     "id": "reves-chaotiques",
@@ -855,6 +1431,32 @@
           }
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Chaotic Dreams",
+              "col": "Effect",
+              "sum": "d21f40f5d1c31664"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.119"
+        }
+      }
     ]
   },
   {
@@ -891,7 +1493,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Crawling Skin",
+              "col": "Effect",
+              "sum": "4f5088084241d8ed"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.120"
+        }
+      }
+    ]
   },
   {
     "id": "imprevisible-fantaisiste",
@@ -927,7 +1555,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Erratic Fantasist",
+              "col": "Effect",
+              "sum": "23572a55191560b8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.121"
+        },
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "initiative",
+            "mod": -5
+          },
+          {
+            "op": "charMod",
+            "characteristic": "force-mentale",
+            "mod": -5
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "imprevisible-fantaisiste-edoc",
@@ -994,7 +1660,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Fearful Concern",
+              "col": "Effect",
+              "sum": "efe373656e2790fc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.122"
+        }
+      }
+    ]
   },
   {
     "id": "pulsions-de-haine",
@@ -1029,7 +1721,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Hateful Impulses",
+              "col": "Effect",
+              "sum": "da31f18ee2557d09"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.123"
+        }
+      }
+    ]
   },
   {
     "id": "coeur-desseche",
@@ -1065,7 +1783,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Hollow Heart",
+              "col": "Effect",
+              "sum": "767e0880a79afea5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.124"
+        }
+      }
+    ]
   },
   {
     "id": "pensees-envieuses",
@@ -1096,7 +1840,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Jealous Thoughts",
+              "col": "Effect",
+              "sum": "8f3c848111b4245a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.125"
+        }
+      }
+    ]
   },
   {
     "id": "esprit-solitaire",
@@ -1135,7 +1905,33 @@
         ]
       }
     ],
-    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable."
+    "maison": "Lecture maison : seul, sans aucun des siens debout dans le combat, ou sans compagnon vivant à ses côtés hors combat. Révisable.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Lonely Spirit",
+              "col": "Effect",
+              "sum": "722de12407a6dbeb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.126"
+        }
+      }
+    ]
   },
   {
     "id": "blocage-mental",
@@ -1166,7 +1962,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Mental Blocks",
+              "col": "Effect",
+              "sum": "c4ddb66f39fe027c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.127"
+        }
+      }
+    ]
   },
   {
     "id": "urgence-profanatoire",
@@ -1202,7 +2024,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Profane Urgency",
+              "col": "Effect",
+              "sum": "c45cea5039b2f017"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.128"
+        }
+      }
+    ]
   },
   {
     "id": "morale-douteuse",
@@ -1249,6 +2097,55 @@
           }
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Shaky Morale",
+              "col": "Effect",
+              "sum": "0308918f76f91e10"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.129"
+        },
+        "effects": [
+          {
+            "trigger": "onOwnTestFailed",
+            "on": "soi",
+            "psychType": "peur",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -1285,7 +2182,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Suspicious Mind",
+              "col": "Effect",
+              "sum": "b39fc45fdf66f368"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.130"
+        }
+      }
+    ]
   },
   {
     "id": "accro-a-l-adrenaline",
@@ -1321,7 +2244,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Thrill Hunter",
+              "col": "Effect",
+              "sum": "ea21b9dfcab4a5f6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.131"
+        }
+      }
+    ]
   },
   {
     "id": "visions-torturees",
@@ -1352,7 +2301,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Tortured Visions",
+              "col": "Effect",
+              "sum": "f74077fa18015461"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.132"
+        }
+      }
+    ]
   },
   {
     "id": "totalement-desequilibre",
@@ -1388,7 +2363,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Totally Unhinged",
+              "col": "Effect",
+              "sum": "416fcfc545b6d260"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.133"
+        }
+      }
+    ]
   },
   {
     "id": "infinie-malveillance",
@@ -1423,6 +2424,46 @@
         "op": "testMod",
         "amount": -10,
         "saufContexte": "blesser"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Unending Malice",
+              "col": "Effect",
+              "sum": "a34e413239e4cd6b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.134"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 1,
+            "unite": "dr",
+            "contexte": "blesser"
+          },
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "saufContexte": "blesser"
+          }
+        ]
       }
     ]
   },
@@ -1461,7 +2502,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Unholy Rage",
+              "col": "Effect",
+              "sum": "02cf6a70ee9be033"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.135"
+        }
+      }
+    ]
   },
   {
     "id": "affreusement-nerveux",
@@ -1497,7 +2564,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 185
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "absolution",
+              "secOcc": 1,
+              "row": "Worried Jitters",
+              "col": "Effect",
+              "sum": "99a0eb80d3b02e21"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.136"
+        }
+      }
+    ]
   },
   {
     "id": "chair-necrosee",
@@ -4887,5 +5980,69 @@
         }
       }
     ]
+  },
+  {
+    "id": "protuberances-epineuses",
+    "type": "mutations",
+    "label": "Protubérances épineuses",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "043",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "corruption-limits",
+          "secOcc": 1,
+          "row": "Spiny Protrusions",
+          "col": "Effect",
+          "sum": "0c6d58013babbb10"
+        }
+      ]
+    },
+    "kind": "physique",
+    "localisations": 1,
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 189,
+      "note": "CRB 043 l.103"
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
+  },
+  {
+    "id": "pieds-palmes-5e",
+    "type": "mutations",
+    "label": "Pieds palmés",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "043",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "corruption-limits",
+          "secOcc": 1,
+          "row": "Webbed Feet",
+          "col": "Effect",
+          "sum": "6872e1caffbe2f01"
+        }
+      ]
+    },
+    "kind": "physique",
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "bon-marcheur",
+          "spec": "marecages"
+        }
+      }
+    ],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 189,
+      "note": "CRB 043 l.106"
+    },
+    "sousLaTenue": true,
+    "maison": "Tient sous une tenue. Valeur maison révisable (VDM 27 l.278)."
   }
 ]

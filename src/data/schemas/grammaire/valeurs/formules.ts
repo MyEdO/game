@@ -134,6 +134,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LSS 41 l.41.
       marquerProduit(nommerChamps(z.strictObject({ standing: z.literal(true) }), { standing: { label: "Standing" } }), 'optionsDeFormule', 'standing'),
+      // CRB 070 l.527 ; CRB 067 l.366.
+      marquerProduit(nommerChamps(z.strictObject({ skillOf: ref('skill') }), { skillOf: { label: "valeur de Compétence" } }), 'optionsDeFormule', 'skillOf'),
       // DPG 21 l.55, l.79.
       marquerProduit(nommerChamps(z.strictObject({ niveauDuTalent: ref('talent') }), { niveauDuTalent: { label: "niveau du Talent" } }), 'optionsDeFormule', 'niveauDuTalent'),
       // LDB 23 l.116.

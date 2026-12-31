@@ -66,6 +66,7 @@ import { t } from '../../i18n';
 import { rechargerPourLAventure } from '../../engine/recharge';
 import { rendreLesAvaries } from '../reparationEnRoute';
 import { estVivante } from '../../engine/possession';
+import { refermer } from '../stateFields';
 import { cloreLAventureDesRunes } from '../defautsDeRune';
 
 
@@ -246,7 +247,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
-  // DSLF 018 l.51
+  // DSLF 018 l.49
   const rendus = (h.items ?? []).filter((i) => i.horsDuMonde?.rendu && horsDuMondeEchu(a)(i));
   for (const it of rendus) delete it.horsDuMonde;
   if (rendus.length) reunirLesBourses(h);
@@ -283,7 +284,7 @@ export function garderPourLeBilan(set: Set, lignes: readonly LigneDEntretien[]):
 /** Rend les lignes gardées pour le bilan (`garderPourLeBilan`), et les retire de l'état. #5159 */
 export function reprendreLesDissipations(get: Get, set: Set): LigneDEntretien[] {
   const { dissipationsDHorloge } = get();
-  if (dissipationsDHorloge.length) set({ dissipationsDHorloge: [] });
+  if (dissipationsDHorloge.length) set(refermer('dissipationsDHorloge'));
   return dissipationsDHorloge;
 }
 

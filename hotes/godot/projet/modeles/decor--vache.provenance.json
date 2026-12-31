@@ -1,0 +1,13 @@
+{
+  "model": "decor--vache.glb",
+  "model_sha256": "6eef681c8c8172ba5706d1dcffad27e48ab79aa33ea5eeb152fe295be0b6ba60",
+  "importe_le": "2026-12-31",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

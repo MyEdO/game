@@ -1,8 +1,6 @@
-import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { batimentDeLaDiligence } from './_batiment';
-import { assoirALaPlace, seatSlotsOf, type Scene, type SceneEntity } from '../../../src/noyau';
-import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
-import type { Sexe } from '../../../src/data/schemas/grammaire/valeurs/apparence';
+import { assoirALaPlace, seatSlotsOf, type Scene, type SceneEntity, type Sexe } from '../../../src/noyau';
 
 /** Où le groupe entre : au milieu de la salle, entre les tables (zone `zone-S-z0`) — case LIBRE, hors
  *  du passage d'entrée traversant (colonne 20), hors de l'allée de service du tenancier (à l'ouest du
@@ -91,7 +89,7 @@ function meublerDeGens(depart: Scene): Scene {
 }
 
 
-export const scenario: TestScenario = {
+export const scenario = scenarioDuJeu({
   id: 'diligence-salle-pleine',
   order: 61,
   category: 'rendu',
@@ -99,5 +97,6 @@ export const scenario: TestScenario = {
   title: 'La Diligence — salle pleine',
   tests: 'La salle meublée VUE HABITÉE : 16 convives authorés assis, un par place des 3 tables rondes et des 2 tables murales, chacun posé sur l’abord effectif de sa place.',
   partyNote: 'Groupe vitrine (Soldat / Tueur / Sorcier / Chasseur) — départ au milieu de la salle, aucun combat.',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: meublerDeGens(poserDepart(batimentDeLaDiligence())) }),
-};
+  heros: ['soldat', 'tueur', 'sorcier', 'chasseur'],
+  construire: () => ({ scene: meublerDeGens(poserDepart(batimentDeLaDiligence())) }),
+});

@@ -2,12 +2,13 @@
  * `vise` : le seul prédicat de ciblage d'un Trait psy, et la lecture que chaque lecteur en fait (#3045).
  * Ce qui DÉCLENCHE lit ce que l'observateur PERÇOIT ; ce qui S'APPLIQUE à un membre lit son APPARTENANCE.
  */
+import { sommeDesModificateursDR } from './types';
 import { describe, it, expect } from 'vitest';
 import {
   vise, sousPeur, indiceDePeur, isAfflictionActive, targetedTrigger, targetCausedSourcesFor, psychImmuneToFrom,
   refreshDefendedPsych, sansPeurVs, sourceCombattant, type PsychAffliction, sourceInterlocuteur,
 } from './psychology';
-import { psychDRAdjust } from './combat';
+import { psychDRAdjust } from './psych/drDuCoup';
 import { ciblePsy } from './psych/ciblage';
 import { buildActorView } from './actorView';
 import { socialPsychMod } from './skills';
@@ -55,7 +56,7 @@ const cat = catalogueDeTest({
     psy('peur', { targets: undefined, resolution: 'etendu' }),
   ],
   'talents.json': [{
-    id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1, test: null,
+    id: talentBrave, type: 'talents', label: 'Bravoure du test', max: 1,
     source, specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
   }],
 });
@@ -121,8 +122,8 @@ describe('les lecteurs : déclencher lit le perçu, s’appliquer lit l’appart
 
   it('+DR contre le groupe (LDB 21 l.41) : par appartenance, même caché', () => {
     const att = mk('a', { psychState: [{ type: haine, cible: ciblePsy.groupe(groupeDuTrait), active: true }] });
-    expect(psychDRAdjust(att, porteur('p', true), cat)).toBe(1);
-    expect(psychDRAdjust(att, mk('q'), cat)).toBe(0);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, porteur('p', true), cat))).toBe(1);
+    expect(sommeDesModificateursDR(psychDRAdjust(att, mk('q'), cat))).toBe(0);
   });
 
   it('immunité « causée par ceux de ce groupe » (LDB 21 l.41) : par appartenance, même caché', () => {

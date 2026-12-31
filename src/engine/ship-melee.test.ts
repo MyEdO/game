@@ -68,10 +68,10 @@ describe('hullShipSize — la Taille de la coque, DÉRIVÉE du véhicule ciblé'
 });
 
 describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 68 l.53-72)', () => {
-  it('exemple VERBATIM (MDG 68 l.51) : halfling (Petite) vs chaloupe (Minuscule) → « le bateau triple son BE »', () => {
+  it('exemple VERBATIM (MDG 68 l.49) : halfling (Petite) vs chaloupe (Minuscule) → « le bateau triple son BE »', () => {
     expect(meleeVsHullBE('minuscule', 'petite')).toEqual({ mult: 3 });
   });
-  it('exemple VERBATIM (MDG 68 l.51) : le même halfling vs un Grand bateau → « aucun Dégât »', () => {
+  it('exemple VERBATIM (MDG 68 l.49) : le même halfling vs un Grand bateau → « aucun Dégât »', () => {
     expect(meleeVsHullBE('grande', 'petite')).toBeNull();
   });
   it('cases de la table : Moyenne vs Minuscule → 2×BE ; Grande vs Minuscule → BE ; Monstrueuse vs Minuscule → BE−2', () => {

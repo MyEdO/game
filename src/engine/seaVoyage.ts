@@ -28,7 +28,7 @@ import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './
 import type { Difficulty } from './types';
 import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { AggravationMeteo } from './ops/contexte';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';
 import { tableTotale } from '../lib/tableTotale';

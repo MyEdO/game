@@ -16,7 +16,7 @@ export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementR
 
 /** Mains qu'occupe une arme : une à un porteur monté pour une arme à deux mains d'un Groupe `uneMainMonte`, celles du
  *  maniement retenu, sinon sa latéralité typée (`hands`, née de `TrappingData.hands` sur l'instance), sinon son Groupe
- *  (`groupeDeLArme`) « Deux-mains » pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.141 ;
+ *  (`groupeDeLArme`, marqueur `deuxMains`) pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.141 ;
  *  CRB 086 l.23 ; AA 59 l.7 */
 export function weaponHands(
   it: Pick<Weapon, 'hands' | 'subType' | 'weaponGroup'>, ctx: ContexteDeManiement | undefined, cat: Catalogue,
@@ -25,7 +25,7 @@ export function weaponHands(
   if (ctx?.mounted && it.hands === 2 && !!groupe && porteLeMarqueur('weaponGroup', 'uneMainMonte', groupe, cat)) return 1;
   if (ctx?.maniement?.mains) return ctx.maniement.mains; // AA 59 l.7
   if (it.hands === 1 || it.hands === 2) return it.hands;
-  return groupe === 'deux-mains' ? 2 : 1;
+  return !!groupe && porteLeMarqueur('weaponGroup', 'deuxMains', groupe, cat) ? 2 : 1;
 }
 
 /** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et
@@ -52,12 +52,16 @@ export function setADeuxMains(c: Combatant, lo: WeaponLoadout, cat: Catalogue = 
   return !!main && mainsDuPorteur(c, main, true, cat) === 2;
 }
 
-/** LDB 14 l.136 */
+/** L'arme à distance `it` frappe-t-elle aussi au contact (`derivedWeapon`) ? CRB 086 l.64 */
+const frappeAuContact = ({ derivedWeapon: d }: Pick<ItemInstance, 'derivedWeapon'>, cat: Catalogue): boolean =>
+  !!d && ('id' in d ? entreeDe('trappings', d.id, cat)?.categorie : d.type) === 'melee';
+
+/** LDB 14 l.136 ; CRB 036 l.209 */
 export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus(), sangle?: ItemInstance): boolean {
   if (it.kind !== 'melee' && it.kind !== 'distance') return false;
   if (weaponHands(it, undefined, cat) !== 1) return false;
   if (sangle) return secondaireAvecSangle(sangle, it, cat);
-  if (it.kind === 'melee') return true;
+  if (it.kind === 'melee' || frappeAuContact(it, cat)) return true;
   return qualiteACapacite(it, 'canFireWhileEngaged', cat) !== undefined;
 }
 

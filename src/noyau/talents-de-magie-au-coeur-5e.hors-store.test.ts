@@ -36,7 +36,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 
-const talent = (nom: string, champs: object) => ({ id: idDeFixture('talent', `talent-${nom}-de-test`), type: 'talents', label: nom, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, ...champs });
+const talent = (nom: string, champs: object) => ({ id: idDeFixture('talent', `talent-${nom}-de-test`), type: 'talents', label: nom, source: { book: 'core-rulebook-5e', page: 1 }, max: 1, ...champs });
 const REDUIT = talent('imparfaite-reduite', { combat: { imparfaiteMineure: -20 } });
 const DOUBLE = talent('imparfaite-doublee', { max: 2, combat: { parPrise: [{ deuxJets: ['imparfaiteMineure'] }, { deuxJets: ['imparfaiteMineure', 'imparfaiteMajeure'] }] } });
 const ZELE = talent('miracle-qui-blesse', { combat: { blessuresDeMiracle: 2 } });

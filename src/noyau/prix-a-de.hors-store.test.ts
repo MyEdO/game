@@ -72,10 +72,13 @@ describe('le prix lié d’un `choix` (MyEdO/game#5489)', () => {
     expect([poserLeDe(banc, 7), banc.getState().pendingCascade, bourses(), flags(banc)]).toEqual(['valeurLieeDe', null, [PRIX - 1, 0], { X: undefined, Y: true }]);
   });
 
-  it('(e) payé par le groupe : le prix se prend sur les deux bourses, dans l’ordre du groupe', () => {
-    const { banc, bourses } = lance({ a: 1000, b: 1000 });
+  it.each([
+    [{ a: 1000, b: 1000 }, [1000 - PRIX / 2, 1000 - PRIX / 2]],
+    [{ a: 500, b: 1500 }, [0, 2000 - PRIX]],
+  ] as const)('(e) payé par le groupe, bourses %o : chacun sa part, l’autre couvre ce qu’il ne peut pas payer', (avant, apres) => {
+    const { banc, bourses } = lance(avant);
     poserLeDe(banc, 7);
     avanceEtapeCascade(() => banc.getState(), undefined, () => 'oui');
-    expect([bourses(), flags(banc)]).toEqual([[0, 2000 - PRIX], { X: true, Y: undefined }]);
+    expect([bourses(), flags(banc)]).toEqual([apres, { X: true, Y: undefined }]);
   });
 });

@@ -15,7 +15,7 @@ import { empreinteDe, parseChapitre, type DescRef, type Fragment } from '../../d
 import type { PresetPnj } from '../../data/schemas/defs-scenes/narratif';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
-import { emptyScene, type Dialogue, type EncounterDef, type Scene, type SceneEntity } from '../monde/scene';
+import { emptyScene, type Dialogue, type EncounterDef, type Scene } from '../monde/scene';
 import { addEffectZone } from '../sceneEdit/zonesDEffet';
 import { addTrigger } from '../sceneEdit/entrees';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
@@ -981,14 +981,16 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
     expect(unionDuNoeud(trappingRefSchema)?.variantes.map((v) => v.libelle)).toEqual(['une parmi', 'objet du catalogue', 'mention', 'possession', 'somme d’argent', 'arme au choix', 'objet magique au choix', 'lot gravé']);
   });
 
-  it('un champ d’un objet de campagne qui admet `null` se saisit comme sa forme non nulle : les formes d’une union par variante nommée, une allonge parmi ses valeurs, au profil d’arme dérivé comme à l’objet (#4171)', () => {
+  it('un champ d’un objet de campagne qui admet `null` se saisit comme sa forme non nulle : les formes d’une union par variante nommée, les effets d’un consommable compris, une allonge parmi ses valeurs, au profil d’arme dérivé comme à l’objet (#4171)', () => {
     const attendues: Record<string, string> = {
       'objets/ammoRangeMod': 'variantes',
+      'objets/consumable': 'variantes',
       'objets/damage': 'variantes',
       'objets/price': 'variantes',
       'objets/price<forme=1>': 'choix',
       'objets/reach': 'choix',
-      'objets/derivedWeapon/reach': 'choix',
+      'objets/derivedWeapon': 'variantes',
+      'objets/derivedWeapon<forme=0>/reach': 'choix',
     };
     expect(tableTotale(Object.keys(attendues), (c) => saisies.get(c))).toEqual(attendues);
     expect(unionDuNoeud(new Map(champsDeclares(entreeDePossession)).get('price'))?.variantes.map((v) => v.libelle)).toEqual(['montant', 'non disponible']);
@@ -1091,7 +1093,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'habitants', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'octroi', 'presences', 'heberge', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'scenesSelonSesHabitants', 'enceinte', 'motif', 'embleme', 'taille', 'richesse', 'habitants', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'octroi', 'presences', 'heberge', 'compagnies', 'effectif', 'chefs', 'gouvernement', 'region', 'croissance', 'site', 'presenceDuGuet', 'guet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });
@@ -1133,7 +1135,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages, son échelle, son lieu de départ et l’enceinte qu’on y bâtit', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'rencontres', 'perils', 'ambush', 'inns', 'region', 'voie', 'navPenalty', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'rencontresALEcluse', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'rencontres', 'perils', 'ambush', 'inns', 'region', 'voie', 'navPenalty', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'rencontresALEcluse', 'aval', 'courantNegligeable', 'sansCourant', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'echelle', 'depart', 'enceinteBatie']);
 
     const route = CARTE.routes[0];
@@ -1168,21 +1170,6 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 });
 
-describe('l’établissement qu’une entité tient (`SceneEntity.etablissement`, MyEdO/game#7827)', () => {
-  const lieu = { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: 'ours', kind: { id: 'auberge' }, label: 'L’Ours' }] };
-  const auLieu = (scene: string): CadreDuPorteur => ({ ...CADRE_VIDE, scene: { ...CADRE_VIDE.scene, id: scene }, projet: { ...CADRE_VIDE.projet, worldMap: { id: 'carte', label: 'Carte', places: [lieu], routes: [] } as never } });
-  const homme = { id: 'homme', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 } } as SceneEntity;
-  const offert = (ent: SceneEntity, scene: string) => formulaireDe('entite', ent, auLieu(scene)).some((f) => f.key === 'etablissement');
-
-  it('s’offre dans la scène d’un lieu qui en déclare, parmi les siens, par leur nom ; hors d’elle, et au départ des héros, non', () => {
-    expect([offert(homme, 'place'), offert(homme, 'grotte'), offert({ ...homme, kind: 'heroStart' }, 'place')]).toEqual([true, false, false]);
-    expect(choixDuChamp('entite', homme, ['etablissement'], auLieu('place'))?.map((c) => [c.valeur, c.libelle])).toEqual([[{ id: 'ours' }, 'L’Ours']]);
-    const tenancier = { ...homme, etablissement: { id: 'ours' } } as SceneEntity;
-    expect(choixDuChamp('entite', tenancier, ['etablissement', 'id'], auLieu('place'))?.map((c) => c.valeur)).toEqual(['ours']);
-    expect(avecLaValeurDuPorteur('entite', homme, ['etablissement'], { id: 'ours' }, auLieu('place'))).toEqual({ ok: true, valeur: tenancier });
-  });
-});
-
 describe('les porteurs du narratif : une entrée de chaque registre créable, un écart, le narratif (#3606 M6)', () => {
   const NARRATIF = {
     ...NARRATIF_VIDE,
@@ -1209,7 +1196,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
   it('chaque entrée offre les champs de son schéma hors de son identifiant ; un indice, ses stades par rang ; un écart, son motif ; une fin, sa condition, sa tenue et ses titres ; le narratif, son ouverture et ses récits de rangée', () => {
     expect(cles(formulaireDe('affaires', NARRATIF.affaires[0], cadre))).toEqual(['titre', 'desc']);
     expect(cles(formulaireDe('documents', NARRATIF.documents[0], cadre))).toEqual(['titre', 'prose', 'source']);
-    expect(cles(formulaireDe('indices', lettre, cadre))).toEqual(['affaireId', 'kind', 'titre', 'refs', 'ambitionId', 'couvre', 'stades']);
+    expect(cles(formulaireDe('indices', lettre, cadre))).toEqual(['affaireId', 'kind', 'titre', 'refs', 'ambitionId', 'mene', 'couvre', 'stades']);
     expect(cles(formulaireDe('etats', NARRATIF.etats[0], cadre))).toEqual(['label', 'source', 'maison', 'politiqueDe', 'forme']);
     expect(cles(formulaireDe('ecart', NARRATIF.ecartes![0], cadre))).toEqual(['motif']);
     expect(cles(formulaireDe('clotures', { id: 'fin', when: { kind: 'always' }, titre: 'Fin' }, cadre))).toEqual(['when', 'pendantJours', 'perdue', 'titre', 'sousTitre']);

@@ -6,7 +6,7 @@
 import type { Id } from '../data/schemas/grammaire/ref';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { dayIndex, echeancesFranchies } from '../engine/clock';
+import { dayIndex } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { conditionCtxDe } from './bourseFlow';
@@ -17,6 +17,7 @@ import { ecrireAuLieu } from './etatsDesLieux';
 import type { Get, Set as Ecrire } from './flowTypes';
 import { gardeDuLieu, postesDeLaFaction, tenantEnPersonne } from './garde';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { moisPasse } from './politiques';
 import { avecLesRumeurs, rumeursDe, type RumeurDeGarnison } from './rumeurs';
 import { visiblePlaces } from './worldMap';
 
@@ -117,9 +118,9 @@ export function garnisonsAApprendre(s: EnJeu, porteur: IdDeCompagnie): { lieu: I
   });
 }
 
-/** Ce que retient chacun des garnisons au terme du tour commencé à la minute `debut` : chaque compagnie, celle du lieu où elle se tient, et le pays, au premier tour puis
+/** Ce que retient chacun des garnisons au terme du tour : chaque compagnie, celle du lieu où elle se tient, et le pays, au premier tour puis
  *  à chaque mois nouveau, l'ordre de grandeur de toutes. Valeur maison. */
-export function retenirLesGarnisons(get: Get, set: Ecrire, debut: number): void {
+export function retenirLesGarnisons(get: Get, set: Ecrire): void {
   const s = get();
   if (!seRenseigne(s) || !s.worldMap) return;
   const comptes = new Map(s.worldMap.places.filter((p) => p.effectif).map((p) => [p.id, hommesDeLaGarde(s, p.id)]));
@@ -129,7 +130,7 @@ export function retenirLesGarnisons(get: Get, set: Ecrire, debut: number): void 
     return position && hommes !== undefined ? [{ genre: 'garnison', porteur, neeA: position.lieu, jour, lieu: position.lieu, hommes, vue: true }] : [];
   });
   set((etat: Jeu) => ({ rumeurs: avecLesRumeurs(etat, vues) }));
-  const nouveauMois = echeancesFranchies(debut, s.gameTime, { mois: 1 }, debut, catalogueDu(s)).length > 0;
+  const nouveauMois = moisPasse(s);
   for (const [lieu, hommes] of comptes) {
     if (nouveauMois || !s.postesDesLieux[lieu]?.notoire) ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, notoire: { ordre: ordreDeGrandeur(hommes), jour } }));
   }

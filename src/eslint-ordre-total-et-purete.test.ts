@@ -215,21 +215,16 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     }
   });
 
-  it('CONTRAT : la ligne d’un projet est celle de son constructeur, chacun de ses affichages un dossier de `hotes/`, aucune ligne hors de lui ne le nomme, aucune de ses ouvertures n’est morte, et toute autre zone le trouve fermé (#4903 H3)', () => {
+  it('CONTRAT : la ligne d’un projet est celle de son constructeur, chacun de ses affichages un dossier de `hotes/`, aucune ligne hors de lui ne le nomme, et toute autre zone le trouve fermé (#4903 H3)', () => {
     const projets = Object.keys(COUCHES).filter(estProjet);
     const dossiers = listerEntrees(fileURLToPath(new URL('../projets/', import.meta.url)), { porte: porteDeTousLesProjets }).entrees.filter((e) => e.nature === 'directory').map((e) => `projets/${e.nom}`);
     expect(dossiers.length, 'aucun dossier de projet : le contrat ne mesure rien').toBeGreaterThan(0);
     expect(projets.map(dossierDe).sort(), 'chaque dossier de `projets/` est la ligne d’un projet').toEqual(dossiers.sort());
     for (const p of projets) {
-      const { ouvertures = {}, affichages = [], outillage } = COUCHES[p];
+      const { affichages = [], outillage } = COUCHES[p];
       expect(estLigneDeProjet(COUCHES[p]), `${p} : issue du constructeur`).toBe(true);
       expect(COUCHES[p], `${p} : la ligne de son constructeur`).toStrictEqual(ligneDeProjet(dossierDe(p), { affichages, outillage }));
       for (const a of affichages) expect(estZone(a) && dossierDe(a).startsWith('hotes/'), `${p} déclare ${a} : un affichage`).toBe(true);
-      for (const [z, ticket] of Object.entries(ouvertures)) {
-        expect(Number.isInteger(ticket) && ticket > 0, `${p} ouvre ${z} : son ticket`).toBe(true);
-        const libre = (DROITS_D_UN_PROJET.importe as readonly string[]).includes(z) && DROITS_D_UN_PROJET.portes?.[z] === undefined;
-        expect(libre, `${p} ouvre ${z}, que les droits d’un projet ouvrent déjà sans porte : ouverture morte`).toBe(false);
-      }
     }
     for (const [z, { importe, types = [], portes = {} }] of Object.entries(COUCHES)) {
       const nommees = [...(importe === '*' ? [] : importe), ...types, ...Object.keys(portes)];
@@ -287,7 +282,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['godot', 'texte', true, 'type'],
       ['texte', 'godot', true, 'type'],
       ['scenes', 'hote', true, 'type'],
-      ['roguelite', 'engine', false, COUCHES.roguelite.ouvertures?.engine === undefined ? 'type' : null],
+      ...['engine', 'data', 'schemas', 'scenes'].map((z): [string, string, boolean, 'type'] => ['roguelite', z, true, 'type']), // hors des droits d'un projet (#5007)
       ['roguelite', 'noyau', false, null], // par les portes du noyau
       ['roguelite', 'hote', false, null], // droits d'un projet
       ['roguelite', 'godot', true, 'type'],
@@ -664,10 +659,10 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas));
   });
 
-  it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit ses ouvertures, de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
+  it('AFFICHAGES ET PROJETS (#4903 H3) : un dossier de `hotes/` ou de `projets/` sans ligne est refusé ; un affichage n’importe ni un autre affichage ni un module de `projets/`, un fichier de `src/` aucun module de `projets/`, suites comprises, ni par un motif joker qui peut l’atteindre ; un projet lit de droit les affichages qu’il déclare, et ses propres jokers, pas un affichage qu’il ne déclare pas ni un joker qui peut atteindre une zone fermée, fichiers à même `src/` compris', () => {
     const declarant = ligneDeProjet('projets/zz', { affichages: ['godot'], outillage: { 'projets/zz/x.mjs': ['scripts/y.mjs'] } });
-    expect([declarant.importe, declarant.portes, Object.keys(declarant.ouvertures ?? {}), declarant.affichages, declarant.outillage]).toEqual([
-      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: [] }, [], ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
+    expect([declarant.importe, declarant.portes, declarant.affichages, declarant.outillage]).toEqual([
+      [...DROITS_D_UN_PROJET.importe, 'godot'], { ...DROITS_D_UN_PROJET.portes, godot: [] }, ['godot'], { 'projets/zz/x.mjs': ['scripts/y.mjs'] },
     ]);
     const obtenus = verdicts([
       { filePath: 'hotes/zz-inconnu/a.ts', code: 'export const a = 1;\n' },
@@ -699,7 +694,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       REGLE, REGLE, REGLE, REGLE,
       'passe',
       REGLE, INSTR, INSTR, REGLE, INSTR, REGLE,
-      COUCHES.roguelite.ouvertures?.engine === undefined ? REGLE : 'passe', REGLE, REGLE,
+      REGLE, REGLE, REGLE,
       INSTR, INSTR, INSTR, INSTR, INSTR, INSTR,
       REGLE, 'passe',
       REGLE, INSTR,

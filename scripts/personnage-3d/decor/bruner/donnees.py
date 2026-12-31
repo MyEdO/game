@@ -1,11 +1,11 @@
 """Données du Palais von Bruner d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.28-31 et ch. 08 l.54 : la salle de réception (`trone-de-la-douairiere`),
+D'après le BIU 16 l.27-31 et BIU 25 l.12 : la salle de réception (`trone-de-la-douairiere`),
 le tableau d'Andreas (`tableau-voile`) et les armes de la maison (`armoiries-aux-lions`)."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.28-31", "Livre d’Ubersreik, ch. 08 l.54")
+REFERENCES = ("BIU 16 l.27-31", "BIU 25 l.12")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

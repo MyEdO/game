@@ -121,6 +121,10 @@ export function bibliothequeDe(cat: Catalogue): Readonly<Record<string, unknown>
   return bibliotheque;
 }
 
+/** Les documents bruts de la bibliothèque de `cat`, livre de sa composition compris (`avecLeLivre`) : ceux que le Codex montre
+ *  et que son atelier juge. MyEdO/game#5218 */
+export const documentsDe = memoParIdentite((cat: Catalogue): Readonly<Record<string, unknown>> => avecLeLivre(bibliothequeDe(cat), cat.composition.livre));
+
 const origineParEntreeEffective = new WeakMap<object, object>();
 
 /** La fiche de l'entrée sous le seul cœur de `cat`, avant application d'une variante de règle optionnelle, sa modification

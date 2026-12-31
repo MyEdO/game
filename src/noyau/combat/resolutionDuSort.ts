@@ -248,7 +248,7 @@ function ouvrirLeLancement(
   const overcastDamageSteps = Math.max(0, reglages.overcastDamageSteps ?? 0);
   const lieuDe = (t: Combatant): HitLocation | undefined => reglages.localisations?.[t.id] ?? lieuDuContact(contactDe(t), t, cat);
   const evaluer = (t: Combatant, jet: ResultatDuJet): ResultatDuJet => evaluateMissile(caster, t, spell, jet, lieuDe(t), overcastDamageSteps, cat);
-  if (missile) for (const t of targets) markAttacked(caster, t); // LDB 46 ; LDB 85 l.383
+  for (const t of targets) if (missile || sortSEnPrendA(caster, t, spell, cat)) markAttacked(caster, t); // LDB 46 ; LDB 85 l.383
   const centreDirect = centreDirectDeLaZone(get, spell, caster, ancre);
   const zoneSteps = reglages.overcastZoneSteps ?? 0;
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394

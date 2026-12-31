@@ -44,12 +44,11 @@ const pions = '../pions/pions.css';
 const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css'];
 const plateau = [page, 'ecran.css', pions, 'tour.css'];
 const monde = ['paysage.css', ...enScene, 'compendiumDeScene.css', 'devantLaScene.css', 'routeDeScene.css', 'carteDuMondeDeScene.css', 'comptoirDeScene.css'];
-const partie = [...monde, 'citeDeScene.css', 'guide.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
+const partie = [...monde, 'citeDeScene.css', 'guide.css', 'guideDeVille.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
 /** L'ancien kit (`hotes/ancien`) : ses pièces, puis ce que chaque page restée à lui en ajoute, lus avant les écrans en scène qu'elle porte. */
 const ancien = (...feuilles) => feuilles.map((f) => `../ancien/${f}.css`);
 const pieces = importees(join(KIT, '../ancien/ancien.css')).map((f) => `../ancien/${f}`);
 const cadres = [...pieces, page, ...ancien('page'), 'ecran.css', ...ancien('ecran'), pions, ...ancien('pions'), 'tour.css', ...ancien('tour')];
-const comptoir = [...cadres, ...ancien('lieu', 'scene', 'paysage', 'dossier', 'heros', 'parcours', 'cote', 'colonie', 'themes/gestion')];
 const THEMES = {
   campagne: [...plateau, ...partie],
   compendium: [...plateau, ...monde],
@@ -58,14 +57,13 @@ const THEMES = {
 };
 /** Les thèmes des pages restées à l'ancien kit. */
 const THEMES_ANCIENS = {
-  gestion: [...comptoir, ...monde],
-  edition: [...comptoir, ...partie, ...ancien('barreDEdition', 'voletsDEdition', 'inspecteurDEdition'), '../pions/sceneDEdition.css', ...ancien('carteDEdition')],
+  edition: [...cadres, ...partie, ...ancien('barreDEdition', 'voletsDEdition', 'inspecteurDEdition'), '../pions/sceneDEdition.css', ...ancien('carteDEdition')],
   aventure: [...pieces, page, ...ancien('page'), pions, ...ancien('pions'), 'tour.css', ...ancien('tour', 'themes/aventure/base'), 'ecran.css', ...ancien('ecran', 'themes/aventure/ecran', 'themes/aventure/pieces',
     'fiche', 'themes/aventure/fiche', 'themes/aventure/services', 'themes/aventure/lieux'), ...enScene],
 };
 
-/** Les entrées qui prennent encore une feuille de l'ancien kit : l'éditeur, les projets restés à lui, et les recettes de leurs pages. */
-const A_L_ANCIEN_KIT = [...['hotes/ancien', ...PROJETS_A_L_ANCIEN_KIT].map((d) => `${d}/`), 'scripts/recette/editeur-campagne.ts', 'scripts/recette/gestion-domaines.ts'];
+/** Les entrées qui prennent encore une feuille de l'ancien kit : l'éditeur, les projets restés à lui, et la recette de l'éditeur. */
+const A_L_ANCIEN_KIT = [...['hotes/ancien', ...PROJETS_A_L_ANCIEN_KIT].map((d) => `${d}/`), 'scripts/recette/editeur-campagne.ts'];
 
 /** Refuse une feuille de l'ancien kit à toute autre entrée du dépôt.
  * @param {string} entree le chemin absolu de l'entrée

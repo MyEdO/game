@@ -24210,7 +24210,6 @@
     "type": "talents",
     "label": "Vue bénie",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Aveugle aux choses de ce monde, l’Augure voit par la grâce de Sigmar.",
     "source": {
@@ -24239,7 +24238,6 @@
     "type": "talents",
     "label": "Flair du prospecteur",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il gratte la suie de l’ongle, renifle, et tend le doigt vers la bonne cave.",
     "source": {
@@ -24261,7 +24259,6 @@
     "type": "talents",
     "label": "Chant de guerre",
     "max": 1,
-    "test": null,
     "specs": [],
     "desc": "Il chante faux, il chante fort, et personne n’ose fuir avant la fin du couplet.",
     "source": {

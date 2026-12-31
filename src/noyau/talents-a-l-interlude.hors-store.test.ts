@@ -3,6 +3,7 @@
  * l.460, l.576, l.736), l'ouvrage mené à la hâte (l.149), la dose en plus (l.482), le changement de Carrière (l.171,
  * l.374) et le Savoir du lieu (l.566). #7376
  */
+import { prendLesRevenus } from '../engine/effetsDActivite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -40,7 +41,7 @@ const [REMEDE, OUTIL] = ['remede-de-test', 'outil-de-test'];
 const APOTHICAIRE = { id: 'metier', spec: 'apothicaire' } as const;
 const DOSES: NonNullable<NonNullable<Talent['combat']>['dosesEnPlus']> = { metiers: [APOTHICAIRE], groupes: ['herbes-et-potions'], doses: 1 };
 const OUVRAGES: NonNullable<NonNullable<Talent['combat']>['concoction']> = { metiers: DOSES.metiers, groupes: DOSES.groupes, dureUnInterlude: true };
-const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, test: null, ...champs });
+const talent = (id: string, champs: Partial<Talent>): Talent => ({ id, type: 'talents', label: id, source, max: 1, ...champs });
 const objet = (id: string, subType: string | null) => ({
   id, type: 'trappings', label: id, desc: 'Objet de test.', categorie: 'trapping', subType: subType && { id: subType }, enc: 0, availability: 'commune', reach: null, localisation: null, pa: null, damage: null, qualities: [],
   price: { gold: 0, silver: 4, brass: 0 }, source,
@@ -89,7 +90,7 @@ function ouvert(talents: readonly (string | { id: string; spec: string })[], { c
   return banc;
 }
 const lui = (banc: Banc): Combatant => banc.getState().party.find((h) => h.id === LUI)!;
-const REVENUS = garanti(activiteDuVerbe({ progression: '5e' }, 'income', CAT), 'income', 'Activité').id;
+const REVENUS = garanti(activiteDuVerbe({ progression: '5e' }, prendLesRevenus, CAT), 'revenus', 'Activité').id;
 const ARTISANAT = garanti(collectionDuCatalogue('activities', CAT).find((d) => fabriqueDuCatalogue(d) && offertASonEdition(d, '5e', CAT)), 'artisanat', 'Activité').id;
 /** Le Test en cours, posé réussi ou raté de `sl` DR, puis validé. */
 function poser(banc: Banc, reussi: boolean, sl = 0): void {

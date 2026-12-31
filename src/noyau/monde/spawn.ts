@@ -2,6 +2,9 @@
  * Construction de Combattants depuis le bestiaire (réf.) ou un statblock
  * personnalisé d'une scène. Sert au combat tactique.
  */
+import { casesOuvertesA } from './combatGeometry';
+import { zonesEnJeu } from './zones';
+import { tileKey } from './path';
 import { reachTiles } from '../../engine/engagement';
 import { distanceEntre } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
@@ -43,29 +46,24 @@ import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormat
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { postesDeLaCoque, profilDeLaPiece, vehicleCombatant } from '../../engine/vehicle';
 import {
-  idsDesTraitsGagnes,
-  type LivingRef,
-  type Possession,
-  type PossessionVivante,
-  estNeeEnPersonnage,
-  objetsSurElle,
-  possessionLabel,
-  tientSonSac,
+  idsDesTraitsGagnes, estNeeEnPersonnage, objetsSurElle, possessionLabel, tientSonSac,
+  type LivingRef, type Possession, type PossessionVivante,
 } from '../../engine/possession';
 import { nomDuCorps } from '../../engine/nom';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { fichePossedee, hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { type Scene, layerTiles, tileAt } from './scene';
+import { type Scene, type SceneDeLaPartie, layerTiles, tileAt } from './scene';
 import { competencesDesignees, skillsFromBook, specialisees, talentsDesignes } from './designationsDuProfil';
 import { porteParLaScene } from './footprint';
+import { shipOfCrew } from './shipPostes';
 import { positionPosee, serreEn } from './poseDuCorps';
 import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
-import { sansCaracteristique, type PorteurDeProfil } from '../../engine/caracteristiqueInexistante';
+import { sansLesInexistantes } from '../../engine/caracteristiqueInexistante';
 import { profilDuPorteur, randomizeChars, type PorteurDeFiche, CustomStatblock } from '../../engine/statblock';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { apparencesObjetsDe, choisirApparenceDObjet, deciderApparencesDesArmes } from '../../engine/items/apparence';
@@ -88,11 +86,12 @@ import { resoudreLesDotations } from '../../engine/items/dotations';
 import { attacherLaMutation, rapprocherDesMutations } from '../../engine/items/usure';
 import { customTrapping } from '../../engine/items/don';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
-import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
+import { argentDuPnj, dotationsDeLaFiche, porterAuParcours } from '../../engine/pnjDeCarriere';
 import {
   doterLePorteur,
   reunirLesBourses,
 } from '../../engine/bourse';
+import { estEauProfonde } from '../../engine/nage';
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
@@ -146,13 +145,16 @@ import {
   faimDesGabarits,
 } from '../../engine/gabaritsDeCreature';
 
+/** Ce que lit de la bataille la pose d'un corps : ses zones, et leurs poseurs. */
+type BatailleDeLaPose = Pick<BattleState, 'combatants'> & Partial<Pick<BattleState, 'zones'>>;
+
 /**
  * Pose la position d'un combattant (`positionPosee`) et re-dérive ses drapeaux positionnels — SOURCE UNIQUE de la
  * cohérence position↔scène. À appeler au SPAWN et à CHAQUE déplacement (combat, poussée/traction, course, téléport,
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: Combatant, scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'> | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), battle?: BatailleDeLaPose | null): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
@@ -171,6 +173,12 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
   const req = c.traits || c.activeEffects?.length ? requiredTerrains(c, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
+  // Drapeau POSITIONNEL « dans l'eau profonde », sauf où le porte un sol (`casesOuvertesA`) ou la coque sans ponts de scène dont il est
+  // l'équipage. LDB 09 l.372 ; CRB 032 l.47
+  const coque = scene && shipOfCrew(battle?.combatants ?? [], c.id), aBord = !!coque && !estPoseParSesPonts(scene, coque.id, cat);
+  if (scene && !porte && !aBord && estEauProfonde(c, terrainSousLeCorps(scene, pose, cat), cat)
+    && !casesOuvertesA(c, scene, zonesEnJeu({ battle, scene }), battle?.combatants ?? [], cat).includes(tileKey(pose.x, pose.y, z))) c.dansLEau = true;
+  else if (c.dansLEau) delete c.dansLEau;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
@@ -179,8 +187,8 @@ export function placeCombatant(c: Combatant, scene: Scene | null | undefined, p:
 
 /** Pose `c` sur `p` (`placeCombatant`) et les corps qu'il emmène avec lui (`corpsEntraines`) ; rend la pose de
  *  `c`. LDB 14 l.177 ; VDM 27 l.65 */
-export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
+export function placerLeCouple(battle: BatailleDeLaPose | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat, battle))[0];
 }
 
 /** Terrain sous un corps posé en `p` : celui de sa case, le seul de la ville au déplacement libre. PAS de scène = pas de tuile, donc le terrain que le
@@ -410,7 +418,7 @@ function posesGagnees(poses: readonly TraitPose[], extras: SpawnExtras | undefin
 }
 
 /** Le porteur d'un profil IMPRIMÉ (« – » → 0, #2304) : ses Indices formulés se lisent sur ce profil. Rendu
- *  d'exploration d'une entité, invocation. Middenheim 39 l.18 */
+ *  d'exploration d'une entité, invocation. MCLB 39 l.18 */
 export const porteurDuProfil = (id: string, char: Partial<Record<string, number | null>>, cat: Catalogue = catalogueDuProcessus()): PorteurDeTraits => {
   const profil = charsFrom(char, 0);
   return { id, indice: indiceSurLeProfil((k) => profil[k], cat) };
@@ -420,15 +428,6 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
  *  `imprimes`, ou celles de sa naissance en Personnage (`charsRolled`). LDB 77 l.107 ; CRB 102 l.19 */
 const profilDeLIndividu = (chars: Characteristics, imprimes: Partial<Record<CharKey, number>>, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, des: SourceDeDes, cat: Catalogue): Characteristics =>
   charsRolled ? { ...charsRolled } : aleatoire ? ote(randomizeChars(ajoute(chars, imprimes), id, des, cat), imprimes) : chars;
-
-/** `profil` à 0 sur chaque Caractéristique que l'individu n'a pas : celles que le tirage de sa naissance en Personnage laisse
- *  à 0 (`charsRolled`), sinon celles que son profil d'origine `origine` n'a pas (`sansCaracteristique`) et que ni
- *  gabarit ni variante ne lui donnent (`fixees`). LDB 77 l.107 ; EERC 027 l.17 ; ZI 13 l.17-19 ; ADE3 68 l.14-31 ; MyEdO/game#5912 */
-const sansLesInexistantes = <P extends Partial<Record<CharKey, number>>>(profil: P, origine: PorteurDeProfil, { fixees, charsRolled }: { fixees?: Partial<Record<CharKey, number>>; charsRolled?: Characteristics }, cat: Catalogue): P => {
-  const out = { ...profil };
-  for (const k of CHAR_KEYS) if (out[k] && (charsRolled ? !charsRolled[k] : fixees?.[k] === undefined && sansCaracteristique(origine, k, cat))) out[k] = 0;
-  return out;
-};
 
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
@@ -612,7 +611,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const talents = talentsFromBook(talentsPortes, cat);
   const poses = posesALaForceAugmentee(posees, chars.force, forceAjoutee, cat);
   const charsEff = existantes(withTraitChars(chars, [...optPoses, ...gagnes], cat));
-  // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 39 l.18). Variante « swap »
+  // Traits de l'individu, leurs Indices formulés lus sur ce profil (MCLB 39 l.18). Variante « swap »
   // (ZI) : RETIRE les Traits qu'elle nomme (Bestial/Dressé/Territorial) — en échange d'un bonus (appliqué
   // plus haut). Traits FACULTATIFS (LDB 76 l.45) fusionnés AVANT toutes les dérivations (armes, armure,
   // psy, nuée…), puis les Traits retirés par les variantes sont ôtés.
@@ -729,7 +728,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   // (`blessuresPosees`) ; sinon, ou si le profil a changé, la formule par Taille (LDB 85).
   const livre = auteur.blessuresImposees ?? (!auteur.profilChange && typeof sb.char.B === 'number' ? sb.char.B : undefined);
   const charsEff = existantes(withTraitChars(ajoute(chars, apportsImprimes), designes, cat));
-  const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // Middenheim 39 l.18
+  const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // MCLB 39 l.18
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
   const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
   const swarm = isSwarm(traits, cat);
@@ -789,7 +788,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
   if (porteur.vehicule !== undefined) {
     // MDG 59-70 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
     // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `camp: 'ennemis'`, que
-    // `camp: 'groupe'` du membre change en `'heros'` (`combat/ouverture.ts`).
+    // remplace le `camp: 'groupe'` du membre (`combat/ouverture.ts`).
     const coque = fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
@@ -822,9 +821,10 @@ function equiperDeLInventaire(
   const contexte = contexteDeNaissanceDObjet(c, cat);
   const objetsDeLaFiche = trappings ?? [];
   const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
-  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   let n = 0;
   const flux = des(`dotations-de-fiche:${c.id}`);
+  const dues = dotationsDeLaFiche(objetsDeLaFiche, c, flux, cat);
+  const refs = dues.prises.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r) || (!sansBourse && estDotationDArgent(r)));
   const fiche = doterLePorteur(resoudreLesDotations(refs, (de, ref) => totalDuDe(de, flux(de, nomAuDeDeLaDotation(ref, cat)))), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   const choisies = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat);
   for (const o of fiche.items) {
@@ -832,6 +832,8 @@ function equiperDeLInventaire(
     const apparence = choisies[o.trappingId ?? '']?.id;
     if (apparence !== undefined) choisirApparenceDObjet(o, apparence, resolveTrapping, cat);
   }
+  const objets = dues.ecartees.filter(estDotationDObjet).map((ref) => ({ ref }));
+  const ecartees = doterLePorteur({ objets, sommes: [], mentions: [] }, () => `${c.id}-ecartee-${n++}`, contexte, resolveTrapping, cat).items;
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, choisies, resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
@@ -868,7 +870,7 @@ function equiperDeLInventaire(
   c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
   reunirLesBourses(c);
   const deLaFiche = new Set(duProfil.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: [...fiche.items.filter(retire), ...ecartees] }, cat);
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);

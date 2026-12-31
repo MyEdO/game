@@ -59,7 +59,6 @@ function dessinerLEcran(g: Gestion, v: Exclude<Vue, { type: 'compendium' }>, c: 
     case 'table': return c.poser(monterLeGabarit('tableDeScene', v, dessins), undefined, seul);
     case 'faction': return c.poser(monterLeGabarit('factionDeScene', v, dessins), undefined, seul);
     case 'recitDeScene': return c.poser(monterLeGabarit('recitDeScene', { recit: v.recit, refus: v.refus }, dessins));
-    case 'propre': return v.dessiner(c);
     case 'panneau': return dessinerLePanneau(g, v, c);
   }
 }

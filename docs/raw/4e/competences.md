@@ -1044,6 +1044,12 @@ vêtements/armure/équipement.
 **En combat aquatique :** remplace Athlétisme pour déterminer le Mouvement. Vitesse = moitié de la
 Caractéristique de Mouvement.
 
+**Lectures maison révisables** (#6977) : sans la Compétence, l'eau profonde ne se traverse pas et qui s'y trouve suffoque aussitôt
+([traumatisme.md](traumatisme.md#14-noyade-et-suffocation), `LDB 18 l.344`). L'Esquive y reste l'Esquive, et le livre ne règle aucun
+sauvetage. En voyage, le groupe entre dans l'eau quand chacun de ses membres valides sait nager.
+
+Donnée : `src/data/regles.json › nage`.
+
 **Sources RAW :** LDB 09 l.371-375
 
 ---
@@ -1791,7 +1797,7 @@ Certaines herbes et concoctions déclenchent des visions, y compris pour un pers
 
 ### La liqueur de rêve
 
-Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (VDM 19 l.55). Règles d'usage avec Augure :
+Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (VDM 19 l.95). Règles d'usage avec Augure :
 
 > « Le buveur doit d'abord faire un Test de **Résistance à l'alcool Intermédiaire (+0).** S'il le réussit, il n'y a pas d'effet, mais s'il échoue, il pourra avoir des visions. »
 > — VDM 19 l.100

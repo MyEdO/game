@@ -75,7 +75,7 @@ function catalogue(coeur: Coeur) {
     }],
     'activities.json': [
       {
-        type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, resolver: 'forage', fourrage: 'chasse',
+        type: 'activities', id: CHASSE_DE_VOYAGE, label: 'Chasse de voyage', contexts: ['voyage'], source, failExtenue: true, fourrage: 'chasse',
         when: { kind: 'hasItem', objet: { id: ARC } }, refus: { texte: REFUS }, test: survie('intermediaire'), variants: [{ when: { coeur: '5e' }, test: survie('accessible') }],
       },
       {

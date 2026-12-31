@@ -71,7 +71,7 @@ export interface SeaVoyageState {
    *  référent M de conception du Test de survitesse (#524, `buildOverspeedStep`) et de la Période de travail
    *  (MDG 61 l.26, l.72). Absent = Progression du jour à résoudre. */
   modeToday?: string;
-  /** Dérive mineure déjà vue (Repères : « sans effet la première fois », MDG 64 l.15). */
+  /** Dérive mineure déjà vue (Repères : « sans effet la première fois », MDG 64 l.14). */
   minorDrift?: boolean;
   /** La zone de mer devant le navire, ses bornes en milles du trajet, et ce que le jour y a déjà joué : ses heures
    *  d'attente, les milles de sa Progression, l'issue de ses Tests préalables par modificateur. SWC 02 l.35-67 */

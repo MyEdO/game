@@ -38,7 +38,7 @@ import {
 export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']), maximum: z.literal(true).optional() }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’allonge pas la portée' } }, { label: 'Distance' }),
   valeurSpecialeDeSortSchema,
 ]);
 
@@ -60,6 +60,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
      *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     metres: formuleSansTirageSchema,
+    maximum: z.literal(true).optional(),
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
     largeurM: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
@@ -91,6 +92,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: { label: 'Type' },
     span: { label: 'Envergure' },
     metres: { label: 'Mètres' },
+    maximum: { label: 'Maximum', hint: 'La Surincantation n’agrandit pas la zone' },
     largeurM: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },

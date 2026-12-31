@@ -15,7 +15,7 @@
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
 import { Combatant, HitLocation, locationLabel, type BodyShape, type EffectSource, type LigneDeSource } from './types';
-import { bonus, effectiveChar, modEntreBornes } from './characteristics';
+import { bonusDe, modEntreBornes } from './characteristics';
 import { talentFormule } from './combatFeatures/talents';
 import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -175,7 +175,7 @@ export function issuesDExposition(level: ExposureLevel, cat: Catalogue, surEchec
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
  *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentFormule(c, 'corruptionThreshold', cat);
+  return bonusDe(c, 'force-mentale', undefined, cat) + bonusDe(c, 'endurance', undefined, cat) + talentFormule(c, 'corruptionThreshold', cat);
 }
 
 /** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */
@@ -190,7 +190,7 @@ export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   const traits = c.traits ?? [];
   if (traits.some((t) => t.id === 'mort-vivant' || t.id === 'demoniaque')) return true;
   if (mutationsComptees(c).length > 0) return true;
-  return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat));
+  return (c.corruption ?? 0) > bonusDe(c, 'force-mentale', undefined, cat) + bonusDe(c, 'endurance', undefined, cat);
 }
 
 // ---------------------------------------------------------------------------
@@ -233,8 +233,8 @@ export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProc
   return {
     phys: mutations.filter((m) => m.kind === 'physique').length,
     ment: mutations.filter((m) => m.kind === 'mentale').length,
-    limitePhys: bonus(effectiveChar(c, 'endurance', cat)),
-    limiteMent: bonus(effectiveChar(c, 'force-mentale', cat)),
+    limitePhys: bonusDe(c, 'endurance', undefined, cat),
+    limiteMent: bonusDe(c, 'force-mentale', undefined, cat),
   };
 }
 

@@ -1,12 +1,12 @@
 """Données des demeures de la Colline d'Ubersreik (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe
 convexe des primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 05 l.10-24 : les biens du duc mis aux enchères et son argenterie (`caisse-de-la-vente`,
+D'après le BIU 16 l.13-24 : les biens du duc mis aux enchères et son argenterie (`caisse-de-la-vente`,
 `tableaux-emballes`, `dressoir-a-l-argenterie`), les armes des Brauninger (`casques-et-cuirasses`). Les bustes et les lions
 (`buste-sur-gaine`, `lion-couche`) suivent l'étude des deux demeures."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 05 l.10",)
+REFERENCES = ("BIU 16 l.13",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

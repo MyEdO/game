@@ -1,3 +1,4 @@
+import { joue } from '../engine/effetsDActivite';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { type CielDeMer, cielPose } from '../engine/ciel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -58,6 +59,8 @@ import type { TravelRecapDay } from '../noyau/travelFlow';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
 import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/regles/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
+import { registerScene } from '../noyau/monde/registreDesScenes';
+import type { MapPlace } from '../noyau/worldMap';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
@@ -259,7 +262,7 @@ describe('la puce du Soutien nomme ceux qui aident (LDB 12 l.187-200 ; DSLF 126 
     const CHASSE = 'chasse-de-fixture';
     const banc = ouvrirLeBanc({ catalogue: catalogueAvec({
       ...LIVRE_DE_LA_BETE, 'traits.json': TRAITS_DE_DRESSAGE,
-      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], resolver: 'forage', fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
+      'activities.json': [{ id: CHASSE, type: 'activities', label: 'Chasse de fixture', icon: 'action/tirer', contexts: ['voyage'], fourrage: 'chasse', test: { skill: { id: 'survie-en-exterieur' }, difficulty: 'intermediaire' }, source: { book: 'livre-de-base', page: 1 } }],
     } as never), etat: { party: [combattantDeTest({ id: 'h1', label: 'Hilda', camp: 'groupe' })] } });
     banc.actions.ajouterLaPossession(beteDressee('h1', 'Rex'));
     runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'survie-en-exterieur' }, drRequis: 0 }, EMPTY_FLOW, EMPTY_FLOW), undefined,
@@ -583,17 +586,18 @@ it('un établissement à Échelon et à scène, sans offre, montre l’accueil d
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {
-  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net) => {
+  const corpsDuRecit = (travelRecap: Jeu['travelRecap'], structure?: 'palissade-de-pieux' | 'mur-en-pierre', net = ouvrirLeBanc().getState().net, destination: Pick<MapPlace, 'enceinte' | 'assaut'> = {}) => {
     const banc = ouvrirLeBanc();
     const scene = emptyScene('bourg', 2, 2);
     if (structure) scene.walls = [{ x: 0, y: 0, side: 'E', structure }];
+    if (destination.assaut) registerScene({ ...emptyScene(destination.assaut.id, 2, 2), walls: [{ x: 0, y: 0, side: 'E', structure: 'palissade-de-pieux' }] });
     banc.setState({
       scene, mode: 'exploration', battle: null, travelRecap, net,
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
           { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
-          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
+          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' }, ...destination },
         ],
         routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'], ...(travelRecap?.mode === 'mer' ? { voie: { id: 'maritime' as const } } : {}) }],
       },
@@ -699,6 +703,12 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],
     ]]);
+  });
+
+  it('l’arrivée dit l’enceinte que l’auteur donne au lieu, ou celle que montre la scène de son assaut, quand la scène où l’on entre n’en a pas (#4277)', () => {
+    const enceinteDe = (destination: Pick<MapPlace, 'enceinte' | 'assaut'>) => corpsDuRecit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [jour], dureeMin: 160 }, undefined, undefined, destination)
+      .find((e) => e.id.startsWith('arrivee/') && e.type === 'entite')?.id;
+    expect([enceinteDe({ enceinte: 'rempart' }), enceinteDe({ assaut: { id: 'plateau' } }), enceinteDe({})]).toEqual(['arrivee/rempart', 'arrivee/palissade', 'arrivee/aucune']);
   });
 
   it.each([[undefined, 'aucune'], ['palissade-de-pieux', 'palissade'], ['mur-en-pierre', 'rempart']] as const)(
@@ -889,8 +899,8 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
     banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
     const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
-    for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
-      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+    for (const [choix, genre] of [['order', 'passerCommande'], ['faveur', 'acquitterLaFaveur']] as const) {
+      const activite = ACTIVITIES.find((a) => joue(genre)(a) && offertASonEdition(a, edition))!;
       const offre = elements.find((e): e is Choix => e.id === choix)!;
       const fiche = expect.objectContaining({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
       expect(offre.valeurs.length, choix).toBeGreaterThan(0);

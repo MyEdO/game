@@ -48,11 +48,11 @@ describe('#2968 L03 — Carrière, Classe et espèce désignées par `ref(type)`
     expect(parserSousCatalogue(schema, avec(doc, cle, connue), catalogueDuProcessus()).success).toBe(false);
   });
 
-  describe('activities.json › classGate.classes : liste de Classes (`refs`)', () => {
-    const porteuse = activitiesJson.findIndex((a) => 'classGate' in a);
+  describe('activities.json › classeDeCarriere.classes : liste de Classes (`refs`)', () => {
+    const porteuse = activitiesJson.findIndex((a) => 'flow' in a && 'when' in a && 'refus' in a);
     const avecClasses = (classes: unknown): Entree[] => {
       const copie: Entree[] = versDisque(activitiesJson);
-      copie[porteuse] = { ...copie[porteuse], classGate: { classes, outsidePenalty: 1 } };
+      copie[porteuse] = { ...copie[porteuse], when: { kind: 'classeDeCarriere', classes } };
       return copie;
     };
 

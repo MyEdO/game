@@ -12,16 +12,14 @@ export const PLAN: Rect = [264, 84, 692, 576];
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
 const ETIREMENT_EN_LARGEUR = 240;
 
-/** Comment un cadre prend la place que la vue gagne : en largeur et en hauteur, ou en hauteur seule. */
-export type Etirement = true | 'hauteur';
-
 /** L'échelle de la vue de référence sur l'écran, à la `hauteur` de vue (1 sous 900 px de large, où les cadres s'empilent). */
 export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth < 900 ? 1 : Math.min(window.innerWidth / 1280, window.innerHeight / 720, window.innerHeight / hauteur));
 
-/** Le rectangle ancré au bord de la vue `largeur` × `hauteur` le plus proche de son centre ; hors d'un `lieu`, il reste groupé au centre. */
-export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire?: Etirement): Rect {
+/** Le rectangle ancré au bord de la vue `largeur` × `hauteur` le plus proche de son centre ; hors d'un `lieu`, il reste groupé au centre ;
+ *  `etire`, il prend la place que la vue gagne. */
+export function ancrerLeCadre([x, y, l, h]: Rect, largeur: number, hauteur: number, lieu: boolean, etire = false): Rect {
   const cx = x + l / 2;
-  const gain = etire === true ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
+  const gain = etire ? Math.min(largeur - 1280, ETIREMENT_EN_LARGEUR) : 0;
   return [
     !lieu || cx === 640 ? x + (largeur - 1280 - gain) / 2 : cx > 640 ? x + largeur - 1280 : x,
     !etire && y + h / 2 > 360 ? y + hauteur - 720 : y,

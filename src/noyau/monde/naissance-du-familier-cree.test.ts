@@ -111,7 +111,7 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
     expect([...interdits!.skills.filter((r) => skills.some((a) => vise(r, a))), ...interdits!.talents.filter((r) => talents.some((a) => vise(r, a)))]).toEqual([]);
   });
 
-  it('est Petit, à (2 × BE) + BFM Blessures (VDM 83 l.56)', () => {
+  it('est Petit, à (2 × BE) + BFM Blessures (VDM 83 l.54)', () => {
     const c = projeterLaBete(naitre(id), undefined, cat);
     expect(c.size).toBe('petite');
     expect(c.wounds.max).toBeGreaterThan(0);

@@ -5,9 +5,8 @@
 // Une zone est un dossier : `dossier`, `src/<zone>` par défaut ; `racine` désigne les fichiers posés à même `src/`
 // (tests transverses). Hors de `src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un
 // projet (#4903 H3), chacun sa zone. La ligne d'un projet se construit (`ligneDeProjet`) : les droits d'un projet
-// (`DROITS_D_UN_PROJET`), les affichages et l'outillage qu'il déclare, et les ouvertures de son dossier dans le
-// registre privé, chacune nommée par son ticket (#5198). Un projet est fermé à toute autre zone,
-// `importe: '*'` compris (`fermeParLeProjet`). Par zone :
+// (`DROITS_D_UN_PROJET`), les affichages et l'outillage qu'il déclare, rien de plus (#5007). Un projet est fermé à
+// toute autre zone, `importe: '*'` compris (`fermeParLeProjet`). Par zone :
 //  - `importe` : les zones qu'elle importe librement (`'*'` : toutes) ;
 //  - `types` : les zones qu'elle ne lit que par un arc effacé à la compilation (`import type`…) ;
 //  - `portes` : pour une zone importée, les SEULS modules qu'elle en lit (ses surfaces), en valeur comme en type ;
@@ -52,24 +51,19 @@ export const DROITS_D_UN_PROJET = dictionnaireFige({
   portes: dictionnaireFige(DROITS_DES_HOTES.portes),
 });
 
-const AUCUNE_OUVERTURE = dictionnaireFige({});
-const OUVERTURES_DES_PROJETS = dictionnaireFige({
-  'projets/jeu-de-role': dictionnaireFige({ data: 5007, schemas: 5007, scenes: 5007 }),
-});
 const LIGNES_DE_PROJET = new WeakSet();
 
 /** Un projet déclare ses données et ses gestes à une famille de pages. Aucun rendu interne de l'hôte
  *  n'est importable, même via un autre chemin, une réexportation ou un import dynamique. MyEdO/game#5236 */
 const PORTES_D_AFFICHAGE = dictionnaireFige({
   pions: Object.freeze(['pageDeCampagne', 'choixDeCampagne', 'pageDAtelier', 'pageDAtelierDeVille'].map((nom) => `hotes/pions/${nom}.ts`)),
-  ancien: Object.freeze(['colonie', 'pageDAventure', 'compositionDAventure'].map((nom) => `hotes/ancien/${nom}.ts`)),
+  ancien: Object.freeze(['pageDAventure', 'compositionDAventure'].map((nom) => `hotes/ancien/${nom}.ts`)),
 });
 
 /** Les projets restés à l'ancien kit d'écrans (`hotes/ancien`) : aucun autre ne l'affiche. MyEdO/game#7875 */
-export const PROJETS_A_L_ANCIEN_KIT = Object.freeze(['projets/lustrie', 'projets/roguelite']);
+export const PROJETS_A_L_ANCIEN_KIT = Object.freeze(['projets/roguelite']);
 
-/** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet, ses affichages et ses ouvertures
- *  historiques. Seule une ouverture retire la porte de la zone. */
+/** La ligne du projet de dossier `dossier` (#4903 H3) : les droits d'un projet et ses affichages. */
 export function ligneDeProjet(dossier, declarations = {}) {
   if (typeof dossier !== 'string' || arguments.length > 2 || declarations === null
     || Object.getPrototypeOf(declarations) !== Object.prototype
@@ -81,19 +75,16 @@ export function ligneDeProjet(dossier, declarations = {}) {
   if (affichagesDeclares.includes('ancien') && !PROJETS_A_L_ANCIEN_KIT.includes(dossier)) {
     throw new TypeError(`ligneDeProjet(${dossier}) : l’ancien kit (hotes/ancien) ne s’affiche plus dans un autre projet, ses écrans se composent des pièces de hotes/kit/piecesDeScene.ts (docs/ecrans.md)`);
   }
-  const ouvertures = OUVERTURES_DES_PROJETS[dossier] ?? AUCUNE_OUVERTURE;
-  const ouvertes = Object.keys(ouvertures);
   const ligne = dictionnaireFige({
     ...DROITS_D_UN_PROJET,
     dossier,
-    importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares, ...ouvertes])]),
+    importe: Object.freeze([...new Set([...DROITS_D_UN_PROJET.importe, ...affichagesDeclares])]),
     portes: dictionnaireFige(Object.fromEntries([
-      ...Object.entries(DROITS_D_UN_PROJET.portes ?? {}).filter(([z]) => !ouvertes.includes(z)),
+      ...Object.entries(DROITS_D_UN_PROJET.portes),
       ...affichagesDeclares.map((z) => [z, PORTES_D_AFFICHAGE[z] ?? Object.freeze([])]),
     ])),
     ...(outillage && { outillage: Object.freeze({ ...outillage }) }),
     affichages: affichagesDeclares,
-    ouvertures,
   });
   LIGNES_DE_PROJET.add(ligne);
   return ligne;
@@ -192,13 +183,8 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/ubersreik/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   lustrie: ligneDeProjet('projets/lustrie', {
-    affichages: ['pions', 'ancien'],
-    outillage: {
-      'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'],
-      'projets/lustrie/enNode.mjs': ['scripts/entree-d-hote.mjs'],
-      'projets/lustrie/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
-      'projets/lustrie/catalogue.ts': ['scripts/docs/lib/tableauMarkdown.mjs'],
-    },
+    affichages: ['pions'],
+    outillage: { 'projets/lustrie/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
   }),
   'atelier-des-villes': ligneDeProjet('projets/atelier-des-villes', {
     affichages: ['pions'],

@@ -15,10 +15,11 @@ import { t } from '../i18n';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refusDeRompreUneFaveur, refuseSi } from './verrousDeFiche';
 import { activiteDeLEdition } from './verdictsDInterlude/accueil';
-import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
+import { brouillonDe, refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
-import { depenserDesActivites } from './opsDIntermede';
+import { conclureLaPratique } from './interlude/pratique';
+import { noterALInterlude } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { lieuDuGroupe, nomDuLieu } from './worldMap';
@@ -46,18 +47,21 @@ function changerLaFaveur(get: Get, set: Set, favorId: string, patch: Partial<Pic
   set({ favors: (get().favors ?? []).map((f) => (f.id === favorId ? { ...f, ...patch } : f)) });
 }
 
-/** « Acquitter une Faveur » (l.147/149 ; CRB 048 l.202-204) : consomme UNE Activité d'interlude du héros (celle de son
- *  édition, `activiteDeLEdition`), avance `progress` — Faveur retirée dès le seuil du Niveau atteint. Verdict `refusDAcquitterUneFaveur`. l.151 */
+/** Le héros `heroId` consacre une Activité de son édition à acquitter la Faveur `favorId` (Effet `acquitterLaFaveur`). Verdict
+ *  `refusDAcquitterUneFaveur`. LDB 23 l.147-151 ; CRB 048 l.202-204 */
 export function settleFavorActivity(get: Get, set: Set, heroId: string, favorId: string): void {
   if (refuseSi(get, set, (s) => refusDAcquitterUneFaveur(s, heroId, favorId))) return;
-  const itl = get().interlude;
-  const st = itl?.perHero[heroId];
-  const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
-  const favor = (get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId);
-  const required = favor && favorRequiredActivities(favor.niveau);
-  if (!itl || !st || !h || !favor || required == null) return;
+  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
+  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activiteDeLEdition(h, 'acquitterLaFaveur', get().catalogue).id), faveur: favorId });
+}
+
+/** Avance d'une Activité la Faveur `favorId` de `heroId`, acquittée dès le seuil de son niveau. LDB 23 l.147-151 ; CRB 048 l.202-204 */
+export function avancerLaFaveur(get: Get, set: Set, heroId: string, favorId: string): void {
+  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
+  const favor = garanti((get().favors ?? []).find((f) => f.id === favorId && f.heroId === heroId), favorId, 'Faveur à acquitter');
+  const required = garanti(favorRequiredActivities(favor.niveau) ?? undefined, favor.niveau, 'Activités qui acquittent la Faveur');
   const progress = favor.progress + 1;
-  depenserDesActivites(get, set, heroId, activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue), { favorProgress: [...(st.favorProgress ?? []), favorId] });
+  noterALInterlude(get, set, heroId, ({ favorProgress = [] }) => ({ favorProgress: [...favorProgress, favorId] }));
   if (progress >= required) return void get().ecrireAuJournal(acquitterLaFaveur(get, set, favor));
   changerLaFaveur(get, set, favorId, { progress });
   get().ecrireAuJournal({ sorte: 'faveur', issue: 'avancee', nom: nomDe(h), niveau: favor.niveau, owedTo: dataLabel(favor.owedTo), progress, required });
@@ -106,7 +110,7 @@ export function resetInterruptedFavorProgress(get: Get, set: Set): void {
     if (st?.favorProgress?.includes(f.id)) return f;
     if ((st?.granted ?? 0) <= 0) return f;
     const h = get().party.find((x) => x.id === f.heroId);
-    if (h && st?.activitesPermises && !st.activitesPermises.some((id) => id === activiteDeLEdition(h, 'rachatDeFaveur', get().catalogue).id)) return f;
+    if (h && st?.activitesPermises && !st.activitesPermises.some((id) => id === activiteDeLEdition(h, 'acquitterLaFaveur', get().catalogue).id)) return f;
     changed = true;
     return { ...f, progress: 0 };
   });

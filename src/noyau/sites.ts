@@ -17,9 +17,12 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { activityById, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
+import { croissanceDuLieu } from '../engine/croissances';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
+import { evalCondition } from '../engine/flowCore';
+import { valeurSansActeur } from '../engine/formule';
 import { isOutOfAction } from '../engine/conditions';
 import { avisDesForces, forceAuCombat, forceDuGroupe, type AvisDeCombat } from './prevision';
 import { refusHorsDEtatDAgir } from './refusDuTour';
@@ -71,9 +74,8 @@ import { flowFromEffects } from './monde/flow';
 import { sceneDuLieu } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { designeLeLieu, lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
-import { conditionCtxDe, partagerLeGain } from './bourseFlow';
-import { evalCondition } from '../engine/flowCore';
+import { designeLeLieu, lieuDuGroupe, regionsDe, routesDuLieu, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
+import { conditionCtxDe, partagerLeGain, trajetEnLecture } from './bourseFlow';
 import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import type { Get, Set } from './flowTypes';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -184,13 +186,22 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
   return derniere ? s.reglageDuTour?.fouille?.vainqueur ?? 0 : 0;
 }
 
-/** Ce que les membres debout de la compagnie `compagnie` ajoutent au dé de la table de sites qu'elle ouvre (op passive
- *  `decalageDeSite`), une même source comptée une fois quel que soit le nombre de ses porteurs. Salzenmund 65 l.44 */
-function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): number {
+/** Ce que la compagnie `compagnie` ajoute au dé de la table de sites `table` qu'elle ouvre au lieu `lieu` : ses membres debout
+ *  (op passive `decalageDeSite`, une même source comptée une fois quel que soit le nombre de ses porteurs), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
+ *  des routes qui y mènent, régions du lieu comprises (`hasItem.duTrajet`), une fois. PUR. Salzenmund 65 l.44 ; Lustria 84 l.11 ; MyEdO/game#6500 */
+function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, table: EntreeDuDataset<'tablesDeSites'>, lieu: MapPlace | undefined): number {
+  const cat = s.catalogue;
   const parSource = new Map<string, number>();
-  for (const { op, src } of membresDebout(s, compagnie).flatMap((h) => passifsAvecLesTraits(h, s.catalogue)))
+  for (const { op, src } of membresDebout(s, compagnie).flatMap((h) => passifsAvecLesTraits(h, cat)))
     if (op.op === 'decalageDeSite') parSource.set(`${src?.category}/${src?.id}`, op.mod);
-  return [...parSource.values()].reduce((n, mod) => n + mod, 0);
+  const desMembres = [...parSource.values()].reduce((n, mod) => n + mod, 0);
+  if (!table.modificateurs) return desMembres;
+  const ctx = conditionCtxDe(s, compagnie), monde = garanti(ctx.monde, compagnie, 'monde de la compagnie au site');
+  const parRoute = lieu && s.worldMap ? routesDuLieu(s.worldMap, lieu.id).map((r) => {
+    const trajet = trajetEnLecture(s.worldMap, r.id);
+    return { ...ctx, monde: { ...monde, trajet: { ...trajet, regions: [...trajet.regions, ...regionsDe(s.worldMap, { lieu: lieu.id })] } } };
+  }) : [];
+  return table.modificateurs.filter(({ when }) => [ctx, ...parRoute].some((c) => evalCondition(when, c, cat))).reduce((n, { mod }) => n + valeurSansActeur(mod, cat), desMembres);
 }
 
 /** La visite d'une autre compagnie attend-elle d'être jouée au lieu du groupe (`TourDeCampagne.rencontres`) : elle part du site tel
@@ -306,7 +317,8 @@ export function activitesDuSite(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuD
  *  Lustria 85 l.27-51 */
 function enScene(s: EtatDeFouille, grief: GriefDeLObjet): boolean {
   const poursuite = activityById(grief.poursuite, catalogueDu(s))?.poursuite;
-  if (poursuite?.croissance) return lieuDuGroupe(s)?.croissance?.id === poursuite.croissance.id;
+  const ici = poursuite?.croissance && lieuDuGroupe(s);
+  if (poursuite?.croissance) return ici !== undefined && croissanceDuLieu(ici, catalogueDu(s))?.id === poursuite.croissance.id;
   if (!s.site) return false;
   return poursuite?.expedition ? grief.parti === true : s.site.lieu === grief.site;
 }
@@ -548,29 +560,30 @@ function fouiller(get: Get, set: Set, hero: Combatant, fouille: string): void {
 /** La table de sites `table` ouverte au dé du monde, à l'étape `id` : sa rangée tirée, au modificateur `modificateur`
  *  et à celui de la compagnie qui l'ouvre (`decalageDuDeDeSite`), s'applique sous `meta` (`TABLES.appliers`). Lustria 84 l.11 */
 function ouvrirLaDecouverte(get: Get, set: Set, id: string, table: string | undefined, meta: CascadeStepMeta & { compagnie?: IdDeCompagnie }, modificateur = 0): void {
-  const { label } = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
-  const mod = modificateur + decalageDuDeDeSite(get(), meta.compagnie ?? get().compagnieDuGroupe);
+  const tiree = garanti(entreeDe('tablesDeSites', table, get().catalogue), id, 'table de sites à tirer');
+  const compagnie = meta.compagnie ?? get().compagnieDuGroupe;
+  const mod = modificateur + decalageDuDeDeSite(get(), compagnie, tiree, lieuDuGroupe(get(), compagnie));
   const etape = tableStep({
-    id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(label), icon: 'navigation/des', worldOwner: true,
+    id, kind: ETAPE_DE_DECOUVERTE, label: dataLabel(tiree.label), icon: 'navigation/des', worldOwner: true,
     table: { tableId: tableTirable(garanti(table, id, 'table de sites à tirer')), ...(mod ? { mod } : {}) },
     stake: stakeRef('flux', 'site-decouverte', undefined, get().catalogue),
     meta,
   });
-  if (etape) jouerALaVisite(get, set, etape, dataLabel(label), meta.compagnie !== undefined);
+  if (etape) jouerALaVisite(get, set, etape, dataLabel(tiree.label), meta.compagnie !== undefined);
 }
 
-/** Les dés que la compagnie `compagnie` jette pour fouiller : un par chef et lieutenant debout (`rangsDeLaBande`), plus ce que les siens savent chercher
+/** Les dés que la compagnie `compagnie` jette pour fouiller le lieu `lieu`, à la table `table` : un par chef et lieutenant debout (`rangsDeLaBande`), plus ce que les siens savent chercher
  *  (`decalageDuDeDeSite`). PUR. MyEdO/game#5215 */
-function desDeLaFouille(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie): { fouilleurs: string[]; dePlus: number } {
+function desDeLaFouille(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, table: TableAMain, lieu: MapPlace): { fouilleurs: string[]; dePlus: number } {
   const rang = rangsDeLaBande(s, compagnie);
-  return { fouilleurs: membresDebout(s, compagnie).filter((h) => rang(h.id) !== undefined).map((h) => h.id), dePlus: decalageDuDeDeSite(s, compagnie) };
+  return { fouilleurs: membresDebout(s, compagnie).filter((h) => rang(h.id) !== undefined).map((h) => h.id), dePlus: decalageDuDeDeSite(s, compagnie, table, lieu) };
 }
 
 /** La compagnie `compagnie` jette sa main (`desDeLaFouille`, `modificateur` dés de plus) à la table `table` du site inconnu `ici` : la rangée qu'elle lit, et ce qu'elle
  *  ramasse, versé à son coffre. MyEdO/game#5215 */
 function jeterLaMain(get: Get, set: Set, compagnie: IdDeCompagnie, ici: NonNullable<ReturnType<typeof siteIci>>, table: TableAMain, modificateur: number): { rangee: string; main: MainDeFouille } {
   const { die, entries, main } = table, cat = get().catalogue;
-  const { fouilleurs, dePlus } = desDeLaFouille(get(), compagnie), jeter = () => deSansFenetre(die);
+  const { fouilleurs, dePlus } = desDeLaFouille(get(), compagnie, table, ici.lieu), jeter = () => deSansFenetre(die);
   const des = desGardes([...fouilleurs.map((par) => ({ face: jeter(), par })), ...Array.from({ length: fouilleurs.length ? dePlus + modificateur : 0 }, () => ({ face: jeter() }))], main.max);
   const n = recolteDeLaMain(des, main, ici.lieu.site?.richesse);
   if (n) changerLeCoffre(set, compagnie, main.objet.id, n);
@@ -652,10 +665,11 @@ const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'c
 /** Ce que la compagnie `compagnie` jette pour fouiller le lieu `lieu` à une main de dés : ses dés, ceux qu'elle aurait la bataille gagnée (`victoire`), l'objet qu'elle ramasse et la
  *  richesse du lieu ; `null` : sa table n'en a pas, ou il ne se fouille pas d'office. PUR. MyEdO/game#5215 */
 export interface FouilleAVenir { des: number; victoire: number; objet: Id<'trapping'>; richesse: number }
-export function fouilleAVenir(s: Jeu & CatalogueDeLaPartie, { site }: Pick<MapPlace, 'site'>, compagnie: IdDeCompagnie): FouilleAVenir | null {
-  const main = seFouilleDOffice(s) ? entreeDe('tablesDeSites', site?.table?.id, s.catalogue)?.main : undefined;
-  const { fouilleurs, dePlus } = desDeLaFouille(s, compagnie);
-  return main ? { des: Math.min(main.max, fouilleurs.length + dePlus), victoire: Math.min(main.max, fouilleurs.length + dePlus + s.reglageDuTour!.fouille!.vainqueur), objet: main.objet.id, richesse: site?.richesse ?? 0 } : null;
+export function fouilleAVenir(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, compagnie: IdDeCompagnie): FouilleAVenir | null {
+  const table = seFouilleDOffice(s) ? entreeDe('tablesDeSites', lieu.site?.table?.id, s.catalogue) : undefined;
+  if (!estAMain(table)) return null;
+  const { main } = table, { fouilleurs, dePlus } = desDeLaFouille(s, compagnie, table, lieu);
+  return { des: Math.min(main.max, fouilleurs.length + dePlus), victoire: Math.min(main.max, fouilleurs.length + dePlus + s.reglageDuTour!.fouille!.vainqueur), objet: main.objet.id, richesse: lieu.site?.richesse ?? 0 };
 }
 
 /** Les membres debout de la compagnie `compagnie` qui peuvent se risquer à l'Activité `def` (`seTenteAuSite`), le plus résistant à son Exposition d'abord, et sa `valeur` au
@@ -755,7 +769,7 @@ export function siteDuLieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): (GesteFe
 }
 
 /** La garde ou les poursuivants que le groupe affronte : ses poursuites en scène, sinon les défenses de la vague devant
- *  une fouille encore ouverte. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
+ *  une fouille encore ouverte. Lustria 84 l.44-51, Lustria 85 l.27-51 ; MyEdO/game#7442 */
 function gardeEnScene(s: EtatDeFouille): ActivityDef[] {
   const poursuites = poursuivants(s);
   if (poursuites.length) return poursuites;

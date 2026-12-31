@@ -20,27 +20,10 @@ import { bouton, choixDeroule, dessinerLesElements, rangDeLEntite } from './elem
 import { elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from '../kit/elements';
 import { options } from './jet';
 import { cadre, plaque } from './primitives';
-import { esc, picto, type GesteEnRond } from '../kit/kit';
-import { LIEU, lieu, type ChoixDuLieu } from './lieu';
+import { esc, picto } from '../kit/kit';
 import { ligneDeListe, separateur } from '../kit/listes';
 import { defile } from '../kit/pages';
 import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
-import { dossier } from './dossier';
-import {
-  COMPTOIR,
-  EN_TETE_DU_COMPTOIR,
-  enTeteDuComptoir,
-  ETAPE,
-  etapeDuComptoir,
-  tableauDuComptoir,
-  type Entete,
-  type TenueDeLEtape,
-  type VueDuComptoir,
-} from './comptoir';
-import { PANNEAUX, panneaux } from './panneaux';
-import { CREATION } from './creation';
-import { parcoursParEtapes } from './parcours';
-import { FICHE, ficheDuHeros } from './fiche';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { glose, releve, rubrique } from '../kit/textes';
 
@@ -76,31 +59,12 @@ export interface Gabarit {
   classe?: 'lieu';
 }
 
-/** Les gabarits d'écran. `parcours` : un parcours par étapes (`parcoursParEtapes`), celui de la création d'un héros
- *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
- *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main.
+/** Les gabarits d'écran.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
- *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
-  lieu: LIEU,
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
-  fiche: FICHE,
-  panneaux: PANNEAUX,
-  etape: ETAPE,
-  parcours: {
-    cadres: [
-      { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
-      { role: 'choix', ruban: '', zones: ['creation.corps'] },
-      { role: 'detail', ruban: '', zones: [] },
-      { role: 'registre-des-etapes', ruban: '', zones: ['groupe.gestes', 'creation.titre'] },
-      { role: 'pas-du-parcours', ruban: '', zones: ['creation.gestes'] },
-      { role: 'groupe-en-bande', ruban: '', zones: ['groupe.heros'] },
-      { role: 'fenetre', ruban: '', zones: ['fenetre.titre', 'fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] },
-    ],
-    socle: [],
-  },
   recit: {
     titre: { icone: '', zone: 'recit.titre', au: 'issue' },
     cadres: [{
@@ -127,11 +91,8 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête nomment leurs données propres (`VuesDuVoyage`, `VuesPropres`). */
-export const GABARITS = {
-  ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR,
-};
-interface VuesPropres { comptoir: VueDuComptoir; enTeteDuComptoir: Entete }
+/** Les deux carnets d'aventure nomment leurs données propres (`VuesDuVoyage`). */
+export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE };
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
@@ -236,13 +197,11 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
   return `${picto(d.icone('outil-de-carte/' + icone), 16)}<div>${pointe}</div><span>${esc(plan.taille ?? '')}</span>`;
 }
 
-/** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
- *  refus du dernier geste). */
-type Options = { fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; tire?: string; garde?: true; garniture?: Entite; disposition?: string; coin?: string; decor?: string; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape };
+/** Ce que la page tient d'un écran, hors de ses zones. */
+type Options = { fermer?: true; plan?: PlanDEdition; pressee?: string; garniture?: Entite };
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : N extends keyof VuesPropres ? [nom: N, vue: VuesPropres[N], d: DessinsDeLHote]
   : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: Options];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
@@ -253,22 +212,15 @@ export function monterEnPanneaux<N extends keyof Gabarits>(...montage: Montage<N
 export function monterEnPanneaux(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
-  if (montage[0] === 'comptoir') return tableauDuComptoir(montage[1], montage[2]);
-  if (montage[0] === 'enTeteDuComptoir') return enTeteDuComptoir(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
-  return (o.dessus ?? '') + parZones(nom, zones, d, o);
+  return parZones(nom, zones, d, o);
 }
 
 /** L'écran du gabarit `nom`, sur les zones que l'hôte lui donne. */
 function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d: DessinsDeLHote, o: Options): string {
   const g: Gabarit = GABARITS_PAR_ZONES[nom];
-  if (nom === 'lieu') return lieu(lues, d, o.selection, o);
   if (nom === 'combat') return tourDeCombat(lues, d, o);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
-  if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
-  if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
-  if (nom === 'panneaux') return panneaux(lues, d);
-  if (nom === 'etape') return o.etape ? etapeDuComptoir(lues, d, o.etape, o.disposition) : '';
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
@@ -302,7 +254,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   return ecran({
     nom: titre.map((e) => e.nom).join(' '),
     cadres: [...titres, ...cadres, ...(sousLaBanniere ? [] : [fin])].join(''),
-    ...(o.decor ? { decor: o.decor } : {}),
     ...(g.classe ? { classe: g.classe } : {}),
     ...(o.fermer ? { fermer: d.icone('interface/fermer') } : {}),
   });

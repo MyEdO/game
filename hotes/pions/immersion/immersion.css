@@ -5,16 +5,14 @@ body:has(> #immersion) { margin: 0; background: #17100a; color: #f3e6c6; overflo
 .vues-de-l-immersion { position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .scenarios-de-l-immersion { padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; }
 .rue-de-la-ville { position: absolute; inset: 0; overflow: hidden; }
+.appel-de-la-rue {
+  position: absolute; z-index: 1; margin: 0; max-width: min(18rem, 60vw); transform: translate(-50%, -100%); pointer-events: none;
+  color: var(--gs-os); font: italic 18px Alegreya, serif; text-align: center; text-shadow: 0 0 4px #000, 0 1px 8px #000, 0 0 14px #000;
+}
 .commandes-de-ville {
   position: absolute; top: 16px; right: 16px; z-index: 3;
   display: flex; align-items: stretch; gap: 6px; max-width: calc(100% - 32px);
 }
-.commandes-de-ville select {
-  min-width: 0; width: min(33vw, 270px); padding: 4px 8px; text-overflow: ellipsis;
-  font: 600 16px "Alegreya Sans", sans-serif; background: rgb(var(--gs-fond)); color: var(--gs-os);
-  border: 1px solid rgba(var(--gs-relief), .22); cursor: pointer;
-}
-.commandes-de-ville select:focus-visible { outline: 2px solid var(--gs-or); outline-offset: 2px; }
 .commandes-de-ville .gs-outil { flex-shrink: 0; }
 @media (min-width: 641px) {
   .vue-de-la-visite .commandes-de-ville { max-width: calc(100% - 210px); }
@@ -40,16 +38,21 @@ body:has(> #immersion) { margin: 0; background: #17100a; color: #f3e6c6; overflo
   position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); z-index: 3;
   padding: 8px 14px; background: rgb(var(--gs-fond)); width: max-content; max-width: 90%; text-align: center;
 }
-.sans-commandes > .commandes-de-ville,
+.sans-commandes > :is(.commandes-de-ville, .guide-de-la-ville, .manche-de-la-marche),
 .sans-commandes > .rue-de-la-ville > :not(canvas) { display: none; }
 @media (max-width: 640px) {
   .commandes-de-ville { top: 8px; right: 8px; max-width: calc(100% - 16px); gap: 4px; }
-  .commandes-de-ville > select { width: min(48vw, 220px); font-size: 15px; }
   .commandes-de-ville .gs-outil { padding-inline: 8px; }
 }
 @media (max-width: 425px) {
   .commandes-de-ville { flex-wrap: wrap; justify-content: flex-end; }
-  .commandes-de-ville > select { flex-basis: 100%; }
 }
+/* la marche au pouce, sur un écran tactile */
+.manche-de-la-marche {
+  position: absolute; bottom: 92px; left: 24px; z-index: 3; box-sizing: border-box; width: 120px; height: 120px;
+  border: 2px solid rgba(var(--gs-relief), .22); border-radius: 50%; background: #0005; touch-action: none; user-select: none;
+}
+.manche-de-la-marche > i { position: absolute; inset: 30px; border-radius: 50%; background: rgba(var(--gs-relief), .22); opacity: .8; pointer-events: none; }
+@media not (any-pointer: coarse) { .manche-de-la-marche { display: none; } }
 .erreur-de-planche { margin: 5vh auto; width: min(90%, 54rem); max-height: 85vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .erreur-de-planche a { display: block; margin-top: 1em; color: var(--gs-or); }

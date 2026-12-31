@@ -3,7 +3,7 @@ import { scenario as rueDu48 } from '../../scenes/test-scenarios/rue-du-48';
 import batimentsDuReikland from '../../scenes/villes/batiments-du-reikland.json';
 import { lireVille, scenarioDeVille } from '../../scenes/villes/ville';
 import { batiDeLaScene, deposerLeBati, espaceDeLaScene } from './espaceDeLaScene';
-import type { Emprise } from './scene';
+import type { Emprise, Scene } from './scene';
 import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
 import { cat, en, espace, M, maison, monter, villeDe } from '../../scenes/fixtures/villeDEssai.testkit';
 
@@ -50,6 +50,25 @@ describe('les chemins', () => {
     expect(cout(scene(0.3, false)), 'un muret s’enjambe').toBeCloseTo(14, 6);
     expect(cout(scene(3, false))).toBeNull();
     expect(cout(scene(3, true))).toBeGreaterThan(2 * Math.hypot(5, 7));
+  });
+
+  it('contourne un sol tracé qui ne se marche pas, et le franchit au dernier sol qui le couvre', () => {
+    const rect = ([x0, y0, x1, y1]: number[]) => [en(x0, y0), en(x1, y0), en(x1, y1), en(x0, y1)].map(({ x, y }) => ({ x, y }));
+    const sol = (id: string, terrain: NonNullable<Scene['sols']>[number]['terrain']['id'], boite: number[]) => ({ id, terrain: { id: terrain }, usure: 0, contour: rect(boite) });
+    const canal = sol('canal', 'eau', [10, 20, 50, 26]), pont = sol('pont', 'planches', [40, 18, 43, 28]);
+    const marche = (...sols: ReturnType<typeof sol>[]) => espace({ ...villeDe([]), sols }).pour(HOMME_M);
+    const [de, a, large] = [en(30, 15), en(30, 31), en(30, 23)];
+    const cout = (...sols: ReturnType<typeof sol>[]) => marche(...sols).cheminsDepuis(de).cout(a);
+    expect(cout()).toBeCloseTo(16, 6);
+    expect(cout(sol('gue', 'eau-peu-profonde', [10, 20, 50, 26])), 'un gué').toBeCloseTo(16, 6);
+    const parLeBout = 2 * Math.hypot(20, 5) + 6, parLePont = 2 * Math.hypot(10, 5) + 6;
+    expect(cout(canal)).toBeGreaterThan(parLeBout);
+    expect(cout(canal)).toBeLessThan(parLeBout + 2);
+    expect(cout(canal, pont)).toBeGreaterThan(parLePont);
+    expect(cout(canal, pont)).toBeLessThan(parLePont + 3);
+    expect(cout(pont, canal), 'le canal couvre le pont').toBeCloseTo(cout(canal)!, 6);
+    expect([marche(canal).tient(large), marche(canal, pont).tient(en(41.5, 23)), marche(canal).trajet(de, a)]).toEqual([false, true, null]);
+    expect(marche(canal).tient(en(30, 20 - HOMME_M / 2)), 'le corps mord sur l’eau').toBe(false);
   });
 
   it('contourne un meuble de l’étage, et lui seul de cet étage', () => {

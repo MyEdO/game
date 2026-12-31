@@ -147,7 +147,7 @@ test('les sept projets ne passent que par les portes de configuration de leur h�
     ['ubersreik', 'pions/pageDeCampagne', 'pions/figures'],
     ['atelier-pnj', 'pions/pageDAtelier', 'pions/ficheDePnj'],
     ['malepierre', 'pions/pageDeCampagne', 'pions/joueurDeCampagne'],
-    ['lustrie', 'ancien/colonie', 'ancien/feuilles'],
+    ['lustrie', 'pions/pageDeCampagne', 'pions/pageDeGestion'],
     ['roguelite', 'ancien/compositionDAventure', 'ancien/renduDAventure'],
     ['jeu-de-role', 'pions/choixDeCampagne', 'pions/ecranDeCombat'],
   ]) {
@@ -167,9 +167,9 @@ test('les projets ne livrent ni documents web, ni feuilles de style (#5236)', ()
 })
 
 test('l’ancien kit ne s’affiche que dans les projets restés à lui, et ni le kit ni les pions ne le lisent (#7875)', () => {
-  assert.deepEqual(Object.keys(COUCHES).filter((z) => z !== 'ancien' && COUCHES[z].importe.includes('ancien')), ['roguelite', 'lustrie'])
+  assert.deepEqual(Object.keys(COUCHES).filter((z) => z !== 'ancien' && COUCHES[z].importe.includes('ancien')), ['roguelite'])
   assert.throws(() => ligneDeProjet('projets/zz-neuf', { affichages: ['pions', 'ancien'] }), /ancien kit/)
   const fixtures = ['projets/chroniques/zz-vue.ts', 'projets/malepierre/zz-vue.ts', 'hotes/pions/zz-vue.ts', 'hotes/kit/zz-vue.ts']
-    .map((filePath) => ({ filePath, code: `import '${filePath.startsWith('hotes') ? '../ancien/colonie' : '../../hotes/ancien/colonie'}';` }))
+    .map((filePath) => ({ filePath, code: `import '${filePath.startsWith('hotes') ? '../ancien/tour' : '../../hotes/ancien/tour'}';` }))
   assert.deepEqual(verdicts(fixtures, 'Pureté de couche').map((v) => v !== 'passe'), fixtures.map(() => true))
 })

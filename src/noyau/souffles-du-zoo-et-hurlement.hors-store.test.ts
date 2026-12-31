@@ -1,7 +1,7 @@
 /**
  * Les règles propres de deux Types de Souffle et du Hurlement qu'un Test réussi surmonte, jouées par le noyau : manœuvre,
  * défense, Test du déclenché, effet durable, tours. Les entrées sont des fixtures à la forme de leur donnée.
- * Middenheim 38 l.22 ; ZI 11 l.25 ; ZI 43 l.61 ; LDB 21 l.54-56 ; CRB 041 l.23, l.43-45 ; CRB 115 l.118 ; #3263, #6289
+ * MCLB 38 l.22 ; ZI 11 l.25 ; ZI 43 l.61 ; LDB 21 l.54-56 ; CRB 041 l.23, l.43-45 ; CRB 115 l.118 ; #3263, #6289
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -26,7 +26,7 @@ const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 
 const rien = { kind: 'sequence', etapes: [] };
 const zoo = { book: 'zoo-imperial', page: 23 };
 
-/** Middenheim 38 l.22 */
+/** MCLB 38 l.22 */
 const CRI = {
   id: 'cri-de-test', type: 'maneuvers', label: 'Cri', kind: 'hurlement', activation: 'free', coutEnAvantage: 1, ciblage: 'adversairesAutour', range: { charOf: 'initiative' },
   cibleVivante: true, defense: 'resist', source: { book: 'middenheim', page: 115 }, rendu: { id: 'hurlement' },
@@ -112,7 +112,7 @@ function jouer(cle: string, indice: number, de: number): number {
   return draineCascade(banc.getState, 60, () => de).filter((k) => k === 'testDeclenche').length;
 }
 
-describe('un Test réussi immunise contre le Hurlement jusqu’à la fin de la rencontre (Middenheim 38 l.22)', () => {
+describe('un Test réussi immunise contre le Hurlement jusqu’à la fin de la rencontre (MCLB 38 l.22)', () => {
   it.each(COEURS)('%s, échoué : le second cri se rejoue en entier', (coeur) => {
     combat(coeur, [{ id: 'cri-de-test' }]);
     expect([jouer(CRI.id, 0, 99), etats()]).toEqual([1, [['assourdi', 3], ['brise', 3]]]);

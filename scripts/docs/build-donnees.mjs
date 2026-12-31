@@ -209,7 +209,7 @@ function rendu() {
   out += `  de la composition (\`entreeEffective\`, \`src/engine/variantes.ts\`) : la première variante active remplace, champ\n`
   out += `  DÉCLARÉ par champ déclaré au premier niveau, ceux de l'entrée, sans variante active l'entrée est rendue telle\n`
   out += `  quelle ; tout lecteur (moteur, Codex) lit cette entrée effective (\`entreeDe\`, \`collectionDuCatalogue\`). Une\n`
-  out += `  variante ne republie QUE les champs de la liste blanche \`VARIANT_RESOLVED_FIELDS\` de sa def (schéma\n`
+  out += `  variante ne republie QUE les champs de la liste blanche \`VARIANT_RESOLVED_FIELDS\` de sa def et le nom de l’entrée, \`CLES_DU_NOM\` (schéma\n`
   out += `  \`strictObject\`, tout autre champ est rejeté au parse) ; deux variantes d'une même entrée ne sont jamais actives\n`
   out += `  ensemble sous un même cœur et un même jeu de règles (\`src/data/variants-integrity.test.ts\`). Les datasets qui\n`
   out += `  admettent des variantes sont ceux dont la def déclare l'option \`variantes\` de \`document()\`.\n`

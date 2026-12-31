@@ -179,7 +179,7 @@ Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il 
 **Sources RAW** :
 - `LDB 13 l.11-15` — définitions des trois unités de temps : Round (durée à la discrétion du MJ), Tour (une Action + un Mouvement par combattant), Ordre d'Initiative (de la plus haute à la plus basse).
 - `LDB 13 l.19-29` — les 5 étapes du Round (Surprise → Début du Round → Tours par Initiative → Fin du Round → Répéter), avec « jusqu'à ce que l'un des groupes fuie ou soit vaincu » et « la Surprise ne se produit normalement qu'au premier Round ».
-- `LDB 13 l.25` — chaque Personnage peut « en principe effectuer un Mouvement et une Action pendant son tour ».
+- `LDB 13 l.23` — chaque Personnage peut « en principe effectuer un Mouvement et une Action pendant son tour ».
 - `LDB 13 l.31` — départage des Initiatives égales : Agilité la plus haute, puis Test opposé d'Agilité ; les Talents peuvent modifier l'ordre.
 - `LDB 13 l.33` — exemple Tollich/Perdita/cultistes (38 / 35 / 33).
 - `LDB 13 l.29` — re-formulation de l'ordre statique (valeur la plus forte en premier) ; astuce de table (s'asseoir dans l'ordre d'Initiative).
@@ -520,15 +520,15 @@ En combat, le **DR sert à déterminer les Dégâts** (étape 3) — il **n'est 
 
 ### Détails du Combat à Distance
 
-Trois précisions s'ajoutent à l'étape 1 quand on tire (`LDB 14 l.37-53`, suite p.162-163 du chapitre Combat) :
+Trois précisions s'ajoutent à l'étape 1 quand on tire (`LDB 14 l.36-44`, suite p.162-163 du chapitre Combat) :
 
 - On **ne peut pas opposer de Compétences de Corps à corps** à une attaque à distance, **sauf** talent particulier ou **bouclier assez large** (p.298). En revanche, on **peut opposer une Esquive** si l'attaque est tirée **à bout portant** (p.297) (`LDB 14 l.40`).
-- Il est **impossible de tirer à distance en étant *Engagé***, **sauf** avec une arme à distance possédant le **trait d'arme Pistolet** (`LDB 14 l.44`).
-- **Si vous tirez (Projectiles) en étant *Engagé* avec votre cible**, celle-ci peut s'opposer à votre Attaque avec **n'importe quelle Compétence Corps à corps** (`LDB 14 l.53`).
+- Il est **impossible de tirer à distance en étant *Engagé***, **sauf** avec une arme à distance possédant le **trait d'arme Pistolet** (`LDB 14 l.41`).
+- **Si vous tirez (Projectiles) en étant *Engagé* avec votre cible**, celle-ci peut s'opposer à votre Attaque avec **n'importe quelle Compétence Corps à corps** (`LDB 14 l.44`).
 
 ### Cas spécial — Cible sans défense
 
-Les Tests de Capacité de Combat **contre une cible endormie, inconsciente ou sans défense sont automatiquement des succès** (`LDB 14 l.132-133`).
+Les Tests de Capacité de Combat **contre une cible endormie, inconsciente ou sans défense sont automatiquement des succès** (`LDB 14 l.98-100`).
 
 ### Application aux portes / objets résistants
 
@@ -543,7 +543,7 @@ Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (
 - `LDB 13 l.166-167` — Opposition à une attaque de Corps à corps : Esquive ou autre Compétence (Intimidation, Charme, Commandement…), mais renoncer aux Coups Critiques contre l'adversaire.
 - `LDB 13 l.170-171` — État *Engagé* : entré en attaquant/étant attaqué en mêlée ; cesse si on n'attaque pas l'autre pendant un Round complet.
 - `LDB 13 l.174-175` — DR en combat (usage spécifique) : DR → Dégâts (pas de Tableau des Résultats), Tests de Combat génèrent Critiques/Maladresses.
-- `LDB 14 l.37-53` — Détails Combat à Distance : pas d'opposition CC sauf talent/bouclier large (p.298) ; Esquive possible si à bout portant (p.297) ; tir impossible en étant Engagé sauf trait Pistolet ; si on tire en étant Engagé avec la cible, elle s'oppose avec n'importe quelle Compétence Corps à corps.
+- `LDB 14 l.36-44` — Détails Combat à Distance : pas d'opposition CC sauf talent/bouclier large (p.298) ; Esquive possible si à bout portant (p.297) ; tir impossible en étant Engagé sauf trait Pistolet ; si on tire en étant Engagé avec la cible, elle s'oppose avec n'importe quelle Compétence Corps à corps.
 - `LDB 14 l.98-100` — Cible sans défense (endormie/inconsciente/sans défense) = touche automatique.
 - `LDB 16 l.15-17` — État *À Terre* dans la liste des États (référence d'application de l'étape 4) ; États ne se cumulent pas (pénalité la plus forte).
 - `EDO 80 l.8-23` — Portes/objets : Test CC (Bagarre) ou arme appropriée, DR + BF en dégâts (moitié des dégâts d'arme si arme), objet = (BE, B), pas de minimum 1 Blessure sur l'inanimé, notation abrégée (D, DR ; FT, B).
@@ -921,7 +921,7 @@ On lance 1d100 et on applique le résultat suivant :
 | 81-90 | Vous effectuez un mouvement trop ample, ou vous trébuchez et vous vous tordez la cheville. Subissez le traumatisme **Déchirure musculaire (Mineur)** (voir page 179). **Ce dernier compte comme une Blessure critique.** |
 | 91-00 | Vous manquez complètement votre attaque et **touchez 1 allié au hasard à distance** en utilisant **le chiffre des unités de votre lancer de dés pour déterminer le DR**. Si personne n'est à distance, vous **vous frappez tout seul et obtenez l'État _Sonné_** (voir page 167). |
 
-`LDB 14 l.8-13` (Tableau des Oups ! verbatim).
+`LDB 14 l.21-30` (Tableau des Oups ! verbatim).
 
 Détails mécaniques importants de la table :
 - **01-20** : la Blessure ignore le Bonus d'Endurance ET les PA (touche garantie sur soi).
@@ -957,7 +957,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 - `LDB 13 l.178-183` — Section « Critiques et Maladresses » : les Tests de combat génèrent Critiques (succès + double) et Maladresses ; un Critique peut survenir aussi côté défenseur d'un Test opposé.
 - `LDB 14 l.18-19` — **Définition de la Maladresse** : Test de combat échoué dont le jet est un double ; cas Poudre noire renvoyé au Chapitre Équipement, sinon Tableau des Oups !.
 - `LDB 14 l.13-15` — **Tests Opposés et Maladresses** : Maladresse possible même en gagnant le Test opposé (DR supérieur) ; exemple Molli `66` vs adversaire `92`.
-- `LDB 14 l.8-13` — **Tableau des Oups !** (d100, 7 fourchettes) reproduit verbatim.
+- `LDB 14 l.21-30` — **Tableau des Oups !** (d100, 7 fourchettes) reproduit verbatim.
 - `LDB 14 l.29-34` — **Incident de Tir** : arme à Poudre noire/mécanique/explosive + Maladresse PAIRE → explosion dans la main, tous les Dégâts au Bras principal (DR = dé des unités), arme détruite.
 - `LDB 62 l.311-313` — Défaut d'arme **Dangereuse** : tout Test raté incluant un 9 (dizaines ou unités) entraîne une Maladresse (élargit le déclenchement).
 - `LDB 62 l.98-104` — Armes à Poudre noire (Arquebuse, Long fusil d'Hochland, Pistolet, Tromblon) ; Atouts Poudre noire + Dévastatrice systématiques ; plusieurs portent aussi Dangereuse.
@@ -1102,8 +1102,8 @@ Quatre règles encadrent un tir :
 
 1. **On ne peut pas opposer de Compétence de Corps à corps à un tir**, *sauf* si l'on dispose d'un **talent particulier** ou d'un **bouclier assez large** (renvoi p.298 → Atout d'arme **Protectrice**). `LDB 14 l.40`
 2. **L'Esquive reste possible** contre un tir **uniquement si l'attaque est à bout portant** (renvoi p.297 → bande de portée Bout portant). `LDB 14 l.40`
-3. **Il est impossible de tirer alors qu'on est _Engagé_**, *sauf* avec une arme à distance possédant l'Atout d'arme **Pistolet**. `LDB 14 l.44`
-4. **Si le tireur est _Engagé_ avec sa cible** et qu'il utilise quand même sa Compétence Projectiles, **la cible peut s'opposer avec n'importe quelle Compétence de Corps à corps**. `LDB 14 l.53`
+3. **Il est impossible de tirer alors qu'on est _Engagé_**, *sauf* avec une arme à distance possédant l'Atout d'arme **Pistolet**. `LDB 14 l.41`
+4. **Si le tireur est _Engagé_ avec sa cible** et qu'il utilise quand même sa Compétence Projectiles, **la cible peut s'opposer avec n'importe quelle Compétence de Corps à corps**. `LDB 14 l.44`
 
 > « On ne peut pas leur opposer de Compétences de Corps à corps à moins de disposer d'un talent particulier ou d'un bouclier assez large (voir p.298). Il est néanmoins possible de leur opposer une Esquive si ces attaques sont à bout portant (voir p.297). » — `LDB 14 l.40`
 
@@ -1129,7 +1129,7 @@ Règle optionnelle pour qui veut un traitement précis du tir sur une cible **d�
 - **Si cette pénalité de −20 fait échouer le Test** alors qu'il aurait réussi sans elle, **on touche à la place l'un des adversaires de la cible**, déterminé au hasard par le MJ.
 - Si l'on ne se soucie pas de savoir qui l'on touche, on peut renoncer à viser et gagner à la place un bonus de **+20 à +60** (voir *Tirer dans le tas*).
 
-`LDB 14 l.124-127`
+`LDB 14 l.110-114`
 
 ### Tirer Dans le Tas (bonus pour viser un groupe serré)
 
@@ -1141,9 +1141,9 @@ Tirer sur un **groupe de cibles** (sans chercher à en toucher une précise) fac
 | 7 à 12 personnes | Facile | +40 |
 | 13 personnes ou plus | Très Facile | +60 |
 
-— `LDB 14 l.135-136` (cohérent avec la table « Difficulté de Combat », `LDB 14 l.71/86/89`)
+— `LDB 14 l.104` (cohérent avec la table « Difficulté de Combat », `LDB 14 l.53/57/60`)
 
-Tout succès est **appliqué au hasard** parmi les cibles éligibles, à la discrétion du MJ. Si ce modificateur permet de toucher **alors que le Test aurait sinon échoué, on réussit avec 0 DR**. `LDB 14 l.136`
+Tout succès est **appliqué au hasard** parmi les cibles éligibles, à la discrétion du MJ. Si ce modificateur permet de toucher **alors que le Test aurait sinon échoué, on réussit avec 0 DR**. `LDB 14 l.104`
 
 ### Bandes de portée (modificateurs au toucher selon la distance)
 
@@ -1157,7 +1157,7 @@ La Difficulté d'un tir dépend de la **distance** rapportée à la **Portée mo
 | Longue | jusqu'à deux fois la portée | Complexe | −10 |
 | Extrême | jusqu'à trois fois la portée | Très Difficile | −30 |
 
-— `LDB 14 l.73/88/97/116` (Difficulté de Combat) ; calcul des fourchettes `LDB 62 l.196-204`
+— `LDB 14 l.54/59/69/84` (Difficulté de Combat) ; calcul des fourchettes `LDB 62 l.196-204`
 **Calcul des fourchettes de portée** : `LDB 62 l.196-204`
 > « Bout portant = Portée ÷ 10 — Courte = Portée ÷ 2 — Longue = Portée × 2 — Extrême = Portée × [3] »
 
@@ -1181,11 +1181,11 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 - `LDB 13 l.125` — Le tir est un **Test de Projectiles non opposé** ; succès = touche + 1 Avantage ; **le défenseur ne gagne aucun Avantage** en combat à distance.
 - `LDB 13 l.133` / `l.146-153` — Localisation inversée + Tableau de Localisation (commun mêlée/tir).
 - `LDB 14 l.40` — Pas d'opposition Corps à corps à un tir sauf **talent** ou **bouclier large** (Protectrice 2+, p.298) ; **Esquive autorisée seulement à Bout portant** (p.297).
-- `LDB 14 l.44` — **Tir impossible si _Engagé_**, sauf arme à Atout **Pistolet**.
-- `LDB 14 l.53` — Tireur **Engagé** utilisant Projectiles → la cible peut **s'opposer avec n'importe quelle Compétence de Corps à corps**.
-- `LDB 14 l.124-127` — Option **Tirer Dans Un Combat au Corps À Corps** : **−20** pour viser une cible Engagée avec un allié ; si le −20 fait rater un Test sinon réussi → touche un adversaire au hasard de la cible ; sinon renoncer pour +20 à +60 (Tirer dans le tas).
+- `LDB 14 l.41` — **Tir impossible si _Engagé_**, sauf arme à Atout **Pistolet**.
+- `LDB 14 l.44` — Tireur **Engagé** utilisant Projectiles → la cible peut **s'opposer avec n'importe quelle Compétence de Corps à corps**.
+- `LDB 14 l.110-114` — Option **Tirer Dans Un Combat au Corps À Corps** : **−20** pour viser une cible Engagée avec un allié ; si le −20 fait rater un Test sinon réussi → touche un adversaire au hasard de la cible ; sinon renoncer pour +20 à +60 (Tirer dans le tas).
 - `LDB 14 l.100` — **Cible Sans Défense** (endormie/inconsciente/sans défense) : Test de Capacité de Combat = **succès automatique**.
-- `LDB 14 l.135-136` — **Tirer Dans le Tas** : 3-6 → +20, 7-12 → +40, 13+ → +60 ; touche au hasard ; touche permise par le mod = **0 DR**.
+- `LDB 14 l.102-104` — **Tirer Dans le Tas** : 3-6 → +20, 7-12 → +40, 13+ → +60 ; touche au hasard ; touche permise par le mod = **0 DR**.
 - `LDB 14 l.47-86` — Table « Difficulté de Combat » : bandes de portée.
 - `LDB 14 l.140-149` — Dispersion (armes de jet sur échec).
 - `LDB 62 l.196-204` / `l.206-213` — Calcul des fourchettes de portée + exemples (Arc, Arbalète lourde, Fronde, Pistolet).
@@ -1314,12 +1314,12 @@ Règle optionnelle pour le tir sur une cible déjà _Engagée_ avec un (ou des) 
 
 **Sources RAW** :
 - `LDB 13 l.116-118` — *Difficulté par défaut d'un combat* : Difficulté Intermédiaire (+0) supposée ; utiliser Intermédiaire si rien n'est précisé.
-- `LDB 14 l.57-113` — « Difficultés de Combat » + Tableau **Difficulté de Combat** verbatim (les 7 bandes Très Facile +60 → Très Difficile −30, avec tous les exemples : tir par taille de cible, par taille de groupe, par bande de portée, viser, flanc/dos, À Terre, main secondaire, couverture, météo, obscurité, allonge supérieure, localisation précise).
+- `LDB 14 l.46-86` — « Difficultés de Combat » + Tableau **Difficulté de Combat** verbatim (les 7 bandes Très Facile +60 → Très Difficile −30, avec tous les exemples : tir par taille de cible, par taille de groupe, par bande de portée, viser, flanc/dos, À Terre, main secondaire, couverture, météo, obscurité, allonge supérieure, localisation précise).
 - `LDB 14 l.89-94` — *Combiner les difficultés* : somme des malus plafonnée à −30, somme des bonus plafonnée à +60, mélange = somme nette (exemple −30 + +20 = −10).
-- `LDB 14 l.124-127` — Option « Tirer Dans Un Combat au Corps À Corps » : −20 au tir sur une cible Engagée avec un allié ; échec induit → touche un adversaire de la cible au hasard ; sinon « Tirer dans le tas » +20 à +60.
-- `LDB 14 l.128-129` — « Taille » : modificateur de Taille au toucher pour le tir ; s'il fait toucher un Test sinon raté → succès à 0 DR.
-- `LDB 14 l.131-136` — Cas spéciaux : « Cible Sans Défense » (succès auto contre endormi/inconscient/sans défense) ; « Tirer Dans le Tas » (3-6 → +20, 7-12 → +40, 13+ → +60, succès à 0 DR si le modificateur fait toucher).
-- `LDB 14 l.137-138` — « Supériorité Numérique » : 2 c.1 = +20, 3 c.1 = +40 au toucher en Corps à corps ; fin de chaque Round, les adversaires surpassés perdent 1 Avantage ; comptage par nombre d'Engagés, MJ arbitre.
+- `LDB 14 l.110-114` — Option « Tirer Dans Un Combat au Corps À Corps » : −20 au tir sur une cible Engagée avec un allié ; échec induit → touche un adversaire de la cible au hasard ; sinon « Tirer dans le tas » +20 à +60.
+- `LDB 14 l.116-118` — « Taille » : modificateur de Taille au toucher pour le tir ; s'il fait toucher un Test sinon raté → succès à 0 DR.
+- `LDB 14 l.96-104` — Cas spéciaux : « Cible Sans Défense » (succès auto contre endormi/inconscient/sans défense) ; « Tirer Dans le Tas » (3-6 → +20, 7-12 → +40, 13+ → +60, succès à 0 DR si le modificateur fait toucher).
+- `LDB 14 l.106-108` — « Supériorité Numérique » : 2 c.1 = +20, 3 c.1 = +40 au toucher en Corps à corps ; fin de chaque Round, les adversaires surpassés perdent 1 Avantage ; comptage par nombre d'Engagés, MJ arbitre.
 - `LDB 14 l.116-129` — Tableau **Taille** verbatim : Minuscule −30, Très Petite −20, Petite −10, Moyenne 0, Grande +20, Énorme +40, Monstrueuse +60 (avec fourchettes de hauteur/longueur et exemples).
 - `EDO 81 l.56-64` — Option « Mais c'est impossible ! » : deux Difficultés extrêmes ajoutées au Tableau de Difficulté pour les situations de campagne (dont les Tests de combat type Calme vs Terreur 3-5) — Presque Impossible −40, Impossible −50 ; le plafond de combinaison des malus passe alors à −50 ; règles d'Échec / Réussite automatiques recommandées (01-05 = succès à +0 DR).
 - `EDO 81 l.64` — Repli si l'option n'est pas utilisée : remplacer Presque Impossible (−40) et Impossible (−50) par Très Difficile (−30).
@@ -1375,7 +1375,7 @@ Certains guerriers combattent avec une arme dans chaque main (par exemple une é
 
 > « Si vous possédez le talent Maniement de deux armes, vous pouvez attaquer avec les deux armes. » — `LDB 14 l.138`
 
-À noter : la table *Difficulté de Combat* (`LDB 14 l.100-101`) range « Esquiver alors que vous êtes À Terre ou sur une monture » **et** « Attaquer avec votre main secondaire » dans la même bande **Difficile −20** — c'est la source du −20 de main secondaire.
+À noter : la table *Difficulté de Combat* (`LDB 14 l.77-78`) range « Esquiver alors que vous êtes À Terre ou sur une monture » **et** « Attaquer avec votre main secondaire » dans la même bande **Difficile −20** — c'est la source du −20 de main secondaire.
 
 #### Talent *Maniement de deux armes* — `LDB 10 l.769`
 
@@ -1436,7 +1436,7 @@ Un **Test de Corps à corps (Bagarre)** réussi à mains nues se gère **exactem
 
 Les Mains nues sont l'arme par défaut de tout combattant désarmé. Profil (LDB Chapitre 11 / *Aux Armes*) : **+BF +0**, Allonge **Personnelle**, **Inoffensive**.
 
-### Les Armes de Bagarre (extension *Aux Armes*) — `AA 55 l.3-36, AA 56 l.3`
+### Les Armes de Bagarre (extension *Aux Armes*) — `AA 55 l.3-36`
 
 *Aux Armes* fournit une table d'armes de bagarre, dont beaucoup peuvent être bricolées à partir d'objets adéquats.
 
@@ -1452,7 +1452,7 @@ Les Mains nues sont l'arme par défaut de tout combattant désarmé. Profil (LDB
 
 — `AA 55 l.23-35`
 
-Notes mécaniques par arme (`AA 55 l.7-36, AA 56 l.3`) :
+Notes mécaniques par arme (`AA 55 l.7-36`) :
 
 - **Coup-de-poing** : pièces de métal enfilées sur les doigts ; improvisable. Fabrication : Test étendu de **Métier (Charpentier, Forgeron, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **10 DR**, en lieu urbain.
 - **Gaffe** : outil de docker ; arme efficace si maniée pour blesser.
@@ -1464,11 +1464,11 @@ Notes mécaniques par arme (`AA 55 l.7-36, AA 56 l.3`) :
 
 **Sources RAW** :
 - `LDB 14 l.132-138` — Combat à Deux Armes : armes 1 main / pistolets autorisées ; main secondaire **−20** sur tous les Tests applicables ; talent **Maniement de deux armes** requis pour attaquer avec les deux armes.
-- `LDB 14 l.99-113` — table *Difficulté de Combat* : « Attaquer avec votre main secondaire » classé **Difficile (−20)** (source du malus de main secondaire).
+- `LDB 14 l.78` — table *Difficulté de Combat* : « Attaquer avec votre main secondaire » classé **Difficile (−20)** (source du malus de main secondaire).
 - `LDB 14 l.140-149` — Dispersion : sur un échec à un Test de **Projectiles (Lancer)**, 1d10 → 1-8 direction (+ 2d10 m, ≤ moitié de la distance) ; 9 = à vos pieds ; 10 = aux pieds de la cible ; mécanique réutilisable pour toute direction aléatoire.
 - `LDB 14 l.151-167` — Combat à Mains Nues : Corps à corps (Bagarre) comme un Test de combat normal + option **Empoignade** (déclarée avant le jet ; Test opposé → Empêtré mutuel ; tour suivant : briser si Avantage supérieur, sinon Test opposé de Force → BF+DR PA-ignorés OU gestion d'Empêtré ; échec → +1 Avantage à l'adversaire ; tiers : +20/+10 pour toucher l'Empoigné).
 - `LDB 14 l.169-171` — Option : Empoignade Grâce aux Compétences (substitut au Test de Force selon le MJ).
-- `AA 55 l.3-36, AA 56 l.3` — Table des Armes de Bagarre (Coup-de-poing, Gaffe, Gantelet à pointes, Gantelet verrouillé, Lacet étrangleur, Mains nues, Matraque) + règle spéciale du **Gantelet verrouillé** (conserve l'objet, −20 transitoire) + coûts de fabrication par Métier.
+- `AA 55 l.3-36` — Table des Armes de Bagarre (Coup-de-poing, Gaffe, Gantelet à pointes, Gantelet verrouillé, Lacet étrangleur, Mains nues, Matraque) + règle spéciale du **Gantelet verrouillé** (conserve l'objet, −20 transitoire) + coûts de fabrication par Métier.
 - `LDB 10 l.769` — Talent **Maniement de deux armes** : seconde frappe au lancer inversé de la première, ou au lancer du tableau des Critiques si la première obtient un Critique ; −10 aux lancers défensifs ; Avantage seulement si les deux attaques touchent.
 - `LDB 13 l.183` — déclencheur du Critique (double réussi), qui ouvre l'exception du talent.
 
@@ -1476,7 +1476,7 @@ Notes mécaniques par arme (`AA 55 l.7-36, AA 56 l.3`) :
 
 **Voir aussi** : Maniement de deux armes (talent, LDB 10) ; Armes (Atouts/Défauts : Inoffensive, Déstabilisante, Empaleuse, Déséquilibrée, Assommante, Enchevêtrement) ; États (Empêtré, Engagé) ; Combat à distance (Projectiles/Lancer, portées) ; Désarmer (talent).
 
-**Implémente :** [État calculé](../implemente.generated.md#4ecombatles-armes-de-bagarre-extension-aux-armes-aa-55-l-3-36-aa-56-l-3)
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatles-armes-de-bagarre-extension-aux-armes-aa-55-l-3-36)
 
 ---
 
@@ -1837,8 +1837,8 @@ Le **Bras de fer** est un Test opposé **étendu** de **Force Intermédiaire (+0
 - `LDB 14 l.198-209` — « Obtenir Un Avantage » : Test opposé gagné / position tactique / plein d'espoir ; Surprise +1, Charge +1, Évaluer +1, Victoire (PNJ important au moins +1, némésis jusqu'à +2), Gagnant (Test opposé en combat) +1, Prendre le dessus (blesser sans Test opposé) +1 ; Talents nombreux.
 - `LDB 14 l.211-213` — « Les bénéfices de l'Avantage » : **+10 par pion** à un Test de Combat ou de Psychologie approprié ; exemple 5 pions = +50 (toucher / se défendre / résister à l'influence).
 - `LDB 14 l.215-219` — « Perdre Un Avantage » : Test opposé échoué OU perte d'une Blessure → tous perdus ; fin de combat → tous perdus ; aucun gagné ce Round OU infériorité numérique en fin de Round → −1 ; sacrifice possible pour se désengager ; Compétences/Talents peuvent en retirer ou transférer.
-- `ZI 53 l.6-7` — Trait *Redoutable* : minimum d'Avantage permanent par Indice → +10/niveau à la plupart des actions ; recommandation d'usage = activer les capacités spéciales (Vomissement, Souffle) plutôt que frapper plus fort.
-- `ZI 53 l.14-16` — précisions Redoutable : si le monstre a plus de niveaux que de Personnages, diminuer/supprimer ; **regain au début de son tour** jusqu'à l'Indice (défaut 1) ; **pas de gain** si *Empêtré*, *Inconscient* ou *Surpris*.
+- `ZI 53 l.25-29` — Trait *Redoutable* : minimum d'Avantage permanent par Indice → +10/niveau à la plupart des actions ; recommandation d'usage = activer les capacités spéciales (Vomissement, Souffle) plutôt que frapper plus fort.
+- `ZI 53 l.31-35` — précisions Redoutable : si le monstre a plus de niveaux que de Personnages, diminuer/supprimer ; **regain au début de son tour** jusqu'à l'Indice (défaut 1) ; **pas de gain** si *Empêtré*, *Inconscient* ou *Surpris*.
 - `NADJ 57 l.7` — Bras de fer : Test opposé étendu de Force ; le gagnant de chaque tour gagne **+1 Avantage** utilisable selon les règles normales d'Avantage.
 
 > « L'Avantage représente votre vitesse en combat, et vous l'acquérez lorsque vous vous montrez plus malin que vos adversaires, que vous les dominez ou les battez. » — `LDB 14 l.189`
@@ -2177,6 +2177,8 @@ Trois cas, du plus simple au plus exigeant :
 | **Surface verticale à prises** (deux mains libres) | **Escalade** (difficulté fixée par le MJ ; consomme l'**Action**) | Vitesse de montée ou de descente = **(½ Mouvement + DR)** mètres (LDB 15 l.57) |
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
+
+**Lecture maison révisable** (#6977) : le Test de l'échelle donne sa distance réussi ou raté, un DR négatif la raccourcit jusqu'à 0 (`LDB 15 l.55`).
 
 Le livre ne dit pas ce que devient un grimpeur entre deux Tours, ni quels États lui font lâcher prise : valeurs maison, écrites
 à l’entrée `escalade` de `src/data/regles.json`.
@@ -3109,7 +3111,7 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - `ADE II 21 l.276` — récupération des munitions magiques (90 % terrain propice, 50 % rocheux/marécageux ; détruite si elle touche).
 - `ADE II 21 l.278-285` — **tableau d100 des Munitions magiques** : 01-54 Flèche magique (+1 Dégât, blesse l'immunisé), 55-74 Flèche de puissance (+1d10 ignorant Armure/Endurance), 75-91 Flèche de vol infaillible (+30 CT), 92-00 Flèches de grêle funeste (1d10 flèches, cibles secondaires à ≤1,50 m en LdV).
 - `ZI 48 l.7-90` — Dague funeste, Lame à poignée bois de cerf, Trempe au sang de dragon (Atout Solide), Sève de trégara (Perforante), Empennage de griffon, Pointes barbelées (Hémorragique).
-- `NADJ 29 l.122-123` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
+- `NADJ 29 l.124-126` — Pétard improvisé (Explosion 1, Dangereuse, 5 % En flammes).
 - `ADE II 21 l.237` — effet magique « De plaies atroces » (70-72 du tableau d100) = Dévastatrice.
 
 > « causent un Coup Critique sur n'importe quel nombre divisible par 10 (par exemple : 10, 20, 30, etc.), ainsi que sur un double (par exemple : 11, 22, 33) obtenu inférieur ou égal au Test approprié au combat. » — `LDB 62 l.246` (Empaleuse)
@@ -3860,9 +3862,9 @@ Autrement dit, lorsqu'un Coup Critique frappe un membre exotique (tentacule, que
 
 **Sources RAW** :
 - `LDB 76 l.16-19` — Principe général : pour une forme non humaine, c'est « assez simple » : quadrupède = bras→membres antérieurs, jambes→membres postérieurs ; oiseaux = bras→ailes ; serpents et araignées = Localisations Alternatives dédiées.
-- `LDB 76 l.21-26` — Tableaux des Localisations Alternatives **verbatim** : Serpents (01–19 Tête, 20–00 Corps) et Araignées (01–09 Tête, 10–79 Pattes, 80–00 Abdomen).
-- `LDB 76 l.41` — Créature de 2 catégories de Taille supérieures : on **choisit** la Localisation (la plus proche / en Ligne de Vue), au lieu d'inverser le dé.
-- `LDB 76 l.41` — Localisation sans Tableau de Critiques (tentacule, queue, aile) : tirer sur le **Tableau des Bras** et redécrire le résultat.
+- `LDB 76 l.23-29` — Tableaux des Localisations Alternatives **verbatim** : Serpents (01–19 Tête, 20–00 Corps) et Araignées (01–09 Tête, 10–79 Pattes, 80–00 Abdomen).
+- `LDB 76 l.19` — Créature de 2 catégories de Taille supérieures : on **choisit** la Localisation (la plus proche / en Ligne de Vue), au lieu d'inverser le dé.
+- `LDB 76 l.21` — Localisation sans Tableau de Critiques (tentacule, queue, aile) : tirer sur le **Tableau des Bras** et redécrire le résultat.
 - `LDB 13 l.132-144` — La Localisation s'obtient toujours en **inversant le lancer obtenu** ; les créatures à forme différente ou les adversaires montés utilisent d'**autres Tableaux de Localisation** (renvoi au Bestiaire).
 - `LDB 13 l.137-153` — Tableau de Localisation humanoïde **verbatim** (la base que quadrupède/oiseau relisent sous d'autres étiquettes).
 
@@ -3880,7 +3882,7 @@ Le Bestiaire de WFRP4 ne décrit pas chaque monstre par des règles ad hoc : cha
 
 ### 1. Schéma des Profils du Bestiaire (`LDB 76`)
 
-Chaque entrée de créature suit ce gabarit (`LDB 76 l.38-45`) :
+Chaque entrée de créature suit ce gabarit (`LDB 76 l.39-45`) :
 
 - **Nom :** le nom de la créature.
 - **Description :** texte de présentation.
@@ -3917,11 +3919,11 @@ Quand il faut une Localisation pour un corps non humain, on **remappe les membre
 | 20–00 | Corps |  | 10–79 | Pattes |
 |  |  |  | 80–00 | Abdomen |
 
-— `LDB 76 l.22-26` (table verbatim ; « 00 » = 100)
+— `LDB 76 l.23-29` (table verbatim ; « 00 » = 100)
 
 Règles annexes du schéma de localisation :
-- Pour une créature **2 catégories de Taille plus grande** que vous (cf. §6), choisissez une Localisation correspondant à ce qui est le plus proche de vous (ou en Ligne de Vue pour tirer) — `LDB 76 l.41`.
-- Une Localisation **sans Tableau de Critiques** (tentacule, queue, aile) : faites le jet sur le **Tableau des Bras** et décrivez le résultat de façon appropriée — `LDB 76 l.41`.
+- Pour une créature **2 catégories de Taille plus grande** que vous (cf. §6), choisissez une Localisation correspondant à ce qui est le plus proche de vous (ou en Ligne de Vue pour tirer) — `LDB 76 l.19`.
+- Une Localisation **sans Tableau de Critiques** (tentacule, queue, aile) : faites le jet sur le **Tableau des Bras** et décrivez le résultat de façon appropriée — `LDB 76 l.21`.
 
 ### 3. Traits Standard de Créature — règle d'application universelle (`LDB 76`)
 
@@ -4029,7 +4031,7 @@ Liste complète des Traits du Livre de base, avec leur effet exact. (Indice) = v
 | **Vol (Indice)** | Vole jusqu'à Indice mètres en se Déplaçant ; ignore terrains/obstacles/personnages ; peut Charger. Cible volante : distance **+1** (Extrême → intouchable). En vol : **−20** au combat à distance. |
 | **Vomissement** | Attaque gratuite **(coût 3 Avantages)** : cible visible à **BE** mètres ; tout à ≤ 2 m touché aussi. Test opposé **CT/Esquive** (**Facile +40** pour elle, **Intermédiaire +0** pour l'adversaire). Échec → **BE + 4** Dégâts d'Arme + État **Sonné** ; Armes/Armures touchées **−1**. |
 
-— `LDB 85 l.9-447` (catalogue complet) ; **Fouissement** et **Redoutable** ajoutés par `ZI 53 l.6-20`
+— `LDB 85 l.9-447` (catalogue complet) ; **Fouissement** et **Redoutable** ajoutés par `ZI 53 l.33-41`
 
 > *« Vous pouvez choisir d'appliquer n'importe quel Trait à n'importe quelle créature si cela correspond à ce que vous voulez utiliser dans votre partie. »* — `LDB 76 l.11`
 
@@ -4083,8 +4085,8 @@ Sept catégories de Taille (`LDB 85 l.344-355`) :
 Le supplément **Le Zoo Impérial** ne change pas les Traits, mais leur **présentation** :
 - **Armure** affiche un second chiffre entre parenthèses = **Indice du Trait Armure + Bonus d'Endurance**, c.-à-d. la valeur réellement soustraite de la plupart des Dégâts — *« Le Trait Armure inclut désormais un second chiffre entre parenthèses […] la somme de l'Indice du Trait Armure de la créature et de son Bonus d'Endurance »* (`ZI 53 l.8-9`).
 - Nouvelle catégorie d'encadré **« Traits d'attaque »** : sous-ensemble des Traits permettant une attaque/action particulière, isolé pour lecture rapide (`ZI 53 l.12-13`).
-- **Redoutable** : à utiliser avec parcimonie — *« si un monstre présente plus de niveaux de Redoutable qu'il n'y a de Personnages, vous pourriez diminuer ou supprimer ce Trait »* (`ZI 53 l.13`).
-- `ZI 53 l.27-75` donne un **tableau de référence rapide** reprenant le texte de **tous** les Traits du LDB (À distance → Vomissement) + Fouissement + Redoutable.
+- **Redoutable** : à utiliser avec parcimonie — *« si un monstre présente plus de niveaux de Redoutable qu'il n'y a de Personnages, vous pourriez diminuer ou supprimer ce Trait »* (`ZI 53 l.31`).
+- `ZI 53 l.43-166` donne un **tableau de référence rapide** reprenant le texte de **tous** les Traits du LDB (À distance → Vomissement) + Fouissement + Redoutable.
 
 ### 8. Nouveaux Traits et Mutations de l'Ennemi dans l'Ombre (`EDO`)
 
@@ -4158,14 +4160,14 @@ Profils du Tome 1 qui montrent le gabarit §1 en pratique (caractéristiques abs
 
 **Sources RAW** :
 - `LDB 76 l.9-13` — sous-système : toute créature a ≥ 1 Trait standard ; personnalisation libre (Compétences/Talents/Traits) ; renvoi des règles de Traits à p.338.
-- `LDB 76 l.16-28` — Localisations pour créatures non humaines (remap des membres) + table **Localisations Alternatives** (Serpents, Araignées) verbatim.
+- `LDB 76 l.15-29` — Localisations pour créatures non humaines (remap des membres) + table **Localisations Alternatives** (Serpents, Araignées) verbatim.
 - `LDB 76 l.31-37` — **Traits Standard de Créature** : liste de 15 ajoutés à la liste Facultative de toutes les créatures + Remarque Arme/Armure.
 - `LDB 76 l.38-45` — **Schéma des Profils du Bestiaire** : Nom / Description / Attributs / Traits / Facultatif ; règles de localisation (créature 2 cat. plus grande, Localisation sans table de Critiques).
 - `LDB 77 l.7-66` — profils PNJ standard (Humain, Nain, Halfling, Elfe, Ogre) : ligne M…B + Traits + Facultatif ; « Traits standard = meilleurs choix de départ ».
 - `LDB 85 l.9-447` — catalogue complet des Traits de créature (effet mécanique de chacun), Tableau Taille, modificateurs de Taille en combat, table Blessures-par-Taille.
 - `LDB 85 l.340-406` — modifier la Taille (+10 F/E, −5 Ag par catégorie), modificateurs en combat (Dévastatrice/Percutante, Dégâts ×catégories, Frappe Mortelle), défense −2 DR/cat., Force opposée, Peur/Terreur par différence de catégories, Piétinement, table Blessures-par-Taille.
-- `ZI 53 l.3-25` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
-- `ZI 53 l.27-75` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
+- `ZI 53 l.3-41` — présentation ZI : Armure affiche (Indice + BE), catégorie « Traits d'attaque », Trait **Redoutable**, Trait **Fouissement**, conseils d'emploi de Redoutable selon la taille du groupe.
+- `ZI 53 l.43-166` — tableau de référence rapide reprenant **tous** les Traits du LDB (texte complet).
 - `EDO 82 l.3-73` — nouveaux Traits (Absorption, Amorphe, Contagieux, Décérébré, Dédoublement, Voleur de Chair) + Mutations à effet de combat (Écailles Épineuses, Chair Nécrosée, Pattes Chèvre, Tête Pointue, Crétin).
 - `MSRC 52 l.3-5` — introduction des Nouveaux Traits du Bestiaire fluvial (applicables à n'importe quelle créature au choix du MJ).
 - `MSRC 52 l.8-33` — 8 nouveaux Traits du Compagnon T2 : Aquatique, S'accrocher Pour Se Nourrir, Hallucinogène, Rampant, Salive Analgésique, Salive Anticoagulante, Capricieux, Engloutir (effet mécanique verbatim).
@@ -4379,7 +4381,7 @@ Le cri abominable de la créature peut tuer ceux qui l'entendent. **Pendant son 
 - Chaque victime doit réussir un **Test de Résistance Accessible (+20)** ou **gagner l'État *Brisé***.
 - **Toutes** les cibles affectées **gagnent 3 États *Assourdi***.
 
-— `LDB 85 l.168-169`
+— `LDB 85 l.168-170`
 
 ### Regard Pétrifiant
 
@@ -4417,7 +4419,7 @@ La créature vomit un flot de corruption corrosive. **Pendant son tour, au prix 
 - `LDB 85 l.317-331` — Trait **Souffle (Indice)(Type)** : activation (2 Avantages, Attaque gratuite), portée BE+20 m, zone = BF de la cible + trajet créature→cible, Test opposé CT/Esquive par cible, Dégâts = Indice ; les 6 Types (Froid/Corrosif/Feu/Électricité/Poison/Fumée) ; immunité au propre souffle ; Attaque magique.
 - `LDB 85 l.323-330` — les six Types de Souffle, effets ligne par ligne (Sonné par 5 Blessures pour Froid ; -1 Dégât Armures/Armes pour Corrosif ; ignore PA + Enflammé pour Feu ; ignore PA + Sonné pour Électricité ; ignore PA + Empoisonné pour Poison ; blocage des Lignes de vue BE Rounds pour Fumée).
 - `LDB 85 l.137-138` — Trait **Étreinte Glaciale** : 2 Avantages + Action, Test opposé CC/Corps à corps ou Esquive, 1d10 + DR Blessures ignorant BE et PA, Attaque magique.
-- `LDB 85 l.168-169` — Trait **Hurlement Fantomatique** : tous Avantages (min. 2), n'utilise pas l'Action, 1d10 Blessures (ignore BE+PA) aux vivants à ≤ Initiative mètres, Test Résistance Accessible (+20) sinon Brisé, +3 États Assourdi.
+- `LDB 85 l.168-170` — Trait **Hurlement Fantomatique** : tous Avantages (min. 2), n'utilise pas l'Action, 1d10 Blessures (ignore BE+PA) aux vivants à ≤ Initiative mètres, Test Résistance Accessible (+20) sinon Brisé, +3 États Assourdi.
 - `LDB 85 l.289-290` — Trait **Regard Pétrifiant** : Action, Avantages au choix (min. 1), Test opposé CT/Initiative +1 DR/Avantage, 1 État Sonné par tranche de 2 DR de victoire, pétrification définitive à 6+ DR, option Langue (Magick) si contre-sorts.
 - `LDB 85 l.442-447` — Trait **Vomissement** : 3 Avantages, Attaque gratuite, portée BE mètres + zone ≤ 2 m, Test opposé CT/Esquive (Facile +40 pour elle / Interm. +0 pour la cible), Dégâts = BE+4 + Sonné, -1 Dégât aux Armures/Armes des cibles.
 
@@ -4530,7 +4532,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Réactions à la perte de Points de Blessure
 
-**Sang Corrosif.** « Le sang de la créature est corrosif. **Chaque fois qu'elle subit des Blessures** dont le sang éclabousse, **tous ceux qui sont *Engagés* avec elle** reçoivent **1d10 Points de Blessure modifiés par le Bonus d'Endurance et les PA, avec un minimum de 1**. » Déclenché à chaque perte de PB de la créature ; chaque adversaire au contact subit 1d10 Dégâts **réduits** par son propre Bonus d'Endurance et ses PA, mais **jamais en-dessous de 1**. — `LDB 85 l.268`
+**Sang Corrosif.** « Le sang de la créature est corrosif. **Chaque fois qu'elle subit des Blessures** dont le sang éclabousse, **tous ceux qui sont *Engagés* avec elle** reçoivent **1d10 Points de Blessure modifiés par le Bonus d'Endurance et les PA, avec un minimum de 1**. » Déclenché à chaque perte de PB de la créature ; chaque adversaire au contact subit 1d10 Dégâts **réduits** par son propre Bonus d'Endurance et ses PA, mais **jamais en-dessous de 1**. — `LDB 85 l.310`
 
 **Infecté.** « La créature, ou ses armes, est porteuse d'une dangereuse infection. **Si elle force un adversaire non Mort-vivant à perdre des Points de Blessure**, il doit effectuer un **Test de Résistance Facile (+40)** pour éviter la **Contamination d'une *Blessure Purulente*** (page 186). » Test déclenché par toute Blessure infligée par la créature à une cible vivante (non *Mort-vivant*) ; l'échec contamine une *Blessure Purulente* (chap. maladies, LDB 20). — `LDB 85 l.187`
 
@@ -4544,7 +4546,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 06 l.49-51`, `ZI 53 l.15-16` (guidage : `ZI 53 l.13`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 06 l.49-51`, `ZI 53 l.35` (guidage : `ZI 53 l.31`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 54.) — `EDO 82 l.55-57`
 
@@ -4561,11 +4563,11 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.59` — **Bestial** ; `LDB 85 l.298` — les Blessures du Feu, notées à part (`wounds.deFeu`), ne se rendent pas par `heal` sous `saufLeFeu`, ni ses Blessures critiques par `cureCriticalWound` sous `regeneration`, qui rend aussi le membre perdu et ôte les États associés (`LDB 85 l.294-296`).
 - `LDB 85 l.293-302` — **Régénération** : début de Round, >0 PB → +1d10 PB ; à 0 PB → 8+ régénère 1 PB ; 10 régénère aussi 1 Critique ; Feu jamais régénéré (noté à part).
 - `LDB 85 l.182-183` — **Increvable** : Critiques non-mortels recousables, même la mort si parties rattachées ; Test de Résistance Intermédiaire (+0) DR 6 chaque début de Round, *bonus d'Endurance* Rounds → retour à 1 PB.
-- `LDB 85 l.268` — **Sang Corrosif** : à chaque Blessure subie, tous les Engagés reçoivent 1d10 (modifié par BE+PA), minimum 1.
+- `LDB 85 l.310` — **Sang Corrosif** : à chaque Blessure subie, tous les Engagés reçoivent 1d10 (modifié par BE+PA), minimum 1.
 - `LDB 85 l.187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 06 l.49-51` et `ZI 53 l.15-16` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 53 l.14`.
+- `ZI 06 l.49-51` et `ZI 53 l.35` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 53 l.31`.
 - `EDO 82 l.55-57` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -4716,7 +4718,7 @@ La créature n'aime pas la _Cible_ (un groupe). Mécanique (LDB 21) :
 
 > « Vous gagnez également +1 DR dès que vous vous en prenez au groupe, que cela soit socialement ou physiquement. _Animosité_ est annulé par _Peur_ et _Terreur_. » — `LDB 21 l.21`
 
-> *(Pour mémoire, le Trait apparenté **Préjugé (Cible)** — LDB 85 l.274 / LDB 21 l.41 — n'impose qu'une pénalité **−10** aux Tests de Sociabilité sur un succès, et oblige à insulter copieusement la Cible sur un échec ; il est plus faible que l'Animosité.)*
+> *(Pour mémoire, le Trait apparenté **Préjugé (Cible)** — LDB 85 l.274 / LDB 21 l.43-50 — n'impose qu'une pénalité **−10** aux Tests de Sociabilité sur un succès, et oblige à insulter copieusement la Cible sur un échec ; il est plus faible que l'Animosité.)*
 
 ---
 
@@ -4760,7 +4762,7 @@ La créature est **porteuse de la maladie _Type_**. **Les autres doivent faire u
 - `LDB 85 l.71` — Champion : en défense gagnée en Test opposé de mêlée, inflige des Dégâts comme l'attaquant.
 - `LDB 85 l.150` — Frénésie (Trait, renvoi p.190).
 - `LDB 85 l.179` — Immunité Psychologique : ignore les règles de Psychologie.
-- `LDB 85 l.185` — Magique : toutes ses Attaques sont magiques (blessent le « uniquement vulnérable au magique »).
+- `LDB 85 l.221` — Magique : toutes ses Attaques sont magiques (blessent le « uniquement vulnérable au magique »).
 - `LDB 85 l.262` — Perturbant : aura −20 à tous les Tests dans un rayon = Bonus d'Endurance (mètres), non cumulable.
 - `LDB 85 l.282` — Rage : dépenser tous Avantages (min 1) → Haine, ou (min 3) → Frénésie.
 - `LDB 85 l.335` — Stupide : sans allié non-Stupide adjacent, Test d'Int Facile (+40) début de Round, échec = perd Mouvement + Action.
@@ -4770,8 +4772,8 @@ La créature est **porteuse de la maladie _Type_**. **Les autres doivent faire u
 - `LDB 85 l.87` — Corruption (Degré) : Degré entre parenthèses (renvoi p.182).
 - `LDB 85 l.92` — Corruption Mentale : lancer sur le Tableau de la Corruption Mentale (p.185).
 - `LDB 85 l.223-225` — Maladie (Type) : porteuse ; les autres font un Test pour éviter la Contraction (p.186).
-- `LDB 85 l.264` — Peur (Indice) : Peur surnaturelle de niveau Indice (renvoi p.190).
-- `LDB 85 l.411` — Terreur (Indice) : Terreur surnaturelle de niveau Indice (renvoi p.191).
+- `LDB 85 l.266` — Peur (Indice) : Peur surnaturelle de niveau Indice (renvoi p.190).
+- `LDB 85 l.409` — Terreur (Indice) : Terreur surnaturelle de niveau Indice (renvoi p.191).
 - `LDB 85 l.166` — Haine (Cible) : haine profonde de la Cible (renvoi p.190).
 - `LDB 85 l.25` — Animosité (Cible) : n'aime pas la Cible (renvoi p.190).
 - `LDB 85 l.274` — Préjugé (Cible) : n'apprécie pas la Cible (renvoi p.190).
@@ -4889,11 +4891,11 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 - `LDB 85 l.78-79` — **Coriace** : +10 E, +10 FM.
 - `LDB 85 l.125-126` — **Élite** : +20 CC, CT, FM.
 - `LDB 85 l.129-130` — **Endurant** : +Bonus d'Endurance aux Points de Blessure (avant modificateur de Taille).
-- `LDB 85 l.310-314` — **Se Cabrer** : Attaque de Piétinement pour une Action de Mouvement si plus grande que la cible.
+- `LDB 85 l.314` — **Se Cabrer** : Attaque de Piétinement pour une Action de Mouvement si plus grande que la cible.
 - `LDB 85 l.110` — **Dressé : Guerre** : +10 CC, ignore Nerveux (bruits forts).
 - `LDB 85 l.141-142` — **Fabriqué** : pas d'Int/FM/Soc (Tests auto-réussis), Blessures calculées sur le bonus de **Force** (et non de FM), toutes Attaques Magiques, erre sans contrôle ni Territorial.
 - `LDB 85 l.357-370` — **Modificateurs de Taille en Combat** (support de l'Attaque de Piétinement de Se Cabrer) : ×Dégâts par écart de catégories, Atouts Dévastatrice/Percutante, Frappe Mortelle, +10 toucher pour le plus petit, −2 DR/catégorie en défense CC.
-- `ZI 11 l.35-39` / `ZI 53 l.19-25` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
+- `ZI 11 l.35-39` / `ZI 53 l.37-41` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
 - `AU1 14 l.34` — exemple d'application de Foulée (basilic Mouvement 6 → 22 m de Course en un Round sans Test d'Athlétisme) ; renvoie au trait LDB 85 p.339.
 
 **Voir aussi** : Taille des créatures et modificateurs de combat · Charge, Course et Désengagement · Bandes de portée (À distance) · Initiative et Avantage · Traits d'attaque de créature (Arme, Morsure, Cornes, Attaque Caudale)
@@ -5074,7 +5076,7 @@ Les créatures plus grandes encaissent plus de Blessures. (BF = Bonus de Force, 
 | +2 catégories | tout ce qui précède **+ Atout Percutante** ; **Dégâts ×2** ; inspire **Terreur (Indice 2)** ; cible en Parade subit **−4 DR** ; **gagne automatiquement** les Tests opposés de Force |
 | +3 catégories | Dévastatrice + Percutante ; **Dégâts ×3** ; **Terreur 3** ; **−6 DR** en Parade ; auto-victoire en Force |
 
-Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** la grande créature. *— consolidé de `LDB 85 l.357-387`, `ADE II 11 l.31-57`, `ZI 53 l.64`.*
+Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** la grande créature. *— consolidé de `LDB 85 l.357-387`, `ADE II 11 l.31-57`, `ZI 53 l.153`.*
 
 **Sources RAW** :
 - `LDB 85 l.339-340` — « Utiliser les Tailles » : agrandir = +10 F, +10 E, −5 Ag **par catégorie** de Taille supérieure ; procédé inversé pour rapetisser.
@@ -5088,7 +5090,7 @@ Côté inverse, l'adversaire **plus petit** gagne toujours **+10 pour toucher** 
 - `LDB 85 l.391-406` — Blessures par Taille (table) : Minuscule 1 · Très petite BE · Petite 2×BE+BFM · Moyenne BF+2×BE+BFM · Grande ×2 · Énorme ×4 · Monstrueuse ×8.
 - `ADE II 11 l.31-57` — application aux **ogres** (Taille Grande) : armes gagnent Dévastatrice vs Moyenne, Percutante + **Dégâts doublés** vs Petite ; défense **−2 DR** (Moyenne) / **−4 DR** (Petite) en Corps à corps (pas Esquive) ; pas de Désengagement vs taille inférieure ; Piétinement 1 Avantage BF+0 ; **+10 pour toucher** un ogre (CC et Projectiles). NB : ADE II nomme « Frappe Mortelle » l'enchaînement de l'ogre dans l'espace d'une cible plus petite (≤ Bonus de CC fois, jamais deux fois la même cible, pas besoin que la première meure) — c'est la même règle optionnelle LDB p. 160 déclenchée par la Taille.
 - `ADE II 11 l.52-53` — ogres hostiles : **Peur** chez les créatures Moyennes, **Terreur** chez les Petites.
-- `ZI 53 l.59` — tableau de référence rapide du Trait Taille : attaquant ≥ +1 cat. → Dévastatrice + Frappe Mortelle + inspire Peur + gagne les Tests opposés de Force (sauf Critique adverse) ; ≥ +2 cat. → + Percutante, **Dégâts × différence**, Terreur (Indice = différence), victoire automatique en Force ; plus petit → **+10 pour toucher** ; Piétinement (« Se cabrer ») **Action de Mouvement** (pas 1 Avantage — `ZI 53 l.147`), BF+0 ; Blessures affectées (renvoi p. 342).
+- `ZI 53 l.153` — tableau de référence rapide du Trait Taille : attaquant ≥ +1 cat. → Dévastatrice + Frappe Mortelle + inspire Peur + gagne les Tests opposés de Force (sauf Critique adverse) ; ≥ +2 cat. → + Percutante, **Dégâts × différence**, Terreur (Indice = différence), victoire automatique en Force ; plus petit → **+10 pour toucher** ; Piétinement (« Se cabrer ») **Action de Mouvement** (pas 1 Avantage — `ZI 53 l.147`), BF+0 ; Blessures affectées (renvoi p. 342).
 
 > « Vous multipliez les Dégâts infligés par le nombre de catégories de Taille supérieures (ainsi, 2 catégories = x2, 3 catégories = x3, et ainsi de suite) : cette multiplication est calculée après l'application des modificateurs. » — `LDB 85 l.361`
 
@@ -5613,7 +5615,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 
 **Règle Gantelet verrouillé** : gantelet d'acier maintenu fermé par une vis ou un loquet ; il s'achète en complément d'une armure de plates pour un bras (ajouter son prix à celui de l'armure, sans Encombrement supplémentaire). Un personnage équipé d'un gantelet verrouillé **ne lâche pas** l'objet tenu dans cette main même quand les circonstances l'y obligeraient normalement (Désarmer, Critique *Cassure nette*, etc.). À la place, il subit **−20 sur tous les Tests** effectués avec cet objet (y compris Corps à Corps) **tant que** la circonstance persiste, et **pendant un Round minimum**. Si pendant cette période un **nouvel** événement survient qui aurait à nouveau dû le faire lâcher l'objet, il le **lâche** malgré le gantelet. (`AA 55 l.12-19`)
 
-**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 55 l.21+32+37`)
+**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 55 l.21+32`)
 
 ### [AA 02] Fléaux sans formation + Tableau des Fléaux
 
@@ -5683,7 +5685,7 @@ La **Hallebarde** a son propre profil et peut s'employer comme une lance ou comm
 - `AA 52 l.3-17` — Tableau des Boucliers (bouclier, grand, targe, pavois) + règle du Pavois (déploiement en 2 Actions avec direction indiquée → Protectrice 5 + Défensive contre projectiles à 1 m, mêlée seulement 1er Round depuis la direction, rien sur flancs/dos ; ou employé comme grand bouclier : Protectrice 3 + Épuisante + Lente, +BF +2).
 - `AA 53 l.3-22` — Tableau des Armes de Cavalerie (demi-lance/lance/marteau à bec-de-corbin/sabre) ; lance et demi-lance = arme improvisée si pas de Charge dans le Round ; sabre Taillade 1A→2A sans Escrime ; bec-de-corbin = Corps à Corps (Deux mains) à pied.
 - `AA 54 l.3-19` — Tableau des Armes d'Escrime (épée de cour, fleuret Empaleuse+Inoffensive+Précise+Rapide, rapière).
-- `AA 55 l.3-36, AA 56 l.3` — Tableau des Armes de Bagarre (coup-de-poing, gaffe, gantelet à pointes, gantelet verrouillé, lacet étrangleur, mains nues, matraque) + règle Gantelet verrouillé (−20 ≥ 1 Round, lâche au 2e événement) + fabrication du lacet étrangleur (Métier, 5 DR).
+- `AA 55 l.3-36` — Tableau des Armes de Bagarre (coup-de-poing, gaffe, gantelet à pointes, gantelet verrouillé, lacet étrangleur, mains nues, matraque) + règle Gantelet verrouillé (−20 ≥ 1 Round, lâche au 2e événement) + fabrication du lacet étrangleur (Métier, 5 DR).
 - `AA 56 l.3-9, AA 57 l.3-15` — Tableau des Fléaux (fléau, fléau à grain, fléau d'armes) + règle « sans Corps à Corps (Fléau) → +*Dangereuse* et perte de tous les autres Atouts ».
 - `AA 57 l.3-46` — Tableau des Armes de Parade (brise-épée Défensive+Piège-lame, cape, filet lesté, main gauche) + règle « arme à une main *Défensive* utilisable en Corps à Corps (Parade) sans la pénalité −20 main secondaire » + Force d'entrave Cape 25 / Filet lesté 55 + main gauche → dague (perd Défensive) sans Parade.
 - `AA 57 l.26-46, AA 58 l.3-23` — Tableau des Armes d'Hast (ahlspiess, attrape-coquin +20 si mécanisme à ressort à 4 CO, bâton, hache d'armes choix Taille/Empaleuse/Assommante, hallebarde, lance, pertuisane/fauchard, pique, serpe de guerre).
@@ -8403,7 +8405,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `ADE II 21 l.212` (ADE II) — Armes magiques : blessent créatures normalement immunisées attaques non-magiques (ex. Trait Éthéré).
 - `ADE II 21 l.238` (ADE II) — Atout arme magique Crocs et griffes : créatures Bestial Test Force Mentale Complexe (-10) avant attaquer utilisateur.
 - `ADE II 21 l.239` (ADE II) — Atout arme magique Bannissement profond : repousse démons/morts-vivants éthérés. +3 Avantage supplémentaire Trait Instable.
-- `ADE II 21 l.245` (ADE II) — Atout arme magique Coupure infinie : Dégâts infligent +2 Blessures supplémentaires.
+- `ADE II 21 l.244` (ADE II) — Atout arme magique Coupure infinie : Dégâts infligent +2 Blessures supplémentaires.
 - `ADE II 21 l.283` (ADE II) — Munition magique Flèche puissance : Dégâts infligés = +1d10 supplémentaires ignorant Armure/Endurance.
 - `EDO 81 l.56-64` (EDO) — Suggestion : deux niveaux de Difficulté supplémentaires — Presque Impossible (-40) et Impossible (-50) — à ajouter au tableau LDB standard. Plafond combiné reste -50. Recommandé d'utiliser avec les règles d'Échec/Réussite automatique (01-05 = succès minimum même sous 0). Ces difficultés s'appliquent aussi aux tests de combat (Calme vs Terreur 3-5, crochetage de serrures ultra-complexes). topicId suggéré : 'difficultes-combat-taille-surnombre' ou 'autre'.
 - `MSRC 52 l.8-33` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).

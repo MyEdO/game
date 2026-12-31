@@ -12,6 +12,7 @@ import { actorStatus } from './social';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from './jauges';
 import { garanti } from '../lib/garanti';
 import { niveauDuTalent } from './talentsPossedes';
+import { skillBaseValue } from './skills';
 import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
@@ -34,13 +35,13 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`) et restantes (`blessuresRestantes`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), la valeur de ses Compétences (`competence`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
  *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; blessuresRestantes?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
-  cransSousLaTaille?: (taille: SizeCategory) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number; competence?: (id: string) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
   degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
   cible?: Referent;
 }
@@ -66,6 +67,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   paDuBouclier: () => paDuBouclier(ref, cat),
   mouvement: () => effectiveMovement(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
+  competence: (id) => skillBaseValue(ref, { skill: { id } }, cat),
   niveauDuTalent: (id) => niveauDuTalent(ref, id, cat),
   standing: () => actorStatus(ref, cat).standing,
   reserve: (quoi) => {
@@ -120,6 +122,7 @@ export function evaluer<J>(
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('movement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
+  if ('skillOf' in f) return ref.competence?.(f.skillOf.id) ?? 0;
   if ('niveauDuTalent' in f) return ref.niveauDuTalent?.(f.niveauDuTalent.id) ?? 0;
   if ('tailleDuLieu' in f || 'presents' in f || 'mise' in f) return 0;
   if ('reserve' in f) return ref.reserve?.(f.reserve) ?? 0;
@@ -262,9 +265,9 @@ export function valeurLiee(f: FormuleLiee, ref: Combatant | Referent, cat: Catal
 }
 
 /** La lecture des Indices formulés d'un porteur de Traits (`PorteurDeTraits`, `engine/statEntry.ts`) sur
- *  son profil (statbloc, ou Caractéristiques effectives d'un combattant), Bonus nus : l'Indice est figé. */
+ *  son profil (statbloc, ou Caractéristiques effectives et Compétences d'un combattant), Bonus nus : l'Indice est figé. CRB 070 l.527 */
 export const indiceSurLeProfil = (ref: Combatant | LectureDeCarac, cat: Catalogue = catalogueDuProcessus()) => (f: FormuleSansTirage): number =>
-  valeurSansTirage(f, lectureDuProfil(typeof ref === 'function' ? ref : (k) => effectiveChar(ref, k, cat)), cat);
+  valeurSansTirage(f, typeof ref === 'function' ? lectureDuProfil(ref) : { ...lectureDuProfil((k) => effectiveChar(ref, k, cat)), competence: caracDuCombattant(ref, cat).competence }, cat);
 
 /** Bonus de l'échelle « par +N DR » (`PerSL`) au DR qu'elle lit dans `drs`. */
 export function slBonus(drs: DrsDuCtx, p?: PerSL): number {

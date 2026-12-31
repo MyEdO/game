@@ -16,7 +16,8 @@ interface CadreDeRepere {
  *  origine au centre de sa case, dont le losange s’étend de 46 de part et d’autre et de 23 en haut et en bas) et celui
  *  d'un décor à emprise de plusieurs cases (`decor-grand`, même origine) ; celui d'une pièce d'arête (`arete`, origine
  *  au milieu de l'arête, qui court de (-23, -11,5) à (23, 11,5), son pan haut de 57,5) ; et celui d'un motif de terrain
- *  (`motif`, la tuile carrée que l'hôte pose sur le losange d'une case ou sur le pan d'un étage d'un flanc de bloc).
+ *  (`motif`, la tuile carrée que l'hôte pose sur le losange d'une case ou sur le pan d'un étage d'un flanc de bloc) ; celui
+ *  d'une arme (`arme`, debout, le poing qui la tient à l'origine) et celui d'un bouclier (`bouclier`, son centre à l'origine).
  *  Chaque nature dessinée et chaque partie du corps d'une pièce se dessine à l'un d'eux (`defs/apparence/garde-robe.ts`). */
 export const REPERES = {
   figurine: { x: -50, y: -130, largeur: 100, hauteur: 150 },
@@ -26,6 +27,8 @@ export const REPERES = {
   motif: { x: 0, y: 0, largeur: 64, hauteur: 64 },
   tete: { x: -20, y: -30, largeur: 40, hauteur: 40 },
   coiffure: { x: -20, y: -30, largeur: 40, hauteur: 60 },
+  arme: { x: -40, y: -90, largeur: 80, hauteur: 135 },
+  bouclier: { x: -20, y: -24, largeur: 40, hauteur: 48 },
 } as const satisfies Record<string, CadreDeRepere>;
 
 /** Le repère d'un dessin : un `viewBox` exact (`REPERES`), ou `embleme`, un carré à taille intrinsèque carrée. */

@@ -1,7 +1,19 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { auxPlaces, cadreA, ecran, fenetreDuBas, installerLesMenus, menuDeGestes, place, ajusterLaScene, CADRES, tenirLaScene } from './ecran';
+import ACTIONS from '../../src/data/actions.json';
+import {
+  cadreA,
+  ecran,
+  fenetreDuBas,
+  installerLesMenus,
+  menuDeGestes,
+  place,
+  ajusterLaScene,
+  CADRES,
+  tenirLaScene,
+  PLACES,
+} from './ecran';
 import { plaque } from './primitives';
 import { direLEcranPose } from '../kit/pose';
 
@@ -13,6 +25,10 @@ const vue = (largeur: number, hauteur: number) => Object.assign(window, { innerW
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit d’écran du kit', () => {
+  it.each([['situation', 'plaque'], ['gestes', 'geste']])('donne à la barre de l’actif une place par action de la surface « %s »', (surface, piece) => {
+    const places = Object.keys(PLACES).filter((nom) => nom.startsWith(`socle/${piece}-`));
+    expect(places).toHaveLength(ACTIONS.filter((a) => a.surface === surface).length);
+  });
   it('étend le plan de travail entre ses colonnes fixes et au-dessus de son pied (#6789)', () => {
     const cadres = `<div ${place(CADRES.plan)} data-extension="xy"></div><div ${place(CADRES.inspecteur)} data-extension="y"></div>
       <div ${place(CADRES.pied)} data-extension="x"></div>`;
@@ -36,7 +52,7 @@ describe('le gabarit d’écran du kit', () => {
   });
 
   it('tenue, la scène reprend son échelle à chaque écran posé et à chaque taille de la fenêtre', () => {
-    tenirLaScene();
+    tenirLaScene(document.documentElement);
     vue(1600, 900);
     const scene = poser(ecran({ nom: 'Fiche', cadres: '' })).querySelector<HTMLElement>('.scene-fixe')!;
     document.documentElement.style.setProperty('--echelle', '2');
@@ -105,20 +121,15 @@ describe('le gabarit d’écran du kit', () => {
     expect(page.querySelector<HTMLElement>(`[data-rect="${CADRES.identite.join(' ')}"]`)!.style.top).toBe(`${CADRES.identite[1]}px`);
   });
 
-  it('sur une vue plus haute que 16:9, un cadre étiré garde son haut et prend la hauteur gagnée, sans s’élargir à `hauteur` ; elle se dit à ses places', () => {
+  it('sur une vue plus haute que 16:9, un cadre étiré garde son haut et prend la hauteur gagnée', () => {
     vue(1280, 960);
-    const page = poser(ecran({ nom: 'Création', cadres: cadreA(CADRES.choix, auxPlaces('choix', { corps: 'corps', pied: 'pied' }, 'test'), { etire: 'hauteur' }) + cadreA(CADRES.batiment, '', { etire: true }) }));
+    const page = poser(ecran({ nom: 'Fiche', cadres: cadreA(CADRES.batiment, '', { etire: true }) }));
     ajusterLaScene(720);
-    const [choix, batiment] = [...page.querySelectorAll<HTMLElement>('.place-cadre')].map((c) => [c.style.top, c.style.width, c.style.height]);
-    expect(choix).toEqual([`${CADRES.choix[1]}px`, `${CADRES.choix[2]}px`, `${CADRES.choix[3] + 240}px`]);
-    expect(batiment).toEqual([`${CADRES.batiment[1]}px`, `${CADRES.batiment[2]}px`, `${CADRES.batiment[3] + 240}px`]);
-    expect(page.querySelector<HTMLElement>('.scene-fixe')!.style.getPropertyValue('--gain-de-hauteur')).toBe('240px');
-    expect(['corps', 'pied'].map((n) => page.querySelector(`[data-place="choix/${n}"]`)!.getAttribute('style')), 'le corps grandit, son pied descend').toEqual([
-      expect.stringMatching(/top:15px;.*height:calc\(424px \+ 1\*var\(--gain-de-hauteur,0px\)\)/), expect.stringMatching(/top:calc\(447px \+ 1\*var\(--gain-de-hauteur,0px\)\);.*height:53px/),
-    ]);
+    const { style } = page.querySelector<HTMLElement>('.place-cadre')!;
+    expect([style.top, style.width, style.height]).toEqual([`${CADRES.batiment[1]}px`, `${CADRES.batiment[2]}px`, `${CADRES.batiment[3] + 240}px`]);
     vue(1280, 720);
     ajusterLaScene(720);
-    expect(page.querySelector<HTMLElement>('.place-cadre')!.style.height, 'à la vue de référence, son rectangle').toBe(`${CADRES.choix[3]}px`);
+    expect(page.querySelector<HTMLElement>('.place-cadre')!.style.height, 'à la vue de référence, son rectangle').toBe(`${CADRES.batiment[3]}px`);
   });
 });
 

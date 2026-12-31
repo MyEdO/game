@@ -23,8 +23,9 @@ export { apresLaPeinture } from '../pions/page';
 type Combat = (SourceFigee | Omit<SourceVivante, 'dessins'>) & Pick<CombatDuProjet, 'stockage'>;
 export function combatDAventure(source: Combat): void {
   installerLesMenus();
-  tenirLaScene();
-  ouvrirLeCombat(document.getElementById('combat')!, 'issue' in source ? { ...source, vie: VIE_DE_LA_PAGE, habit: COMBAT_EN_PANNEAUX }
+  const racine = document.getElementById('combat')!;
+  tenirLaScene(racine);
+  ouvrirLeCombat(racine, 'issue' in source ? { ...source, vie: VIE_DE_LA_PAGE, habit: COMBAT_EN_PANNEAUX }
     : { ...source, vie: VIE_DE_LA_PAGE, habit: COMBAT_EN_PANNEAUX, dessins: dessinsDeLaPage(() => source.partie.partie.etat()) });
 }
 

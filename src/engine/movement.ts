@@ -81,6 +81,9 @@ export function drDuSaut(movement: number, metres: number, cat: Catalogue): numb
   return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
 }
 
+/** Le Test de qui rattrape un sauteur sur un échec à 0 DR, `undefined` sans règle. CRB 032 l.21 */
+export const rattrapageDuSaut = (cat: Catalogue) => sautAuMouvement(cat)?.rattrapage.test;
+
 /** La Difficulté d'un saut de Difficulté `base` pour un corps de Mouvement `movement`. CRB 032 l.23 */
 export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalogue): Difficulty {
   const mesure = sautAuMouvement(cat);
@@ -88,9 +91,9 @@ export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalo
   return easeDifficulty(base, movement <= mesure.plusDurJusqua ? -1 : movement >= mesure.plusFacileDes ? 1 : 0);
 }
 
-/** Surface d'escalade fermée à qui n'a pas le Talent Grimpeur. LDB 15 l.57 */
-export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: boolean): boolean {
-  return requiresGrimpeur && !hasGrimpeur;
+/** Surface d'escalade fermée à qui n'a ni le Talent Grimpeur ni de quoi l'accrocher. LDB 15 l.57 ; LDB 74 l.45 */
+export function surfaceClimbImpossible(requiresGrimpeur: boolean, sesMoyens: boolean): boolean {
+  return requiresGrimpeur && !sesMoyens;
 }
 
 /** Coût en cases de Mouvement pour gravir `metres` de hauteur à l'échelle `echelleDeMarche` de sa Marche

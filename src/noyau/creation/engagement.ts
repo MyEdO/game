@@ -373,11 +373,11 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
 }
 
 /** L'édition du héros que `h` bâtira sous `cat`, lue avant de le bâtir : la procédure du brouillon, le cœur de la
- *  partie (`coeurDeLaPartie`) pour une fiche de PNJ, ou celle d'un pré-tiré, qui ne porte pas la sienne
- *  (`especeDeLaFiche`). CRB 116 l.7, l.11 ; #6161 ; #7129 */
+ *  partie (`coeurDeLaPartie`) pour une fiche de PNJ, ou celle que porte la fiche du pré-tiré (`FicheDeHeros.progression`).
+ *  CRB 116 l.7, l.11 ; #6161 ; #7129 ; #6129 */
 function editionDeLEngagement(h: HerosEngage, cat: Catalogue): Coeur {
   if ('brouillon' in h) return h.brouillon.procedure;
-  return 'fiche' in h ? coeurDeLaPartie(cat) : cleDeProgression({});
+  return 'fiche' in h ? coeurDeLaPartie(cat) : cleDeProgression(entreeDe('pregens', h.pretire, cat) ?? {});
 }
 
 /** Ce qui refuse un héros de l'édition `edition` (`cleDeProgression`, `editionDeLEngagement`) sous le cœur de `cat`

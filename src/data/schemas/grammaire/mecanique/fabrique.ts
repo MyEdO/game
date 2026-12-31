@@ -413,7 +413,7 @@ export type AuChoixDeLAuteur = z.output<typeof auChoixDeLAuteurSchema>;
 type NoeudReserve = 'pourChaque' | 'quantite' | 'repeter' | 'repartition';
 /** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
 interface ReservesDuFlow { noeuds: readonly NoeudReserve[]; parLaCible?: boolean }
-/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 13 l.55 */
+/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE II 13 l.52 */
 const decideurDuChoixSchema = enumNomme({ cible: 'la cible' });
 
 function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, reserves: ReservesDuFlow) {
@@ -622,7 +622,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
     etat: idDe('etat').optional(),
-    /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
+    /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`, et de l'issue d'un Test qui résiste à cet état. CRB 043 l.129 */
     psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.340 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
@@ -639,7 +639,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
     domains: refs('domain', { min: 1 }).optional(),
-    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 57 l.33 */
+    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 57 l.31 */
     spells: refs('spell', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),

@@ -181,7 +181,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
   });
   it('« Sur la défensive » baisse le coup attendu', () => {
     const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemis'), cible, MELEE, { kind: 'melee' }, CAT);
-    expect(coup({ ...allie(), defensiveStance: 'corps-a-corps' })).toBeLessThan(coup(allie()));
+    expect(coup({ ...allie(), defensiveStance: { id: 'corps-a-corps' } })).toBeLessThan(coup(allie()));
   });
   it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
     expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));
@@ -195,7 +195,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     expect(valeur([mal], allie())).toBeLessThan(0);
   });
   it('un passif que l’effet fait porter compte sur la fiche', () => {
-    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'sbBonus', amount: 2 }] } satisfies GameOp;
+    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'bonusMod', characteristic: 'force', amount: 2 }] } satisfies GameOp;
     expect(valeur([passif], allie())).toBeGreaterThan(0);
   });
   it('une sauvegarde de Trait baisse le coup attendu', () => {
@@ -294,6 +294,12 @@ it('le tour perdu par le clone nomme la manœuvre et laisse la fiche simulée in
   const clone = cloneSousLesOps(c, [{ op: 'loseTurn', what: 'action' }], source, CAT);
   expect(clone.loseNextAction).toEqual({ ...source, cause: 'perdue' });
   expect(c.loseNextAction).toBeUndefined();
+});
+
+// #5900
+it('le clone porte l’effet d’horloge d’une op, sans l’heure de la partie', () => {
+  const clone = cloneSousLesOps(combattantDeTest({ id: 'simule' }), [{ op: 'charMod', characteristic: 'force', mod: 10, durationHours: 1 }], undefined, CAT);
+  expect(clone.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'clock', until: 60 }]);
 });
 
 it('la valeur du sort et le signe de son armure suivent la règle du catalogue passé au score', () => {

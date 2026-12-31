@@ -18,7 +18,7 @@ import type { StakeRef } from '../data';
  * `maladies.json`) et escalade de séquelle (`Trauma.critTrigger`, nœud de RUNTIME — porté par
  * l'instance de Trauma, hors cardinal authoré).
  */
-export function poserEnjeu<T extends FlowTest>(test: T, stake: StakeRef | undefined): T {
+export function poserEnjeu<T extends Pick<FlowTest, 'stake'>>(test: T, stake: StakeRef | undefined): T {
   if (test.stake || !stake) return test;
   return { ...test, stake };
 }

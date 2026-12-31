@@ -6,6 +6,7 @@ import { deDeLaTableTiree } from '../../../engine/tables';
 import type { TirageDeTalents } from '../grammaire/avancement';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from './catalogue';
 import { FICHIER_DU_TABLEAU } from '../defs/personnages/races';
+import type { TableauDeCouleurDeRace } from '../grammaire/documentDeRace';
 
 /** La seule table dont les races des rangées égalent les races ouvertes. LDB 04 l.93-101 ; NADJ 50 l.11-20 ; ADE II 08 l.11-20 */
 export function tableDesRacesAleatoires(races: ReadonlySet<string>, cat: Catalogue) {
@@ -49,8 +50,13 @@ export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue)
 }
 
 /** La rangée du tableau `tableau` que désigne `choix`, au document de sa race. */
-export const rangeeDeCouleur = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue) =>
+export const rangeeTiree = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue) =>
   entreeDe('races', choix.colonne, cat)?.[tableau].entries.find((r) => r.id === choix.id);
+
+/** La couleur que désigne `choix` pour `tableau` : la rangée du document de sa race, ou celle que propose la fiche 5e de
+ *  son espèce (`especesCrb`). LDB 06 l.426-452 ; CRB 008 l.49-51 */
+export const rangeeDeCouleur = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue): Pick<TableauDeCouleurDeRace['entries'][number], 'id' | 'label' | 'couleur'> | undefined =>
+  rangeeTiree(tableau, choix, cat) ?? entreeDe('especesCrb', choix.colonne, cat)?.physique?.[tableau].find((r) => r.id === choix.id);
 
 /** Libellé de la rangée de couleur, ou libellé déjà résolu d'une ancienne fiche. */
 export function libelleDeCouleur(tableau: TableauDeCouleur, choix: CouleurDePersonnage | undefined, cat: Catalogue): PlayerText | null {

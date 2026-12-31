@@ -1,6 +1,6 @@
 /**
- * Le sujet d'un terme de Formule : `surLaCible` lit la cible de l'op, le terme nu lit le lanceur ; `corruption` et
- * `paPortes` sont des termes du référent. #6215 ; ISS 09 l.49 ; AU2 05 l.205 ; Lustria 53 l.73
+ * Le sujet d'un terme de Formule : `surLaCible` lit la cible de l'op, le terme nu lit le lanceur ; `corruption`,
+ * `paPortes` et `skillOf` sont des termes du référent. #6215 ; ISS 09 l.49 ; AU2 05 l.205 ; Lustria 53 l.73 ; CRB 070 l.527
  */
 import { describe, it, expect } from 'vitest';
 import { formulaExpectation, type Formula } from './ops/formules';
@@ -11,6 +11,8 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { formulaSchema, formuleSansTirageSchema } from '../data/schemas/grammaire/valeurs/formules';
 import { tableTotale } from '../lib/tableTotale';
 import { LOCALISATIONS_DE_COUP } from './types';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 const rng = makeRNG(1);
@@ -68,5 +70,22 @@ describe('paPortes — les PA portés sommés sur les Localisations', () => {
   it('3 PA sur six Localisations : 18 PA, 9 tranches de 2', () => {
     const c = combattantDeTest({ id: 'cible', armour: tableTotale(LOCALISATIONS_DE_COUP, () => 3) });
     expect(resolveFormula({ parTranche: 2, of: { paPortes: true } }, c)).toBe(9);
+  });
+});
+
+describe('skillOf — la valeur d’une Compétence du référent (CRB 070 l.527)', () => {
+  const PERCEPTION: Formula = { skillOf: { id: 'perception' } };
+  const guetteur = (advances: number) => combattantDeTest({ id: 'guetteur', characteristics: { initiative: 37 }, skills: [{ id: 'perception', characteristic: 'initiative', advances }] });
+  it('compte la Caractéristique et les Augmentations', () => {
+    expect([resolveFormula(PERCEPTION, guetteur(15)), resolveFormula(PERCEPTION, guetteur(0))]).toEqual([52, 37]);
+  });
+  it('l’Indice d’un Trait octroyé la lit chez le lanceur', () => {
+    const c = cible();
+    opsAuxDes(c, [{ op: 'grantTrait', trait: { id: 'vol', value: PERCEPTION } }], { idNeuf: idsDeTest, auteurId: 'guetteur', caster: guetteur(15), defaultDurationRounds: 3 }, rng);
+    expect(c.traits?.map((t) => [t.id, t.value])).toEqual([['vol', 52]]);
+  });
+  it('la grammaire l’admet, et refuse une Compétence hors du registre', () => {
+    const juge = (id: string) => parserSousCatalogue(formulaSchema, { skillOf: { id } }, catalogueDuProcessus()).success;
+    expect([juge('perception'), juge('perception-inconnue')]).toEqual([true, false]);
   });
 });

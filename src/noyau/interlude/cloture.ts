@@ -72,11 +72,13 @@ import type { SuiteDuReposDInterlude } from './etat';
 import { acheverLOuvrageFixe, appliquerLeProduitFini } from './ouvrages';
 import { INTERLUDE_PURPOSE } from './budget';
 import { ouvrirLInterlude } from './ouverture';
+import { periodeALaCloture } from './periode';
 import { bankDeposit, bankWithdraw, appliquerLeDeBancaire, appliquerLIndiceBancaire } from './banque';
-import { orderItem } from './commande';
-import { reprendreAvecLeTuteur } from './entrainement';
+import { commanderLObjet } from './commande';
+import { seMeprendre } from './etude';
+import { reprendreLaPratique } from './pratique';
 import { jeterLActiviteConfiee, travaillerSelonSaConscience, faireLeTravailPaye, appliquerLActiviteConfiee } from './activiteConfiee';
-import { reprendreLesRevenus, seMeprendre, appliquerLActivite, appliquerLaSeance } from './resolution';
+import { appliquerLActivite, appliquerLaSeance } from './resolution';
 import { ACTIVITE_KIND } from './activite';
 import { finishRegionalEvent, choixDInverser, finishInterludeDraw, entreesDesPertes, denouementDuTirage } from './evenement';
 import { denouerLaTableDuGroupe, eventStep, denouerLEvenementDuBien, pousserLEvenementSuivant, denouerLEvolutionDuContact } from './tirages';
@@ -201,7 +203,8 @@ export function cloreLInterlude(get: Get, set: Set): void {
   oublierLInterlude(set);
   // LDB 23 l.147 ; #509
   resetInterruptedFavorProgress(get, set);
-  set({ interlude: null, ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
+  const periode = get().entreDeuxAventures;
+  set({ interlude: null, entreDeuxAventures: periode && periodeALaCloture({ ...itl, ...get().interlude }, periode), ambitionsSoldees: [], screen: 'campaign', ...touchActors(get()) });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
   sleepParty(get, set, devis.jours, { fedDaily: regle('argent-a-gaspiller', get().catalogue) ? 'offert' : 'paye', travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
@@ -255,7 +258,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
     ouvrirLInterlude: (weeks) => ouvrirLInterlude(get, set, weeks),
     deposerALaBanque: (heroId, kind, amountBrass, indice) => bankDeposit(get, set, heroId, kind, amountBrass, indice),
     retirerDeLaBanque: (depotId) => bankWithdraw(get, set, depotId),
-    commanderLObjet: (heroId, articleId) => orderItem(get, set, heroId, articleId),
+    commanderLObjet: (heroId, articleId) => commanderLObjet(get, set, heroId, articleId),
   } satisfies FabriqueDuNoyau;
 }
 
@@ -263,10 +266,9 @@ export function creerActionsDInterlude(get: Get, set: Set) {
 export const TABLES = {
   clotures: {
     terminerLInterlude: (get, set, { suite }) => terminerLInterludeApresLeRepos(get, set, suite),
-    reprendreAvecLeTuteur,
+    reprendreLaPratique,
     garderLesArtisans,
     jeterLActiviteConfiee,
-    reprendreLesRevenus,
   },
   appliers: {
     /** La Particularité que désigne le dé, puis la suivante (`seMeprendre`). ADE II 21 l.51-52 */
@@ -321,7 +323,7 @@ export const TABLES = {
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
     },
-    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`pousserLExploitation`).
+    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`etapeDeLExploitation`).
      *  Salzenmund 65 l.74-90 */
     exploitationDuBien: (get, set, step, acteur) => {
       const { bien, compte, heroId } = step.meta ?? {};
@@ -330,7 +332,7 @@ export const TABLES = {
       if (!hero || !bien) return;
       const applique = compte === undefined ? reglerLExploitation(get, set, bien, hero) : [];
       if (compte !== undefined && total !== undefined) chiffrerLExploitation(get, set, bien, compte, total);
-      pousserLEvenementSuivant(get, set, hero);
+      pousserLEvenementSuivant(get, set);
       return { applique };
     },
     /** La rangée tirée résout l'évolution du Contact (`denouerLEvolutionDuContact`). DSLF 053 l.9 */
@@ -348,7 +350,7 @@ export const TABLES = {
       if (!rolled || !hero || !step.table) return;
       const evenement = { tableId: step.table.tableId, roll: rolled.roll };
       const inverse = inversionOfferte(get(), hero.id, evenement.tableId, evenement.roll);
-      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse);
+      const choix = inverse !== undefined && choixDInverser(hero, evenement, inverse, get().catalogue);
       return choix ? { insert: [choix] } : { applique: finishInterludeEvent(get, set, hero, evenement) };
     },
     /** Le héros garde son jet ou l'inverse ; inversé, nul autre ne l'inversera cet interlude. Lustria 86 l.100 */

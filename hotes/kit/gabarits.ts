@@ -25,12 +25,14 @@ import { ficheDeScene } from './ficheDeScene';
 import { fondationDeScene } from './fondationDeScene';
 import { grandeScene } from './grandeScene';
 import { guideDevantLaPage } from './guide';
+import { guideDeVille, petiteCarte } from './guideDeVille';
 import { lieuDeScene } from './lieuDeScene';
 import { menuDeScene } from './menuDeScene';
 import { momentDeScene } from './momentDeScene';
 import { niveauDeScene } from './niveauDeScene';
 import { optionsDeScene } from './optionsDeScene';
 import { composition, origines, personnages } from './origines';
+import { paroleDeVille } from './paroleDeVille';
 import { personnageDeScene } from './personnageDeScene';
 import { recitDeScene } from './recitDeScene';
 import { recrutementDeScene } from './recrutementDeScene';
@@ -42,6 +44,9 @@ import { soinsDeScene } from './soinsDeScene';
 
 const GABARITS = {
   visite: barreDeLaVisite,
+  petiteCarte,
+  guideDeVille,
+  paroleDeVille,
   accueilDeScene,
   annonceDeScene,
   pageHorsScene,

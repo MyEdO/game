@@ -106,7 +106,7 @@ import { estUnAeronef } from '../../../engine/airNavigation';
 import { voieDePlongee } from '../../../engine/coque';
 import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
-import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
 import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
@@ -345,8 +345,9 @@ const baseDEntiteSchema = nommerChamps(z.strictObject({
 const brancheDEntite = <C extends z.ZodRawShape>(kind: EntityKindId, corps: C, metaDuCorps: MetaDesChamps<C>) =>
   nommerChamps(z.strictObject({ ...baseDEntiteSchema.shape, kind: kindDEntite(kind), ...corps }), { ...metaDesChamps(baseDEntiteSchema, { exigees: true }), kind: { label: "type"  }, ...metaDuCorps });
 
-/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), et ce qui le tient fermé. */
-const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional() }, { ...META_DE_POSE, verrous: { label: "verrous" } });
+/** Branche d'un DÉCOR : celle de toute entité, sa POSE dans la case (`POSE_DU_DECOR`), ce qui le tient fermé, et
+ *  l'établissement du lieu avec lequel il paraît, bâti, et disparaît, détruit (`auxBatisDuLieu`). MyEdO/game#7026 */
+const brancheDuDecor = brancheDEntite('prop', { ...POSE_DU_DECOR, verrous: verrousSchema.optional(), batiAvec: ref(idDEtablissementSchema).optional() }, { ...META_DE_POSE, verrous: { label: "verrous" }, batiAvec: { label: "établissement dont il fait partie", texte: { regime: "technique"} } });
 
 type EntityKindId = z.infer<typeof entityKindSchema>;
 
@@ -448,13 +449,10 @@ export const architectureStoreySchema = nommerChamps(z.strictObject({
   parts: listeCle(architecturePartSchema, 'id'),
   roomZoneIds: refs(PIECES_DE_LA_SCENE),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, z: { label: "étage" }, parts: { label: "parties" }, roomZoneIds: { label: "pièces" , texte: { regime: "technique"} } });
-/** Nature d'un ornement de façade — les trois `KINDS_DE_DECOR` (`noyau/monde/facades`) portent le libellé
- *  du prop que le catalogue de façades leur pose par défaut (`data/props.json`). */
+/** Nature d'un ornement de façade : chacune nomme son décor par défaut (`VIGNETTES_D_ORNEMENT`,
+ *  `noyau/monde/facades`), dont elle porte le libellé (`data/props.json`). */
 export const facadeFeatureKindSchema = enumNomme({
-  gable: 'Pignon',
-  'stone-entry': 'Entrée de pierre',
   sign: 'Enseigne',
-  'window-band': 'Bande de fenêtres',
   belfry: 'Clocheton',
   faitage: 'Épi de faîtage',
 });
@@ -464,9 +462,8 @@ export const facadeFeatureSchema = nommerChamps(z.strictObject({
   kind: facadeFeatureKindSchema,
   edge: architectureEdgeRefSchema,
   offset: z.number().optional(),
-  width: z.number().optional(),
   appearance: z.string().optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, width: { label: "largeur" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type"  }, edge: { label: "arête" }, offset: { label: "décalage" }, appearance: { label: "apparence" , texte: { regime: "technique"} } });
 /** `FacadeSection` — pan de façade d'un étage. */
 export const facadeSectionSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -1100,8 +1097,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       const refuser = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `${message} : une scène au déplacement libre n’en porte pas` });
       if (scene.walls?.length) refuser(['walls'], '`walls` pose des murs ou des structures de siège');
       if (scene.architecture?.length) refuser(['architecture'], '`architecture` pose des corps d’architecture');
-      const passage = (scene.layers ?? []).flatMap((l) => l.tiles).find((t) => entreeDe('terrains', t, cat())?.passage);
+      const pose = (a: (t: EntreeDuDataset<'terrains'>) => boolean) => (scene.layers ?? []).flatMap((l) => l.tiles).find((id) => { const t = entreeDe('terrains', id, cat()); return !!t && a(t); });
+      const passage = pose((t) => !!t.passage), profonde = pose((t) => !!t.eau && !t.walkable);
       if (passage) refuser(['layers'], `\`layers\` pose le passage « ${passage} »`);
+      if (profonde) refuser(['layers'], `\`layers\` pose l’eau profonde « ${profonde} »`);
       if (scene.effectZones?.length) refuser(['effectZones'], '`effectZones` pose des zones d’effet');
       (scene.layers ?? []).forEach((l, i) => { if (l.z > 0) refuser(['layers', i, 'z'], `\`layers\` pose la couche ${l.z} au-dessus du sol`); });
       (scene.entities ?? []).forEach((e, i) => {

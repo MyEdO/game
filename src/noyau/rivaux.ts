@@ -14,14 +14,14 @@ import type { DemandeDe } from '../engine/faitsDOp';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { dechoir, detruireLesEtablissements, developper, niveauDe } from './developpement';
+import { dechoir, detruireLesEtablissements, developper, ecrireLesBatis, niveauDe } from './developpement';
 import { niveauAtteint, sorteDeLEntreprise, type EtatDesEntreprises } from './entreprises';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { demarquer, marquer } from './marques';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { changerDEffectif, gensDus, tirerLesConsciences } from './personnel';
-import { ecrireLaCarte, nomDuLieu, placeById, villeDuLieu, type PlaceService } from './worldMap';
+import { nomDuLieu, placeById, villeDuLieu, type PlaceService } from './worldMap';
 import { etablissementAjoute, etablissementNeuf, majLieu } from './worldMapEdit';
 
 type Rivalite = Extract<GameOp, { op: 'rivalite' }>;
@@ -52,7 +52,7 @@ function installer(get: Get, set: Set, ref: RefDeLieu, sorte: PlaceService['kind
     const place = garanti(s.worldMap && placeById(s.worldMap, ref.lieu), ref.lieu, 'lieu de l’Entreprise');
     const label = t('entreprise.rival', { sorte: dataLabel(garanti(entreeDe('lieuxServices', sorte, cat), sorte, 'sorte du concurrent').label) });
     const neuf = { ...etablissementNeuf(place, sorte, cat), niveau: Math.max(1, niveauDe(s, ref)), label };
-    ecrireLaCarte(get, set, (carte) => majLieu(carte, place.id, etablissementAjoute(place, neuf)));
+    ecrireLesBatis(get, set, (carte) => majLieu(carte, place.id, etablissementAjoute(place, neuf)));
     const rival = { lieu: place.id, etablissement: neuf.id };
     changerDEffectif(get, set, rival, { niveau: 0, gens: new Map() });
     return [dite(rival, 'installe')];

@@ -62,7 +62,7 @@ import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas
 import { traitCapability } from './traits/dispatch';
 import { isHeld, itemCapability, objetsAuMonde } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
-import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonusDe, effectiveArmourAt } from './characteristics';
 import type { OpsCtx } from './ops/contexte';
 import { skillDRBonusLines, offTerrainTestDRLines, charDRBonusOf, drDesEffetsDansLaCible } from './ops/passifs';
 import type { FormuleSansTirage } from './ops/formules';
@@ -399,7 +399,7 @@ const contrecoupVise = (c: Combatant, cat: Catalogue, p: CastPenalty, sort: stri
 
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
- *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.195) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
+ *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.201) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
  *  se lance le sort (`domaineDuLancement`) est le leur, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
 export function castPenaltyMod(c: Combatant, skill: string, sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c, cat).filter((o) => o.spell === sort);
@@ -1992,7 +1992,7 @@ export function resolveMagicMissile(
 export function degatsDuProjectile(
   caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat))
+  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonusDe(caster, 'force-mentale', undefined, cat)
     + (source === 'miracle' ? bonusDeMiracle(caster, 'degatsDeMiracle', cat) : 0);
 }
 
@@ -2146,7 +2146,7 @@ export function evaluateMissile(
 }
 
 /**
- * Re-dérive une incantation figée avec un bonus de DR (Chance « +1 DR », ch.17 l.26) : on ne
+ * Re-dérive une incantation figée avec un bonus de DR (Chance « +1 DR », LDB 17 l.24) : on ne
  * relance pas le d100 — le succès reste celui du jet propre ; on recalcule cast/NI et, pour un
  * Projectile magique, les Dégâts. Cumulable (on ajoute `bonusSL` au DR courant).
  * `current.malepierreConsumed` (déjà figé au premier Test, doublement inclus dans `current.sl`)
@@ -2272,7 +2272,7 @@ export const focalisationCritiqueImparfaite = (cat: Catalogue = catalogueDuProce
 /** DR accumulé après une Focalisation Critique (`critiqueDeFocalisation`). LDB 46 l.139 ; VDM 10 l.145 ; CRB 070 l.63 */
 export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
   return critiqueDeFocalisation(cat) === 'bonus'
-    ? dr + bonus(effectiveChar(caster, 'force-mentale', cat))
+    ? dr + bonusDe(caster, 'force-mentale', undefined, cat)
     : Math.max(dr, ni);
 }
 

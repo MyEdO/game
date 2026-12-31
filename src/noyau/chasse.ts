@@ -23,6 +23,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDu } from '../engine/catalogueDu';
 import { reecrireFlow } from '../engine/flowCore';
 import { attackTestOf, combatValue } from '../engine/combat';
+import { groupePoursuivant } from '../engine/weaponGroup';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -78,7 +79,7 @@ const chargeLegere = ({ vise: { mandat } }: Chasse): boolean => mandat.gravite =
 /** La table des actes contre un recherché caché, lue par le rang de l'acte : se renseigner, puis pister. DSLF 104 l.7-13 */
 const TABLE_DE_LA_PISTE = 'piste-d-un-recherche';
 
-/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.200 */
+/** La rangée de `TABLE_DE_LA_PISTE` que joue la chasse `c`, ses Tests face à la cible : la piste d'une cible blessée se suit au contexte `pisteDeBlesse`. LDB 43 l.204 */
 const rangeeDeLaPiste = (s: CatalogueDeLaPartie, { objectif, vise: { cible } }: Chasse) => {
   const rangee = findTableEntry(findEffectTableById(TABLE_DE_LA_PISTE, catalogueDu(s)).entries, objectif.mandat.piste ? 2 : 1);
   const blesse = objectif.mandat.piste && cible.wounds.current < cible.wounds.max;
@@ -194,10 +195,10 @@ function refuser(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagnie): void
   journaliser(get, c, chasseur, { issue: 'refus' });
 }
 
-/** Le Test du chasseur `h` à la poursuite : Projectiles (Entraves), sous l'arme de ce Groupe qu'il porte, quand il y vaut mieux
- *  que le Test de Mouvement de la règle. DSLF 104 l.19 (maison) */
+/** Le Test du chasseur `h` à la poursuite : celui de l'arme qu'il porte d'un Groupe qui y sert (`groupePoursuivant`), quand il
+ *  y vaut mieux que le Test de Mouvement de la règle. DSLF 104 l.19 (maison) */
 function testDuChasseur(h: Combatant, cat: Catalogue): TestDesigne | undefined {
-  const entrave = h.weapons.find((w) => groupeDeLArme(w, cat) === 'entraves');
+  const entrave = h.weapons.find((w) => groupePoursuivant(groupeDeLArme(w, cat), cat));
   return entrave && combatValue(h, 'distance', entrave, cat) > testValue(h, testDeRegle('poursuite', 'a-pied', cat), undefined, cat)
     ? attackTestOf(h, entrave, 'distance', { cat }) : undefined;
 }

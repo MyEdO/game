@@ -15,6 +15,7 @@ import { garanti } from '../lib/garanti';
 import type { ContexteDOffre } from './actionRegistry';
 import type { SecoursALaCoque } from './combat/secoursALaCoque';
 import type { AttackOption } from './combatManeuvers';
+import { offreDeDefense } from './combat/choixDeDefense';
 import type { runesDormantesDe } from './defautsDeRune';
 import type { IdDeCompetence, IdDeCondition } from './designations';
 import { nomDuCritique } from './reparationEnRoute';
@@ -158,6 +159,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   }),
   /** Un allié à asperger (`aspergerDEau`) : une entité du champ. */
   'cibles-aspersion': porteurDeCombattant,
+  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
+  'cibles-noyees': porteurDeCombattant,
   /** Un Inconscient à tuer (`achever`). */
   'inconscients-a-achever': porteurDeCombattant,
   /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
@@ -168,8 +171,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'cibles-de-la-monture': porteurDeCombattant,
   /** Une méthode d'Avantage : sa Compétence (`gagnerLAvantage`). */
   'competences-avantage': porteurDeCompetence,
-  /** Une Compétence dont se garder (`prendreLaDefensive`). LDB 13 l.110 */
-  'competences-de-garde': porteurDeCompetence,
+  'competences-de-defense': declarerPorteur(['competenceDeDefense'], offreDeDefense),
   /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
   'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
   'manoeuvres-sur-soi-gratuites': porteurDeManoeuvreSurSoi,

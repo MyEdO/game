@@ -98,38 +98,35 @@ function areteALEtage<T extends { z?: number }>(edge: T, z: number): T {
   return (z === 0 ? reste : { ...reste, z }) as T;
 }
 
-/** BORNES d'une ouverture de façade, en fraction de son arête : `offset` place son centre (0 = début,
- *  1 = fin), `width` est sa largeur. Lues par l'Inspecteur pour ses champs, tenues ici à l'écriture. */
-export const BORNES_D_OUVERTURE = { offset: { min: 0, max: 1 }, width: { min: 0.05, max: 1 } } as const;
-/** La position et la largeur d'une ouverture qui n'en porte pas, en fraction de l'arête. */
-export const DEFAUTS_D_OUVERTURE = { offset: 0.5, width: 0.6 } as const;
+/** La position d'un ornement le long de son arête, en fraction (0 = début, 1 = fin) : ses bornes, lues par l'Inspecteur
+ *  et tenues ici à l'écriture, et celle d'un ornement qui n'en porte pas. */
+export const POSITION_D_ORNEMENT = { min: 0, max: 1, defaut: 0.5 } as const;
 
-/** Ouverture `feature` patchée par `patch`, chaque fraction ramenée dans `BORNES_D_OUVERTURE` ;
- *  `undefined` retire le champ (défaut de rendu). */
-function ouverturePatchee(feature: FacadeFeature, patch: Partial<Omit<FacadeFeature, 'id'>>): FacadeFeature {
-  const borne = (cle: keyof typeof BORNES_D_OUVERTURE, v: number | undefined) =>
-    v === undefined ? undefined : Math.max(BORNES_D_OUVERTURE[cle].min, Math.min(BORNES_D_OUVERTURE[cle].max, Number.isFinite(v) ? v : BORNES_D_OUVERTURE[cle].min));
+/** Ornement `feature` patché par `patch`, sa position ramenée dans `POSITION_D_ORNEMENT` ; `undefined` retire le champ
+ *  (défaut de rendu). */
+function ornementPatche(feature: FacadeFeature, patch: Partial<Omit<FacadeFeature, 'id'>>): FacadeFeature {
   const next = champs(feature, patch);
-  return champs(next, { offset: borne('offset', next.offset), width: borne('width', next.width) });
+  const { min, max } = POSITION_D_ORNEMENT;
+  return champs(next, { offset: next.offset === undefined ? undefined : Number.isFinite(next.offset) ? Math.max(min, Math.min(max, next.offset)) : min });
 }
 
-/** Ajoute au pan de façade une ouverture en pignon sur sa première arête (id frais). null sans pan ni arête. */
+/** Ajoute au pan de façade une enseigne sur sa première arête (id frais). null sans pan ni arête. */
 export function addFacadeFeature(scene: Scene, bodyId: string, facadeId: string): { scene: Scene; id: string } | null {
   const facade = scene.architecture?.find((body) => body.id === bodyId)?.facades.find((f) => f.id === facadeId);
   const edge = facade?.edges[0];
   if (!facade || !edge) return null;
   const id = nextEntityId('feature', (facade.features ?? []).map((feature) => feature.id));
-  return { scene: patchFacadeSection(scene, bodyId, facadeId, { features: [...(facade.features ?? []), { id, kind: 'gable', edge: { ...edge } }] }), id };
+  return { scene: patchFacadeSection(scene, bodyId, facadeId, { features: [...(facade.features ?? []), { id, kind: 'sign', edge: { ...edge } }] }), id };
 }
 
-/** Patche l'ouverture `featureId` du pan de façade, aux bornes de `BORNES_D_OUVERTURE`. */
+/** Patche l'ornement `featureId` du pan de façade, sa position aux bornes de `POSITION_D_ORNEMENT`. */
 export function patchFacadeFeature(scene: Scene, bodyId: string, facadeId: string, featureId: string, patch: Partial<Omit<FacadeFeature, 'id'>>): Scene {
   const facade = scene.architecture?.find((body) => body.id === bodyId)?.facades.find((f) => f.id === facadeId);
   if (!facade?.features?.some((f) => f.id === featureId)) return scene;
-  return patchFacadeSection(scene, bodyId, facadeId, { features: facade.features.map((f) => (f.id === featureId ? ouverturePatchee(f, patch) : f)) });
+  return patchFacadeSection(scene, bodyId, facadeId, { features: facade.features.map((f) => (f.id === featureId ? ornementPatche(f, patch) : f)) });
 }
 
-/** Retire l'ouverture `featureId` du pan de façade ; la dernière retirée, le champ quitte le pan. */
+/** Retire l'ornement `featureId` du pan de façade ; le dernier retiré, le champ quitte le pan. */
 export function removeFacadeFeature(scene: Scene, bodyId: string, facadeId: string, featureId: string): Scene {
   const facade = scene.architecture?.find((body) => body.id === bodyId)?.facades.find((f) => f.id === facadeId);
   if (!facade?.features?.some((f) => f.id === featureId)) return scene;
@@ -145,7 +142,7 @@ export function removeFacadeFeature(scene: Scene, bodyId: string, facadeId: stri
   }));
 }
 
-/** Porte le pan de façade `facadeId` à l'étage `z` : ses arêtes et celles de ses ouvertures le suivent. */
+/** Porte le pan de façade `facadeId` à l'étage `z` : ses arêtes et celles de ses ornements le suivent. */
 export function setFacadeSectionZ(scene: Scene, bodyId: string, facadeId: string, z: number): Scene {
   const facade = scene.architecture?.find((body) => body.id === bodyId)?.facades.find((f) => f.id === facadeId);
   if (!facade) return scene;

@@ -856,6 +856,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",
@@ -945,6 +946,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Inflige (Empêtré)",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "086",
@@ -1785,6 +1787,7 @@
         },
         "capabilities": {
           "paDeBouclier": true,
+          "drDuBouclier": 1,
           "sangle": {
             "groupe": {
               "id": "armes-d-hast"
@@ -10130,7 +10133,7 @@
         }
       }
     ],
-    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (EIS Companion 07 l.165-172), au moins 1 Blessure."
+    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (Enemy in Shadows Companion 07 l.165-172), au moins 1 Blessure."
   },
   {
     "id": "huile-contre-les-corps-morts",

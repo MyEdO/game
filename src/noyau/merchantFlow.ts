@@ -91,7 +91,7 @@ import {
   type StockLine,
 } from '../engine/disponibilite';
 import { BANDAGES } from '../engine/healing';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { ActiveEffect, Availability } from '../engine/types';
@@ -1110,6 +1110,16 @@ export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu
     return prises.length ? [{ etal: svc, aContrepartie: true, lots: prises }] : [];
   });
   return preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
+}
+
+/** Ce que valent, en sous de cuivre, les prises que portent les membres de la compagnie `compagnie` (objets à `valeurDeRevente`), au prix de leur
+ *  premier acheteur (`valeurNette`). PUR. MyEdO/game#7026 */
+export function valeurDesPrises(s: Pick<EtatDeLEtal, 'campaignNarratif' | 'catalogue'> & Parameters<typeof effectifDeLaCompagnie>[0], compagnie: IdDeCompagnie): number {
+  const fiche = (it: ItemInstance) => ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, s.catalogue));
+  return effectifDeLaCompagnie(s, compagnie).flatMap(objetsAuMonde).reduce((n, it) => {
+    const net = fiche(it)?.valeurDeRevente && valeurNette(it, fiche(it), s.catalogue);
+    return net ? n + toBrass(net) : n;
+  }, 0);
 }
 
 /** Ceux des lieux `lieux` où la compagnie `compagnie` vendrait ses prises (`acheteurDesPrises`) : ceux d'une compagnie acheteuse, qui paie de sa bourse et garde l'objet à

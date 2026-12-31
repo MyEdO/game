@@ -79,7 +79,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     enFond(ecran: EnFond, arrivee: { decor: Decor; catalogue: Etat['catalogue'] } | null = null): void {
       if (arrivee) poserUnDecor(s, arrivee.decor, arrivee.catalogue);
       if (s.sol || ecran) poserDevant(s, pageEnFond(ecran, dessins), { moment: momentTenu(), au: 'fond' });
-      for (const tenu of racine.querySelectorAll('.gs-domaine [aria-pressed=true]')) tenu.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+      for (const tenu of racine.querySelectorAll('.gs-domaine [aria-pressed=true], .gs-semaine .gs-corps .gs-ligne.tenu')) amenerEnVue(tenu);
       if (!arrivee) return;
       recadrer(s);
       void peindreLeSol(s, arrivee.decor.id);
@@ -101,6 +101,13 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       void peindreLeSol(s, scene);
     },
   };
+}
+
+/** Amène en vue le choix tenu `tenu` et, dessous, ce qui le précise jusqu'au choix suivant. */
+function amenerEnVue(tenu: Element): void {
+  let fin = tenu;
+  while (fin.nextElementSibling && !fin.nextElementSibling.matches('.gs-ligne, .gs-famille, button, h3')) fin = fin.nextElementSibling;
+  for (const e of [fin, tenu]) e.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 }
 
 /** Le jeu d'un clic du champ `verbe` sur la case ou la chose visée. */

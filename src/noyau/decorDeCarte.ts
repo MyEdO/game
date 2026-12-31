@@ -162,6 +162,17 @@ function parcoursDansLaMer(mer: MerDuDecor, a: Point) {
   return chemins;
 }
 
+/** Une cellule voisine du point `b` se joint-elle depuis `a` dans la mer `mer` (`parcoursDansLaMer`), ou `a` n'y a-t-il aucune jambe ? PUR. MyEdO/game#7026 */
+export function joignableParLaMer(mer: MerDuDecor, a: Point, b: Point): boolean {
+  if (!jambe(mer, a).length) return true;
+  const { distance } = parcoursDansLaMer(mer, a);
+  const [i, j] = [b.x, b.y].map((c) => Math.round(c / PAS_DE_LA_MER));
+  return [{ di: 0, dj: 0 }, ...VOISINAGE].some(({ di, dj }) => {
+    const k = `${i + di},${j + dj}`;
+    return distance.has(k) && longueurHorsDe(b, mer.cellules.get(k)!, mer, [b]) === 0;
+  });
+}
+
 /** Le tracé de la route de mer du bout `a` au bout `b` dans la mer du décor `decor`, en points du cadre de `a` à `b` : le
  *  plus court chemin de `a` à la jambe de `b` par la grille (`parcoursDansLaMer`), puis tendu, chaque sommet joint au plus
  *  lointain qu'il atteint sans sortir de la mer hors du rayon des deux bouts (`longueurHorsDe`) ; `[a, b]` sans

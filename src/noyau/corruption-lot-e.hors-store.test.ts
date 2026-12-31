@@ -35,7 +35,7 @@ describe('Âme pure (LDB 10) — seuil de Corruption +niveau', () => {
     const catalogue = catalogueDeTest({
       ...LIVRE_DE_CORRUPTION,
       'talents.json': [{
-        id: 'ame-pure', type: 'talents', label: 'Âme pure', max: { bonusOf: 'force-mentale' }, test: null,
+        id: 'ame-pure', type: 'talents', label: 'Âme pure', max: { bonusOf: 'force-mentale' },
         source: { book: 'livre-de-base', page: 132 }, combat: { corruptionThreshold: 1 },
       }],
     });

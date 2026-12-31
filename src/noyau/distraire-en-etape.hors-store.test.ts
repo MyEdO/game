@@ -26,11 +26,11 @@ function catalogueDuDistraire() {
   return catalogueDeTest({
     ...base,
     'talents.json': [...(base['talents.json'] ?? []), {
-      id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
+      id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
       combat: { distraire: { tests: [{ id: 'athletisme' }, { id: 'esquive' }], contre: { id: 'calme' } } },
       effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }, {
-      id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null,
+      id: 'distraire-specialise-de-la-fixture', type: 'talents', label: 'Distraire spécialisé de la fixture', desc: 'Texte.', source: SOURCE, max: 1,
       combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {
@@ -119,17 +119,19 @@ describe('Distraire, étape de la cascade (LDB 10 l.362 ; CRB 021 l.199)', () =>
     expect([banc.getState().battle!.movementUsed > 0, banc.getState().battle!.acted]).toEqual([true, false]);
   });
 
-  it('défaite : rien', () => {
+  const elan = (id: string, camp: 'groupe' | 'ennemis') => ({ sorte: 'fait', nom: id, source: { entite: { kind: 'action', id: 'distraire' } }, deFixe: true, fait: { genre: 'avantage', cible: id, camp, valeur: 1, total: 1, unite: 'avantage' } });
+
+  it('défaite : l’élan de l’adversaire, et rien d’autre (LDB 14 l.206)', () => {
     duel(ennemi('e', 3));
     distraire(10, 50);
     expect(effetActif(vif('e'), EFFET_DISTRAIT)).toBeUndefined();
-    expect(apresLaTrace(), 'la trace du dé seule : l’issue n’est pas redite').toEqual([]);
+    expect(apresLaTrace(), 'la trace du dé seule : l’issue n’est pas redite').toEqual([elan('e', 'ennemis')]);
   });
 
-  it('victoire : la conséquence se dit par le seul fait de l’effet que pose le Talent, sans ligne', () => {
+  it('victoire : l’élan du vainqueur, puis la conséquence par le seul fait de l’effet que pose le Talent', () => {
     duel(ennemi('e', 3));
     distraire(50, 10);
-    expect(apresLaTrace()).toEqual([{
+    expect(apresLaTrace()).toEqual([elan('h', 'groupe'), {
       sorte: 'fait', nom: 'e', source: { entite: { kind: 'talent', id: TALENT } }, deFixe: true,
       fait: { genre: 'effet', cible: 'e', camp: 'ennemis', op: { op: 'effetDurable', effet: 'distrait' }, valeur: 1, duree: { rounds: 2 } },
     }]);
