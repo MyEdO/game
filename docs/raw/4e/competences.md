@@ -1791,7 +1791,7 @@ Certaines herbes et concoctions déclenchent des visions, y compris pour un pers
 
 ### La liqueur de rêve
 
-Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (VDM 19 l.55). Règles d'usage avec Augure :
+Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (VDM 19 l.95). Règles d'usage avec Augure :
 
 > « Le buveur doit d'abord faire un Test de **Résistance à l'alcool Intermédiaire (+0).** S'il le réussit, il n'y a pas d'effet, mais s'il échoue, il pourra avoir des visions. »
 > — VDM 19 l.100

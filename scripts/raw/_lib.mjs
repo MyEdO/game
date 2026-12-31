@@ -426,6 +426,14 @@ export function ancresDuSuffixe(line, suffix = '') {
   return ancres
 }
 
+/** Les `ancres` d'une réf qui ne citent que du blanc dans les `lignes` du chapitre ; une ancre qui en déborde est une
+ *  réf morte, pas une ligne vide (#1457, #5092).
+ * @param {readonly string[]} lignes
+ * @param {readonly (readonly [number, number])[]} ancres
+ */
+export const ancresVides = (lignes, ancres) =>
+  ancres.filter(([lo, hi]) => hi <= lignes.length && lignes.slice(lo - 1, hi).every((l) => l.trim() === ''))
+
 // Tous les numéros de ligne EXPLICITEMENT cités par une réf : `l.10` → [10] · `l.10-25` → [10,25]
 // (bornes) · `l.10+17` → [10,17] · `l.298/315/369` → [298,315,369] (forme COMPACTE, #1318).
 export function refNums(line, suffix) {

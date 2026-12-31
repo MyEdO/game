@@ -23,7 +23,7 @@
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { refRe, ancresDuSuffixe, borneHaute, texteDuChapitre, bookOf } from './_lib.mjs'
+import { refRe, ancresDuSuffixe, ancresVides, borneHaute, texteDuChapitre, bookOf } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -99,13 +99,10 @@ export function scanEmptyLineCodeRefs(racines = RACINES_CITANTES, lecteur = LECT
     const rel = f.split('\\').join('/')
     const lines = readFileSync(f, 'utf8').split('\n')
     lines.forEach((ln, i) => {
-      for (const { abbr, nn, hi: borne, ancres } of refsInLine(ln)) {
+      for (const { abbr, nn, ancres } of refsInLine(ln)) {
         const cf = chapitreDe(abbr, nn)
         if (!cf) continue
-        const chap = cf.lignes
-        if (borne > chap.length) continue
-        for (const [lo, hi] of ancres) {
-          if (chap.slice(lo - 1, hi).some((l) => l.trim() !== '')) continue
+        for (const [lo, hi] of ancresVides(cf.lignes, ancres)) {
           const ref = `${abbr} ${Number(nn)} l.${lo === hi ? lo : `${lo}-${hi}`}`
           vides.push({ fichier: rel, row: i + 1, ref, abbr, nn, lo, hi, chapterFile: cf.file })
         }
