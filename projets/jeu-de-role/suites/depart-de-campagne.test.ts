@@ -1,6 +1,7 @@
 /** Le départ d'une campagne : ce que l'arrivée vaut au groupe se joue après l'accueil de sa scène. MyEdO/game#7875 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { JEUX } from '../partie';
 
 /** L'Ennemi Intérieur commencé avec le héros prétiré `heros`. */
@@ -9,8 +10,8 @@ function commencerAvec(heros: string) {
   const joueur = ouvrirLaPartieJoueur(jeu.partie as never, { graine: 1, depart: 'la-diligence' });
   const { partie } = joueur.o;
   const envoyer = (type: string, ...args: unknown[]) => partie.envoyer({ type, args } as never);
-  /** Joue les séquences ouvertes jusqu'à la dernière. */
-  const clore = () => { for (let i = 0; i < 9 && partie.etat().pendingCascade; i++) for (const geste of ['jetLancer', 'jetValider', 'fenetreFermer']) envoyer(geste, 'cascade'); };
+  /** Joue les séquences ouvertes jusqu'à la dernière, chaque choix à sa réponse par défaut. */
+  const clore = () => { draineCascade(partie.etat); };
   envoyer('recruterLeHeros', { pretire: heros });
   clore();
   joueur.commencer(() => {});
