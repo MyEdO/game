@@ -1,5 +1,6 @@
 /** Un Sort qui réanime des corps n'en lève pas plus qu'il n'en trouve dans son aire (`summon.corps`, `corpsALever`). LDB 50 l.90-94 */
 import { describe, expect, it } from 'vitest';
+import { chebyshev } from '../engine/grid';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -57,7 +58,7 @@ describe.each(COEURS)('Réanimation, cœur %s', (coeur) => {
     const usable = { actions: [{ id: 'fouiller', unique: true, flow: { kind: 'sequence', etapes: [] } }] } as unknown as SceneEntity['usable'];
     const b = ouvrir(coeur, [mage(), loin()], true, { entities: [decor('gisant', 'cadavre', 9, { usable })] });
     reanimer(b, 4);
-    expect(leves(b).map((c) => Math.max(Math.abs(c.pos!.x - 9), Math.abs(c.pos!.y - 5)))).toEqual([1]);
+    expect(leves(b).map((c) => chebyshev(c.pos!, { x: 9, y: 5 }))).toEqual([1]);
     expect(b.getState().scene!.entities.find((e) => e.id === 'gisant')?.usable).toEqual(usable);
   });
 });

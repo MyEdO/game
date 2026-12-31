@@ -91,22 +91,18 @@ describe.each(['4e', '5e'] as const)('au cœur %s, l’adversaire que l’IA mè
     expect([premiere.kind, premiere.actorId, premiere.result, premiere.annulable, premiere.meta?.opposeEnAttente?.etape.annulable, suite]).toEqual(['adverseDuTestOppose', 'h', null, undefined, undefined, []]);
   });
 
-  it('Empoignade : le dé choisi du héros est celui de l’opposition, et l’issue suit', () => {
-    for (const [duHeros, deLEnnemi, reussi] of [[5, 95, false], [95, 5, true]] as const) {
-      const { h, e } = duel(coeur, 'e');
-      setGrapple(h, e);
-      startGrapple(g, banc.setState, PASSE, e, h);
-      expect(jouer('empoignade', duHeros, deLEnnemi)).toMatchObject({ actorId: 'e', meta: { opposed: { attackerId: 'h', aT: { roll: duHeros } } }, result: { roll: deLEnnemi, success: reussi } });
-    }
+  it.each([[5, 95, false], [95, 5, true]])('Empoignade : le dé choisi du héros est celui de l’opposition, et l’issue suit (%i contre %i)', (duHeros, deLEnnemi, reussi) => {
+    const { h, e } = duel(coeur, 'e');
+    setGrapple(h, e);
+    startGrapple(g, banc.setState, PASSE, e, h);
+    expect(jouer('empoignade', duHeros, deLEnnemi)).toMatchObject({ actorId: 'e', meta: { opposed: { attackerId: 'h', aT: { roll: duHeros } } }, result: { roll: deLEnnemi, success: reussi } });
   });
 
-  it('se libérer : le dé choisi du héros est celui de l’entrave, et l’issue suit', () => {
-    for (const [duHeros, deLEnnemi, reste] of [[5, 95, 1], [95, 5, 0]] as const) {
-      const { e } = duel(coeur, 'e', { e: empetrePar('h') });
-      ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false);
-      expect(jouer('liberation', duHeros, deLEnnemi)).toMatchObject({ actorId: 'e', meta: { opposed: { attackerId: 'h', aT: { roll: duHeros } } } });
-      expect(stacks(reluDans(g, e), 'empetre', CAT[coeur])).toBe(reste);
-    }
+  it.each([[5, 95, 1], [95, 5, 0]])('se libérer : le dé choisi du héros est celui de l’entrave, et l’issue suit (%i contre %i)', (duHeros, deLEnnemi, reste) => {
+    const { e } = duel(coeur, 'e', { e: empetrePar('h') });
+    ouvrirLaRecuperation(g, banc.setState, e, 'empetre', false);
+    expect(jouer('liberation', duHeros, deLEnnemi)).toMatchObject({ actorId: 'e', meta: { opposed: { attackerId: 'h', aT: { roll: duHeros } } } });
+    expect(stacks(reluDans(g, e), 'empetre', CAT[coeur])).toBe(reste);
   });
 
   it.each([[5, 95, 1], [95, 5, 0]])('l’issue du jet du héros se joue une fois, à la clôture de l’opposition (%i contre %i)', (duHeros, deLEnnemi, attendues) => {

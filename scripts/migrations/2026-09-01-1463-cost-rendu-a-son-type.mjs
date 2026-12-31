@@ -42,13 +42,11 @@ const RENOMMAGES = [
   ['src/data/talents.json', ['[]', 'variants', '[]', 'combat', 'advantageDefenseReaction'], 'cost', 'avantage'],
   ['src/data/naval-traits.json', ['[]', 'install'], 'cost', 'installation'],
 ];
-const CARDINAL_RESHAPES = 2;
 
 /** Les nœuds Flow `choice` porteurs d'un coût d'Avantage se COMPTENT au rejeu, ils ne se GÈLENT pas :
  *  un talent de plus peut en apporter un, et un compte gelé lui ferait payer un recalage ici (#1812).
  *  Ce que ce passage possède, c'est la FORME du coût (`cost: {advantage}` → `coutEnAvantage`), vérifiée
- *  nœud par nœud ci-dessous. `CARDINAL_RESHAPES` reste à 2 : le nœud de Déstabilisante + l'op
- *  `grantFreeAttack`, les deux gestes que CE passage a faits. */
+ *  nœud par nœud ci-dessous. Même régime pour l'op `grantFreeAttack` : sa forme se vérifie, son nombre se compte (#2998). */
 
 const FICHIERS = ['src/data/actions.json', 'src/data/trappings.json', 'src/data/talents.json',
   'src/data/naval-traits.json', 'src/data/qualities.json'];
@@ -158,7 +156,6 @@ for (const [f, { data }] of documents) {
     remplace(op, sortie);
   }
 }
-if (gratuites !== 1) anomalies.push(`ops \`grantFreeAttack\` porteuses d'un coût : ${gratuites} vues, 1 attendue`);
 
 // EXHAUSTIVITÉ : plus AUCUNE clé `cost` dans les 5 documents — ils ne chiffrent aucune bourse.
 for (const [f, { data }] of documents) {
@@ -181,7 +178,7 @@ for (const [, { abs, brut, data }] of documents) {
   ecrits++;
 }
 
-const total = cardinal + CARDINAL_RESHAPES;
+const total = cardinal + choix + gratuites;
 console.log(ecrits === 0
   ? `RIEN À FAIRE — les ${total} porteurs ont déjà rendu le nom \`cost\`.`
   : `${total} porteurs rendus à leur type dans ${ecrits} document(s).`);

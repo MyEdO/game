@@ -4,6 +4,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { pionsRetirables, stacks } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { isEngagedWith } from '../engine/engagement';
+import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hasTalent } from '../engine/magic';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -89,7 +90,7 @@ describe.each([['LDB 46', false, LDB], ['VDM 10', true, VDM]] as const)('Imparfa
     const neufs = banc.getState().battle!.combatants.filter((c) => !connus.has(c.id));
     expect(neufs.map((c) => c.camp)).toEqual(['ennemis']);
     expect(traitsPortes(neufs[0], banc.getState().catalogue).map((t) => t.id)).toContain('nuee');
-    expect(Math.max(Math.abs(neufs[0].pos!.x - 8), Math.abs(neufs[0].pos!.y - 8))).toBe(1);
+    expect(chebyshev(neufs[0].pos!, { x: 8, y: 8 })).toBe(1);
     expect(isEngagedWith(vif(lanceur), vif(neufs[0]))).toBe(true);
     const { round } = banc.getState().battle!;
     expect(neufs[0].summon!.expiresAtRound! - round).toBeGreaterThanOrEqual(1);
