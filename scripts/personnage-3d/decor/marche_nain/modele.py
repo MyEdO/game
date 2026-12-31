@@ -1,11 +1,10 @@
 """Le marché de Dawihafen (#7949) : un GLB par décor de `DECORS`, chaque matériau un nœud à son nom, chaque pièce une coque close
-(`geometrie.par_noeuds`), par les gestes de `gestes.py`, la taille de `nain.py` et l'ancêtre de `logis_nain`."""
+(`geometrie.par_noeuds`), par les gestes de `gestes.py` et la taille de `nain.py`."""
 import math
 
 import geometrie
 from gestes import Gestes, plateau, planches
-from logis_nain.modele import ancetre, frise, montant
-from nain import BRASSEUR, CIME, CRANE, VIEILLE, bloc, chope, losange, rune
+from nain import BRASSEUR, CIME, CRANE, VIEILLE, ancetre, bloc, chope, frise, losange, montant, rune
 
 TOUR = 2 * math.pi
 FER_DE_HACHE = ((.02, .07), (.1, .1), (.2, .19), (.235, .08), (.24, -.02), (.225, -.12), (.18, -.2), (.09, -.08), (.02, -.05))

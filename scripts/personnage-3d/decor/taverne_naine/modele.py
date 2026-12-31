@@ -3,7 +3,7 @@
 import math
 
 import geometrie
-from gestes import Gestes, P
+from gestes import Gestes, P, adossee
 from nain import bloc, buche, chope, tete_taillee
 from taverne_naine import ancetre
 
@@ -46,7 +46,7 @@ def noeuds(r, lz, combien, bord):
 
 def couronne_d_ancetres(g, r, z, lz, bord, combien, dedans):
     """Une couronne de pierre taillée : une tête d'ancêtre, un entrelacs, tout autour, entre ses deux bourrelets."""
-    anneau_sculpte(g, "granit", lambda v: r, z, lz, dedans, noeuds(r, lz, combien, bord), 40 * combien, 26)
+    anneau_sculpte(g, "granit", lambda v: r, z, lz, dedans, noeuds(r, lz, combien, bord), 40 * combien, 25)
     large = TOUR * r / combien
     for k in range(0, combien, 2):
         a = -TOUR * (k + .5) / combien
@@ -92,8 +92,9 @@ def pilier_de_l_ancetre(g):
     """Le grand pilier de la salle : du sol au plafond, un ancêtre taillé dans le fût (`ancetre.py`), sa barbe nouée jusqu'au socle."""
     g.t("granit", 0, 0, 0, [(0, .62), (.16, .62), (.2, .56), (.34, .56), (.38, .5), (2.62, .47), (2.66, .55), (2.8, .56), (2.84, .62), (3.04, .62)], 8)
     n, m, A = 96, 200, ancetre; lieu = lambda i, j: (-A.BORD + 2 * A.BORD * j / n, A.PIED + (A.CIME - A.PIED) * i / m)
-    pts = [P((.435 + e) * math.sin(x / .47), (.435 + e) * math.cos(x / .47), z) for i in range(m + 1) for j in range(n + 1) for x, z in (lieu(i, j),) for e in (A.relief(x, z),)]
-    g.m["granit"].ajouter([tuple(p) for p in pts], [[(i + a) * (n + 1) + j + b for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(m) for j in range(n)], "granit")
+    fut = lambda x, z, e: P((.435 + e) * math.sin(x / .47), (.435 + e) * math.cos(x / .47), z)
+    adossee(g.m["granit"], "granit", [[(i + a, j + b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(m) for j in range(n)],
+            lambda s: fut(*lieu(*s), A.relief(*lieu(*s))), lambda s: fut(*lieu(*s), -.05))
     # la couronne de runes au-dessus du front
     for k in range(-2, 3):
         a = .34 * k; c, s = math.sin(a), math.cos(a); q = lambda u, h, w: (c * (.5 + w) + s * u, s * (.5 + w) - c * u, 2.73 + h)

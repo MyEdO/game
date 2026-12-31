@@ -18,7 +18,7 @@ function tour(arcs: ReadonlyMap<string, readonly string[]>): string[] | undefine
 
 it('voit un tour', () => expect(tour(new Map([['a', ['b']], ['b', ['c']], ['c', ['b']]]))).toEqual(['b', 'c', 'b']));
 
-it.each(['hotes/immersion', 'hotes/pions'])('les modules de %s ne s’importent pas en rond', (dossier) => {
+for (const dossier of ['hotes/immersion', 'hotes/pions']) it(`les modules de ${dossier} ne s’importent pas en rond`, () => {
   const modules = listerArbre(dossier, { filtre: (f: string) => f.endsWith('.ts') && !/\.(test|testkit|d)\.ts$/.test(f) }).map((f) => `${dossier}/${f}`);
   const cache = new Map<string, Arc[] | null>();
   clotureDImports(modules, { cache, typesEffaces: true, dynamiques: false, retenir: (abs: string) => abs.includes(`/${dossier}/`) });
