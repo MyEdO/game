@@ -37441,6 +37441,46 @@
                       "etapes": []
                     }
                   }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-des-goules"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole des goules"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-des-goules"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }

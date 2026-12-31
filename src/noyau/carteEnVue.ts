@@ -470,20 +470,12 @@ const tronconsDe = (points: readonly { x: number; y: number }[]): Trait[] =>
   points.slice(1).map((b, i) => ({ x1: points[i].x, y1: points[i].y, x2: b.x, y2: b.y }));
 /** La boîte `b` et le trait `t` se coupent-ils : la part du trait que la boîte retient (découpe de Liang-Barsky) n'est
  *  pas vide. PUR. */
-export function coupeLeTrait(b: Boite, t: Trait): boolean {
-  const [dx, dy] = [t.x2 - t.x1, t.y2 - t.y1];
-  let [debut, fin] = [0, 1];
-  for (const [p, q] of [[-dx, t.x1 - b.x], [dx, b.x + b.l - t.x1], [-dy, t.y1 - b.y], [dy, b.y + b.h - t.y1]]) {
-    if (p === 0) {
-      if (q <= 0) return false;
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) debut = Math.max(debut, r);
-    else fin = Math.min(fin, r);
-    if (debut >= fin) return false;
-  }
-  return true;
+export function coupeLeTrait({ x, y, l, h }: Boite, { x1, y1, x2, y2 }: Trait): boolean {
+  if (Math.max(x1, x2) <= x || Math.min(x1, x2) >= x + l || Math.max(y1, y2) <= y || Math.min(y1, y2) >= y + h) return false;
+  const dx = x2 - x1, dy = y2 - y1;
+  if (dx === 0 || dy === 0) return true;
+  const gauche = (x - x1) / dx, droite = (x + l - x1) / dx, haut = (y - y1) / dy, bas = (y + h - y1) / dy;
+  return Math.max(0, Math.min(gauche, droite), Math.min(haut, bas)) < Math.min(1, Math.max(gauche, droite), Math.max(haut, bas));
 }
 
 /** Les armes d'un lieu sur sa marque, en largeurs de sa marque : la pastille de son emblème, de côté `pastille`, sur un

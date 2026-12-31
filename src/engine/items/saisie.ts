@@ -8,6 +8,9 @@ import type { Combatant, ItemInstance } from '../types';
 import { unitesDeLObjet } from './inventaire';
 import { recevoirLObjet } from './reception';
 
+/** L'effet durable qui retient des biens déposés, rendus quand il se lève. */
+export const EFFET_DU_DEPOT = 'affaires-saisies';
+
 /** `it`, rangé hors du sac de son porteur. */
 export const aRetenir = (it: ItemInstance): ItemInstance => ({ ...structuredClone(it), equipped: false, inside: undefined });
 

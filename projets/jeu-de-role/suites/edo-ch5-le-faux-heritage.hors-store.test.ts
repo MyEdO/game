@@ -43,7 +43,7 @@ function prendreAuPiege(reponse: string): void {
 }
 
 describe('l’appontement Haagen (EDO 38)', () => {
-  it('quatre jours de Bögen, trois nuits à bord ; les gages de l’équipage s’arrêtent à quai (38 l.15-17)', () => {
+  it('quatre jours de Bögen, trois nuits à bord ; les gages de l’équipage s’arrêtent à quai (EDO 38 l.15-17)', () => {
     lancer(duo(), 'weissbruck', { 'edo-ch3-equipage': true, 'edo-ch4-depart': true, 'edo-ch4-attaque-finie': true, 'edo-ch4-clos': true }); depuis('weissbruck');
     const { nuits, sous } = naviguer('route-weissbruck-bogenhafen', 'bogenhafen');
     expect([nuits.length, sous]).toEqual([3, 0]);
@@ -63,7 +63,7 @@ describe('l’appontement Haagen (EDO 38)', () => {
 });
 
 describe('l’impasse (EDO 39 l.11)', () => {
-  it('Adolphus mort, la maison est close ; la ruelle envoie au Palais, qui ne connaît pas ces juristes : 20 PX (40 l.10)', () => {
+  it('Adolphus mort, la maison est close ; la ruelle envoie au Palais, qui ne connaît pas ces juristes : 20 PX (EDO 40 l.10)', () => {
     versGartenWeg('mort');
     ruelle(); repondre('fin');
     aller(23, 13);
@@ -79,7 +79,7 @@ describe('l’impasse (EDO 39 l.11)', () => {
     parler('portier-du-palais'); expect(get().dialogue?.nodeId).toBe('deja');
   });
 
-  it('un juriste, ou un Citadin, voit que l’adresse ne convient pas (39 l.5)', () => {
+  it('un juriste, ou un Citadin, voit que l’adresse ne convient pas (EDO 39 l.5)', () => {
     const vu = (carriere: string) => { versGartenWeg('mort', {}, [heros('Un', 1, carriere)]); ruelle(); repondre('fin'); return dialogue(); };
     expect([vu('juriste'), vu('bourgeois'), vu('chasseur')]).toEqual(['edo-ch5-ruelle-mal-choisie', 'edo-ch5-ruelle-mal-choisie', undefined]);
   });

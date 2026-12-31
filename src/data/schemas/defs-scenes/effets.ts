@@ -16,6 +16,7 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, nomDeNoeud }
  */
 import { changerDeBlocSchema } from './alliance';
 import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
+import { setTimeSchema } from './horloge';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -296,32 +297,6 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   doorB: z.number(),
   flag: z.string().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
-
-/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : sur une `phase` de la journée
- *  (« passe à l'aube/…/nuit »), sur une heure précise (`heure`[`:minute`]), ou d'une durée (`dans`, en
- *  minutes) — une seule des trois. Le choix est porté ici : `minute` n'a de sens qu'avec `heure`. */
-export const setTimeSchema = nommerChamps(z
-  .strictObject({
-    type: z.literal('setTime'),
-    phase: idDe('phaseDuJour').optional(),
-    heure: z.number().optional(),
-    minute: z.number().optional(),
-    dans: z.int().min(1).optional(),
-  })
-  .superRefine((v, ctx) => {
-    const parPhase = v.phase !== undefined;
-    const parHeure = v.heure !== undefined;
-    if ([parPhase, parHeure, v.dans !== undefined].filter(Boolean).length !== 1) {
-      ctx.addIssue({
-        code: 'custom',
-        message: "setTime : exactement l'un de `phase`, `heure` ou `dans`",
-        path: parPhase ? ['heure'] : ['phase'],
-      });
-    }
-    if (v.minute !== undefined && !parHeure) {
-      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `heure`', path: ['minute'] });
-    }
-  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" }, dans: { label: "durée en minutes" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */

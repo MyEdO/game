@@ -107,7 +107,7 @@ export function ouvrirLesNaissances(get: Get, set: Set): void {
   const { scene, scenesNees } = get();
   if (!scene || scenesNees.includes(scene.id)) return;
   set({ scenesNees: [...scenesNees, scene.id] });
-  faireNaitre(get, set, scene.id, scene.entities.map((ent) => ent.id));
+  faireNaitre(get, set, scene.id, scene.entities.flatMap((ent) => (ent.kind === 'personnage' ? [ent.id] : [])));
 }
 
 /** Fait naître les PNJ `entites` de la scène `sceneId`, celle du groupe, ceux que rien ne garde encore, hors des gens de son

@@ -33,7 +33,8 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { corruptionTarget } from '../corruptionFlow';
 import { retenirLeSort } from '../../engine/grimoire';
 import { refusDesSortsChoisis, sortsImprimes } from '../../engine/sortsDuPnj';
-import { dialoguesDeLaScene, poserLesVolets, setDoorOpen, setDoorRevealed, setDoorTentee, verrouillerLaPorte } from '../monde/scene';
+import { poserLesVolets, verrouillerLaPorte } from '../monde/fermetures';
+import { dialoguesDeLaScene, setDoorOpen, setDoorRevealed, setDoorTentee } from '../monde/scene';
 import { idsDesActeurs } from '../monde/acteurDeScene';
 import { possesses } from '../../engine/skills';
 import { ECHEC_SANS_JET } from '../../engine/tests';
@@ -1250,9 +1251,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       // Saut EN AVANT d'une durée, ou jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
-      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/effets.ts).
+      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/horloge.ts).
       const s = env.get();
-      if (e.dans !== undefined) { s.avancerLeTemps(e.dans); return; }
+      if (e.dans !== undefined) return void jouerFlowEntier(s.avancerLeTemps(e.dans));
       const target = e.phase !== undefined
         ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
         : (e.heure ?? 0) * 60 + (e.minute ?? 0);

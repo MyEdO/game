@@ -1,5 +1,6 @@
 // Les textures d'une page construite, compressées pour la carte graphique (KTX2, ETC1S) : chacune déposée à la place de son image sous
-// `<fichier>.ktx2`, que la `provenance.json` déposée nomme avec sa couleur moyenne (`hotes/immersion/texturesCompressees.ts`).
+// `<fichier>.ktx2`, que la `provenance.json` déposée nomme avec sa couleur moyenne (`hotes/immersion/texturesCompressees.ts`), et de
+// moitié moins de côté sous `legeres/`, pour un appareil à court de mémoire graphique.
 // Une image décodée occupe quatre à huit fois plus de mémoire. Chacune se garde sous `node_modules/.cache/textures-compressees/`, au
 // nom de ses octets et du réglage qui la compresse. MyEdO/game#7374
 // Une page au poids compté (`ensacher-une-visite.mjs`) dit combien de Mo ses textures compressées y prennent au plus : celles des sols,
@@ -21,6 +22,8 @@ const FIL = new URL('./fil-des-textures.mjs', import.meta.url)
 const DE_MESURE = /\.(?:normale|arm)\.jpg$|[NA]\.webp$/
 /** Ce que dépose la compression : un changement de ce réglage la refait. */
 const REGLAGE = { qualityLevel: 200, compressionLevel: 1 }
+/** Le dossier des mêmes textures, de moitié moins de côté. */
+const LEGERES = 'legeres'
 /** Le côté (px) le plus grand d'une image, et celui de tout sol : la page les empile (`hotes/immersion/matiereDuSol.ts`). */
 const COTE = 1024
 
@@ -35,8 +38,8 @@ async function moyenneDe(source) {
 /** Les `images` qui tiennent, compressées, en `place` octets. */
 async function choisir(images, place) {
   const pesees = await Promise.all(images.map(async (image) => {
-    const poids = statSync(image.range).size, { width, height } = await sharp(image.source).metadata()
-    return { image, poids, rang: image.tache.sol ? Infinity : (width * height) / poids }
+    const poids = statSync(image.range).size + statSync(image.legere).size, { width, height } = await sharp(image.source).metadata()
+    return { image, poids, rang: image.sol ? Infinity : (width * height) / poids }
   }))
   let reste = place
   return pesees.sort((a, b) => (a.rang === b.rang ? 0 : b.rang - a.rang)).filter(({ poids }) => reste >= 0 && (reste -= poids) >= 0).map(({ image }) => image)
@@ -47,24 +50,26 @@ async function choisir(images, place) {
 export async function compresserLesTextures(dossier, cache = CACHE, place = Infinity) {
   const liste = join(dossier, 'provenance.json'), provenance = JSON.parse(readFileSync(liste, 'utf8'))
   const images = Object.keys(provenance).filter((nom) => /\.(?:jpg|webp)$/.test(nom)).map((nom) => {
-    const tache = { ...REGLAGE, mesure: DE_MESURE.test(nom), cote: COTE, sol: nom.startsWith('terrain--') }
-    const somme = createHash('sha256').update(JSON.stringify(tache)).update(readFileSync(join(dossier, nom))).digest('hex')
-    return { nom, source: join(dossier, nom), range: join(cache, `${somme}.ktx2`), tache }
+    const source = join(dossier, nom), octets = readFileSync(source), entiere = { ...REGLAGE, mesure: DE_MESURE.test(nom), cote: COTE, sol: nom.startsWith('terrain--') }, reduite = { ...entiere, part: 1 / 2 }
+    const [range, legere] = [entiere, reduite].map((tache) => join(cache, `${createHash('sha256').update(JSON.stringify(tache)).update(octets).digest('hex')}.ktx2`))
+    return { nom, source, range, legere, sol: entiere.sol, taches: [{ source, range, tache: entiere }, { source, range: legere, tache: reduite }] }
   })
   mkdirSync(cache, { recursive: true })
-  const gardees = new Set(images.map(({ range }) => basename(range)))
+  const gardees = new Set(images.flatMap(({ range, legere }) => [basename(range), basename(legere)]))
   for (const f of readdirSync(cache)) if (!gardees.has(f)) rmSync(join(cache, f), { force: true })
   await repartir({
-    module: FIL, nombre: availableParallelism(), options: { stdout: true }, taches: images.filter(({ range }) => !existsSync(range)),
+    module: FIL, nombre: availableParallelism(), options: { stdout: true }, taches: images.flatMap(({ taches }) => taches).filter(({ range }) => !existsSync(range)),
     recevoir: ({ range }, octets) => {
       writeFileSync(`${range}.${process.pid}`, octets)
       renameSync(`${range}.${process.pid}`, range)
     },
   })
   const choisies = await choisir(images, place)
-  for (const { nom, source, range } of choisies) {
+  mkdirSync(join(dossier, LEGERES), { recursive: true })
+  for (const { nom, source, range, legere } of choisies) {
     provenance[`${nom}.ktx2`] = { ...provenance[nom], sha256: createHash('sha256').update(readFileSync(range)).digest('hex'), moyenne: await moyenneDe(source) }
     copyFileSync(range, `${source}.ktx2`)
+    copyFileSync(legere, join(dossier, LEGERES, `${nom}.ktx2`))
     rmSync(source)
   }
   writeFileSync(liste, JSON.stringify(provenance))

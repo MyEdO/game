@@ -299,7 +299,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
   const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'finDInvocation', valeur: -1 });
   const maintenue = {
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
-    retraits: [retrait('echue')], attribution: null,
+    retraits: [retrait('echue')], attribution: 'blessant',
   };
   expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
     maintenue, {
